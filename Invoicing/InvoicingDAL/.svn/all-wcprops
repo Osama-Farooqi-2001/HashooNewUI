@@ -1,0 +1,101 @@
+K 25
+svn:wc:ra_dav:version-url
+V 61
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL
+END
+CommercialInvoiceDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 92
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/CommercialInvoiceDataObject.vb
+END
+SalesTaxInvoiceDuplicateDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/SalesTaxInvoiceDuplicateDataObject.vb
+END
+InvoiceDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/65/ERPSolution/trunk/Invoicing/InvoicingDAL/InvoiceDataObject.vb
+END
+ServiceInvoiceSourceDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Invoicing/InvoicingDAL/ServiceInvoiceSourceDataObject.vb
+END
+CreditNoteDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 85
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/CreditNoteDataObject.vb
+END
+SalesTaxInvoiceDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/SalesTaxInvoiceDataObject.vb
+END
+RoleDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 79
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/RoleDataObject.vb
+END
+SystemActivityDataObject.vb.vb
+K 25
+svn:wc:ra_dav:version-url
+V 92
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/SystemActivityDataObject.vb.vb
+END
+ServiceInvoiceDuplicateDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/ServiceInvoiceDuplicateDataObject.vb
+END
+MemorandumInvoiceDuplicateDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/MemorandumInvoiceDuplicateDataObject.vb
+END
+ServiceInvoiceDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/41/ERPSolution/trunk/Invoicing/InvoicingDAL/ServiceInvoiceDataObject.vb
+END
+TaskRecurrenceDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 89
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/TaskRecurrenceDataObject.vb
+END
+InvoicingDAL.vbproj
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/39/ERPSolution/trunk/Invoicing/InvoicingDAL/InvoicingDAL.vbproj
+END
+MemorandumInvoiceDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 92
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/MemorandumInvoiceDataObject.vb
+END
+CommercialInvoiceDuplicateDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/CommercialInvoiceDuplicateDataObject.vb
+END
+UserActivityReportDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Invoicing/InvoicingDAL/UserActivityReportDataObject.vb
+END

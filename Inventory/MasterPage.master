@@ -1,0 +1,112 @@
+﻿<%@ Master Language="VB" CodeFile="MasterPage.master.vb" Inherits="Inventory_MasterPage" %>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>.::: Enterprise Applications System :::.</title>
+    <link href="../App_Themes/Main/styles.css" rel="stylesheet" />
+    <link href="../App_Themes/Main/Accordion.css" rel="stylesheet" />
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="mainForm" runat="server">
+        <asp:ToolkitScriptManager runat="Server" ID="tsmMain">
+            <Scripts>
+                <asp:ScriptReference Path="~/Scripts/jquery-1.7.2.min.js" />
+                <asp:ScriptReference Path="~/Scripts/BlockUI/jquery.blockUI.js" />
+                <asp:ScriptReference Path="~/Scripts/modernizr.custom.29473.js" />
+                <asp:ScriptReference Path="~/Scripts/DropDown/jquery-DropDown.js" />
+            </Scripts>
+        </asp:ToolkitScriptManager>
+        <div id="main-header">
+            <div class="main-header-background">
+            </div>
+            <div class="inner-header">
+                <div class="left">
+                    <div class="logo">
+                    </div>
+                    <asp:ContentPlaceHolder ID="LoginPlaceHolder" runat="server">
+                    </asp:ContentPlaceHolder>
+                </div>
+                <div class="middle">
+                    <h1>Enterprise
+                            Applications                                      
+                            System
+                    </h1>
+                </div>
+                <div class="right">
+                    <asp:LoginView ID="LoginView2" runat="server">
+                        <LoggedInTemplate>
+                            <div class="user-status">
+                                <asp:LoginName ID="LoginName1" runat="server" ForeColor="White"
+                                    Font-Size="12px" FormatString="{0}" />
+                                <span>|</span>
+                                <asp:LoginStatus ID="LoginStatus1" runat="server" Font-Size="12px" ForeColor="White"
+                                    LogoutText="Sign Out" LoginText="Sign In" OnLoggingOut="LoginStatus_LoggingOut" />
+                            </div>
+                            <select id="ddlCompany">
+                                <option value="0">Company 1</option>
+                                <option value="1">Company 2</option>
+                                <option value="2">Company 3</option>
+                            </select>
+
+                            <div class="clear"></div>
+                            <div class="user-info">
+                                <asp:Label ID="lblCompanyName" runat="server" Text="Company Name" ForeColor="White"
+                                    Font-Bold="true" Font-Size="13px"></asp:Label>
+                            </div>
+                        </LoggedInTemplate>
+                        <AnonymousTemplate>
+                            <asp:LoginStatus ID="LoginStatus1" runat="server" ForeColor="blue" Font-Size="12px"
+                                LoginText="Sign In" />
+                        </AnonymousTemplate>
+                    </asp:LoginView>
+                </div>
+            </div>
+        </div>
+        <div id="navigation">
+            <asp:ContentPlaceHolder ID="MenuPlaceHolder" runat="server">
+                <asp:LoginView ID="LoginView1" runat="server">
+                    <LoggedInTemplate>
+                        <asp:Menu ID="LoggedInMenu" runat="server" DataSourceID="sdsMenu" OnMenuItemDataBound="LoggedInMenu_MenuItemDataBound"
+                            Orientation="Horizontal">
+                        </asp:Menu>
+                        <asp:SiteMapDataSource ID="sdsMenu" runat="server" SiteMapProvider="InventorySiteMapProvider" ShowStartingNode="false" />
+                    </LoggedInTemplate>
+                    <AnonymousTemplate>
+                    </AnonymousTemplate>
+                </asp:LoginView>
+            </asp:ContentPlaceHolder>
+        </div>
+        <div class="clear"></div>
+        <div id="wrapper">
+            <div id="content-wrapper">
+                <div class="content">
+                    <asp:ContentPlaceHolder ID="BodyContentPlaceHolder" runat="server">
+                    </asp:ContentPlaceHolder>
+                </div>
+            </div>
+        </div>
+        <script type="text/javascript">
+            $(document).ready(function () {
+                Sys.WebForms.PageRequestManager.getInstance().add_beginRequest(BeginRequestHandler);
+                Sys.WebForms.PageRequestManager.getInstance().add_endRequest(EndRequestHandler);
+                Sys.WebForms.PageRequestManager.getInstance().add_pageLoaded(PageLoaded);
+                $(".chzn-select").chosen();
+                $(".chzn-select-deselect").chosen({ allow_single_deselect: true });
+                function BeginRequestHandler(sender, args) {
+                    $('#wrapper').block();
+                }
+                function PageLoaded(sender, args) {
+                    $(".chzn-select").chosen();
+                    $(".chzn-select-deselect").chosen({ allow_single_deselect: true });
+                }
+                function EndRequestHandler(sender, args) {
+                    $('#wrapper').unblock();
+                }
+            });
+        </script>
+    </form>
+</body>
+</html>

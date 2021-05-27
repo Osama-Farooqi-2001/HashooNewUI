@@ -1,0 +1,163 @@
+﻿/*GRIDVIEW CSS START*/
+
+.Grid-view
+{
+    border: 1px solid #2789C7;
+    Width: 100%;
+}
+
+.Header-Class
+{
+    background: #00AEEE;
+    /*background: -webkit-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+    background: -webkit-linear-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+    background: -moz-linear-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+    background: -ms-linear-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+    background: -o-linear-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+    filter: progid:DXImageTransform.Microsoft.gradient(GradientType=0, startColorstr=#00AEEE, endColorstr=#2789C7);
+    -ms-filter: "progid:DXImageTransform.Microsoft.gradient (GradientType=0, startColorstr=#00AEEE, endColorstr=#2789C7)";*/
+    color: #FFF;
+}
+
+    .Header-Class th
+    {
+        border: 1px solid #2789C7;
+        font-size: 11px;
+        font-weight: normal;
+        padding: 5px;
+        text-align: center;
+    }
+
+    .Header-Class td
+    {
+        border: 1px solid #2789C7;
+        font-size: 11px;
+        font-weight: normal;
+        padding: 5px;
+        text-align: center;
+    }
+
+.Row-Class
+{
+    background: #FFFFFF;
+    color: #54005e;
+}
+
+    .Row-Class td
+    {
+        text-align: center;
+        /*border: 1px solid #EEE;*/
+        border: none;
+        padding: 5px;
+        font-size: 11px;
+    }
+
+.Alternet-Row-Class
+{
+    background: #f6f6f6;
+    color: #000;
+}
+
+    .Alternet-Row-Class TD
+    {
+        text-align: center;
+        /*border: 1px solid #f6f6f6;*/
+        border: none;
+        padding: 5px;
+        font-size: 11px;
+    }
+
+.Selected-Row-Class
+{
+    background: #00AEEE;
+    color: #fff
+}
+
+    .Selected-Row-Class TD
+    {
+        text-align: center;
+        /*border: 1px solid #f6f6f6;*/
+        border: none;
+        padding: 5px;
+        font-size: 11px;
+    }
+
+.Footer-Class
+{
+    background: #FFF;
+}
+
+    .Footer-Class TD
+    {
+        padding: 5px;
+        text-align: center;
+        border: 1PX solid #2789C7;
+    }
+
+        .Footer-Class TD table td
+        {
+            border: none !important;
+            text-align: center;
+        }
+
+.Pager-Class
+{
+    background: #FFF;
+}
+
+    .Pager-Class td
+    {
+        border: 1PX solid #2789C7;
+    }
+
+        .Pager-Class TD table tr td span
+        {
+            background: none repeat scroll 0 0 #006080;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: bold;
+            min-width: 20px;
+            padding: 3.5px;
+            text-align: center;
+            width: auto;
+            display: block;
+            position: relative;
+            top: 0.2px;
+            /*border: 1px solid #005C9C;*/
+        }
+
+        .Pager-Class TD table tr td a
+        {
+            background: #00AEEE;
+            /*background: -webkit-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+            background: -webkit-linear-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+            background: -moz-linear-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+            background: -ms-linear-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+            background: -o-linear-gradient(center bottom, #00AEEE 0%, #2789C7 100%) repeat scroll 0 0 transparent;
+            filter: progid:DXImageTransform.Microsoft.gradient(GradientType=0, startColorstr=#00AEEE, endColorstr=#2789C7);
+            -ms-filter: "progid:DXImageTransform.Microsoft.gradient (GradientType=0, startColorstr=#00AEEE, endColorstr=#2789C7)";*/
+            color: #FFF;
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            min-width: 15px;
+            padding: 6px;
+            text-align: center;
+            width: auto;
+            /*border: 1px solid #2789C7;*/
+        }
+
+            .Pager-Class TD table tr td a:hover
+            {
+                background: #0090c6;
+            }
+
+.Empty-Class td
+{
+    background: #fff1f1;
+    width: 100%;
+    padding: 5px;
+    border: 1px solid #fcb5b5;
+    font-size: 11px;
+    color: #8f0505;
+}

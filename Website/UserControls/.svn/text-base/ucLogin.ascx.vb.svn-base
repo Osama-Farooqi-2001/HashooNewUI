@@ -1,0 +1,143 @@
+﻿Imports Comstar.Modules.Common
+Imports Comstar.Security.SecurityBOL
+Partial Class PublicUserControls_ucLogin
+    Inherits System.Web.UI.UserControl
+    Dim isAlreadyLogin As Boolean = False
+    Protected Sub LoginCntrl_LoggingIn(ByVal sender As Object, ByVal e As LoginCancelEventArgs)
+        e.Cancel = isAlreadyLogin
+    End Sub
+
+    Protected Sub LoginButton_Click(ByVal sender As Object, ByVal e As EventArgs)
+        Dim txtUserName As TextBox
+        Dim txtPassword As TextBox
+        Dim lblError As Literal
+        isAlreadyLogin = False
+        Dim ckbRemeber As CheckBox
+        Dim hdnPinCode As HiddenField
+        Dim LoginCntrl As Login = DirectCast(LoginView1.Controls(0).FindControl("LoginCntrl"), Login)
+        txtUserName = DirectCast(LoginCntrl.FindControl("UserName"), TextBox)
+        txtPassword = DirectCast(LoginCntrl.FindControl("Password"), TextBox)
+        hdnPinCode = DirectCast(LoginCntrl.FindControl("hdnPinCode"), HiddenField)
+        lblError = DirectCast(LoginCntrl.FindControl("FailureText"), Literal)
+        ckbRemeber = DirectCast(LoginCntrl.FindControl("RememberMe"), CheckBox)
+        Dim strConCat As String = txtUserName.Text + txtPassword.Text
+        Dim strUser As String = Convert.ToString(Cache(strConCat))
+
+
+        Dim blnLastLogout As Boolean = False
+        Dim blnIsOnline As Boolean = False
+        Dim ClientIp As String = Nothing
+        ClientIp = HttpContext.Current.Request.ServerVariables("HTTP_X_FORWARDED_FOR")
+        Dim currentuser As MembershipUser = Membership.GetUser(txtUserName.Text)
+        If Not currentuser Is Nothing Then
+            blnIsOnline = currentuser.IsOnline
+            If String.IsNullOrEmpty(currentuser.Comment) Then
+                blnLastLogout = True
+            End If
+        End If
+        If Membership.ValidateUser(txtUserName.Text, txtPassword.Text) Then
+            UserProfileInfo.Reset()
+            HttpContext.Current.Session("UserRights") = Nothing
+            HttpContext.Current.Session("InvoicingUserRights") = Nothing
+            HttpContext.Current.Session("PMSUserRights") = Nothing
+            HttpContext.Current.Session("InventoryUserRights") = Nothing
+            HttpContext.Current.Session("EFinancialUserRights") = Nothing
+            HttpContext.Current.Session("HomeUserRights") = Nothing
+            HttpContext.Current.Session("HRUserRights") = Nothing
+            'If UtilityMethods.ValidatePinCode(txtUserName.Text, hdnPinCode.Value) = False Then
+            '    lblError.Text = "Invalid PIN Code!"
+            '    isAlreadyLogin = True
+            '    Exit Sub
+            'End If
+
+            Dim PCIP As String = HttpContext.Current.Request.ServerVariables("HTTP_X_FORWARDED_FOR")
+            Dim PublicIP As String = HttpContext.Current.Request.ServerVariables("REMOTE_ADDR")
+
+            'If Not HttpContext.Current.Request.ServerVariables("HTTP_VIA") Is Nothing Then
+            '    requestIP = HttpContext.Current.Request.ServerVariables("HTTP_X_FORWARDED_FOR")
+            'Else
+            '    requestIP = HttpContext.Current.Request.ServerVariables("REMOTE_ADDR")
+            'End If
+
+            Dim objUserProfile As UserProfileProperties
+            objUserProfile = UserProfileInfo.ProfileObject(txtUserName.Text)
+
+            If objUserProfile.IsExternalLoginAllowed = False Then
+                If objUserProfile.IPAddress.Contains(PublicIP) = False And PublicIP <> "127.0.0.1" Then
+                    isAlreadyLogin = True
+                    lblError.Text = String.Concat("Access from ", PublicIP, " is not allowed")
+                    lblError.Visible = True
+                    Exit Sub
+                End If
+            End If
+
+           
+
+            Dim LoginBO As New LoginBusinessObject(UtilityMethods.GetConnectionStringByUserID(txtUserName.Text))
+            LoginBO.UserID = txtUserName.Text.Trim.ToLower
+            LoginBO.IPAddress = IIf(PCIP Is Nothing, "127.0.0.1", PCIP)
+            LoginBO.LogInDate = DateTime.Now
+            Dim rst As Result = LoginBO.InsertUserLogDetailRecord()
+            If Not rst.IsSuccessful Then
+                lblError.Text = rst.Message
+                isAlreadyLogin = True
+                Exit Sub
+            End If
+
+            'Allow Successfull login
+            FormsAuthentication.SetAuthCookie(txtUserName.Text, False)
+            'FormsAuthentication.RedirectFromLoginPage(txtUserName.Text, True)
+            Response.Redirect("default.aspx", True)
+            'SingleSessionPreparation.CreateAndStoreSessionToken(txtUserName.Text, blnLastLogout, blnIsOnline, ClientIp)
+        Else
+            isAlreadyLogin = True
+            lblError.Text = "Invalid User ID or Password!"
+            lblError.Visible = True
+        End If
+    End Sub
+
+    Private Function RoleChecker(ByVal strRole As String(), ByVal CurrentRole As String) As Boolean
+        Dim IsValid As Boolean = False
+        For i As Integer = 0 To strRole.Length - 1
+            If strRole(i).ToString() = CurrentRole Then
+                IsValid = True
+                Exit For
+            Else
+                IsValid = False
+            End If
+        Next
+        Return IsValid
+    End Function
+
+
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        If Not Page.IsPostBack Then
+            ScriptManager.RegisterHiddenField(Me.Page, "__EVENTTARGET", "LoginButton")
+            Dim LoginCntrl As Login = DirectCast(LoginView1.Controls(0).FindControl("LoginCntrl"), Login)
+            Dim txtUserName As TextBox
+            txtUserName = DirectCast(LoginCntrl.FindControl("UserName"), TextBox)
+            Dim lblError As Literal
+            lblError = DirectCast(LoginCntrl.FindControl("FailureText"), Literal)
+            Dim access As String = Request.QueryString("AD")
+            If Not access Is Nothing Then
+                If access = "1" Then
+                    isAlreadyLogin = True
+                    lblError.Text = "Someone is already signed-in with this User ID!"
+                    lblError.Visible = True
+                End If
+
+            End If
+            If Not HttpContext.Current.User.Identity.IsAuthenticated Then
+                Dim focusScript As String = "document.getElementById('" + txtUserName.ClientID + "').focus();"
+                ScriptManager.RegisterStartupScript(Me.Page, Me.GetType(), "FocusScript", focusScript, True)
+            End If
+        End If
+        
+    End Sub
+    
+ 
+
+        
+End Class
+

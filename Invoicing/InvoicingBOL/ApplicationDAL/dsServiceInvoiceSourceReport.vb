@@ -1,0 +1,2 @@
+﻿Partial Class dsServiceInvoiceSourceReport
+End Class

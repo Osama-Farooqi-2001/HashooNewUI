@@ -1,0 +1,2 @@
+ALTER TABLE Receipt_Detail
+ALTER COLUMN Remarks NVARCHAR(500);

@@ -1,0 +1,101 @@
+K 25
+svn:wc:ra_dav:version-url
+V 60
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML
+END
+EmployeeGroupLevel.xml
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/EmployeeGroupLevel.xml
+END
+OriginType.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/OriginType.xsd
+END
+EmployeeJobNature.xml
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/EmployeeJobNature.xml
+END
+OriginType.xml
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/OriginType.xml
+END
+TransactionStatus.xml
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/TransactionStatus.xml
+END
+TransportationType.xml
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/TransportationType.xml
+END
+EmployeeGroup.xml
+K 25
+svn:wc:ra_dav:version-url
+V 78
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/EmployeeGroup.xml
+END
+FormType (convert DB).xml
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/FormType%20(convert%20DB).xml
+END
+GroupType.xml
+K 25
+svn:wc:ra_dav:version-url
+V 74
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/GroupType.xml
+END
+ItemType.xml
+K 25
+svn:wc:ra_dav:version-url
+V 73
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/ItemType.xml
+END
+ItemStatus.xml
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/ItemStatus.xml
+END
+FormType.xml
+K 25
+svn:wc:ra_dav:version-url
+V 73
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/FormType.xml
+END
+OriginType.xss
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/OriginType.xss
+END
+ItemIssueStatus.xml
+K 25
+svn:wc:ra_dav:version-url
+V 80
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/ItemIssueStatus.xml
+END
+OriginType.xsx
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/XML/OriginType.xsx
+END
+InspectionStatus.xml
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/XML/InspectionStatus.xml
+END

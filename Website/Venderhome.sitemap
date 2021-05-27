@@ -1,0 +1,142 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<siteMap xmlns="http://schemas.microsoft.com/AspNet/SiteMap-File-1.0" >
+  <siteMapNode url="" title="Menu Start "  description="" roles="*"   >
+    <siteMapNode url="#home" title="Home"  description="" roles="*" >
+      <siteMapNode url="~/default.aspx" title="Dashboard"  description=""    roles="*" />
+    </siteMapNode>
+
+    <siteMapNode url="#setup" title="Setup"  description="" roles="*" >
+      <siteMapNode url="~/Users/SetupTransactionsApprovalStatusChange.aspx" title="Transaction Status Change"  description=""    roles="*" formid="147" />
+      <siteMapNode url="~/Users/changepassword.aspx" title="Change Password"  description=""    roles="*" />
+      <siteMapNode url="~/Users/SetupOutsourceService.aspx" title="Outsource Service"  description=""    roles="*"  formid="66"/>
+      <siteMapNode url="~/Users/AmountApprovalAuthoritySetup.aspx" title="Amount Approval Authority"  description=""    roles="*" formID="197"/>
+      <siteMapNode url="~/Users/ExpenseBudgetList.aspx" title="Expense Budget"  description=""    roles="*" formID="199"/>
+
+      <!--<siteMapNode url="#Employee" title="Employee"  description="" roles="*" >
+        <siteMapNode url="~/HRM/Setup/Master_Employee_Personal_Setup.aspx" title="Employee Personal"  description=""    roles="*" formID="19"/>
+        <siteMapNode url="~/HRM/Setup/Master_Employee_Company_Setup.aspx" title="Employee Company"  description=""    roles="*" formID="22"/>
+      </siteMapNode>
+
+      <siteMapNode url="#company" title="Company"  description="" roles="*" >
+        <siteMapNode url="~/HRM/Setup/Master_Company_Branch_Setup.aspx" title="Company Branch"  description=""    roles="*" formID="3"/>
+        <siteMapNode url="~/HRM/Setup/Master_Department_Setup.aspx" title="Department"  description=""    roles="*" formID="5"/>
+        --><!--<siteMapNode url="~/HRM/Setup/Master_Department_Detail_Setup.aspx" title="Department Detail"  description=""    roles="*" formID="6"/>--><!--
+        <siteMapNode url="~/Users/MasterRegionSetup.aspx" title="Region"  description=""    roles="*" formID="8"/>
+        <siteMapNode url="~/HRM/Setup/MasterBusinessUnitSetup.aspx" title="Business Unit"  description=""    roles="*" formID="4"/>
+      </siteMapNode>-->
+
+      <siteMapNode url="#items" title="Item Management"  description="" roles="*" >
+        <siteMapNode url="~/inventory/setups/SetupCategory.aspx" title="Category"  description=""    roles="*" formID="167"/>
+        <siteMapNode url="~/inventory/setups/SetupItem.aspx" title="Item"  description=""    roles="*" formID="168"/>
+        <siteMapNode url="~/inventory/setups/SetupMeasurment.aspx" title="Measurment Type"  description="" roles="*" formID="190"/>
+        <siteMapNode url="~/inventory/setups/SetupCatalog.aspx" title="Item Catalog"  description="" roles="*" formID="168"/>
+      </siteMapNode>
+
+      <siteMapNode url="~/inventory/setups/SetupWarehouse.aspx" title="Warehouse"  description=""    roles="*" formID="171"/>
+
+      <siteMapNode url="#openingbalance" title="Item Balance"  description="" roles="*" >
+        <siteMapNode url="~/inventory/setups/SetupCurrentBalance.aspx" title="Opening Balance"  description=""    roles="*" formID="174"/>
+        <siteMapNode url="~/inventory/setups/SetupFinancialYearProcess.aspx" title="Financial Year Balance Transfer"  description=""    roles="*" formID="173"/>
+      </siteMapNode>
+
+      <siteMapNode url="~/Users/MasterSupplierSetup.aspx" title="Supplier"  description=""    roles="*" formID="25"/>
+      <siteMapNode url="#users" title="Role Management"  description="" roles="*" >
+        <siteMapNode url="~/users/SetupRole.aspx" title="Role"  description=""    roles="*" formID="63"/>
+        <siteMapNode url="~/users/SetupRolesRights.aspx" title="Role Rights"  description=""    roles="*" formID="64"/>
+        <siteMapNode url="~/users/SetupEmployeeRoles.aspx" title="Role Assignment"  description=""    roles="*" formID="65"/>
+        <siteMapNode url="~/users/SetupUserManagement.aspx" title="User Management"  description=""    roles="*" formID="154"/>
+      </siteMapNode>
+      
+      <siteMapNode url="~/Users/MasterCurrencySetup.aspx" title="Currency"  description=""    roles="*" formID="10"/>
+      <siteMapNode url="~/Users/FiscalYearSetup.aspx" title="Financial Year Date"  description=""    roles="*" formID="27"/>
+    </siteMapNode>
+    
+    <siteMapNode url="#Reports" title="Report"  description="" roles="*" >
+      <siteMapNode url="~/Users/ExpenseBudgetReport.aspx" title="Expense Budget Report"  description=""    roles="*" FormID ="199" />
+      <siteMapNode url="~/Inventory/Reports/CatalogReport.aspx" title="Item Catalog"  description=""    roles="*" FormID ="168" />
+      <siteMapNode url="~/procurement/reports/POCostHistoryReport.aspx" title="PO Price History"  description=""    roles="*" formID="99"/>
+      <siteMapNode url="~/inventory/Reports/ItemCurrentBalanceStatusReportAllNew.aspx" title="Item Current Balance Status"  description=""    roles="*" formID="179"/>
+      <siteMapNode url="~/inventory/Reports/ItemTransactionHistoryReportAll.aspx" title="Item Transaction History"  description=""    roles="*" formID="178"/>
+      <siteMapNode url="~/inventory/Reports/ItemledgerReport.aspx" title="Item Ledger Report"  description=""    roles="*" formID="247"/>
+      <siteMapNode url="~/Users/userlogreport.aspx" title="User Login detail"  description=""    roles="*" formid="110" />
+      <siteMapNode url="~/procurement/reports/UserActivityReport.aspx" title="User Activity"  description=""    roles="*" formID="111"/>
+    </siteMapNode>
+  </siteMapNode>
+</siteMap>
+
+<!--
+
+
+    <siteMapNode url="#Customer" title="Customer"  description="" roles="*" >
+      <siteMapNode url="~/Users/MasterCustomerSetup.aspx" title="Customer"  description=""    roles="*" formID="24"/>
+      <siteMapNode url="~/Users/SetupCustomerCategory.aspx" title="Customer Category"  description=""    roles="*" formID="24"/>
+    </siteMapNode>-->
+<!--<siteMapNode url="~/Users/UserPendingCountReport.aspx" title="Users Action Items"  description=""    roles="*" formid="131" />-->
+<!--<siteMapNode url="~/procurement/reports/POInvoiceDetailReport.aspx" title="PO Invoice"  description=""    roles="*" formID="196"/>-->
+<!--<siteMapNode url="#service" title="Service"  description="" roles="*" >
+      -->
+<!--<siteMapNode url="~/Users/SetupService.aspx" title="Service"  description=""    roles="*" formID="66"/>-->
+<!--
+	  <siteMapNode url="~/Users/SetupOutsourceService.aspx" title="Outsource Service"  description=""    roles="*"  formid="66"/>
+      -->
+<!--<siteMapNode url="~/Users/SetupPurpose.aspx" title="Purpose"  description=""    roles="*" formID="66"/>-->
+<!--
+ 
+      -->
+<!--<siteMapNode url="~/Users/SetupOtherService.aspx" title="Other Service"  description=""    roles="*" formID="66"/>
+      -->
+<!--
+    </siteMapNode>-->
+
+<!--<siteMapNode url="#provision" title="Expense Provision"  description="" roles="*" >-->
+<!--<siteMapNode url="~/Users/SetupLabor.aspx" title="Labor"  description=""    roles="*" formID="78"/>
+      <siteMapNode url="~/Users/SetupTravelMode.aspx" title="Travel Mode"  description=""    roles="*" formID="76"/>
+      <siteMapNode url="~/Users/SetupVehicleType.aspx" title="Vehicle"  description=""    roles="*" formID="77"/>
+      <siteMapNode url="~/Users/SetupExpenseType.aspx" title="Expense Type (ECF)"  description=""    roles="*" formID="191"/>
+      <siteMapNode url="~/Users/SetupCARExpenseType.aspx" title="Expense Type (CAR)"  description=""    roles="*" formID="191"/>-->
+
+<!-- <siteMapNode url="~/Users/AmountApprovalAuthoritySetup.aspx" title="Amount Approval Authority"  description=""    roles="*" formID="197"/>
+      <siteMapNode url="~/Users/ExpenseBudgetList.aspx" title="Expense Budget"  description=""    roles="*" formID="199"/>-->
+<!--</siteMapNode>-->
+
+
+
+
+
+<!--<siteMapNode url="~/inventory/setups/SetupAssignServiceItem.aspx" title="Assign Service Item"  description=""    roles="*" formID="169"/>
+       <siteMapNode url="~/inventory/setups/SetupNature.aspx" title="Nature"  description=""    roles="*" formID="170"/>-->
+<!--<siteMapNode url="~/inventory/setups/SetupForm.aspx" title="Form"  description=""    roles="*" formID="172"/>-->
+<!--<siteMapNode url="#groups" title="Group Management"  description="" roles="*" >
+        
+        <siteMapNode url="~/inventory/setups/SetupGroupType.aspx" title="Group Type"  description=""    roles="*" formID=""/>
+        <siteMapNode url="~/inventory/setups/SetupGroup.aspx" title="Group"  description=""    roles="*" formID=""/>
+      </siteMapNode>-->
+
+
+<!--<siteMapNode url="#supplier" title="Supplier"  description="" roles="*" >
+      <siteMapNode url="~/Users/SetupManufacturer.aspx" title="Manufacturer"  description=""    roles="*" formID="25"/>
+    </siteMapNode>-->
+
+<!--<siteMapNode url="#demographic" title="Location"  description="" roles="*" >
+    <siteMapNode url="~/Users/MasterCountrySetup.aspx" title="Country"  description=""    roles="*" formID="7"/>
+    <siteMapNode url="~/Users/MasterRegionSetup.aspx" title="Region"  description=""    roles="*" formID="8"/>
+    <siteMapNode url="~/Users/MasterCitySetup.aspx" title="City"  description=""    roles="*" formID="9"/>
+    </siteMapNode>-->
+
+
+
+<!--<siteMapNode url="#Modules" title="Module"  description="" roles="*" >
+   <siteMapNode url="~/PMS/default.aspx" title="Project Management"  description=""    roles="*" />
+	 <siteMapNode url="~/procurement/default.aspx" title="Procurement System"  description=""    roles="*" />
+    <siteMapNode url="~/Inventory/default.aspx" title="Inventory System"  description=""    roles="*" />
+	  -->
+<!-- <siteMapNode url="~/EFinancials/default.aspx" title="Financial System"  description=""    roles="*" />
+    <siteMapNode url="~/Invoicing/default.aspx" title="Invoicing System"  description=""    roles="*" />-->
+<!--
+	  <siteMapNode url="~/CMS/Setup/Default.aspx" title="Service Management System"  description=""    roles="*"/>
+	  <siteMapNode url="~/HRM/default.aspx" title="Human Resource System"  description=""    roles="*" />
+	  -->
+<!--<siteMapNode url="~/Users/TaskRecurrenceList.aspx" title="Task Recurrence"  description=""    roles="*" formID="152"/>-->
+<!--
+  </siteMapNode>-->
+

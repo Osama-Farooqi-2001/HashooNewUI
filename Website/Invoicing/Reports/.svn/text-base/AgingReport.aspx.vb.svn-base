@@ -1,0 +1,666 @@
+﻿Imports CrystalDecisions.CrystalReports.Engine
+Imports CrystalDecisions.Shared
+Imports CrystalDecisions.Reporting
+Imports CrystalDecisions.CrystalReports
+Imports Comstar.Modules.Common
+Imports Comstar.Invoicing.InvoicingBOL
+Imports Comstar.Security.SecurityBOL
+Imports System.Data
+Imports System.Web.Services
+Partial Class Invoicing_Reports_AgingReport
+    Inherits System.Web.UI.Page
+#Region "Declarations"
+    Private ReportFormID As Integer = 185
+    Private _objInvoice As InvoiceBusinessObject
+    Public _Total(,) As Double
+    Public cnt As Integer
+
+#End Region
+
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+
+    End Sub
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        _objInvoice = New InvoiceBusinessObject
+        If Not Page.IsPostBack Then
+            Dim rst As Result
+            Session("UserName") = User.Identity.Name
+            If Session("InvoicingUserRights") Is Nothing Then
+                Dim userBO As New LoginBusinessObject()
+                rst = userBO.GetUserRights(User.Identity.Name, Modules.Invoicing)
+                If rst.IsSuccessful Then
+                    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                        Session("InvoicingUserRights") = rst.ResultSet.Tables(0)
+                        Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
+                    Else
+                        Alert.Show("You aren't allowed to access the page!")
+                        Response.Redirect("../default.aspx", True)
+                    End If
+                End If
+            End If
+
+            ddlDaySpan_SelectedIndexChanged(sender, e)
+            'If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), ReportFormID, "CanView") = False Then
+            '    Response.Write("<Script Language=JavaScript>alert('Your session has expired!')</Script>")
+            '    Response.Redirect("../default.aspx", True)
+            'End If
+            'If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), ReportFormID, "CanPrepare") = False Then
+            '    Me.gvAgingAdvance.Enabled = False
+            'End If
+            Me.txtEndDate.Text = Now.ToString("dd/MM/yyyy")
+            FillJVInvoice()
+        End If
+    End Sub
+
+    Public Sub FillJVInvoice()
+        If Session("InvoiceNos") Is Nothing Then
+            Dim rst As Result
+            rst = _objInvoice.GetJVInvoices()
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                    Session("InvoiceNos") = rst.ResultSet.Tables(0)
+                End If
+            End If
+        End If
+    End Sub
+
+
+    Protected Sub btnSearch_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnSearch.Click
+        Dim COA_Name As String = Me.txtCustomer.Text
+        Dim COA_ID As String = ""
+        If IsCOAValid(COA_Name, COA_ID) Then
+            hdnCOAID.Value = COA_ID
+            Me.lblError.Text = ""
+        Else
+            Me.lblError.Text = "The COA/Customer does not exist!"
+            Exit Sub
+        End If
+        BindGrids()
+    End Sub
+ 
+    Sub BindGrids()
+        Dim rst As Result
+        Me.lblError.Text = ""
+
+        Dim EndDate As Date = DateTime.ParseExact(Me.txtEndDate.Text, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        'AGING GRID
+        Try
+            rst = _objInvoice.GetInvoiceAgingData(Me.ddlDaySpan.SelectedValue, Me.ddlDaySpanLimit.SelectedValue, ddlInvoiceType.SelectedValue, Me.hdnCOAID.Value, EndDate)
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                    Me.lblError.Text = ""
+                    'Exit Sub
+                End If
+                ReDim _Total(rst.ResultSet.Tables(0).Rows.Count - 1, (rst.ResultSet.Tables(0).Columns.Count - 1) - 4)
+                Me.gvAgingReceived.DataSource = rst.ResultSet.Tables(0)
+                Me.gvAgingReceived.DataBind()
+            Else
+                Me.lblError.Visible = True
+                Me.lblError.Text = rst.Message & "<br/>"
+            End If
+        Catch ex As Exception
+            Me.lblError.Visible = True
+            Me.lblError.Text = ex.Message & "<br/>"
+        End Try
+        'ADVANCED GRID
+        Try
+
+
+            rst = _objInvoice.GetInvoiceAgingAdvanceData(Me.hdnCOAID.Value)
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                    Me.lblError.Text = ""
+                End If
+                Me.gvAgingAdvance.DataSource = rst.ResultSet.Tables(0)
+                Me.gvAgingAdvance.DataBind()
+            Else
+                Me.lblError.Visible = True
+                Me.lblError.Text &= rst.Message
+            End If
+        Catch ex As Exception
+            Me.lblError.Visible = True
+            Me.lblError.Text &= ex.Message
+        End Try
+        'UNRECORDED INVOICES
+        Try
+            rst = _objInvoice.GetInCompleteInvoiceData(Me.ddlInvoiceType.SelectedValue)
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                    Me.lblError.Text = ""
+                End If
+                Me.gvIncompleteInvoice.DataSource = rst.ResultSet.Tables(0)
+                Me.gvIncompleteInvoice.DataBind()
+            Else
+                Me.lblError.Visible = True
+                Me.lblError.Text &= rst.Message
+            End If
+        Catch ex As Exception
+            Me.lblError.Visible = True
+            Me.lblError.Text &= ex.Message
+        End Try
+        'UNRECONCILED TRANSACTIONS
+        Try
+            rst = _objInvoice.GetUnreconciledTransactions(Me.hdnCOAID.Value)
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                    Me.lblError.Text = ""
+                End If
+                Me.gvUnReconciled.DataSource = rst.ResultSet.Tables(0)
+                Me.gvUnReconciled.DataBind()
+            Else
+                Me.lblError.Visible = True
+                Me.lblError.Text &= rst.Message
+            End If
+        Catch ex As Exception
+            Me.lblError.Visible = True
+            Me.lblError.Text &= ex.Message
+        End Try
+    End Sub
+    Sub BindGridAdvance()
+        Dim rst As Result
+        Me.lblError.Text = ""
+        'ADVANCED GRID
+        Try
+
+
+            rst = _objInvoice.GetInvoiceAgingAdvanceData(Me.hdnCOAID.Value)
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                    Me.lblError.Text = ""
+                End If
+                Me.gvAgingAdvance.DataSource = rst.ResultSet.Tables(0)
+                Me.gvAgingAdvance.DataBind()
+            Else
+                Me.lblError.Visible = True
+                Me.lblError.Text &= rst.Message
+            End If
+        Catch ex As Exception
+            Me.lblError.Visible = True
+            Me.lblError.Text &= ex.Message
+        End Try
+    End Sub
+    Sub BindGridUnReconciled()
+        Dim rst As Result
+        Me.lblError.Text = ""
+        'UNRECONCILED TRANSACTIONS
+        Try
+            rst = _objInvoice.GetUnreconciledTransactions(Me.hdnCOAID.Value)
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                    Me.lblError.Text = ""
+                End If
+                Me.gvUnReconciled.DataSource = rst.ResultSet.Tables(0)
+                Me.gvUnReconciled.DataBind()
+            Else
+                Me.lblError.Visible = True
+                Me.lblError.Text &= rst.Message
+            End If
+        Catch ex As Exception
+            Me.lblError.Visible = True
+            Me.lblError.Text &= ex.Message
+        End Try
+    End Sub
+    Protected Sub ddlDaySpan_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles ddlDaySpan.SelectedIndexChanged
+        Me.ddlDaySpanLimit.Items.Clear()
+        For i As Integer = 1 To hdnLimitCount.Value
+            Me.ddlDaySpanLimit.Items.Add(New ListItem(String.Format("{0} days", CInt(Me.ddlDaySpan.SelectedValue) * i), CInt(Me.ddlDaySpan.SelectedValue) * i))
+        Next
+    End Sub
+
+    
+    Protected Sub gvAgingReceived_RowDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewRowEventArgs) Handles gvAgingReceived.RowDataBound
+      
+        If e.Row.RowType = DataControlRowType.DataRow Then
+
+            Dim invdate As DateTime = e.Row.Cells(2).Text
+            e.Row.Cells(2).Text = invdate.ToString("dd/MM/yyyy")
+            cnt = e.Row.Cells.Count
+
+            For i As Integer = 4 To cnt - 1
+                If e.Row.Cells(i).Text <> "&nbsp;" Then
+                    _Total(e.Row.RowIndex, i - 4) = Math.Round(CDbl(e.Row.Cells(i).Text), 2, MidpointRounding.AwayFromZero)
+                    e.Row.Cells(i).Text = String.Format("{0:N}", Math.Round(CDbl(e.Row.Cells(i).Text), 2, MidpointRounding.AwayFromZero))
+                Else
+                    _Total(e.Row.RowIndex, i - 4) = 0
+                End If
+            Next
+        End If
+        If e.Row.RowType = DataControlRowType.Footer Then
+            cnt = e.Row.Cells.Count
+            Dim _totAging As Double
+            For i As Integer = 4 To cnt - 1
+                _totAging = 0
+                For c As Integer = 0 To _Total.GetUpperBound(0)
+                    _totAging += _Total(c, i - 4)
+                Next
+                e.Row.Cells(i).Text = String.Format("{0:N}", Math.Round(CDbl(_totAging), 2, MidpointRounding.AwayFromZero))
+                e.Row.Cells(i).Font.Bold = True
+            Next
+
+        End If
+
+    End Sub
+    Sub gv_Invoice_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+        Dim gv As GridView = CType(sender, GridView)
+        'Dim row As GridViewRow = CType(CType(e.CommandSource, Button).NamingContainer, GridViewRow)
+        Dim TotalAmount As Double = CDbl(CType(CType(e.CommandSource, LinkButton).NamingContainer.Parent.NamingContainer.Parent.NamingContainer, GridViewRow).Cells(4).Text)
+        Dim invoiceAmount As Double = 0
+        If e.CommandName = "add" Then
+            Dim txtInvoice As TextBox
+            Dim txtAmount As TextBox
+
+            txtInvoice = CType(gv.FooterRow.FindControl("txtInvoice"), TextBox)
+            txtAmount = CType(gv.FooterRow.FindControl("txtAdjustment"), TextBox)
+            If IsTransactionValid(txtInvoice.Text) = False Then
+                Me.lblError.Text = "The Invoice No. (" & txtInvoice.Text & ") is not valid!"
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(txtInvoice.Text) Or String.IsNullOrEmpty(txtAmount.Text) Then
+                Me.lblError.Text = "Invoice No. and/or Adjustment amount are empty!"
+                Exit Sub
+            End If
+            Dim dt As DataTable
+            dt = CreateTable()
+            Dim lblInvoices As Label = gv.NamingContainer.FindControl("lblInvoices")
+            Dim invoices() As String = lblInvoices.Text.ToString.Split(",")
+            Dim row As DataRow
+            Dim strInvoice As New StringBuilder("")
+            For i As Integer = 0 To invoices.Length - 1
+                If invoices(i) <> "" Then
+                    row = dt.NewRow()
+                    row("Invoice_No") = invoices(i).Split("|")(0)
+                    row("Adjusted_Amount") = invoices(i).Split("|")(1)
+                    invoiceAmount += CDbl(row("Adjusted_Amount"))
+                    dt.Rows.Add(row)
+                    strInvoice.Append(invoices(i).Split("|")(0)).Append("|").Append(invoices(i).Split("|")(1)).Append(",")
+                End If
+            Next
+            invoiceAmount += CDbl(txtAmount.Text)
+            If invoiceAmount > TotalAmount Then
+                lblError.Text = String.Concat("The Sum of Invoice Amount (", invoiceAmount, ") must not be greater than transaction Amount (", TotalAmount, ")!")
+                Exit Sub
+            End If
+            row = dt.NewRow()
+            row("Invoice_No") = txtInvoice.Text
+            row("Adjusted_Amount") = txtAmount.Text
+            dt.Rows.Add(row)
+            strInvoice.Append(row("Invoice_No")).Append("|").Append(row("Adjusted_Amount"))
+            gv.DataSource = dt
+            gv.DataBind()
+            lblInvoices.Text = strInvoice.ToString
+        ElseIf e.CommandName = "remove" Then
+
+            Dim dt As DataTable
+            dt = CreateTable()
+            Dim lblInvoices As Label = gv.NamingContainer.FindControl("lblInvoices")
+            Dim invoices() As String = lblInvoices.Text.ToString.Split(",")
+            Dim row As DataRow
+            Dim strInvoice As New StringBuilder("")
+            For i As Integer = 0 To invoices.Length - 1
+                If invoices(i).Split("|")(0) <> e.CommandArgument Then
+                    row = dt.NewRow()
+                    row("Invoice_No") = invoices(i).Split("|")(0)
+                    row("Adjusted_Amount") = invoices(i).Split("|")(1)
+                    invoiceAmount += CDbl(row("Adjusted_Amount"))
+                    dt.Rows.Add(row)
+                    strInvoice.Append(invoices(i).Split("|")(0)).Append("|").Append(invoices(i).Split("|")(1)).Append(",")
+                End If
+            Next
+            lblInvoices.Text = strInvoice.ToString.TrimEnd(",")
+            If lblInvoices.Text = String.Empty Then
+                dt.Rows.Add(dt.NewRow())
+                gv.DataSource = dt
+                gv.DataBind()
+                gv.Rows(0).Visible = False
+            Else
+                gv.DataSource = dt
+                gv.DataBind()
+            End If
+        End If
+        lblError.Text = ""
+    End Sub
+    Sub gv_Invoice_unreconciled_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+        Dim gv As GridView = CType(sender, GridView)
+        Dim TotalAmount As Double = CDbl(CType(CType(e.CommandSource, LinkButton).NamingContainer.Parent.NamingContainer.Parent.NamingContainer, GridViewRow).Cells(4).Text)
+        Dim invoiceAmount As Double = 0
+        If e.CommandName = "add" Then
+            Dim txtInvoice As TextBox
+            Dim txtAmount As TextBox
+
+            txtInvoice = CType(gv.FooterRow.FindControl("txtInvoice"), TextBox)
+            txtAmount = CType(gv.FooterRow.FindControl("txtAdjustment"), TextBox)
+            If IsTransactionValid(txtInvoice.Text) = False Then
+                Me.lblError.Text = "The Invoice No. (" & txtInvoice.Text & ") is not valid!"
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(txtInvoice.Text) Or String.IsNullOrEmpty(txtAmount.Text) Then
+                Me.lblError.Text = "Invoice No. and/or Adjustment amount are empty!"
+                Exit Sub
+            End If
+
+            Dim dt As DataTable
+            dt = CreateTable()
+            Dim lblInvoices As Label = gv.NamingContainer.FindControl("lblInvoices")
+            Dim invoices() As String = lblInvoices.Text.ToString.Split(",")
+            Dim row As DataRow
+            Dim strInvoice As New StringBuilder("")
+            For i As Integer = 0 To invoices.Length - 1
+                If invoices(i) <> "" Then
+                    row = dt.NewRow()
+                    row("Invoice_No") = invoices(i).Split("|")(0)
+                    row("Adjusted_Amount") = invoices(i).Split("|")(1)
+                    invoiceAmount += CDbl(row("Adjusted_Amount"))
+                    dt.Rows.Add(row)
+                    strInvoice.Append(invoices(i).Split("|")(0)).Append("|").Append(invoices(i).Split("|")(1)).Append(",")
+                End If
+            Next
+            invoiceAmount += CDbl(txtAmount.Text)
+            If invoiceAmount > TotalAmount Then
+                lblError.Text = String.Concat("The Sum of Invoice amount (", invoiceAmount, ") must not be greater than Transaction Amount (", TotalAmount, ")!")
+                Exit Sub
+            End If
+            row = dt.NewRow()
+            row("Invoice_No") = txtInvoice.Text
+            row("Adjusted_Amount") = txtAmount.Text
+            dt.Rows.Add(row)
+            strInvoice.Append(row("Invoice_No")).Append("|").Append(row("Adjusted_Amount"))
+            gv.DataSource = dt
+            gv.DataBind()
+            lblInvoices.Text = strInvoice.ToString
+        ElseIf e.CommandName = "remove" Then
+
+            Dim dt As DataTable
+            dt = CreateTable()
+            Dim lblInvoices As Label = gv.NamingContainer.FindControl("lblInvoices")
+            Dim invoices() As String = lblInvoices.Text.ToString.Split(",")
+            Dim row As DataRow
+            Dim strInvoice As New StringBuilder("")
+            For i As Integer = 0 To invoices.Length - 1
+                If invoices(i).Split("|")(0) <> e.CommandArgument Then
+                    row = dt.NewRow()
+                    row("Invoice_No") = invoices(i).Split("|")(0)
+                    row("Adjusted_Amount") = invoices(i).Split("|")(1)
+                    dt.Rows.Add(row)
+                    strInvoice.Append(invoices(i).Split("|")(0)).Append("|").Append(invoices(i).Split("|")(1)).Append(",")
+                End If
+            Next
+            lblInvoices.Text = strInvoice.ToString.TrimEnd(",")
+            If lblInvoices.Text = String.Empty Then
+                dt.Rows.Add(dt.NewRow())
+                gv.DataSource = dt
+                gv.DataBind()
+                gv.Rows(0).Visible = False
+            Else
+                gv.DataSource = dt
+                gv.DataBind()
+            End If
+        End If
+        lblError.Text = ""
+    End Sub
+    Protected Sub gvAgingAdvance_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvAgingAdvance.RowCommand
+        If e.CommandName = "updateinvoice" Then
+            Me.lblError.Text = ""
+            Dim row As GridViewRow = CType(CType(e.CommandSource, Button).NamingContainer, GridViewRow)
+            Dim lblTransactionID As Label = CType(row.FindControl("lblTransactionid"), Label)
+            Dim lblInvoices As Label = CType(row.FindControl("lblInvoices"), Label)
+            Dim txtInvoice As TextBox = CType(row.FindControl("txtInvoice"), TextBox)
+            If lblTransactionID.Text = String.Empty Then
+                Dim invoices() As String = lblInvoices.Text.ToString.Split(",")
+                For i As Integer = 0 To invoices.Length - 1
+                    If invoices(i) <> "" Then
+                        If IsTransactionValid(invoices(i).Split("|")(0)) = False Then
+                            Me.lblError.Text = "The Invoice No. (" & invoices(i).Split("|")(0) & ") is not valid!"
+                            Exit Sub
+                        End If
+                    End If
+                Next
+
+            End If
+            If _objInvoice.UpdateRVInvoice(lblInvoices.Text, CType(e.CommandArgument, Int64)) Then
+                Session("InvoiceNos") = Nothing
+                FillJVInvoice()
+                BindGridAdvance()
+            Else
+                lblError.Text = "Error: Failed to Update Invoice No. in Receipt Voucher!"
+                Exit Sub
+            End If
+        End If
+    End Sub
+    Protected Sub gvUnReconciled_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvUnReconciled.RowCommand
+        If e.CommandName = "updateinvoice" Then
+            Me.lblError.Text = ""
+            Dim row As GridViewRow = CType(CType(e.CommandSource, Button).NamingContainer, GridViewRow)
+            Dim lblInvoices As Label = CType(row.FindControl("lblInvoices"), Label)
+            Dim txtInvoice As TextBox = CType(row.FindControl("txtInvoice"), TextBox)
+            Dim invoices() As String = lblInvoices.Text.ToString.Split(",")
+            Dim Type As String = row.Cells(1).Text
+            For i As Integer = 0 To invoices.Length - 1
+                If invoices(i) <> "" Then
+                    If IsTransactionValid(invoices(i).Split("|")(0)) = False Then
+                        Me.lblError.Text = "The Invoice No. (" & invoices(i).Split("|")(0) & ") is not valid!"
+                        Exit Sub
+                    End If
+                End If
+            Next
+            If Type.StartsWith("JV") Then
+                If Not _objInvoice.UpdateJVInvoice(lblInvoices.Text, CType(e.CommandArgument, Int64)) Then
+                    lblError.Text = "Error: Failed to Update Invoice No. in Journal Voucher!"
+                    Exit Sub
+                End If
+            Else
+                If Not _objInvoice.UpdateRVInvoice(lblInvoices.Text, CType(e.CommandArgument, Int64)) Then
+                    lblError.Text = "Error: Failed to Update Invoice No. in Receipt Voucher!"
+                    Exit Sub
+                End If
+            End If
+            Session("InvoiceNos") = Nothing
+            FillJVInvoice()
+            BindGridUnReconciled()
+        End If
+    End Sub
+    Protected Sub gvAgingAdvance_RowDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewRowEventArgs) Handles gvAgingAdvance.RowDataBound
+        If e.Row.RowType = DataControlRowType.DataRow Then
+            Dim lblInvoices As Label = CType(e.Row.FindControl("lblInvoices"), Label)
+            Dim drv As DataRowView = CType(e.Row.DataItem, DataRowView)
+            Dim gv As GridView = CType(e.Row.FindControl("gv_Invoice"), GridView)
+            Dim dt As DataTable
+            dt = CreateTable()
+            If lblInvoices.Text = String.Empty Then
+                dt.Rows.Add(dt.NewRow())
+                gv.DataSource = dt
+                gv.DataBind()
+                Dim columnCount As Integer = gv.Rows(0).Cells.Count
+                gv.Rows(0).Visible = False
+            Else
+                Dim invoices() As String = lblInvoices.Text.ToString.Split(",")
+               
+                For i As Integer = 0 To invoices.Length - 1
+                    Dim row As DataRow = dt.NewRow()
+                    If invoices(i).Split("|").Length = 1 Then
+                        row("Invoice_No") = invoices(i).Split("|")(0)
+                        row("Adjusted_Amount") = "0.00"
+                    Else
+                        row("Invoice_No") = invoices(i).Split("|")(0)
+                        row("Adjusted_Amount") = invoices(i).Split("|")(1)
+                    End If
+                    dt.Rows.Add(row)
+                Next
+                gv.DataSource = dt
+                gv.DataBind()
+            End If
+            Dim autoextender As AjaxControlToolkit.AutoCompleteExtender
+            autoextender = CType(gv.FooterRow.FindControl("ace"), AjaxControlToolkit.AutoCompleteExtender)
+            autoextender.ContextKey = e.Row.Cells(0).Text
+            autoextender.CompletionListElementID = String.Concat("GVAutoComplete_", drv("RV_Detail_ID"))
+            If e.Row.Cells(4).Text <> "&nbsp;" Then
+                e.Row.Cells(4).Text = String.Format("{0:N}", Math.Round(CDbl(e.Row.Cells(4).Text), 2, MidpointRounding.AwayFromZero))
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvUnReconciled_RowDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewRowEventArgs) Handles gvUnReconciled.RowDataBound
+        If e.Row.RowType = DataControlRowType.DataRow Then
+            Dim drv As DataRowView = CType(e.Row.DataItem, DataRowView)
+            Dim gv As GridView = CType(e.Row.FindControl("gv_Invoice"), GridView)
+            Dim dt As DataTable
+            dt = CreateTable()
+            dt.Rows.Add(dt.NewRow())
+            gv.DataSource = dt
+            gv.DataBind()
+            Dim columnCount As Integer = gv.Rows(0).Cells.Count
+            gv.Rows(0).Visible = False
+            Dim autoextender As AjaxControlToolkit.AutoCompleteExtender
+            autoextender = CType(gv.FooterRow.FindControl("ace"), AjaxControlToolkit.AutoCompleteExtender)
+            autoextender.ContextKey = e.Row.Cells(0).Text
+            autoextender.CompletionListElementID = String.Concat("GVUnreconciledAutoComplete_", drv("Detail_ID"))
+            If e.Row.Cells(4).Text <> "&nbsp;" Then
+                e.Row.Cells(4).Text = String.Format("{0:N2}", Math.Round(CDbl(e.Row.Cells(4).Text), 2, MidpointRounding.AwayFromZero))
+            End If
+        End If
+    End Sub
+    Function CreateTable() As DataTable
+        Dim objDataTable As New DataTable
+        objDataTable.Columns.Add("Invoice_No", Type.GetType("System.String"))
+        objDataTable.Columns.Add("Adjusted_Amount", Type.GetType("System.Double"))
+        Return objDataTable
+    End Function
+
+    <WebMethod()> _
+  <Script.Services.ScriptMethod()> _
+Public Shared Function GetTransactionList( _
+ByVal prefixText As String, _
+ByVal count As Integer, ByVal contextKey As String) As String()
+        Dim dt As DataTable
+        Dim dv As DataView
+        dt = HttpContext.Current.Session("InvoiceNos")
+        dv = dt.Copy.DefaultView
+        dv.RowFilter = "Transaction_ID like '" & prefixText & "%' and COA_ID='" & contextKey & "'"
+
+        'dv.RowFilter = "Transaction_ID like '" & prefixText & "%' "
+        dv.Sort = "Transaction_ID Asc"
+
+        Dim suggestions As List(Of String) = New List(Of String)
+        Dim indx As Integer = 0
+        For Each dvr As DataRowView In dv
+            If dvr.Item("Transaction_ID").ToString.StartsWith(prefixText, StringComparison.OrdinalIgnoreCase) Then
+                If indx <= count Then
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(String.Concat(dvr.Item("Transaction_ID"), " ", String.Format("{0:F2}", dvr.Item("Amount"))), dvr.Item("Transaction_ID")))
+                    indx += 1
+                End If
+            End If
+        Next
+        Return suggestions.ToArray()
+    End Function
+    Public Sub txtInvoice_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim txtInvoice As TextBox = CType(sender, TextBox)
+        Dim hdnTransactionID As HiddenField
+        hdnTransactionID = txtInvoice.NamingContainer.FindControl("hdnTransactionid") 'txtInvoice.Parent.NamingContainer.Parent.NamingContainer.Parent.FindControl("hdnTransactionid")
+
+        FillJVInvoice()
+        If IsTransactionValid(txtInvoice.Text) Then
+            hdnTransactionID.Value = txtInvoice.Text.Trim
+            Me.lblError.Text = ""
+        Else
+            Me.lblError.Text = String.Concat(txtInvoice.Text, " is not valid Invoice No.!")
+
+        End If
+    End Sub
+
+    Public Sub txtUnreconciledInvoice_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim txtInvoice As TextBox = CType(sender, TextBox)
+        Dim hdnTransactionID As HiddenField
+        hdnTransactionID = txtInvoice.NamingContainer.FindControl("hdnTransactionid") 'txtInvoice.Parent.NamingContainer.Parent.NamingContainer.Parent.FindControl("hdnTransactionid")
+        FillJVInvoice()
+        If IsTransactionValid(txtInvoice.Text) Then
+            hdnTransactionID.Value = txtInvoice.Text.Trim
+            Me.lblError.Text = ""
+        Else
+            Me.lblError.Text = String.Concat(txtInvoice.Text, " is not valid Invoice No.!")
+        End If
+    End Sub
+
+    Function IsTransactionValid(ByVal InvoiceNo As String) As Boolean
+        Dim dt As DataTable
+        dt = HttpContext.Current.Session("InvoiceNos")
+        If dt Is Nothing Then
+            FillJVInvoice()
+        End If
+        Dim foundRows As DataRow() = _
+         dt.Select("Transaction_ID='" & InvoiceNo & "'", "", DataViewRowState.OriginalRows)
+        If foundRows.Length <= 0 Then
+            Return False
+        Else
+            Return True
+        End If
+    End Function
+
+    Protected Sub btnExport_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnExport.Click
+        GridViewExportUtil.Export("agingreport.xls", Me.gvAgingReceived)
+    End Sub
+    Public Overrides Sub VerifyRenderingInServerForm(ByVal control As Control)
+        Return
+    End Sub
+
+
+    <WebMethod()> _
+   <Script.Services.ScriptMethod()> _
+Public Shared Function GetCOAList( _
+ByVal prefixText As String, _
+ByVal count As Integer) As String()
+        Dim suggestions As List(Of String) = New List(Of String)
+        Dim objInvoice As New InvoiceBusinessObject
+        Dim rst As Result
+        rst = objInvoice.GetCOAList(prefixText)
+        If rst.IsSuccessful Then
+            Dim dv As DataView = rst.ResultSet.Tables(0).DefaultView
+            If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                Dim indx As Integer = 0
+                For Each dvr As DataRowView In dv
+                    'If dvr.Item("COA_Name").ToString.StartsWith(prefixText, StringComparison.OrdinalIgnoreCase) Then
+                    If indx <= count Then
+                        suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("COA_Name"), dvr.Item("COA_ID_Prefix")))
+                        indx += 1
+                    Else
+                        Exit For
+                    End If
+                    'End If
+                Next
+            End If
+        End If
+        Return suggestions.ToArray()
+    End Function
+
+    
+    Public Sub txtCustomer_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim COA_Name As String = CType(sender, TextBox).Text
+        Dim COA_ID As String = ""
+        If IsCOAValid(COA_Name, COA_ID) Then
+            hdnCOAID.Value = COA_ID
+            Me.lblError.Text = ""
+        Else
+            Me.lblError.Text = "The COA/Customer does not exist!"
+            Exit Sub
+        End If
+    End Sub
+
+    Function IsCOAValid(ByVal COA_Name As String, Optional ByRef COA_ID As String = "") As Boolean
+        Dim dt As DataTable
+        Dim rst As Result
+        rst = _objInvoice.FindCOA(COA_Name)
+        If rst.IsSuccessful Then
+            dt = rst.ResultSet.Tables(0)
+            If dt.Rows.Count > 0 Then
+                COA_ID = dt.Rows(0)("COA_ID")
+                Return True
+            End If
+        End If
+        Return False
+    End Function
+
+
+End Class

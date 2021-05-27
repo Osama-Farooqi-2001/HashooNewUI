@@ -1,0 +1,409 @@
+Imports Comstar.Modules.Common
+Imports Comstar.Security.SecurityBOL
+Imports System.Data
+Imports System.Data.SqlClient
+
+Imports System.Data.SqlTypes
+
+Partial Class SetupTransactionsApprovalStatusChange
+    Inherits System.Web.UI.Page
+
+#Region "Declarations"
+    Public TASCBO As TransactionsApprovalStatusChangeBusinessObject
+    Private FormID As Integer = 147
+#End Region
+
+#Region "Procedures"
+
+    Public Sub fillGVForm()
+        
+
+        TASCBO.Prefix = txtTransactionID.Text.Trim.Substring(0, 3)
+
+        If TASCBO.Prefix.Substring(0, 2) = "JV" Or TASCBO.Prefix.Substring(0, 2) = "PV" Or TASCBO.Prefix.Substring(0, 2) = "RV" Or TASCBO.Prefix = "BPV" Then
+            TASCBO.Prefix = TASCBO.Prefix.Substring(0, 2)
+
+            If IsPosted() Then
+                Me.lblError.Visible = True
+                Me.lblError.Text = "The Transaction is Posted, please enter un-posted transaction!"
+                Exit Sub
+            End If
+        End If
+
+        Dim rst As Result = TASCBO.GetTransactionsStatusData(Me.txtTransactionID.Text.Trim, TASCBO.Prefix)
+
+        If rst.IsSuccessful Then
+            If rst.ResultSet.Tables.Count = 0 Then
+                Me.lblError.Visible = True
+                Me.lblError.Text = rst.Message
+                Return
+            End If
+            Me.lblError.Text = ""
+            Session("TASCBO") = Me.TASCBO
+            Me.LoadFormStatusData(rst)
+        Else
+            Me.lblError.Visible = True
+            Me.lblError.Text = rst.Message
+            Return
+        End If
+        Me.btnSave.Visible = True
+    End Sub
+
+    Protected Sub LoadFormStatusData(ByVal rst As Result)
+        If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+            Me.lblError.Visible = True
+            Me.lblError.Text = "The Transaction ID is invalid or may be approved finally and closed, so it can't be modified!"
+            Exit Sub
+        End If
+
+        Me.TASCBO = Session("TASCBO")
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved1_By_ID")) Then
+            Me.TASCBO.StatusApproved1ByID = rst.ResultSet.Tables(0).Rows(0)("Approved1_By_ID")
+            Me.TASCBO.StatusApproved1Date = rst.ResultSet.Tables(0).Rows(0)("Approved1_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved1_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved1_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved2_By_ID")) Then
+            Me.TASCBO.StatusApproved2ByID = rst.ResultSet.Tables(0).Rows(0)("Approved2_By_ID")
+            Me.TASCBO.StatusApproved2Date = rst.ResultSet.Tables(0).Rows(0)("Approved2_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved2_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved2_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved3_By_ID")) Then
+            Me.TASCBO.StatusApproved3ByID = rst.ResultSet.Tables(0).Rows(0)("Approved3_By_ID")
+            Me.TASCBO.StatusApproved3Date = rst.ResultSet.Tables(0).Rows(0)("Approved3_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved3_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved3_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved4_By_ID")) Then
+            Me.TASCBO.StatusApproved4ByID = rst.ResultSet.Tables(0).Rows(0)("Approved4_By_ID")
+            Me.TASCBO.StatusApproved4Date = rst.ResultSet.Tables(0).Rows(0)("Approved4_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved4_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved4_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved5_By_ID")) Then
+            Me.TASCBO.StatusApproved5ByID = rst.ResultSet.Tables(0).Rows(0)("Approved5_By_ID")
+            Me.TASCBO.StatusApproved5Date = rst.ResultSet.Tables(0).Rows(0)("Approved5_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved5_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved5_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved6_By_ID")) Then
+            Me.TASCBO.StatusApproved6ByID = rst.ResultSet.Tables(0).Rows(0)("Approved6_By_ID")
+            Me.TASCBO.StatusApproved6Date = rst.ResultSet.Tables(0).Rows(0)("Approved6_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved6_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved6_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved7_By_ID")) Then
+            Me.TASCBO.StatusApproved7ByID = rst.ResultSet.Tables(0).Rows(0)("Approved7_By_ID")
+            Me.TASCBO.StatusApproved7Date = rst.ResultSet.Tables(0).Rows(0)("Approved7_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved7_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved7_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved8_By_ID")) Then
+            Me.TASCBO.StatusApproved8ByID = rst.ResultSet.Tables(0).Rows(0)("Approved8_By_ID")
+            Me.TASCBO.StatusApproved8Date = rst.ResultSet.Tables(0).Rows(0)("Approved8_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved8_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved8_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved9_By_ID")) Then
+            Me.TASCBO.StatusApproved9ByID = rst.ResultSet.Tables(0).Rows(0)("Approved9_By_ID")
+            Me.TASCBO.StatusApproved9Date = rst.ResultSet.Tables(0).Rows(0)("Approved9_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved9_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved9_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved10_By_ID")) Then
+            Me.TASCBO.StatusApproved10ByID = rst.ResultSet.Tables(0).Rows(0)("Approved10_By_ID")
+            Me.TASCBO.StatusApproved10Date = rst.ResultSet.Tables(0).Rows(0)("Approved10_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved10_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved10_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved11_By_ID")) Then
+            Me.TASCBO.StatusApproved11ByID = rst.ResultSet.Tables(0).Rows(0)("Approved11_By_ID")
+            Me.TASCBO.StatusApproved11Date = rst.ResultSet.Tables(0).Rows(0)("Approved11_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved11_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved11_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved12_By_ID")) Then
+            Me.TASCBO.StatusApproved12ByID = rst.ResultSet.Tables(0).Rows(0)("Approved12_By_ID")
+            Me.TASCBO.StatusApproved12Date = rst.ResultSet.Tables(0).Rows(0)("Approved12_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved12_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved12_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Approved13_By_ID")) Then
+            Me.TASCBO.StatusApproved13ByID = rst.ResultSet.Tables(0).Rows(0)("Approved13_By_ID")
+            Me.TASCBO.StatusApproved13Date = rst.ResultSet.Tables(0).Rows(0)("Approved13_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Approved13_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Approved13_By_ID") = 0
+        End If
+
+        If Not IsDBNull(rst.ResultSet.Tables(0).Rows(0)("Received_By_ID")) Then
+            Me.TASCBO.StatusReceivedByID = rst.ResultSet.Tables(0).Rows(0)("Received_By_ID")
+            Me.TASCBO.StatusReceivedDate = rst.ResultSet.Tables(0).Rows(0)("Received_Date")
+            rst.ResultSet.Tables(0).Rows(0)("Received_By_ID") = 1
+        Else
+            rst.ResultSet.Tables(0).Rows(0)("Received_By_ID") = 0
+        End If
+
+        Me.gvForms.Visible = True
+        Me.gvForms.DataSource = rst.ResultSet.Tables(0)
+        Me.gvForms.DataBind()
+        Session("TASCBO") = Me.TASCBO
+
+        For Each row As GridViewRow In Me.gvForms.Rows
+            If rst.ResultSet.Tables(0).Rows(0)("Approved1_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved1ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved2_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved2ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved3_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved3ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved4_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved4ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved5_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved5ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved6_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved6ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved7_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved7ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved8_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved8ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved9_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved9ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved10_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved10ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved11_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved11ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved12_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved12ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Approved13_By_ID") = 0 Then
+                CType(row.FindControl("chkApproved13ByID"), CheckBox).Enabled = False
+            End If
+
+            If rst.ResultSet.Tables(0).Rows(0)("Received_By_ID") = 0 Then
+                CType(row.FindControl("chkReceivedByID"), CheckBox).Enabled = False
+            End If
+        Next
+    End Sub
+
+    Protected Function IsPosted() As Boolean
+        Dim rst As Result
+
+        rst = TASCBO.GetPostStatus(Me.txtTransactionID.Text.Trim, ViewState("Prefix"))
+
+        If rst.IsSuccessful Then
+            Return rst.ResultSet.Tables(0).Rows(0)("Is_Posted")
+            Exit Function
+        Else
+            Me.lblError.Visible = True
+            Me.lblError.Text = rst.Message
+            Return False
+        End If
+
+    End Function
+
+#End Region
+
+#Region "events"
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Master.FindControl("MenuPlaceHolder").Visible = True
+        TASCBO = New TransactionsApprovalStatusChangeBusinessObject
+        If Not Page.IsPostBack Then
+            Me.btnSave.Visible = False
+            Session("UserName") = User.Identity.Name
+            Dim blnLogin As Boolean = False
+            Dim userBO As New LoginBusinessObject()
+            Dim rst As Result
+            If Session("SecurityUserRights") Is Nothing Then
+                rst = userBO.GetUserRights(User.Identity.Name, Modules.Security)
+                If rst.IsSuccessful Then
+                    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                        Session("SecurityUserRights") = rst.ResultSet.Tables(0)
+                        blnLogin = True
+                    Else
+                        blnLogin = False
+                    End If
+                End If
+            Else
+                blnLogin = True
+            End If
+            If Not blnLogin Then
+                Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+                Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                Exit Sub
+            End If
+
+            If UtilityMethods.IsRightAllowed(Session("SecurityUserRights"), FormID, "CanPrepare") = False Then
+                Me.btnSave.Enabled = False
+                If UtilityMethods.IsRightAllowed(Session("SecurityUserRights"), FormID, "CanView") = False Then
+                    Response.Redirect("../default.aspx", True)
+                End If
+            Else
+                Me.btnSave.Enabled = True
+            End If
+
+        End If
+    End Sub
+
+    Protected Sub btnSearch_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        If txtTransactionID.Text.Trim.Length = 0 Then
+            Exit Sub
+        End If
+        fillGVForm()
+
+    End Sub
+
+    Protected Sub btnSave_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Me.TASCBO = Session("TASCBO")
+
+        For Each row As GridViewRow In Me.gvForms.Rows
+            Me.TASCBO.TransactionID = row.Cells(0).Text
+
+            If CType(row.FindControl("chkStatus"), CheckBox).Checked = False Then
+                TASCBO.StatusID = 0
+            ElseIf CType(row.FindControl("chkStatus"), CheckBox).Checked = True Then
+                TASCBO.StatusID = 1
+            End If
+
+            If CType(row.FindControl("chkApproved1ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved1ByID = ""
+                TASCBO.StatusApproved1Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved2ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved2ByID = ""
+                TASCBO.StatusApproved2Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved3ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved3ByID = ""
+                TASCBO.StatusApproved3Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved4ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved4ByID = ""
+                TASCBO.StatusApproved4Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved5ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved5ByID = ""
+                TASCBO.StatusApproved5Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved6ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved6ByID = ""
+                TASCBO.StatusApproved6Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved7ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved7ByID = ""
+                TASCBO.StatusApproved7Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved8ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved8ByID = ""
+                TASCBO.StatusApproved8Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved9ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved9ByID = ""
+                TASCBO.StatusApproved9Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved10ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved10ByID = ""
+                TASCBO.StatusApproved10Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved11ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved11ByID = ""
+                TASCBO.StatusApproved11Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved12ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved12ByID = ""
+                TASCBO.StatusApproved12Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkApproved13ByID"), CheckBox).Checked = False Then
+                TASCBO.StatusApproved13ByID = ""
+                TASCBO.StatusApproved13Date = Nothing
+            End If
+
+            If CType(row.FindControl("chkReceivedByID"), CheckBox).Checked = False Then
+                TASCBO.StatusReceivedByID = ""
+                TASCBO.StatusReceivedDate = Nothing
+            End If
+        Next
+
+        Dim rst As Result = TASCBO.UpdateTransactionsStatusMaster()
+
+        If rst.IsSuccessful Then
+            Me.lblError.Text = ""
+            Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel5, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+            Me.gvForms.DataSource = Nothing
+            Me.gvForms.DataBind()
+            Me.btnSave.Visible = False
+        Else
+            Me.lblError.Visible = True
+            Me.lblError.Text = rst.Message
+            Return
+        End If
+    End Sub
+
+#End Region
+End Class

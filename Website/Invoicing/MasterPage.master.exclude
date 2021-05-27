@@ -1,0 +1,120 @@
+<%@ Master Language="VB" CodeFile="MasterPage.master.vb" Inherits="MasterPage" %>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head id="head1" runat="server">
+     <title>.::: Procure-To-Pay :::.
+        <%=Session("UserName")%></title>
+<%--    <link href="../App_Themes/Main/styles.css" rel="stylesheet" />
+    <link href="../App_Themes/Main/Accordion.css" rel="stylesheet" />--%>
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+
+  <%--  <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+    </asp:ContentPlaceHolder>
+
+    <asp:ContentPlaceHolder ID="head2" runat="server">
+    </asp:ContentPlaceHolder>--%>
+
+</head>
+<body>
+    <form id="mainForm" runat="server" autocomplete="off">
+        <asp:ToolkitScriptManager runat="Server" ID="tsmMain">
+            <Scripts>
+                <asp:ScriptReference Path="~/Scripts/jquery-1.7.2.min.js" />
+                <asp:ScriptReference Path="~/Scripts/BlockUI/jquery.blockUI.js" />
+                <asp:ScriptReference Path="~/Scripts/modernizr.custom.29473.js" />
+                <asp:ScriptReference Path="~/Scripts/DropDown/jquery-CompanyDropDown.js" />
+                <asp:ScriptReference Path="~/Scripts/DropDown/jquery-DropDown.js" />
+            </Scripts>
+        </asp:ToolkitScriptManager>
+        <div id="main-header">
+            <div class="main-header-background">
+            </div>
+            <div class="inner-header">
+                <div class="left">
+                    <div class="logo">
+                    </div>
+                    <asp:ContentPlaceHolder ID="LoginPlaceHolder" runat="server">
+                    </asp:ContentPlaceHolder>
+                </div>
+                <div class="middle">
+                    <h1> Procure To Pay Solution
+                    </h1>
+                </div>
+                <%--<div class="right" style="background-color:#ccc ; line-height:25px; text-align:center;">--%>
+                <div class="right" style="line-height:25px; text-align:center;">
+                    <asp:LoginView ID="LoginView2" runat="server">
+                        <LoggedInTemplate>
+                            <div class="user-status">
+                                <asp:LoginName ID="LoginName1" runat="server" ForeColor="#000"
+                                    Font-Size="12px" FormatString="{0}" />
+                                <asp:Label ID="lblLoginEmployeeName" runat="server" Font-Size="12px" ForeColor="#000"></asp:Label>
+                                <span>|</span>
+                                <asp:LoginStatus ID="LoginStatus1" runat="server" Font-Size="12px" ForeColor="#000"
+                                    LogoutText="Sign Out" LoginText="Sign In" OnLoggingOut="LoginStatus_LoggingOut" />
+                            </div>
+                           <%-- <select id="ddlCompany">
+                                <option value="0">Company 1</option>
+                                <option value="1">Company 2</option>
+                                <option value="2">Company 3</option>
+                            </select>--%>
+
+                            <div class="clear"></div>
+                          <%--  <div class="user-info">
+                                <asp:Label ID="lblCompanyName" runat="server" Text="Company Name" ForeColor="White"
+                                    Font-Bold="true" Font-Size="13px"></asp:Label>
+                            </div>--%>
+                        </LoggedInTemplate>
+                        <AnonymousTemplate>
+                            <asp:LoginStatus ID="LoginStatus1" runat="server" ForeColor="blue" Font-Size="12px"
+                                LoginText="Sign In" />
+                        </AnonymousTemplate>
+                    </asp:LoginView>
+                </div>
+            </div>
+        </div>
+        <div id="navigation" class="navigation">
+            <asp:ContentPlaceHolder ID="MenuPlaceHolder" runat="server">
+                <asp:LoginView ID="LoginView1" runat="server">
+                    <LoggedInTemplate>
+                        <asp:Menu ID="LoggedInMenu" runat="server" DataSourceID="sdsMenu" OnMenuItemDataBound="LoggedInMenu_MenuItemDataBound"
+                            Orientation="Horizontal">
+                        </asp:Menu>
+                        <asp:SiteMapDataSource ID="sdsMenu" runat="server" SiteMapProvider="InvoicingSiteMapProvider" ShowStartingNode="false" />
+                    </LoggedInTemplate>
+                    <AnonymousTemplate>
+                    </AnonymousTemplate>
+                </asp:LoginView>
+            </asp:ContentPlaceHolder>
+        </div>
+        <div class="clear"></div>
+        <div id="content-wrapper">
+            <div class="content">
+                <asp:ContentPlaceHolder ID="BodyContentPlaceHolder" runat="server">
+                </asp:ContentPlaceHolder>
+            </div>
+        </div>
+        <script type="text/javascript">
+            $(document).ready(function () {
+                Sys.WebForms.PageRequestManager.getInstance().add_beginRequest(BeginRequestHandler);
+                Sys.WebForms.PageRequestManager.getInstance().add_endRequest(EndRequestHandler);
+                Sys.WebForms.PageRequestManager.getInstance().add_pageLoaded(PageLoaded);
+                $('#ddlCompany').ddslick();
+                $(".chzn-select").chosen();
+                $(".chzn-select-deselect").chosen({ allow_single_deselect: true });
+                function BeginRequestHandler(sender, args) {
+                    $('#content-wrapper').block();
+                }
+                function EndRequestHandler(sender, args) {
+                    $('#content-wrapper').unblock();
+                }
+                function PageLoaded(sender, args) {
+                    $(".chzn-select").chosen();
+                    $(".chzn-select-deselect").chosen({ allow_single_deselect: true });
+                }
+            });
+        </script>
+    </form>
+</body>
+</html>

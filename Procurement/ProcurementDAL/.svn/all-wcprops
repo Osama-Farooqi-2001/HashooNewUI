@@ -1,0 +1,59 @@
+K 25
+svn:wc:ra_dav:version-url
+V 65
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementDAL
+END
+AdministrativeMaterialRequestDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 109
+/svn/CDNS/!svn/ver/72/ERPSolution/trunk/Procurement/ProcurementDAL/AdministrativeMaterialRequestDataObject.vb
+END
+MaterialProcurementRequestDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 106
+/svn/CDNS/!svn/ver/72/ERPSolution/trunk/Procurement/ProcurementDAL/MaterialProcurementRequestDataObject.vb
+END
+ProcurementDAL.vbproj
+K 25
+svn:wc:ra_dav:version-url
+V 88
+/svn/CDNS/!svn/ver/72/ERPSolution/trunk/Procurement/ProcurementDAL/ProcurementDAL.vbproj
+END
+PurchaseOrderReportDataObjectOld.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementDAL/PurchaseOrderReportDataObjectOld.vb
+END
+RoleDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementDAL/RoleDataObject.vb
+END
+PurchaseOrderReportDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/72/ERPSolution/trunk/Procurement/ProcurementDAL/PurchaseOrderReportDataObject.vb
+END
+PurchaseOrderDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/72/ERPSolution/trunk/Procurement/ProcurementDAL/PurchaseOrderDataObject.vb
+END
+SystemActivityDataObject.vb.vb
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementDAL/SystemActivityDataObject.vb.vb
+END
+UserActivityReportDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 97
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementDAL/UserActivityReportDataObject.vb
+END

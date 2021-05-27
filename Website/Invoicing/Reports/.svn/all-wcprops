@@ -1,0 +1,377 @@
+K 25
+svn:wc:ra_dav:version-url
+V 64
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports
+END
+CommercialInvoiceReportParam.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceReportParam.aspx
+END
+ServiceInvoiceSourceServiceReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 102
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceSourceServiceReport.rpt
+END
+CommercialInvoiceSalesReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 97
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceSalesReport.rpt
+END
+SalesTaxInvoiceItemReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/SalesTaxInvoiceItemReport.rpt
+END
+CreditNoteAdjustmentDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CreditNoteAdjustmentDetailReport.rpt
+END
+ServiceInvoiceRentalReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 95
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceRentalReport.rpt
+END
+ServiceInvoiceReport.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceReport.aspx
+END
+ServiceInvoiceRentalLinkDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 106
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceRentalLinkDetailReport.rpt
+END
+CommercialInvoiceReportParam.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceReportParam.aspx.vb
+END
+SalesTaxInvoiceReportParam.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/SalesTaxInvoiceReportParam.aspx
+END
+ServiceInvoiceReport.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceReport.aspx.vb
+END
+AgingReport.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/65/ERPSolution/trunk/Website/Invoicing/Reports/AgingReport.aspx
+END
+CommercialInvoiceReport.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceReport.aspx
+END
+ServiceInvoiceServiceReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceServiceReport.rpt
+END
+ServiceInvoiceSourceReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceSourceReport.rpt
+END
+ServiceInvoiceServiceLinkDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 107
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceServiceLinkDetailReport.rpt
+END
+CreditNoteReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 86
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/CreditNoteReport.rpt
+END
+AgingReport.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 85
+/svn/CDNS/!svn/ver/65/ERPSolution/trunk/Website/Invoicing/Reports/AgingReport.aspx.vb
+END
+UserActivityReport.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 88
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/UserActivityReport.aspx
+END
+ServiceInvoiceSourceRentalReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceSourceRentalReport.rpt
+END
+ServiceInvoiceReportParam.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 95
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceReportParam.aspx
+END
+CommercialInvoiceSIServiceReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceSIServiceReport.rpt
+END
+UserActivityReport.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 91
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/UserActivityReport.aspx.vb
+END
+MemorandumInvoiceSalesReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 97
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceSalesReport.rpt
+END
+ServiceInvoiceSourceReport.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceSourceReport.aspx.vb
+END
+CommercialInvoiceAdjustmentDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceAdjustmentDetailReport.rpt
+END
+CreditNoteReport.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 89
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CreditNoteReport.aspx.vb
+END
+CommercialInvoiceSISRentalLinkDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 111
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceSISRentalLinkDetailReport.rpt
+END
+MemorandumInvoiceReportParam.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceReportParam.aspx.vb
+END
+MemorandumInvoiceReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceReport.rpt
+END
+MemorandumInvoiceSISServiceLinkDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 113
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceSISServiceLinkDetailReport.rpt
+END
+BillingHistory.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 87
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/BillingHistory.aspx.vb
+END
+MemorandumInvoiceSIRentalReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceSIRentalReport.rpt
+END
+ServiceInvoiceSourceReportParam.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceSourceReportParam.aspx
+END
+MemorandumInvoiceReport.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceReport.aspx
+END
+CreditNoteReportParam.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 91
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CreditNoteReportParam.aspx
+END
+CreditNoteSaleReturnDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CreditNoteSaleReturnDetailReport.rpt
+END
+CommercialInvoiceSISServiceLinkDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 112
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceSISServiceLinkDetailReport.rpt
+END
+CommercialInvoiceSIRentalReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceSIRentalReport.rpt
+END
+ServiceInvoiceSourceReportParam.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 104
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceSourceReportParam.aspx.vb
+END
+CommercialInvoiceOtherItemDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 107
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceOtherItemDetailReport.rpt
+END
+MemorandumInvoiceReport.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceReport.aspx.vb
+END
+CreditNoteReportParam.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CreditNoteReportParam.aspx.vb
+END
+SalesTaxInvoiceBankReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/SalesTaxInvoiceBankReport.rpt
+END
+MemorandumInvoiceSIServiceReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceSIServiceReport.rpt
+END
+SalesTaxInvoiceReportParam.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/SalesTaxInvoiceReportParam.aspx.vb
+END
+ServiceInvoiceDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceDetailReport.rpt
+END
+SalesTaxInvoiceReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 91
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/SalesTaxInvoiceReport.rpt
+END
+SalesTaxInvoiceItemTaxReport.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/SalesTaxInvoiceItemTaxReport.aspx
+END
+CommercialInvoiceReport.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoiceReport.aspx.vb
+END
+CommercialInvoicelReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/CommercialInvoicelReport.rpt
+END
+ServiceInvoiceSourceReport.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceSourceReport.aspx
+END
+CreditNoteReport.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 86
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/CreditNoteReport.aspx
+END
+MemorandumInvoiceSISRentalLinkDetailReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 112
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceSISRentalLinkDetailReport.rpt
+END
+SalesTaxInvoiceReport.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 91
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/SalesTaxInvoiceReport.aspx
+END
+MemorandumInvoiceReportParam.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/MemorandumInvoiceReportParam.aspx
+END
+SalesTaxInvoiceItemTaxReport.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/SalesTaxInvoiceItemTaxReport.aspx.vb
+END
+ServiceInvoiceBankReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceBankReport.rpt
+END
+ServiceInvoiceReportParam.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceReportParam.aspx.vb
+END
+BillingHistory.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 84
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/BillingHistory.aspx
+END
+SalesTaxInvoiceReport.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Invoicing/Reports/SalesTaxInvoiceReport.aspx.vb
+END
+ServiceInvoiceReport.rpt
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/20/ERPSolution/trunk/Website/Invoicing/Reports/ServiceInvoiceReport.rpt
+END

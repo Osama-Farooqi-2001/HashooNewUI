@@ -1,0 +1,95 @@
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses
+END
+Issue_Detail.vb
+K 25
+svn:wc:ra_dav:version-url
+V 110
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Issue_Detail.vb
+END
+Receipt_Detail.vb
+K 25
+svn:wc:ra_dav:version-url
+V 112
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Receipt_Detail.vb
+END
+MRR_Detail.vb
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/MRR_Detail.vb
+END
+Supplier_Setup.vb
+K 25
+svn:wc:ra_dav:version-url
+V 112
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Supplier_Setup.vb
+END
+Expense_Type_Setup_OLD.vb
+K 25
+svn:wc:ra_dav:version-url
+V 120
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Expense_Type_Setup_OLD.vb
+END
+Current_Balance_Detail_Setup.vb
+K 25
+svn:wc:ra_dav:version-url
+V 125
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Current_Balance_Detail_Setup.vb
+END
+User_Activity_Detail_setup.vb
+K 25
+svn:wc:ra_dav:version-url
+V 123
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/User_Activity_Detail_setup.vb
+END
+TransactionStatusBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 129
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/TransactionStatusBusinessObject.vb
+END
+Inspection_Detail.vb
+K 25
+svn:wc:ra_dav:version-url
+V 115
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Inspection_Detail.vb
+END
+Category_Detail.vb
+K 25
+svn:wc:ra_dav:version-url
+V 113
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Category_Detail.vb
+END
+MaterialDispatch_Detail.vb
+K 25
+svn:wc:ra_dav:version-url
+V 121
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/MaterialDispatch_Detail.vb
+END
+clsSetup.vb
+K 25
+svn:wc:ra_dav:version-url
+V 105
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/clsSetup.vb
+END
+Financial_Year_Process.vb
+K 25
+svn:wc:ra_dav:version-url
+V 120
+/svn/CDNS/!svn/ver/35/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Financial_Year_Process.vb
+END
+Assign_Service_Item_Setup.vb
+K 25
+svn:wc:ra_dav:version-url
+V 122
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Assign_Service_Item_Setup.vb
+END
+Current_Balance_Setup.vb
+K 25
+svn:wc:ra_dav:version-url
+V 118
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Inventory/InventoryBOL/ApplicationDAL/InventoryClasses/Current_Balance_Setup.vb
+END

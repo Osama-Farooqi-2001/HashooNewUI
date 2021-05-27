@@ -1,0 +1,17 @@
+
+/****** Object:  StoredProcedure [dbo].[SP_INSERT_OLD_PASSWORD]    Script Date: 2/28/2018 4:11:33 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_INSERT_OLD_PASSWORD_REMOTE]
+@User_ID VARCHAR(50),
+@Old_Password VARCHAR(128),
+@Date DATETIME
+
+AS
+BEGIN
+INSERT INTO dbo.Password_History VALUES (@User_ID,@Old_Password,@Date)
+END
+
+

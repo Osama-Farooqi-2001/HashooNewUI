@@ -1,0 +1,144 @@
+Imports System.Data.SqlClient
+Imports Comstar.Modules.Common
+Public Class BranchDataObject
+    Private objDataBase As SqlDataAccessLayer
+    Public Sub New(ByVal connectionString As String)
+        objDataBase = New SqlDataAccessLayer(connectionString)
+    End Sub
+
+#Region "Procedure"
+
+    Public Function InsertRecord(ByVal data As ArrayList) As String
+        Dim _RetVal As String
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Branch_Name", SqlDbType.VarChar).Value = data(0)
+            objCommand.Parameters.Add("@Company_ID", SqlDbType.BigInt).Value = data(1)
+            objCommand.Parameters.Add("@Root_Branch_ID", SqlDbType.BigInt).Value = data(2)
+            objCommand.Parameters.Add("@Branch_Type", SqlDbType.VarChar).Value = data(3)
+            objCommand.Parameters.Add("@Contact_Person_ID1", SqlDbType.VarChar).Value = data(4)
+            objCommand.Parameters.Add("@Contact_Person_ID2", SqlDbType.VarChar).Value = data(5)
+            objCommand.Parameters.Add("@Address1", SqlDbType.VarChar).Value = data(6)
+            objCommand.Parameters.Add("@Address2", SqlDbType.VarChar).Value = data(7)
+            objCommand.Parameters.Add("@City_ID", SqlDbType.BigInt).Value = data(8)
+            objCommand.Parameters.Add("@Phone_No", SqlDbType.VarChar).Value = data(9)
+            objCommand.Parameters.Add("@Mobile_No", SqlDbType.VarChar).Value = data(10)
+            objCommand.Parameters.Add("@Fax_No", SqlDbType.VarChar).Value = data(11)
+            objCommand.Parameters.Add("@Postal_Code", SqlDbType.VarChar).Value = data(12)
+            objCommand.Parameters.Add("@Email", SqlDbType.VarChar).Value = data(13)
+            objCommand.Parameters.Add("@URL", SqlDbType.VarChar).Value = data(14)
+            objCommand.Parameters.Add("@COA_ID", SqlDbType.VarChar).Value = data(15)
+            objCommand.Parameters.Add("@Created_By_ID", SqlDbType.VarChar).Value = data(16)
+            objCommand.Parameters.Add("@Created_Date", SqlDbType.DateTime).Value = data(17)
+            objCommand.Parameters.Add("@IsActive", SqlDbType.TinyInt).Value = data(18)
+
+            _RetVal = objDataBase.UpdateBySpParameters("SP_SETUP_Branch_MASTER_INSERT", objCommand)
+
+            Return _RetVal
+
+        Catch ex As Exception
+            ex.ToString()
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function UpdateRecord(ByVal data As ArrayList) As String
+        Dim _RetVal As String
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Branch_ID", SqlDbType.BigInt).Value = data(0)
+            objCommand.Parameters.Add("@Branch_Name", SqlDbType.VarChar).Value = data(1)
+            objCommand.Parameters.Add("@Company_ID", SqlDbType.BigInt).Value = data(2)
+            objCommand.Parameters.Add("@Root_Branch_ID", SqlDbType.BigInt).Value = data(3)
+            objCommand.Parameters.Add("@Branch_Type", SqlDbType.VarChar).Value = data(4)
+            objCommand.Parameters.Add("@Contact_Person_ID1", SqlDbType.VarChar).Value = data(5)
+            objCommand.Parameters.Add("@Contact_Person_ID2", SqlDbType.VarChar).Value = data(6)
+            objCommand.Parameters.Add("@Address1", SqlDbType.VarChar).Value = data(7)
+            objCommand.Parameters.Add("@Address2", SqlDbType.VarChar).Value = data(8)
+            objCommand.Parameters.Add("@City_ID", SqlDbType.BigInt).Value = data(9)
+            objCommand.Parameters.Add("@Phone_No", SqlDbType.VarChar).Value = data(10)
+            objCommand.Parameters.Add("@Mobile_No", SqlDbType.VarChar).Value = data(11)
+            objCommand.Parameters.Add("@Fax_No", SqlDbType.VarChar).Value = data(12)
+            objCommand.Parameters.Add("@Postal_Code", SqlDbType.VarChar).Value = data(13)
+            objCommand.Parameters.Add("@Email", SqlDbType.VarChar).Value = data(14)
+            objCommand.Parameters.Add("@URL", SqlDbType.VarChar).Value = data(15)
+            objCommand.Parameters.Add("@COA_ID", SqlDbType.VarChar).Value = data(16)
+            objCommand.Parameters.Add("@Modified_by_ID", SqlDbType.VarChar).Value = data(17)
+            objCommand.Parameters.Add("@Modified_Date", SqlDbType.DateTime).Value = data(18)
+            objCommand.Parameters.Add("@IsActive", SqlDbType.TinyInt).Value = data(19)
+
+            _RetVal = objDataBase.UpdateBySpParameters("SP_SETUP_BRANCH_MASTER_Update", objCommand)
+
+            Return _RetVal
+
+        Catch ex As Exception
+            ex.ToString()
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function SelectCompanyRecord() As DataTable
+        Try
+            Dim tempDataTable As New DataTable
+            tempDataTable = ObjDataBase.GetTableByQuery("select Company_ID,Company_Name from Setup_Company_Master where IsActive=1 order by Company_Name")
+
+            Return tempDataTable
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+
+    End Function
+
+    Public Function SelectCityRecord() As DataTable
+        Try
+            Dim tempDataTable As New DataTable
+            tempDataTable = objDataBase.GetTableByQuery("select City_ID,City_Name from Setup_City_Master order by City_Name")
+
+            Return tempDataTable
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+
+    End Function
+
+    Public Function SelectRootBranchRecord() As DataTable
+        Try
+            Dim tempDataTable As New DataTable
+            tempDataTable = ObjDataBase.GetTableByQuery("Select 0 'Branch_ID','< None >' Branch_Name Union Select Branch_ID,Branch_Name from Setup_Branch_Master where IsActive=1 order by Branch_Name")
+
+            Return tempDataTable
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+
+    End Function
+
+    Public Function SelectContactPersonRecord() As DataTable
+        Try
+            Dim tempDataTable As New DataTable
+            tempDataTable = objDataBase.GetTableByQuery("select User_ID,(First_Name + ' ' + ISNULL(NULLIF (Middle_Name, '') + ' ', '') + '' + Last_Name) 'User_Name' from setup_employee_personal_master where IsActive=1 order by User_Name")
+
+            Return tempDataTable
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+
+    End Function
+
+    Public Function SelectAllRecord() As DataTable
+        Dim tempDataTable As New DataTable
+        Try
+            tempDataTable = objDataBase.GetTableByQuery("SELECT SBM.Branch_ID, SBM.Branch_Name, SBM.Company_ID, SCOM.Company_Name, SBM.Root_Branch_ID, SBM.Branch_Type, SBM.Contact_Person_ID1, UI1.First_Name + ' ' + ISNULL(NULLIF (UI1.Middle_Name, '') + ' ', '') + '' + UI1.Last_Name CPName1, SBM.Contact_Person_ID2, UI2.First_Name + ' ' + ISNULL(NULLIF (UI2.Middle_Name, '') + ' ', '') + '' + UI2.Last_Name CPName2, SBM.Address1, SBM.Address2, SBM.City_ID, SCIM.City_Name, SBM.Phone_No, SBM.Mobile_No, SBM.Fax_No, SBM.Postal_Code, SBM.Email, SBM.URL, SBM.COA_ID, (CASE WHEN SBM.IsActive = 1 THEN 'Yes' ELSE 'No' END) 'IsActive'  FROM SETUP_BRANCH_MASTER SBM,  SETUP_COMPANY_MASTER SCOM, setup_city_master  SCIM, setup_employee_personal_master UI1, setup_employee_personal_master  UI2   WHERE SBM.Company_ID = SCOM.Company_ID AND SBM.City_ID = SCIM.City_ID AND SBM.Contact_Person_ID1 = UI1.User_ID AND SBM.Contact_Person_ID2 = UI2.User_ID ORDER BY Branch_Name")
+            Return tempDataTable
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+
+    End Function
+
+#End Region
+
+End Class

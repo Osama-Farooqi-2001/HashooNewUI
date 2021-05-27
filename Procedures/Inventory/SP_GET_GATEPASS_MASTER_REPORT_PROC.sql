@@ -1,0 +1,85 @@
+IF OBJECTPROPERTY(object_id('SP_GET_GATEPASS_MASTER_REPORT'), N'IsProcedure') = 1
+DROP PROCEDURE [SP_GET_GATEPASS_MASTER_REPORT]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+/*
+*******************************************************************************
+
+-- Description / Purpose: -- Create procedure to insert PO
+AA = Azhar Ayub
+
+
+<ChangeLog>
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______		_____________________________________
+   001       10-19-2017      AA			  Created.                  
+</ChangeLog>
+*******************************************************************************
+*/
+
+CREATE PROCEDURE [dbo].[SP_GET_GATEPASS_MASTER_REPORT]
+(
+   @GatePass_ID as bigint
+  
+)
+AS
+BEGIN
+Declare @Property_ID int
+select @Property_ID = Property_ID from Gatepass_Master where Gatepass_ID=  @GatePass_ID
+;with GetllEmployee as (select user_id,Employee_ID from SETUP_EMPLOYEE_PERSONAL_MASTER where Branch_Id=  @Property_ID and IsActive= 1)
+ select Transaction_ID
+ ,      Gatepass_Date
+ ,      sdm.Name as DepartmentName
+ ,      sbm.Branch_Name as Property
+ ,      sgrm.Gatepass_Reason
+ ,      CASE WHEN gm.Is_Returnable = 1 THEN 'Yes' ELSE 'No' END  as Is_Returnable
+ ,      CASE WHEN gm.Issue_Type= 'S' THEN ssm.Supplier_Name ELSE sbmm.Branch_Name END as IssueTO
+ ,      CASE WHEN gm.Is_Active = 1 THEN 'Yes' Else 'No' end as  Is_Active
+ ,      f.User_ID as ApprovedOne
+ ,      gm.Approval1_Date
+ ,      f1.User_ID as ApprovedTwo
+ ,      gm.Approval2_Date
+ ,      f2.User_ID as ApprovedThree
+ ,      gm.Approval3_Date
+ ,      f3.User_ID as ApprovedFour
+ ,      gm.Approval4_Date
+ ,      f4.User_ID as ApprovedFive
+ ,      gm.Approval5_Date
+ ,      f5.User_ID as ApprovedSix
+ ,      gm.Approval6_Date
+ from Gatepass_Master gm
+	INNER JOIN SETUP_DEPARTMENT_MASTER sdm On sdm.Department_ID				= gm.Department_ID
+	INNER JOIN SETUP_BRANCH_MASTER sbm ON sbm.Branch_ID						= gm.Property_ID
+	INNER JOIN Setup_Gatepass_Reason_Master sgrm on sgrm.Gatepass_Reason_ID = gm.Gatepass_Reason_ID
+	LEFT join setup_supplier_master ssm on ssm.Supplier_ID					= gm.Issue_To_ID
+	LEFT JOIN SETUP_BRANCH_MASTER sbmm on sbmm.Branch_ID					= gm.Issue_To_ID
+	LEFT JOIN GetllEmployee f ON f.Employee_ID								= gm.Approval1_By_ID
+	LEFT JOIN GetllEmployee f1 ON f1.Employee_ID							= gm.Approval2_By_ID
+	LEFT JOIN GetllEmployee f2 ON f2.Employee_ID							= gm.Approval3_By_ID
+	LEFT JOIN GetllEmployee f3 ON f3.Employee_ID							= gm.Approval4_By_ID
+	LEFT JOIN GetllEmployee f4 ON f4.Employee_ID							= gm.Approval5_By_ID
+	LEFT JOIN GetllEmployee f5 ON f5.Employee_ID							= gm.Approval6_By_ID
+ WHERE 1=1
+ and Gatepass_ID=  @GatePass_ID
+
+
+ Select GID.Item_ID,INV.Name as Description,Quantity,INV.Measurement_Type AS UOM
+ from Gatepass_Item_Detail GID
+ INNER JOIN INVENTORY_setup_item_master INV ON INV.Item_ID= GID.Item_ID
+ WHERE 1=1
+ and Gatepass_ID = @GatePass_ID
+
+ select im.Transaction_ID,sdm.Name as DepartmentNmae
+ from Gatepass_Source_Detail gsd
+ LEFT JOIN ISSUE_MASTER im ON im.Transaction_ID = gsd.Issue_ID
+ LEFT JOIN SETUP_DEPARTMENT_MASTER	sdm on sdm.Department_ID=  im.Issue_ID
+ where 1=1
+ and Gatepass_ID = @GatePass_ID
+END
+
+
+
+

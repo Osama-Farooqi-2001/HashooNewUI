@@ -1,0 +1,65 @@
+Imports System.Data.SqlClient
+Imports System.Collections.Generic
+Imports Comstar.Modules.Common
+Imports Comstar.Security.SecurityDAL
+
+Public Class OutsourceServiceBusinessObject
+
+#Region "Declarations"
+
+    Private OutsourceServiceDO As New OutsourceServiceDataObject(Connections.Procurement)
+    Private _Outsource_Service_ID As Integer
+    Private _Outsource_Service_Name As String
+
+#End Region
+
+#Region "Property"
+
+    Public Property Outsource_Service_ID() As Integer
+        Get
+            Return _Outsource_Service_ID
+        End Get
+        Set(ByVal value As Integer)
+            _Outsource_Service_ID = value
+        End Set
+    End Property
+
+    Public Property Outsource_Service_Name() As String
+        Get
+            Return _Outsource_Service_Name
+        End Get
+        Set(ByVal value As String)
+            _Outsource_Service_Name = value
+        End Set
+    End Property
+
+#End Region
+
+#Region "Procedures"
+
+    Public Function InsertMasterRecord() As Result
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@Outsource_Service_Name", Me.Outsource_Service_Name))
+
+        Return OutsourceServiceDO.InsertMasterData(params)
+
+    End Function
+
+    Public Function UpdateMasterRecord() As Result
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@Outsource_Service_ID", Me.Outsource_Service_ID))
+        params.Add(New SqlParameter("@Outsource_Service_Name", Me.Outsource_Service_Name))
+
+        Return OutsourceServiceDO.UpdateMasterData(params)
+
+    End Function
+
+    Public Function GetMasterData() As Result
+        Return OutsourceServiceDO.GetMasterData()
+    End Function
+
+#End Region
+
+End Class

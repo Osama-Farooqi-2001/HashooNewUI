@@ -1,0 +1,487 @@
+Imports System.Data.SqlClient
+Imports Comstar.Modules.Common
+
+Public Class SalesTaxInvoiceDataObject
+
+#Region "Declaration"
+    Private objDataBase As SqlDataAccessLayer
+#End Region
+
+#Region "Procedure"
+
+    Public Sub New(ByVal connectionString As String)
+        objDataBase = New SqlDataAccessLayer(connectionString)
+    End Sub
+
+    Public Function GetStartUpData() As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            'objCommand.Parameters.Add("@OperationMode", SqlDbType.VarChar).Value = _OperationMode
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_MASTER_STARTUP_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        End Try
+
+    End Function
+
+    Public Function GetSalesTaxInvoiceData(ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_MASTER_GET_DATA_BY_TRANSACTION", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetSalesTaxInvoiceData(ByVal SalesTaxInvoiceID As Long) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Sales_Tax_Invoice_ID", SqlDbType.BigInt).Value = SalesTaxInvoiceID
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_MASTER_GET_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetAttachmentDetailData(ByVal SalesTaxInvoiceID As Integer) As Result
+        Dim rst As New Result
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Sales_Tax_Invoice_ID")
+            paramValues.Add(SalesTaxInvoiceID)
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_ATTACHMENT_DETAIL_DATA", param, paramValues)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+
+    End Function
+
+    Public Function InsertAttachmentRecord(ByVal params As ArrayList) As Result
+
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_SALES_TAX_INVOICE_ATTACHMENT_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function UpdateAttachmentRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_SALES_TAX_INVOICE_ATTACHMENT_DETAIL_UPDATE", objCommand, True)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function DeleteAttachmentRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_SALES_TAX_INVOICE_ATTACHMENT_DELETE", objCommand, True)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function GetSourceItemDetailData(ByVal SourceRefID As String, ByVal ItemType As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@SourceRefID", SqlDbType.VarChar).Value = SourceRefID
+            objCommand.Parameters.Add("@Item_Type", SqlDbType.VarChar).Value = ItemType
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_ITEM_DETAIL_GET_SOURCE_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function GetSourceOtherItemDetailData(ByVal SourceRefID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@SourceRefID", SqlDbType.VarChar).Value = SourceRefID
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_OTHER_ITEM_DETAIL_GET_SOURCE_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function VerifySourceCustomer(ByVal SourceRefID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@SourceRefID", SqlDbType.VarChar).Value = SourceRefID
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_VERIFY_IGR_CUSTOMER", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function InsertMasterRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_SALES_TAX_INVOICE_MASTER_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function UpdateMasterRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_SALES_TAX_INVOICE_MASTER_UPDATE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function InsertSalesTaxInvoiceSourceDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_SALES_TAX_INVOICE_SOURCE_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function InsertSalesTaxInvoiceItemDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_SALES_TAX_INVOICE_ITEM_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function InsertSalesTaxInvoiceOtherItemDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_SALES_TAX_INVOICE_OTHER_ITEM_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeleteSalesTaxInvoiceSourceDetail(ByVal SalesTaxInvoiceID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Sales_Tax_Invoice_ID", SqlDbType.BigInt).Value = SalesTaxInvoiceID
+            rst = objDataBase.ExecuteNonQuery("SP_SALES_TAX_INVOICE_SOURCE_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeleteSalesTaxInvoiceItemDetail(ByVal SalesTaxInvoiceID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Sales_Tax_Invoice_ID ", SqlDbType.BigInt).Value = SalesTaxInvoiceID
+            rst = objDataBase.ExecuteNonQuery("SP_SALES_TAX_INVOICE_ITEM_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeleteSalesTaxInvoiceOtherItemDetail(ByVal SalesTaxInvoiceID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Sales_Tax_Invoice_ID ", SqlDbType.BigInt).Value = SalesTaxInvoiceID
+            rst = objDataBase.ExecuteNonQuery("SP_SALES_TAX_INVOICE_OTHER_ITEM_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetConnection() As SqlConnection
+        Return objDataBase.Connection
+    End Function
+
+    Public Function GetSalesTaxInvoiceListStartUpData() As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_LIST_STARTUP_DATA", objCommand)
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function GetSalesTaxInvoiceList(ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _Status As String, ByVal _SalesTaxInvoiceTransactionID As String, ByVal _SourceRefID As String, ByVal _SentTo As String, ByVal _FromDate As String, ByVal _ToDate As String, ByVal _Customer As String, ByVal _UserID As String, ByVal _Item As String, ByVal _TransactionStatus As String, ByVal _ItemType As String, ByVal _InvoiceTypeID As String, ByVal _BankBranchDetailID As String, ByVal _PaymentStatus As String, ByVal _Receivable As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = _Status
+            objCommand.Parameters.Add("@SalesTaxInvoice_Transaction_ID", SqlDbType.VarChar).Value = IIf(_SalesTaxInvoiceTransactionID = "", DBNull.Value, _SalesTaxInvoiceTransactionID)
+            objCommand.Parameters.Add("@Source_Ref_ID", SqlDbType.VarChar).Value = IIf(_SourceRefID = "", DBNull.Value, _SourceRefID)
+            objCommand.Parameters.Add("@Sent_To", SqlDbType.VarChar).Value = IIf(_SentTo = "", DBNull.Value, _SentTo)
+            objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = _FromDate
+            objCommand.Parameters.Add("@To_Date", SqlDbType.VarChar).Value = _ToDate
+            objCommand.Parameters.Add("@Customer", SqlDbType.VarChar).Value = IIf(_Customer = "", DBNull.Value, _Customer)
+            objCommand.Parameters.Add("@UserID", SqlDbType.VarChar).Value = _UserID
+            objCommand.Parameters.Add("@Item", SqlDbType.VarChar).Value = IIf(_Item = "", DBNull.Value, _Item)
+            objCommand.Parameters.Add("@TransactionStatusID", SqlDbType.BigInt).Value = IIf(_TransactionStatus = "", DBNull.Value, _TransactionStatus)
+            objCommand.Parameters.Add("@Item_Type", SqlDbType.VarChar).Value = IIf(_ItemType = "", DBNull.Value, _ItemType)
+            objCommand.Parameters.Add("@Invoice_Type_ID", SqlDbType.BigInt).Value = IIf(_InvoiceTypeID = "", DBNull.Value, _InvoiceTypeID)
+            objCommand.Parameters.Add("@Bank_Branch_Detail_ID", SqlDbType.BigInt).Value = IIf(_BankBranchDetailID = "", DBNull.Value, _BankBranchDetailID)
+            objCommand.Parameters.Add("@Payment_Status", SqlDbType.BigInt).Value = IIf(_PaymentStatus = "", DBNull.Value, _PaymentStatus)
+            objCommand.Parameters.Add("@Receivable", SqlDbType.BigInt).Value = IIf(_Receivable = "", DBNull.Value, _Receivable)
+
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_LIST_DATA", objCommand, _strRecord, _maxRecord, "SALES_TAX_INVOICE_MASTER")
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+    End Function
+
+    Public Function GetSTIReport(ByVal FromTransactionID As String, ByVal ToTransactionID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@From_Transaction_ID", SqlDbType.VarChar).Value = FromTransactionID
+            objCommand.Parameters.Add("@To_Transaction_ID", SqlDbType.VarChar).Value = ToTransactionID
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_MASTER_GET_REPORT", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+
+
+    Public Function GetSTIItemTaxReport(ByVal FromDate As Date, ByVal ToDate As Date) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = FromDate
+            objCommand.Parameters.Add("@To_Date", SqlDbType.VarChar).Value = ToDate
+            rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_ITEM_TAX_GET_REPORT", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+#End Region
+
+End Class

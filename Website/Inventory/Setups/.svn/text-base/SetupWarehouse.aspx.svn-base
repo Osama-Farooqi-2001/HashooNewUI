@@ -1,0 +1,145 @@
+<%@ Page Language="vb" AutoEventWireup="false" MasterPageFile="~/Inventory/MasterPage.master"  Codefile="SetupWarehouse.aspx.vb" Inherits="WebInventory_SetupWarehouse" Theme="blue"%>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+    <table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					 <asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+				</ContentTemplate>	</asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td class="tdcenter">
+						<table class="Table" id="tblSetupWarehouse" cellSpacing="1" cellPadding="1" width="50%"
+							align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">
+									Master Warehouse Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Warehouse ID</td>
+								<td class="tdleft">
+									 <asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+									<asp:textbox id="txtWarehouseID" runat="server" CssClass="textBoxRight" Width="80px" MaxLength="5"></asp:textbox>
+									<asp:regularexpressionvalidator id="revWarehouseID" runat="server" CssClass="error" ControlToValidate="txtWarehouseID"
+										Display="Dynamic" ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									<asp:requiredfieldvalidator id="rfvWarehouseID" runat="server" CssClass="error" ControlToValidate="txtWarehouseID"
+										Display="Dynamic" ErrorMessage="Warehouse ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Warehouse Name</td>
+								<td class="tdleft">
+								 <asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtWarehouseName" runat="server" Width="290px" CssClass="textBoxLeft" MaxLength="100"></asp:textbox><asp:requiredfieldvalidator id="rfvWarehouseName" runat="server" ErrorMessage="Warehouse Name is required."
+										CssClass="error" Display="Dynamic" ControlToValidate="txtWarehouseName" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Address1</td>
+								<td class="tdleft">
+                                 <asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+									<asp:textbox id="txtAddress1" runat="server" Width="290px" CssClass="textBoxLeft" MaxLength="35"></asp:textbox>
+									<asp:requiredfieldvalidator id="rfvAddress1" runat="server" CssClass="error" EnableClientScript="False" ErrorMessage="Warehouse Address is required."
+										Display="Dynamic" ControlToValidate="txtAddress1">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Address2</td>
+								<td class="tdleft">
+                                 <asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+									<asp:textbox id="txtAddress2" runat="server" Width="290px" CssClass="textBoxLeft" MaxLength="35"></asp:textbox>
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Address3</td>
+								<td class="tdleft">
+                                 <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+									<asp:textbox id="txtAddress3" runat="server" Width="290px" CssClass="textBoxLeft" MaxLength="35"></asp:textbox>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Phone No.</td>
+								<td class="tdleft">
+                                 <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+									<asp:textbox id="txtPhone" runat="server" Width="160px" CssClass="textBoxLeft" MaxLength="30"></asp:textbox>
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Fax No.</td>
+								<td class="tdleft">
+                                 <asp:UpdatePanel ID="Ajaxpanel8" runat="server"><ContentTemplate>
+									<asp:textbox id="txtFax" runat="server" Width="160px" CssClass="textBoxLeft" MaxLength="30"></asp:textbox>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+                                  <asp:UpdatePanel ID="Ajaxpanel9" runat="server"><ContentTemplate>
+    								<asp:ValidationSummary id="vsSetupWarehouse" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+    								</ContentTemplate></asp:UpdatePanel> 
+    								</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2"><br />
+                                 <asp:UpdatePanel ID="Ajaxpanel10" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" runat="server" CssClass="button" Text="Save"></asp:button>
+<%--									<asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button>
+--%>									<asp:button id="btnReset" runat="server" CssClass="button" Text="Reset"></asp:button>
+                              </ContentTemplate>  </asp:UpdatePanel> 
+                                </td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+				 <td class="tdCenter"><br>
+					<table class="Table" id="table2" cellSpacing="1" cellPadding="1" width="70%"
+							align="center" border="0">
+			    	<tr>
+			    	    <td class="tdRight" >Warehouse Name</td>
+						<td class="tdLeft" >
+						 <asp:UpdatePanel ID="Ajaxpanel11" runat="server"><ContentTemplate>
+						<asp:textbox id="txtFind" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="200px"></asp:textbox>
+    		        		<asp:button id="btnFind" accessKey="F" runat="server" CssClass="button" Text="Find" OnClick="btnFind_Click"></asp:button>
+                     </ContentTemplate>   </asp:UpdatePanel> 
+				        </td>
+				    </tr>
+                <tr>
+                <td class="tdCenter" colspan=4> 
+                <br /> 
+                <div class="scroll">
+                 <asp:UpdatePanel ID="Ajaxpanel12" runat="server"><ContentTemplate>
+                    <asp:GridView SkinID="subgrid"  ID="GridView1" DataKeyNames="ID" AutoGenerateColumns="false" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server" Width="100%"  AllowPaging="False" AllowSorting="False" >
+                <Columns>
+                   <asp:BoundField DataField="ID" HeaderText="ID"  />
+                   <asp:BoundField DataField="Warehouse_Name" HeaderText="Warehouse Name"  />
+                   <asp:BoundField DataField="Address1" HeaderText="Address1"  />
+                   <asp:BoundField DataField="Address2" HeaderText="Address2"  />
+                   <asp:BoundField DataField="Address3" HeaderText="Address3"  />
+                   <asp:BoundField DataField="Phone_No" HeaderText="Phone No"  />
+                   <asp:BoundField DataField="Fax_No" HeaderText="Fax No"  />
+                   </Columns>
+                    </asp:GridView>
+           </ContentTemplate> </asp:UpdatePanel> 
+            </div>
+                    </td>
+                    </tr>
+                	</table> 
+	                </td>
+            	</tr>
+			</table>
+</asp:Content>

@@ -1,0 +1,95 @@
+K 25
+svn:wc:ra_dav:version-url
+V 69
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL
+END
+EmployeeCompanyBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 102
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/EmployeeCompanyBusinessObject.vb
+END
+CompanyBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 95
+/svn/CDNS/!svn/ver/74/ERPSolution/trunk/HumanResource/HumanResourceBOL/CompanyBusinessObject.vb
+END
+EmployeeRemunerationBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 107
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/EmployeeRemunerationBusinessObject.vb
+END
+EmployeeStateBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/EmployeeStateBusinessObject.vb
+END
+EmploymentLevelBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 102
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/EmploymentLevelBusinessObject.vb
+END
+EmployeePersonalBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 103
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/EmployeePersonalBusinessObject.vb
+END
+DepartmentDetailBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 103
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/DepartmentDetailBusinessObject.vb
+END
+UserActivityReportBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 105
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/UserActivityReportBusinessObject.vb
+END
+BusinessUnitBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/BusinessUnitBusinessObject.vb
+END
+EmploymentStatusBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 103
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/EmploymentStatusBusinessObject.vb
+END
+BranchBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/BranchBusinessObject.vb
+END
+SubDivisionBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/SubDivisionBusinessObject.vb
+END
+SystemActivityBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/SystemActivityBusinessObject.vb
+END
+DepartmentBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 97
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/DepartmentBusinessObject.vb
+END
+HumanResourceBOL.vbproj
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceBOL/HumanResourceBOL.vbproj
+END

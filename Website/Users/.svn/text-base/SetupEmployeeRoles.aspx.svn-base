@@ -1,0 +1,93 @@
+<%@ Page Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="SetupEmployeeRoles.aspx.vb" Inherits="SetupEmployeeRoles"  Theme="blue" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<center> 
+      <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+    <table width="100%">
+        <tr>
+			<td class="tdCenter" >
+				<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+			</td>
+		</tr>
+    </table>
+    <table class="TableHeader" width="50%">
+    <tr>
+                    <td style="text-align:center"  class="tdHeader" >
+                        Employee Roles
+                    </td>                
+    </tr>
+    </table>
+    <table class="Table" width ="50%">
+        <tr>
+         <td  class="tdRight" >Module</td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel1" runat="server">
+                      <contenttemplate>
+                            <asp:DropDownList id="ddlModule" runat="server" AutoPostBack="True" cssClass="select" ></asp:DropDownList> 
+                      </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            <td class ="tdRight">Roles </td>
+            <td class ="tdLeft" >
+             <asp:UpdatePanel id="UpdatePanel2" runat="server">
+                <contenttemplate>
+                    <asp:DropDownList ID="ddlRoles" runat ="server" AutoPostBack="True" cssClass="select"></asp:DropDownList>
+                  </contenttemplate>
+             </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td></td>
+			<TD class="tdRight" >
+                <asp:UpdatePanel id="UpdatePanel5" runat="server">
+                    <contenttemplate>
+                        <asp:button accessKey="S" id="btnSave" runat="server" CssClass="button" Text="Save" ></asp:button> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </TD> 
+			<TD class="tdLeft" >
+                <asp:UpdatePanel id="UpdatePanel85" runat="server">
+                    <contenttemplate>
+                        <asp:button accessKey="R" id="btnReset" runat="server" CssClass="button" Text="Reset"></asp:button> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+			</TD>
+            <td></td>
+        </tr>
+    </table>
+    <br /> 
+    
+    <table align="center" width="70%" class="Table2">
+         <tr>
+            <td class="tdCenter"> 
+            <div  class="bigscrolldata">
+                <asp:UpdatePanel id="UpdatePanel3" runat="server">
+                    <contenttemplate>
+<asp:GridView id="gvEmployee" runat="server" AutoGenerateColumns="False" >
+<Columns>
+<asp:TemplateField>
+<ItemTemplate>
+             <asp:CheckBox ID="chkEmployee" runat="server" Checked= <%# Container.DataItem("Role") %> />
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField DataField="User_ID" HeaderText="User ID"></asp:BoundField>
+<asp:BoundField DataField="EMP_NAME" HeaderText="Employee Name"></asp:BoundField>
+<asp:BoundField DataField="Father_Name" HeaderText="Father Name"></asp:BoundField>
+<asp:BoundField DataField="Designation" HeaderText="Designation"></asp:BoundField>
+<asp:BoundField DataField="Dep_Name" HeaderText="Department"></asp:BoundField>
+</Columns>
+</asp:GridView>
+</contenttemplate>
+  </asp:UpdatePanel>
+  </div>
+		    </td>
+        </tr>
+</table>
+  </center>
+</asp:Content>
+

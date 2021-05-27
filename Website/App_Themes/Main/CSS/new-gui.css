@@ -1,0 +1,466 @@
+﻿/*@import "Login.scss";*/
+/*@import "Dashboard.scss";*/
+*, *:before, *:after {
+  -moz-box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+}
+
+body {
+  padding: 0;
+  margin: 0;
+  background-color: #f8f8f8;
+  font-family: calibri;
+  color: #007DC5;
+}
+
+body input {
+  color: #007DC5;
+}
+
+.AHLoaderWrapper {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  position: fixed;
+  left: 0px;
+  top: 0px;
+  opacity: 1;
+  z-index: 99999;
+}
+
+.AHLoaderWrapper .AHLoader {
+  position: relative;
+  box-sizing: border-box;
+  width: 80px;
+  height: 80px;
+  border-radius: 100%;
+  border: 10px solid #ecf0f1;
+  border-top-color: #188fff;
+  animation: spin 1s infinite linear;
+  margin: 0 auto;
+  top: 50vh;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.AHLoaderWrapperLight {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.5);
+  position: fixed;
+  left: 0px;
+  top: 0px;
+  opacity: 1;
+  z-index: 99999;
+}
+
+.AHLoaderWrapperLight .AHLoader {
+  position: relative;
+  box-sizing: border-box;
+  width: 80px;
+  height: 80px;
+  border-radius: 100%;
+  border: 10px solid #ecf0f1;
+  border-top-color: #188fff;
+  animation: spin 1s infinite linear;
+  margin: 0 auto;
+  top: 50vh;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+  background-color: #F5F5F5;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  background-color: #F5F5F5;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #007DC5;
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+  background-color: #007DC5;
+  height: 6px;
+}
+
+a, .AHHeaderSignout {
+  text-decoration: none;
+  color: #0a85bb;
+}
+
+.AHPullLeft {
+  order: 0;
+}
+
+.AHPullRight {
+  order: 1;
+}
+
+.AHlogoImg {
+  /*width: 163px;
+    height: 98px;*/
+  /*width: 95px;
+    height: 60px;*/
+  width: 95px;
+  height: 70px;
+  vertical-align: middle;
+}
+
+.AHHeader, .AHFooter {
+  background-color: #FFFFFF;
+}
+
+.AHFooter {
+  position: absolute;
+  bottom: 9px;
+  margin: 12px 0;
+  width: 90%;
+  left: 0;
+  right: 0;
+  margin: auto;
+  text-align: center;
+}
+
+.AHFooter span {
+  font-weight: 700;
+  color: #0c3c7d;
+}
+
+.AHFooter span, .AHFooter a {
+  font-size: 14px;
+  color: #0c3c7d !important;
+}
+
+.AHFooter a, .AHFooter a:hover {
+  font-weight: 600;
+  color: #007DC5;
+}
+
+.AHHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px;
+  height: 60px;
+}
+
+.AHContainer {
+  position: relative;
+}
+
+.AHRow {
+  position: relative;
+  padding: 15px;
+}
+
+.AHRowRemovePadding {
+  padding: 0 !important;
+}
+
+.AHBtn {
+  width: 100%;
+  margin: 6px 0;
+  border: 0;
+  background: #007DC5;
+  font-family: calibri;
+  font-size: 18px;
+  font-weight: 100;
+  color: white;
+  cursor: pointer;
+  border-radius: 3px;
+  height: 32px !important;
+  padding: 0 !important;
+}
+
+.AHHyperlink {
+  color: #0c3c7d !important;
+  font-size: 14px !important;
+  font-family: calibri;
+  text-decoration: none !important;
+  margin: 6px;
+}
+
+.AHHyperlink:hover {
+  outline: none !important;
+  text-decoration: none !important;
+}
+
+.AHHyperlink:after {
+  outline: none !important;
+  text-decoration: none !important;
+}
+
+.AHHyperlink:visited {
+  outline: none !important;
+  text-decoration: none !important;
+}
+
+.AHPageFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #FFFFFF;
+  font-size: 12px;
+}
+
+.AHPageFooter .AHCopyright {
+  margin: 9px 35px;
+  color: #828080;
+}
+
+.AHPageFooter .AHPoweredBy {
+  margin: 9px 35px;
+  color: #828080;
+}
+
+.AHPageFooter .AHPoweredBy img {
+  height: 28px;
+  vertical-align: middle;
+}
+
+/*Master Page CSS*/
+.AHHeader ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.AHHeader ul li {
+  display: inline-block;
+  padding: 4px 6px;
+}
+
+.AHHeader .AHLogoCaption {
+  color: #007dc5;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.error-text {
+  color: red;
+  text-align: center;
+}
+
+/*Catalogue CSS*/
+.ModalPopupBG {
+  background-color: #007DC5;
+  filter: alpha(opacity=50);
+  opacity: 0.7;
+}
+
+.AHCatalogue {
+  min-height: 500px;
+  max-height: 500px;
+  overflow-y: scroll;
+  background: #FFFFFF;
+  border-radius: .5rem;
+  overflow-x: hidden;
+  border: 2px solid #007dc5;
+  padding: 3px;
+}
+
+.AHCatalogue .AHPopupHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px;
+  text-align: right;
+  background-color: #007dc5;
+  color: #fff;
+  border-radius: 0.2rem;
+}
+
+.AHCatalogue .AHPopupHeader #btnPopupCancel {
+  cursor: pointer;
+}
+
+.AHCatalogue .AHPopupBody table tbody tr td ul {
+  list-style: none;
+  width: 229px;
+  border: solid 1px gray;
+  box-shadow: 7px 7px 5px #888888;
+  border-radius: 4px;
+  background-color: white;
+  text-align: center;
+}
+
+/*@media screen and (max-width: 900px) and (min-width: 1190px) {
+    .owlImg {
+        img {
+            height: 450px !important;
+        }
+    }
+}*/
+/*#AHMenuContainer::after {
+    content: '';
+    flex-grow: 1;
+    order: 0;
+}*/
+#AHMenuContainer {
+  display: flex;
+  justify-content: space-between;
+  background: #007DC5;
+  margin: 6px 0;
+  position: relative;
+}
+
+#AHMenuContainer #AHTopLeftLogo {
+  position: relative;
+  width: 25%;
+}
+
+#AHMenuContainer #AHTopLeftLogo > a {
+  display: inline-block;
+  position: absolute;
+  top: -6px;
+  z-index: 999;
+}
+
+#AHMenuContainer #AHTopLeftLogo > a .AHLogoCaption {
+  color: #FFFFFF;
+  position: relative;
+  top: -6px;
+}
+
+#AHMenuContainer ul.AHHeaderRightMenu {
+  width: 28%;
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+#AHMenuContainer ul.AHHeaderRightMenu li {
+  display: inline-block;
+  padding: 0 6px;
+}
+
+#AHMenuContainer .AHHeaderRightMenu {
+  position: relative;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHOpenProfileMenu {
+  position: absolute;
+  left: 0;
+  top: 44px;
+  /*background: rgba(255,255,255,.99);*/
+  height: auto;
+  width: 100%;
+  /*border: 1px solid #ccc;*/
+  z-index: 99999;
+  padding: 0;
+  width: 100%;
+  background: transparent;
+  border: none;
+  display: block;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHOpenProfileMenu table {
+  width: 100%;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHOpenProfileMenu .AHOpenProfileRow {
+  background: rgba(255, 255, 255, 0.99);
+  width: 80%;
+  float: right;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #cccccc;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHOpenProfileMenu .AHOpenProfileRow #ahDropDownClose {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  cursor: pointer;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHOpenProfileMenu .AHOpenProfileRow #ahDropDownClose i {
+  color: #007DC5;
+}
+
+#AHMenuContainer .AHHeaderRightMenu li.AHHeaderMenu {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHHeaderMenu {
+  position: relative;
+  font-weight: 600;
+  color: #fff;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHHeaderMenu span, #AHMenuContainer .AHHeaderRightMenu .AHHeaderMenu #lblLoginEmployeeName {
+  font-size: 13px;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHHeaderMenu i.fa {
+  color: #fff;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHHeaderMenu i.fa-caret-down {
+  cursor: pointer;
+}
+
+#AHMenuContainer .AHHeaderRightMenu .AHBorderOutside {
+  display: inline-block;
+  padding: 3px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+}
+
+#AHMenuContainer ul.ah-login-dropdown-help {
+  padding: 0;
+}
+
+#AHMenuContainer ul.ah-login-dropdown-help li:first-child {
+  border-bottom: 1px solid #ddd;
+}
+
+#AHMenuContainer ul.ah-login-dropdown-help li {
+  display: inline-block;
+  padding: 8px 20px;
+}
+
+#AHMenuContainer ul.ah-login-dropdown-help a {
+  vertical-align: middle;
+}
+
+#AHMenuContainer ul.ah-login-dropdown-help .fa {
+  vertical-align: text-bottom;
+}
+
+.label {
+  color: #007DC5 !important;
+}
+
+.Grid-view .button {
+  width: 79.96px;
+}
+
+.top-margin {
+  top: -2px;
+}
+
+/*# sourceMappingURL=new-gui.css.map */

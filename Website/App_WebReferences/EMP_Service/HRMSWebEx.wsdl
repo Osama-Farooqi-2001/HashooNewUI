@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="soa.ubl.org/HRMSWebEx" name="HRMSWebEx" targetNamespace="soa.ubl.org/HRMSWebEx" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:documentation>
+    <wsdl:appinfo source="WMQI_APPINFO">
+      <MRWSDLAppInfo imported="true">
+        <generatedXSD location="HRMSWebEx_InlineSchema1.xsd" />
+        <binding hasEncoding="false" imported="true" name="HRMSWebExHttpBinding" originalBindingStyle="document" />
+      </MRWSDLAppInfo>
+    </wsdl:appinfo>
+  </wsdl:documentation>
+  <wsdl:types>
+    <xsd:schema targetNamespace="soa.ubl.org/HRMSWebEx">
+      <xsd:include schemaLocation="https://soa.ubl.com.pk:7847/HRMSWebEx?xsd=xsd0" />
+    </xsd:schema>
+    <xsd:schema>
+      <xsd:import schemaLocation="https://soa.ubl.com.pk:7847/HRMSWebEx?xsd=xsd0" namespace="soa.ubl.org/HRMSWebEx" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="GetEmployeeGenDetailsRequestMsg">
+    <wsdl:part name="GetEmployeeGenDetailsParameters" element="tns:GetEmployeeGenDetails" />
+  </wsdl:message>
+  <wsdl:message name="GetEmployeeGenDetailsResponseMsg">
+    <wsdl:part name="GetEmployeeGenDetailsResult" element="tns:GetEmployeeGenDetailsResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetFunctionalTitleListRequestMsg">
+    <wsdl:part name="GetFunctionalTitleListParameters" element="tns:GetFunctionalTitleList" />
+  </wsdl:message>
+  <wsdl:message name="GetFunctionalTitleListResponseMsg">
+    <wsdl:part name="GetFunctionalTitleListResult" element="tns:GetFunctionalTitleListResponse" />
+  </wsdl:message>
+  <wsdl:portType name="HRMSWebEx">
+    <wsdl:operation name="GetEmployeeGenDetails">
+      <wsdl:input name="GetEmployeeGenDetailsRequest" message="tns:GetEmployeeGenDetailsRequestMsg" />
+      <wsdl:output name="GetEmployeeGenDetailsResponse" message="tns:GetEmployeeGenDetailsResponseMsg" />
+    </wsdl:operation>
+    <wsdl:operation name="GetFunctionalTitleList">
+      <wsdl:input name="GetFunctionalTitleListRequest" message="tns:GetFunctionalTitleListRequestMsg" />
+      <wsdl:output name="GetFunctionalTitleListResponse" message="tns:GetFunctionalTitleListResponseMsg" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="HRMSWebExHttpBinding" type="tns:HRMSWebEx">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="GetEmployeeGenDetails">
+      <soap:operation soapAction="soa.ubl.org/HRMSWebEx/GetEmployeeGenDetails" />
+      <wsdl:input name="GetEmployeeGenDetailsRequest">
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output name="GetEmployeeGenDetailsResponse">
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetFunctionalTitleList">
+      <soap:operation soapAction="soa.ubl.org/HRMSWebEx/GetFunctionalTitleList" />
+      <wsdl:input name="GetFunctionalTitleListRequest">
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output name="GetFunctionalTitleListResponse">
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="HRMSWebExHttpService">
+    <wsdl:port name="HRMSWebExHttpPort" binding="tns:HRMSWebExHttpBinding">
+      <soap:address location="https://soa.ubl.com.pk:7847/HRMSWebEx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

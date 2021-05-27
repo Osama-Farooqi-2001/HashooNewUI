@@ -1,0 +1,380 @@
+<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false" CodeFile="TaskRecurrence.aspx.vb" Inherits="TaskRecurrence" Theme="blue" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+
+  <center>
+         <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+    <div class="bigscroll">    
+     <table width="100%" > 
+     <tr> 
+        <td class="tdLeft" style="width: 98%">
+
+    <table class="Table" id="Table2" cellSpacing="1" cellPadding="1" width="85%" align="center" border="0">
+        <tr>
+            <td colspan="4" class="tdCenter">
+                <asp:UpdatePanel id="UpdatePanel333" runat="server">
+                    <contenttemplate>
+            			<asp:label id="lblerror" runat="server" CssClass="error" ></asp:label>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+         <tr>
+             <td colspan="4"  style="text-align:center" class="tdHeader" >
+                 Task Recurrence</td>         
+        </tr>  
+    <tr><td colspan="4"><br /></td></tr>
+    <tr> 
+      <td class="tdRight" style="width: 15%">Transaction ID</td>
+      <td class="tdLeft" style="width: 35%">
+          <asp:UpdatePanel id="UpdatePanel1" runat="server">
+              <contenttemplate>
+                    <asp:TextBox id="txtTransactionID" runat="server" Width="120px" CssClass="textBoxLeft" ReadOnly="True"></asp:TextBox> 
+                    <asp:RequiredFieldValidator id="rfvTransactionID" runat="server" CssClass="error" enabled="False" ControlToValidate="txtTransactionID" Display="Dynamic" ErrorMessage="Transaction ID is required!">*</asp:RequiredFieldValidator> 
+                </contenttemplate>
+          </asp:UpdatePanel>
+      </td> 
+        <td style="width:15%;" class="tdRight">Initial Date </td> 
+        <td style="width:35%;" class="tdLeft">
+                    <asp:TextBox id="txtInitialDate" runat="server" Width="120px" CssClass="textBoxLeft" MaxLength="10"></asp:TextBox> 
+                    <asp:RegularExpressionValidator id="revInitialDate" runat="server" CssClass="error" ErrorMessage="Initial Date is required as dd/mm/yyyy!" Display="Dynamic" ControlToValidate="txtInitialDate" EnableViewState="False" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$">*</asp:RegularExpressionValidator> 
+                    <asp:Image id="imgInitialDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png"></asp:Image> 
+                    <ajaxToolkit:CalendarExtender id="ceInitialDate" runat="server" CssClass="MyCalendar"  Format="dd/MM/yyyy" TargetControlID="txtInitialDate" PopupButtonID="imgInitialDate" ></ajaxToolkit:CalendarExtender> 
+        </td>
+   </tr>
+   <tr>            
+       <td class="tdRight" style="width: 15%">Recurrence Duration Type</td>
+       <td class="tdLeft" style="width: 35%">
+           <asp:UpdatePanel id="UpdatePanel21210" runat="server">
+            <contenttemplate>
+                <asp:DropDownList id="ddlRecurrenceDurationType" runat="server" CssClass="select"></asp:DropDownList> <asp:RequiredFieldValidator id="rfvRecurrenceDurationType" runat="server" CssClass="error" ErrorMessage="Recurrence Type is required!" Display="Dynamic" ControlToValidate="ddlRecurrenceDurationType" EnableViewState="False">*</asp:RequiredFieldValidator> 
+                </contenttemplate>
+          </asp:UpdatePanel>          
+       </td>
+       <td class="tdRight" style="width: 15%">Recurrence Duration</td>   
+       <td class="tdLeft" style="width: 35%" >
+           <asp:UpdatePanel id="UpdatePanel2121" runat="server">
+            <contenttemplate>
+                <asp:TextBox id="txtRecurrenceDuration" runat="server" Width="120px" CssClass="textBoxLeft" ></asp:TextBox> 
+                <asp:RequiredFieldValidator id="rfvRecurrenceDuration" runat="server" CssClass="error" ErrorMessage="Recurrence Duration is required!" Display="Dynamic" ControlToValidate="txtRecurrenceDuration" EnableViewState="False">*</asp:RequiredFieldValidator> 
+                <asp:RegularExpressionValidator ID="revRecurrenceDuration" Runat="server" ControlToValidate="txtRecurrenceDuration" Enabled="False" CssClass="error" ValidationExpression="^[-+]?\d+(\.\d+)?$" ErrorMessage="Recurrence Duration not in integer format!" EnableClientScript="False">*</asp:RegularExpressionValidator>
+            </contenttemplate>
+        </asp:UpdatePanel>          
+       </td>
+    </tr>
+    <tr>            
+       <td class="tdRight" style="width: 15%">Recurrence Start Date</td>   
+       <td class="tdLeft" style="width: 35%" >
+                    <asp:TextBox id="txtRecurrenceStartDate" runat="server" Width="120px" CssClass="textBoxLeft" MaxLength="10" ></asp:TextBox> 
+                    <asp:RequiredFieldValidator id="rfvRecurrenceStartDate" runat="server" CssClass="error" ErrorMessage="Recurrence Start Date is required!" Display="Dynamic" ControlToValidate="txtRecurrenceStartDate" EnableViewState="False">*</asp:RequiredFieldValidator>
+                    <asp:RegularExpressionValidator id="revRecurrenceStartDate" runat="server" CssClass="error" ErrorMessage="Recurrence Start Date is required as dd/mm/yyyy!" Display="Dynamic" ControlToValidate="txtRecurrenceStartDate" EnableViewState="False" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$" >*</asp:RegularExpressionValidator> 
+                    <asp:Image id="imgRecurrenceStartDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png"></asp:Image> 
+                    <ajaxToolkit:CalendarExtender id="ceRecurrenceStartDate" runat="server" CssClass="MyCalendar" PopupButtonID="imgRecurrenceStartDate" Format="dd/MM/yyyy" TargetControlID="txtRecurrenceStartDate"></ajaxToolkit:CalendarExtender> 
+       </td>
+       <td class="tdRight" style="width: 15%">Recurrence End Date</td>
+       <td class="tdLeft" style="width: 35%">
+                    <asp:TextBox id="txtRecurrenceEndDate" runat="server" Width="120px" CssClass="textBoxLeft" MaxLength="10" ></asp:TextBox> 
+                    <asp:RequiredFieldValidator id="rfvRecurrenceEndDate" runat="server" CssClass="error" ErrorMessage="Recurrence End Date is required!" Display="Dynamic" ControlToValidate="txtRecurrenceEndDate" EnableViewState="False">*</asp:RequiredFieldValidator>
+                    <asp:RegularExpressionValidator id="revRecurrenceEndDate" runat="server" CssClass="error" ErrorMessage="Recurrence End Date is required as dd/mm/yyyy!" Display="Dynamic" ControlToValidate="txtRecurrenceEndDate" EnableViewState="False" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$" >*</asp:RegularExpressionValidator> 
+                     <asp:Image id="imgRecurrenceEndDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png"></asp:Image> 
+                    <ajaxToolkit:CalendarExtender id="ceRecurrenceEndDate" runat="server" CssClass="MyCalendar" PopupButtonID="imgRecurrenceEndDate" Format="dd/MM/yyyy" TargetControlID="txtRecurrenceEndDate"></ajaxToolkit:CalendarExtender> 
+       </td>
+    </tr>
+    <tr>
+          <td class="tdRight" style="width: 15%">Customer</td>               
+          <td class="tdLeft"  style="width: 35%" colspan="3" >
+              <asp:UpdatePanel id="UpdatePanel205450" runat="server">
+               <contenttemplate>
+                    <asp:DropDownList id="ddlCustomer" runat="server" Width="528px" CssClass="select" AutoPostBack="True" OnSelectedIndexChanged="ddlCustomer_SelectedIndexChanged" ></asp:DropDownList> 
+                </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+    </tr>
+    <tr>
+         <td class="tdRight" style="width: 15%">Description</td>
+         <td class="tdLeft" style="width: 35%" colspan="3">
+            <asp:UpdatePanel id="UpdatePanel7" runat="server">
+                <contenttemplate>
+                    <asp:TextBox id="txtDescription" runat="server" Width="528px" CssClass="textBoxLeft" Rows="2" TextMode="MultiLine"></asp:TextBox> 
+                </contenttemplate>
+         </asp:UpdatePanel>
+    </td>
+   </tr>
+    <tr>            
+       <td class="tdRight" style="width: 15%">Status</td>   
+       <td class="tdLeft" style="width: 35%" >
+        <asp:UpdatePanel id="UpdatePanel856000222" runat="server">
+            <contenttemplate>
+                    <asp:DropDownList id="ddlStatus" runat="server" CssClass="select"></asp:DropDownList>
+                    <asp:RequiredFieldValidator id="rfvStatus" runat="server" CssClass="error" ErrorMessage="Status is required!" EnableViewState="False" Display="Dynamic" ControlToValidate="ddlStatus">*</asp:RequiredFieldValidator> 
+                </contenttemplate>
+        </asp:UpdatePanel>          
+       </td>
+    </tr>
+    <tr>
+          <td class="tdRight" style="width: 15%">Prepared By</td>               
+          <td class="tdLeft" style="width: 35%" >
+           <asp:UpdatePanel id="UpdatePanel12730" runat="server">
+               <contenttemplate>
+                        <asp:DropDownList id="ddlPreparedBy" runat="server" CssClass="select" Width="150px"></asp:DropDownList>
+                        <asp:RequiredFieldValidator id="rfvPreparedBy" runat="server" EnableViewState="False" CssClass="error" Display="Dynamic" ErrorMessage="Prepared By is required!" ControlToValidate="ddlPreparedBy">*</asp:RequiredFieldValidator>
+                </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+       <td class="tdRight" style="width: 20%">Prepared Date</td>
+       <td class="tdLeft" style="width: 35%">
+            <asp:UpdatePanel id="UpdatePanel13" runat="server">
+              <contenttemplate>
+                <asp:TextBox id="txtPreparedDate" runat="server" Width="150px" CssClass="textBoxLeft" Readonly="True"></asp:TextBox>
+                <asp:RequiredFieldValidator id="rfvPreparedDate" runat="server" CssClass="error" ErrorMessage="Prepared date is required as dd/mm/yyyy!" Display="Dynamic" ControlToValidate="txtPreparedDate" EnableViewState="False">*</asp:RequiredFieldValidator> 
+             </contenttemplate>
+          </asp:UpdatePanel>
+       </td>
+    </tr>
+      <tr>
+          <td class="tdRight" style="width: 20%">Modified By</td>               
+          <td class="tdLeft" style="width: 25%" >
+           <asp:UpdatePanel id="UpdatePanel1550" runat="server">
+               <contenttemplate>
+                    <asp:DropDownList id="ddlModifiedBy" runat="server" Width="150px" CssClass="select"></asp:DropDownList> 
+                </ContentTemplate>
+            </asp:UpdatePanel> 
+       </td>
+       <td class="tdRight" style="width: 20%">Modified Date</td>
+       <td class="tdLeft" style="width: 35%">
+            <asp:UpdatePanel id="UpdatePanel155" runat="server">
+              <contenttemplate>
+                <asp:TextBox id="txtModifiedDate" runat="server" Width="150px" CssClass="textBoxLeft" Readonly="True"></asp:TextBox> 
+            </contenttemplate>
+          </asp:UpdatePanel>
+       </td>
+    </tr>
+    <tr><td><br /></td></tr>
+  </table>
+          </td>
+        </tr>
+   </table>     
+   </div>
+  <br /> 
+  <ajaxToolkit:CollapsiblePanelExtender ID="cpeSourceandNotificationdetail" runat="Server"
+    TargetControlID="pnlSourceandNotificationdetail"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_SourceandNotificationdetail"
+    CollapseControlID="pnlCollapsible_SourceandNotificationdetail"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_SourceandNotificationdetail_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_SourceandNotificationdetail_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+
+
+  <asp:Panel ID="pnlCollapsible_SourceandNotificationdetail" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Notification and Source Detail</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_SourceandNotificationdetail_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_SourceandNotificationdetail_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+     <asp:Panel ID="pnlSourceandNotificationdetail" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+      <div class="scroll">
+  <table width="98%"> 
+     <tr> 
+        <td  align="center" width="100%">
+    
+            <asp:UpdatePanel id="UpdatePanel8" runat="server">
+                <contenttemplate>
+<asp:GridView  id="gvTaskRecurrenceSourceDetail" runat="server" Width="100%"  OnRowCommand="gvTaskRecurrenceSourceDetail_RowCommand" ShowFooter="True"  DataKeyNames="TR_Source_Detail_ID" AutoGenerateSelectButton="false" AutoGenerateColumns="false"  Caption="Source Detail" OnRowDeleting="gvTaskRecurrenceSourceDetail_RowDeleting">
+<Columns>
+<asp:TemplateField>
+<FooterTemplate>
+			<asp:LinkButton id="btnTaskRecurrenceSourceDetailAdd" Text="Add" runat="server" CommandName="Add"></asp:LinkButton>
+</FooterTemplate>
+<ItemTemplate>
+			<asp:LinkButton id="btnTaskRecurrenceSourceDetailDetailDel" Text="Delete" runat="server" CommandName="Delete"></asp:LinkButton>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="ID">
+<ItemTemplate>
+                       <%#Container.DataItem("TR_Source_Detail_ID")%> 
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Source Transaction ID">
+<FooterTemplate>
+              <asp:DropDownList id="ddlLinkIGRPurposeNoAdd" CssClass="smallselect" runat="server" DataValueField="IGRNo" DataTextField="LinkIGRPurposeNo" DataSource='<%#fillddlLinkIGRPurposeNo()%>' />
+              <asp:RequiredFieldValidator id="rfvLinkIGRPurposeNoAdd" runat="server" EnableViewState="False" CssClass="error" Display="Dynamic" ErrorMessage="IGR - Link is required!" ControlToValidate="ddlLinkIGRPurposeNoAdd">*</asp:RequiredFieldValidator>
+</FooterTemplate>
+<ItemTemplate>
+			 <asp:linkbutton id="lbtnSourceRef" CssClass="label" runat="server" Text='<%#Container.DataItem("Source_Ref_No")%>' OnClick="lbtnSourceRef_Click"></asp:linkbutton>
+</ItemTemplate>
+</asp:TemplateField>
+
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+   </asp:UpdatePanel>
+   
+    </td>
+    </tr>
+  </table>
+  </div>
+
+  <br />
+  <div class="scroll">
+<table width="98%" align="center"> 
+     <tr> 
+        <td  align="center"  style="width: 100%">
+            <asp:UpdatePanel id="UpdatePanel9" runat="server">
+                <contenttemplate>
+<asp:GridView  id="gvTaskRecurrenceNotificationDetail" runat="server" Width="100%" ShowFooter="False" DataKeyNames="TR_Notification_Detail_ID"  AutoGenerateSelectButton="false" AutoGenerateColumns="false"  Caption="Notification Detail">
+<Columns>
+<asp:TemplateField>
+<ItemTemplate>
+              <asp:CheckBox Id="chkDeleteItem" runat="server"></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField DataField="TR_Notification_Detail_ID" HeaderText="ID"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy}" DataField="Notification_Date" HeaderText="Notification Date"></asp:BoundField>
+<asp:TemplateField HeaderText="Done">
+<ItemTemplate>
+                <asp:CheckBox ID="chkIsDone" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Is_Done") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+</asp:UpdatePanel>
+
+   </td>
+ </tr>
+  <tr>     
+    <td  align="center" >
+        <asp:UpdatePanel id="UpdatePanel5399000" runat="server">
+            <contenttemplate>
+                <asp:Button id="btnDeleteNotification" onclick="btnDeleteNotification_Click" runat="server" Width="120px" CssClass="button" Text="Delete Notification"></asp:Button> 
+            </contenttemplate>
+        </asp:UpdatePanel>
+    </td>
+ </tr>
+</table>
+</div>
+    </asp:Panel>
+ <br />
+ 
+  <table width="100%" > 
+     <tr> 
+        <td align="center" width="100%">
+ 
+   <ajaxToolkit:CollapsiblePanelExtender ID="cpeApprovals" runat="Server"
+    TargetControlID="pnlApprovals"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_Approvals"
+    CollapseControlID="pnlCollapsible_Approvals"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_Approvals_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_Approvals_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+
+
+  <asp:Panel ID="pnlCollapsible_Approvals" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Routing</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_Approvals_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_Approvals_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+      <asp:Panel ID="pnlApprovals" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+      <div class="scroll">
+     <table class="Table" id="Table21" cellSpacing="1" cellPadding="1" width="98%" align="center" border="0">
+        <tr>
+              <td class="tdRight" width="25%" >Send To:</td>
+              <td class="tdLeft" >
+                  <asp:UpdatePanel id="UpdatePanel32" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList id="ddlSendTo" runat="server" CssClass="select" ></asp:DropDownList>
+                        <asp:RequiredFieldValidator id="rfvSendTo" runat="server" EnableViewState="False" CssClass="error" Display="Dynamic" ErrorMessage="Send To is required!" ControlToValidate="ddlSendTo">*</asp:RequiredFieldValidator>
+                     </contenttemplate>
+                  </asp:UpdatePanel>
+              </td>
+         </tr>
+         <tr>     
+              <td class="tdRight" width="25%" >Sending Reason:</td>
+              <td class="tdLeft" >
+                  <asp:UpdatePanel id="UpdatePanel33" runat="server">
+                      <contenttemplate>
+                        <asp:TextBox ID="txtSendingReason" runat ="server" TextMode="MultiLine"  Width ="450px" CssClass="textBoxLeft" Rows="2"></asp:TextBox> 
+                     </contenttemplate>
+                  </asp:UpdatePanel>
+              </td>
+          </tr>
+          <tr>  
+              <td class="tdCenter" colspan="2">  
+                  <asp:UpdatePanel id="UpdatePanel338" runat="server">
+                      <contenttemplate>
+                          <asp:ValidationSummary ID="vsError" CssClass="error" runat="server" ShowMessageBox="True" /> 
+                     </contenttemplate>
+                  </asp:UpdatePanel>
+              </td>
+           </tr>
+           <tr>       
+              <td class="tdCenter" colspan="2">
+                  <asp:UpdatePanel id="UpdatePanel34" runat="server">
+                      <contenttemplate>
+                        <asp:Button id="btnSubmit" runat="server" CssClass="button" Text=" Submit " OnClick="btnSubmit_Click"></asp:Button> 
+                      </contenttemplate>
+                  </asp:UpdatePanel>
+             </td>            
+        </tr>
+   </table>
+   </div>
+  <br />
+  <div class="scroll">
+    <table class="Table2" id="Table13" cellSpacing="1" cellPadding="1" width="98%" align="centre" border="0">
+        <tr>
+           <td  width="100%"> 
+               <asp:UpdatePanel id="UpdatePanel35" runat="server">
+                   <contenttemplate>
+
+<asp:GridView  id="gvForwardSummary" runat="server" Width="100%" AutoGenerateSelectButton="false"  AutoGenerateColumns="false" ShowFooter="false">
+<Columns>
+<asp:BoundField DataField="User_ID" HeaderText="Sent By"></asp:BoundField>
+<asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy hh:mm tt}" DataField="Sent_Date" HeaderText="Sent Date"></asp:BoundField>
+<asp:BoundField DataField="Sent_Comments" HeaderText="Comments"></asp:BoundField>
+</Columns>
+</asp:GridView></contenttemplate>
+ </asp:UpdatePanel>
+ </td>
+  </tr> 
+   </table> 
+   </div>
+   </asp:Panel>
+        </td>
+    </tr>
+</table>
+</center> 
+</asp:Content>

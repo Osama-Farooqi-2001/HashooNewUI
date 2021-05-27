@@ -1,0 +1,458 @@
+/*  Created By   :: Muhammad Faisal Ameer */
+/*  Creation Date:: 10-02-2007
+/* CSS Document */
+.Table
+{
+	
+	border-width:thin;
+	border-color: Silver ;
+	border-style:solid;
+}
+.MyTable
+{
+	background:#F7F6F3;
+	border-color:#D1DBE0;
+	border-style:solid;
+	border-width:thin
+}
+.tdHeader  
+{
+	color: Black ;
+	text-align:Left;
+	font-size:smaller ; 
+	font-weight:bold;   
+	background-color:#b5c7de;
+	font-family:Arial;
+	font-size:12px  
+}
+.tdHeader1  
+{
+	color: Black ;
+	text-align:Left;
+	font-size:smaller ; 
+	font-weight:bold;   
+	background-color:#b5c7de;
+	font-family:Arial;
+	font-size:12px;	 
+}
+
+.voucherBackground
+{
+	background:#F7F6F3
+}
+.button
+{
+	border-right: #c6cfc6 1px solid;
+	border-top: #c6cfc6 1px solid;
+	font-size: 8.5pt;
+	border-left: #c6cfc6 1px solid;
+	width: 92px;
+	border-bottom: #c6cfc6 1px solid;
+	font-family: Verdana, Helvetica, sans-serif;
+	height: 22px;
+	background-color: #f6f6f6;
+	background-image: url(../Images/Button_Background.gif);
+}
+
+.button1
+{
+	border-right: #c6cfc6 1px solid;
+	border-top: #c6cfc6 1px solid;
+	font-size: 8.5pt;
+	border-left: #c6cfc6 1px solid;
+	width: 30px;
+	border-bottom: #c6cfc6 1px solid;
+	font-family: Verdana, Helvetica, sans-serif;
+	height: 22px;
+	background-color: #f6f6f6;
+}
+.textbox     
+{ 
+	border: 1px solid #848284; 
+	font-family: Arial;
+	font-size : 8.5pt;
+	height : 14px ; 
+	color:#000000;
+	/*width:120px;*/
+}
+.textbox1     
+{ 
+	border: 1px solid #848284; 
+	font-family: Arial;
+	font-size : 8.5pt;
+	height : 18px ; 
+	color:#000000;
+	/*width:120px;*/
+}
+.textBoxRight     
+{ 
+	border: 1px solid #848284; 
+	font-family: Arial;
+	font-size : 8.5pt;
+	height : 18px ; 
+	color:#000000;
+	text-align :right
+	/*width:120px;*/
+}
+.NameTextBox     
+{ 
+	border: 1px solid #848284; 
+	font-family: Arial;
+	font-size : 8.5pt;
+	height : 14px ; 
+	color:#000000;
+	width:120px;
+}
+.dropdown     
+{ 
+	border: 1px solid #848284; 
+	font-family: Arial;
+	font-size : 8.5pt;
+	height : 18px ; 
+	color:#000000;
+	/*width:120px;*/
+}
+.UpdateProgress1
+ {
+   background-color:#FFFFC0;
+   border: solid 1px;
+   border-color:Black;
+   color:Black;
+   font-size:small;    
+   top: 10px;
+   right: 10px;
+   position:fixed;
+ }
+/*************************** HYPERLINKS ***********************/
+A:link
+{
+	font-size: 8pt;
+	color: navy;
+	font-family: Verdana,Arial,Helvetica;
+	text-decoration: none;
+}	
+		
+A:visited	{	
+	text-decoration:	none;
+	color: navy;
+	font-family: Verdana,Arial,Helvetica ;
+	font-size : 8pt;
+	}	
+		
+A:active	{	
+	text-decoration:	none;
+	color: navy;
+	font-family: Verdana,Arial,Helvetica ;
+	font-size : 8pt;
+	}	
+		
+A:hover	{	
+	text-decoration:Underline;
+	color:	#31659C;
+	font-family: Verdana,Arial,Helvetica ;
+	font-size : 8pt;
+	}
+
+
+.table
+{
+	/*background-color: #E3E3E3;*/
+	color : #ab9aa3; 
+	font-family : Verdana,Arial,Helvetica ; 
+	font-size : 8.5pt; 
+	border-width:1;
+	border-color:#ab9aa3;
+	/*border-width:1px;
+	border-color:White;*/
+}
+
+.bdr
+{ border: 1px solid #848284;
+font-family: Arial;
+font-size : 8.5pt;  height : 19px ; 
+color:#000000;
+width:120px;
+}
+
+/*************************** FONTS & BACKGROUNDS ***********************/
+
+.LoginHeading
+{
+	font-weight: bold;
+	font-size: 10pt;
+	color: #ffffff;
+	font-family:  Verdana,Arial,Helvetica;	
+}
+
+.TopHeading
+{
+	font-weight: bold;
+	font-size: 10pt;
+	color:White;
+	font-family:   Verdana, Helvetica,;
+	background-color: teal;
+}
+
+.PageHeader
+{
+	color : black; 
+	font-family : Verdana; 
+	font-size : 8pt;
+	background-color:#DEDFDE;
+}
+
+.NormalText /*Old Name nfntzakai*/
+{
+	color : black; 
+	font-family : Verdana,Arial,Helvetica; 
+	font-size : 8pt;
+}
+
+.NormalBoldText /*Old Name NormalBoldText*/
+{
+	color : #000000; 
+	font-family : Verdana; 
+	font-size : 8pt;
+	font-weight:bold;
+}
+
+.LightBlueBackground /*Old Name slBlue*/
+{
+	font-size: 8.5pt;
+	font-weight:bold;
+	vertical-align: baseline;
+	color: #000000;
+	font-family: Verdana,Arial, Helvetica ;
+	background-color: #ced8e2;
+	text-align: center;
+	
+}
+
+.veryDeepHeading
+{
+	font-size: 8.5pt;
+	color: #003366;
+	font-family: Arial, Helvetica, Verdana;
+	background-color: #c0cedc;
+}
+
+
+.LightGrayBackground /*Old Name lBlue*/
+{
+	font-size: 8.5pt;
+	color: #003366;
+	font-family: Verdana,Arial, Helvetica ;
+	background-color: #A4B7C6;
+	font-weight:bold;
+}
+
+.ErrorMsg /*Old Name errormsg*/
+{
+	font-size: 3mm;
+	color: #ff0000;
+	font-weight: bold;
+	font-family: Verdana,Arial;
+	background-color: transparent;
+}
+
+.InfoMsg
+{
+	
+	font-size: 3mm;
+	color: blue;
+	font-weight: bold;
+	font-family: Verdana,Arial;
+	background-color: transparent;
+}
+
+.AlertMsg
+{
+	
+	font-size: 3mm;
+	color: Black;
+	font-weight: bold;
+	font-family: Verdana,Arial;
+	background-color: transparent;
+}
+
+.boldblue /*Not used too much*/
+{
+	font-weight: bold;
+	font-size: 9.5pt;
+	color: #848284;
+	font-family: verdana,arial;
+}
+
+.NormalRedText /*Old Name redhead*/
+{
+	font-family: Verdana, Arial, Tahoma, sans-serif;
+	font-size: 9pt;
+	color: #ED1C24;
+	font-weight: bold;
+	font-style: normal;
+	font-variant: normal;
+}
+
+.NormalRow /*Old Name row1*/
+{
+	background-color: #e2e3e2;
+	font-size: 8.5pt;
+	color: #000000;
+	font-family: Arial, Helvetica, Verdana;
+	height:26PX;
+}
+.NormalAlternativeRow /*Old Name row2*/
+{
+	background-color: #d6d6d6;
+	font-size: 8.5pt;
+	color: #000000;
+	font-family: Arial, Helvetica, Verdana;
+	height:26PX;
+}
+
+/*************************** GRID ***********************/
+
+
+
+
+.nfntAlternative /*will be automatically removed when custom grid control is used*/
+{
+	color :  Black; 
+	font-family : Verdana; 
+	font-size : 8pt;
+	background-color:#d3d3d3;
+	height:26px;
+	border-width:1;
+	border-color:#ab9aa3;
+}
+
+.nfntNormal /*will be automatically removed when custom grid control is used*/
+{
+	 
+	color : black; 
+	font-family : Verdana; 
+	font-size : 8pt;
+	background-color: #cccccc;
+	height:26px;
+	border-width:1;
+	border-color:#ab9aa3;
+}
+
+.AlternativeRow /*nfntAlternative*/
+{
+	color :  Black; 
+	font-family : Verdana; 
+	font-size : 8pt;
+	background-color:#d3d3d3;
+	height:26px;
+	border-width:1;
+	border-color:#ab9aa3;
+}
+
+.RowNormal /*nfntNormal*/
+{	 
+	color : black; 
+	font-family : Verdana; 
+	font-size : 8pt;
+	background-color: #cccccc;
+	height:26px;
+	border-width:1;
+	border-color:#ab9aa3;
+}
+
+.GridRow
+{
+	 
+	color : black; 
+	font-family : Verdana; 
+	font-size : 8pt;
+	background-color: #abcddd;
+	height:26px;
+	border-width:1;
+	border-color:#ab9aa3;
+}
+
+.GridAlternativeRow
+{
+	 
+	color : black; 
+	font-family : Verdana; 
+	font-size : 8pt;
+	background-color: #eeeeff;
+	height:26px;
+	border-width:1;
+	border-color:#ab9aa3;
+}
+
+.GridHeaderStyle
+{
+	color: Black;
+	font-family:  Verdana; 
+	font-size: 8pt;	
+	font-weight:bold;
+	font-style:normal ;
+	background-color: teal;
+	text-align: center;
+}
+
+.GridPagerStyle
+{
+	color: Black;
+	font-family:  Verdana; 
+	font-size: 8pt;
+	background-color: Teal;
+	text-align: right;
+}
+
+.GridHover
+{
+    background-color: teal;
+    color : white; 
+	font-family : Verdana; 
+	font-size : 8pt;	
+	height:26px;
+}
+
+.GridHeader
+{
+	font-weight: bold;
+	font-size: 11px;
+	color: #ffffff;
+	font-family: Arial, Helvetica, sans-serif;
+	height: 22px;
+	background-color: #ab9aa3;
+	text-decoration: none;
+}
+
+.GridItemText
+{
+	color : #000000; 
+	font-family : Verdana; 
+	font-size : 8pt;
+	font-weight:bold;
+}
+
+.TableHeaderStyle
+{
+	color: Black;
+	font-family:  Arial,Verdana,Helvetica; 
+	font-size: 8pt;
+	background-color: #DBE0E6;
+	text-align: center;
+}
+.SavedPageText
+{
+	font-weight: bold;
+	font-size: 8pt;
+	color: #0000ff;
+	font-family: Verdana;	
+}
+
+.HeaderStyle
+{
+	color: Black;
+	font-family:  Arial,Verdana,Helvetica; 
+	font-size: 8pt;
+	background-color: #DBE0E6;
+	text-align: center;
+}

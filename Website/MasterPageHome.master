@@ -1,0 +1,191 @@
+﻿<%@ Master Language="VB" CodeFile="MasterPageHome.master.vb" Inherits="MasterPageHome" %>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head runat="server">
+    <title>.::: Procure-To-Pay :: Home :::.</title>
+    <asp:ContentPlaceHolder ID="head" runat="server"></asp:ContentPlaceHolder>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link href="~/App_Themes/Main/newCssAssets/style.css" rel="stylesheet" type="text/css" />
+    <link class="cssdeck" rel="stylesheet" href="~/App_Themes/Main/newCssAssets/bootstrap.min.css">
+    <link href="~/App_Themes/Main/newCssAssets/fonts/font-awesome.min.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="Fancybox/jquery-ui.css">
+    <link rel="stylesheet" href="Fancybox/CustomDialog.css">
+
+    <script type="text/javascript" src="Scripts/jquery-1.7.1.min.js"></script>
+
+    
+
+</head>
+
+<body class="second" style="font-family: Tahoma, Geneva, sans-serif;">
+    <form id="mainForm" runat="server" loginurl="~/Login.aspx">
+
+        <asp:ContentPlaceHolder ID="ScriptContentPlaceHolder" runat="server">
+            <asp:ToolkitScriptManager EnablePageMethods="true" runat="Server" ID="tsmMain">
+                <Scripts>
+                    <asp:ScriptReference Path="~/Scripts/jquery-1.7.1.min.js" />
+                    <asp:ScriptReference Path="~/Scripts/BlockUI/jquery.blockUI.js" />
+                    <asp:ScriptReference Path="~/Scripts/modernizr.custom.29473.js" />
+                    <asp:ScriptReference Path="~/Scripts/DropDown/jquery-DropDown.js" />
+                    <asp:ScriptReference Path="~/Scripts/typewatch.js" />
+                    <asp:ScriptReference Path="~/Scripts/newJsAssets/bootstrap.min.js" />
+                    <asp:ScriptReference Path="~/Fancybox/jquery-ui.js" />
+
+                </Scripts>
+            </asp:ToolkitScriptManager>
+        </asp:ContentPlaceHolder>
+
+
+        <div class="topbluebar"></div>
+
+        <div class="centrecol">
+
+            <div class="header" style="height: 114px;">
+                <div class="logo"></div>
+                <asp:ContentPlaceHolder ID="LoginPlaceHolder" runat="server"></asp:ContentPlaceHolder>
+            </div>
+
+            <div id="img-home">
+                <img src="~/Images/newImageAssets/bgk_about.jpg" runat="server" />
+            </div>
+
+            <div class="content" style="height: 220px">
+
+                <!-- hidden placeholder starts -->
+                <div id="main-content" style="width: 96%; position: relative; top: 0px;">
+                    <div style="visibility: hidden; height: 0px;">
+                        <asp:ContentPlaceHolder ID="BodyContentPlaceHolder" runat="server"></asp:ContentPlaceHolder>
+                    </div>
+                </div>
+                <!-- hidden placeholder ends -->
+
+                <div id="main-content">
+
+                    <h2>Procure-To-Pay</h2>
+                    <div style="height: 43px;">
+                        <img src="Images/newImageAssets/logo-strip.png" align="right" />
+                    </div>
+                    <div id="navigation2">
+                        <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server"></asp:ContentPlaceHolder>
+                        <asp:ContentPlaceHolder ID="MenuPlaceHolder" runat="server">
+                            <asp:LoginView ID="LoginView1" runat="server">
+                                <LoggedInTemplate>
+                                    <asp:Menu ID="LoggedInMenu" runat="server" DataSourceID="sdsMenu" OnMenuItemDataBound="LoggedInMenu_MenuItemDataBound" Orientation="Horizontal"></asp:Menu>
+                                    <asp:SiteMapDataSource ID="sdsMenu" runat="server" SiteMapProvider="DashboardHomeSiteMapProvider" ShowStartingNode="false" />
+                                </LoggedInTemplate>
+                                <AnonymousTemplate>
+                                </AnonymousTemplate>
+                            </asp:LoginView>
+                        </asp:ContentPlaceHolder>
+                    </div>
+
+
+                    <br />
+                </div>
+
+                <div class="section-navigation">
+                    <h2>User Profile</h2>
+                    <asp:LoginView ID="LoginView2" runat="server">
+                        <LoggedInTemplate>
+                            <asp:LoginName ID="LoginName1" Visible="False" runat="server" ForeColor="#0E3D4F" Font-Size="12px" FormatString="{0}" />
+                            <asp:Label ID="lblLoginEmployeeName" runat="server" Font-Bold="true" Font-Size="12px" ForeColor="#0E3D4F"></asp:Label>
+                            <asp:Label ID="lblCompanyName" runat="server" Text="Company Name" ForeColor="#0E3D4F" Visible="false" Font-Bold="true" Font-Size="12px"></asp:Label>
+                        </LoggedInTemplate>
+                        <AnonymousTemplate>
+                            <asp:LoginStatus ID="LoginStatus1" runat="server" ForeColor="blue" Font-Size="12px" LoginText="Sign In" LogoutPageUrl="~/Login.aspx" />
+                        </AnonymousTemplate>
+                    </asp:LoginView>
+                    <div style="height: 15px;"></div>
+                    <ul class="facility-highlights">
+                        <li><a id="cview" class="dialog" href="#" runat="server" title="Show Catalog Dialog">
+                            <h3>Catalogue</h3>
+                        </a></li>
+                        <li><a href="~/Users/changepassword.aspx" runat="server" title="Link to Modify Password">
+                            <h3>Modify Password</h3>
+                        </a></li>
+                        <li>
+                            <a href="#" style="color: #fff !important; text-decoration: none;">
+                                <h3 style="display: block;">
+                                    <asp:LoginStatus ID="LoginStatus1" runat="server" Font-Size="16px" ForeColor="#ffffff" Font-Underline="false" LogoutText="Sign Out"
+                                        LoginText="Sign In" OnLoggingOut="LoginStatus_LoggingOut" LogoutPageUrl="~/Login.aspx" LogoutAction="RedirectToLoginPage" />
+                                </h3>
+                            </a>
+                        </li>
+                    </ul>
+                    <a href="Guide/P2PBuyerUserGuide.pdf" target="_blank" style="text-decoration: underline">Buyer User Manual</a>
+                </div>
+
+                <div id="availability-checker">
+                    <h2 style="margin: 0px !important; padding-top: 0px !important;">Procure-To-Pay Helpdesk</h2>
+                    <p>
+                        <strong>To Speak to our Buyer Facilitation Agent Please Dial:</strong><br />
+
+                        UBL CSG Helpline: +92 800 11825
+                <br />
+                    </p>
+                    <div class="link">
+                        <ul>
+                            <%--<li><a href="mailto:p2p@ubl.com.pk" title="Send an e-mail to Helpdesk" id="mail">p2p@ubl.com.pk</a></li>--%>
+                            <li><a href="mailto:csghelpline@ubl.com.pk" title="Send an e-mail to Helpdesk" id="mail">csghelpline@ubl.com.pk</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="availability-checker">
+
+                    <p>
+                        <strong>To Speak to our Supplier Facilitation Agent Please Dial:</strong>
+                        <br />
+                        <%--<div style="height: 8px;"></div>--%>
+                        +92 51 4573 238-41 for Islamabad<br />
+                        +92 42 36311 848 for Lahore
+                        <br />
+                        +92 21 32271 841–4 for Karachi
+                        <br />
+
+                    </p>
+                    <div style="height: 8px;"></div>
+                    <div class="link">
+                        <ul>
+                            <li><a href="mailto:support.tejari@zahdangroup.com" title="Send an e-mail to eSourcing Helpdesk" id="mail">support.tejari@zahdangroup.com</a></li>
+                        </ul>
+                    </div>
+                    <br />
+                </div>
+            </div>
+        </div>
+        <div class="footer" style="margin-top: -1px">
+            <div class="footerlnks">
+                <i>Powered by </i>
+                <img src="App_Themes/Main/img/TejariLogo.png" width="60px" />
+            </div>
+            <div class="footerinfo">
+                <p>&copy; Copyright 2015 All rights reserved.</p>
+            </div>
+            <span class="clearall"></span>
+        </div>
+    </form>
+
+
+    
+    
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            Sys.WebForms.PageRequestManager.getInstance().add_beginRequest(BeginRequestHandler);
+            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(EndRequestHandler);
+            Sys.WebForms.PageRequestManager.getInstance().add_pageLoaded(PageLoaded);
+
+            $(".chzn-select").chosen();
+            $(".chzn-select-deselect").chosen({ allow_single_deselect: true });
+        });
+
+        var elem;
+        function BeginRequestHandler(sender, args) { $('#wrapper').block(); }
+        function EndRequestHandler(sender, args) { $('#wrapper').unblock(); }
+        function PageLoaded(sender, args) { $(".chzn-select").chosen(); $(".chzn-select-deselect").chosen({ allow_single_deselect: true }); }
+    </script>
+
+</body>
+</html>

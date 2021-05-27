@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<NewDataSet>
+<Table>
+    <ID>O</ID>
+    <name>Others</name>
+  </Table>
+
+ <Table>
+    <ID>M</ID>
+    <name>MRR</name>
+  </Table>
+
+ <Table>
+    <ID>V</ID>
+    <name>View</name>
+  </Table>
+ 
+</NewDataSet>

@@ -1,0 +1,201 @@
+Imports System.Xml
+Imports System.Drawing
+Imports System.Data
+Imports Comstar.Modules.Common
+Imports Comstar.Procurement.ProcurementBOL
+Imports Comstar.Security.SecurityBOL
+Imports System.Web.Services
+
+Partial Class MasterPage
+    Inherits System.Web.UI.MasterPage
+  
+    Protected Sub LoginStatus_LoggingOut(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.LoginCancelEventArgs)
+        'If Not Session("UserDetails") Is Nothing Then
+        '    Dim strUser As String = Session("UserDetails")
+        '    HttpContext.Current.Cache.Remove(Session("UserDetails"))
+        'End If
+        Dim currentuser As MembershipUser = Membership.GetUser(Context.User.Identity.Name)
+        currentuser.Comment = String.Empty
+        Membership.UpdateUser(currentuser)
+        Dim LogoutBO As New LogoutBusinessObject(UtilityMethods.GetConnectionStringByUserID(Context.User.Identity.Name))
+        LogoutBO.UserID = Context.User.Identity.Name
+        LogoutBO.LogoutDate = Now
+        Dim rst As Result = LogoutBO.UpdateUserLogDetailRecord()
+        Session.Clear()
+        Session.Abandon()
+        Session.RemoveAll()
+    End Sub
+    Public Sub Page_Load()
+        Try
+            If Not Page.IsPostBack Then
+                Me.Page.Title = "..:: Enterprise Application System ::.."
+                If Session("UserRights") Is Nothing Then
+                    Dim userBO As New LoginBusinessObject()
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Procurement)
+                    If rst.IsSuccessful Then
+                        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                            Session("UserRights") = rst.ResultSet.Tables(0)
+                            Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
+                        End If
+                    End If
+
+                End If
+            End If
+            CType(LoginView2.FindControl("lblCompanyName"), Label).Text = UserProfileInfo.GetProfile.CompanyName
+        Catch ex As Exception
+            Response.Write(ex.ToString)
+        End Try
+    End Sub
+
+    Protected Sub LoggedInMenu_MenuItemDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.MenuEventArgs)
+
+        If e.Item.NavigateUrl().StartsWith("#") Then
+            e.Item.NavigateUrl = String.Concat(Request.Url.AbsoluteUri, "#", Now.Ticks)
+        End If
+
+        Dim myMenu As Menu = CType(sender, Menu)
+        Dim blmRemoveRole As Boolean = False
+        Dim formid As Object
+        formid = CType(e.Item.DataItem, System.Web.SiteMapNode).Item("formid")
+        If Not formid Is Nothing Then
+            If UtilityMethods.IsRightAllowed(Session("UserRights"), CInt(formid), "CanView") = False Then
+                blmRemoveRole = True
+            End If
+            If blmRemoveRole Then
+                If e.Item.Parent Is Nothing Then
+                    myMenu.Items.Remove(e.Item)
+                Else
+                    e.Item.Parent.ChildItems.Remove(e.Item)
+                End If
+            End If
+        End If
+
+    End Sub
+
+
+    'Public Function GetName() As String
+    '    Return Session("name")
+    'End Function
+
+    'Public Function GetMenu() As Menu
+    '    Dim mainMenu As New Menu
+
+    '    Try
+    '        mainMenu.ID = "NavigationMenu"
+    '        mainMenu.DisappearAfter = 1000
+    '        'Dim bkColor As Color = Color.FromArgb(227, 227, 227)
+    '        Dim bkColor As Color = Color.FromArgb(79, 116, 216)
+    '        mainMenu.Orientation = Orientation.Horizontal
+    '        mainMenu.EnableTheming = False
+    '        ' mainMenu.Target = "_blank"
+    '        'mainMenu.StaticMenuItemStyle.ForeColor = Drawing.Color.White
+    '        mainMenu.StaticMenuItemStyle.Font.Name = "Verdana"
+    '        mainMenu.StaticMenuItemStyle.Font.Size = 10
+    '        mainMenu.StaticMenuItemStyle.Font.Bold = False
+    '        mainMenu.StaticMenuItemStyle.Height = 20
+    '        mainMenu.StaticMenuItemStyle.HorizontalPadding = 10
+    '        'mainMenu.StaticMenuItemStyle.ForeColor = Drawing.Color.DarkBlue
+    '        mainMenu.StaticMenuItemStyle.ForeColor = Drawing.Color.White
+    '        mainMenu.StaticMenuItemStyle.BackColor = bkColor
+
+    '        mainMenu.StaticMenuItemStyle.BorderStyle = BorderStyle.None
+    '        mainMenu.StaticMenuItemStyle.ItemSpacing = 5
+    '        mainMenu.StaticMenuItemStyle.BorderWidth = 1
+    '        mainMenu.StaticMenuItemStyle.BorderColor = Drawing.Color.Silver
+    '        mainMenu.StaticMenuItemStyle.Width = 30
+
+    '        mainMenu.DynamicHoverStyle.BackColor = Color.FromArgb(79, 116, 216)
+    '        mainMenu.DynamicHoverStyle.Font.Bold = False
+    '        mainMenu.DynamicHoverStyle.ForeColor = Color.White
+    '        mainMenu.DynamicHoverStyle.Font.Name = "Verdana"
+    '        mainMenu.DynamicHoverStyle.Font.Size = 8
+    '        mainMenu.DynamicHoverStyle.Font.Bold = False
+
+    '        mainMenu.DynamicMenuItemStyle.BorderStyle = BorderStyle.Solid
+    '        mainMenu.DynamicMenuItemStyle.BorderColor = Color.White
+    '        mainMenu.DynamicMenuItemStyle.BorderWidth = 1
+    '        mainMenu.DynamicMenuItemStyle.Font.Name = "Verdana"
+    '        mainMenu.DynamicMenuItemStyle.Font.Size = 8
+    '        mainMenu.DynamicMenuItemStyle.Font.Bold = False
+    '        mainMenu.DynamicMenuItemStyle.ForeColor = Color.DarkBlue
+    '        mainMenu.DynamicMenuItemStyle.BackColor = Color.FromArgb(237, 237, 237)
+    '        mainMenu.DynamicMenuItemStyle.Height = 25
+    '        'mainMenu.DynamicMenuItemStyle.ItemSpacing = 2
+
+    '        mainMenu.DynamicMenuStyle.BorderColor = Drawing.Color.White
+    '        mainMenu.DynamicMenuStyle.BorderWidth = 1
+    '        'mainMenu.DynamicMenuStyle.Height = 50
+
+    '        Dim doc As New XmlDocument
+
+    '        doc.Load(Server.MapPath("XML/SiteNavigation.xml"))
+    '        Dim mainNodes As XmlNodeList = doc.SelectNodes("/Menus/Menu")
+    '        Dim node As XmlNode
+    '        Dim mainMenuItem As MenuItem
+
+    '        For Each node In mainNodes
+    '            mainMenuItem = CreateMenuItem(node.Attributes("name").Value, node.Attributes("url").Value, node.Attributes("name").Value)
+    '            CreateMenu(mainMenuItem, node, "/Menus/Menu[@name='" + node.Attributes("name").Value + "']")
+    '            mainMenu.Items.Add(mainMenuItem)
+    '        Next
+
+    '        Return mainMenu
+
+    '    Catch ex As Exception
+    '        Response.Write(ex.ToString)
+    '    End Try
+
+    'End Function
+
+    'Function CreateMenu(ByVal mnItem As MenuItem, ByVal node As XmlNode, ByVal parentXPath As String) As MenuItem
+    '    Try
+    '        Dim nodeList As XmlNodeList = node.SelectNodes(parentXPath + "/Menu")
+    '        Dim nd As XmlNode
+    '        Dim subMenuItem As MenuItem
+    '        Dim FormID As String
+
+    '        For Each nd In nodeList
+    '            subMenuItem = CreateMenuItem(nd.Attributes("name").Value, nd.Attributes("url").Value, nd.Attributes("name").Value)
+    '            mnItem.ChildItems.Add(subMenuItem)
+    '            CreateMenu(subMenuItem, nd, parentXPath + "/Menu[@name='" + nd.Attributes("name").Value + "']")
+    '        Next
+
+    '        nodeList = node.SelectNodes(parentXPath + "/MenuItem")
+
+    '        For Each nd In nodeList
+    '            FormID = nd.Attributes("formID").Value
+
+    '            If UtilityMethods.IsRightAllowed(Session("UserRights"), FormID, "CanView") = True Then
+    '                subMenuItem = CreateMenuItem(nd.Attributes("name").Value, nd.Attributes("url").Value, nd.Attributes("name").Value)
+    '                mnItem.ChildItems.Add(subMenuItem)
+    '            End If
+
+    '            'subMenuItem = CreateMenuItem(nd.Attributes("name").Value, nd.Attributes("url").Value, nd.Attributes("name").Value)
+    '            'mnItem.ChildItems.Add(subMenuItem)
+    '        Next
+
+    '        Return mnItem
+
+    '    Catch ex As Exception
+    '        Response.Write(ex.ToString)
+    '    End Try
+
+    'End Function
+
+    'Function CreateMenuItem(ByVal text As String, ByVal url As String, ByVal toolTip As String) As MenuItem
+
+    '    ' Create a new MenuItem object.
+    '    Dim menuItem As New MenuItem()
+
+    '    ' Set the properties of the MenuItem object using
+    '    ' the specified parameters.
+    '    menuItem.Text = text
+    '    menuItem.NavigateUrl = url
+    '    menuItem.ToolTip = toolTip
+
+    '    Return menuItem
+
+    'End Function
+
+End Class
+

@@ -1,0 +1,438 @@
+Imports System.Data
+'Imports MagicAjax
+
+Namespace WebInventory
+
+    Partial Class SetupFinancialYearBalance
+        Inherits System.Web.UI.Page
+
+#Region " Web Form Designer Generated Code "
+
+        'This call is required by the Web Form Designer.
+        <System.Diagnostics.DebuggerStepThrough()> Private Sub InitializeComponent()
+
+        End Sub
+
+        Private Sub Page_Init(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Init
+            'CODEGEN: This method call is required by the Web Form Designer
+            'Do not modify it using the code editor.
+            InitializeComponent()
+        End Sub
+
+#End Region
+
+#Region " Declaration "
+        Private _cls As New clsSetup()
+        Private _myDs As DataSet
+#End Region
+
+#Region " Procedure "
+
+        Private Sub setDefaults()
+            txtStartDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+            txtEndDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+            ' txtStartDate.ReadOnly = True
+            ' txtEndDate.ReadOnly = True
+            lblerror.Text = ""
+            btnSearch.Visible = False
+            btnSave.Visible = False
+
+            If Session("UserID") = "administrator" Then
+                btnSave.Visible = True
+            End If
+        End Sub
+
+        Function fillddlWarehouseid() As DataSet
+            Dim _ds As New DataSet
+            Try
+                '   _ds = CType(Application("DSWarehouse"), DataSet).Copy
+                _ds.Tables(0).Rows.RemoveAt(0)
+                '   Session("DSDetail") = _ds
+                Return _ds
+
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            End Try
+        End Function
+
+        Function fillddlItemStatus() As DataTable
+            Try
+                If ViewState("ItemStatus") Is Nothing Then
+                    Dim _ds As New DataSet
+                    _ds.ReadXml(Request.PhysicalApplicationPath & "WebInventory\xml\ItemStatus.xml")
+
+                    ViewState("ItemStatus") = _ds
+                End If
+
+                Return CType(ViewState("ItemStatus"), DataSet).Tables(0)
+
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            End Try
+        End Function
+
+        Private Sub fillddlItemID()
+            Dim _myTable As DataTable
+            Try
+                _myTable = _cls.QueryTable("select Item_ID ID,Name from setup_Item_master order by 2")
+
+                ddlItemID.DataSource = _myTable
+                ddlItemID.DataMember = _myTable.TableName
+                ddlItemID.DataTextField = "Name"
+                ddlItemID.DataValueField = "ID"
+                ddlItemID.DataBind()
+
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            End Try
+        End Sub
+
+        Function fillddlNatureID() As DataSet
+            Try
+                '  Session("DSDetail") = CType(Application("DSItemNature"), DataSet)
+                Return CType(Application("DSItemNature"), DataSet)
+
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            End Try
+        End Function
+
+        Function getSelectedIndex(ByVal _Ref As String) As Integer
+            'Dim _ds As DataSet = Session("DSDetail")
+            'Try
+            '    For f As Integer = 0 To _ds.Tables(0).Rows.Count - 1
+            '        If _Ref = _ds.Tables(0).Rows(f)(0) Then
+            '            Return f
+            '        End If
+            '    Next f
+            'Catch ex As Exception
+            '    lblerror.Text = ex.ToString
+            'Finally
+            '    Session("dsdetail") = Nothing
+            'End Try
+        End Function
+
+        Private Sub fillDGBalance()
+            Dim _dsStatus As New DataSet
+            Try
+                dgBalance.Visible = True
+                ''_cls = New clsSetup
+                _myDs = _cls.Query("Select r.ID 'UniqueID' , r.Serial_No,r.Opening_Balance,i.Measurement_Type,r.Nature_ID,N.Nature 'Nature',r.Status 'Status',r.Status 'Status_ID',r.Warehouse_ID,w.Warehouse_Name 'Warehouse' from Financial_Year_Balance r,setup_item_master i,setup_Nature_Master N,setup_warehouse_master w where r.Warehouse_ID=w.Warehouse_ID And r.Nature_ID=N.Nature_ID and r.Item_ID = i.Item_ID and r.Item_ID ='" & ddlItemID.SelectedValue & "' And convert(varchar,r.Start_Date,103) ='" & txtStartDate.Text & "' And convert(varchar,r.End_Date,103)='" & txtEndDate.Text & "'")
+
+                '   _dsStatus = fillddlItemStatus()
+                For i As Integer = 0 To _myDs.Tables(0).Rows.Count - 1
+                    For f As Integer = 0 To _dsStatus.Tables(0).Rows.Count - 1
+                        If _myDs.Tables(0).Rows(i)("Status") = _dsStatus.Tables(0).Rows(f)(0) Then
+                            _myDs.Tables(0).Rows(i)("Status") = _dsStatus.Tables(0).Rows(f)(1)
+                            Exit For
+                        End If
+                    Next f
+                Next i
+
+                Session("IssueDetail") = _myDs
+
+                dgBalance.DataSource = _myDs
+                dgBalance.DataMember = _myDs.Tables(0).TableName
+                dgBalance.DataBind()
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            Finally
+
+            End Try
+        End Sub
+
+        Private Sub txtClear()
+            setDefaults()
+            ddlItemID.SelectedIndex = 0
+            dgBalance.ShowFooter = True
+            dgBalance.EditItemIndex = -1
+            dgBalance.DataSource = Nothing
+            dgBalance.DataBind()
+        End Sub
+
+#End Region
+
+#Region " Events "
+
+        Private Sub Page_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
+            Try
+                rfvItemID.Enabled = False
+
+                If Not Page.IsPostBack Then
+                    If Session("UserID") = "" Or Session("FormAuthorityDetail") Is Nothing Then
+                        Response.Write("<Script Language=JavaScript>parent.location.href='/MasterWeb/logout.aspx'</Script>")
+                    End If
+
+                    setDefaults()
+                    fillddlItemID()
+                End If
+
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            End Try
+        End Sub
+
+        Private Sub btnSave_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSave.Click
+            Dim _ReturnValue(), _RetVal As String
+            Try
+                ''_cls = New clsSetup
+                ' insert into current balance
+                _RetVal = _cls.Insert("Insert Into Current_Balance (Item_ID,Serial_No,Quantity,Source_Ref_No,Transaction_Date,Warehouse_ID,Status,Nature_ID) Select Item_ID,Serial_No,Opening_Balance,'',Start_Date,Warehouse_ID,Status,Nature_ID from Financial_Year_Balance where convert(varchar,Start_Date,103)='" & txtStartDate.Text & "'")
+                _ReturnValue = _RetVal.Split(";")
+
+                If _ReturnValue(0) = "0" Then
+                    lblerror.Text = _ReturnValue(1)
+                Else
+                    ClientScript.RegisterStartupScript(Me.GetType, "alert1", "alert('" & _ReturnValue(1) & "')", True)
+                    '  Web.UI.ScriptManager.RegisterStartupScript(updatepanel1, Me.GetType(), "alert", "alert('" & _ReturnValue(1) & "')", True)
+                End If
+
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            Finally
+
+            End Try
+        End Sub
+
+        Private Sub btnSearch_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSearch.Click
+            fillData()
+        End Sub
+
+        Private Sub fillData()
+            'Try
+            '    revTransactionID.Enabled = True
+            '    rfvTransactionID.Enabled = True
+
+            '    Page.Validate()
+            '    If Page.IsValid = True Then
+
+            '        ''_cls = New clsSetup
+            '        _myDs = _cls.Query("select r.Source_Ref_No,r.external_ref_No1,r.external_ref_No2 ,convert(varchar,r.Issue_Date,103) 'Issue_Date' ,r.Document_ID,r.Issue_Type,r.Issue_ID,r.Warehouse_ID,r.Service_ID,r.Purpose_ID,r.Make_ID,convert(varchar,r.Make_Date,103) Make_Date,r.Sending_Reason,r.Received_By,convert(varchar,r.Received_Date,103) Received_Date,r.Checked_By,convert(varchar,r.Checked_Date,103) Checked_Date from Issue_master r where r.Transaction_id='" & txtTransactionID.Text & "'")
+
+            '        If _myDs.Tables(0).Rows.Count > 0 Then
+            '            ddlDocumentID.SelectedValue = IIf(_myDs.Tables(0).Rows(0).IsNull("document_ID"), "", _myDs.Tables(0).Rows(0)("document_ID"))
+            '            txtIssueDate.Text = _myDs.Tables(0).Rows(0)("Issue_Date")
+            '            txtPreparedBy.Text = IIf(_myDs.Tables(0).Rows(0).IsNull("Make_ID"), "", GetUserName(_myDs.Tables(0).Rows(0)("Make_ID")))
+            '            txtPreparedDate.Text = _myDs.Tables(0).Rows(0)("Make_Date")
+
+            '            txtReceivedBy.Text = IIf(_myDs.Tables(0).Rows(0).IsNull("RECEIVED_By"), "", GetUserName(_myDs.Tables(0).Rows(0)("RECEIVED_By")))
+            '            txtReceivedDate.Text = _myDs.Tables(0).Rows(0)("RECEIVED_Date")
+            '            If txtReceivedBy.Text <> "" Then
+            '                chkReceivedByApproved.Checked = True
+            '            End If
+
+            '            txtCheckedBy.Text = IIf(_myDs.Tables(0).Rows(0).IsNull("Checked_By"), "", GetUserName(_myDs.Tables(0).Rows(0)("Checked_By")))
+            '            txtCheckedDate.Text = _myDs.Tables(0).Rows(0)("Checked_Date")
+            '            If txtCheckedBy.Text <> "" Then
+            '                chkCheckedByApproved.Checked = True
+            '            End If
+
+            '            txtSendingReason.Text = IIf(_myDs.Tables(0).Rows(0).IsNull("Sending_Reason"), "", _myDs.Tables(0).Rows(0)("Sending_Reason"))
+
+            '            ddlWarehouseID.SelectedValue = IIf(_myDs.Tables(0).Rows(0).IsNull("warehouse_id"), "", _myDs.Tables(0).Rows(0)("warehouse_id"))
+            '            ddlReceiptRef.SelectedValue = IIf(_myDs.Tables(0).Rows(0).IsNull("Source_Ref_No"), "", _myDs.Tables(0).Rows(0)("Source_Ref_No"))
+            '            ddlMRRRef.SelectedValue = IIf(_myDs.Tables(0).Rows(0).IsNull("External_Ref_No1"), "", _myDs.Tables(0).Rows(0)("External_Ref_No1"))
+            '            ddlPHFRef.SelectedValue = IIf(_myDs.Tables(0).Rows(0).IsNull("External_Ref_No2"), "", _myDs.Tables(0).Rows(0)("External_Ref_No2"))
+            '            ddlIssueTypeID.SelectedValue = IIf(_myDs.Tables(0).Rows(0).IsNull("Issue_Type"), "", _myDs.Tables(0).Rows(0)("Issue_Type"))
+            '            ddlServiceID.SelectedValue = IIf(_myDs.Tables(0).Rows(0).IsNull("Service_ID"), "", _myDs.Tables(0).Rows(0)("Service_ID"))
+            '            ddlPurposeID.SelectedValue = IIf(_myDs.Tables(0).Rows(0).IsNull("Purpose_ID"), "", _myDs.Tables(0).Rows(0)("Purpose_ID"))
+
+            '            Dim _myIssueID As Integer ' used due to _myDs value changed
+            '            _myIssueID = IIf(_myDs.Tables(0).Rows(0).IsNull("Issue_ID"), "", _myDs.Tables(0).Rows(0)("Issue_ID"))
+
+            '            fillddlIssueID(ddlIssueTypeID.SelectedValue)
+            '            ddlIssueID.SelectedValue = _myIssueID
+
+            '            If ddlMRRRef.SelectedValue = 0 Then
+            '                ddlIssueTypeID.Enabled = True
+            '                ddlIssueID.Enabled = True
+            '                ddlPHFRef.Enabled = True
+            '                ddlServiceID.Enabled = True
+            '                ddlPurposeID.Enabled = True
+            '            Else
+            '                ddlIssueTypeID.Enabled = False
+            '                ddlIssueID.Enabled = False
+            '                ddlPHFRef.Enabled = False
+            '                ddlServiceID.Enabled = False
+            '                ddlPurposeID.Enabled = False
+            '            End If
+
+            '            DocumentIDChanged()
+            '            ViewState("RecFound") = "1"
+            '            _ID = txtTransactionID.Text
+            '            txtTransactionID.ReadOnly = True
+            '            fillDGIssueDetail()
+            '        Else
+            '            Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "alert", "alert('The record does not exist!')", True)
+            '            txtClear()
+            '        End If
+            '    End If
+            'Catch ex As Exception
+            '    'ResMRRnse.Write("<Script Language=JavaScript>alert('Error Source : " & ex.Source & " and Error Description : " & ex.Tostring & "')</Script>")
+            'Finally
+            '     
+            '    '_myds = nothing
+            'End Try
+        End Sub
+
+        Private Sub btnReset_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnReset.Click
+            txtClear()
+        End Sub
+
+        Private Sub ddlItemID_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles ddlItemID.SelectedIndexChanged
+            fillDGBalance()
+        End Sub
+
+        Private Sub dgBalance_ItemCommand(ByVal source As Object, ByVal e As System.Web.UI.WebControls.DataGridCommandEventArgs) Handles dgBalance.ItemCommand
+            Dim _StartDate(), _EndDate(), _RetVal, _ReturnValue() As String
+            Dim ddlNature, ddlStatus, ddlWarehouse As DropDownList
+            Dim txtSerialNo, txtQuantity As TextBox
+            Dim rfvQuantity As RequiredFieldValidator
+            Dim revQuantity As RegularExpressionValidator
+            Try
+                Select Case e.CommandName
+                    Case "Insert"
+                        'Read in the values of the TextBoxes
+                        ddlNature = e.Item.FindControl("Add_Nature")
+                        ddlStatus = e.Item.FindControl("Add_Status")
+                        ddlWarehouse = e.Item.FindControl("Add_Warehouse")
+                        txtSerialNo = e.Item.FindControl("Add_SerialNo")
+                        txtQuantity = e.Item.FindControl("Add_Quantity")
+
+                        rfvQuantity = e.Item.FindControl("rfvQuantity")
+                        rfvQuantity.Enabled = True
+                        revQuantity = e.Item.FindControl("revQuantity")
+                        revQuantity.Enabled = True
+
+                        Page.Validate()
+                        If Page.IsValid = True Then
+                            If txtQuantity.Text > 0 Then
+                                lblerror.Text = ""
+                            Else
+                                lblerror.Text = "Quantity must be greater than 0."
+                                Exit Sub
+                            End If
+
+                            ''_cls = New clsSetup
+                            If txtSerialNo.Text.Trim.Length = 0 Then
+                                _myDs = _cls.Query("Select Count(*) Count1 from Financial_Year_Balance Where convert(varchar,Start_Date,103) ='" & txtStartDate.Text & "' And convert(varchar,End_Date,103)='" & txtEndDate.Text & "' And Item_ID = '" & ddlItemID.SelectedValue & "'And Serial_No = '' And Warehouse_ID = '" & ddlWarehouse.SelectedValue & "' And Status = '" & ddlStatus.SelectedValue & "' And Nature_ID = '" & ddlNature.SelectedValue & "'")
+                            Else
+                                _myDs = _cls.Query("Select Count(*) Count1 from Financial_Year_Balance Where convert(varchar,Start_Date,103) ='" & txtStartDate.Text & "' And convert(varchar,End_Date,103)='" & txtEndDate.Text & "' And Item_ID = '" & ddlItemID.SelectedValue & "'And Serial_No = '" & txtSerialNo.Text & "'")
+                            End If
+
+                            If _myDs.Tables(0).Rows(0)(0) = 0 Then
+                                _StartDate = txtStartDate.Text.Split("/")
+                                _StartDate(0) = _StartDate(2) & "-" & _StartDate(1) & "-" & _StartDate(0)
+                                _EndDate = txtEndDate.Text.Split("/")
+                                _EndDate(0) = _EndDate(2) & "-" & _EndDate(1) & "-" & _EndDate(0)
+
+                                _RetVal = _cls.Insert("INSERT INTO Financial_Year_Balance (Start_Date,End_Date,Item_ID,Serial_No,Opening_Balance,Nature_ID,Status,Warehouse_ID,Make_ID,Make_Date) VALUES ('" & _StartDate(0) & "','" & _EndDate(0) & "', '" & ddlItemID.SelectedValue & "', '" & txtSerialNo.Text.Trim & "', '" & txtQuantity.Text & "', '" & ddlNature.SelectedValue & "', '" & ddlStatus.SelectedValue & "', '" & ddlWarehouse.SelectedValue & "', '" & Session("UserID") & "', getdate())")
+                                _ReturnValue = _RetVal.Split(";")
+
+                                If _ReturnValue(0) = "0" Then
+                                    lblerror.Text = _ReturnValue(1)
+                                Else
+                                    ' Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "alert", "alert('" & _ReturnValue(1) & "')", True)
+                                End If
+
+                                dgBalance.EditItemIndex = -1
+                                fillDGBalance() 'BindData()
+
+                            Else
+                                'error
+                                'Response.Write("<Script Language=JavaScript>alert('Error: Item is already exist.')</Script>")
+                                ClientScript.RegisterStartupScript(Me.GetType, "alert1", "alert('Error: Item is already exist!')", True)
+                            End If
+                        End If
+
+                    Case "Update"
+                        ddlNature = e.Item.FindControl("Edit_Nature")
+                        ddlStatus = e.Item.FindControl("Edit_Status")
+                        ddlWarehouse = e.Item.FindControl("Edit_Warehouse")
+                        txtSerialNo = e.Item.FindControl("Edit_SerialNo")
+                        txtQuantity = e.Item.FindControl("Edit_Quantity")
+
+                        rfvQuantity = e.Item.FindControl("rfvQuantityEdit")
+                        rfvQuantity.Enabled = True
+                        revQuantity = e.Item.FindControl("revQuantityEdit")
+                        revQuantity.Enabled = True
+
+                        Page.Validate()
+                        If Page.IsValid = True Then
+                            If txtQuantity.Text > 0 Then
+                                lblerror.Text = ""
+                            Else
+                                lblerror.Text = "Quantity must be greater than 0."
+                                Exit Sub
+                            End If
+
+                            ''_cls = New clsSetup
+                            If txtSerialNo.Text.Trim.Length = 0 Then
+                                _myDs = _cls.Query("Select Count(*) Count1 from Financial_Year_Balance Where ID <>'" & ViewState("UniqueID") & "' And convert(varchar,Start_Date,103) ='" & txtStartDate.Text & "' And convert(varchar,End_Date,103)='" & txtEndDate.Text & "' And Item_ID = '" & ddlItemID.SelectedValue & "'And Serial_No = '' And Warehouse_ID = '" & ddlWarehouse.SelectedValue & "' And Status = '" & ddlStatus.SelectedValue & "' And Nature_ID = '" & ddlNature.SelectedValue & "'")
+                            Else
+                                _myDs = _cls.Query("Select Count(*) Count1 from Financial_Year_Balance Where ID <>'" & ViewState("UniqueID") & "' And convert(varchar,Start_Date,103) ='" & txtStartDate.Text & "' And convert(varchar,End_Date,103)='" & txtEndDate.Text & "' And Item_ID = '" & ddlItemID.SelectedValue & "'And Serial_No = '" & txtSerialNo.Text & "'")
+                            End If
+
+                            If _myDs.Tables(0).Rows(0)(0) = 0 Then
+
+                                _RetVal = _cls.Insert("update Financial_year_balance set Warehouse_ID='" & ddlWarehouse.SelectedValue & "', Serial_No ='" & txtSerialNo.Text.Trim & "', Opening_Balance ='" & txtQuantity.Text & "', Nature_ID ='" & ddlNature.SelectedValue & "', Status ='" & ddlStatus.SelectedValue & "',Edit_By='" & Session("UserID") & "', Edit_Date= getdate() where ID = '" & ViewState("UniqueID") & "'")
+                                _ReturnValue = _RetVal.Split(";")
+
+                                If _ReturnValue(0) = "0" Then
+                                    lblerror.Text = _ReturnValue(1)
+                                Else
+                                    'Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "alert", "alert('" & _ReturnValue(1) & "')", True)
+                                End If
+
+                                dgBalance.ShowFooter = True
+                                dgBalance.EditItemIndex = -1
+                                fillDGBalance() 'BindData()
+
+                            Else
+                                'error
+                                ClientScript.RegisterStartupScript(Me.GetType, "alert1", "alert('Error: Item is already exist!')", True)
+                                ' Response.Write("<Script Language=JavaScript>alert('Error: Item is already exist.')</Script>")
+                            End If
+                        End If
+
+                    Case "Cancel"
+                        dgBalance.ShowFooter = True
+                        dgBalance.EditItemIndex = -1
+                        fillDGBalance()
+
+                    Case "Edit"
+                        ViewState("UniqueID") = CType(dgBalance.DataKeys(e.Item.ItemIndex), String)
+                        dgBalance.ShowFooter = False
+                        dgBalance.EditItemIndex = e.Item.ItemIndex
+                        fillDGBalance()
+
+                    Case "Delete"
+                        ViewState("UniqueID") = CType(dgBalance.DataKeys(e.Item.ItemIndex), String)
+                        ''_cls = New clsSetup
+                        _RetVal = _cls.Insert("Delete From Financial_Year_Balance where ID = '" & ViewState("UniqueID") & "'")
+                        _ReturnValue = _RetVal.Split(";")
+
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                        Else
+
+                            ClientScript.RegisterStartupScript(Me.GetType, "alert2", "alert('The record has been deleted permanently!')", True)
+                            '  Response.Write("<Script Language=JavaScript>alert('The record has been deleted permanently.')</Script>")
+                        End If
+
+                        dgBalance.ShowFooter = True
+                        dgBalance.EditItemIndex = -1
+                        fillDGBalance()
+                End Select
+
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            Finally
+
+            End Try
+        End Sub
+
+#End Region
+
+    End Class
+End Namespace

@@ -1,0 +1,25 @@
+<?xml version="1.0" standalone="yes"?>
+<DocumentElement>
+  <Table>
+    <SNO>1</SNO>
+    <Supplier_ID>22</Supplier_ID>
+    <PR_x0020_ID> PRR161700003</PR_x0020_ID>
+    <PO_x0020_ID>POF161700002</PO_x0020_ID>
+    <Recipt_ID>REC161700002</Recipt_ID>
+    <Invoice_x0020_ID>STI161700002</Invoice_x0020_ID>
+    <Invoice_x0020_Date>18/01/2017</Invoice_x0020_Date>
+    <Supplier_x0020_Name>M/s Computer Marketing Company (Pvt.) LTD</Supplier_x0020_Name>
+    <Total_x0020_Amount>33345.0000</Total_x0020_Amount>
+    <Prepared_x0020_By>M/s Computer Marketing Company (Pvt.) LTD</Prepared_x0020_By>
+    <Prepared_x0020_Date>18/01/2017</Prepared_x0020_Date>
+    <CRC>HOCOM004</CRC>
+    <Order_x0020_For>MEHJABEEN AYUB</Order_x0020_For>
+    <Delivery_x0020_Date>18/01/2017</Delivery_x0020_Date>
+    <Item>HP Scanjet</Item>
+    <Description>Pro 2500 F1</Description>
+    <Quantity>1</Quantity>
+    <Accepted>No</Accepted>
+    <Paid>No</Paid>
+  </Table>
+  <Table />
+</DocumentElement>

@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{8B8A2020-3688-4618-A3A2-9D20D702B512}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>InventoryData</RootNamespace>
+    <AssemblyName>InventoryData</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="InvoicingBOL">
+      <HintPath>..\Invoicing\InvoicingBOL\bin\Debug\InvoicingBOL.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="BLL\ADD_OFAM_BO.cs" />
+    <Compile Include="BLL\ArticleOpeningBO.cs" />
+    <Compile Include="BLL\DepartmentInventoryStockBO.cs" />
+    <Compile Include="BLL\InventoryWorkflowBO.cs" />
+    <Compile Include="BLL\GatePassBO.cs" />
+    <Compile Include="BLL\ExpiredItemsReportBO.cs" />
+    <Compile Include="BLL\ReceiptWorkflowSetupBAL.cs" />
+    <Compile Include="BLL\PurchaseRequestOrderReport.cs" />
+    <Compile Include="BLL\CatalogBO.cs" />
+    <Compile Include="BLL\ItemArticleBO.cs" />
+    <Compile Include="BLL\POReceivingBalanceBO.cs" />
+    <Compile Include="BLL\InventoryAgingReportBO.cs" />
+    <Compile Include="BLL\SetupInventoryItemReorderLevelBO.cs" />
+    <Compile Include="BLL\SetupStoreBO.cs" />
+    <Compile Include="BLL\SetupTechnicalAssessmentRequiredBO.cs" />
+    <Compile Include="BLL\SetupNonBudgetedApprovalBO.cs" />
+    <Compile Include="BLL\SetupSrManagementApprovalTreatmentBO.cs" />
+    <Compile Include="BLL\SetupDeviationApprovalTreatmentBO.cs" />
+    <Compile Include="BLL\SetupFinacialMatrixBO.cs" />
+    <Compile Include="DAL\ADD_OFAM_DO.cs" />
+    <Compile Include="DAL\ArticleOpeningDO.cs" />
+    <Compile Include="DAL\DepartmentInventoryStockDO.cs" />
+    <Compile Include="DAL\InventoryWorkflowDO.cs" />
+    <Compile Include="DAL\GatePassDO.cs" />
+    <Compile Include="DAL\ExpiredItemsReportDO.cs" />
+    <Compile Include="DAL\ReceiptWorkflowSetupDAL.cs" />
+    <Compile Include="DAL\PurchaseRequestOrderReport.cs" />
+    <Compile Include="DAL\CatalogDO.cs" />
+    <Compile Include="DAL\ItemArticleDO.cs" />
+    <Compile Include="DAL\POReceivingBalanceDO.cs" />
+    <Compile Include="DAL\InventoryAgingReportDO.cs" />
+    <Compile Include="DAL\SetupInventoryItemReorderLevelDO.cs" />
+    <Compile Include="DAL\SetupStoreDO.cs" />
+    <Compile Include="DAL\SetupTechnicalAssessmentRequiredDO.cs" />
+    <Compile Include="DAL\SetupNonBudgetedApprovalDO.cs" />
+    <Compile Include="DAL\SetupSrManagementApprovalTreatmentDO.cs" />
+    <Compile Include="DAL\SetupDeviationApprovalTreatmentDO.cs" />
+    <Compile Include="DAL\SetupFinacialMatrixDO.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common.vbproj">
+      <Project>{2C3834E3-9A3B-47FD-AE3C-77586C759862}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

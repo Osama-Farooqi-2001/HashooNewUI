@@ -1,0 +1,82 @@
+﻿<%@ Page Language="VB" MasterPageFile="~/Inventory/MasterPage.master" AutoEventWireup="false" CodeFile="SetupMeasurment.aspx.vb" Inherits="Inventory_Setups_SetupMeasurment" Theme="blue" %>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+
+<table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<table class="Table" id="tblSetupCategory" cellSpacing="1" cellPadding="1" width="40%"
+							align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">Measurment Setup</td>
+							</tr>
+							
+							<tr>
+							<td class="tdRight" style="width:50%" >Measurment Type ID</td>
+								<td class="tdLeft" style="width:50%">
+								<asp:UpdatePanel ID="UpdatePanel1" runat="server">
+								<ContentTemplate>
+                                    <asp:textbox CssClass="textBoxRight" id="txtMeasurmentTypeID" runat="server" ReadOnly="true" Width="80px"></asp:textbox>
+                                </ContentTemplate>
+								</asp:UpdatePanel>
+								</td>
+							</tr>
+							<tr>
+							<td class="tdRight" style="width:50%">Measurment Type Name</td>
+								<td class="tdLeft" style="width:50%">
+								<asp:UpdatePanel ID="AjaxPanelCode" runat="server">
+								<ContentTemplate>
+                                    <asp:textbox CssClass="textBoxLeft" id="txtMeasurmentName" runat="server" Width="120px"></asp:textbox>
+								<asp:requiredfieldvalidator id="rfvMeasurmentName" runat="server" ErrorMessage="Measurment Name is required!" CssClass="error"
+										Display="Dynamic" ControlToValidate="txtMeasurmentName" EnableClientScript="False">*</asp:requiredfieldvalidator>
+                                </ContentTemplate>
+								</asp:UpdatePanel>
+								</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2"><br>
+                                <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td  align="center">
+						<br /> 
+						<div class="bigscroll">
+                    <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+                   <asp:GridView SkinID="subgrid"  ID="gvMeasurment" GridLines=None 
+                            DataKeyNames="Measurment_Type_ID" AutoGenerateColumns="False" 
+                            AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server" 
+                            Width="40%" >
+                   <Columns>
+                   <asp:BoundField DataField="Measurment_Type_ID" HeaderText="ID"  />
+                   <asp:BoundField DataField="Measurment_Type_Name" HeaderText="Measurment Type Name"  />
+                  
+                   </Columns>
+                </asp:GridView>
+                    
+					</ContentTemplate></asp:UpdatePanel> 
+					</div>
+						</td>
+				</tr>
+			</table>
+             
+</asp:Content>

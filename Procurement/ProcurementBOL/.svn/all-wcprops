@@ -1,0 +1,71 @@
+K 25
+svn:wc:ra_dav:version-url
+V 65
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementBOL
+END
+PurchaseOrderBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 97
+/svn/CDNS/!svn/ver/73/ERPSolution/trunk/Procurement/ProcurementBOL/PurchaseOrderBusinessObject.vb
+END
+UserActivityReportBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementBOL/UserActivityReportBusinessObject.vb
+END
+ProcurementBOL.vbproj
+K 25
+svn:wc:ra_dav:version-url
+V 88
+/svn/CDNS/!svn/ver/73/ERPSolution/trunk/Procurement/ProcurementBOL/ProcurementBOL.vbproj
+END
+AdministrativeMaterialRequestBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 113
+/svn/CDNS/!svn/ver/73/ERPSolution/trunk/Procurement/ProcurementBOL/AdministrativeMaterialRequestBusinessObject.vb
+END
+MaterialProcurementRequestBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 110
+/svn/CDNS/!svn/ver/73/ERPSolution/trunk/Procurement/ProcurementBOL/MaterialProcurementRequestBusinessObject.vb
+END
+app.config
+K 25
+svn:wc:ra_dav:version-url
+V 76
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementBOL/app.config
+END
+Settings.vb
+K 25
+svn:wc:ra_dav:version-url
+V 77
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementBOL/Settings.vb
+END
+PurchaseOrderReportBusinessObjectOld.vb
+K 25
+svn:wc:ra_dav:version-url
+V 105
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementBOL/PurchaseOrderReportBusinessObjectOld.vb
+END
+RoleBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 87
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementBOL/RoleBusinessObject.vb
+END
+SystemActivityBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 97
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Procurement/ProcurementBOL/SystemActivityBusinessObject.vb
+END
+PurchaseOrderReportBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 103
+/svn/CDNS/!svn/ver/73/ERPSolution/trunk/Procurement/ProcurementBOL/PurchaseOrderReportBusinessObject.vb
+END

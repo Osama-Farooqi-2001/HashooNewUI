@@ -1,0 +1,123 @@
+<%@ Page Language="vb" AutoEventWireup="false" MasterPageFile="~/Inventory/MasterPage.master" Codefile="SetupCategory.aspx.vb" Inherits="WebInventory_SetupCategory" Theme="blue"%>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<table class="Table" id="tblSetupCategory" cellSpacing="1" cellPadding="1" width="500px"
+							align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">Master Category Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >ID</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox CssClass="textBoxRight" id="txtCategoryID" runat="server" Width="80px" ReadOnly="true"></asp:textbox>
+									<asp:regularexpressionvalidator id="revCategoryID" runat="server" CssClass="error" ValidationExpression="\d+" ErrorMessage="Only Numeric values allowed."
+										Display="Dynamic" ControlToValidate="txtCategoryID" EnableClientScript="False">*</asp:regularexpressionvalidator><asp:requiredfieldvalidator id="rfvCategoryID" runat="server" CssClass="error" ErrorMessage="Category ID is required."
+										Display="Dynamic" ControlToValidate="txtCategoryID" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Root Category ID</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+    							<asp:dropdownlist CssClass="select" id="ddlRootCategoryID" runat="server">
+								<%--<asp:ListItem Text="< None >" Value="0"></asp:ListItem>--%>
+								</asp:dropdownlist>
+								<asp:Button ID="btnFilter" runat="server" Text="Filter" />
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+							<td class="tdRight" >Category Code</td>
+								<td class="tdLeft" >
+								<asp:UpdatePanel ID="AjaxPanelCode" runat="server">
+								<ContentTemplate>
+                                <asp:textbox CssClass="textBoxLeft" id="txtCategoryCode" runat="server" ></asp:textbox>
+                                <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtender2" runat="server" TargetControlID="txtCategoryCode" FilterType="Numbers" />
+                                </ContentTemplate>
+								</asp:UpdatePanel>
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Category Name</td>
+								<td class="tdLeft" >
+								<asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+								<asp:textbox CssClass="textBoxLeft" id="txtCategoryName" runat="server" ></asp:textbox><asp:requiredfieldvalidator id="rfvCategoryName" runat="server" CssClass="error" ErrorMessage="Category Name is required!"
+										Display="Dynamic" ControlToValidate="txtCategoryName" EnableClientScript="False">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >COA ID</td>
+								<td class="tdLeft" >
+								<asp:UpdatePanel ID="UpdatePanel1" runat="server"><ContentTemplate>
+								<asp:textbox CssClass="textBoxLeft" id="txtCOAID" runat="server" ></asp:textbox>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							
+							<tr>
+								<td class="tdCenter" colSpan="2">
+								<asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+								<asp:validationsummary id="vsSetupCategory" runat="server" CssClass="error" ShowMessageBox="True"></asp:validationsummary>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2"><br>
+                                <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+<%--									<asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button>
+--%>									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td  align="center">
+						<br /> 
+						<div class="bigscroll">
+                    <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+                   <asp:GridView SkinID="subgrid"  ID="GridView1" GridLines=None 
+                            DataKeyNames="Category_ID" AutoGenerateColumns="False" 
+                            AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server" 
+                            Width="60%" >
+                   <Columns>
+                   <asp:BoundField DataField="Category_ID" HeaderText="ID"  />
+                   <asp:BoundField DataField="Category_Code" HeaderText="Category Code"  />
+                   <asp:TemplateField HeaderText="Category Name">
+                   <ItemTemplate>
+                   <asp:Label runat="server" ID="spaces" Width='<%#cstr((Eval("Depth")-1)*50)%>'  Text=""></asp:Label><div style="border-left:solid 1px #326597; display:inline;">&nbsp;</div>
+                   <asp:Label ID="lblCategoryName" runat="server" Text='<%# Eval("Category_Name") %>'></asp:Label>
+                   </ItemTemplate>
+                   </asp:TemplateField>
+                       <asp:BoundField DataField="COA_ID" HeaderText="COA ID" />
+                   </Columns>
+                </asp:GridView>
+                    
+					</ContentTemplate></asp:UpdatePanel> 
+					</div>
+						</td>
+				</tr>
+			</table>
+</asp:Content>
+

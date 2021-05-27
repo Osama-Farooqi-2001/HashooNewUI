@@ -1,0 +1,214 @@
+<%@ Page Language="VB" AutoEventWireup="false" CodeFile="ItemBalanceHistoryReport.aspx.vb" Inherits="WebInventory_ItemBalanceHistoryReport" Theme="blue" MasterPageFile="~/Inventory/MasterPage.master" %>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+    <table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdcenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+	              <asp:UpdatePanel ID="Ajaxpanel1" runat="server">	<ContentTemplate>	    
+					<asp:label id="lblerror" runat="server" CssClass="error"></asp:label>
+                  </ContentTemplate> </asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td  align="center">
+					<div class="bigscroll">
+						<table class="Table" id="tblItemStatus" cellSpacing="1" cellPadding="1" width="100%" align="center"
+							border="0">
+							<tr>
+								<td class="tdHeader" colSpan="8">Item Balance History Report</td>
+							</tr>
+							<tr>
+								<%--<td class="tdCenter"> <br />
+								</td>--%>
+								<td class="tdCenter" >Item
+				     <asp:UpdatePanel id="UpdatePanel31"  runat="server">
+                       <contenttemplate>
+                        <asp:TextBox id="txtItem" CssClass="textBoxLeft"   runat="server"  Width="150px" ></asp:TextBox> 
+                            
+                        <asp:AutoCompleteExtender ID="txtItem_AutoCompleteExtender" runat="server" 
+                            ServiceMethod="GetItemList" TargetControlID="txtItem"  
+                             CompletionListElementID="AutoCompleteMyElement"
+                            CompletionInterval="0" EnableCaching="True" 
+                            MinimumPrefixLength="1" FirstRowSelected="true"  
+                            CompletionListHighlightedItemCssClass="AutoCompleteListhighlight"
+                              CompletionListItemCssClass="AutoCompleteListCss"
+                            CompletionSetCount="30"
+                            UseContextKey="True">
+                        </asp:AutoCompleteExtender>
+                      </contenttemplate> 
+                </asp:UpdatePanel> 
+                <div id="AutoCompleteMyElement" ></div> 
+                <asp:HiddenField ID="hdnitemCode" runat="server" Value="" />	
+							</td>
+								<td class="tdCenter">Status
+					              <asp:UpdatePanel ID="Ajaxpanel3" runat="server">	<ContentTemplate>	    
+									<asp:dropdownlist id="ddlStatus" runat="server" CssClass="select"></asp:dropdownlist>
+								</ContentTemplate></asp:UpdatePanel> 
+									</td>
+								<td class="tdCenter">Nature
+					              <asp:UpdatePanel ID="Ajaxpanel4" runat="server">	<ContentTemplate>	    
+									<asp:dropdownlist id="ddlNature" runat="server" CssClass="select"></asp:dropdownlist>
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+								<td class="tdCenter">Warehouse
+					              <asp:UpdatePanel ID="Ajaxpanel5" runat="server">	<ContentTemplate>	    
+									<asp:dropdownlist id="ddlWarehouse" runat="server" CssClass="select"></asp:dropdownlist>
+								</ContentTemplate></asp:UpdatePanel> 
+									</td>
+								<td class="tdCenter">From Date
+					              <asp:UpdatePanel ID="Ajaxpanel11" runat="server">	<ContentTemplate>	    
+    								<asp:textbox id="txtFromDate" runat="server" CssClass="textBoxLeft" Width="80px" MaxLength="10"></asp:textbox>
+                               		<asp:Image ID="imgFromDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                                        <ajaxToolkit:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtFromDate" Format ="dd/MM/yyyy" PopupButtonID="imgFromDate"></ajaxToolkit:CalendarExtender>
+
+					            	<asp:requiredfieldvalidator id="rfvFromDate" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtFromDate"
+										Display="Dynamic" ErrorMessage="From Date is required.">*</asp:requiredfieldvalidator>
+								</ContentTemplate> </asp:UpdatePanel> 
+								</td>
+								<td class="tdCenter">To Date
+					              <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>		    
+    								<asp:textbox id="txtToDate" runat="server" CssClass="textBoxLeft" Width="80px" MaxLength="10"></asp:textbox>
+                               		<asp:Image ID="imgToDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                                        <ajaxToolkit:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtToDate" Format ="dd/MM/yyyy" PopupButtonID="imgToDate"></ajaxToolkit:CalendarExtender>
+
+					            	<asp:requiredfieldvalidator id="rfvToDate" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtToDate"
+										Display="Dynamic" ErrorMessage="To Date is required.">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+								<td class="tdCenter">
+    			            	</td>
+							</tr>
+                            <tr>
+                            <td class="tdLeft" >
+                                 <br />
+                            <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel" 
+                                ImageUrl="../../Images/excel-logo.jpg" Height="21px" Width="21px" AccessKey="E"  />
+                            </td>
+							<td class="tdCenter" colSpan="7">
+                                 <br />
+								
+                              <asp:UpdatePanel ID="Ajaxpanel7" runat="server">	
+                                <ContentTemplate>	    
+								<asp:button id="btnView" accessKey="V" runat="server" Text=" Search " CssClass="button"></asp:button>
+								</ContentTemplate></asp:UpdatePanel> 
+							</td>
+                            </tr>
+							<tr>
+								<td class="tdCenter" colSpan="8">
+							 <asp:UpdatePanel ID="Ajaxpanel12" runat="server"><ContentTemplate>
+								<asp:validationsummary id="vsIssue" runat="server" CssClass="error" Width="473px" ShowMessageBox="True"></asp:validationsummary>
+                           </ContentTemplate> </asp:UpdatePanel>
+								</td>
+							</tr>
+						</table>
+						</div>
+					</td>
+				</tr>
+				<tr>
+                <td  align="center" Width="100%"> 
+                <br /> 
+                <div class="bigscroll">
+                 <asp:UpdatePanel ID="Ajaxpanel8" runat="server" >	<ContentTemplate>	    
+                   <asp:GridView  ID="GridView1" EmptyDataText="No Data Found!" DataKeyNames="Current_Balance_ID" runat="server" OnSorting="GridView1_Sorting" Width="100%"  AllowPaging="false" AllowSorting="True" AutoGenerateColumns="False" >
+                    <Columns>
+                        <asp:BoundField ReadOnly=True DataField="SNo" HeaderText="S No."/>
+                        <asp:BoundField ReadOnly=True DataField="Current_Balance_ID" HeaderText="Current Balance ID"/>
+                        <asp:BoundField ReadOnly=True DataField="Balance_Date" HeaderText="Balance Date"/>
+                        <asp:BoundField ReadOnly=True DataField="Item_Name" HeaderText="Item"/>
+                        <asp:TemplateField HeaderText="Serial No.">
+                            <ItemTemplate>
+								<%#Container.DataItem("Serial_No")%>
+							</ItemTemplate>
+                            <FooterTemplate>
+	                            <%#"Total of Page " & ViewState("currentPageNumber")%>
+                            </FooterTemplate>
+                        </asp:TemplateField>
+                       <asp:TemplateField HeaderText="Rec Qty">
+                            <ItemTemplate>
+								<%#Container.DataItem("Receive_Quantity")%>
+							</ItemTemplate>
+                            <FooterTemplate>
+	                            <%#ViewState("sumRecPageQuantity")%>
+                            </FooterTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Iss Qty">
+                            <ItemTemplate>
+								<%#Container.DataItem("Issue_Quantity")%>
+							</ItemTemplate>
+                            <FooterTemplate>
+	                            <%#ViewState("sumIssPageQuantity")%>
+                            </FooterTemplate>
+                        </asp:TemplateField>
+                        <asp:BoundField ReadOnly=True DataField="Balance_Quantity" HeaderText="Balance Qty"/>
+		    			<asp:TemplateField  HeaderText="Rec Trans">
+							<ItemTemplate>
+								<a href="../Transactions/receipt.aspx?TransactionID=<%#Container.DataItem("Receive_Transaction")%>&FormID=0" target="_blank" >
+										<%# Container.DataItem("Receive_Transaction") %>
+			    				</a>
+							</ItemTemplate>
+						</asp:TemplateField>		
+            
+		    			<asp:TemplateField  HeaderText="Iss Trans">
+							<ItemTemplate>
+								<a href="../Transactions/issue.aspx?TransactionID=<%#Container.DataItem("Issue_Transaction")%>&FormID=0" target="_blank" >
+										<%#Container.DataItem("Issue_Transaction")%>
+			    				</a>
+							</ItemTemplate>
+						</asp:TemplateField>		
+                        <asp:BoundField ReadOnly=True DataField="Warehouse" HeaderText="Warehouse"/>
+	                    <asp:BoundField ReadOnly=True DataField="Nature" HeaderText="Nature"/>
+    			        <asp:BoundField ReadOnly=True DataField="Status_ID" HeaderText="Status"/>
+                   	</Columns>
+                   </asp:GridView>
+                  </ContentTemplate> </asp:UpdatePanel> 
+                </div>
+                 
+               </td>
+               </tr>
+               <tr>
+                 <td class="tdLeft" >
+                 
+                 </td>
+               </tr>
+             
+               	<tr> 
+				    <td align="center" style="height: 24px">    
+				    <br />
+				    <asp:UpdatePanel ID="Ajaxpanel36" runat="server"><ContentTemplate>
+				    <asp:button ID="btnFirst" runat="server" Text="First" cssclass="button" CommandName="First" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnPrevious" runat="server" Text="Previous" cssclass="button" CommandName="Previous" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnNext" runat="server" Text="Next" cssclass="button" CommandName="Next" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnLast" runat="server" Text="Last" cssclass="button" CommandName="Last" OnCommand="ChangePage" Visible="False"/>
+	               </ContentTemplate></asp:UpdatePanel> 
+				    </td>
+				</tr>
+				<tr>
+				    <td align="center">
+                        <asp:UpdatePanel ID="Ajaxpanel37" runat="server"><ContentTemplate>
+                        <asp:label ID="lblPageText1" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"> Page </asp:label><asp:label ID="lblCurrentPage" runat="server" CssClass="label" Font-Size="X-Small" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:label>
+                        &nbsp;<asp:label ID="lblPageText2" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"> of </asp:label><asp:Label ID="lbltotalPages" runat="server" CssClass="label" Font-Size="X-Small" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:Label>
+                       </ContentTemplate> </asp:UpdatePanel> 
+                       <%-- <asp:UpdatePanel ID="Ajaxpanel38" runat="server"><ContentTemplate>
+                            
+                    </ContentTemplate>  </asp:UpdatePanel> --%>
+                        </td>
+				</tr>
+				<tr><td align="center">
+				
+                   <asp:UpdatePanel ID="Ajaxpanel9" runat="server"><ContentTemplate>
+                  Total Receive Quantity:<asp:Label ID="lblRecTotalQuantity" CssClass="label" runat="server" ></asp:Label>
+                  </ContentTemplate> </asp:UpdatePanel> 
+                   
+                   <asp:UpdatePanel ID="Ajaxpanel13" runat="server"><ContentTemplate>
+                   Total Issue Quantity: <asp:Label ID="lblIssTotalQuantity" CssClass="label" runat="server" ></asp:Label>
+                  </ContentTemplate> </asp:UpdatePanel> 
+				</td></tr>
+			</table>
+
+</asp:Content>

@@ -1,0 +1,268 @@
+<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false" CodeFile="POItemCostDetailReport.aspx.vb" Inherits="POItemCostDetailReport" Theme="blue" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+
+<center> 
+  
+
+      <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+       
+   <table width="100%"> 
+     <tr> 
+        <td class="tdCentre" width="100%">
+    <asp:UpdatePanel id="UpdatePanel1" runat="server">
+                    <contenttemplate>
+            			<asp:label id="lblerror" runat="server" CssClass="error" Visible="false"></asp:label>
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+    <table class="Table" id="Table2" cellSpacing="1" cellPadding="1" width="80%" align="Center" border="0">
+        <tr>
+            <td colspan="4" class="tdCenter">
+            </td>
+        </tr>
+         <tr>
+             <td colspan="6" style="text-align:center" class="tdHeader" >
+                 Purchase Order Cost Sheet
+            </td>         
+        </tr>  
+         <tr>
+             <td colspan="4"  style="text-align:center">
+             <br />
+            </td>         
+        </tr>  
+        <tr>
+            <%--<td class ="tdRight">Item Category</td>
+            <td class ="tdLeft" >
+                <asp:UpdatePanel id="UpdatePanel11" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList id="ddlItemCategory" runat="server" AutoPostBack="True" cssClass="select" OnSelectedIndexChanged="ddlItemCategory_SelectedIndexChanged"></asp:DropDownList> 
+                     </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>--%>
+            
+             <td class="tdRight">Outsource Service</td>
+            <td  class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel2" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList ID="ddlOutsourceService" runat ="server" cssClass="select" Width="200px"></asp:DropDownList>
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            <td class="tdRight">Item</td>
+            <td  class ="tdLeft">
+                <asp:UpdatePanel ID="Ajaxpanel18" runat="server"><ContentTemplate>
+						<asp:TextBox id="txtItem" runat="server" CssClass="textBoxLeft" Width="200px" ></asp:TextBox> 
+                            
+                        <asp:AutoCompleteExtender ID="txtItem_AutoCompleteExtender" runat="server" 
+                            ServiceMethod="GetItemList" TargetControlID="txtItem"  
+                             CompletionListElementID="AutoCompleteMyElement"
+                            CompletionInterval="0" EnableCaching="True" 
+                            MinimumPrefixLength="1" FirstRowSelected="true"  
+                            CompletionListHighlightedItemCssClass="AutoCompleteListhighlight"
+                              CompletionListItemCssClass="AutoCompleteListCss"
+                            CompletionSetCount="30"
+                            UseContextKey="True">
+                        </asp:AutoCompleteExtender> 
+                        <div id="AutoCompleteMyElement" ></div>
+
+    		        		</ContentTemplate>
+                       
+                       </asp:UpdatePanel>  
+            </td>
+            <td class="tdRight">PO ID</td>
+            <td  class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel129" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtPOTransactionID" runat="server" Width="100px" CssClass="textBoxLeft"></asp:TextBox> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+          
+        </tr>
+        <tr>
+         <td class ="tdCenter">
+                <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel" 
+                    ImageUrl="../../Images/excel-logo.jpg" Height="21px" Width="21px" AccessKey="E"  />
+             </td>
+             <td colspan="3" class ="tdCenter">
+                <asp:UpdatePanel id="UpdatePanel13" runat="server">
+                    <contenttemplate>
+                        <asp:Button id="btnSearch" runat="server" CssClass="button" Text="Search" OnClick="btnSearch_Click"></asp:Button> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>         
+        </tr>
+    </table>
+
+        </td>
+     </tr>
+   </table>     
+     <br />
+     
+<table width="100%"> 
+     <tr> 
+        <td  align="center">
+        <div class="bigscroll">
+             <asp:UpdatePanel id="UpdatePanel17" runat="server">
+                    <contenttemplate>
+<asp:GridView id="gvList" runat="server" Width="100%" 
+DataKeyNames="Transaction_ID"
+ AutoGenerateColumns="False" EmptyDataText="No Data Found!" ShowFooter="false">
+<Columns>
+<asp:BoundField DataField="SNO" HeaderText="S.No."></asp:BoundField>
+<asp:TemplateField HeaderText="PO Transaction ID">
+<ItemTemplate>
+               <asp:HyperLink id="hlPO" NavigateUrl='<%# "/Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Edit&POTransactionID="&DataBinder.Eval(Container.DataItem,"Transaction_ID") %>' Runat="server" target="_blank">
+                	<%#Container.DataItem("Transaction_ID")%>
+     		   </asp:HyperLink>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
+<asp:BoundField DataField="Import_Ref_No" HeaderText="Import Ref No."></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy}" DataField="Prepared_Date" HeaderText="PO Prepared Date"></asp:BoundField>
+<asp:BoundField DataField="Name" HeaderText="Item Name"></asp:BoundField>
+<asp:BoundField DataField="Received_Quantity" HeaderText="Rec Qty"></asp:BoundField>
+<asp:BoundField DataField="Symbol" HeaderText="Currency"></asp:BoundField>
+<asp:BoundField DataField="Currency_Exchange_Rate" HeaderText="Curr Exc Rate" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="Total_Price_Currency" HeaderText="Tot Price" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Assessible_Amount" HeaderText="Ass Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Custom_Duty_Rate" HeaderText="Duty Rate %" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="Custom_Duty_Amount" HeaderText="Duty Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Federal_Excise_Duty_Rate" HeaderText="FED Rate %" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="Federal_Excise_Duty_Amount" HeaderText="FED Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Sales_Tax_Rate" HeaderText="ST Rate %" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="Sales_Tax_Amount" HeaderText="S Tax Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Income_Tax_Rate" HeaderText="IT Rate %" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="Income_Tax_Amount" HeaderText="Inc Tax Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="CAA_Charges" HeaderText="CAA Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Excise_Taxation_Charges" HeaderText="Excise Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Bank_LC_Charges" HeaderText="Bank Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Clearing_Charges" HeaderText="Clearing Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Insurance_Charges" HeaderText="Ins Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Freight_Charges" HeaderText="Freight Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Other_Charges" HeaderText="Other Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Total_Landed_Cost" HeaderText="Total Landed Cost" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="Unit_Landed_Cost" HeaderText="Unit Landed Cost" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+
+</Columns>
+</asp:GridView> 
+</contenttemplate> 
+      </asp:UpdatePanel> 
+      </div>
+        </td>
+    </tr>
+        <tr><td> <br /> </td></tr> 
+       <%-- <tr>
+            <td  align="center" colspan="3">
+                <asp:UpdatePanel id="UpdatePanel177" runat="server">
+                    <contenttemplate>
+        		    <asp:button ID="btnFirst" runat="server" Text="First" cssclass="button" CommandName="First" OnCommand="ChangePage" Visible="False"/>
+        		    <asp:button ID="btnPrevious" runat="server" Text="Previous" cssclass="button" CommandName="Previous" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnNext" runat="server" Text="Next" cssclass="button" CommandName="Next" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnLast" runat="server" Text="Last" cssclass="button" CommandName="Last" OnCommand="ChangePage" Visible="False"/>
+                 </contenttemplate> 
+             </asp:UpdatePanel> 
+            </td>
+        </tr>
+        <tr>
+            <td  align="center" colspan="3">
+                <asp:UpdatePanel id="UpdatePanel178" runat="server">
+                    <contenttemplate>
+                        <asp:label ID="lblPageText1" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"> Page </asp:label>
+                        <asp:label ID="lblCurrentPage" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:label>
+                        <asp:label ID="lblPageText2" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"> of </asp:label>
+                        <asp:Label ID="lbltotalPages" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:Label>
+                 </contenttemplate> 
+             </asp:UpdatePanel> 
+            </td>
+        </tr>--%>
+    </table>
+    
+     <br />
+     
+<table width="100%"> 
+     <tr> 
+        <td  align="center">
+        <div class="bigscroll">
+             <asp:UpdatePanel id="UpdatePanel3" runat="server">
+                    <contenttemplate>
+<asp:GridView id="gvOutsourceServiceList" runat="server" Width="100%" 
+DataKeyNames="Transaction_ID"
+ AutoGenerateColumns="False" EmptyDataText="No Data Found!" ShowFooter="false">
+<Columns>
+<asp:BoundField DataField="SNO" HeaderText="S.No."></asp:BoundField>
+<asp:TemplateField HeaderText="PO Transaction ID">
+<ItemTemplate>
+               <asp:HyperLink id="hlPO" NavigateUrl='<%# "/Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Edit&POTransactionID="&DataBinder.Eval(Container.DataItem,"Transaction_ID") %>' Runat="server" target="_blank">
+                	<%#Container.DataItem("Transaction_ID")%>
+     		   </asp:HyperLink>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
+<asp:BoundField DataField="Import_Ref_No" HeaderText="Import Ref No."></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy}" DataField="Prepared_Date" HeaderText="PO Prepared Date"></asp:BoundField>
+<asp:BoundField DataField="Outsource_Service_Name" HeaderText="Service Name"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Received_Quantity" HeaderText="Rec Qty"></asp:BoundField>
+<asp:BoundField DataField="Symbol" HeaderText="Currency"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Currency_Exchange_Rate" HeaderText="Curr Exc Rate" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Total_Price_Currency" HeaderText="Tot Price" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Assessible_Amount" HeaderText="Ass Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Custom_Duty_Rate" HeaderText="Duty Rate %" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Custom_Duty_Amount" HeaderText="Duty Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Federal_Excise_Duty_Rate" HeaderText="FED Rate %" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Federal_Excise_Duty_Amount" HeaderText="FED Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Sales_Tax_Rate" HeaderText="ST Rate %" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Sales_Tax_Amount" HeaderText="S Tax Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Income_Tax_Rate" HeaderText="IT Rate %" HtmlEncode="False" DataFormatString="{0:F}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Income_Tax_Amount" HeaderText="Inc Tax Amount" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_CAA_Charges" HeaderText="CAA Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Excise_Taxation_Charges" HeaderText="Excise Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Bank_LC_Charges" HeaderText="Bank Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Clearing_Charges" HeaderText="Clearing Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Insurance_Charges" HeaderText="Ins Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Freight_Charges" HeaderText="Freight Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Other_Charges" HeaderText="Other Charges" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Total_Landed_Cost" HeaderText="Total Landed Cost" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+<asp:BoundField DataField="OutsourceService_Unit_Landed_Cost" HeaderText="Unit Landed Cost" HtmlEncode="False" DataFormatString="{0:N}"></asp:BoundField>
+
+</Columns>
+</asp:GridView> 
+</contenttemplate> 
+      </asp:UpdatePanel> 
+      </div>
+        </td>
+    </tr>
+        <tr><td> <br /> </td></tr> 
+        <%--<tr>
+            <td  align="center" colspan="3">
+                <asp:UpdatePanel id="UpdatePanel4" runat="server">
+                    <contenttemplate>
+        		    <asp:button ID="btnOSSFirst" runat="server" Text="First" cssclass="button" CommandName="First" OnCommand="ChangePage" Visible="False"/>
+        		    <asp:button ID="btnOSSPrevious" runat="server" Text="Previous" cssclass="button" CommandName="Previous" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnOSSNext" runat="server" Text="Next" cssclass="button" CommandName="Next" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnOSSLast" runat="server" Text="Last" cssclass="button" CommandName="Last" OnCommand="ChangePage" Visible="False"/>
+                 </contenttemplate> 
+             </asp:UpdatePanel> 
+            </td>
+        </tr>
+        <tr>
+            <td  align="center" colspan="3">
+                <asp:UpdatePanel id="UpdatePanel5" runat="server">
+                    <contenttemplate>
+                        <asp:label ID="lblOSSPageText1" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"> Page </asp:label>
+                        <asp:label ID="lblOSSCurrentPage" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:label>
+                        <asp:label ID="lblOSSPageText2" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"> of </asp:label>
+                        <asp:Label ID="lblOSStotalPages" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:Label>
+                 </contenttemplate> 
+             </asp:UpdatePanel> 
+            </td>
+        </tr>--%>
+    </table>
+</center>
+
+</asp:Content>

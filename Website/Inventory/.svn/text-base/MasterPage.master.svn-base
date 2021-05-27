@@ -1,0 +1,111 @@
+﻿<%@ Master Language="VB" CodeFile="MasterPage.master.vb" Inherits="Inventory_MasterPage" %>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>.::: Enterprise Applications System :::.</title>
+        <link id="Link1"   type="text/css" href="~/StyleSheet.css" rel="stylesheet" media="screen" runat="server" />
+     <!--[if lt IE 7]>
+    <link runat="server" rel="stylesheet" href="~/scripts/menu/CSS/BrowserSpecific/IEMenu6.css" type="text/css" id="IEMenu6CSS" />
+    <![endif]-->    
+    
+    <asp:ContentPlaceHolder id="head" runat="server">
+    </asp:ContentPlaceHolder>
+    
+</head>
+<body  id="body1" leftmargin="0" topmargin="0" marginwidth="0" marginheight="0">
+    <form id="form1" runat="server">
+      <ajaxToolkit:ToolkitScriptManager runat="Server" ID="ToolkitScriptManager1" >
+         <Scripts>
+        <asp:ScriptReference Path="~/scripts/jquery-1.5.1.min.js" />
+        <asp:ScriptReference Path="~/scripts/plugins/menu/js/superfish.js" />
+    </Scripts>
+        </ajaxToolkit:ToolkitScriptManager>
+        <script type="text/javascript">
+            $(document).ready(function() {
+                $('ul.AspNet-Menu').superfish();
+            });
+
+            function scrollWin(ctrlname) {
+                $('html, body').animate({
+                    scrollTop: $(ctrlname).offset().top
+                }, 500);
+            }
+</script>
+  <center>
+   
+  <table id="tab" width="1000px" cellpadding="0" cellspacing="0">
+  <tr><td class="TDInventoryHeader">
+<%--  
+  <div class="preview">
+    <div class="preview-content">--%>
+    <div style="width:100%;border:solid 0px #000; text-align:right;">
+    <asp:contentPlaceHolder ID="LoginPlaceHolder" runat="server">
+         
+        <asp:LoginView ID="LoginView2" runat="server">
+                                    <LoggedInTemplate>
+                                    <div style="color:#666A6E; letter-spacing:1px; border:solid 0px #000; width:300px; text-align:right; float:right; font-size:12px; padding:2px; font-weight:bold;">Inventory Management System</div><div style="clear:both"></div>
+                                    <asp:Label ID="lblCompanyName" runat="server" Text="Company Name" ForeColor="#326597" Font-Bold="true" Font-Size="13px"></asp:Label>&nbsp;<span style="color:darkgray">|</span>&nbsp;
+                                        <asp:LoginName ID="LoginName1" runat="server" ForeColor="black" Font-Bold="false" Font-Size="12px"  
+                                            FormatString="{0}"  />&nbsp;<span style="color:darkgray">|</span>&nbsp;
+                                        <asp:LoginStatus ID="LoginStatus1" runat="server" ForeColor="blue" Font-Size="12px"  Font-Bold="true"  LoginText="Sign In" LogoutText="Sign Out"  OnLoggingOut="LoginStatus_LoggingOut"/>&nbsp;
+                                        
+                                    </LoggedInTemplate>
+                                    <AnonymousTemplate>
+                                    <asp:LoginStatus ID="LoginStatus1" runat="server" ForeColor="blue" Font-Size="12px"   LoginText="Sign In" LogoutText="Sign Out"/>&nbsp;
+                                    </AnonymousTemplate>
+                                </asp:LoginView>
+  </asp:contentPlaceHolder>
+    </div>
+   <%-- <div class="ribbon-wrapper">
+    	<div class="ribbon-front">
+			<div class="Heading">Inventory Management System</div>
+		</div>
+		<div class="ribbon-edge-topleft"></div>
+		<div class="ribbon-edge-topright"></div>
+		<div class="ribbon-edge-bottomleft"></div>
+		<div class="ribbon-edge-bottomright"></div>
+		<div class="ribbon-back-left"></div>
+		<div class="ribbon-back-right"></div>
+	</div>
+	</div>
+	</div>--%>
+
+  </td></tr>
+      <%--<tr>
+        <td class="TDInventoryHeader" >
+ 
+        </td> 
+    </tr>--%>
+    <tr>
+        <td class="MenuBG" >
+         <asp:contentPlaceHolder ID="MenuPlaceHolder" runat="server">
+              <asp:LoginView ID="LoginView1" runat="server">
+                                    <LoggedInTemplate>
+                                           <asp:Menu ID="LoggedInMenu" runat="server" DataSourceID="SiteMapDataSource1"  OnMenuItemDataBound="LoggedInMenu_MenuItemDataBound"
+                                                  Orientation="Horizontal" CssSelectorClass="SimpleEntertainmentMenu" StaticEnableDefaultPopOutImage="true" DynamicSelectedStyle-BorderColor="transparent">                                                
+                                            </asp:Menu>
+                                            <asp:SiteMapDataSource ID="SiteMapDataSource1" runat="server" SiteMapProvider="InventorySiteMapProvider" ShowStartingNode="false" />
+                                    </LoggedInTemplate>
+                                    <AnonymousTemplate>
+                                    </AnonymousTemplate>
+                                </asp:LoginView>
+         </asp:contentPlaceHolder>
+         
+        </td>
+    </tr>
+     <tr>
+        <td align="center">
+        <div style="clear:both;height:10px;"></div>
+         <div style="font-family:Arial;">
+            <asp:contentplaceholder id="BodyContentPlaceHolder" runat="server">
+             </asp:contentplaceholder>
+        </div> 
+      </td>
+    </tr>
+
+    </table>     
+   </center>
+   </form>
+   
+</body>
+</html>

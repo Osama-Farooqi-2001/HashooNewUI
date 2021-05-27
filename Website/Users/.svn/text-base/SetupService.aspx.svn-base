@@ -1,0 +1,134 @@
+<%@ Page Language="vb" AutoEventWireup="false" MasterPageFile="~/MasterPage.master"  Codefile="SetupService.aspx.vb" Inherits="WebInventory_SetupService" Theme="blue"%>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table id="Table1" width="100%" cellSpacing="0" cellPadding="0" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td class="tdcenter">
+						<table class="Table" id="tblSetupservice" cellSpacing="1" cellPadding="1" width="50%" align="center"
+							border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">
+									Master Service/Cost Centre Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >ID</td>
+								<td class="tdLeft">
+									<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+									<asp:textbox id="txtServiceID" runat="server"  Width="50px" CssClass="textBoxLeft" ReadOnly="true" MaxLength="5"></asp:textbox>
+									<asp:regularexpressionvalidator id="revServiceID" runat="server" CssClass="error" ControlToValidate="txtServiceID"
+										Display="Dynamic" ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									<asp:requiredfieldvalidator id="rfvServiceID" runat="server" CssClass="error" ControlToValidate="txtServiceID"
+										Display="Dynamic" ErrorMessage="Service ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+									</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Cost Centre Code</td>
+								<td class="tdLeft">
+                                <asp:UpdatePanel ID="UpdatePanel2" runat="server"><ContentTemplate>
+									<asp:textbox id="txtCostCentreCode" runat="server" CssClass="textBoxLeft" Width="100px"></asp:textbox>
+									</ContentTemplate></asp:UpdatePanel> 
+ 							    </td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Service/Cost Centre Name</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtServiceName" runat="server"  Width="280px" CssClass="textBoxLeft" ></asp:textbox>
+								<asp:requiredfieldvalidator id="rfvServiceName" runat="server" ErrorMessage="Service Name is required!" CssClass="error"
+										Display="Dynamic" ControlToValidate="txtServiceName" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Description</td>
+								<td class="tdLeft">
+                                <asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+									<asp:textbox id="txtServiceDescription" runat="server" CssClass="textBoxLeft" Width="280px"  MaxLength="255"></asp:textbox>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >COA ID</td>
+								<td class="tdLeft">
+                                <asp:UpdatePanel ID="UpdatePanel1" runat="server"><ContentTemplate>
+									<asp:textbox id="txtCOAID" runat="server" CssClass="textBoxLeft" Width="170px"></asp:textbox>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >COA Name</td>
+								<td class="tdLeft">
+                                <asp:UpdatePanel ID="UpdatePanel3" runat="server"><ContentTemplate>
+									<asp:textbox id="txtCOAName" runat="server" CssClass="textBoxLeft" Width="280px"  MaxLength="255"></asp:textbox>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+                                <asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+									<asp:ValidationSummary id="vsSetupService" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+
+								<td class="tdCenter" colSpan="2"><br>
+                                <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+<%--									<asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button>
+--%>									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td  align="center"><br />
+					<div class="bigscrolldata">
+                        <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+                  <asp:GridView SkinID="subgrid"  ID="GridView1" DataKeyNames="ID" AutoGenerateColumns="false" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server" Width="85%" AllowPaging="false" AllowSorting=false>
+                   <Columns>
+                   <asp:BoundField DataField="ID" HeaderText="ID"  />
+                   <asp:BoundField DataField="Cost_Centre_Code" HeaderText="Cost Centre Code"  />
+                   <asp:BoundField DataField="Name" HeaderText="Name"  />
+                   <asp:BoundField DataField="Description" HeaderText="Description"  />
+                   <asp:BoundField DataField="COA_ID" HeaderText="COA ID"  />
+                   <asp:BoundField DataField="COA_Name" HeaderText="COA Name"  />
+                   </Columns>
+                </asp:GridView>
+                </ContentTemplate></asp:UpdatePanel> 
+                </div>
+					</td>
+				</tr>
+			</table>
+</asp:Content>
+<asp:Content ID="Content5" runat="server" contentplaceholderid="head">
+
+    <style type="text/css">
+        .style1
+        {
+            width: 227px;
+            height: 28px;
+        }
+        .style2
+        {
+            height: 28px;
+        }
+    </style>
+
+</asp:Content>

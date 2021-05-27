@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<NewDataSet>
+<Table>
+    <ID>C</ID>
+    <name>Courier</name>
+  </Table>
+
+<Table>
+    <ID>A</ID>
+    <name>Air Flight</name>
+  </Table>
+
+<Table>
+    <ID>T</ID>
+    <name>Train</name>
+  </Table>
+<Table>
+    <ID>H</ID>
+    <name>Hand</name>
+  </Table>
+  </NewDataSet>

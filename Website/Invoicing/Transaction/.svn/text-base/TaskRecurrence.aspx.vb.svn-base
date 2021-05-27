@@ -1,0 +1,606 @@
+Imports Comstar.Modules.Common
+Imports Comstar.Invoicing.InvoicingBOL
+Imports Comstar.Security.SecurityBOL
+Imports System.Data
+Imports System.Data.SqlClient
+
+Partial Class TaskRecurrence
+    Inherits System.Web.UI.Page
+
+#Region "Declarations"
+    Private TaskRecurrenceFormID As Integer = 151
+    Private TaskRecurrenceBO As TaskRecurrenceBusinessObject
+#End Region
+
+#Region "Procedure"
+
+    Private Sub SetControlsEnableStatus(ByVal status As Boolean)
+
+        Me.txtTransactionID.ReadOnly = True
+
+        Me.txtInitialDate.ReadOnly = Not status
+        Me.imgInitialDate.Visible = status
+        Me.ddlRecurrenceDurationType.Enabled = status
+        Me.txtRecurrenceDuration.ReadOnly = Not status
+        Me.txtRecurrenceStartDate.ReadOnly = Not status
+        Me.imgRecurrenceStartDate.Visible = status
+        Me.txtRecurrenceEndDate.ReadOnly = Not status
+        Me.imgRecurrenceEndDate.Visible = status
+        Me.ddlCustomer.Enabled = status
+        Me.txtDescription.ReadOnly = Not status
+        Me.ddlStatus.Enabled = status
+
+        Me.gvTaskRecurrenceSourceDetail.Columns(0).Visible = status
+        Me.gvTaskRecurrenceSourceDetail.ShowFooter = status
+
+        Me.gvTaskRecurrenceNotificationDetail.Enabled = status
+        Me.btnDeleteNotification.Visible = False
+
+    End Sub
+
+    Private Sub SetSignatoriesEnableStatus(ByVal status As Boolean)
+
+        Me.ddlPreparedBy.Enabled = status
+        Me.txtPreparedDate.ReadOnly = True
+
+        Me.ddlModifiedBy.Enabled = status
+        Me.txtModifiedDate.ReadOnly = True
+
+    End Sub
+
+    Private Sub SetMasterValidatorsEnableStatus(ByVal status As Boolean)
+
+        Me.rfvTransactionID.Enabled = status
+        Me.revInitialDate.Enabled = status
+        Me.rfvRecurrenceDurationType.Enabled = status
+        Me.rfvRecurrenceDuration.Enabled = status
+        Me.revRecurrenceDuration.Enabled = status
+        Me.rfvRecurrenceStartDate.Enabled = status
+        Me.revRecurrenceStartDate.Enabled = status
+        Me.rfvRecurrenceEndDate.Enabled = status
+        Me.revRecurrenceEndDate.Enabled = status
+        Me.rfvStatus.Enabled = status
+
+        Me.rfvPreparedBy.Enabled = status
+        Me.rfvPreparedDate.Enabled = status
+        Me.rfvSendTo.Enabled = status
+
+    End Sub
+
+    Public Sub LoadStartupData()
+        Dim rst As Result = TaskRecurrenceBO.GetStartUpData()
+
+        If rst.IsSuccessful Then
+
+            Me.ddlStatus.DataSource = rst.ResultSet.Tables(0)
+            Me.ddlStatus.DataValueField = "Status_ID"
+            Me.ddlStatus.DataTextField = "Status_Name"
+            Me.ddlStatus.DataBind()
+
+            Me.ddlCustomer.DataSource = rst.ResultSet.Tables(1)
+            Me.ddlCustomer.DataValueField = "CustomerID"
+            Me.ddlCustomer.DataTextField = "CustomerName"
+            Me.ddlCustomer.DataBind()
+            Me.ddlCustomer.Items.Insert(0, New ListItem("--Select--", ""))
+
+            Me.ddlRecurrenceDurationType.DataSource = rst.ResultSet.Tables(2)
+            Me.ddlRecurrenceDurationType.DataValueField = "Duration_Type_ID"
+            Me.ddlRecurrenceDurationType.DataTextField = "Duration_Type_Name"
+            Me.ddlRecurrenceDurationType.DataBind()
+            Me.ddlRecurrenceDurationType.Items.Insert(0, New ListItem("--Select--", ""))
+
+            Me.ddlSendTo.DataSource = rst.ResultSet.Tables(3)
+            Me.ddlSendTo.DataValueField = "User_ID"
+            Me.ddlSendTo.DataTextField = "EMP_Name"
+            Me.ddlSendTo.DataBind()
+            Me.ddlSendTo.SelectedValue = User.Identity.Name
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return
+        End If
+    End Sub
+
+    Protected Sub LoadTaskRecurrenceData(ByVal ds As DataSet)
+
+        If ds.Tables(0).Rows.Count > 0 Then
+            ViewState("TaskRecurrenceID") = ds.Tables(0).Rows(0)("Task_Recurrence_ID")
+            Me.txtTransactionID.Text = ds.Tables(0).Rows(0)("Transaction_ID")
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Initial_Date")) And Not ds.Tables(0).Rows(0)("Initial_Date") Is Nothing Then
+                Me.txtInitialDate.Text = Format(ds.Tables(0).Rows(0)("Initial_Date"), "dd/MM/yyyy")
+            End If
+
+            Me.ddlRecurrenceDurationType.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Recurrence_Duration_Type_ID"), "", ds.Tables(0).Rows(0)("Recurrence_Duration_Type_ID"))
+            Me.txtRecurrenceDuration.Text = ds.Tables(0).Rows(0)("Recurrence_Duration")
+            Me.txtRecurrenceStartDate.Text = Format(ds.Tables(0).Rows(0)("Recurrence_Start_Date"), "dd/MM/yyyy")
+            Me.txtRecurrenceEndDate.Text = Format(ds.Tables(0).Rows(0)("Recurrence_End_Date"), "dd/MM/yyyy")
+            Me.ddlCustomer.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Customer_ID"), "", ds.Tables(0).Rows(0)("Customer_ID"))
+            Me.txtDescription.Text = ds.Tables(0).Rows(0)("Description")
+            Me.ddlStatus.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Status_ID"), 1, ds.Tables(0).Rows(0)("Status_ID"))
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Prepared_By_ID")) Then
+                Me.ddlPreparedBy.Items.Clear()
+                Me.ddlPreparedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Prepared_EMP_Name"), ds.Tables(0).Rows(0)("Prepared_By_ID")))
+                Me.txtPreparedDate.Text = Format(ds.Tables(0).Rows(0)("Prepared_Date"), "dd/MM/yyyy hh:mm tt")
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Modified_By_ID")) Then
+                Me.ddlModifiedBy.Items.Clear()
+                Me.ddlModifiedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Modified_Emp_Name"), ds.Tables(0).Rows(0)("Modified_By_ID")))
+                Me.txtModifiedDate.Text = Format(ds.Tables(0).Rows(0)("Modified_Date"), "dd/MM/yyyy hh:mm tt")
+            End If
+
+            If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), TaskRecurrenceFormID, "CanEdit") And Request.QueryString("SentTo") = User.Identity.Name Then
+                Me.gvTaskRecurrenceSourceDetail.ShowFooter = True
+            Else
+                Me.gvTaskRecurrenceSourceDetail.ShowFooter = False
+            End If
+
+            Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable") = ds.Tables(1)
+            Me.LoadTaskRecurrenceSourceDetail(ds.Tables(1))
+
+            Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceNotificationDetailTable") = ds.Tables(2)
+            Me.LoadTaskRecurrenceNotificationDetail(ds.Tables(2))
+
+            Me.gvForwardSummary.Visible = True
+            Me.gvForwardSummary.DataSource = ds.Tables(3)
+            Me.gvForwardSummary.DataBind()
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = "The record couldn't be fetched!"
+        End If
+    End Sub
+
+    Private Sub PopulateBusinessObject(ByVal BusinessObject As TaskRecurrenceBusinessObject)
+
+        If Me.txtInitialDate.Text.Trim <> "" Then
+            TaskRecurrenceBO.InitialDate = Me.GetMDYDate(Me.txtInitialDate.Text.Trim)
+        End If
+
+        TaskRecurrenceBO.RecurrenceDurationTypeID = Me.ddlRecurrenceDurationType.SelectedValue
+        TaskRecurrenceBO.RecurrenceDuration = Me.txtRecurrenceDuration.Text.Trim
+        TaskRecurrenceBO.RecurrenceStartDate = GetMDYDate(Me.txtRecurrenceStartDate.Text.Trim)
+        TaskRecurrenceBO.RecurrenceEndDate = GetMDYDate(Me.txtRecurrenceEndDate.Text.Trim)
+        TaskRecurrenceBO.CustomerID = IIf(Me.ddlCustomer.SelectedValue = "", DBNull.Value, Me.ddlCustomer.SelectedValue)
+        TaskRecurrenceBO.Description = Me.txtDescription.Text.Trim
+        TaskRecurrenceBO.StatusID = Me.ddlStatus.SelectedValue
+
+        If Request.QueryString("OperationMode") = "Add" Then
+            TaskRecurrenceBO.PreparedByID = Me.ddlPreparedBy.SelectedValue
+
+            TaskRecurrenceBO.PreparedDate = GetMDYDate(Me.txtPreparedDate.Text)
+        End If
+
+        If Request.QueryString("OperationMode") = "Edit" Then
+            TaskRecurrenceBO.TaskRecurrenceID = ViewState("TaskRecurrenceID")
+            TaskRecurrenceBO.TransactionID = Me.txtTransactionID.Text.Trim
+
+            If Me.ddlModifiedBy.Items.Count > 0 Then
+                TaskRecurrenceBO.ModifiedByID = Me.ddlModifiedBy.SelectedValue
+                TaskRecurrenceBO.ModifiedDate = GetMDYDate(Me.txtModifiedDate.Text)
+            End If
+        End If
+    End Sub
+
+    Protected Function GetMDYDate(ByVal dt As String) As DateTime
+        Dim sp() As String = dt.Split("/")
+        Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
+    End Function
+
+    Public Function fillddlLinkIGRPurposeNo() As DataTable
+
+        If Session(Me.txtTransactionID.Text.Trim + "LinkIGRPurposeNo") Is Nothing Then
+            Dim rst As Result = Me.TaskRecurrenceBO.GetLinkIGRPurpose(Me.ddlCustomer.SelectedValue)
+
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = "No IGR record found!"
+                End If
+
+                Session(Me.txtTransactionID.Text.Trim + "LinkIGRPurposeNo") = rst.ResultSet.Tables(0)
+            Else
+                Dim dt As New DataTable
+                dt.Columns.Add("IGRNo")
+                dt.Columns.Add("LinkIGRPurposeNo")
+                Session(Me.txtTransactionID.Text.Trim + "LinkIGRPurposeNo") = dt
+
+                Me.lblerror.Visible = True
+                Me.lblerror.Text = rst.Message
+            End If
+        End If
+
+        Return CType(Session(Me.txtTransactionID.Text.Trim + "LinkIGRPurposeNo"), DataTable)
+
+    End Function
+
+    Protected Sub LoadSignatories()
+
+        If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), TaskRecurrenceFormID, "CanEdit") And Request.QueryString("SentTo") = User.Identity.Name Then
+            'if an user has edit right can edit 
+            Me.SetControlsEnableStatus(True)
+
+            If Me.gvTaskRecurrenceNotificationDetail.Rows.Count > 0 Then
+                Me.btnDeleteNotification.Visible = True
+            End If
+
+            Me.ddlModifiedBy.Items.Clear()
+            Me.ddlModifiedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtModifiedDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlModifiedBy.Enabled = True
+
+        ElseIf UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), TaskRecurrenceFormID, "CanView") = True Then
+            ViewState("isForwardOnly") = 1
+        End If
+
+    End Sub
+
+    Public Function CreateTaskRecurrenceSourceDetailTable() As DataTable
+        Dim dt As New DataTable
+        dt.Columns.Add("TR_Source_Detail_ID")
+        dt.Columns.Add("Task_Recurrence_ID")
+        dt.Columns.Add("Source_Ref_No")
+
+        Return dt
+
+    End Function
+
+    Public Sub LoadTaskRecurrenceSourceDetail(ByVal dtSourceDetail As DataTable)
+        Me.gvTaskRecurrenceSourceDetail.Visible = True
+
+        If dtSourceDetail.Rows.Count = 0 Then
+            dtSourceDetail.Rows.Add(dtSourceDetail.NewRow()) '; // add empty row
+            Me.gvTaskRecurrenceSourceDetail.DataSource = dtSourceDetail
+            Me.gvTaskRecurrenceSourceDetail.DataBind()
+            Me.gvTaskRecurrenceSourceDetail.Rows(0).Visible = False
+            Me.gvTaskRecurrenceSourceDetail.Rows(0).Controls.Clear()
+            Me.gvTaskRecurrenceSourceDetail.Rows(0).Cells.Clear()
+        Else
+            Me.gvTaskRecurrenceSourceDetail.DataSource = dtSourceDetail
+            Me.gvTaskRecurrenceSourceDetail.DataBind()
+        End If
+
+        ViewState("TRSourceDetailID") = dtSourceDetail.Rows(dtSourceDetail.Rows.Count - 1)("TR_Source_Detail_ID")
+
+        If ViewState("TRSourceDetailID").ToString() = "" Then
+            ViewState("TRSourceDetailID") = 0
+        End If
+
+        If Me.gvTaskRecurrenceSourceDetail.Rows.Count > 0 And Me.gvTaskRecurrenceSourceDetail.Rows(0).Visible = True Then
+            Me.ddlCustomer.Enabled = False
+        Else
+            Me.ddlCustomer.Enabled = True
+        End If
+
+    End Sub
+
+    Public Sub LoadTaskRecurrenceNotificationDetail(ByVal dtTaskRecurrenceNotificationDetail As DataTable)
+
+        Me.gvTaskRecurrenceNotificationDetail.Visible = True
+        Me.gvTaskRecurrenceNotificationDetail.DataSource = dtTaskRecurrenceNotificationDetail
+        Me.gvTaskRecurrenceNotificationDetail.DataBind()
+
+    End Sub
+
+#End Region
+
+#Region "Events"
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        TaskRecurrenceBO = New TaskRecurrenceBusinessObject
+        If Not Page.IsPostBack Then
+            Session("UserName") = User.Identity.Name
+            If Session("InvoicingUserRights") Is Nothing Then
+                Dim userBO As New LoginBusinessObject()
+                Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Invoicing)
+                If rst.IsSuccessful Then
+                    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                        Session("InvoicingUserRights") = rst.ResultSet.Tables(0)
+                        'Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
+                    Else
+                        Alert.Show("You aren't allowed to access the page!")
+                        Response.Redirect("../default.aspx", True)
+                    End If
+                End If
+            End If
+
+            If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), TaskRecurrenceFormID, "CanView") = False Then
+                Response.Write("<Script Language=JavaScript>alert('You don't have view rights of this form!')</Script>")
+                Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+            End If
+
+            Me.SetControlsEnableStatus(False)
+            Me.SetSignatoriesEnableStatus(False)
+
+            If Request.QueryString("OperationMode") = "Add" Then
+                If Not Me.ddlPreparedBy.Items.Count > 0 Then
+                    If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), TaskRecurrenceFormID, "CanPrepare") Then
+                        Me.ddlPreparedBy.Items.Clear()
+                        Me.ddlPreparedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+                        Me.txtPreparedDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+                        Me.ddlPreparedBy.Enabled = True
+
+                        Me.SetControlsEnableStatus(True)
+                        Me.LoadStartupData()
+
+                        Dim rnd As New Random()
+                        Me.txtTransactionID.Text = "newTRC" + rnd.Next(1000, 99999999).ToString()
+                    Else
+                        ' No Prepare right
+                        Response.Write("<Script Language=JavaScript>alert('You aren't allowed to create a Transaction!')</Script>")
+                        Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    End If
+                End If
+            End If
+
+            If Request.QueryString("OperationMode") = "Edit" Then
+                Dim rst As Result
+
+                'here load all data
+                Dim _TransactionID As String = Request.QueryString("TRTransactionID") 'if calling from other Forms
+
+                If _TransactionID <> Nothing Then
+                    rst = Me.TaskRecurrenceBO.GetTaskRecurrenceData(_TransactionID)
+                Else
+                    rst = Me.TaskRecurrenceBO.GetTaskRecurrenceData(CType(Request.QueryString("TaskRecurrenceID"), Long))
+                End If
+
+                If rst.IsSuccessful Then
+                    Me.LoadStartupData()
+                    Me.LoadTaskRecurrenceData(rst.ResultSet)
+
+                    If Not Request.QueryString("SentTo") = User.Identity.Name Then
+                        ViewState("isForwardOnly") = 1
+                        Me.SetControlsEnableStatus(False)
+                    End If
+
+                    If Not ViewState("isForwardOnly") = 1 Then
+                        LoadSignatories()
+                    End If
+
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = rst.Message
+                End If
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvTaskRecurrenceSourceDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+
+        If e.CommandName.Equals("Add") Then
+
+            Dim ddlLinkIGRPurposeNoAdd As DropDownList = DirectCast(Me.gvTaskRecurrenceSourceDetail.FooterRow.FindControl("ddlLinkIGRPurposeNoAdd"), DropDownList)
+            Dim rfvLinkIGRPurposeNoAdd As RequiredFieldValidator = DirectCast(Me.gvTaskRecurrenceSourceDetail.FooterRow.FindControl("rfvLinkIGRPurposeNoAdd"), RequiredFieldValidator)
+            rfvLinkIGRPurposeNoAdd.Enabled = True
+
+            Page.Validate()
+            If Page.IsValid Then
+
+                Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable")
+
+                If Me.gvTaskRecurrenceSourceDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                Dim dr As DataRow = dt.NewRow()
+                dr("TR_Source_Detail_ID") = ViewState("TRSourceDetailID") + 1
+                dr("Source_Ref_No") = ddlLinkIGRPurposeNoAdd.SelectedValue
+
+                dt.Rows.Add(dr)
+                dt.AcceptChanges()
+
+                ViewState("TRSourceDetailID") = ViewState("TRSourceDetailID") + 1
+                Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable") = dt
+
+                Me.gvTaskRecurrenceSourceDetail.DataSource = dt
+                Me.gvTaskRecurrenceSourceDetail.DataBind()
+                Me.ddlCustomer.Enabled = False
+
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvTaskRecurrenceSourceDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs)
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable")
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable") = dt
+        Me.LoadTaskRecurrenceSourceDetail(dt)
+
+    End Sub
+
+    Protected Sub ddlCustomer_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs)
+        Me.CustomerChanged()
+    End Sub
+
+    Public Sub CustomerChanged()
+        'Dim rst As Result = Me.TaskRecurrenceBO.GetLinkIGRPurpose(Me.ddlCustomer.SelectedValue)
+
+        'If rst.IsSuccessful Then
+        '    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+
+        '        Me.lblerror.Text = ""
+        '    Else
+        '        Me.lblerror.Visible = True
+        '        Me.lblerror.Text = "No IGR record found!"
+        '    End If
+
+        '    Session(Me.txtTransactionID.Text.Trim + "LinkIGRPurposeNo") = rst.ResultSet.Tables(0)
+
+        Session(Me.txtTransactionID.Text.Trim + "LinkIGRPurposeNo") = Nothing
+        Me.fillddlLinkIGRPurposeNo()
+
+        Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable") = CreateTaskRecurrenceSourceDetailTable()
+        Me.LoadTaskRecurrenceSourceDetail(Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable"))
+
+        'Else
+        'Me.lblerror.Visible = True
+        'Me.lblerror.Text = rst.Message
+        'Return
+        'End If
+    End Sub
+
+    Protected Sub btnSubmit_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim rst As Result
+        Try
+            If GetMDYDate(Me.txtRecurrenceStartDate.Text.Trim) > GetMDYDate(Me.txtRecurrenceEndDate.Text.Trim) Then
+                Me.lblerror.Visible = True
+                Me.lblerror.Text = "Recurrence Start Date must be less than or equal to Recurrence End Date!"
+                Exit Sub
+            End If
+
+            If Request.QueryString("OperationMode") = "Add" Then
+
+                Me.SetMasterValidatorsEnableStatus(True)
+                Page.Validate()
+
+                If Page.IsValid = True Then
+                    PopulateBusinessObject(Me.TaskRecurrenceBO)
+                    rst = Me.TaskRecurrenceBO.InsertRecord(Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable"), User.Identity.Name, TaskRecurrenceFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Session(Me.txtTransactionID.Text.Trim + "LinkIGRPurposeNo") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable") = Nothing
+
+                        Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel34, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+                        Response.Redirect("TaskRecurrenceList.aspx")
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return
+                    End If
+                End If
+            End If
+
+            If Request.QueryString("OperationMode") = "Edit" Then
+
+                If ViewState("isForwardOnly") = 1 Then
+                    If Request.QueryString("TaskRecurrenceID") Is Nothing Then
+                        Response.Write("<Script Language=JavaScript>alert('Couldn't find Task Recurrence ID in Query String!')</Script>")
+                        Exit Sub
+                    End If
+
+                    rst = Me.TaskRecurrenceBO.InsertForwardRecord(User.Identity.Name, Request.QueryString("TaskRecurrenceID"), TaskRecurrenceFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Session(Me.txtTransactionID.Text.Trim + "LinkIGRPurposeNo") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceNotificationDetailTable") = Nothing
+
+                        Response.Redirect("TaskRecurrenceList.aspx")
+                        Return
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Exit Sub
+                    End If
+                End If
+
+                Me.SetMasterValidatorsEnableStatus(True)
+                Page.Validate()
+
+                If Page.IsValid = True Then
+                    PopulateBusinessObject(Me.TaskRecurrenceBO)
+
+                    If SaveNotificationDetail() = False Then
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = "Notification Detail couldn't be saved!"
+                        Exit Sub
+                    End If
+
+                    rst = Me.TaskRecurrenceBO.UpdateRecord(Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable"), Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceNotificationDetailTable"), User.Identity.Name, TaskRecurrenceFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Session(Me.txtTransactionID.Text.Trim + "LinkIGRPurposeNo") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceSourceDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceNotificationDetailTable") = Nothing
+
+                        Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel34, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+                        Response.Redirect("TaskRecurrenceList.aspx")
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return
+                    End If
+                End If
+            End If
+
+        Catch ex As Exception
+            Me.lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Protected Sub btnDeleteNotification_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceNotificationDetailTable")
+
+        For Each row As GridViewRow In Me.gvTaskRecurrenceNotificationDetail.Rows
+            Dim chkDelete As CheckBox = CType(row.FindControl("chkDeleteItem"), CheckBox)
+
+            If chkDelete.Checked = True Then
+                dt.Rows(row.RowIndex).Delete()
+            End If
+        Next
+
+        dt.AcceptChanges()
+        Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceNotificationDetailTable") = dt
+
+        Me.gvTaskRecurrenceNotificationDetail.DataSource = dt
+        Me.gvTaskRecurrenceNotificationDetail.DataBind()
+
+    End Sub
+
+    Private Function SaveNotificationDetail() As Boolean
+        Dim dr As GridViewRow
+        Dim chkIsDone As CheckBox
+
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceNotificationDetailTable")
+
+        If Not dt Is Nothing Then
+            For Each dr In Me.gvTaskRecurrenceNotificationDetail.Rows
+                chkIsDone = DirectCast(dr.FindControl("chkIsDone"), CheckBox)
+
+                Dim dr2() As DataRow
+                dr2 = dt.Select("TR_Notification_Detail_ID='" + dr.Cells(1).Text.Trim() + "'")
+
+                If dr2.Length > 0 Then
+                    dr2(0)("Is_Done") = chkIsDone.Checked
+                End If
+            Next
+
+            dt.AcceptChanges()
+
+            Session(Me.txtTransactionID.Text.Trim + "TaskRecurrenceNotificationDetailTable") = dt
+            Me.gvTaskRecurrenceNotificationDetail.DataSource = dt
+            Me.gvTaskRecurrenceNotificationDetail.DataBind()
+        End If
+
+        Return True
+
+    End Function
+
+    Protected Sub lbtnSourceRef_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim lbtnSourceRef As LinkButton = CType(sender, LinkButton)
+        Dim rnd As New Random()
+        Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel8, Me.GetType(), rnd.Next(), "window.open('../../PMS/Transactions/InvoiceGenerationRequest.aspx?OperationMode=Edit&IGRTransactionID=" & lbtnSourceRef.Text.Trim & "&UserID=" & User.Identity.Name & "')", True)
+    End Sub
+
+#End Region
+
+End Class

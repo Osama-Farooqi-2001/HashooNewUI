@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="soa.ubl.org/ofam" name="OFAMWebEx" targetNamespace="soa.ubl.org/ofam" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:documentation>
+    <wsdl:appinfo source="WMQI_APPINFO">
+      <MRWSDLAppInfo imported="true">
+        <generatedXSD location="OFAMWebEx_InlineSchema1.xsd" />
+        <binding hasEncoding="false" imported="true" name="OFAMWebExHttpBinding" originalBindingStyle="document" />
+      </MRWSDLAppInfo>
+    </wsdl:appinfo>
+  </wsdl:documentation>
+  <wsdl:types>
+    <xsd:schema targetNamespace="soa.ubl.org/ofam">
+      <xsd:include schemaLocation="http://10.224.111.187:7800/OFAMWebEx?xsd=xsd0" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="FAInquiryRequestMsg">
+    <wsdl:part name="FAInquiryParameters" element="tns:FAInquiry" />
+  </wsdl:message>
+  <wsdl:message name="FAInquiryResponseMsg">
+    <wsdl:part name="FAInquiryResult" element="tns:FAInquiryResponse" />
+  </wsdl:message>
+  <wsdl:message name="AssetCategoryViewRequestMsg">
+    <wsdl:part name="AssetCategoryViewParameters" element="tns:AssetCategoryView" />
+  </wsdl:message>
+  <wsdl:message name="AssetCategoryViewResponseMsg">
+    <wsdl:part name="AssetCategoryViewResult" element="tns:AssetCategoryViewResponse" />
+  </wsdl:message>
+  <wsdl:message name="FAAdditionRequestMsg">
+    <wsdl:part name="FAAdditionParameters" element="tns:FAAddition" />
+  </wsdl:message>
+  <wsdl:message name="FAAdditionResponseMsg">
+    <wsdl:part name="FAAdditionResult" element="tns:FAAdditionResponse" />
+  </wsdl:message>
+  <wsdl:message name="EmployeeBranchViewRequestMsg">
+    <wsdl:part name="EmployeeBranchViewParameters" element="tns:EmployeeBranchView" />
+  </wsdl:message>
+  <wsdl:message name="EmployeeBranchViewResponseMsg">
+    <wsdl:part name="EmployeeBranchViewResult" element="tns:EmployeeBranchViewResponse" />
+  </wsdl:message>
+  <wsdl:portType name="OFAMWebEx">
+    <wsdl:operation name="FAAddition">
+      <wsdl:input name="FAAdditionRequest" message="tns:FAAdditionRequestMsg" />
+      <wsdl:output name="FAAdditionResponse" message="tns:FAAdditionResponseMsg" />
+    </wsdl:operation>
+    <wsdl:operation name="FAInquiry">
+      <wsdl:input name="FAInquiryRequest" message="tns:FAInquiryRequestMsg" />
+      <wsdl:output name="FAInquiryResponse" message="tns:FAInquiryResponseMsg" />
+    </wsdl:operation>
+    <wsdl:operation name="AssetCategoryView">
+      <wsdl:input name="AssetCategoryViewRequest" message="tns:AssetCategoryViewRequestMsg" />
+      <wsdl:output name="AssetCategoryViewResponse" message="tns:AssetCategoryViewResponseMsg" />
+    </wsdl:operation>
+    <wsdl:operation name="EmployeeBranchView">
+      <wsdl:input name="EmployeeBranchViewRequest" message="tns:EmployeeBranchViewRequestMsg" />
+      <wsdl:output name="EmployeeBranchViewResponse" message="tns:EmployeeBranchViewResponseMsg" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="OFAMWebExHttpBinding" type="tns:OFAMWebEx">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="FAInquiry">
+      <soap:operation soapAction="soa.ubl.org/ofam/FAInquiry" />
+      <wsdl:input name="FAInquiryRequest">
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output name="FAInquiryResponse">
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AssetCategoryView">
+      <soap:operation soapAction="soa.ubl.org/ofam/AssetCategoryView" />
+      <wsdl:input name="AssetCategoryViewRequest">
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output name="AssetCategoryViewResponse">
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="FAAddition">
+      <soap:operation soapAction="soa.ubl.org/ofam/FAAddition" />
+      <wsdl:input name="FAAdditionRequest">
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output name="FAAdditionResponse">
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="EmployeeBranchView">
+      <soap:operation soapAction="soa.ubl.org/ofam/EmployeeBranchView" />
+      <wsdl:input name="EmployeeBranchViewRequest">
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output name="EmployeeBranchViewResponse">
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="OFAMWebExHttpService">
+    <wsdl:port name="OFAMWebExHttpPort" binding="tns:OFAMWebExHttpBinding">
+      <soap:address location="http://10.224.111.187:7800/OFAMWebEx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

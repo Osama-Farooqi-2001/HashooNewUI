@@ -1,0 +1,224 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="3.5">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>9.0.30729</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{FD535670-700B-4692-8E4C-782D0DC5B9C9}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <StartupObject>
+    </StartupObject>
+    <RootNamespace>Comstar.Invoicing.InvoicingBOL</RootNamespace>
+    <AssemblyName>InvoicingBOL</AssemblyName>
+    <MyType>Windows</MyType>
+    <FileUpgradeFlags>
+    </FileUpgradeFlags>
+    <OldToolsVersion>2.0</OldToolsVersion>
+    <UpgradeBackupLocation>
+    </UpgradeBackupLocation>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <DefineDebug>true</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DocumentationFile>InvoicingBOL.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <DefineDebug>false</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DocumentationFile>InvoicingBOL.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Import Include="Microsoft.VisualBasic" />
+    <Import Include="System" />
+    <Import Include="System.Collections" />
+    <Import Include="System.Collections.Generic" />
+    <Import Include="System.Data" />
+    <Import Include="System.Diagnostics" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ApplicationDAL\dsCommercialInvoiceReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsCommercialInvoiceReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsCommercialInvoiceReport.vb">
+      <DependentUpon>dsCommercialInvoiceReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsCreditNoteReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsCreditNoteReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsMemorandumInvoiceReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsMemorandumInvoiceReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsSalesTaxInvoiceReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsSalesTaxInvoiceReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsServiceInvoiceReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsServiceInvoiceReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsServiceInvoiceSourceReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsServiceInvoiceSourceReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="CommercialInvoiceBusinessObject.vb" />
+    <Compile Include="CommercialInvoiceDuplicateBusinessObject.vb" />
+    <Compile Include="CreditNoteBusinessObject.vb" />
+    <Compile Include="InvoiceBusinessObject.vb" />
+    <Compile Include="MemorandumInvoiceBusinessObject.vb" />
+    <Compile Include="MemorandumInvoiceDuplicateBusinessObject.vb" />
+    <Compile Include="My Project\AssemblyInfo.vb" />
+    <Compile Include="My Project\Application.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Application.myapp</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Resources.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Settings.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <Compile Include="RoleBusinessObject.vb" />
+    <Compile Include="SalesTaxInvoiceBusinessObject.vb" />
+    <Compile Include="SalesTaxInvoiceDuplicateBusinessObject.vb" />
+    <Compile Include="ServiceInvoiceBusinessObject.vb" />
+    <Compile Include="ServiceInvoiceDuplicateBusinessObject.vb" />
+    <Compile Include="ServiceInvoiceSourceBusinessObject.vb" />
+    <Compile Include="Settings.vb" />
+    <Compile Include="SystemActivityBusinessObject.vb" />
+    <Compile Include="TaskRecurrenceBusinessObject.vb" />
+    <Compile Include="UserActivityReportBusinessObject.vb" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="My Project\Resources.resx">
+      <Generator>VbMyResourcesResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.vb</LastGenOutput>
+      <CustomToolNamespace>My.Resources</CustomToolNamespace>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="ApplicationDAL\dsCommercialInvoiceReport.xsc">
+      <DependentUpon>dsCommercialInvoiceReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsCommercialInvoiceReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsCommercialInvoiceReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsCommercialInvoiceReport.xss">
+      <DependentUpon>dsCommercialInvoiceReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsCreditNoteReport.xsc">
+      <DependentUpon>dsCreditNoteReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsCreditNoteReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsCreditNoteReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsCreditNoteReport.xss">
+      <DependentUpon>dsCreditNoteReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsMemorandumInvoiceReport.xsc">
+      <DependentUpon>dsMemorandumInvoiceReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsMemorandumInvoiceReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsMemorandumInvoiceReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsMemorandumInvoiceReport.xss">
+      <DependentUpon>dsMemorandumInvoiceReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsSalesTaxInvoiceReport.xsc">
+      <DependentUpon>dsSalesTaxInvoiceReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsSalesTaxInvoiceReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsSalesTaxInvoiceReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsSalesTaxInvoiceReport.xss">
+      <DependentUpon>dsSalesTaxInvoiceReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsServiceInvoiceReport.xsc">
+      <DependentUpon>dsServiceInvoiceReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsServiceInvoiceReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsServiceInvoiceReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsServiceInvoiceReport.xss">
+      <DependentUpon>dsServiceInvoiceReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsServiceInvoiceSourceReport.xsc">
+      <DependentUpon>dsServiceInvoiceSourceReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsServiceInvoiceSourceReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsServiceInvoiceSourceReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsServiceInvoiceSourceReport.xss">
+      <DependentUpon>dsServiceInvoiceSourceReport.xsd</DependentUpon>
+    </None>
+    <None Include="My Project\Application.myapp">
+      <Generator>MyApplicationCodeGenerator</Generator>
+      <LastGenOutput>Application.Designer.vb</LastGenOutput>
+    </None>
+    <None Include="My Project\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <CustomToolNamespace>My</CustomToolNamespace>
+      <LastGenOutput>Settings.Designer.vb</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\Common.vbproj">
+      <Project>{2C3834E3-9A3B-47FD-AE3C-77586C759862}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\InvoicingDAL\InvoicingDAL.vbproj">
+      <Project>{D15C23A9-22BE-4475-AB2D-60156F2D04E0}</Project>
+      <Name>InvoicingDAL</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.VisualBasic.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

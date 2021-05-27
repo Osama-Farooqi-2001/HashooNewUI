@@ -1,0 +1,223 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using Security.SecurityDAL;
+//using Procurement_Lib.BLL;
+using InventoryData.BLL;
+using Security.SecurityBOL;
+using Modules.Common;
+using System.Data;
+using System.IO;
+using Inventory.InventoryBOL;
+
+public partial class ReceiptReport : System.Web.UI.Page
+{
+    #region "Declaration"
+    int SOListID = 329;
+    private Receipt_Detail CBO;
+    #endregion
+
+    #region "Procedure"
+
+    public DataTable UserRights
+    {
+        get
+        {
+            return (DataTable)ViewState["UserRights"];
+        }
+        set
+        {
+            ViewState["UserRights"] = value;
+        }
+    }
+    private void LoadStartUpData()
+    {
+        Result rst = CBO.GetReceiptList();
+
+        HttpContext.Current.Session["ReceiptList"] = rst.ResultSet.Tables[0];
+ 
+        //for (int i = 0; i < rst.ResultSet.Tables[0].Rows.Count; i++)
+        //{
+        //    if (User.Identity.Name == rst.ResultSet.Tables[0].Rows[i]["User_ID"].ToString())
+        //    {
+        //        txtPreparedBy.Text = User.Identity.Name;
+        //        hdnPreparedBy.Value = User.Identity.Name;
+        //    }
+        //    else
+        //    {
+        //        txtPreparedBy.Text = string.Empty;
+        //        hdnPreparedBy.Value = string.Empty;
+        //    }
+        //}
+    }
+    private void fillGVList()
+    {
+        try
+        {
+            string sDate, eDate = string.Empty;
+
+            if (txtPreparedBy.Text == "")
+            {
+                hdnPreparedBy.Value = "";
+            }
+            if (txtFromDate.Text == "")
+            {
+                txtFromDate.Text = "";
+            }
+            if (txtToDate.Text == "")
+            {
+                txtToDate.Text = "";
+            }
+           
+            if ((this.txtFromDate.Text.Trim() != String.Empty))
+            {
+                try
+                {
+                    
+                    sDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid From Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+            }
+            else
+            {
+                sDate = string.Empty;
+            }
+
+            if ((this.txtToDate.Text.Trim() != String.Empty))
+            {
+                try
+                {
+                   
+                    eDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid To Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+
+            }
+            else
+            {
+                eDate = string.Empty;
+            }
+
+            //Result rst = CBO.GetPRApprovalHistoryReport(hdnPreparedBy.Value, sDate, eDate);
+            //if ((bool)rst.IsSuccessful)
+            //{
+            //    this.gvReport.Visible = true;
+            //    this.gvReport.DataSource = rst.ResultSet.Tables[0];
+            //    this.gvReport.DataBind();
+            //    this.LblError.Text = "";
+            //}
+            //else
+            //{
+            //    this.LblError.Visible = true;
+            //    this.LblError.Text = rst.Message.ToString();
+            //}
+        }
+        catch (Exception ex)
+        {
+
+            this.LblError.Text = ex.Message.ToString();
+            this.LblError.Visible = true;
+            return;
+        }
+
+    }
+
+    #endregion
+
+    #region "Events"
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        CBO = new Receipt_Detail();
+        if (!Page.IsPostBack)
+        {
+
+            if (UserRights == null)
+            {
+                LoginBusinessObject userBO = new LoginBusinessObject();
+                Result rst = userBO.GetUserRightByForm(User.Identity.Name, SOListID);
+                if ((bool)rst.IsSuccessful)
+                {
+                    if (rst.ResultSet.Tables[0].Rows.Count > 0)
+                    {
+                        UserRights = rst.ResultSet.Tables[0];
+                    }
+                    else
+                    {
+                        Alert.Show("You aren't allowed to access the page!");
+                        Response.Redirect("../default.aspx", true);
+                    }
+                }
+            }
+
+            if (UtilityMethods.IsRightAllowed(UserRights, SOListID, "CanView") == false)
+            {
+                Response.Redirect("../default.aspx", true);
+            }
+            LoadStartUpData();
+        }
+    }
+    protected void btnSearch_Click(object sender, EventArgs e)
+    {
+        this.fillGVList();
+    }
+    protected void btnExcel_Click(object sender, ImageClickEventArgs e)
+    {
+        GridViewExportUtil.Export("PurchaseRequestHistoryReport.xls", this.gvReport);
+    }
+
+    #endregion
+
+    #region "WebServices"
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetReceiptIDList(string prefixText, int count)
+    {
+
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["ReceiptList"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Employee_Name LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Employee_Name ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Employee_ID"].ToString() + " | " + dvr["Employee_Name"].ToString() + " | " + dvr["User_ID"].ToString(), dvr["User_ID"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+}
+
+
+
+    #endregion

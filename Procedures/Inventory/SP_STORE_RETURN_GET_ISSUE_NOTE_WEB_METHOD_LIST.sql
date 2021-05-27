@@ -1,0 +1,34 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_STORE_RETURN_GET_ISSUE_NOTE_WEB_METHOD_LIST'), N'IsProcedure') = 1
+DROP PROCEDURE SP_STORE_RETURN_GET_ISSUE_NOTE_WEB_METHOD_LIST
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[SP_STORE_RETURN_GET_ISSUE_NOTE_WEB_METHOD_LIST] 
+	 
+		@OriginTypeID	INT NULL
+	,	@Property_ID	INT
+	,	@Return_Date	DATETIME
+AS 
+
+	DECLARE @FirstDateofMonth DATETIME
+	,		@EndDateofMonth DATETIME
+
+	SELECT @FirstDateofMonth = CAST(CONVERT(VARCHAR(6),@Return_Date,112) +'01' AS DATETIME)
+	SELECT @EndDateofMonth = CAST(EOMONTH(@Return_Date) AS DATETIME)
+ 
+	SELECT 
+	Transaction_ID AS ID
+,	Transaction_ID AS Name
+	FROM ISSUE_MASTER
+	WHERE 1=1
+	AND (Is_Active = 1)
+	AND (Checked_By <> '' OR Checked_By IS NOT NULL)
+	AND (Branch_ID = @Property_ID)
+	AND (Issue_ID = @OriginTypeID)
+	AND Issue_Type = 'D'
+	AND Document_ID = 3
+	AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@FirstDateofMonth) AND CONVERT(DATE,@Return_Date)
+	ORDER BY Transaction_ID

@@ -1,0 +1,787 @@
+Imports System.Data.SqlClient
+Imports System.Collections.Generic
+Imports Comstar.Modules.Common
+Imports Comstar.Invoicing.InvoicingDAL
+
+Public Class ServiceInvoiceBusinessObject
+
+#Region "Declarations"
+
+    Private ServiceInvoiceDO As New ServiceInvoiceDataObject(Connections.Invoicing)
+    Private saBO As New SystemActivityBusinessObject()
+
+    '' Master Data     
+    Private _ServiceInvoiceID As Long
+    Private _TransactionID As String
+    Private _TransactionDate As Date
+    Private _Comment As String
+    Private _TotalRentAmount As Double
+    Private _TotalServiceAmount As Double
+    Private _CustomerID As Long
+    Private _ServiceInvoiceSourceRefID As Long
+    Private _AdvanceInvoiceRefID As String
+    Private _BankBranchDetailID As String
+    Private _StatusID As Integer
+    Private _CurrencyID As Integer
+
+    Private _PreparedByID As String
+    Private _PreparedDate As Date
+    Private _PreparedComment As String
+    Private _ModifiedByID As String
+    Private _ModifiedDate As Date
+    Private _StatusChangedByID As String
+    Private _StatusChangedDate As Date
+    Private _Approved1ByID As String
+    Private _Approved1Date As Date
+    Private _Approved1Comment As String
+    Private _IsApproved1Approved As Boolean
+    Private _Approved2ByID As String
+    Private _Approved2Date As Date
+    Private _Approved2Comment As String
+    Private _IsApproved2Approved As Boolean
+    Private _ReceivedByID As String
+    Private _ReceivedDate As Date
+    Private _ReceivedComment As String
+    Private _IsReceivedApproved As Boolean
+    Private _ReceivedByCustomer As String
+    Private _ReceivedDateCustomer As Date
+
+    ' '' Source Invoice Rental Detail
+    'Private _ServiceInvoiceRentalDetailID As Long
+    'Private _RentalServiceID As Long
+    'Private _RentalDescription As String
+    'Private _RentalCurrencyID As Integer
+    'Private _RentalCurrencyAmount As Double
+    'Private _RentalCurrencyExchangeRate As Double
+    'Private _RentalTotalRentAmount As Double
+
+    ' '' Source Invoice Service Detail
+    'Private _ServiceInvoiceServiceDetailID As Long
+    'Private _ServiceDetailOtherServiceID As Long
+    'Private _ServiceDescription As String
+    'Private _ServiceCurrencyID As Integer
+    'Private _ServiceCurrencyAmount As Double
+    'Private _ServiceCurrencyExchangeRate As Double
+    'Private _ServiceTotalServiceAmount As Double
+
+#End Region
+
+#Region "Property Master"
+
+    Public Property ServiceInvoiceID() As Long
+        Get
+            Return _ServiceInvoiceID
+        End Get
+        Set(ByVal value As Long)
+            _ServiceInvoiceID = value
+        End Set
+    End Property
+
+    Public Property TransactionID() As String
+        Get
+            Return _TransactionID
+        End Get
+        Set(ByVal value As String)
+            _TransactionID = value
+        End Set
+    End Property
+
+    Public Property TransactionDate() As Date
+        Get
+            Return _TransactionDate
+        End Get
+        Set(ByVal value As Date)
+            _TransactionDate = value
+        End Set
+    End Property
+
+    Public Property Comment() As String
+        Get
+            Return _Comment
+        End Get
+        Set(ByVal value As String)
+            _Comment = value
+        End Set
+    End Property
+
+    Public Property CustomerID() As Long
+        Get
+            Return _CustomerID
+        End Get
+        Set(ByVal value As Long)
+            _CustomerID = value
+        End Set
+    End Property
+
+    Public Property ServiceInvoiceSourceRefID() As Long
+        Get
+            Return _ServiceInvoiceSourceRefID
+        End Get
+        Set(ByVal value As Long)
+            _ServiceInvoiceSourceRefID = value
+        End Set
+    End Property
+
+    Public Property AdvanceInvoiceRefID() As String
+        Get
+            Return _AdvanceInvoiceRefID
+        End Get
+        Set(ByVal value As String)
+            _AdvanceInvoiceRefID = value
+        End Set
+    End Property
+
+    Public Property BankBranchDetailID() As String
+        Get
+            Return _BankBranchDetailID
+        End Get
+        Set(ByVal value As String)
+            _BankBranchDetailID = value
+        End Set
+    End Property
+
+    Public Property CurrencyID() As Integer
+        Get
+            Return _CurrencyID
+        End Get
+        Set(ByVal value As Integer)
+            _CurrencyID = value
+        End Set
+    End Property
+
+    Public Property StatusID() As Integer
+        Get
+            Return _StatusID
+        End Get
+        Set(ByVal value As Integer)
+            _StatusID = value
+        End Set
+    End Property
+
+    Public Property TotalRentAmount() As Double
+        Get
+            Return _TotalRentAmount
+        End Get
+        Set(ByVal value As Double)
+            _TotalRentAmount = value
+        End Set
+    End Property
+
+    Public Property TotalServiceAmount() As Double
+        Get
+            Return _TotalServiceAmount
+        End Get
+        Set(ByVal value As Double)
+            _TotalServiceAmount = value
+        End Set
+    End Property
+
+    Public Property PreparedByID() As String
+        Get
+            Return _PreparedByID
+        End Get
+        Set(ByVal value As String)
+            _PreparedByID = value
+        End Set
+    End Property
+
+    Public Property PreparedDate() As Date
+        Get
+            Return _PreparedDate
+        End Get
+        Set(ByVal value As Date)
+            _PreparedDate = value
+        End Set
+    End Property
+
+    Public Property PreparedComment() As String
+        Get
+            Return _PreparedComment
+        End Get
+        Set(ByVal value As String)
+            _PreparedComment = value
+        End Set
+    End Property
+
+    Public Property ModifiedByID() As String
+        Get
+            Return _ModifiedByID
+        End Get
+        Set(ByVal value As String)
+            _ModifiedByID = value
+        End Set
+    End Property
+
+    Public Property ModifiedDate() As Date
+        Get
+            Return _ModifiedDate
+        End Get
+        Set(ByVal value As Date)
+            _ModifiedDate = value
+        End Set
+    End Property
+
+    Public Property StatusChangedByID() As String
+        Get
+            Return _StatusChangedByID
+        End Get
+        Set(ByVal value As String)
+            _StatusChangedByID = value
+        End Set
+    End Property
+
+    Public Property StatusChangedDate() As Date
+        Get
+            Return _StatusChangedDate
+        End Get
+        Set(ByVal value As Date)
+            _StatusChangedDate = value
+        End Set
+    End Property
+
+    Public Property Approved1ByID() As String
+        Get
+            Return _Approved1ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved1ByID = value
+        End Set
+    End Property
+
+    Public Property Approved1Date() As Date
+        Get
+            Return _Approved1Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved1Date = value
+        End Set
+    End Property
+
+    Public Property Approved1Comment() As String
+        Get
+            Return _Approved1Comment
+        End Get
+        Set(ByVal value As String)
+            _Approved1Comment = value
+        End Set
+    End Property
+
+    Public Property IsApproved1Approved() As Boolean
+        Get
+            Return Me._IsApproved1Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved1Approved = value
+        End Set
+    End Property
+
+    Public Property Approved2ByID() As String
+        Get
+            Return _Approved2ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved2ByID = value
+        End Set
+    End Property
+
+    Public Property Approved2Date() As Date
+        Get
+            Return _Approved2Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved2Date = value
+        End Set
+    End Property
+
+    Public Property Approved2Comment() As String
+        Get
+            Return _Approved2Comment
+        End Get
+        Set(ByVal value As String)
+            _Approved2Comment = value
+        End Set
+    End Property
+
+    Public Property IsApproved2Approved() As Boolean
+        Get
+            Return Me._IsApproved2Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved2Approved = value
+        End Set
+    End Property
+
+    Public Property ReceivedByID() As String
+        Get
+            Return _ReceivedByID
+        End Get
+        Set(ByVal value As String)
+            _ReceivedByID = value
+        End Set
+    End Property
+
+    Public Property ReceivedDate() As Date
+        Get
+            Return _ReceivedDate
+        End Get
+        Set(ByVal value As Date)
+            _ReceivedDate = value
+        End Set
+    End Property
+
+    Public Property ReceivedComment() As String
+        Get
+            Return _ReceivedComment
+        End Get
+        Set(ByVal value As String)
+            _ReceivedComment = value
+        End Set
+    End Property
+
+    Public Property IsReceivedApproved() As Boolean
+        Get
+            Return Me._IsReceivedApproved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsReceivedApproved = value
+        End Set
+    End Property
+
+    Public Property ReceivedByCustomer() As String
+        Get
+            Return _ReceivedByCustomer
+        End Get
+        Set(ByVal value As String)
+            _ReceivedByCustomer = value
+        End Set
+    End Property
+
+    Public Property ReceivedDateCustomer() As Date
+        Get
+            Return _ReceivedDateCustomer
+        End Get
+        Set(ByVal value As Date)
+            _ReceivedDateCustomer = value
+        End Set
+    End Property
+
+    '' Service Invoice Rental Detail
+    'Public Property RentalDescription() As String
+    '    Get
+    '        Return _RentalDescription
+    '    End Get
+    '    Set(ByVal value As String)
+    '        _RentalDescription = value
+    '    End Set
+    'End Property
+
+    'Public Property RentalDetailCurrencyID() As Long
+    '    Get
+    '        Return _RentalDetailCurrencyID
+    '    End Get
+    '    Set(ByVal value As Long)
+    '        _RentalDetailCurrencyID = value
+    '    End Set
+    'End Property
+
+    'Public Property RentalDetailServiceID() As Long
+    '    Get
+    '        Return _RentalDetailServiceID
+    '    End Get
+    '    Set(ByVal value As Long)
+    '        _RentalDetailServiceID = value
+    '    End Set
+    'End Property
+
+    'Public Property RentalDetailCurrencyAmount() As Double
+    '    Get
+    '        Return _RentalDetailCurrencyAmount
+    '    End Get
+    '    Set(ByVal value As Double)
+    '        _RentalDetailCurrencyAmount = value
+    '    End Set
+    'End Property
+
+    'Public Property RentalDetailCurrencyExchangeRate() As Double
+    '    Get
+    '        Return _RentalDetailCurrencyExchangeRate
+    '    End Get
+    '    Set(ByVal value As Double)
+    '        _RentalDetailCurrencyExchangeRate = value
+    '    End Set
+    'End Property
+
+    'Public Property TotalRentalAmount() As Double
+    '    Get
+    '        Return _TotalRentalAmount
+    '    End Get
+    '    Set(ByVal value As Double)
+    '        _TotalRentalAmount = value
+    '    End Set
+    'End Property
+
+
+    '' Service Invoice Service Detail
+
+    'Public Property ServiceDescription() As String
+    '    Get
+    '        Return _ServiceDescription
+    '    End Get
+    '    Set(ByVal value As String)
+    '        _ServiceDescription = value
+    '    End Set
+    'End Property
+
+    'Public Property ServiceDetailCurrencyID() As Long
+    '    Get
+    '        Return _ServiceDetailCurrencyID
+    '    End Get
+    '    Set(ByVal value As Long)
+    '        _ServiceDetailCurrencyID = value
+    '    End Set
+    'End Property
+
+    'Public Property ServiceDetailServiceID() As Long
+    '    Get
+    '        Return _ServiceDetailServiceID
+    '    End Get
+    '    Set(ByVal value As Long)
+    '        _ServiceDetailServiceID = value
+    '    End Set
+    'End Property
+
+    'Public Property ServiceDetailCurrencyAmount() As Double
+    '    Get
+    '        Return _ServiceDetailCurrencyAmount
+    '    End Get
+    '    Set(ByVal value As Double)
+    '        _ServiceDetailCurrencyAmount = value
+    '    End Set
+    'End Property
+
+    'Public Property ServiceDetailCurrencyExchangeRate() As Double
+    '    Get
+    '        Return _ServiceDetailCurrencyExchangeRate
+    '    End Get
+    '    Set(ByVal value As Double)
+    '        _ServiceDetailCurrencyExchangeRate = value
+    '    End Set
+    'End Property
+
+    ''Public Property TotalServiceAmount() As Double
+    ''    Get
+    ''        Return _TotalServiceAmount
+    ''    End Get
+    ''    Set(ByVal value As Double)
+    ''        _TotalServiceAmount = value
+    ''    End Set
+    ''End Property
+#End Region
+
+#Region "Procedure"
+
+    Public Function GetStartUpData() As Result
+        Return ServiceInvoiceDO.GetStartUpData()
+    End Function
+
+    Public Function GetServiceInvoiceData(ByVal TransactionID As String) As Result
+        Return ServiceInvoiceDO.GetServiceInvoiceData(TransactionID)
+    End Function
+
+    Public Function GetServiceInvoiceData(ByVal ServiceInvoiceID As Long) As Result
+        Return ServiceInvoiceDO.GetServiceInvoiceData(ServiceInvoiceID)
+    End Function
+
+    Public Function InsertRecord(ByVal dtServiceInvoiceServiceDetail As DataTable, ByVal dtServiceInvoiceRentalDetail As DataTable, ByVal userID As String, ByVal ServiceInvoiceFormID As Integer, ByVal sentTo As String, ByVal sentComments As String) As Result
+
+        Dim params As New ArrayList
+        Dim con As SqlConnection = ServiceInvoiceDO.GetConnection()
+        Try
+            params.Add(New SqlParameter("@Transaction_Date", Me.TransactionDate))
+            params.Add(New SqlParameter("@Customer_ID", Me.CustomerID))
+            params.Add(New SqlParameter("@Service_Invoice_Source_ID", Me.ServiceInvoiceSourceRefID))
+            params.Add(New SqlParameter("@Advance_Invoice_Ref_ID", Me.AdvanceInvoiceRefID))
+            params.Add(New SqlParameter("@Bank_Branch_Detail_ID", IIf(Me.BankBranchDetailID = "", DBNull.Value, Me.BankBranchDetailID)))
+            params.Add(New SqlParameter("@Currency_ID", Me.CurrencyID))
+            params.Add(New SqlParameter("@Comment", Me.Comment))
+            params.Add(New SqlParameter("@Total_Rent_Amount", Me.TotalRentAmount))
+            params.Add(New SqlParameter("@Total_Service_Amount", Me.TotalServiceAmount))
+            params.Add(New SqlParameter("@Status_ID", Me.StatusID))
+            params.Add(New SqlParameter("@Prepared_By_ID", Me.PreparedByID))
+            params.Add(New SqlParameter("@Prepared_Date", Me.PreparedDate))
+            params.Add(New SqlParameter("@Prepared_Comment", Me.PreparedComment))
+
+            con.Open()
+            Dim trans As SqlTransaction = con.BeginTransaction()
+            Dim rst As Result = ServiceInvoiceDO.InsertMasterRecord(params, trans)
+
+            If rst.IsSuccessful Then
+                Dim rst2 As Result
+                Dim detailParams, detailParams2 As ArrayList
+                Dim dr, dr2 As DataRow
+
+                For Each dr In dtServiceInvoiceServiceDetail.Rows
+                    If Not dr(0) Is System.DBNull.Value Then
+                        detailParams = Me.GetServiceInvoiceServiceDetailParams(rst.Identity, dr)
+                        rst2 = ServiceInvoiceDO.InsertServiceInvoiceServiceDetailRecord(detailParams, trans)
+
+                        If Not rst2.IsSuccessful Then
+                            trans.Rollback()
+                            con.Close()
+                            Return rst2
+                        End If
+                    End If
+                Next
+
+                For Each dr2 In dtServiceInvoiceRentalDetail.Rows
+                    If Not dr2(0) Is System.DBNull.Value Then
+                        detailParams2 = Me.GetServiceInvoiceRentalDetailParams(rst.Identity, dr2)
+                        rst2 = ServiceInvoiceDO.InsertServiceInvoiceRentalDetailRecord(detailParams2, trans)
+
+                        If Not rst2.IsSuccessful Then
+                            trans.Rollback()
+                            con.Close()
+                            Return rst2
+                        End If
+                    End If
+                Next
+
+                rst2 = saBO.InsertRecord(userID, rst.Identity, ServiceInvoiceFormID, ActivityTypes.PREPARED, sentTo, sentComments)
+
+                If Not rst2.IsSuccessful Then
+                    trans.Rollback()
+                    con.Close()
+                    Return rst2
+                End If
+
+                trans.Commit()
+                con.Close()
+                Return rst
+            Else
+                trans.Rollback()
+                con.Close()
+                Return rst
+            End If
+
+        Catch ex As Exception
+            Dim rst As New Result
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            con.Close()
+            Return rst
+        Finally
+            con.Close()
+        End Try
+    End Function
+
+    Public Function UpdateRecord(ByVal dtServiceInvoiceServiceDetail As DataTable, ByVal dtServiceInvoiceRentalDetail As DataTable, ByVal userID As String, ByVal ServiceInvoiceFormID As Integer, ByVal sentTo As String, ByVal sentComments As String) As Result
+        Dim params As New ArrayList
+        Dim con As SqlConnection = ServiceInvoiceDO.GetConnection()
+        Try
+            params.Add(New SqlParameter("@Service_Invoice_ID", Me.ServiceInvoiceID))
+            params.Add(New SqlParameter("@Transaction_ID", Me.TransactionID))
+            params.Add(New SqlParameter("@Transaction_Date", Me.TransactionDate))
+            params.Add(New SqlParameter("@Customer_ID", Me.CustomerID))
+            params.Add(New SqlParameter("@Service_Invoice_Source_ID", Me.ServiceInvoiceSourceRefID))
+            params.Add(New SqlParameter("@Advance_Invoice_Ref_ID", Me.AdvanceInvoiceRefID))
+            params.Add(New SqlParameter("@Bank_Branch_Detail_ID", IIf(Me.BankBranchDetailID = "", DBNull.Value, Me.BankBranchDetailID)))
+            params.Add(New SqlParameter("@Comment", Me.Comment))
+            params.Add(New SqlParameter("@Currency_ID", Me.CurrencyID))
+            params.Add(New SqlParameter("@Total_Rent_Amount", Me.TotalRentAmount))
+            params.Add(New SqlParameter("@Total_Service_Amount", Me.TotalServiceAmount))
+            params.Add(New SqlParameter("@Status_ID", Me.StatusID))
+            
+            If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
+                params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
+                params.Add(New SqlParameter("@Modified_Date", DateTime.Now))
+            End If
+
+            If Not Me.StatusChangedByID = Nothing And Me.StatusChangedByID <> "" Then
+                params.Add(New SqlParameter("@Status_Changed_By_ID", Me.StatusChangedByID))
+                params.Add(New SqlParameter("@Status_Changed_Date", Me.StatusChangedDate))
+            End If
+
+            If Me.IsApproved1Approved Then
+                params.Add(New SqlParameter("@Approved1_By_ID", Me.Approved1ByID))
+                params.Add(New SqlParameter("@Approved1_Date", Me.Approved1Date))
+                params.Add(New SqlParameter("@Approved1_Comment", Me.Approved1Comment))
+            End If
+
+            If Me.IsApproved2Approved Then
+                params.Add(New SqlParameter("@Approved2_By_ID", Me.Approved2ByID))
+                params.Add(New SqlParameter("@Approved2_Date", Me.Approved2Date))
+                params.Add(New SqlParameter("@Approved2_Comment", Me.Approved2Comment))
+            End If
+
+            If Me.IsReceivedApproved Then
+                params.Add(New SqlParameter("@Received_By_ID", Me.ReceivedByID))
+                params.Add(New SqlParameter("@Received_Date", Me.ReceivedDate))
+                params.Add(New SqlParameter("@Received_Comment", Me.ReceivedComment))
+            End If
+
+            params.Add(New SqlParameter("@Received_By_Customer", Me.ReceivedByCustomer))
+            If Not Me.ReceivedDateCustomer = Nothing Then
+                params.Add(New SqlParameter("@Received_Date_Customer", Me.ReceivedDateCustomer))
+            End If
+
+            con.Open()
+            Dim trans As SqlTransaction = con.BeginTransaction()
+
+            Dim rst As Result = ServiceInvoiceDO.UpdateMasterRecord(params, trans)
+
+            If rst.IsSuccessful Then
+                Dim rst2 As Result
+                Dim detailParams, detailParams2 As ArrayList
+                Dim dr, dr2 As DataRow
+
+                rst2 = ServiceInvoiceDO.DeleteServiceInvoiceServiceDetail(Me.ServiceInvoiceID, trans)
+
+                If Not rst2.IsSuccessful Then
+                    trans.Rollback()
+                    con.Close()
+                    Return rst2
+                End If
+
+                For Each dr In dtServiceInvoiceServiceDetail.Rows
+                    If Not dr(0) Is System.DBNull.Value Then
+                        detailParams = Me.GetServiceInvoiceServiceDetailParams(Me.ServiceInvoiceID, dr)
+                        rst2 = ServiceInvoiceDO.InsertServiceInvoiceServiceDetailRecord(detailParams, trans)
+
+                        If Not rst2.IsSuccessful Then
+                            trans.Rollback()
+                            con.Close()
+                            Return rst2
+                        End If
+                    End If
+                Next
+
+                rst2 = ServiceInvoiceDO.DeleteServiceInvoiceRentalDetail(Me.ServiceInvoiceID, trans)
+
+                If Not rst2.IsSuccessful Then
+                    trans.Rollback()
+                    con.Close()
+                    Return rst2
+                End If
+
+                For Each dr2 In dtServiceInvoiceRentalDetail.Rows
+                    If Not dr2(0) Is System.DBNull.Value Then
+                        detailParams2 = Me.GetServiceInvoiceRentalDetailParams(Me.ServiceInvoiceID, dr2)
+                        rst2 = ServiceInvoiceDO.InsertServiceInvoiceRentalDetailRecord(detailParams2, trans)
+
+                        If Not rst2.IsSuccessful Then
+                            trans.Rollback()
+                            con.Close()
+                            Return rst2
+                        End If
+                    End If
+                Next
+
+                rst2 = ForwardByUserSelection(userID, Me.ServiceInvoiceID, ServiceInvoiceFormID, sentTo, sentComments)
+
+                If Not rst2.IsSuccessful Then
+                    trans.Rollback()
+                    con.Close()
+                    Return rst2
+                End If
+
+                trans.Commit()
+                con.Close()
+                Return rst
+            Else
+                trans.Rollback()
+                con.Close()
+                Return rst
+            End If
+
+        Catch ex As Exception
+            Dim rst As New Result
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            con.Close()
+            Return rst
+        Finally
+            con.Close()
+        End Try
+    End Function
+
+    Public Function InsertForwardRecord(ByVal userID As String, ByVal TransID As Integer, ByVal FormID As Integer, ByVal sentTo As String, ByVal sentComments As String) As Result
+        Return saBO.InsertRecord(userID, TransID, FormID, ActivityTypes.FORWARDED, sentTo, sentComments)
+    End Function
+
+    Private Function GetServiceInvoiceServiceDetailParams(ByVal ServiceInvoiceID As Long, ByVal dr As DataRow) As ArrayList
+
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@Service_Invoice_ID", ServiceInvoiceID))
+        params.Add(New SqlParameter("@Other_Service_ID", dr("Other_Service_ID")))
+        params.Add(New SqlParameter("@Service_Description", dr("Service_Description")))
+        params.Add(New SqlParameter("@Quantity", dr("Quantity")))
+        params.Add(New SqlParameter("@Currency_ID", dr("Currency_ID")))
+        params.Add(New SqlParameter("@Currency_Amount", dr("Currency_Amount")))
+        params.Add(New SqlParameter("@Currency_Exchange_Rate", dr("Currency_Exchange_Rate")))
+        params.Add(New SqlParameter("@Total_Service_Amount", dr("Total_Service_Amount")))
+        
+        Return params
+    End Function
+
+    Private Function GetServiceInvoiceRentalDetailParams(ByVal ServiceInvoiceID As Long, ByVal dr As DataRow) As ArrayList
+
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@Service_Invoice_ID", ServiceInvoiceID))
+        params.Add(New SqlParameter("@Service_ID", dr("Service_ID")))
+        params.Add(New SqlParameter("@Rental_Description", dr("Rental_Description")))
+        params.Add(New SqlParameter("@No_Of_Link", dr("No_Of_Link")))
+        params.Add(New SqlParameter("@Currency_ID", dr("Currency_ID")))
+        params.Add(New SqlParameter("@Currency_Amount", dr("Currency_Amount")))
+        params.Add(New SqlParameter("@Currency_Exchange_Rate", dr("Currency_Exchange_Rate")))
+        params.Add(New SqlParameter("@Total_Rent_Amount", dr("Total_Rent_Amount")))
+
+        Return params
+    End Function
+
+    Private Function ForwardByUserSelection(ByVal UserID As String, ByVal ServiceInvoiceID As Long, ByVal FormID As Integer, ByVal sentTo As String, ByVal sentComments As String) As Result
+        If Me.IsReceivedApproved And Me.ReceivedByID = UserID Then
+            Return saBO.InsertRecord(Me.ReceivedByID, ServiceInvoiceID, FormID, ActivityTypes.RECEIVED, sentTo, sentComments)
+        End If
+
+        If Me.IsApproved2Approved And Me.Approved2ByID = UserID Then
+            Return saBO.InsertRecord(Me.Approved2ByID, ServiceInvoiceID, FormID, ActivityTypes.APPROVED2, sentTo, sentComments)
+        End If
+
+        If Me.IsApproved1Approved And Me.Approved1ByID = UserID Then
+            Return saBO.InsertRecord(Me.Approved1ByID, ServiceInvoiceID, FormID, ActivityTypes.APPROVED1, sentTo, sentComments)
+        End If
+
+        'end else for all, modify and status changed
+        Return saBO.InsertRecord(UserID, ServiceInvoiceID, FormID, ActivityTypes.UPDATED, sentTo, sentComments)
+
+    End Function
+
+    'Public Function GetServiceInvoiceServiceDetailData(ByVal SourceRefID As String) As Result
+    '    Return ServiceInvoiceDO.GetServiceInvoiceServiceDetailData(SourceRefID)
+    'End Function
+
+    'Public Function GetServiceInvoiceRentalDetailData(ByVal SourceRefID As String) As Result
+    '    Return ServiceInvoiceDO.GetServiceInvoiceRentalDetailData(SourceRefID)
+    'End Function
+
+    Public Function GetSourceServiceRentalLinkDetailData(ByVal SourceRefID As String) As Result
+        Return ServiceInvoiceDO.GetSourceServiceRentalLinkDetailData(SourceRefID)
+    End Function
+
+    Public Function GetServiceInvoiceListStartUpData() As Result
+        Return ServiceInvoiceDO.GetServiceInvoiceListStartUpData()
+    End Function
+
+    Public Function GetServiceInvoiceList(ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _Status As String, ByVal _ServiceInvoiceTransactionID As String, ByVal _ServiceInvoiceSourceRefID As String, ByVal _SentTo As String, ByVal _FromDate As String, ByVal _ToDate As String, ByVal _Customer As String, ByVal _UserID As String, ByVal _TransactionStatus As String, ByVal _InvoiceTypeID As String, ByVal _BankBranchDetailID As String, ByVal _PaymentStatus As String, ByVal _Receivable As String) As Result
+        Return ServiceInvoiceDO.GetServiceInvoiceList(_strRecord, _maxRecord, _Status, _ServiceInvoiceTransactionID, _ServiceInvoiceSourceRefID, _SentTo, _FromDate, _ToDate, _Customer, _UserID, _TransactionStatus, _InvoiceTypeID, _BankBranchDetailID, _PaymentStatus, _Receivable)
+    End Function
+
+    Public Function GetSIReport(ByVal FromTransactionID As String, ByVal ToTransactionID As String, ByVal ShowLinkDetail As Boolean) As Result
+        Return ServiceInvoiceDO.GetSIReport(FromTransactionID, ToTransactionID, ShowLinkDetail)
+    End Function
+
+#End Region
+
+End Class

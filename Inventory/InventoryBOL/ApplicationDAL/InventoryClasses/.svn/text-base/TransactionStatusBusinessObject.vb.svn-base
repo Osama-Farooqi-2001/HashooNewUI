@@ -1,0 +1,406 @@
+﻿Imports System.Data.SqlClient
+Imports System.Collections.Generic
+Imports Comstar.Modules.Common
+Imports Comstar.Inventory.InventoryBOL
+Imports System.Web
+
+Public Class TransactionStatusBusinessObject
+
+#Region "Declaration"
+    Private objDataBase As SqlDataAccessLayer
+#End Region
+
+    Public Sub New()
+        objDataBase = New SqlDataAccessLayer(Connections.INVENTORY)
+    End Sub
+
+    Public Function GetMRRTransactionData(ByVal Status As String, _
+                                          ByVal Transaction_ID As String, _
+                                          ByVal OriginType As String, _
+                                          ByVal OriginID As Nullable(Of Int64), _
+                                          ByVal From_Site_ID As Nullable(Of Int64), _
+                                          ByVal External_Ref_No1 As String, _
+                                          ByVal PH_Link_Detail_ID As Nullable(Of Int64), _
+                                          ByVal Service_ID As Nullable(Of Int64), _
+                                          ByVal Purpose_ID As Nullable(Of Int64), _
+                                          ByVal ItemIssueStatus As String, _
+                                          ByVal UserName As String, _
+                                          ByVal FromDate As Nullable(Of Date), _
+                                          ByVal ToDate As Nullable(Of Date), _
+                                          ByVal Job_Code As String, _
+                                          ByVal Projection_Code As String, _
+                                          ByVal Item As String, _
+                                          ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _srcTable As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+
+            objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID
+            objCommand.Parameters.Add("@OriginType", SqlDbType.VarChar).Value = OriginType
+            objCommand.Parameters.Add("@External_Ref_No1", SqlDbType.VarChar).Value = External_Ref_No1
+            objCommand.Parameters.Add("@ItemIssueStatus", SqlDbType.VarChar).Value = ItemIssueStatus
+            objCommand.Parameters.Add("@Job_Code", SqlDbType.VarChar).Value = Job_Code
+            objCommand.Parameters.Add("@Projection_Code", SqlDbType.VarChar).Value = Projection_Code
+            objCommand.Parameters.Add("@UserName", SqlDbType.VarChar).Value = UserName
+            objCommand.Parameters.Add("@Item", SqlDbType.VarChar).Value = Item
+
+            If OriginID.HasValue Then
+                objCommand.Parameters.Add("@OriginID", SqlDbType.BigInt).Value = OriginID
+            Else
+                objCommand.Parameters.Add("@OriginID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If From_Site_ID.HasValue Then
+                objCommand.Parameters.Add("@From_Site_ID", SqlDbType.BigInt).Value = From_Site_ID
+            Else
+                objCommand.Parameters.Add("@From_Site_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If PH_Link_Detail_ID.HasValue Then
+                objCommand.Parameters.Add("@PH_Link_Detail_ID", SqlDbType.BigInt).Value = PH_Link_Detail_ID
+            Else
+                objCommand.Parameters.Add("@PH_Link_Detail_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If Service_ID.HasValue Then
+                objCommand.Parameters.Add("@Service_ID", SqlDbType.BigInt).Value = Service_ID
+            Else
+                objCommand.Parameters.Add("@Service_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If Purpose_ID.HasValue Then
+                objCommand.Parameters.Add("@Purpose_ID", SqlDbType.BigInt).Value = Purpose_ID
+            Else
+                objCommand.Parameters.Add("@Purpose_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If FromDate.HasValue Then
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = FromDate
+            Else
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+            If ToDate.HasValue Then
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = ToDate
+            Else
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+
+            rst = objDataBase.FillDataSet("[SP_MRR_List_DATA]", objCommand, _strRecord, _maxRecord, _srcTable)
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetISSUETransactionData(ByVal Status As String, _
+                                          ByVal Transaction_ID As String, _
+                                          ByVal OriginType As String, _
+                                          ByVal OriginID As Nullable(Of Int64), _
+                                          ByVal From_Site_ID As Nullable(Of Int64), _
+                                          ByVal External_Ref_No2 As String, _
+                                          ByVal PH_Link_Detail_ID As Nullable(Of Int64), _
+                                          ByVal Document_ID As Nullable(Of Int64), _
+                                          ByVal Warehouse_ID As Nullable(Of Int64), _
+                                          ByVal Service_ID As Nullable(Of Int64), _
+                                          ByVal Purpose_ID As Nullable(Of Int64), _
+                                          ByVal External_Ref_No1 As String, _
+                                          ByVal UserName As String, _
+                                          ByVal FromDate As Nullable(Of Date), _
+                                          ByVal ToDate As Nullable(Of Date), _
+                                          ByVal Job_Code As String, _
+                                          ByVal Projection_Code As String, _
+                                          ByVal Item As String, _
+                                          ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _srcTable As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+
+            objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID
+            objCommand.Parameters.Add("@OriginType", SqlDbType.VarChar).Value = OriginType
+            objCommand.Parameters.Add("@External_Ref_No2", SqlDbType.VarChar).Value = External_Ref_No2
+            objCommand.Parameters.Add("@External_Ref_No1", SqlDbType.VarChar).Value = External_Ref_No1
+            objCommand.Parameters.Add("@Job_Code", SqlDbType.VarChar).Value = Job_Code
+            objCommand.Parameters.Add("@Projection_Code", SqlDbType.VarChar).Value = Projection_Code
+            objCommand.Parameters.Add("@Item", SqlDbType.VarChar).Value = Item
+            objCommand.Parameters.Add("@UserName", SqlDbType.VarChar).Value = UserName
+
+            If OriginID.HasValue Then
+                objCommand.Parameters.Add("@OriginID", SqlDbType.BigInt).Value = OriginID
+            Else
+                objCommand.Parameters.Add("@OriginID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If From_Site_ID.HasValue Then
+                objCommand.Parameters.Add("@From_Site_ID", SqlDbType.BigInt).Value = From_Site_ID
+            Else
+                objCommand.Parameters.Add("@From_Site_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If PH_Link_Detail_ID.HasValue Then
+                objCommand.Parameters.Add("@PH_Link_Detail_ID", SqlDbType.BigInt).Value = PH_Link_Detail_ID
+            Else
+                objCommand.Parameters.Add("@PH_Link_Detail_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If Warehouse_ID.HasValue Then
+                objCommand.Parameters.Add("@Warehouse_ID", SqlDbType.BigInt).Value = Warehouse_ID
+            Else
+                objCommand.Parameters.Add("@Warehouse_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If Document_ID.HasValue Then
+                objCommand.Parameters.Add("@Document_ID", SqlDbType.BigInt).Value = Document_ID
+            Else
+                objCommand.Parameters.Add("@Document_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If Service_ID.HasValue Then
+                objCommand.Parameters.Add("@Service_ID", SqlDbType.BigInt).Value = Service_ID
+            Else
+                objCommand.Parameters.Add("@Service_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If Purpose_ID.HasValue Then
+                objCommand.Parameters.Add("@Purpose_ID", SqlDbType.BigInt).Value = Purpose_ID
+            Else
+                objCommand.Parameters.Add("@Purpose_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If FromDate.HasValue Then
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = FromDate
+            Else
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+            If ToDate.HasValue Then
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = ToDate
+            Else
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+
+            rst = objDataBase.FillDataSet("SP_ISSUE_List_DATA", objCommand, _strRecord, _maxRecord, _srcTable)
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetReceiptTransactionData(ByVal Status As String, _
+                                          ByVal Transaction_ID As String, _
+                                          ByVal OriginType As String, _
+                                          ByVal OriginID As Nullable(Of Int64), _
+                                          ByVal From_Site_ID As Nullable(Of Int64), _
+                                          ByVal External_Ref_No1 As String, _
+                                          ByVal PH_Link_Detail_ID As Nullable(Of Int64), _
+                                          ByVal Document_ID As Nullable(Of Int64), _
+                                          ByVal Warehouse_ID As Nullable(Of Int64), _
+                                          ByVal Purpose_ID As Nullable(Of Int64), _
+                                          ByVal Source_Ref_No As String, _
+                                          ByVal External_Ref_No2 As String, _
+                                          ByVal UserName As String, _
+                                          ByVal Item As String, _
+                                          ByVal FromDate As Nullable(Of Date), _
+                                          ByVal ToDate As Nullable(Of Date), _
+                                          ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _srcTable As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+
+            objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID
+            objCommand.Parameters.Add("@OriginType", SqlDbType.VarChar).Value = OriginType
+            objCommand.Parameters.Add("@External_Ref_No1", SqlDbType.VarChar).Value = External_Ref_No1
+            objCommand.Parameters.Add("@Source_Ref_No", SqlDbType.VarChar).Value = Source_Ref_No
+            objCommand.Parameters.Add("@External_Ref_No2", SqlDbType.VarChar).Value = External_Ref_No2
+            objCommand.Parameters.Add("@UserName", SqlDbType.VarChar).Value = UserName
+            objCommand.Parameters.Add("@Item", SqlDbType.VarChar).Value = Item
+
+            If OriginID.HasValue Then
+                objCommand.Parameters.Add("@OriginID", SqlDbType.BigInt).Value = OriginID
+            Else
+                objCommand.Parameters.Add("@OriginID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If From_Site_ID.HasValue Then
+                objCommand.Parameters.Add("@From_Site_ID", SqlDbType.BigInt).Value = From_Site_ID
+            Else
+                objCommand.Parameters.Add("@From_Site_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If PH_Link_Detail_ID.HasValue Then
+                objCommand.Parameters.Add("@PH_Link_Detail_ID", SqlDbType.BigInt).Value = PH_Link_Detail_ID
+            Else
+                objCommand.Parameters.Add("@PH_Link_Detail_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If Warehouse_ID.HasValue Then
+                objCommand.Parameters.Add("@Warehouse_ID", SqlDbType.BigInt).Value = Warehouse_ID
+            Else
+                objCommand.Parameters.Add("@Warehouse_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If Document_ID.HasValue Then
+                objCommand.Parameters.Add("@Document_ID", SqlDbType.BigInt).Value = Document_ID
+            Else
+                objCommand.Parameters.Add("@Document_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If Purpose_ID.HasValue Then
+                objCommand.Parameters.Add("@Purpose_ID", SqlDbType.BigInt).Value = Purpose_ID
+            Else
+                objCommand.Parameters.Add("@Purpose_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If FromDate.HasValue Then
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = FromDate
+            Else
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+            If ToDate.HasValue Then
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = ToDate
+            Else
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+
+            rst = objDataBase.FillDataSet("[SP_RECEIPT_List_DATA]", objCommand, _strRecord, _maxRecord, _srcTable)
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetMaterialDispatchTransactionData(ByVal Status As String, _
+                                         ByVal Transaction_ID As String, _
+                                         ByVal OriginType As String, _
+                                         ByVal OriginID As Nullable(Of Int64), _
+                                         ByVal Purpose_ID As Nullable(Of Int64), _
+                                         ByVal Source_Ref_No As String, _
+                                         ByVal UserName As String, _
+                                         ByVal Item As String, _
+                                         ByVal FromDate As Nullable(Of Date), _
+                                         ByVal ToDate As Nullable(Of Date), _
+                                         ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _srcTable As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+
+            objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID
+            objCommand.Parameters.Add("@OriginType", SqlDbType.VarChar).Value = OriginType
+            objCommand.Parameters.Add("@Source_Ref_No", SqlDbType.VarChar).Value = Source_Ref_No
+            objCommand.Parameters.Add("@UserName", SqlDbType.VarChar).Value = UserName
+            objCommand.Parameters.Add("@Item", SqlDbType.VarChar).Value = Item
+
+            If OriginID.HasValue Then
+                objCommand.Parameters.Add("@OriginID", SqlDbType.BigInt).Value = OriginID
+            Else
+                objCommand.Parameters.Add("@OriginID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+
+            If Purpose_ID.HasValue Then
+                objCommand.Parameters.Add("@Purpose_ID", SqlDbType.BigInt).Value = Purpose_ID
+            Else
+                objCommand.Parameters.Add("@Purpose_ID", SqlDbType.BigInt).Value = DBNull.Value
+            End If
+
+            If FromDate.HasValue Then
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = FromDate
+            Else
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+            If ToDate.HasValue Then
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = ToDate
+            Else
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+
+            rst = objDataBase.FillDataSet("[SP_Material_Dispatch_List_DATA]", objCommand, _strRecord, _maxRecord, _srcTable)
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    <System.ComponentModel.DataObjectMethodAttribute(System.ComponentModel.DataObjectMethodType.Select, True)> _
+   Function GetInspectionTransactionData(ByVal startRowIndex As Integer, ByVal maximumRows As Integer, _
+                                        ByVal Status As String, _
+                                        ByVal Transaction_ID As String, _
+                                        ByVal UserName As String, _
+                                        ByVal MPRTransactionID As String, _
+                                        ByVal POTransactionID As String, _
+                                        ByVal Item As String, _
+                                        ByVal FromDate As Nullable(Of Date), _
+                                        ByVal ToDate As Nullable(Of Date), _
+                                        ByRef Total As Integer) As DataTable
+
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID
+            objCommand.Parameters.Add("@UserName", SqlDbType.VarChar).Value = UserName
+            objCommand.Parameters.Add("@MPRTransactionID", SqlDbType.VarChar).Value = MPRTransactionID
+            objCommand.Parameters.Add("@POTransactionID", SqlDbType.VarChar).Value = POTransactionID
+            objCommand.Parameters.Add("@Item", SqlDbType.VarChar).Value = Item
+
+            If FromDate.HasValue Then
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = FromDate
+            Else
+                objCommand.Parameters.Add("@FromDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+            If ToDate.HasValue Then
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = ToDate
+            Else
+                objCommand.Parameters.Add("@ToDate", SqlDbType.SmallDateTime).Value = DBNull.Value
+            End If
+            objCommand.Parameters.Add("@CurrentPage", SqlDbType.Int).Value = CInt(startRowIndex / maximumRows) + 1
+            objCommand.Parameters.Add("@PageSize", SqlDbType.Int).Value = maximumRows
+            objCommand.Parameters.Add("@RowsAffected", SqlDbType.Int).Direction = ParameterDirection.Output
+            rst = objDataBase.FillDataSet("[SP_INSPECTION_List_DATA]", objCommand)
+            Total = rst.ResultSet.Tables(0).Rows(0)(0)
+            HttpContext.Current.Items("IRFrowCount") = Total
+
+            Return rst.ResultSet.Tables(1)
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return Nothing
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Function GetInspectionTransactionDataCount(ByVal startRowIndex As Integer, ByVal maximumRows As Integer, _
+                                          ByVal Status As String, _
+                                          ByVal Transaction_ID As String, _
+                                          ByVal UserName As String, _
+                                          ByVal MPRTransactionID As String, _
+                                          ByVal POTransactionID As String, _
+                                          ByVal Item As String, _
+                                          ByVal FromDate As Nullable(Of Date), _
+                                          ByVal ToDate As Nullable(Of Date), _
+                                          ByRef Total As Integer) As Integer
+        Total = CType(HttpContext.Current.Items("IRFrowCount"), Integer)
+        Return Total
+    End Function
+
+End Class

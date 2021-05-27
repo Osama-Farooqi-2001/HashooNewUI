@@ -1,0 +1,142 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{DB55E5DD-DF6D-4AC3-89F8-9B25FF7809A2}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>SecurityCS</RootNamespace>
+    <AssemblyName>SecurityCS</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ApplicationDAL\dsCashMemoInvReport.cs">
+      <DependentUpon>dsCashMemoInvReport.xsd</DependentUpon>
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsCashMemoInvReport1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsCashMemoInvReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="BAL\CashMemorandumInvoiceBO.cs" />
+    <Compile Include="BAL\CatalogViewBO.cs" />
+    <Compile Include="BAL\CRCReportBO.cs" />
+    <Compile Include="BAL\RecipeCostingBO.cs" />
+    <Compile Include="BAL\DashboardBO.cs" />
+    <Compile Include="BAL\EmployeeFinaciallimitReportBO.cs" />
+    <Compile Include="BAL\MasterSupplierSetupReportBO.cs" />
+    <Compile Include="BAL\SetupDepartmentBO.cs" />
+    <Compile Include="BAL\SetupBusniessUnitBO.cs" />
+    <Compile Include="BAL\SetupMarkInvoicesBO.cs" />
+    <Compile Include="BAL\SetupRegionBO.cs" />
+    <Compile Include="BAL\PRStatusReportBO.cs" />
+    <Compile Include="BAL\RecieptStatusNewReportBO.cs" />
+    <Compile Include="BAL\RequestItemQtyLimitBO.cs" />
+    <Compile Include="BAL\RHReportBO.cs" />
+    <Compile Include="BAL\SetupBudgetUtilityBO.cs" />
+    <Compile Include="BAL\EmployeeReportBO.cs" />
+    <Compile Include="BAL\SetupEmployeeProfileBO.cs" />
+    <Compile Include="BAL\SupplierTaxBO.cs" />
+    <Compile Include="BAL\UnpaidInvoiceReportBO.cs" />
+    <Compile Include="BAL\UserActivityLogReportBO.cs" />
+    <Compile Include="DAL\CashmemorandumInvoiceDO.cs" />
+    <Compile Include="DAL\CatalogViewDO.cs" />
+    <Compile Include="DAL\CRC_ReportDO.cs" />
+    <Compile Include="DAL\RecipeCostingDO.cs" />
+    <Compile Include="DAL\DashboardDO.cs" />
+    <Compile Include="DAL\EmployeeFinaciallimitReportDO.cs" />
+    <Compile Include="DAL\MasterSupplierSetupReportDO.cs" />
+    <Compile Include="DAL\SetupDepartmentDO.cs" />
+    <Compile Include="DAL\SetupBusniessUnitDO.cs" />
+    <Compile Include="DAL\SetupMarkInvoicesDO.cs" />
+    <Compile Include="DAL\SetupRegionDO.cs" />
+    <Compile Include="DAL\PRStatusReportDO.cs" />
+    <Compile Include="DAL\RecieptStatusNewReportDO.cs" />
+    <Compile Include="DAL\RequestItemQtyLimitDO.cs" />
+    <Compile Include="DAL\RHReportDO.cs" />
+    <Compile Include="DAL\SetupBudgetUtilityDO.cs" />
+    <Compile Include="DAL\EmployeeReportDO.cs" />
+    <Compile Include="DAL\SetupEmployeeProfileDO.cs" />
+    <Compile Include="DAL\SupplierTaxDO.cs" />
+    <Compile Include="DAL\UnpaidInvoiceReportDO.cs" />
+    <Compile Include="DAL\UserActivityLogReportDO.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common.vbproj">
+      <Project>{2c3834e3-9a3b-47fd-ae3c-77586c759862}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Security\SecurityBOL\SecurityBOL.vbproj">
+      <Project>{96cb03d7-d38b-4a32-86f1-25ef677f0c41}</Project>
+      <Name>SecurityBOL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Security\SecurityDAL\SecurityDAL.vbproj">
+      <Project>{637e6b74-d9be-49b3-a680-d0425b0c1348}</Project>
+      <Name>SecurityDAL</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="ApplicationDAL\dsCashMemoInvReport.xsc">
+      <DependentUpon>dsCashMemoInvReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsCashMemoInvReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsCashMemoInvReport1.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsCashMemoInvReport.xss">
+      <DependentUpon>dsCashMemoInvReport.xsd</DependentUpon>
+    </None>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

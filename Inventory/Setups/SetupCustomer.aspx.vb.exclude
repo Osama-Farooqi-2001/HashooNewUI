@@ -1,0 +1,307 @@
+Imports System.Data
+Imports Comstar.Modules.Common
+Imports Comstar.Inventory.InventoryBOL
+Imports Comstar.Security.SecurityBOL
+
+Partial Class WebInventory_SetupCustomer
+    Inherits System.Web.UI.Page
+
+#Region " Declaration "
+    Dim _objData As Customer_Setup
+#End Region
+
+#Region " Procedure "
+    Private Sub LoadData()
+        Try
+
+            GridView1.DataSource = _objData.SelectAllRecord(txtFind.Text.Trim)
+            GridView1.Columns(8).Visible = True
+            GridView1.Columns(22).Visible = True
+            GridView1.DataBind()
+            GridView1.Columns(8).Visible = False
+            GridView1.Columns(22).Visible = False
+
+        Catch ex As Exception
+            lblError.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub fillddlCity()
+        Try
+            ddlCity.DataSource = _objData.SelectCityRecord()
+            ddlCity.DataTextField = "City_Name"
+            ddlCity.DataValueField = "City_ID"
+            ddlCity.DataBind()
+
+        Catch ex As Exception
+            lblError.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub fillddlCategory()
+        Try
+            Me.ddlCustomerCategory.DataSource = _objData.SelectCustomerCategoryRecord()
+            Me.ddlCustomerCategory.DataTextField = "Customer_Category_Name"
+            Me.ddlCustomerCategory.DataValueField = "Customer_Category_ID"
+            Me.ddlCustomerCategory.DataBind()
+
+        Catch ex As Exception
+            lblError.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub ClearFields()
+        Me.txtCustomerID.Text = ""
+        Me.txtCustomerName.Text = ""
+        Me.txtAbbreviation.Text = ""
+        Me.ddlCity.SelectedIndex = 0
+        Me.ddlCustomerCategory.SelectedIndex = 0
+        Me.txtContactPerson1.Text = ""
+        Me.txtContactPerson2.Text = ""
+        Me.txtDesignation.Text = ""
+        Me.txtAddress1.Text = ""
+        Me.txtAddress2.Text = ""
+        Me.txtPhoneNo.Text = ""
+        Me.txtMobileNo.Text = ""
+        Me.txtFaxNo.Text = ""
+        Me.txtURL.Text = ""
+        Me.txtEmail.Text = ""
+        Me.txtBusinessNature.Text = ""
+        Me.txtSalesTaxNo.Text = ""
+        Me.txtNTRNo.Text = ""
+        Me.ddlCustomerType.SelectedIndex = 0
+        Me.ddlCustomerNature.SelectedIndex = 0
+        Me.ddlStatus.SelectedIndex = 0
+        Me.txtPostalCode.Text = ""
+        Me.txtCOAID.Text = ""
+        Me.lblError.Text = ""
+        Me.chkIsActive.Checked = False
+
+        rfvCustomerID.Enabled = False
+        revCustomerID.Enabled = False
+        rfvCustomerName.Enabled = False
+        rfvCity.Enabled = False
+        rfvContactPerson1.Enabled = False
+    End Sub
+
+#End Region
+
+#Region " Events "
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+    Private Sub Page_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
+        Try
+            _objData = New Customer_Setup
+            rfvCustomerID.Enabled = False
+            revCustomerID.Enabled = False
+            rfvCustomerName.Enabled = False
+            rfvCity.Enabled = False
+            rfvContactPerson1.Enabled = False
+
+            If Not Page.IsPostBack Then
+                Session("UserName") = User.Identity.Name
+                Dim blnLogin As Boolean = False
+                If Session("InventoryUserRights") Is Nothing Then
+                    'FROM MASTER SETUP
+                    Dim userBO As New LoginBusinessObject()
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
+                    If rst.IsSuccessful Then
+                        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                            Session("InventoryUserRights") = rst.ResultSet.Tables(0)
+                            blnLogin = True
+                        Else
+                            blnLogin = False
+                        End If
+                    End If
+                Else
+                    blnLogin = True
+                End If
+                If Session("InventoryUserRightsAlternate") Is Nothing Then
+                    'FROM Sales_Form_Automation
+                    Dim userBO As New LoginBusinessObject()
+                    Dim rst As Result = userBO.GetUserRightsAlternate(HttpContext.Current.User.Identity.Name, Modules.Inventory)
+                    If rst.IsSuccessful Then
+                        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                            Session("InventoryUserRightsAlternate") = rst.ResultSet.Tables(0)
+                            blnLogin = True
+                        Else
+                            blnLogin = False
+                        End If
+                    End If
+                Else
+                    blnLogin = True
+                End If
+                If Not blnLogin Then
+                    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+                    Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    Exit Sub
+                End If
+
+                'Response.Write("<Script Language=JavaScript>alert('Before creating a customer profile, please ensure it does not already exist, to avoid duplication. Otherwise it may cause of a serious failure!')</Script>")
+                Alert.Show("Before creating a customer profile, please ensure it does not already exist, to avoid duplication. Otherwise it may cause of a serious failure!")
+                'Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "alert", "alert('Before creating a customer profile, please ensure it does not already exist, to avoid duplication. Otherwise it may cause of a serious failure!')", True)
+
+                fillddlCity()
+                fillddlCategory()
+            End If
+
+        Catch ex As Exception
+            lblError.Text = ex.ToString
+        End Try
+
+    End Sub
+
+    Private Sub btnSave_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSave.Click
+        Dim _ReturnValue(), _RetVal As String
+        Try
+            If Me.txtCustomerID.Text = "" Then
+                rfvCustomerName.Enabled = True
+                rfvCity.Enabled = True
+                rfvContactPerson1.Enabled = True
+
+                Page.Validate()
+
+                If Page.IsValid = True Then
+                    _objData.CustomerName = Me.txtCustomerName.Text
+                    _objData.Abbreviation = Me.txtAbbreviation.Text
+                    _objData.ContactPerson1 = Me.txtContactPerson1.Text
+                    _objData.Designation = Me.txtDesignation.Text
+                    _objData.ContactPerson2 = Me.txtContactPerson2.Text
+                    _objData.Address1 = Me.txtAddress1.Text
+                    _objData.Address2 = Me.txtAddress2.Text
+                    _objData.CityID = Me.ddlCity.SelectedValue
+                    _objData.PhoneNo = Me.txtPhoneNo.Text
+                    _objData.MobileNo = Me.txtMobileNo.Text
+                    _objData.FaxNo = Me.txtFaxNo.Text
+                    _objData.PostalCode = Me.txtPostalCode.Text
+                    _objData.Email = Me.txtEmail.Text
+                    _objData.URL = Me.txtURL.Text
+                    _objData.BusinessNature = Me.txtBusinessNature.Text
+                    _objData.SalesTaxNo = Me.txtSalesTaxNo.Text
+                    _objData.NTRNo = Me.txtNtrNo.Text
+                    _objData.CustomerType = Me.ddlCustomerType.SelectedValue
+                    _objData.Status = Me.ddlStatus.SelectedValue
+                    _objData.CustomerNature = Me.ddlCustomerNature.SelectedValue
+                    _objData.COAID = Me.txtCOAID.Text
+                    _objData.CustomerCategoryID = Me.ddlCustomerCategory.SelectedValue
+                    _objData.IsActive = IIf(Me.chkIsActive.Checked = True, 1, 0)
+
+                    _objData.CreatedByID = User.Identity.Name
+                    _objData.CreatedDate = DateTime.Now
+                    _RetVal = _objData.InsertRecord()
+
+                    _ReturnValue = _RetVal.Split(";")
+                    If _ReturnValue(0) = "0" Then
+                        lblError.Text = _ReturnValue(1)
+                    Else
+                        'ClientScript.RegisterStartupScript(Me.GetType, "alert1", "alert('" & _ReturnValue(1) & "')", True)
+                        Alert.Show(_ReturnValue(1))
+                        ClearFields()
+                        LoadData()
+                    End If
+                End If
+
+            ElseIf Not Me.txtCustomerID.Text = "" Then
+                rfvCustomerID.Enabled = True
+                revCustomerID.Enabled = True
+                rfvCustomerName.Enabled = True
+                rfvCity.Enabled = True
+                rfvContactPerson1.Enabled = True
+
+                Page.Validate()
+                If Page.IsValid = True Then
+                    _objData.CustomerID = Me.txtCustomerID.Text
+                    _objData.CustomerName = Me.txtCustomerName.Text
+                    _objData.Abbreviation = Me.txtAbbreviation.Text
+                    _objData.ContactPerson1 = Me.txtContactPerson1.Text
+                    _objData.Designation = Me.txtDesignation.Text
+                    _objData.ContactPerson2 = Me.txtContactPerson2.Text
+                    _objData.Address1 = Me.txtAddress1.Text
+                    _objData.Address2 = Me.txtAddress2.Text
+                    _objData.CityID = Me.ddlCity.SelectedValue
+                    _objData.PhoneNo = Me.txtPhoneNo.Text
+                    _objData.MobileNo = Me.txtMobileNo.Text
+                    _objData.FaxNo = Me.txtFaxNo.Text
+                    _objData.PostalCode = Me.txtPostalCode.Text
+                    _objData.Email = Me.txtEmail.Text
+                    _objData.URL = Me.txtURL.Text
+                    _objData.BusinessNature = Me.txtBusinessNature.Text
+                    _objData.SalesTaxNo = Me.txtSalesTaxNo.Text
+                    _objData.NTRNo = Me.txtNtrNo.Text
+                    _objData.CustomerType = Me.ddlCustomerType.SelectedValue
+                    _objData.Status = Me.ddlStatus.SelectedValue
+                    _objData.CustomerNature = Me.ddlCustomerNature.SelectedValue
+                    _objData.COAID = Me.txtCOAID.Text
+                    _objData.CustomerCategoryID = Me.ddlCustomerCategory.SelectedValue
+                    _objData.IsActive = IIf(Me.chkIsActive.Checked = True, 1, 0)
+
+                    _objData.ModifiedByID = User.Identity.Name
+                    _objData.ModifiedDate = DateTime.Now
+                    _RetVal = _objData.UpdateRecord()
+
+                    _ReturnValue = _RetVal.Split(";")
+                    If _ReturnValue(0) = "0" Then
+                        lblError.Text = _ReturnValue(1)
+                    Else
+                        'ClientScript.RegisterStartupScript(Me.GetType, "alert1", "alert('" & _ReturnValue(1) & "')", True)
+                        Alert.Show(_ReturnValue(1))
+                        ClearFields()
+                        LoadData()
+                    End If
+                End If
+            End If
+
+        Catch ex As Exception
+            lblError.Text = ex.ToString
+        End Try
+    End Sub
+
+    Protected Sub btnReset_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnReset.Click
+        ClearFields()
+    End Sub
+
+    Protected Sub btnFind_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnFind.Click
+        LoadData()
+    End Sub
+
+    Protected Sub GridView1_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles GridView1.SelectedIndexChanged
+        Dim row As GridViewRow = GridView1.SelectedRow
+        Try
+            Me.txtCustomerID.Text = row.Cells(1).Text
+            Me.txtCustomerName.Text = row.Cells(2).Text
+            Me.txtAbbreviation.Text = row.Cells(3).Text.Trim
+            Me.txtContactPerson1.Text = row.Cells(4).Text.Trim
+            Me.txtDesignation.Text = row.Cells(5).Text.Trim
+            Me.txtContactPerson2.Text = row.Cells(6).Text.Trim
+            Me.txtAddress1.Text = row.Cells(7).Text.Trim
+            Me.txtAddress2.Text = row.Cells(8).Text.Trim
+            Me.ddlCity.SelectedValue = row.Cells(9).Text.Trim
+            Me.txtPhoneNo.Text = row.Cells(11).Text.Trim
+            Me.txtMobileNo.Text = row.Cells(12).Text.Trim
+            Me.txtFaxNo.Text = row.Cells(13).Text.Trim
+            Me.txtPostalCode.Text = row.Cells(14).Text.Trim
+            Me.txtEmail.Text = row.Cells(15).Text.Trim
+            Me.txtURL.Text = row.Cells(16).Text.Trim
+            Me.txtSalesTaxNo.Text = row.Cells(17).Text.Trim
+            Me.txtNtrNo.Text = row.Cells(18).Text.Trim
+            Me.txtBusinessNature.Text = row.Cells(19).Text.Trim
+            Me.ddlCustomerType.SelectedValue = row.Cells(20).Text
+            Me.ddlStatus.SelectedValue = row.Cells(21).Text
+            Me.ddlCustomerNature.SelectedValue = row.Cells(22).Text
+            Me.ddlCustomerCategory.SelectedValue = row.Cells(23).Text.Trim
+            Me.txtCOAID.Text = row.Cells(25).Text.Trim
+            Me.chkIsActive.Checked = IIf(row.Cells(26).Text = "Yes", True, False)
+
+        Catch ex As Exception
+            lblError.Text = ex.ToString
+        End Try
+
+    End Sub
+
+#End Region
+
+End Class

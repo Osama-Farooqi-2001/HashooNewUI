@@ -1,0 +1,58 @@
+﻿.Accordion
+{
+    width: auto;
+}
+
+.Accordion-Header
+{
+    background: #F6F6F6;
+    background-position: right 12px;
+    background-repeat: no-repeat;
+    text-transform: capitalize;
+    cursor: pointer;
+    border-bottom: 1px solid #FFF;
+    padding: 10px;
+}
+
+    .Accordion-Header h1
+    {
+        font-size: 18px;
+        font-weight: normal;
+        position: relative;
+        left: 5px;
+    }
+
+    /*.Accordion-Header:hover
+    {
+        background: #00AEEE;
+        background-position: right 12px;
+        background-repeat: no-repeat;
+        color: #FFF;
+    }*/
+
+.Accordion-Header-Selected
+{
+    background: #00AEEE;
+    background-position: right 12px;
+    background-repeat: no-repeat;
+    color: #FFF;
+    padding: 10px;
+}
+
+    .Accordion-Header-Selected h1
+    {
+        font-size: 18px;
+        font-weight: normal;
+        position: relative;
+        left: 5px;
+    }
+
+.Accordion-Content
+{
+    border: 1px solid #00AEEE;
+    background: #FFF;
+    border-top: none;
+    padding: 10px;
+    font-size: 11px;
+    text-align: center;
+}

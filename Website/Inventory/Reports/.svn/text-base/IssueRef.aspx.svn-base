@@ -1,0 +1,74 @@
+<%@ Page Language="vb" MasterPageFile="~/Inventory/MasterPage.master" AutoEventWireup="false" Codefile="IssueRef.aspx.vb" Inherits="WebInventory_IssueRef" Theme="blue"%>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tbody>
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+			    	<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+                        <asp:Label ID="lblError" runat="server" CssClass="Error"></asp:Label>
+                     </ContentTemplate></asp:UpdatePanel> 
+                    </td>
+				</tr>
+					<tr>
+						<td>
+							<table class="Table" id="tblIssueRef" cellSpacing="1" cellPadding="1" width="45%" align="center"
+								border="0">
+								<tr>
+									<td class="tdHeader" colSpan="2">Delivery Note</td>
+								</tr>
+								<tr>
+									<td ></td>
+								</tr>
+								<tr>
+									<td class="tdRight" >Issue Ref. No.</td>
+									<td class="tdLeft" valign="middle">
+						    	    <asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+<%--									<asp:dropdownlist id="ddlIssueRef" runat="server" CssClass="select" AutoPostBack=true ></asp:dropdownlist>
+									<asp:requiredfieldvalidator id="rfvIssueRef" runat="server" CssClass="error" ErrorMessage="Issue Ref. is required."
+											Display="Dynamic" ControlToValidate="ddlIssueRef" EnableClientScript="False" Enabled="False">*</asp:requiredfieldvalidator>&nbsp;&nbsp;&nbsp;
+--%>		                				    <asp:textbox id="txtIssueRef" runat="server" CssClass="textBoxLeft" Width="130px"></asp:textbox>&nbsp;<asp:button id="btnAdd" runat="server" CssClass="button" Text="Add"></asp:button>
+                                    </ContentTemplate> </asp:UpdatePanel> 					
+<%--        						<asp:UpdatePanel ID="Ajaxpanel6" runat="server">			<ContentTemplate>
+										
+								</ContentTemplate></asp:UpdatePanel> --%>
+								</td>
+								</tr>
+								<tr>
+									<td class="tdRight" >Selected Issue Ref. No.</td>
+									<td class="tdLeft">
+							    	<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+									<asp:listbox id="lstIssueRef" runat="server" CssClass="select" Rows="3" Width="125px"></asp:listbox>
+										<asp:requiredfieldvalidator id="rfvSelectedIssueRef" runat="server" CssClass="error" EnableClientScript="False"
+											ControlToValidate="lstIssueRef" Display="Dynamic" ErrorMessage="Issue Ref. is not selected.">*</asp:requiredfieldvalidator>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+								</tr>
+								<tr>
+									<td class="tdCenter" colSpan="2" height="10">
+									<asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+									<asp:validationsummary id="vsIssueRef" runat="server" CssClass="error" Height="25px" Width="234px" ShowMessageBox="True"></asp:validationsummary>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+								</tr>
+                      								
+								<tr>
+									<td class="tdCenter" colSpan="2">
+									<asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+									<asp:button id="btnSearch" accessKey="V" runat="server" CssClass="button" Text="View"></asp:button>&nbsp;
+									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="button" Text="Reset"></asp:button>
+                                	</ContentTemplate></asp:UpdatePanel> 
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+			</tbody>
+		</table>
+</asp:Content>

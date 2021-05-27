@@ -1,0 +1,22 @@
+Dear Mr. Yousuf,
+
+Greetings!
+
+We would like to inform you that as per your request the following Inventory Reports have also been developed and customized on P2P portal, please review and acknowledge. 
+
+----------------
+
+UBL meeting with zee
+
+UAT of CAPEX features could not be initiated by UBL due to UBL network issue, IT team is working on it. Meanwhile our team is performing QA testing and bugs fixing.
+
+Zeeshan Anwar has raised queries on live implementation of Tejari (Bravo) modules, he wants to know current status and need more users training, as users have still not started using the system. Arsalan, please coordiante with Saad to conduct training and share detail status via email.
+
+UBL management is not in possition currently to implement OPEX module (which we have developed last year) due to different suppliers, budgets and other constraints, it will be required in later phase.
+
+However, they have asked us to implement OPEX Inventory module that should run independently without OPEX PR and PO. On our concern regarding OPEX payment, he is agreed to pay OPEX amount upon accomplishment of OPEX Inventory module. In this regard, we have planned to visit UBL warehouse and initiate preparation of BRD during this week jointly with UBL team.
+
+UBL management has also advised us to explore other P2P solutions and come up with some new ideas to improve existing P2P system at more higher level.
+
+In addition to  above, we have offered them to transform workfows of old Ultimas system onto P2P portal, plus I came to know that they are looking for other vendors for their new modules development, I have suggested them to share high level requirements and get new modules built within Tejari P2P in order to provide single Tejari portal to UBL users. They will share the details with us to move forward.
+

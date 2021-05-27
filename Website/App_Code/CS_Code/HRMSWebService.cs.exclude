@@ -1,0 +1,30 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.Services;
+using HRMS.Data.BLL;
+
+/// <summary>
+/// Summary description for HRMSWebService
+/// </summary>
+[WebService(Namespace = "http://tempuri.org/")]
+[WebServiceBinding(ConformsTo = WsiProfiles.BasicProfile1_1)]
+// To allow this Web Service to be called from script, using ASP.NET AJAX, uncomment the following line. 
+// [System.Web.Script.Services.ScriptService]
+public class HRMSWebService : System.Web.Services.WebService
+{
+    public HRMSWebService()
+    {
+
+        //Uncomment the following line if using designed components 
+        //InitializeComponent(); 
+    }
+    [WebMethod]
+    public string GetEmployeeAttendance(long ID)
+    {
+        MarkAttendanceBLL attendance = new MarkAttendanceBLL();
+        return attendance.GetEmployeeAttendance(ID, "Data Source=192.168.1.9\\cdnsdbserver;Initial Catalog=ISA_ERP;User ID=sa;Password=Allah92Secure##;Connect Timeout=200;Pooling=true;Max Pool Size=100;");
+        //return attendance.GetEmployeeAttendance(ID, "Data Source=192.168.1.11\\ERPMSSQLSERVER;Initial Catalog=ERP_DEMO_1;User ID=sa;Password=Allah92Secure##;Connect Timeout=200;Pooling=true;Max Pool Size=100;");
+    }
+}

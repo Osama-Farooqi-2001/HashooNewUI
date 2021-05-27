@@ -1,0 +1,80 @@
+<%@ Page Language="vb" AutoEventWireup="false" MasterPageFile="~/Inventory/MasterPage.master" Codefile="SetupNature.aspx.vb" Inherits="WebInventory_SetupNature" Theme="blue"%>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+    <table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td class="tdcenter">
+						<table class="Table" id="tblSetupNature" cellSpacing="1" cellPadding="1" width="40%" align="center"
+							border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">
+									Master Nature Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Nature ID</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+									<asp:textbox id="txtNatureID" runat="server" CssClass="textBoxRight" Width="80px" ReadOnly="true" MaxLength="5"></asp:textbox>
+									<asp:regularexpressionvalidator id="revNatureID" runat="server" CssClass="error" ControlToValidate="txtNatureID"
+										Display="Dynamic" ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									<asp:requiredfieldvalidator id="rfvNatureID" runat="server" CssClass="error" ControlToValidate="txtNatureID"
+										Display="Dynamic" ErrorMessage="Nature ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Nature Name</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtNatureName" runat="server" CssClass="textBoxLeft" Width="176px" ></asp:textbox>
+								<asp:requiredfieldvalidator id="rfvNatureName" runat="server" ErrorMessage="Nature Name is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="txtNatureName" EnableClientScript="False">*</asp:requiredfieldvalidator>
+									</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+                                <asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+									<asp:ValidationSummary id="vsSetupNature" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+                                   <asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+                                    <asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td  align="center"><br/>
+					<asp:UpdatePanel ID="Ajaxpanel6" runat="server"> <ContentTemplate>
+                            <asp:GridView SkinID="subgrid"  ID="GridView1" DataKeyNames="Nature_id" AutoGenerateColumns="false" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server" Width="40%"  AllowPaging="False" AllowSorting="False" >
+                <Columns>
+                   <asp:BoundField DataField="Nature_id" HeaderText="ID"  />
+                   <asp:BoundField DataField="Nature" HeaderText="Nature"  />
+                  
+                   </Columns>
+                    </asp:GridView>
+  </ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+</table>
+</asp:Content>

@@ -1,0 +1,287 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT'), N'IsProcedure') = 1
+DROP PROCEDURE SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+/*
+*******************************************************************************
+
+-- Description / Purpose: -- Create procedure to Purchase Order Master Report Data.
+
+MO = Muhammad Owais
+
+
+<ChangeLog>
+
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______		_____________________________________
+   001       31-08-2019       MO			  Created.                  
+
+</ChangeLog>
+
+*******************************************************************************
+*/
+
+CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT]
+
+	@Prepared_By			varchar(100)
+,	@From_Date				DATETIME = NULL
+,	@To_Date				DATETIME = NULL
+,	@Branch_ID				varchar(25)
+,	@Budgeted				varchar(25)
+,	@Catalogue				varchar(25)
+,	@ExpenditureType_ID		varchar(25)
+,	@AMR_Type_ID			varchar(25)
+,	@LastApproval			varchar(25)
+,	@Item_ID				varchar(25)
+,	@Last_Sent_To			varchar(25)
+,	@Pending_Action			varchar(25)
+,	@Supplier_ID			varchar(25)
+,	@Is_Closed				varchar(10)
+,	@POID					varchar(50)
+,	@Status					varchar(10)
+,	@Show_Articles			BIT
+AS
+BEGIN
+
+	IF @From_Date IS NULL OR @From_Date = ''
+	BEGIN
+		SELECT @From_Date = '1/1/1990'
+	END
+
+	IF @To_Date IS NULL OR @To_Date =''
+	BEGIN
+		SELECT @To_Date = '1/1/2999'
+	END 
+ 
+	IF @Show_Articles = 1
+	BEGIN
+	WITH DATA AS
+		(SELECT DISTINCT
+		POM.Transaction_ID AS [PO ID]
+	,             stuff((
+															SELECT  ' | ' + dd.Source_Transaction_ID
+															FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
+															LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.Purchase_Order_ID
+															WHERE 1=1
+															AND scm.Purchase_Order_ID = POM.Purchase_Order_ID
+															AND Status_ID <> 3
+															Order BY scm.Transaction_ID
+															for xml path('')
+															  ),1,1,'')   as [PR ID]
+	,	SBM.Branch_Name AS [Property]
+	,	SETY.Expenditure_Type_Name AS [Exp Type]
+	,	AMTM.AMR_Type_Name AS [PO Type]
+	,	POM.Import_Ref_No AS [Import Ref No.]
+	,	SSM.Supplier_Name AS [Supplier]
+	,	INV.Item_ID AS [Article ID]
+	,	INV.Name AS [Item / Article Name]
+	,	FORMAT(POID.Quantity, 'N') AS [Quantity]
+	,	INV.Measurement_Type [UoM]
+	,	FORMAT(POID.Unit_Price, 'N') AS [Unit Price]
+	,	 FORMAT(CAST(((POID.Quantity * POID.Unit_Price) * POID.Tax_Rate /100) AS DECIMAL(18,2)) +  (Quantity * POID.Unit_Price), 'N0') AS [Total Price]
+	,	CAST(ISNULL(POID.Tax_Rate,0.00) AS DECIMAL(18,2)) AS [GST %]
+	,	CAST(((POID.Quantity * POID.Unit_Price) * POID.Tax_Rate /100) AS DECIMAL(18,2)) AS [GST Amount]
+	,	SEPM.First_Name + CASE WHEN SEPM.Middle_Name IS NOT NULL OR SEPM.Middle_Name <> '' THEN ' ' ELSE SEPM.Middle_Name END + SEPM.Last_Name AS [Prepared By]
+	,	FORMAT(POM.Prepared_Date, 'dd/MM/yyyy') AS [Prepared Date]
+	,	CASE WHEN POM.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budget Status]
+	,	CASE WHEN POM.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Catalogue
+	,	[Sent To] = ISNULL((Select sepm.First_Name + CASE WHEN sepm.Middle_Name IS NULL OR sepm.Middle_Name = '' THEN ' ' ELSE sepm.Middle_Name END + sepm.Last_Name as UserId 
+	
+		FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] sepm
+		INNER JOIN ERPMembership.dbo.aspnet_CustomProfile ss ON ss.UserName = sepm.User_ID AND ss.User_Type = 'E'
+		WHERE [Employee_ID] =PSAM.[Sent_To] AND POM.Is_last_Approval <> 1) ,
+		
+		ISNULL(SSM.Supplier_Name,(SELECT First_Name + CASE WHEN Middle_Name IS NULL OR Middle_Name = '' THEN ' ' ELSE Middle_Name END + Last_Name as UserId  FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE [Employee_ID] = PSAM.[Sent_To]) ))
+		,FORMAT( PSAM.Send_Date, 'dd/MM/yyyy') as [Sent To Date]
+	,	AMRR.Reason_Name AS [Pending Action]
+	,	CASE WHEN POM.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval] 
+	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
+	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
+	,	PSAM.System_Activity_ID
+
+		FROM 
+
+		PURCHASE_ORDER_MASTER POM
+	
+		INNER JOIN	PURCHASE_ORDER_ITEM_DETAIL POID								ON POM.Purchase_Order_ID = POID.Purchase_Order_ID
+		INNER JOIN  SETUP_EXPENDITURE_TYPE SETY									ON POM.Expenditure_Type_ID = SETY.Expenditure_Type_ID
+		INNER JOIN  SETUP_AMR_TYPE_MASTER AMTM									ON POM.AMR_TYPE_ID = AMTM.AMR_Type_ID
+		INNER JOIN	INVENTORY_setup_item_master INV								ON INV.Item_ID = POID.Item_ID
+		INNER JOIN  SETUP_BRANCH_MASTER SBM										ON POM.Branch_ID = SBM.Branch_ID
+		INNER JOIN  SETUP_EMPLOYEE_PERSONAL_MASTER SEPM							ON POM.Prepared_By_ID = SEPM.User_ID		
+		INNER JOIN  PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM					ON POM.Purchase_Order_ID = PSAM.Transaction_ID
+		LEFT JOIN   ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR	ON PSAM.Reason_ID = AMRR.Reason_ID 
+		LEFT JOIN  setup_supplier_master SSM									ON POM.Supplier_ID = SSM.Supplier_ID 
+		 
+		WHERE 1=1
+		AND PSAM.Form_ID = 82
+		AND (POM.Prepared_By_ID IN (SELECT string FROM dbo.Value_Split(@Prepared_By, ',')) OR @Prepared_By = '' OR @Prepared_By IS NULL)
+		AND (POM.Prepared_Date BETWEEN CONVERT(VARCHAR,@From_Date) AND DATEADD(DAY,1,CONVERT(VARCHAR,@To_Date)))
+		AND (POM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
+		AND (CAST(POM.Is_Budgeted AS VARCHAR) = @Budgeted OR @Budgeted = '-1')
+		AND (CAST(POM.Is_Catalogue AS VARCHAR) = @Catalogue OR @Catalogue = '-1')
+		AND (POM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+		AND (POM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+		AND (CAST(POM.Is_last_Approval AS VARCHAR) = @LastApproval OR @LastApproval = '-1')
+		AND (POID.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
+		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
+		AND (POM.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
+		AND (CAST(POM.Is_Closed AS VARCHAR) = @Is_Closed OR @Is_Closed = '-1')
+		AND (POM.Status_ID = @Status OR @Status = '-1')
+		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+		)
+
+	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
+						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
+						AND Form_ID = 82
+						GROUP BY Administrative_Material_Requisition_ID )
+		
+			SELECT 
+			[PO ID] 
+		,	[PR ID]
+		,	[Property]
+		,	[Exp Type]
+		,	[PO Type]
+		,	[Supplier]
+		,	[Article ID]
+		,	[Item / Article Name]
+		,	[Quantity]
+		,	UoM
+		,	[Unit Price]
+		,	[Total Price]
+		,	[GST %]
+		,	[GST Amount]
+		,	[Prepared By]
+		,	[Prepared Date]
+		,	[Budget Status]
+		,	Catalogue
+		,	[Sent To]
+		,	[Sent To Date]
+		,	[Pending Action]
+		,	[Final Approval]
+		,	Closed
+		,	Status
+			FROM DATA dd 
+			INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
+			ORDER BY [Prepared Date] DESC
+
+		END
+
+		ELSE
+		BEGIN
+		;with DATA AS
+						(SELECT DISTINCT 
+		POM.Transaction_ID AS [PO ID]
+	,             stuff((
+															SELECT  ' | ' + dd.Source_Transaction_ID
+															FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
+															LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.Purchase_Order_ID
+															WHERE 1=1
+															AND scm.Purchase_Order_ID = POM.Purchase_Order_ID
+															AND Status_ID <> 3
+															Order BY scm.Transaction_ID
+															for xml path('')
+															  ),1,1,'')   as [PR ID]
+	,	SBM.Branch_Name AS [Property]
+	,	SETY.Expenditure_Type_Name AS [Exp Type]
+	,	AMTM.AMR_Type_Name AS [PO Type]
+	,	POM.Import_Ref_No AS [Import Ref No.]
+	,	SSM.Supplier_Name AS [Supplier]
+	,	(
+			SELECT TOP 1 ISIM.Name FROM PURCHASE_ORDER_ITEM_DETAIL POID2
+			INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = POID2.Item_ID
+			WHERE 1 = 1
+				  AND POID2.Purchase_Order_ID = POID.Purchase_Order_ID
+		) AS [Item / Article Name]
+	,	 SUM(CAST(((POID.Quantity * POID.Unit_Price) * POID.Tax_Rate /100) AS DECIMAL(18,2)) +  (Quantity * POID.Unit_Price))   AS [Total Price]
+	--,   FORMAT(POM.Total_Amount, 'N0') AS [Total Price]
+	,	SEPM.First_Name + CASE WHEN SEPM.Middle_Name IS NOT NULL OR SEPM.Middle_Name <> '' THEN ' ' ELSE SEPM.Middle_Name END + SEPM.Last_Name AS [Prepared By]
+	,	FORMAT(POM.Prepared_Date, 'dd/MM/yyyy') AS [Prepared Date]
+	,	CASE WHEN POM.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budget Status]
+	,	CASE WHEN POM.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Catalogue
+	,	[Sent To] = ISNULL((Select sepm.First_Name + CASE WHEN sepm.Middle_Name IS NULL OR sepm.Middle_Name = '' THEN ' ' ELSE sepm.Middle_Name END + sepm.Last_Name as UserId 
+	
+		FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] sepm
+		INNER JOIN ERPMembership.dbo.aspnet_CustomProfile ss ON ss.UserName = sepm.User_ID AND ss.User_Type = 'E'
+		WHERE [Employee_ID] =PSAM.[Sent_To] AND POM.Is_last_Approval <> 1) ,ISNULL(SSM.Supplier_Name,(SELECT First_Name + CASE WHEN Middle_Name IS NULL OR Middle_Name = '' THEN ' ' ELSE Middle_Name END + Last_Name as UserId  FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE [Employee_ID] = PSAM.[Sent_To]) ))
+		,FORMAT( PSAM.Send_Date, 'dd/MM/yyyy') as [Sent To Date]
+	,	AMRR.Reason_Name AS [Pending Action]
+	,	CASE WHEN POM.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval] 
+	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
+	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
+	,	PSAM.System_Activity_ID
+		FROM 
+
+		PURCHASE_ORDER_MASTER POM
+	
+		INNER JOIN	PURCHASE_ORDER_ITEM_DETAIL POID								ON POM.Purchase_Order_ID = POID.Purchase_Order_ID
+		INNER JOIN  SETUP_EXPENDITURE_TYPE SETY									ON POM.Expenditure_Type_ID = SETY.Expenditure_Type_ID
+		INNER JOIN  SETUP_AMR_TYPE_MASTER AMTM									ON POM.AMR_TYPE_ID = AMTM.AMR_Type_ID
+		INNER JOIN	INVENTORY_setup_item_master INV								ON INV.Item_ID = POID.Item_ID
+		INNER JOIN  SETUP_BRANCH_MASTER SBM										ON POM.Branch_ID = SBM.Branch_ID
+		INNER JOIN  SETUP_EMPLOYEE_PERSONAL_MASTER SEPM							ON POM.Prepared_By_ID = SEPM.User_ID		
+		INNER JOIN  PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM				ON POM.Purchase_Order_ID = PSAM.Transaction_ID
+		LEFT JOIN   ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR	ON PSAM.Reason_ID = AMRR.Reason_ID 
+		LEFT JOIN  setup_supplier_master SSM									ON POM.Supplier_ID = SSM.Supplier_ID 
+		 
+		WHERE 1=1
+		AND PSAM.Form_ID = 82
+		AND (POM.Prepared_By_ID IN (SELECT string FROM dbo.Value_Split(@Prepared_By, ',')) OR @Prepared_By = '' OR @Prepared_By IS NULL)
+		AND (POM.Prepared_Date BETWEEN CONVERT(VARCHAR,@From_Date) AND DATEADD(DAY,1,CONVERT(VARCHAR,@To_Date)))
+		AND (POM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
+		AND (CAST(POM.Is_Budgeted AS VARCHAR) = @Budgeted OR @Budgeted = '-1')
+		AND (CAST(POM.Is_Catalogue AS VARCHAR) = @Catalogue OR @Catalogue = '-1')
+		AND (POM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+		AND (POM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+		AND (CAST(POM.Is_last_Approval AS VARCHAR) = @LastApproval OR @LastApproval = '-1')
+		AND (POID.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
+		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
+		AND (POM.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
+		AND (CAST(POM.Is_Closed AS VARCHAR) = @Is_Closed OR @Is_Closed = '-1')
+		AND (POM.Status_ID = @Status OR @Status = '-1')
+		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+		GROUP BY POM.Transaction_ID
+	,	         POM.Purchase_Order_ID
+	,            SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name,	POM.Prepared_Date
+	,	SBM.Branch_Name,POM.Is_Budgeted,POM.Is_Catalogue,SETY.Expenditure_Type_Name,AMTM.AMR_Type_Name
+	,   POM.Is_last_Approval,Sent_To,SSM.user_id,SSM.Supplier_Name,AMRR.Reason_Name,POID.Purchase_Order_ID
+	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No
+		)
+	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
+						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
+						AND Form_ID = 82
+						GROUP BY Administrative_Material_Requisition_ID )
+
+			SELECT 
+			[PO ID] 
+		,	[PR ID]
+		,	[Property]
+		,	[Exp Type]
+		,	[PO Type]
+		,	[Supplier]		
+		,	[Item / Article Name]		
+		,	[Total Price]
+		,	[Prepared By]
+		,	[Prepared Date]
+		,	[Budget Status]
+		,	Catalogue
+		,	[Sent To]
+		,	[Sent To Date]
+		,	[Pending Action]
+		,	[Final Approval]
+		,	Closed
+		,	Status 
+			FROM DATA dd 
+			INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
+			ORDER BY [Prepared Date] DESC
+
+		END
+END

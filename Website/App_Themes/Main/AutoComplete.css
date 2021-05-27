@@ -1,0 +1,38 @@
+﻿.CompletionListCssClass
+{
+    background: #FFF !important;
+    list-style: none !important;
+    border: 1px solid #619FCC;
+    padding: 0px !important;
+    -moz-box-shadow: 0 0 03px#999;
+    -webkit-box-shadow: 0 0 03px#999;
+    box-shadow: 0 0 03px#999;
+    cursor: pointer;
+    font-size: 12px !important;
+    margin-top: -1px !important;
+    width: auto !important;
+    min-width: 300px;
+    height: 205px;
+    float: left;
+    overflow: scroll;
+    text-align: left;
+    z-index: -1000;
+}
+.CompletionListItemCssClass
+{
+    list-style: none !important;
+    padding: 5px;
+    color: #000;
+    border-bottom: 1px solid #1766AF;
+    text-align: left; /*-moz-box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0px 1px 3px rgba(0,0,0,0.1);     -webkit-box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0px 1px 3px rgba(0,0,0,0.1);     box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0px 1px 3px rgba(0,0,0,0.1);*/
+}
+
+.CompletionListHighlightedItemCssClass
+{
+    background: #1766AF;
+    padding: 5px;
+    color: #fff;
+    -moz-box-shadow: 0 0 02px#666;
+    -webkit-box-shadow: 0 0 02px#666;
+    box-shadow: 0 0 02px#666;
+}

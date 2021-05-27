@@ -1,0 +1,238 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_GET_REPORT_GATE_PASS_LIST'), N'IsProcedure') = 1
+DROP PROCEDURE SP_GET_REPORT_GATE_PASS_LIST
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[SP_GET_REPORT_GATE_PASS_LIST]
+		@Property_ID		BIGINT
+,		@Form_ID			INT
+,		@Transaction_ID		NVARCHAR(25)
+,		@Department_ID		INT
+,		@Issue_Type			VARCHAR(1)
+,		@Issue_To			NVARCHAR(15)
+,		@Item				NVARCHAR(25)
+,		@From_Date			DATETIME = NULL
+,		@To_Date			DATETIME = NULL
+,		@startRowIndex		INT
+,		@Show_Articles		INT
+,		@Closed				VARCHAR(2)
+,		@Reason				VARCHAR(2)
+,		@Status				VARCHAR(2)
+,		@Is_Returnable		VARCHAR(2) 
+AS 
+BEGIN
+
+DECLARE @PageSize INT
+
+SELECT 
+	@PageSize = Page_Size
+FROM SETUP_PAGING_MASTER
+WHERE 
+1 = 1
+AND Form_Id = @Form_ID
+
+					IF @From_Date IS NULL OR @From_Date = ''
+					BEGIN
+						SELECT @From_Date = '1/1/1990'
+					END
+
+					IF @To_Date IS NULL OR @To_Date =''
+					BEGIN
+						SELECT @To_Date = '1/1/2999'
+					END
+
+					IF @Show_Articles = 1
+						BEGIN
+							;WITH DATA AS(
+											SELECT DISTINCT 
+													GPM.Gatepass_ID 
+											 ,		GPM.Transaction_ID
+											 ,      SBM.Branch_Name
+											 ,      GPM.Gatepass_Date AS Prepared_Date
+											 ,		CASE WHEN GPM.Is_Returnable = 1 THEN 'Returnable' ELSE 'Non-Returnable' END AS Is_Returnable
+											 ,		SEPM.First_Name + ' ' + SEPM.Middle_Name + ' ' + SEPM.Last_Name AS Prepared_By
+											 ,		CASE 
+														 WHEN GPM.Issue_Type = 'S' THEN (SSM.Supplier_Name)														 
+														 WHEN GPM.Issue_Type = 'B'  THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+													END AS [Required_For]
+											 ,		SDM.Name AS Department
+											 ,		CASE WHEN GPM.Issue_Type = 'S' THEN 'Supplier' ELSE 'Property' END AS Issue_Type
+											 ,		GPRM.Gatepass_Reason AS Reason
+											 ,      INV.Item_ID
+											 ,      INV.Name AS Item
+											 ,      CAST(GPID.Quantity AS DECIMAL(18,2)) AS GatePass_Qty
+											 ,      INV.Measurement_Type AS UoM
+											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
+											 ,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
+											 ,      CASE WHEN GPM.Is_Active =  1 THEN 'Active' Else 'Cancelled' End as Status_Name
+											 ,		CASE WHEN GPM.Is_Closed = 1 THEN 'Yes' ELSE 'No' ENd as Closed
+											 ,		(SELECT SEPMA1.First_Name + ' ' + ISNULL(SEPMA1.Middle_Name,' ') + ' ' + SEPMA1.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA1 WHERE SEPMA1.Employee_ID = GPM.Approval1_By_ID) AS Approval1_By_ID
+											 ,		GPM.Approval1_Date
+											 ,		(SELECT SEPMA2.First_Name + ' ' + ISNULL(SEPMA2.Middle_Name,' ') + ' ' + SEPMA2.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA2 WHERE SEPMA2.Employee_ID = GPM.Approval2_By_ID) AS Approval2_By_ID
+											 ,		GPM.Approval2_Date
+											 ,		(SELECT SEPMA3.First_Name + ' ' + ISNULL(SEPMA3.Middle_Name,' ') + ' ' + SEPMA3.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA3 WHERE SEPMA3.Employee_ID = GPM.Approval3_By_ID) AS Approval3_By_ID
+											 ,		GPM.Approval3_Date
+											 ,		(SELECT SEPMA4.First_Name + ' ' + ISNULL(SEPMA4.Middle_Name,' ') + ' ' + SEPMA4.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA4 WHERE SEPMA4.Employee_ID = GPM.Approval4_By_ID) AS Approval4_By_ID
+											 ,		GPM.Approval4_Date
+											 ,		(SELECT SEPMA5.First_Name + ' ' + ISNULL(SEPMA5.Middle_Name,' ') + ' ' + SEPMA5.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA5 WHERE SEPMA5.Employee_ID = GPM.Approval5_By_ID) AS Approval5_By_ID
+											 ,		GPM.Approval5_Date
+											 ,		(SELECT SEPMA6.First_Name + ' ' + ISNULL(SEPMA6.Middle_Name,' ') + ' ' + SEPMA6.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA6 WHERE SEPMA6.Employee_ID = GPM.Approval6_By_ID) AS Approval6_By_ID
+											 ,		GPM.Approval6_Date
+											 ,		PSAM.System_Activity_ID
+					                         ,      GPM.Actual_Return_Date
+											 ,      GPM.Expected_Return_Date
+													FROM Gatepass_Master GPM
+													INNER JOIN Gatepass_Item_Detail GPID								ON		GPID.Gatepass_ID		= GPM.Gatepass_ID													
+													INNER JOIN SETUP_BRANCH_MASTER SBM									ON		SBM.Branch_ID			= GPM.Property_ID													
+													LEFT OUTER JOIN INVENTORY_setup_item_master INV						ON		INV.Item_ID				= GPID.Item_ID													
+													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM						ON		GPM.Created_By_ID		= SEPM.Employee_ID
+													LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'S'
+													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM							ON		SDM.Department_ID		= GPM.Department_ID
+													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM				ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
+													LEFT JOIN Setup_Gatepass_Reason_Master GPRM							ON		PSAM.Reason_ID			= GPRM.Gatepass_Reason_ID 
+													
+													WHERE 1=1
+                        							
+													AND (GPM.Property_ID = @Property_ID OR @Property_ID = '-1')
+													AND (GPM.Transaction_ID LIKE '%' + @Transaction_ID + '%' OR @Transaction_ID = '-1')
+													AND (CONVERT(DATE,GPM.Gatepass_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+													AND (GPM.Issue_To_ID = @Issue_To OR @Issue_To = '-1')
+													AND ((GPM.Issue_To_ID =			 CASE 
+																					 WHEN @Issue_Type = 'S' THEN (SSM.Supplier_ID)
+																					 WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID)) END) OR @Issue_Type = '-1')
+													AND (GPID.Item_ID = @Item OR @Item = '-1')																										
+													AND (ISNULL(CAST(GPM.Is_Closed AS NVARCHAR), 0) = @Closed OR @Closed = '-1')
+													AND (GPRM.Gatepass_Reason_ID = @Reason OR @Reason = '-1')
+													AND (GPM.Is_Active = @Status OR @Status = '-1')
+													AND (GPM.Department_ID = @Department_ID OR @Department_ID = '-1')
+													AND (ISNULL(CAST(GPM.Is_Returnable AS NVARCHAR), 0) = @Is_Returnable OR @Is_Returnable = '-1')
+													 
+												  )
+
+										,	GatePass AS (		
+																SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
+																FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER so 
+																INNER JOIN Gatepass_Master d ON so.Transaction_ID = d.Gatepass_ID 
+																AND Form_ID = 322 
+																GROUP BY Gatepass_ID
+														)
+
+													
+										,	GetData as(
+															SELECT COUNT(*) AS Count
+														,(	SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize 
+														
+															FROM data dt 
+															INNER JOIN	GatePass d ON dt.System_Activity_ID = d.System_Activity_ID
+														
+														)   
+														
+												SELECT * FROM 
+												DATA dd 
+												CROSS JOIN GetData 
+												INNER JOIN GatePass d ON dd.System_Activity_ID = d.System_Activity_ID
+												ORDER BY dd.Transaction_ID, dd.item 
+												OFFSET @startRowIndex ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
+						END
+						ELSE
+						BEGIN
+							;WITH DATA AS(
+											SELECT DISTINCT 
+													GPM.Gatepass_ID 
+											 ,		GPM.Transaction_ID
+											 ,      SBM.Branch_Name
+											 ,      GPM.Gatepass_Date AS Prepared_Date
+											 ,		CASE WHEN GPM.Is_Returnable = 1 THEN 'Returnable' ELSE 'Non-Returnable' END AS Is_Returnable
+											 ,		SEPM.First_Name + ' ' + SEPM.Middle_Name + ' ' + SEPM.Last_Name AS Prepared_By
+											 ,		CASE 
+														 WHEN GPM.Issue_Type = 'S' THEN (SSM.Supplier_Name)														 
+														 WHEN GPM.Issue_Type = 'B'  THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+													END AS [Required_For]
+											 ,		SDM.Name AS Department
+											 ,		CASE WHEN GPM.Issue_Type = 'S' THEN 'Supplier' ELSE 'Property' END AS Issue_Type
+											 ,		GPRM.Gatepass_Reason AS Reason
+											 ,      '' AS Item_ID
+											 ,      '' AS Item
+											 ,      '' AS GatePass_Qty
+											 ,      '' AS UoM
+											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
+											 ,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
+											 ,      CASE WHEN GPM.Is_Active =  1 THEN 'Active' Else 'Cancelled' End as Status_Name
+											 ,		CASE WHEN GPM.Is_Closed = 1 THEN 'Yes' ELSE 'No' ENd as Closed
+											 ,		(SELECT SEPMA1.First_Name + ' ' + ISNULL(SEPMA1.Middle_Name,' ') + ' ' + SEPMA1.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA1 WHERE SEPMA1.Employee_ID = GPM.Approval1_By_ID) AS Approval1_By_ID
+											 ,		GPM.Approval1_Date
+											 ,		(SELECT SEPMA2.First_Name + ' ' + ISNULL(SEPMA2.Middle_Name,' ') + ' ' + SEPMA2.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA2 WHERE SEPMA2.Employee_ID = GPM.Approval2_By_ID) AS Approval2_By_ID
+											 ,		GPM.Approval2_Date
+											 ,		(SELECT SEPMA3.First_Name + ' ' + ISNULL(SEPMA3.Middle_Name,' ') + ' ' + SEPMA3.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA3 WHERE SEPMA3.Employee_ID = GPM.Approval3_By_ID) AS Approval3_By_ID
+											 ,		GPM.Approval3_Date
+											 ,		(SELECT SEPMA4.First_Name + ' ' + ISNULL(SEPMA4.Middle_Name,' ') + ' ' + SEPMA4.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA4 WHERE SEPMA4.Employee_ID = GPM.Approval4_By_ID) AS Approval4_By_ID
+											 ,		GPM.Approval4_Date
+											 ,		(SELECT SEPMA5.First_Name + ' ' + ISNULL(SEPMA5.Middle_Name,' ') + ' ' + SEPMA5.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA5 WHERE SEPMA5.Employee_ID = GPM.Approval5_By_ID) AS Approval5_By_ID
+											 ,		GPM.Approval5_Date
+											 ,		(SELECT SEPMA6.First_Name + ' ' + ISNULL(SEPMA6.Middle_Name,' ') + ' ' + SEPMA6.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPMA6 WHERE SEPMA6.Employee_ID = GPM.Approval6_By_ID) AS Approval6_By_ID
+											 ,		GPM.Approval6_Date
+											 ,		PSAM.System_Activity_ID
+					 ,      GPM.Actual_Return_Date
+											 ,      GPM.Expected_Return_Date
+													FROM Gatepass_Master GPM
+													INNER JOIN Gatepass_Item_Detail GPID								ON		GPID.Gatepass_ID		= GPM.Gatepass_ID													
+													INNER JOIN SETUP_BRANCH_MASTER SBM									ON		SBM.Branch_ID			= GPM.Property_ID													
+													LEFT OUTER JOIN INVENTORY_setup_item_master INV						ON		INV.Item_ID				= GPID.Item_ID													
+													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM						ON		GPM.Created_By_ID		= SEPM.Employee_ID
+													LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'S'
+													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM							ON		SDM.Department_ID		= GPM.Department_ID
+													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM				ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
+													LEFT JOIN Setup_Gatepass_Reason_Master GPRM							ON		PSAM.Reason_ID			= GPRM.Gatepass_Reason_ID 
+													
+													WHERE 1=1
+                        							
+													AND (GPM.Property_ID = @Property_ID OR @Property_ID = '-1')
+													AND (GPM.Transaction_ID LIKE '%' + @Transaction_ID + '%' OR @Transaction_ID = '-1')
+													AND (CONVERT(DATE,GPM.Gatepass_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+													AND (GPM.Issue_To_ID = @Issue_To OR @Issue_To = '-1')
+													AND ((GPM.Issue_To_ID =			 CASE 
+																					 WHEN @Issue_Type = 'S' THEN (SSM.Supplier_ID)
+																					 WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID)) END) OR @Issue_Type = '-1')
+													AND (GPID.Item_ID = @Item OR @Item = '-1')																										
+													AND (ISNULL(CAST(GPM.Is_Closed AS NVARCHAR), 0) = @Closed OR @Closed = '-1')
+													AND (GPRM.Gatepass_Reason_ID = @Reason OR @Reason = '-1')
+													AND (GPM.Is_Active = @Status OR @Status = '-1')
+													AND (GPM.Department_ID = @Department_ID OR @Department_ID = '-1')
+													AND (ISNULL(CAST(GPM.Is_Returnable AS NVARCHAR), 0) = @Is_Returnable OR @Is_Returnable = '-1')
+												  )
+
+										,	GatePass AS (		
+																SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
+																FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER so 
+																INNER JOIN Gatepass_Master d ON so.Transaction_ID = d.Gatepass_ID 
+																AND Form_ID = 322 
+																GROUP BY Gatepass_ID
+														)
+
+													
+										,	GetData as(
+															SELECT COUNT(*) AS Count
+														,(	SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize 
+														
+															FROM data dt 
+															INNER JOIN	GatePass d ON dt.System_Activity_ID = d.System_Activity_ID
+														
+														)   
+														
+												SELECT * FROM 
+												DATA dd 
+												CROSS JOIN GetData 
+												INNER JOIN GatePass d ON dd.System_Activity_ID = d.System_Activity_ID
+												ORDER BY dd.Transaction_ID
+												OFFSET @startRowIndex ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
+						END
+
+					
+END

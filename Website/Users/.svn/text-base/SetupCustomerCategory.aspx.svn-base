@@ -1,0 +1,104 @@
+<%@ Page Language="VB" AutoEventWireup="false" MasterPageFile="../MasterPage.master" CodeFile="SetupCustomerCategory.aspx.vb" Inherits="SetupCustomerCategory" Theme="blue" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+  <center> 
+			<table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblerror" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td align="center">
+					<div class="bigscroll">
+						<table class="Table" id="tblSetupGroupType" cellSpacing="1" cellPadding="1" width="60%" align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">Master Customer Categroy Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Customer Category ID</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+								<asp:textbox id="txtCustomerCategoryID" runat="server" CssClass="textBoxRight" MaxLength="5" Width="80px" ReadOnly=true ></asp:textbox>
+								<asp:regularexpressionvalidator id="revCustomerCategoryID" runat="server" CssClass="error" ValidationExpression="\d+" ErrorMessage="Only Numeric values allowed."
+										Display="Dynamic" ControlToValidate="txtCustomerCategoryID" EnableClientScript="False">*</asp:regularexpressionvalidator>
+										<asp:requiredfieldvalidator id="rfvCustomerCategoryID" runat="server" CssClass="error" ErrorMessage="Customer Category ID is required!"
+										Display="Dynamic" ControlToValidate="txtCustomerCategoryID" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Customer Category Name</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtCustomerCategoryName" runat="server" CssClass="textBoxLeft" MaxLength="100" Width="267px"></asp:textbox>
+								<asp:requiredfieldvalidator id="rfvCustomerCategoryName" runat="server" CssClass="error" ErrorMessage="Customer Category Name is required!"
+										Display="Dynamic" ControlToValidate="txtCustomerCategoryName" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+                            <tr>
+								<td class="tdRight">Customer Category Description</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+								<asp:textbox id="txtCustomerCategoryDescription" runat="server" CssClass="textBoxLeft" Width="300px" Rows="2" TextMode="MultiLine"></asp:textbox>
+								<asp:requiredfieldvalidator id="rfvCustomerCategoryDescription" runat="server" CssClass="error" ErrorMessage="Customer Category Description is required!"
+										Display="Dynamic" ControlToValidate="txtCustomerCategoryDescription" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							 <tr>
+                                   <td class="tdRight" >Is Active</td>
+                                   <td class="tdLeft" >
+                                    <asp:UpdatePanel ID="Ajaxpanel14" runat="server"><ContentTemplate>
+                                      <asp:CheckBox ID="chkIsActive" runat="server" CssClass="checkbox"  />
+                               </ContentTemplate>     </asp:UpdatePanel>
+                                   </td>
+                            </tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+								<asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+								<asp:validationsummary id="vsSetup" runat="server" CssClass="error" ShowMessageBox="True"></asp:validationsummary>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2"><br>
+                                <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="button" Text="Save"></asp:button>
+									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="button" Text="Reset"></asp:button>
+							</ContentTemplate>		</asp:UpdatePanel> 
+									</td>
+							</tr>
+						</table>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td align="center"><br />
+					<br />
+					<div class="bigscroll">
+                       <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+		               <asp:GridView SkinID="subgrid"  ID="GridView1" GridLines=None DataKeyNames="Customer_Category_id" AutoGenerateColumns="false" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server" Width="60%"   AllowPaging="false" AllowSorting=false >
+                       <Columns>
+                            <asp:boundfield HeaderText="ID" DataField="Customer_Category_ID"/>
+                            <asp:BoundField HeaderText="Customer Category Name" datafield="Customer_Category_Name"/>
+                            <asp:BoundField HeaderText="Customer Category Description" datafield="Customer_Category_Description"/>
+                            <asp:BoundField HeaderText="Active" datafield="IsActive"/>
+                       </Columns>
+                       </asp:GridView>
+</ContentTemplate></asp:UpdatePanel> 
+</div>
+					</td>
+				</tr>
+			</table>
+</center>
+</asp:Content> 

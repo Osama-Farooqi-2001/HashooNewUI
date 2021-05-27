@@ -1,0 +1,105 @@
+﻿#wizHeader li .prevStep
+{
+    background-color: #FFF;
+    color: #000;
+}
+
+    #wizHeader li .prevStep:after
+    {
+        border-left-color: #FFF !important;
+    }
+
+#wizHeader li .currentStep
+{
+    background: #3777a5;
+    color: #fff;
+}
+
+    #wizHeader li .currentStep:after
+    {
+        border-left-color: #3777a5;
+    }
+
+#wizHeader li .nextStep
+{
+    background-color: #FFF;
+}
+
+    #wizHeader li .nextStep:after
+    {
+        border-left-color: #FFF !important;
+    }
+
+#wizHeader
+{
+    list-style: none;
+    overflow: hidden;
+    font: 18px Helvetica, Arial, Sans-Serif;
+    position: relative;
+    top: -8px;
+    left: -1px;
+    margin: 0px;
+    padding: 0px;
+}
+
+    #wizHeader li
+    {
+        float: left;
+    }
+
+        #wizHeader li a
+        {
+            color: #000;
+            text-decoration: none;
+            padding: 10px 0 10px 55px;
+            backgrond: brown; /* fallback color */
+            background: hsla(34,85%,35%,1);
+            position: relative;
+            display: block;
+            float: left;
+            position: relative;
+            left: 1px;
+        }
+
+            #wizHeader li a:after
+            {
+                content: " ";
+                display: block;
+                width: 0;
+                height: 0;
+                border-top: 50px solid transparent; /* Go big on the size, and let overflow hide */
+                border-bottom: 50px solid transparent;
+                border-left: 30px solid #FFF;
+                position: absolute;
+                top: 50%;
+                margin-top: -50px;
+                left: 100%;
+                z-index: 2;
+            }
+
+            #wizHeader li a:before
+            {
+                content: " ";
+                display: block;
+                width: 0;
+                height: 0;
+                border-top: 50px solid transparent;
+                border-bottom: 50px solid transparent;
+                border-left: 30px solid #FFF;
+                position: absolute;
+                top: 50%;
+                margin-top: -50px;
+                margin-left: 2px;
+                left: 100%;
+                z-index: 1;
+            }
+
+        #wizHeader li:first-child a
+        {
+            padding-left: 20px;
+        }
+
+        #wizHeader li:last-child
+        {
+            padding-right: 50px;
+        }

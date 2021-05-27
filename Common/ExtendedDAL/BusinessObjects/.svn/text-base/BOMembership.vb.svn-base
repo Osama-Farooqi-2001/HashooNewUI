@@ -1,0 +1,70 @@
+﻿Imports System
+Imports System.Data
+Imports Comstar.Modules.Common.dsMembershipProfiles
+Imports Comstar.Modules.Common.dsMembershipProfilesTableAdapters
+Imports System.Web
+Imports System.Security.Cryptography
+Imports System.Text
+
+Public Class BOMembership
+    Private _EmployeeAdapter As TA_SETUP_EMPLOYEE_PERSONAL_MASTER = Nothing
+    Protected ReadOnly Property EmployeeAdapter(ByVal CompanyID As Integer) As TA_SETUP_EMPLOYEE_PERSONAL_MASTER
+        Get
+            If _EmployeeAdapter Is Nothing Then
+                _EmployeeAdapter = New TA_SETUP_EMPLOYEE_PERSONAL_MASTER
+                Dim objCompany As New BOCompany
+                Dim dr As VIEW_MEMBERSHIP_COMPANYRow
+                dr = objCompany.GetCompanyByID(CompanyID)
+                _EmployeeAdapter.Connection.ConnectionString = dr.ConnectionString
+            End If
+            Return _EmployeeAdapter
+        End Get
+    End Property
+    Protected ReadOnly Property EmployeeAdapter() As TA_SETUP_EMPLOYEE_PERSONAL_MASTER
+        Get
+            If _EmployeeAdapter Is Nothing Then
+                _EmployeeAdapter = New TA_SETUP_EMPLOYEE_PERSONAL_MASTER
+            End If
+            Return _EmployeeAdapter
+        End Get
+    End Property
+#Region "ODSPAGING METHODS OF Employee Personal Master"
+    <System.ComponentModel.DataObjectMethodAttribute(System.ComponentModel.DataObjectMethodType.Select, True)> _
+     Function GetEmployeeAccounts(ByVal startRowIndex As Integer, ByVal maximumRows As Integer, ByVal CompanyID As Integer, ByVal FullName As String, ByVal User_ID As String, ByVal Employee_ID As String, ByVal AccountStatus As Short, ByVal IsActive As Object, ByRef Total As Integer) As SETUP_EMPLOYEE_PERSONAL_MASTERDataTable
+        Dim totrow As Integer
+        Dim dt As SETUP_EMPLOYEE_PERSONAL_MASTERDataTable
+        dt = EmployeeAdapter(CompanyID).GetEmployeePersonalMasterUserAccount(FullName, User_ID, IIf(String.IsNullOrEmpty(Employee_ID), Nothing, CInt(Employee_ID)), AccountStatus, IsActive, CInt(startRowIndex / maximumRows) + 1, maximumRows, totrow)
+        Total = totrow
+        HttpContext.Current.Items("EArowCount") = totrow
+        Return dt
+    End Function
+
+    Function GetEmployeeAccountsCount(ByVal startRowIndex As Integer, ByVal maximumRows As Integer, ByVal CompanyID As Integer, ByVal FullName As String, ByVal User_ID As String, ByVal Employee_ID As Integer, ByVal AccountStatus As Short, ByVal IsActive As Boolean, ByRef Total As Integer) As Integer
+        Total = CType(HttpContext.Current.Items("EArowCount"), Integer)
+        Return Total
+    End Function
+
+    Function UpdateMembership(ByVal CompanyID As Integer, ByVal Employee_ID As Integer, ByVal User_ID As String, ByVal Password As Object, ByVal Email As String, ByVal IsActive As Boolean) As Boolean
+        Dim hashedBytes As Byte()
+        If Not Password Is Nothing Then
+            Dim md5Hasher As New MD5CryptoServiceProvider()
+            Dim encoder As New UTF8Encoding()
+            hashedBytes = md5Hasher.ComputeHash(encoder.GetBytes(Password))
+        Else
+            hashedBytes = Nothing
+        End If
+        EmployeeAdapter(CompanyID).UpdateEmployeeMembership(User_ID, hashedBytes, HttpContext.Current.User.Identity.Name, Email, IsActive, 1, Employee_ID)
+    End Function
+
+    Function ChangeEmployeePassword(ByVal User_ID As String, ByVal Password As Object, ByVal OldPassword As String) As Boolean
+        Dim hashedBytes As Byte()
+        Dim md5Hasher As New MD5CryptoServiceProvider()
+        Dim encoder As New UTF8Encoding()
+        hashedBytes = md5Hasher.ComputeHash(encoder.GetBytes(Password))
+        EmployeeAdapter.ChangeEmployeePassword(OldPassword, hashedBytes, HttpContext.Current.User.Identity.Name, User_ID)
+
+    End Function
+#End Region
+
+
+End Class

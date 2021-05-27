@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<NewDataSet>
+<Table>
+    <ID>O</ID>
+    <name>Approved</name>
+  </Table>
+
+<Table>
+    <ID>R</ID>
+    <name>Inspection</name>
+  </Table>
+  
+<Table>
+    <ID>F</ID>
+    <name>Rejected</name>
+  </Table>
+
+  <!--<Table>
+    <ID>I</ID>
+    <name>Irreparable</name>
+  </Table>-->
+</NewDataSet>

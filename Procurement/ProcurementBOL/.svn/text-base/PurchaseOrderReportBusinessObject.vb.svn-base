@@ -1,0 +1,21 @@
+Imports System.Data.SqlClient
+Imports Comstar.Procurement.ProcurementDAL
+Imports Comstar.Modules.Common
+Imports System.Collections.Generic
+
+Public Class PurchaseOrderReportBusinessObject
+
+#Region " Declaration "
+    Private PORDO As New PurchaseOrderReportDataObject(Connections.Procurement)
+
+#End Region
+
+#Region "Procedure"
+
+    Public Function GetPOReport(ByVal TransactionID As String) As Result
+        Return PORDO.GetPOReport(TransactionID)
+    End Function
+
+#End Region
+
+End Class

@@ -1,0 +1,380 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>9.0.30729</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{D1170778-DE3D-4D71-A33D-0FE31483BFC0}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Comstar.EFinancial.GeneralLedger.GeneralLedgerBOL</RootNamespace>
+    <AssemblyName>GeneralLedgerBOL</AssemblyName>
+    <MyType>Windows</MyType>
+    <FileUpgradeFlags>
+    </FileUpgradeFlags>
+    <OldToolsVersion>3.5</OldToolsVersion>
+    <UpgradeBackupLocation>
+    </UpgradeBackupLocation>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <DefineDebug>true</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DocumentationFile>GeneralLedgerBOL.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022,42353,42354,42355</NoWarn>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <DefineDebug>false</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DocumentationFile>GeneralLedgerBOL.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022,42353,42354,42355</NoWarn>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Import Include="Microsoft.VisualBasic" />
+    <Import Include="System" />
+    <Import Include="System.Collections" />
+    <Import Include="System.Collections.Generic" />
+    <Import Include="System.Data" />
+    <Import Include="System.Diagnostics" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ApplicationDAL\DataSet1.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\DataSet1.vb">
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsBillsPayableVoucherReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsBillsPayableVoucherReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsBillsPayableVoucherReport.vb">
+      <DependentUpon>dsBillsPayableVoucherReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsCOSSNotesReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsCOSSNotesReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsFundPositionReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsFundPositionReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsJournalVoucherReport1.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsJournalVoucherReport1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsLedgerReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsLedgerReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsNotesReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsNotesReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsPaymentVoucherReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsPaymentVoucherReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsPHFPLReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsPHFPLReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsReceiptVoucherReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsReceiptVoucherReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsTrialBalance.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsTrialBalance.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\OperatingFixedAssetReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>OperatingFixedAssetReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="AuthorizedSignatoryBusinessObject.vb" />
+    <Compile Include="BankBranchDetailBusinessObject.vb" />
+    <Compile Include="BankBranchBussinessObject.vb" />
+    <Compile Include="BankBusinessObject.vb" />
+    <Compile Include="BillsPayableVoucherBusinessObject.vb" />
+    <Compile Include="ChartOfAccountBusinessObject.vb" />
+    <Compile Include="ChequeBookBusinessObject.vb" />
+    <Compile Include="ChequeBookDetailBusinessObject.vb" />
+    <Compile Include="ChartOfAccountBalanceBusinessObject.vb" />
+    <Compile Include="ChartOfNotesBusinessObject.vb" />
+    <Compile Include="ExternalReferencesBusinessObject.vb" />
+    <Compile Include="FinancialStatementBusinessObject.vb" />
+    <Compile Include="FinancialYearBalanceBusinessObject.vb" />
+    <Compile Include="GeneralLedgerReportsBusinessObject.vb" />
+    <Compile Include="ItemBusinessObject.vb" />
+    <Compile Include="ItemDetailBusinessObject.vb" />
+    <Compile Include="JournalVoucherBusinessObject.vb" />
+    <Compile Include="My Project\AssemblyInfo.vb" />
+    <Compile Include="My Project\Application.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Application.myapp</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Resources.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Settings.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <Compile Include="PaymentVoucherBusinessObject.vb" />
+    <Compile Include="ReceiptVoucherBusinessObject.vb" />
+    <Compile Include="ReportTypeBusinessObject.vb" />
+    <Compile Include="Settings.vb" />
+    <Compile Include="SubTaxTypeBusinessObject.vb" />
+    <Compile Include="SystemActivityBusinessObject.vb" />
+    <Compile Include="TaxBusinessObject.vb" />
+    <Compile Include="TaxTypeBusinessObject.vb" />
+    <Compile Include="UserActivityReportBusinessObject.vb" />
+    <Compile Include="UserBusinessObject.vb" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="My Project\Resources.resx">
+      <Generator>VbMyResourcesResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.vb</LastGenOutput>
+      <CustomToolNamespace>My.Resources</CustomToolNamespace>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="ApplicationDAL\DataSet1.xsc">
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\DataSet1.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSet1.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\DataSet1.xss">
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsBillsPayableVoucherReport.xsc">
+      <DependentUpon>dsBillsPayableVoucherReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsBillsPayableVoucherReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsBillsPayableVoucherReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsBillsPayableVoucherReport.xss">
+      <DependentUpon>dsBillsPayableVoucherReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsCOSSNotesReport.xsc">
+      <DependentUpon>dsCOSSNotesReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsCOSSNotesReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsCOSSNotesReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsCOSSNotesReport.xss">
+      <DependentUpon>dsCOSSNotesReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsFundPositionReport.xsc">
+      <DependentUpon>dsFundPositionReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsFundPositionReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsFundPositionReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsFundPositionReport.xss">
+      <DependentUpon>dsFundPositionReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsJournalVoucherReport1.xsc">
+      <DependentUpon>dsJournalVoucherReport1.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsJournalVoucherReport1.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsJournalVoucherReport1.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsJournalVoucherReport1.xss">
+      <DependentUpon>dsJournalVoucherReport1.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsLedgerReport.xsc">
+      <DependentUpon>dsLedgerReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsLedgerReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsLedgerReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsLedgerReport.xss">
+      <DependentUpon>dsLedgerReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsNotesReport.xsc">
+      <DependentUpon>dsNotesReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsNotesReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsNotesReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsNotesReport.xss">
+      <DependentUpon>dsNotesReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsPaymentVoucherReport.xsc">
+      <DependentUpon>dsPaymentVoucherReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsPaymentVoucherReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsPaymentVoucherReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsPaymentVoucherReport.xss">
+      <DependentUpon>dsPaymentVoucherReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsPHFPLReport.xsc">
+      <DependentUpon>dsPHFPLReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsPHFPLReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsPHFPLReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsPHFPLReport.xss">
+      <DependentUpon>dsPHFPLReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsReceiptVoucherReport.xsc">
+      <DependentUpon>dsReceiptVoucherReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsReceiptVoucherReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsReceiptVoucherReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsReceiptVoucherReport.xss">
+      <DependentUpon>dsReceiptVoucherReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsTrialBalance.xsc">
+      <DependentUpon>dsTrialBalance.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsTrialBalance.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsTrialBalance.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\dsTrialBalance.xss">
+      <DependentUpon>dsTrialBalance.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\OperatingFixedAssetReport.xsc">
+      <DependentUpon>OperatingFixedAssetReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\OperatingFixedAssetReport.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>OperatingFixedAssetReport.Designer.vb</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="ApplicationDAL\OperatingFixedAssetReport.xss">
+      <DependentUpon>OperatingFixedAssetReport.xsd</DependentUpon>
+    </None>
+    <None Include="ClassDiagram1.cd" />
+    <None Include="My Project\Application.myapp">
+      <Generator>MyApplicationCodeGenerator</Generator>
+      <LastGenOutput>Application.Designer.vb</LastGenOutput>
+    </None>
+    <None Include="My Project\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <CustomToolNamespace>My</CustomToolNamespace>
+      <LastGenOutput>Settings.Designer.vb</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <BootstrapperPackage Include="Microsoft.Net.Client.3.5">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1 Client Profile</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.2.0">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 2.0 %28x86%29</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.0">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.0 %28x86%29</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\Common.vbproj">
+      <Project>{2C3834E3-9A3B-47FD-AE3C-77586C759862}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GeneralLedgerDAL\GeneralLedgerDAL.vbproj">
+      <Project>{C9735059-9A6D-4209-8CC9-7B7D05D0B47A}</Project>
+      <Name>GeneralLedgerDAL</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.VisualBasic.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="DataSet1" targetNamespace="http://tempuri.org/DataSet1.xsd" xmlns:mstns="http://tempuri.org/DataSet1.xsd" xmlns="http://tempuri.org/DataSet1.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" GeneratorFunctionsComponentClassName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" UserFunctionsComponentName="QueriesTableAdapter" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections>
+          <Connection AppSettingsObjectName="MySettings" AppSettingsPropertyName="OracleConnectionString" IsAppSettingsProperty="true" Modifier="Assembly" Name="OracleConnectionString (MySettings)" PropertyReference="ApplicationSettings.Comstar.EFinancial.GeneralLedger.GeneralLedgerBOL.My.MySettings.GlobalReference.Default.ERPConnectionString" Provider="System.Data.OleDb" />
+        </Connections>
+        <Tables>
+          <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="SETUP_CHART_OF_ACCOUNT_MASTERTableAdapter" GeneratorDataComponentClassName="SETUP_CHART_OF_ACCOUNT_MASTERTableAdapter" Name="SETUP_CHART_OF_ACCOUNT_MASTER" UserDataComponentName="SETUP_CHART_OF_ACCOUNT_MASTERTableAdapter">
+            <MainSource>
+              <DbSource ConnectionRef="OracleConnectionString (Web.config)" DbObjectName="" DbObjectType="Unknown" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="false" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="false" UserGetMethodName="GetData" UserSourceName="Fill">
+                <SelectCommand>
+                  <DbCommand CommandType="Text" ModifiedByUser="true">
+                    <CommandText>SELECT     JOURNAL_VOUCHER_DETAIL1.DEBIT_AMOUNT, JOURNAL_VOUCHER_DETAIL1.CREDIT_AMOUNT, 
+                      SETUP_CHART_OF_ACCOUNT_MASTER.COA_NAME, SETUP_CHART_OF_ACCOUNT_MASTER.COA_ID
+FROM         SETUP_CHART_OF_ACCOUNT_MASTER INNER JOIN
+                      JOURNAL_VOUCHER_DETAIL1 ON SETUP_CHART_OF_ACCOUNT_MASTER.COA_ID = JOURNAL_VOUCHER_DETAIL1.COA_ID</CommandText>
+                    <Parameters />
+                  </DbCommand>
+                </SelectCommand>
+              </DbSource>
+            </MainSource>
+            <Mappings>
+              <Mapping SourceColumn="COA_NAME" DataSetColumn="COA_NAME" />
+              <Mapping SourceColumn="DEBIT_AMOUNT" DataSetColumn="DEBIT_AMOUNT" />
+              <Mapping SourceColumn="CREDIT_AMOUNT" DataSetColumn="CREDIT_AMOUNT" />
+              <Mapping SourceColumn="COA_ID" DataSetColumn="COA_ID" />
+            </Mappings>
+            <Sources />
+          </TableAdapter>
+        </Tables>
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="DataSet1" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:Generator_UserDSName="DataSet1" msprop:Generator_DataSetName="DataSet1">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="SETUP_CHART_OF_ACCOUNT_MASTER" msprop:Generator_UserTableName="SETUP_CHART_OF_ACCOUNT_MASTER" msprop:Generator_RowDeletedName="SETUP_CHART_OF_ACCOUNT_MASTERRowDeleted" msprop:Generator_RowChangedName="SETUP_CHART_OF_ACCOUNT_MASTERRowChanged" msprop:Generator_RowClassName="SETUP_CHART_OF_ACCOUNT_MASTERRow" msprop:Generator_RowChangingName="SETUP_CHART_OF_ACCOUNT_MASTERRowChanging" msprop:Generator_RowEvArgName="SETUP_CHART_OF_ACCOUNT_MASTERRowChangeEvent" msprop:Generator_RowEvHandlerName="SETUP_CHART_OF_ACCOUNT_MASTERRowChangeEventHandler" msprop:Generator_TableClassName="SETUP_CHART_OF_ACCOUNT_MASTERDataTable" msprop:Generator_TableVarName="tableSETUP_CHART_OF_ACCOUNT_MASTER" msprop:Generator_RowDeletingName="SETUP_CHART_OF_ACCOUNT_MASTERRowDeleting" msprop:Generator_TablePropName="SETUP_CHART_OF_ACCOUNT_MASTER">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="COA_NAME" msprop:Generator_UserColumnName="COA_NAME" msprop:Generator_ColumnVarNameInTable="columnCOA_NAME" msprop:Generator_ColumnPropNameInRow="COA_NAME" msprop:Generator_ColumnPropNameInTable="COA_NAMEColumn">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="DEBIT_AMOUNT" msprop:Generator_UserColumnName="DEBIT_AMOUNT" msprop:Generator_ColumnVarNameInTable="columnDEBIT_AMOUNT" msprop:Generator_ColumnPropNameInRow="DEBIT_AMOUNT" msprop:Generator_ColumnPropNameInTable="DEBIT_AMOUNTColumn" type="xs:decimal" minOccurs="0" />
+              <xs:element name="CREDIT_AMOUNT" msprop:Generator_UserColumnName="CREDIT_AMOUNT" msprop:Generator_ColumnVarNameInTable="columnCREDIT_AMOUNT" msprop:Generator_ColumnPropNameInRow="CREDIT_AMOUNT" msprop:Generator_ColumnPropNameInTable="CREDIT_AMOUNTColumn" type="xs:decimal" minOccurs="0" />
+              <xs:element name="COA_ID" msprop:Generator_UserColumnName="COA_ID" msprop:Generator_ColumnVarNameInTable="columnCOA_ID" msprop:Generator_ColumnPropNameInRow="COA_ID" msprop:Generator_ColumnPropNameInTable="COA_IDColumn">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="30" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="Constraint1" msdata:PrimaryKey="true">
+      <xs:selector xpath=".//mstns:SETUP_CHART_OF_ACCOUNT_MASTER" />
+      <xs:field xpath="mstns:COA_ID" />
+    </xs:unique>
+  </xs:element>
+</xs:schema>

@@ -1,0 +1,28 @@
+CREATE TABLE [dbo].[RECIPE_MASTER](
+	[Recipe_ID] [bigint] IDENTITY(1,1) NOT NULL,
+	[Transaction_ID] nvarchar(100) NOT NULL,
+	[Recipe_Category_ID] [int] not NULL,
+	[Recipe_Cuisine_ID] [int] not NULL,
+	[Department_ID] [int] not NULL,
+	[Property_ID] [int] not NULL,
+	[Restaurant_ID] [int] not NULL,
+	[Category_ID] [int] not NULL,
+	[Comment] [int] not NULL,
+	[Recipe_Yield] money NULL,
+	[Units_of_Measurement] [int]  NULL,
+	[Portion_Size] money NULL,
+	[Number_of_Portion] money NULL,
+	[Weight] money NULL,
+	[Weight_UoM] [int]  NULL,
+	[Production_Item_ID] varchar(100) NULL,
+	[Net_Weight] money NULL,
+	[Production_Loss] money NULL,
+	[Sale Price] money NULL,
+	[Is_Active] bit  NULL,
+	[Created_By_ID] [int] not NULL,
+	[Created_Date] [datetime] not NULL,
+	[Modified_By_ID] [int] NULL,
+	[Modified_Date] [datetime] NULL,
+	 
+) ON [PRIMARY]
+GO

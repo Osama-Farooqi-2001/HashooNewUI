@@ -1,0 +1,458 @@
+﻿
+#navigation
+    {
+        position: relative;
+        float: left;
+        width: 63px;
+        top: 0;
+        left: 0;  
+        background-color: #1766af !important; 
+        color: #aaabae;
+        font-family: Tahoma, Geneva, sans-serif;
+        z-index: 1;
+        height:190px !important;
+        border:none !important;
+    }
+.navigation
+    {
+        position: relative;
+        float: left;
+        width: 63px;
+        top: 0;
+        left: 0;  
+        background-color: #1766af !important; 
+        color: #aaabae;
+        font-family: Tahoma, Geneva, sans-serif;  
+        z-index: 1;
+        height:190px !important;
+    }
+#navigation ul li
+    {
+        position: relative !important;
+        margin: 0 !important;
+          font-size: 12px !important;
+          border-bottom: 2px solid #fff !important;
+          padding: 0 !important;
+          background-color: #1766AF !important;
+    }
+#navigation ul li:hover a
+    {
+        color: #ffffff !important;        
+        transition: color 300ms ease-in-out, background-color 200ms ease-in-out;
+    }
+#navigation ul li.active > a
+    {
+        background-color: #2b303a !important;
+        color: #ffffff !important;
+        text-decoration:none;
+    }
+#navigation ul li a
+    {
+        font-style: normal !important;
+        font-weight: 400 !important;
+        font-size:18px !important;
+        position: relative !important;
+        display: block !important;
+        padding: 15px 20px 5px 20px !important;
+        color: #fff !important;
+        white-space: nowrap !important;
+        z-index: 2 !important;
+        height:28px !important;
+        line-height:26px !important;
+        border-left:2px #FFF solid !important;
+        width:21px !important;
+        background-color: #1766af !important; 
+                     
+    }
+#navigation ul li a:hover
+    {
+        color: #ffffff !important;
+        background-color: #0B3772 !important;
+        /*transition: color 300ms ease-in-out, background-color 200ms ease-in-out;*/
+    }
+#navigation ul li > ul
+    {
+        position: absolute !important;
+        visibility: hidden;
+        left: 100% !important;
+        top: -1px;
+        background-color: #ABBDD8 !important;
+        opacity: 0 !important;
+        transition: opacity 0.1s linear;
+        border:none !important;        
+    }
+#navigation ul li:hover > ul
+    {
+        visibility: visible !important;
+        top:0px !important;
+        opacity: 1 !important;
+        box-shadow:none !important;
+        border:none !important;
+
+    }
+#navigation ul li:hover > ul li ul
+    {
+        position: absolute;
+        top: -0.1em;
+        left: 196px !important;
+        border:none !important;        
+    }
+#navigation ul li:hover > ul li
+    {
+        float: none !important;
+        background: #617289 !important;
+        box-shadow:none !important;
+        color:#ffffff !important;
+    }
+#navigation ul li:hover > ul li:hover a
+    {
+        color: #FFF !important;
+        background-color: #abbdd8 !important;
+        /*background: url(img/arrow-right-hover.png) no-repeat 185px 15px !important;
+        background-color: #abbdd8 !important;
+        background: url(img/arrow-right-hover.png) no-repeat 185px 15px;*/
+    }
+#navigation ul li:hover > ul li a
+    {
+        font-size: 12px !important;
+        font-style: normal;
+        color:white !important;
+        background: #617289 !important;
+        border-right: none !important;
+        padding: 2px !important;
+        text-align: left !important;
+        width: auto !important;
+        border-bottom: 1px solid #DDD;
+        position: relative;
+        height:41px !important;
+        box-shadow:none !important;
+        line-height:41px !important;
+
+    }
+#navigation ul li:hover > ul li a:hover
+    {
+        background-color: #abbdd8 !important;
+        color: #fff !important;
+        text-align:center !important;
+    }
+#navigation > .AspNet-Menu-Vertical > .AspNet-Menu > .AspNet-Menu-WithChildren ul
+    {
+        border-left:2px white solid !important;    
+    }
+#navigation > .AspNet-Menu-Vertical > .AspNet-Menu > .AspNet-Menu-WithChildren ul li span
+    {
+        background-color:transparent !important;        
+    }
+#navigation > .AspNet-Menu-Vertical > .AspNet-Menu > .AspNet-Menu-WithChildren ul li a
+    {
+        background-color:#1766af !important;
+        text-align:center !important;
+        border:none !important;
+        height:44px !important;
+        line-height:44px !important;        
+    }
+#navigation > .AspNet-Menu-Vertical > .AspNet-Menu > .AspNet-Menu-WithChildren ul li a
+    {
+        background-color:#1766af !important;
+        text-align:center !important;
+        border:none !important;        
+    }
+#navigation > .AspNet-Menu-Vertical > .AspNet-Menu > .AspNet-Menu-WithChildren ul li a:hover
+    {
+        background-color:#abbdd8 !important;
+}
+#navigation > .AspNet-Menu-Vertical > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul
+{
+    margin-left:2px;
+}
+#navigation > .AspNet-Menu-Vertical > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li a
+{
+    height:44px !important;
+    line-height:44px !important;
+    background-color:#1766af !important;
+    border-left:2px white solid !important;
+}
+#navigation > .AspNet-Menu-Vertical > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li a:hover
+{
+    height:44px !important;
+    line-height:44px !important;
+    background-color:#abbdd8 !important;
+}
+
+#navigation2
+{
+    position: absolute !important;
+    /*float: left;*/
+    width: auto !important;
+    top: auto;
+    left: auto;
+    /*background-color: #1766af !important; 
+    background-color: red !important;*/
+    color: #aaabae;
+    font-family: Tahoma, Geneva, sans-serif;
+    z-index: 10000 !important;
+    height:auto !important;
+    border:none !important;
+}
+/*.navigation2
+    {
+        position: relative;
+        float: left;
+        width: 43px;
+        top: 0;
+        left: 0;  
+        background-color: red !important; 
+        color: #aaabae;
+        font-family: Tahoma, Geneva, sans-serif;  
+        z-index: 1;
+        height:190px !important;
+    }*/
+
+#navigation2 ul li
+{
+    position: relative !important;
+    margin: 0 !important;
+        font-size: 12px !important;
+        border-bottom: 2px solid #fff !important;
+        padding: 0 !important;          
+}
+#navigation2 ul li:hover a
+{
+    color: #ffffff !important;        
+    transition: color 300ms ease-in-out, background-color 200ms ease-in-out;
+}
+#navigation2 ul li.active > a
+{
+    background-color: #2b303a !important;
+    color: #ffffff !important;
+    text-decoration:none;
+}
+#navigation2 ul li a
+{
+    font-style: normal !important;
+    font-weight: 400 !important;
+    font-size:28px !important;
+    position: relative !important;
+    display: block !important;
+    padding: 10px !important;
+    color: #fff !important;
+    white-space: nowrap !important;
+    z-index: 2 !important;
+    height:auto !important;
+    line-height:16px !important;
+    border-left:2px #FFF solid !important;
+    width:65px !important;
+    background-color: #1766af !important;
+    text-align:center !important;              
+}
+#navigation2 ul li a:hover
+{
+    color: #ffffff !important;
+    background-color: #0B3772 !important;
+    /*transition: color 300ms ease-in-out, background-color 200ms ease-in-out;*/
+}
+#navigation2 ul li > ul
+{
+    position: absolute !important;
+    visibility: hidden;
+    top: 100% !important;
+    left:0px !important;
+    background-color: #ABBDD8 !important;
+    opacity: 0 !important;
+    transition: opacity 0.1s linear;
+    border:none !important;        
+}
+#navigation2 ul li:hover > ul
+{
+    visibility: visible !important;
+    top:100% !important;
+    opacity: 1 !important;
+    box-shadow:none !important;
+    border:none !important;
+}
+#navigation2 ul li:hover > ul li ul
+{
+    position: absolute;
+    top: -0.1em;
+    left: 0 !important;
+    border:none !important;        
+}
+#navigation2 ul li:hover > ul li
+{
+    float: none !important;
+    background: #617289 !important;
+    box-shadow:none !important;
+    color:#ffffff !important;
+}
+#navigation2 ul li:hover > ul li:hover a
+{
+    color: #FFF !important;
+    background-color: #abbdd8 !important;
+    /*background: url(img/arrow-right-hover.png) no-repeat 185px 15px !important;
+    background-color: #abbdd8 !important;
+    background: url(img/arrow-right-hover.png) no-repeat 185px 15px;*/
+}
+#navigation2 ul li:hover > ul li a
+{
+    font-size: 12px !important;
+    font-style: normal;
+    color:white !important;
+    background: #617289 !important;
+    border-right: none !important;
+    padding: 1px !important;
+    text-align: left !important;
+    width: auto !important;
+    border-bottom: 1px solid #DDD;
+    position: relative;
+    height:11px !important;
+    box-shadow:none !important;
+    line-height:11px !important;
+}
+#navigation2 ul li:hover > ul li a:hover
+{
+    background-color: #abbdd8 !important;
+    color: #fff !important;
+    text-align:center !important;
+}
+
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul
+{
+    border-top:2px white solid !important;
+    left:2px !important;    
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li span
+{
+    background-color:transparent !important;        
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li a
+{
+    background-color:#1766af !important;
+    text-align:center !important;
+    border:none !important;
+    height:26px !important;
+    line-height:26px !important;
+    width:83px !important;        
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li a
+{
+    background-color:#1766af !important;
+    text-align:center !important;
+    border:none !important;        
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li a:hover
+{
+    background-color:#abbdd8 !important;
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul
+{ 
+    width:700px !important;
+    background-color:transparent !important;
+    padding:0px !important;
+    margin:0px !important;
+    border-top:2px white solid !important;
+    height:auto !important;
+    display:block !important;
+    left:0px !important;
+    text-align:left !important;        
+    position:absolute !important;
+}
+
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren > ul > li > ul > li:hover
+{
+    background-color:#abbdd8 !important;
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li:hover > ul
+{
+    display:block !important;       
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li > ul > li
+{        
+    padding:0px 5px 2px 10px !important;
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li > ul > li > a
+{        
+    padding:2px 2px !important;
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li > ul > li > a:hover
+{      
+    background-color:#617289 !important;
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li
+{
+    height:20px !important;
+    line-height:20px !important;
+    background-color:#617289 !important;
+    border:none !important;
+    display:inline-block !important;
+    list-style:none !important;
+    position:relative !important;
+    margin:0px !important;
+    left:0px !important;        
+    z-index:0px !important;
+    text-align:left !important;
+    padding:0px 2px 2px 2px !important;
+    border-bottom:2px white solid !important;
+    border-right:2px white solid !important;
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li ul
+{
+    width:350px !important;
+    background-color:#abbdd8 !important;
+    padding:5px 5px 8px 5px !important;
+    margin:0px !important;
+    border-top:0px white solid !important;
+    height:auto !important;
+    display:none !important;
+    left:100% !important;
+    top:0px !important;
+    text-align:left !important;  
+    position:absolute !important;
+    z-index:10000 !important;             
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li a
+{
+    height:20px !important;
+    line-height:20px !important;
+    background-color:transparent !important;
+    border:none !important;
+    display:inline-block !important;
+    list-style:none !important;
+    font-size:11px !important;
+    width: 150px !important;
+    min-width:100px !important;
+    left:0px !important;
+    margin:0px !important;
+    padding:1px 5px !important;
+    text-align:left !important;
+    text-indent:0px !important;
+    position:relative !important;
+    z-index:1000 !important;
+
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li a:hover
+{        
+    background-color:#abbdd8 !important;
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li ul li
+{
+    height:20px !important;
+    line-height:20px !important;
+    background-color:#abbdd8 !important;
+    border:none !important;
+    display:inline-block !important;
+    list-style:none !important;
+    font-size:11px !important;
+    width: 150px !important;
+    min-width:100px !important;
+    left:0px !important;
+    margin:0px !important;
+    padding:1px 5px !important;
+    text-align:left !important;
+    text-indent:0px !important;
+    position:relative !important;
+    z-index:1000 !important;
+}
+#navigation2 > .AspNet-Menu-Horizontal > .AspNet-Menu > .AspNet-Menu-WithChildren ul li ul li ul li a
+{        
+    text-decoration:underline !important;
+}

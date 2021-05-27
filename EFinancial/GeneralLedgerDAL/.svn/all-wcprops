@@ -1,0 +1,173 @@
+K 25
+svn:wc:ra_dav:version-url
+V 66
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL
+END
+BankBranchDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/BankBranchDataObject.vb
+END
+GeneralLedgerDAL.vbproj
+K 25
+svn:wc:ra_dav:version-url
+V 91
+/svn/CDNS/!svn/ver/21/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/GeneralLedgerDAL.vbproj
+END
+TaxDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/TaxDataObject.vb
+END
+ChequeBookDetaiDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 95
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ChequeBookDetaiDataObject.vb
+END
+TaxTypeDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 87
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/TaxTypeDataObject.vb
+END
+ItemDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 84
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ItemDataObject.vb
+END
+BillsPayableVoucherDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/BillsPayableVoucherDataObject.vb
+END
+ChartOfNotesDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 92
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ChartOfNotesDataObject.vb
+END
+SystemActivityDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/SystemActivityDataObject.vb
+END
+ChartOfAccountDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ChartOfAccountDataObject.vb
+END
+JournalVoucherDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/JournalVoucherDataObject.vb
+END
+SubTaxTypeDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/SubTaxTypeDataObject.vb
+END
+PaymentVoucherDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/PaymentVoucherDataObject.vb
+END
+ChartOfAccountBalanceDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ChartOfAccountBalanceDataObject.vb
+END
+ClassDiagram1.cd
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ClassDiagram1.cd
+END
+FinancialYearBalanceDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/FinancialYearBalanceDataObject.vb
+END
+BankDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 84
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/BankDataObject.vb
+END
+BankBranchDetailDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/BankBranchDetailDataObject.vb
+END
+ReportTypeDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ReportTypeDataObject.vb
+END
+AuthorizedSignatoryDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/AuthorizedSignatoryDataObject.vb
+END
+UserDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 84
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/UserDataObject.vb
+END
+GeneralLedgerReportsDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/GeneralLedgerReportsDataObject.vb
+END
+ItemDetailDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ItemDetailDataObject.vb
+END
+ExternalReferencesDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ExternalReferencesDataObject.vb
+END
+ChequeBookDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ChequeBookDataObject.vb
+END
+ChartOfAccountBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ChartOfAccountBusinessObject.vb
+END
+ReceiptVoucherDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/ReceiptVoucherDataObject.vb
+END
+UserActivityReportDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerDAL/UserActivityReportDataObject.vb
+END

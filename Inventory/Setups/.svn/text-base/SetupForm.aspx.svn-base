@@ -1,0 +1,148 @@
+<%@ Page Language="vb" AutoEventWireup="false" Codefile="SetupForm.aspx.vb" Inherits="WebInventory_SetupForm" MasterPageFile="~/Inventory/MasterPage.master" Theme="blue" %>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+    <table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<table class="Table" id="tblSetupForm" cellSpacing="1" cellPadding="1" width="50%" align="center"
+							border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">Master Form Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Form ID</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+								<asp:textbox id="txtFormID" runat="server" CssClass="textBoxRight" ReadOnly="true" Width="80px" ></asp:textbox><asp:regularexpressionvalidator id="revFormID" runat="server" CssClass="error" ControlToValidate="txtFormID" Display="Dynamic"
+										ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator><asp:requiredfieldvalidator id="rfvFormID" runat="server" CssClass="error" ControlToValidate="txtFormID" Display="Dynamic"
+										ErrorMessage="Form ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Form Name</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtFormName" runat="server" Width="280px" CssClass="textBoxLeft" ></asp:textbox><asp:requiredfieldvalidator id="rfvFormName" runat="server" CssClass="error" ControlToValidate="txtFormName"
+										Display="Dynamic" ErrorMessage="Form Name is required!" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Description</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+								<asp:textbox id="txtDescription" runat="server" CssClass="textBoxLeft" Width="280px" ></asp:textbox><asp:requiredfieldvalidator id="rfvDescription" runat="server" CssClass="error" ControlToValidate="txtDescription"
+										Display="Dynamic" ErrorMessage="Description is required!" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Type</td>
+								<td class="tdLeft">
+                                  <asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+									<asp:DropDownList CssClass="select" id="ddlType" runat="server"></asp:DropDownList>
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Is Active</td>
+								<td class="tdLeft">
+                                  <asp:UpdatePanel ID="UpdatePanel1" runat="server"><ContentTemplate>
+									<asp:CheckBox ID="ckbIsActive" runat="server"  />
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+                                    <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+									<asp:validationsummary id="vsSetupForm" runat="server" CssClass="error" ShowMessageBox="True" Width="416px"></asp:validationsummary>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							
+							<tr>
+								<td class="tdCenter" colSpan="2">
+								<asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+								<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+								<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td align="center"><br />
+					<div class="scroll">
+                    <asp:UpdatePanel ID="Ajaxpanel8" runat="server"><ContentTemplate>
+						<asp:datagrid id="dgFormNature" runat="server" Width="40%" DataKeyField="Nature_ID"
+							AutoGenerateColumns="False" ShowFooter="True"  AllowSorting="False">
+							<Columns>
+								<asp:EditCommandColumn UpdateText="Update" CancelText="Cancel" EditText="Edit">
+									<ItemStyle Width="30px"></ItemStyle>
+								</asp:EditCommandColumn>
+								<asp:TemplateColumn>
+									<ItemTemplate>
+										<asp:LinkButton id="btnDel" Text="Delete" Runat="server" CommandName="Delete"></asp:LinkButton>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:LinkButton  id="btnAdd" Text="Add" Runat="server" CommandName="Insert"></asp:LinkButton>
+									</FooterTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="Nature">
+									<ItemTemplate>
+										<%#  Container.DataItem("Nature") %>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:DropDownList CssClass="smallselect" runat="server" id="Add_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>'/>
+									</FooterTemplate>
+									<EditItemTemplate>
+										<asp:DropDownList CssClass="smallselect" runat="server" id="Edit_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>' SelectedValue=<%# Container.DataItem("Nature_ID")%> />
+									</EditItemTemplate>
+								</asp:TemplateColumn>
+							</Columns>
+							<PagerStyle HorizontalAlign="Center" ForeColor="Black" BackColor="#999999" Mode="NumericPages"></PagerStyle>
+                            <AlternatingItemStyle BackColor="#DCDCDC" />
+						</asp:datagrid>
+					</ContentTemplate>	</asp:UpdatePanel> 
+					</div>
+						</td>
+				</tr>
+				<tr>
+					<td align="center" ><br />
+					<div class="scroll">
+                      <asp:UpdatePanel ID="Ajaxpanel9" runat="server"><ContentTemplate>
+                      
+                  <asp:GridView SkinID="subgrid"  ID="GridView1"  DataKeyNames="Form_ID" AutoGenerateColumns=false  AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server" Width="80%" AllowPaging="false" AllowSorting=false >
+                   
+                       <Columns>
+                            <asp:boundfield HeaderText="Form ID" DataField="Form_ID"/>
+                            <asp:BoundField HeaderText="Form Name" datafield="Name"/>
+                            <asp:BoundField HeaderText="Description" datafield="Description"/>
+                            <asp:BoundField HeaderText="Form Type ID" datafield="Form_Type_ID"/>
+                            <asp:BoundField HeaderText="Form Type" datafield="Type"/>
+                            <asp:BoundField HeaderText="Is Active" datafield="Is_Active"/>
+                       </Columns>
+                       </asp:GridView>
+
+					</ContentTemplate>  </asp:UpdatePanel> 
+					</div>
+						</td>
+				</tr>
+	</table>
+</asp:Content>

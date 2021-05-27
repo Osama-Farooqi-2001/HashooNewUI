@@ -1,0 +1,132 @@
+<%@ Page Language="VB" AutoEventWireup="false" MasterPageFile="~/Inventory/MasterPage.master" CodeFile="SetupAssignServiceItem.aspx.vb" Inherits="WebInventory_SetupAssignServiceItem" Theme="blue" %>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+    <table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					    <asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+                        <asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+                        </ContentTemplate></asp:UpdatePanel> 
+                        </td>
+				</tr>
+				<tr>
+					<td class="tdcenter">
+						<table class="Table" id="tblSetupCity" cellSpacing="1" cellPadding="1" width="50%" align="center"
+							border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">
+									Master Assign Service Item Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Assign ID</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+									<asp:textbox id="txtAssignID" runat="server" CssClass="textBoxRight" Width="80px" MaxLength="5" ReadOnly=true ></asp:textbox>
+									<asp:regularexpressionvalidator id="revAssignID" runat="server" CssClass="error" ControlToValidate="txtAssignID" Display="Dynamic"
+										ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									<asp:requiredfieldvalidator id="rfvAssignID" runat="server" CssClass="error" ControlToValidate="txtAssignID" Display="Dynamic"
+										ErrorMessage="Assign ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Service</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+						            <asp:dropdownlist CssClass="select" id="ddlService" runat="server"></asp:dropdownlist>
+										<asp:requiredfieldvalidator id="rfvService" runat="server" ErrorMessage="Service is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="ddlService" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Item Category</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel9" runat="server"><ContentTemplate>
+						            <asp:dropdownlist CssClass="select" id="ddlItemCategory" runat="server" AutoPostBack="True"></asp:dropdownlist>
+										<asp:requiredfieldvalidator id="rfvItemCategory" runat="server" ErrorMessage="Item Category is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="ddlItemCategory" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Item</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+                                    <asp:ListBox ID="lstBoxItem" runat="server" CssClass="select" Rows="3">
+                                    </asp:ListBox>
+										<asp:requiredfieldvalidator id="rfvItem" runat="server" ErrorMessage="Item is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="lstBoxItem" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Is Primary</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel10" runat="server"><ContentTemplate>
+                                  <asp:CheckBox ID="chkIsPrimary" runat="server" CssClass="checkbox"  />
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+            					    <asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+									<asp:ValidationSummary id="vsSetup" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2"><br>
+        					    <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td align="center"><br/>
+					       <div class="bigscroll">
+					<table class="Table" id="table2"  width="50%">
+			    	<tr>
+			    	    <td  align="center">
+						
+					    <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+				        Service    <asp:dropdownlist CssClass="select" id="ddlServiceFind" runat="server"></asp:dropdownlist>
+    		        		<asp:button id="btnFind" accessKey="F" runat="server" CssClass="button" Text="Find" OnClick="btnFind_Click"></asp:button>
+                       </ContentTemplate> </asp:UpdatePanel> 
+				        </td>
+				    </tr>
+                <tr>
+                <td  align="center" colspan=2>  
+                <br /> 
+         
+ 			    <asp:UpdatePanel ID="Ajaxpanel8" runat="server"><ContentTemplate>
+                    <asp:GridView  SkinID="subgrid" ID="GridView1"  runat="server" DataKeyNames="Assign_ID" AutoGenerateColumns="false" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" Width="100%"  AllowPaging="False" >
+                      <Columns>
+                            <asp:boundfield HeaderText="ID" DataField="Assign_ID"/>
+                            <asp:BoundField HeaderText="Service ID" datafield="Service_ID"/>
+                            <asp:BoundField HeaderText="Category ID" datafield="Category_ID"/>
+                            <asp:BoundField HeaderText="Item ID" datafield="Item_ID"  />
+                            <asp:BoundField HeaderText="Item Name" datafield="Name"/>
+                            <asp:BoundField HeaderText="Is Primary" datafield="Is_Primary"/>
+                    </Columns>
+                </asp:GridView>
+               </ContentTemplate> </asp:UpdatePanel> 
+      
+
+                    </td></tr>
+                	</table> 
+       </div>
+	                </td>
+				</tr>
+			</table>
+</asp:Content>

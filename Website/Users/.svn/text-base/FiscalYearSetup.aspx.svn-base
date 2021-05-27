@@ -1,0 +1,55 @@
+<%@ Page Language="VB" AutoEventWireup="false" CodeFile="FiscalYearSetup.aspx.vb"  MasterPageFile ="../MasterPage.master"Inherits="FiscalYearSetup" Theme="blue" Title="Setup Financial Year Date" %>
+<asp:Content ContentPlaceHolderID ="bodyContentPlaceHolder" runat ="Server" >
+      <asp:Label ID="lblError" runat="server" Text=""  CssClass="error"></asp:Label>
+    <table align="center" width="50%" class="Table" >
+          <tr>
+               <td style="text-align:center"  class="tdHeader"  colspan="2">
+                    <span style="font-size: 10pt">Master Financial Year Date Setup</span>
+               </td>                
+        </tr>
+    <tr>
+        <td class="tdRight">Start Date</td>        
+        <td class="tdLeft">
+            <asp:TextBox ID="txtStartDate" runat="server" CssClass="textBoxLeft"  ReadOnly="true"></asp:TextBox>
+            <%--<asp:Image ID="imgStartDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+            <ajaxToolkit:CalendarExtender ID="ceStartDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtStartDate" Format ="dd MMM yyyy" PopupButtonID="imgStartDate"></ajaxToolkit:CalendarExtender>--%>
+            
+        </td>
+    </tr>
+    <tr>
+        <td class="tdRight">End Date</td>
+        <td class="tdLeft">
+            <asp:TextBox ID="txtEndDate" runat="server" CssClass="textBoxLeft" ReadOnly="true"></asp:TextBox>
+<%--            <asp:Image ID="imgEndDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+            <ajaxToolkit:CalendarExtender ID="ceEndDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtEndDate" Format ="dd MMM yyyy" PopupButtonID="imgEndDate"></ajaxToolkit:CalendarExtender>--%>
+        </td>
+    </tr>
+    <tr>
+        <td class="tdRight">Title</td>
+        <td align="left">
+            <asp:TextBox ID="txtTitle" runat="server" CssClass="textBoxLeft" ToolTip="Like: 2011-2012" ReadOnly="True"></asp:TextBox>
+        </td>
+    </tr>
+    <tr>
+        <td align="right"></td>
+        <td align="left">
+            <asp:button ID="btnSave" runat="server" cssClass="button" width="145px" Text="Setup New Financial Year"  OnClientClick="return confirm('Are you sure to open new financial year?');"/>
+        </td>
+    </tr>
+    </table>
+    <br />
+      <table align="center" width="50%" class="Table2">
+          <tr>
+            <td  align="center"><br />
+                <asp:GridView ID="grdFiscalYearSetup" runat="server" AutoGenerateColumns="False" Width="100%">
+                    <Columns>
+                        <asp:BoundField DataField="Financial_Year_ID" HeaderText="Financial Year ID" />
+                        <asp:BoundField DataField="Title" HeaderText="Title" />
+                        <asp:BoundField DataField="Start_Date" HeaderText=" Start Date " DataFormatString="{0:dd/MM/yyyy}" />
+                        <asp:BoundField DataField="End_Date" HeaderText=" End Date " DataFormatString="{0:dd/MM/yyyy}"/> 
+                    </Columns>
+                </asp:GridView>                
+            </td>
+        </tr>            
+    </table>
+</asp:Content>

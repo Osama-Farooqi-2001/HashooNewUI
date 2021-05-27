@@ -1,0 +1,655 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://contract.webservice.common.host.bs.com" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns1="http://webservice.common.host.bs.com" name="Contracts" targetNamespace="http://contract.webservice.common.host.bs.com" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:documentation>BA 16 03</wsdl:documentation>
+  <wsdl:types>
+    <xsd:schema xmlns="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://webservice.common.host.bs.com">
+      <xsd:import namespace="http://contract.webservice.common.host.bs.com" />
+      <xsd:complexType name="WebServiceResponse">
+        <xsd:sequence>
+          <xsd:element name="returnCode" type="xsd:int" />
+          <xsd:element name="returnMessage" nillable="true" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+    </xsd:schema>
+    <xsd:schema targetNamespace="http://contract.webservice.common.host.bs.com">
+      <xsd:import schemaLocation="xmlmime.xsd" namespace="http://www.w3.org/2005/05/xmlmime" />
+      <xsd:import namespace="http://webservice.common.host.bs.com" />
+      <xsd:element name="exportContractsRequestMsg" type="tns:ExportContractsRequest" />
+      <xsd:element name="exportContractsResponseMsg" type="tns:ExportContractsResponse" />
+      <xsd:complexType name="ExportContractsRequest">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="buyerCompany" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="contractType" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="additionalInfoFilters" type="tns:ArrayOfAdditionalInfoFilter" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="status" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="startAt" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="dataFilters">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element minOccurs="0" maxOccurs="unbounded" name="dataFilter">
+                  <xsd:complexType>
+                    <xsd:sequence>
+                      <xsd:element minOccurs="1" maxOccurs="1" name="dataFilterKey" type="xsd:string" />
+                      <xsd:element minOccurs="1" maxOccurs="1" name="dataFilterValue" type="xsd:string" />
+                    </xsd:sequence>
+                  </xsd:complexType>
+                </xsd:element>
+              </xsd:sequence>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element minOccurs="0" maxOccurs="1" name="componentFilters">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element minOccurs="0" maxOccurs="unbounded" name="componentFilter">
+                  <xsd:complexType>
+                    <xsd:annotation>
+                      <xsd:documentation>
+												Defines components to be
+												exported; allowed values
+												for
+												'componentFilterValue'
+												are
+
+												*
+												componentFilterKey=PRICES
+												- TOTAL: includes only
+												contract total amount
+												and currency - FLAT:
+												export prices in a flat
+												list, without additional
+												columns and sections -
+												SECTIONS: export full
+												prices structure, with
+												additional columns and
+												sections
+
+												*
+												componentFilterKey=DATAELEMENTS
+												- list of the names of
+												data-elements separated
+												by comma (,)
+
+												*
+												componentFilterKey=ATTACHMENTS
+												- BUYER: only buyer side
+												attachments - SELLER:
+												only seller side
+												attachments -
+												BUYER_SELLER: both buyer
+												side and seller side
+												attachments
+											</xsd:documentation>
+                    </xsd:annotation>
+                    <xsd:sequence>
+                      <xsd:element minOccurs="1" maxOccurs="1" name="componentFilterKey">
+                        <xsd:simpleType>
+                          <xsd:restriction base="xsd:string">
+                            <xsd:enumeration value="PRICES" />
+                            <xsd:enumeration value="DATAELEMENTS" />
+                            <xsd:enumeration value="ATTACHMENTS" />
+                            <xsd:enumeration value="CATEGORIES" />
+                            <xsd:enumeration value="MILESTONES" />
+                            <xsd:enumeration value="RELATIONSHIPS" />
+                            <xsd:enumeration value="MASTER_DOCUMENT" />
+                            <xsd:enumeration value="EMAIL_RECIPIENTS" />
+                            <xsd:enumeration value="SUB_CONTRACTORS" />
+                            <xsd:enumeration value="BUSINESS_UNITS" />
+                          </xsd:restriction>
+                        </xsd:simpleType>
+                      </xsd:element>
+                      <xsd:element minOccurs="0" maxOccurs="1" name="componentFilterValue" type="xsd:string" />
+                    </xsd:sequence>
+                  </xsd:complexType>
+                </xsd:element>
+              </xsd:sequence>
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ExportContractsResponse">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns1:WebServiceResponse">
+            <xsd:sequence>
+              <xsd:element minOccurs="1" maxOccurs="1" name="totRecords" type="xsd:int" />
+              <xsd:element minOccurs="1" maxOccurs="1" name="returnedRecords" type="xsd:int" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="startAt" type="xsd:int" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="contractList" type="tns:ArrayOfContract" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ExportContractsUpdatedRequest">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ExportContractsRequest">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="updateDate" type="xsd:dateTime" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="Contract">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="id" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="code" nillable="true" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="mainContractor" nillable="true" type="tns:Company" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="tenderCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="title" nillable="true" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="description" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="status" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="buyerCompany" type="tns:Company" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="buyerUser" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="contractType" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="startDate" type="xsd:date" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="endDate" type="xsd:date" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="lastUpdateDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="value" type="xsd:double" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="currency" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="rows" type="tns:ArrayOfContractRow" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="prices" type="tns:ArrayOfPriceSection" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="additionalInfos" type="tns:ArrayOfAdditionalInfo" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="buyerSideAttachments" type="tns:ArrayOfContractAttachment" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="sellerSideAttachments" type="tns:ArrayOfContractAttachment" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="referenceCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="totalPrice" type="xsd:double" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="tenderReferenceCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="originatingRfqId" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="originatingRfqReferenceCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="originatingAucId" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="originatingAucReferenceCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="divisionId" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="divisionName" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="archiveStatus" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="internalReference" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="templateId" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="templateReferenceCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="templateTitle" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="renewalAlertFlag" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="renewalDaysBeforeEnd" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="buyerUserId" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="buyerUserName" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creatorUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creationDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="activeUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="activeDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="terminatedUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="terminatedDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="terminatedEffectiveDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="archiveUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="archiveDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="categoryList" type="tns:CategoryList" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="milestones" type="tns:contractMilestones" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="deleted" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="relationshipAsSource" type="tns:LinkedContractList" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="relationshipAsTarget" type="tns:LinkedContractList" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="taskInfo" type="tns:TaskInfo" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="masterDocument" type="tns:MasterDocument" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="emailRecipientList" type="tns:EmailRecipientList" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="subContractorList" type="tns:SubContractorList" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="startDateTime" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="endDateTime" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="autoCreateTender" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="businessUnitList" type="tns:BUList" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="lastUpdateUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="latestPriceStatusCode" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="latestPriceStatus" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="BU">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="id" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="code" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="description" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="BUList">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="businessUnit" type="tns:BU" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ContractAttachment">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="fileName" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="fileDescription" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="fileBase64" type="xmime:base64Binary" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="fileId" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="filePath" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="active" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creationTime" type="xsd:dateTime" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfContractAttachment">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="item" type="tns:ContractAttachment" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ContractRow">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="reference" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="description" nillable="true" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="quantity" type="xsd:double" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="unitPrice" type="xsd:double" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="currency" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="uom" nillable="true" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="prCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="goodsGroup" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="priceByQuantityValues" type="tns:ArrayOfPriceByQuantity" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="additionalColumnValues" type="tns:ArrayOfAdditionalColumnValue" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="notes" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="prCodes" type="tns:PrCodeList" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="itemId" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="rfxItemId" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="rfxItemExtCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="mandatory" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="showQuantity" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="showNotes" type="xsd:int" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfContractRow">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="item" type="tns:ContractRow" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="BaseData">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="id" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="name" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ExtendedUserData">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:UserData">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="company" type="tns:Company" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="profile" type="tns:BaseData" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="division" type="tns:BaseData" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="AdditionalInfo">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="name" type="xsd:string" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="type" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="label" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="labelLocale" type="xsd:string" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="values">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element minOccurs="0" maxOccurs="unbounded" name="value">
+                  <xsd:complexType>
+                    <xsd:simpleContent>
+                      <xsd:extension base="xsd:string">
+                        <xsd:attribute name="id" type="xsd:string" />
+                      </xsd:extension>
+                    </xsd:simpleContent>
+                  </xsd:complexType>
+                </xsd:element>
+              </xsd:sequence>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element minOccurs="0" maxOccurs="1" name="attachmentValue" type="tns:DeValueAttachment" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="lastAnswerDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="lastAnswerUser" type="tns:ExtendedUserData" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfAdditionalInfo">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="item" type="tns:AdditionalInfo" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="AdditionalInfoFilter">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="key" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="operator" type="xsd:string" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="value" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="value2" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfAdditionalInfoFilter">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="item" type="tns:AdditionalInfoFilter" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfContract">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="item" type="tns:Contract" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:element name="exportContractsUpdatedRequestMsg" type="tns:ExportContractsUpdatedRequest" />
+      <xsd:element name="importContractResponseMsg" type="tns:ImportContractResponse" />
+      <xsd:element name="importContractRequestMsg" type="tns:ImportContractRequest" />
+      <xsd:complexType name="Company">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="id" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="code" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="name" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ImportContractRequest">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="operationCode" type="xsd:string" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="contract" type="tns:Contract" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ImportContractResponse">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns1:WebServiceResponse">
+            <xsd:sequence>
+              <xsd:element minOccurs="1" maxOccurs="1" name="contractId" type="xsd:unsignedLong" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="PriceSection">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="name" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="additionalColumns" type="tns:ArrayOfAdditionalColumn" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="rows" type="tns:ArrayOfContractRow" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfPriceSection">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="item" type="tns:PriceSection" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="AdditionalColumn">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="id" type="xsd:int" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="name" type="xsd:string" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="type" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="allowedValues">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element minOccurs="0" maxOccurs="unbounded" name="allowedValue" type="xsd:string" />
+              </xsd:sequence>
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfAdditionalColumn">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="item" type="tns:AdditionalColumn" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="AdditionalColumnValue">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="acId" type="xsd:int" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="acValues">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element minOccurs="0" maxOccurs="unbounded" name="acValue" type="xsd:string" />
+              </xsd:sequence>
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfAdditionalColumnValue">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="item" type="tns:AdditionalColumnValue" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="PriceByQuantity">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="from" type="xsd:double" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="to" type="xsd:double" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="unitPrice" type="xsd:double" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfPriceByQuantity">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="item" type="tns:PriceByQuantity" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="Category">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="categoryCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="categoryName" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="CategoryList">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="category" type="tns:Category" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="contractMilestones">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="overallRating" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="kpiCount" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="kpiCountAboveExp" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="kpiCountMeetExp" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="kpiCountBelowExp" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="kpiCountCriticalFailure" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="kpiCountNotEval" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="comments" type="tns:MilestoneComments" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="milestoneList" type="tns:MilestoneList" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="MilestoneList">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="milestone" type="tns:Milestone" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="Milestone">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="id" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="title" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="description" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="milestoneType" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="milestoneTypeDescription" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="dueDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creationDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creationUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="alertIntervalDays" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="alertRecipients" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="rating" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="ratingDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="ratingUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="comments" type="tns:MilestoneComments" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="MilestoneComments">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="comment" type="tns:MilestoneComment" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="MilestoneComment">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="description" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creationDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creationUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="attachment" type="tns:Attachment" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="Attachment">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="fileId" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="fileName" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="fileDescription" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="fileSize" type="xsd:long" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="PrCodeList">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="prCode" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="LinkedContract">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="sourceName" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="targetName" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="id" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="referenceCode" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="title" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="LinkedContractList">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="linkedContract" type="tns:LinkedContract" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="DeValueAttachment">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="fileName" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="fileDescription" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="fileBase64" type="xmime:base64Binary" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="TaskInfo">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="taskId" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="taskName" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="MasterDocument">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="mcdNumber" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="mcdType" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="approvalType" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creationDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creationUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="creationComment" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="submitDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="submitUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="submitComment" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="answerDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="answerUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="answerComment" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="counterDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="counterUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="approvalDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="approvalUser" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="approvalComment" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="lastApprovedDocument" type="tns:MasterAttachment" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="fileAttachments" type="tns:ArrayOfMasterAttachment" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="UserData">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="id" type="xsd:unsignedLong" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="code" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="name" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="MasterAttachment">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ContractAttachment">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="fileSize" type="xsd:long" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="fileComment" type="xsd:string" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfMasterAttachment">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="fileAttachment" type="tns:MasterAttachment" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="EmailRecipientList">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="emailRecipient" type="tns:EmailRecipient" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="EmailRecipient">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="user" type="tns:UserData" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="email" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="division" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="profile" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="objectVisibility" type="xsd:int" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="SubContractorList">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" name="subContractor" type="tns:Company" />
+        </xsd:sequence>
+      </xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="exportContractsRequest">
+    <wsdl:part name="exportContractsRequest" element="tns:exportContractsRequestMsg" />
+  </wsdl:message>
+  <wsdl:message name="exportContractsResponse">
+    <wsdl:part name="exportContractsResponse" element="tns:exportContractsResponseMsg" />
+  </wsdl:message>
+  <wsdl:message name="exportContractsOnceRequest">
+    <wsdl:part name="exportContractsOnceRequest" element="tns:exportContractsRequestMsg" />
+  </wsdl:message>
+  <wsdl:message name="exportContractsOnceResponse">
+    <wsdl:part name="exportContractsOnceResponse" element="tns:exportContractsResponseMsg" />
+  </wsdl:message>
+  <wsdl:message name="exportContractsUpdatedRequest">
+    <wsdl:part name="exportContractsUpdatedRequest" element="tns:exportContractsUpdatedRequestMsg" />
+  </wsdl:message>
+  <wsdl:message name="exportContractsUpdatedResponse">
+    <wsdl:part name="exportContractsUpdatedResponse" element="tns:exportContractsResponseMsg" />
+  </wsdl:message>
+  <wsdl:message name="importContractRequest">
+    <wsdl:part name="importContractRequest" element="tns:importContractRequestMsg" />
+  </wsdl:message>
+  <wsdl:message name="importContractResponse">
+    <wsdl:part name="importContractResponse" element="tns:importContractResponseMsg" />
+  </wsdl:message>
+  <wsdl:portType name="Contracts">
+    <wsdl:operation name="exportContracts">
+      <wsdl:input message="tns:exportContractsRequest" />
+      <wsdl:output message="tns:exportContractsResponse" />
+    </wsdl:operation>
+    <wsdl:operation name="exportContractsOnce">
+      <wsdl:input message="tns:exportContractsOnceRequest" />
+      <wsdl:output message="tns:exportContractsOnceResponse" />
+    </wsdl:operation>
+    <wsdl:operation name="exportContractsUpdated">
+      <wsdl:input message="tns:exportContractsUpdatedRequest" />
+      <wsdl:output message="tns:exportContractsUpdatedResponse" />
+    </wsdl:operation>
+    <wsdl:operation name="importContract">
+      <wsdl:input message="tns:importContractRequest" />
+      <wsdl:output message="tns:importContractResponse" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="ContractsBinding" type="tns:Contracts">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="exportContracts">
+      <soap:operation soapAction="http://contract.webservice.common.host.bs.com/exportContracts" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="exportContractsOnce">
+      <soap:operation soapAction="http://contract.webservice.common.host.bs.com/exportContractsOnce" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="exportContractsUpdated">
+      <soap:operation soapAction="http://contract.webservice.common.host.bs.com/exportContractsUpdated" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="importContract">
+      <soap:operation soapAction="http://contract.webservice.common.host.bs.com/importContract" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="Contracts">
+    <wsdl:port name="ContractIntegration" binding="tns:ContractsBinding">
+      <soap:address location="REPLACE_WITH_ACTUAL_URL" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

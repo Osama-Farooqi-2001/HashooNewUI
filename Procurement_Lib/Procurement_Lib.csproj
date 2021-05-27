@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{F659627E-F1FD-49FE-9630-5C84B0A241D6}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Procurement_Lib</RootNamespace>
+    <AssemblyName>Procurement_Lib</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="BAL\ContractBAL.cs" />
+    <Compile Include="BAL\ContractFormBO.cs" />
+    <Compile Include="BAL\ExpenseBudgetBLL.cs" />
+    <Compile Include="BAL\CreditTermBAL.cs" />
+    <Compile Include="BAL\GeneralTermBAL.cs" />
+    <Compile Include="BAL\PRApproval2ndLevelCategoryBAL.cs" />
+    <Compile Include="BAL\POApprovalHierarchyBAL.cs" />
+    <Compile Include="BAL\POKIPIBO.cs" />
+    <Compile Include="BAL\PRKIPIBO.cs" />
+    <Compile Include="BAL\PRApprovalHierarchyBAL.cs" />
+    <Compile Include="BAL\TrackingScreenBAL.cs" />
+    <Compile Include="DAL\ContractFormDO.cs" />
+    <Compile Include="DAL\ContractDAL.cs" />
+    <Compile Include="DAL\ExpenseBudgetDLL.cs" />
+    <Compile Include="DAL\CreditTermDAL.cs" />
+    <Compile Include="DAL\GeneralTermDAL.cs" />
+    <Compile Include="DAL\PRApproval2ndLevelCategoryDAL.cs" />
+    <Compile Include="DAL\POApprovalHierarchyDAL.cs" />
+    <Compile Include="DAL\POKIPIDAL.cs" />
+    <Compile Include="DAL\PRKIPIDAL.cs" />
+    <Compile Include="DAL\PRApprovalHierarchyDAL.cs" />
+    <Compile Include="DAL\TrackingScreenDAL.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common.vbproj">
+      <Project>{2c3834e3-9a3b-47fd-ae3c-77586c759862}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Procurement\ProcurementBOL\ProcurementBOL.vbproj">
+      <Project>{0A7DAF32-2E8F-43E7-8261-D894B47A75FE}</Project>
+      <Name>ProcurementBOL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Security\SecurityBOL\SecurityBOL.vbproj">
+      <Project>{96CB03D7-D38B-4A32-86F1-25EF677F0C41}</Project>
+      <Name>SecurityBOL</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

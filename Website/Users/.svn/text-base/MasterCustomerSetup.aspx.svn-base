@@ -1,0 +1,336 @@
+<%@ Page Language="VB" AutoEventWireup="false" CodeFile="MasterCustomerSetup.aspx.vb"  MasterPageFile ="../MasterPage.master" Inherits="MasterCustomerSetup"  Theme="blue"%>
+<asp:Content ContentPlaceHolderID ="bodyContentPlaceHolder" runat ="server" >
+<table width="100%">
+          
+        <tr>
+			<td class="tdCenter" >
+			<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+    					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+			</td>
+		</tr>
+        <tr>
+           <td>
+         
+            <table align="center" width="60%" class="TableHeader" >
+              <tr>
+                    <td style="text-align:center"  class="tdHeader" >
+                        <span style="font-size: 10pt">Master Customer Setup</span>
+                    </td>                
+               </tr>
+            </table>       
+         
+         <table align="center" width="60%" class="Table" >
+			<tr>
+				<td class="tdRight" width="40%" >Customer ID</td>
+				<td class="tdLeft" width="60%" >
+              			<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+						<asp:textbox id="txtCustomerID" runat="server" CssClass="textBoxRight" Width="47px" MaxLength="5" ReadOnly="True"></asp:textbox>
+							<asp:regularexpressionvalidator id="revCustomerID" runat="server" CssClass="error" ControlToValidate="txtCustomerID"
+							Display="Dynamic" ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+							<asp:requiredfieldvalidator id="rfvCustomerID" runat="server" CssClass="error" ControlToValidate="txtCustomerID"
+								Display="Dynamic" ErrorMessage="Customer ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+						</ContentTemplate></asp:UpdatePanel> 
+				</td>
+	 	</tr>
+         <tr>
+            <td class="tdRight" width="40%" >Customer Name</td>
+            <td class="tdLeft" width="60%" >
+             	<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+                <asp:TextBox ID="txtCustomerName" runat="server" CssClass="textBoxLeft" MaxLength="150" Width="300px"></asp:TextBox>
+                <asp:RequiredFieldValidator ID="rfCustomerName" runat="server" ControlToValidate="txtCustomerName" Display="Dynamic" ErrorMessage="Enter Customer Name" Text="*"  ></asp:RequiredFieldValidator>
+               </ContentTemplate></asp:UpdatePanel> 
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Abbreviation</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel ID="Ajaxpanel9" runat="server"><ContentTemplate>
+                    <asp:TextBox ID="txtAbbreviation" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="208px"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfAbbreviation" runat="server" ControlToValidate="txtAbbreviation" Display="Dynamic" ErrorMessage="Enter Abbreviation" Text="*" ></asp:RequiredFieldValidator>
+               </ContentTemplate> </asp:UpdatePanel>
+            </td>
+        </tr>
+         <tr>
+            <td class="tdRight" width="40%" >Contact Person 1</td>
+            <td class="tdLeft" width="60%" >
+             	<asp:UpdatePanel ID="Ajaxpanel21" runat="server"><ContentTemplate>
+                <asp:TextBox ID="txtContactPerson1" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="208px"></asp:TextBox>
+                <asp:RequiredFieldValidator id="rfvContactPerson1" runat="server" ControlToValidate="txtContactPerson1" ErrorMessage="Contact Person 1  is required." CssClass="error" Display="Dynamic" Text="*" ></asp:RequiredFieldValidator>
+              </ContentTemplate>  </asp:UpdatePanel> 
+            </td>
+        </tr> 
+        <tr>
+            <td class="tdRight" width="40%" >Designation</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel ID="Ajaxpanel26" runat="server"><ContentTemplate>
+                <asp:TextBox ID="txtDesignation" runat="server" CssClass="textBoxLeft" MaxLength=50 Width="208px"></asp:TextBox>
+                <asp:RequiredFieldValidator id="rfDesignation" runat="server" ControlToValidate="txtDesignation" ErrorMessage="Customer designation is required." CssClass="error" Display="Dynamic" Text="*" ></asp:RequiredFieldValidator>
+                </ContentTemplate></asp:UpdatePanel>
+            </td>
+        </tr>
+         <tr>
+            <td class="tdRight" width="40%" >Contact Person 2 </td>
+            <td class="tdLeft" width="60%" >
+             	<asp:UpdatePanel ID="Ajaxpanel22" runat="server"><ContentTemplate>
+                <asp:TextBox ID="txtContactPerson2" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="208px"></asp:TextBox>
+              </ContentTemplate> </asp:UpdatePanel> 
+            </td>
+        </tr> 
+        <tr>
+            <td class="tdRight" width="40%" >Address 1</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+                <asp:TextBox ID="txtAddress1" runat="server" CssClass="textBoxLeft" MaxLength="200" Width="208px"></asp:TextBox>
+                <asp:RequiredFieldValidator id="rfAdd1" runat="server" ControlToValidate="txtAddress1" ErrorMessage="Customer Address1 is required." CssClass="error" Display="Dynamic" Text="*" ></asp:RequiredFieldValidator>
+                </ContentTemplate></asp:UpdatePanel>
+                </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Address 2</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+            <asp:TextBox ID="txtAddress2" runat="server" CssClass="textBoxLeft" MaxLength=100 Width="208px"></asp:TextBox>
+            </ContentTemplate></asp:UpdatePanel>
+            </td>
+        </tr>
+         <tr>
+            <td class="tdRight" width="40%" >City Name</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel23" runat="server"><ContentTemplate>
+                <asp:DropDownList ID="ddlCity" runat="server" CssClass="select">
+                </asp:DropDownList>
+                <asp:RequiredFieldValidator id="rfvCity" runat="server" ControlToValidate="ddlCity" ErrorMessage="City Name is required." CssClass="error" Display="Dynamic" EnableClientScript="False" >*</asp:RequiredFieldValidator>
+           </ContentTemplate>  </asp:UpdatePanel> 
+            </td>
+        </tr> 
+        <tr>
+            <td class="tdRight" width="40%" >Phone No.</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+            <asp:TextBox ID="txtPhoneNo" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="208px"></asp:TextBox>
+            <asp:RequiredFieldValidator id="rfPhonoNo" runat="server" ControlToValidate="txtPhoneNo" ErrorMessage="Phone is required." CssClass="error" Display="Dynamic" Text="*" ></asp:RequiredFieldValidator>
+           </ContentTemplate> </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Mobile No.</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel10" runat="server"><ContentTemplate>
+            <asp:TextBox ID="txtMobileNo" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="208px"></asp:TextBox>
+            </ContentTemplate></asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Fax No.</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel11" runat="server"><ContentTemplate>
+            <asp:TextBox ID="txtFaxNo" runat="server" CssClass="textBoxLeft" Width="208px" MaxLength="50"></asp:TextBox>  
+           </ContentTemplate></asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Postal Code</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+                <asp:TextBox ID="txtPostalCode" runat="server" CssClass="textBoxLeft" MaxLength=50 Width="208px"></asp:TextBox>
+               </ContentTemplate> </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Email</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel12" runat="server"><ContentTemplate>
+            <asp:TextBox ID="txtEmail" runat="server" CssClass="textBoxLeft" MaxLength=50 Width="208px"></asp:TextBox>
+            </ContentTemplate></asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >URL</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel13" runat="server"><ContentTemplate>
+            <asp:TextBox ID="txtURL" runat="server" CssClass="textBoxLeft" MaxLength=50 Width="208px"></asp:TextBox>
+           </ContentTemplate> </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Sales Tax No.</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel18" runat="server"><ContentTemplate>
+            <asp:TextBox ID="txtSalesTaxNo" runat="server" CssClass="textBoxLeft" MaxLength=50 Width="208px"></asp:TextBox>
+           </ContentTemplate> </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >NTR No.</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel19" runat="server"><ContentTemplate>
+            <asp:TextBox ID="txtNTRNo" runat="server" CssClass="textBoxLeft" MaxLength=50 Width="208px"></asp:TextBox>
+           </ContentTemplate> </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Business Nature</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel24" runat="server"><ContentTemplate>
+                <asp:DropDownList ID="ddlBusinessNature" runat="server" CssClass="select"></asp:DropDownList> 
+           </ContentTemplate> </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Customer Type</td>
+            <td class="tdLeft"  width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel20" runat="server"><ContentTemplate>
+                <asp:DropDownList ID="ddlCustomerType" runat="server" CssClass="select">
+                    <asp:ListItem Value="L">Local</asp:ListItem>
+                    <asp:ListItem Value="F">Foreign</asp:ListItem>
+                </asp:DropDownList> 
+            </ContentTemplate></asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%">Status</td>
+            <td class="tdLeft" width="60%">
+                <asp:UpdatePanel ID="Ajaxpanel28" runat="server"><ContentTemplate>
+                <asp:DropDownList ID="ddlStatus" runat="server" CssClass="select">
+                    <asp:ListItem Value="Prospective">Prospective</asp:ListItem>
+                    <asp:ListItem Value="Registered">Registered</asp:ListItem>
+                </asp:DropDownList> 
+                </ContentTemplate></asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%">Customer Nature</td>
+            <td class="tdLeft" width="60%">
+                <asp:UpdatePanel ID="Ajaxpanel25" runat="server"><ContentTemplate>
+                <asp:DropDownList ID="ddlCustomerNature" runat="server" CssClass="select">
+                    <asp:ListItem Value="R">Value Added Reseller</asp:ListItem>
+                    <asp:ListItem Value="C">End Customer</asp:ListItem>
+                </asp:DropDownList> 
+               </ContentTemplate> </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Category</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel ID="Ajaxpanel27" runat="server"><ContentTemplate>
+                <asp:DropDownList ID="ddlCustomerCategory" runat="server" CssClass="select">
+                </asp:DropDownList> 
+                </ContentTemplate></asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >
+             <asp:UpdatePanel ID="AjaxPanel45" runat="server"><ContentTemplate>
+                <a style ="color:Blue " onclick ="DisplayAccountWindow()" href="javascript:void(0)" >COA ID:</a>
+           </ContentTemplate> </asp:UpdatePanel> 
+            </td>
+            <td class="tdLeft" width="60%" >
+             	<asp:UpdatePanel ID="Ajaxpanel8" runat="server"><ContentTemplate>
+                <asp:TextBox ID="txtAccountCode" runat="server" CssClass="textBoxLeft" Width="180px"></asp:TextBox>
+                <asp:HiddenField ID="txtCOAName" runat="server" Value="" />
+<%--				<asp:button id="btnCOAID" accessKey="C" runat="server" CssClass="button" Text="..."   Width="29px" ></asp:button>
+--%>               </ContentTemplate> </asp:UpdatePanel> 
+            </td>
+        </tr>
+
+        <tr>
+            <td class="tdRight" width="40%" >Is Active</td>
+            <td class="tdLeft" width="60%" >
+            <asp:UpdatePanel ID="Ajaxpanel14" runat="server"><ContentTemplate>
+                  <asp:CheckBox ID="chkIsActive" runat="server" CssClass="checkbox"  />
+                 </ContentTemplate></asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+			<td class="tdCenter" colSpan="2">
+		    	<asp:UpdatePanel ID="Ajaxpanel16" runat="server"><ContentTemplate>
+						<asp:ValidationSummary id="vs" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+				</ContentTemplate></asp:UpdatePanel> 
+			</td>
+		</tr>
+        <tr>
+			<td class="tdCenter" colSpan="2"><br>
+                <asp:UpdatePanel ID="Ajaxpanel15" runat="server"><ContentTemplate>
+    				<asp:button id="btnSave" accessKey="S" runat="server" Text="Save" CssClass="button"   ></asp:button>
+					<asp:button id="btnReset" accessKey="R" runat="server" CssClass="button" Text="Reset" CausesValidation="false"   ></asp:button>
+				</ContentTemplate></asp:UpdatePanel> 
+			</td>
+        </tr>
+        </table>
+       </td> 
+      </tr> 
+       <tr>
+            <td>  </td> 
+       </tr>
+      </table>
+         <div class="bigscrolldata">
+        <table align="center" width="98%" class="Table" cellpadding="2">
+     	<tr>
+    	   	  <td class="tdRight" >Customer Name</td>
+    	   	  <td class="tdLeft" >
+					    <asp:UpdatePanel ID="Ajaxpanel30" runat="server"><ContentTemplate>
+						<asp:textbox id="txtFind" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="180px"></asp:textbox>
+						<asp:button id="btnFind" accessKey="F" runat="server" CssClass="button" Text="Find"   OnClick="btnFind_Click" CausesValidation="false"></asp:button>
+	                   </ContentTemplate> </asp:UpdatePanel> 
+			  </td>
+	    </tr>
+
+          <tr>
+            <td class="tdCenter" colspan=2> <br />
+            
+              <asp:UpdatePanel ID="Ajaxpanel17" runat="server"><ContentTemplate>
+    	        <asp:GridView ID="GridView1" SkinID="subgrid" runat="server" DataKeyNames="Customer_ID" AutoGenerateColumns="False" AutoGenerateSelectbutton="True" EmptyDataText="No Data Found!" >
+                    <Columns>
+                            <asp:boundfield HeaderText="ID" DataField="Customer_ID"/>
+                            <asp:BoundField HeaderText="Customer Name" datafield="Customer_Name"/>
+                            <asp:BoundField HeaderText="Abbreviation" datafield="Abbreviation" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Contact Person 1" datafield="Contact_Person1" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Designation" datafield="Designation" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Contact Person 2" datafield="Contact_Person2" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Address1" datafield="Address1" NullDisplayText=" "/>
+                            <asp:boundfield HeaderText="Address2" DataField="Address2" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="City ID" datafield="City_ID" />
+                            <asp:BoundField HeaderText="City Name" datafield="City_Name" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Phone No." datafield="Phone_No" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Mobile No." datafield="Mobile_No" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Fax No." datafield="Fax_No" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Postal Code" datafield="Postal_Code" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Email" datafield="Email" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="URL" datafield="URL" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Sales Tax No." datafield="Sales_Tax_No" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="NTR No." datafield="NTR_No" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Business Nature" datafield="Business_Nature" />
+                            <asp:BoundField HeaderText="Customer Type" datafield="Customer_Type" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Status" datafield="Status" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Customer Nature" datafield="Customer_Nature" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="COA ID" datafield="COA_ID" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Active" datafield="IsActive" NullDisplayText=" "/>
+                            <asp:BoundField HeaderText="Customer Category" datafield="Customer_Category_Name" NullDisplayText=" "/>
+                    </Columns>
+                </asp:GridView>
+			</ContentTemplate></asp:UpdatePanel> 
+            </td>
+        </tr>
+    </table>
+    </div>
+   <script language="javascript" type="text/javascript">
+   
+         function DisplayAccountWindow()
+	    {
+	  	    var QueryString;
+	  	     //Initialization of Query String
+		    QueryString=new String("../EFinancials/Setups/ChartOfAccountSearch.aspx?");	
+		    QueryString=QueryString + "formname=ctl00$BodyContentPlaceHolder$txtAccountCode";	
+		    QueryString=QueryString + "&AccountName=ctl00$BodyContentPlaceHolder$txtCOAName";			
+		    window.open(QueryString.toString(),'','left=215,top=190,height=500,width=550,resizable=no,scrollbars,status=1'); 
+	    }	
+	</script>	 	  
+</asp:Content>

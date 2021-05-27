@@ -1,0 +1,546 @@
+Imports System.Data.SqlClient
+Imports Comstar.Modules.Common
+Imports System.Text
+
+Public Class AdministrativeMaterialRequestDataObject
+
+#Region "Declaration"
+    Private objDataBase As SqlDataAccessLayer
+#End Region
+
+#Region "Procedure"
+
+    Public Sub New(ByVal connectionString As String)
+        objDataBase = New SqlDataAccessLayer(connectionString)
+    End Sub
+
+    Public Function GetStartUpData() As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            rst = objDataBase.FillDataSet("SP_AMR_MASTER_STARTUP_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        End Try
+
+    End Function
+
+    Public Function GetDetailStartUpData() As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            rst = objDataBase.FillDataSet("SP_AMR_DETAIL_STARTUP_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        End Try
+
+    End Function
+
+    Public Function GetItemData(ByVal CategoryID As Long) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Category_ID", SqlDbType.BigInt).Value = CategoryID
+            rst = objDataBase.FillDataSet("SP_PROCUREMENT_GET_CATEGORY_ITEM_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    'Public Function GetItemData(ByVal ItemID As String) As Result
+    '    Dim rst As New Result
+    '    Dim objCommand As New SqlCommand
+    '    Try
+    '        objCommand.Parameters.Add("@Item_ID", SqlDbType.VarChar).Value = ItemID
+    '        rst = objDataBase.FillDataSet("SP_GET_ITEM_DATA", objCommand)
+
+    '        Return rst
+
+    '    Catch ex As Exception
+    '        rst.IsSuccessful = False
+    '        rst.Message = ex.Message
+    '        Return rst
+
+    '    Finally
+    '        objCommand = Nothing
+    '    End Try
+
+    'End Function
+
+    Public Function InsertAttachmentRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_AMR_ATTACHMENT_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function UpdateAttachmentRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_AMR_ATTACHMENT_DETAIL_UPDATE", objCommand, True)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function DeleteAttachmentRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_AMR_ATTACHMENT_DETAIL_DELETE", objCommand, True)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function GetAttachmentDetailData(ByVal AMRID As Integer) As Result
+        Dim rst As New Result
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Administrative_Material_Requisition_ID")
+            paramValues.Add(AMRID)
+            rst = objDataBase.FillDataSet("SP_AMR_Attachment_DETAIL_DATA", param, paramValues)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+
+    End Function
+
+    Public Function InsertMasterRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_AMR_MASTER_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function InsertItemDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_AMR_ITEM_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+    Public Function UpdateItemDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_AMR_ITEM_DETAIL_UPDATE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+    Public Function InsertOutSourceServiceDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_AMR_SERVICE_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+    Public Function UpdateOutSourceServiceDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_AMR_SERVICE_DETAIL_UPDATE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+    Public Function GetAMRListStartUpData() As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            rst = objDataBase.FillDataSet("SP_AMR_LIST_STARTUP_DATA", objCommand)
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function InsertInvoiceDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_AMR_INVOICE_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function UpdateMasterRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_AMR_MASTER_UPDATE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeleteAMRItemDetail(ByVal AdministrativeMaterialRequisitionID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Administrative_Material_Requisition_ID", SqlDbType.BigInt).Value = AdministrativeMaterialRequisitionID
+            rst = objDataBase.ExecuteNonQuery("SP_AMR_ITEM_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeleteAMROutSourceServiceDetail(ByVal AdministrativeMaterialRequisitionID As Long, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Administrative_Material_Requisition_ID", SqlDbType.BigInt).Value = AdministrativeMaterialRequisitionID
+            rst = objDataBase.ExecuteNonQuery("SP_AMR_SERVICE_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeleteAMRInvoiceDetail(ByVal AdministrativeMaterialRequisitionID As Long, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Administrative_Material_Requisition_ID", SqlDbType.BigInt).Value = AdministrativeMaterialRequisitionID
+            rst = objDataBase.ExecuteNonQuery("SP_AMR_INVOICE_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetAMRData(ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID
+            rst = objDataBase.FillDataSet("SP_AMR_MASTER_GET_DATA_BY_TRANSACTION", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+    Public Function GetAvailableQuan(ByVal Item_ID As String, ByVal Status_ID As Char) As Integer
+        Dim rst As New Integer
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.VarChar).Value = Item_ID
+            objCommand.Parameters.Add("@Status_ID", SqlDbType.Char).Value = Status_ID
+            rst = Convert.ToInt32(objDataBase.ExecuteScalar("SP_GetAvailableQuantit", objCommand, True))
+
+            Return rst
+
+        Catch ex As Exception
+            
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetAMRData(ByVal AMRID As Long) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Administrative_Material_Requisition_ID", SqlDbType.BigInt).Value = AMRID
+            rst = objDataBase.FillDataSet("SP_AMR_MASTER_GET_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetAMRList(ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _Status As String, ByVal _AMRTransactionID As String, ByVal _SentTo As String, ByVal _FromDate As String, ByVal _ToDate As String, ByVal _Purpose As String, ByVal _OutsourceServiceID As String, ByVal _UserID As String, ByVal _Item As String, ByVal _POStatus As String, ByVal _POTransactionID As String, ByVal _Department As String, ByVal _Employee As String, ByVal _Supplier As String, ByVal _Invoice_No As String, ByVal _TransactionStatus As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = _Status
+            objCommand.Parameters.Add("@AMR_Transaction_ID", SqlDbType.VarChar).Value = IIf(_AMRTransactionID = "", DBNull.Value, _AMRTransactionID)
+            objCommand.Parameters.Add("@Sent_To", SqlDbType.VarChar).Value = IIf(_SentTo = "", DBNull.Value, _SentTo)
+            objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = _FromDate
+            objCommand.Parameters.Add("@To_Date", SqlDbType.VarChar).Value = _ToDate
+            objCommand.Parameters.Add("@TransactionStatusID", SqlDbType.BigInt).Value = IIf(_TransactionStatus = "", DBNull.Value, _TransactionStatus)
+            objCommand.Parameters.Add("@PO_Transaction_ID", SqlDbType.VarChar).Value = IIf(_POTransactionID = "", DBNull.Value, _POTransactionID)
+            objCommand.Parameters.Add("@Purpose", SqlDbType.BigInt).Value = IIf(_Purpose = "", DBNull.Value, _Purpose)
+            objCommand.Parameters.Add("@Item", SqlDbType.VarChar).Value = IIf(_Item = "", DBNull.Value, _Item)
+            objCommand.Parameters.Add("@Outsource_Service_ID", SqlDbType.BigInt).Value = IIf(_OutsourceServiceID = "", DBNull.Value, _OutsourceServiceID)
+            objCommand.Parameters.Add("@Department", SqlDbType.BigInt).Value = IIf(_Department = "", DBNull.Value, _Department)
+            objCommand.Parameters.Add("@Employee", SqlDbType.VarChar).Value = IIf(_Employee = "", DBNull.Value, _Employee)
+            objCommand.Parameters.Add("@UserID", SqlDbType.VarChar).Value = _UserID
+            objCommand.Parameters.Add("@Supplier", SqlDbType.VarChar).Value = IIf(_Supplier = "", DBNull.Value, _Supplier)
+            objCommand.Parameters.Add("@Invoice_No", SqlDbType.VarChar).Value = IIf(_Invoice_No = "", DBNull.Value, _Invoice_No)
+            objCommand.Parameters.Add("@PO_Status", SqlDbType.VarChar).Value = IIf(_POStatus = "", DBNull.Value, _POStatus)
+
+            rst = objDataBase.FillDataSet("SP_AMR_LIST_DATA", objCommand, _strRecord, _maxRecord, "ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER")
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+
+    End Function
+
+    Public Function GetConnection() As SqlConnection
+        Return objDataBase.Connection
+    End Function
+
+    Public Function GetItemMasterData(ByVal status As String) As DataSet
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Status")
+            paramValues.Add(status)
+            rst = objDataBase.FillDataSet("SP_GET_ITEM_ALL_DATA", param, paramValues)
+
+            Return rst.ResultSet
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst.ResultSet
+
+        End Try
+
+    End Function
+
+    Public Function GetItemCategoryData() As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim sql As New StringBuilder("")
+            sql.Append("SELECT '' 'Category_ID','-- Select --' 'Category_Name' ")
+            sql.Append("UNION ")
+            sql.Append("SELECT Category_ID,Category_Name ")
+            sql.Append("FROM setup_category_master ")
+            sql.Append("Order by Category_Name")
+
+            rst.ResultSet = objDataBase.Query(sql.ToString)
+            rst.IsSuccessful = True
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+#End Region
+
+End Class
+
+

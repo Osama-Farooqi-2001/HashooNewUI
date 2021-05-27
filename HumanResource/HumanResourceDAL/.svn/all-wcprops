@@ -1,0 +1,95 @@
+K 25
+svn:wc:ra_dav:version-url
+V 69
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL
+END
+BusinessUnitDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 95
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/BusinessUnitDataObject.vb
+END
+EmploymentStatusDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/EmploymentStatusDataObject.vb
+END
+BranchDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 89
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/BranchDataObject.vb
+END
+SubDivisionDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/SubDivisionDataObject.vb
+END
+SystemActivityDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 97
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/SystemActivityDataObject.vb
+END
+DepartmentDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/DepartmentDataObject.vb
+END
+EmployeeCompanyDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/EmployeeCompanyDataObject.vb
+END
+CompanyDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 91
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/HumanResource/HumanResourceDAL/CompanyDataObject.vb
+END
+EmployeeRemunerationDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 103
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/EmployeeRemunerationDataObject.vb
+END
+HumanResourceDAL.vbproj
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/HumanResourceDAL.vbproj
+END
+EmployeeStateDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 96
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/EmployeeStateDataObject.vb
+END
+EmploymentLevelDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/EmploymentLevelDataObject.vb
+END
+EmployeePersonalDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/EmployeePersonalDataObject.vb
+END
+DepartmentDetailDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/DepartmentDetailDataObject.vb
+END
+UserActivityReportDataObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 101
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/HumanResource/HumanResourceDAL/UserActivityReportDataObject.vb
+END

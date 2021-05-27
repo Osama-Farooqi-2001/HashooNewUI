@@ -1,0 +1,40 @@
+<%@ Page Language="VB" AutoEventWireup="false" CodeFile="ServiceInvoiceSourceReport.aspx.vb" Inherits="ServiceInvoiceSourceReport" %>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head id="Head1" runat="server">
+    <title>.::: Enterprise Applications System :::. <%=Session("UserName")%></title>
+<%--    <link href="/aspnet_client/System_Web/2_0_50727/CrystalReportWebFormViewer3/css/default.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="~/JVCSS/globCss.css" />--%>
+</head>
+<body>
+    <form id="form1" runat="server">
+    <div>
+    <ajaxToolkit:ToolkitScriptManager ID="ToolkitScriptManager1" runat="server" > 
+    </ajaxToolkit:ToolkitScriptManager>
+    
+         <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+     
+       <table width ="95%">
+        <tr>
+            <td colspan="2" class="tdCenter">
+                <asp:UpdatePanel id="UpdatePanel333" runat="server">
+                    <contenttemplate>
+            			<asp:label id="lblerror" runat="server" CssClass="error" ></asp:label>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+        </table>
+        
+        <CR:CrystalReportViewer ID="CRVReport" runat="server" AutoDataBind="true" />
+    </div>
+    </form>
+</body>
+</html>

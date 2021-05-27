@@ -1,0 +1,2328 @@
+<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false" CodeFile="PurchaseOrder.aspx.vb" Inherits="PurchaseOrder" Theme="blue" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+    <center> 
+    
+         <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+        
+     <table width="100%" > 
+     <tr> 
+        <td class="tdLeft" width="100%">
+
+    <table class="Table" id="Table2" cellSpacing="1" cellPadding="1" width="80%" align="center" border="0">
+        <tr>
+            <td colspan="4" class="tdCenter">
+                <asp:UpdatePanel id="UpdatePanel333" runat="server">
+                    <contenttemplate>
+            			<asp:label id="lblerror" runat="server" CssClass="error" ></asp:label>
+            			<asp:HiddenField id="hdnPOSD" runat="server"></asp:HiddenField>
+            			<asp:HiddenField id="hdnPOPTD" runat="server"></asp:HiddenField>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+         <tr>
+             <td colspan="4"  style="text-align:center" class="tdHeader" >
+                 Purchase Order
+             </td>         
+        </tr>  
+                
+    <tr>
+    <td colspan="4"><br /></td></tr>
+    <tr> 
+      <td class="tdRight" style="width: 20%">Transaction ID</td>
+      <td class="tdLeft" style="width: 35%">
+          <asp:UpdatePanel id="UpdatePanel1" runat="server">
+              <contenttemplate>
+                    <asp:TextBox id="txtTransactionID" runat="server" Width="150px" CssClass="textBoxLeft" ReadOnly="True"></asp:TextBox> 
+                    <asp:RequiredFieldValidator id="rfvTransactionID" runat="server" CssClass="error" ErrorMessage="Transaction ID is required!" Display="Dynamic" ControlToValidate="txtTransactionID" enabled="False">*</asp:RequiredFieldValidator> 
+              </contenttemplate>
+          </asp:UpdatePanel>
+      </td> 
+    <td style="width:15%;"class="tdRight"> Transaction Date </td> 
+    <td style="width:35%;"class="tdLeft">
+        <asp:UpdatePanel id="UpdatePanel2" runat="server">
+            <contenttemplate>
+                <asp:TextBox id="txtTransactionDate" runat="server" Width="80px" CssClass="textBoxLeft" MaxLength="10" ReadOnly="True"></asp:TextBox>
+                <asp:CalendarExtender ID="txtTransactionDate_CalendarExtender"  runat="server" Format="dd/MM/yyyy" CssClass="MyCalendar"  
+                    Enabled="True" TargetControlID="txtTransactionDate">
+                </asp:CalendarExtender>
+                <asp:RegularExpressionValidator id="revTransactionDate" runat="server" CssClass="error" ErrorMessage="Transaction Date is required as dd/mm/yyyy!" EnableViewState="False" Display="Dynamic" ControlToValidate="txtTransactionDate" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$">*</asp:RegularExpressionValidator>
+                <asp:RequiredFieldValidator id="rfvTransactionDate" runat="server" CssClass="error" ErrorMessage="Transaction Date is required!" EnableViewState="False" Display="Dynamic" ControlToValidate="txtTransactionDate">*</asp:RequiredFieldValidator> 
+            </contenttemplate>
+        </asp:UpdatePanel>
+    </td>
+  </tr>
+  <tr >            
+       <td class="tdRight" style="width: 20%">Supplier</td>
+       <td  class="tdLeft" style="width: 35%">
+           <asp:UpdatePanel id="UpdatePanel3" runat="server">
+               <contenttemplate>
+                <asp:DropDownList id="ddlSupplier" runat="server" Width="250px" CssClass="select"></asp:DropDownList>    
+                <asp:RequiredFieldValidator id="rfvSupplier" runat="server" CssClass="error" ErrorMessage="Supplier is required!" EnableViewState="False" Display="Dynamic" ControlToValidate="ddlSupplier">*</asp:RequiredFieldValidator> 
+            </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+        <td  class="tdRight" style="width: 15%">
+            Import Ref No.</td>
+        <td class="tdLeft" style="width: 35%">
+            <asp:UpdatePanel id="UpdatePanel24" runat="server">
+                <contenttemplate>
+                    <asp:textbox id="txtImportRefNo" runat="server" Width="150px" CssClass="textBoxLeft" ></asp:textbox> 
+                </contenttemplate>
+            </asp:UpdatePanel>
+            
+       </td>
+    </tr>
+    
+     <tr>
+       <td class="tdRight" style="width: 20%">Expected Store-In Date</td>
+       <td  class="tdLeft" style="width: 35%">
+            <asp:TextBox ID="txtExpStoreInDate" runat="server" CssClass="textBoxLeft" Width="80px"></asp:TextBox>
+            <asp:Image ID="imgExpStoreInDate" runat="server" ImageUrl="~/images/Calendar_scheduleHS.png" />
+            <asp:RegularExpressionValidator ID="revExpStoreInDate" runat="server" ControlToValidate="txtExpStoreInDate" CssClass="error" Display="Dynamic" EnableViewState="False" ErrorMessage="Expected StoreIn Date is required as dd/mm/yyyy!" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$"  >*</asp:RegularExpressionValidator>
+            <ajaxToolkit:CalendarExtender ID="ceExpStoreInDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtExpStoreInDate"  Format ="dd/MM/yyyy" PopupButtonID="imgExpStoreInDate">
+           </ajaxToolkit:CalendarExtender>
+       </td>
+     <td class="tdRight" style="width: 15%">Delivery Date</td>
+     <td  class="tdLeft" style="width: 35%">
+            <asp:TextBox ID="txtDeliveryDate" runat="server" CssClass="textBoxLeft" Width="80px" />
+            <asp:Image ID="imgDeliveryDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+            <ajaxToolkit:CalendarExtender ID="ceDeliveryDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtDeliveryDate" Format ="dd/MM/yyyy" PopupButtonID="imgDeliveryDate"></ajaxToolkit:CalendarExtender>
+            <asp:RequiredFieldValidator ID="rfvDeliveryDate" runat="server" ControlToValidate="txtDeliveryDate" CssClass="error" Display="Dynamic" EnableViewState="False" ErrorMessage="Delivery Date is required!">*</asp:RequiredFieldValidator>
+            <asp:RegularExpressionValidator ID="revDeliveryDate" runat="server" ControlToValidate="txtDeliveryDate" CssClass="error" Display="Dynamic" EnableViewState="False" ErrorMessage="Delivery Date is required as dd/mm/yyyy!" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$"  >*</asp:RegularExpressionValidator>
+            
+    </td>
+   </tr>    
+    
+    <tr>
+       <td class="tdRight" style="width: 20%">Status</td>
+       <td  class="tdLeft" style="width: 35%">
+           <asp:UpdatePanel id="UpdatePanel6" runat="server">
+               <contenttemplate>
+                    <asp:DropDownList id="ddlStatus" runat="server" Width="100px" CssClass="select"></asp:DropDownList>
+                    <asp:RequiredFieldValidator id="rfvStatus" runat="server" CssClass="error" ErrorMessage="Status is required!" EnableViewState="False" Display="Dynamic" ControlToValidate="ddlStatus">*</asp:RequiredFieldValidator> 
+                </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+    
+     
+   </tr>
+   <tr>
+    <td class="tdRight" >Quotation No</td>
+   <td class="tdLeft"> 
+   <asp:UpdatePanel id="UpdatePanel41" runat="server">
+                <contenttemplate>
+                    <asp:textbox id="txtQuotationNo" runat="server" Width="150px" CssClass="textBoxLeft" ></asp:textbox> 
+                </contenttemplate>
+            </asp:UpdatePanel>
+   
+   </td>
+     <td class="tdRight" >Quotation Date</td>
+   <td class="tdLeft">
+   
+   <asp:UpdatePanel id="UpdatePanel42" runat="server">
+                <contenttemplate>
+                    <asp:textbox id="txtQuotationDate" runat="server" Width="80px" CssClass="textBoxLeft" ></asp:textbox> 
+                         <asp:Image ID="imgQuotationDate" runat="server" ImageUrl="~/images/Calendar_scheduleHS.png" />
+  <ajaxToolkit:CalendarExtender ID="ceQuotationDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtQuotationDate"  Format ="dd/MM/yyyy" PopupButtonID="imgQuotationDate">
+             </ajaxToolkit:CalendarExtender>
+                </contenttemplate>
+            </asp:UpdatePanel>
+   </td>
+    
+   </tr>
+   <tr>
+   <td class="tdRight" >Subject</td>
+   <td class="tdLeft" colspan="3"> 
+   <asp:UpdatePanel id="UpdatePanel30" runat="server">
+            <contenttemplate>
+                <asp:TextBox id="txtSubject" runat="server" Width="99%" CssClass="textBoxLeft" TextMode="SingleLine" ></asp:TextBox> 
+
+            </contenttemplate>
+         </asp:UpdatePanel>
+   
+   </td>
+   
+ 
+ <%--<td class="tdRight" >Delivery Term Note</td>
+   <td class="tdLeft">
+   <asp:UpdatePanel id="UpdatePanel31" runat="server">
+            <contenttemplate>
+                <asp:TextBox id="txtDeliveryTermNote" runat="server" Width="230px" CssClass="textBoxLeft" TextMode="MultiLine" Rows="2"></asp:TextBox> 
+            </contenttemplate>
+         </asp:UpdatePanel>
+   </td>--%>
+   </tr>
+   <tr>
+     <td class="tdRight" style="width: 15%">Comment</td>
+     <td  class="tdLeft" style="width: 35%" colspan="3">
+         <asp:UpdatePanel id="UpdatePanel7" runat="server">
+            <contenttemplate>
+                <asp:TextBox id="txtComment" runat="server" Width="99%" CssClass="textBoxLeft" TextMode="SingleLine" ></asp:TextBox> 
+            </contenttemplate>
+         </asp:UpdatePanel>
+    </td>
+  <%-- <td class="tdRight" ></td>
+   <td class="tdLeft"></td>--%>
+   </tr>
+   <tr>
+    <td class="tdRight" style="width: 15%" >Additional Note </td>
+   <td class="tdLeft" colspan="3"> <asp:UpdatePanel id="UpdatePanel40" runat="server">
+            <contenttemplate>
+                <asp:TextBox id="txtNoteforAdvanceChequeNote" runat="server" Width="99%" CssClass="textBoxLeft" TextMode="SingleLine"></asp:TextBox> 
+            </contenttemplate>
+         </asp:UpdatePanel> </td>
+   </tr>
+  </table>
+          </td>
+        </tr>
+   </table>     
+  <br /> 
+  
+  <table width="80%">
+  <tr> 
+       <td  align="center" width="100%">
+          <asp:GridView ID="gvAttachmentDetail" runat="server" 
+              AutoGenerateColumns="false" AutoGenerateSelectButton="false" 
+              DataKeyNames="PO_Attachment_Detail_ID" OnRowCancelingEdit="gvAttachmentDetail_RowCancelingEdit"
+              OnRowCommand="gvAttachmentDetail_RowCommand" OnRowDeleting="gvAttachmentDetail_RowDeleting"
+              OnRowEditing="gvAttachmentDetail_RowEditing" OnRowUpdating="gvAttachmentDetail_RowUpdating"
+              ShowFooter="true" Width="100%">
+              <Columns>
+                  <asp:CommandField ShowEditButton="True" />
+                  <asp:TemplateField>
+                      <FooterTemplate>
+                          <asp:LinkButton ID="btnAttachmentAdd" runat="server" CommandName="Add" Text="Add"
+                              Width="5"></asp:LinkButton>
+                      </FooterTemplate>
+                      <ItemTemplate>
+                          <asp:LinkButton ID="btnAttachmentDel" runat="server" CommandName="Delete" Text="Delete"
+                              Width="5"></asp:LinkButton>
+                      </ItemTemplate>
+                  </asp:TemplateField>
+                  <asp:TemplateField HeaderText="ID">
+                      <ItemTemplate>
+                          <%#Container.DataItem("PO_Attachment_Detail_ID")%>
+                      </ItemTemplate>
+                  </asp:TemplateField>
+                  <asp:TemplateField HeaderText="Attachment Type">
+                      <FooterTemplate>
+                          <asp:DropDownList ID="ddlPOAttachmentTypeAdd" runat="server" CssClass="smallselect"
+                              DataSource='<%#fillddlPOAttachmentType()%>' DataTextField="PO_Attachment_Type_Name"
+                              DataValueField="PO_Attachment_Type_ID">
+                          </asp:DropDownList>
+                          <asp:RequiredFieldValidator ID="rfvPOAttachmentTypeAdd" runat="server" ControlToValidate="ddlPOAttachmentTypeAdd"
+                              CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False"
+                              EnableViewState="False" ErrorMessage="Attachment Type is required!">*</asp:RequiredFieldValidator>
+                      </FooterTemplate>
+                      <ItemTemplate>
+                          <%#Container.DataItem("PO_Attachment_Type_Name")%>
+                      </ItemTemplate>
+                  </asp:TemplateField>
+                  <asp:TemplateField HeaderText="Attachment">
+                      <FooterTemplate>
+                          <asp:FileUpload ID="fuAttachmentAdd" runat="server" CssClass="textBoxLeftSmall" Width="250px" />
+                          <asp:RequiredFieldValidator ID="rfvAttachmentAdd" runat="server" ControlToValidate="fuAttachmentAdd"
+                              CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False"
+                              EnableViewState="False" ErrorMessage="Attachment is required!">*</asp:RequiredFieldValidator>
+                      </FooterTemplate>
+                      <ItemTemplate>
+                          <asp:HyperLink ID="hlAttachmentView" runat="server" NavigateUrl='<%#"../POAttachment/"&DataBinder.Eval(Container.DataItem,"Attachment")%>'
+                              Target="_blank">View</asp:HyperLink>
+                      </ItemTemplate>
+                  </asp:TemplateField>
+                  <asp:BoundField DataField="Attachment" HeaderText="File" />
+                  <asp:TemplateField HeaderText="Attachment Ref No.">
+                      <EditItemTemplate>
+                          <asp:TextBox ID="txtAttachmentRefNoEdit" runat="server" CssClass="textBoxLeftSmall"
+                              Text='<%# Container.DataItem("Attachment_Ref_No") %>' Width="100px"></asp:TextBox>
+                      </EditItemTemplate>
+                      <FooterTemplate>
+                          <asp:TextBox ID="txtAttachmentRefNoAdd" runat="server" CssClass="textBoxLeftSmall"
+                              Width="100px"></asp:TextBox>
+                      </FooterTemplate>
+                      <ItemTemplate>
+                          <%#Container.DataItem("Attachment_Ref_No")%>
+                      </ItemTemplate>
+                  </asp:TemplateField>
+              </Columns>
+          </asp:GridView>
+          
+     </td>
+    </tr>
+  </table>
+  
+    <br />
+  <table width="80%"> 
+     <tr> 
+        <td  align="center" width="100%">
+            <asp:UpdatePanel id="UpdatePanel8" runat="server">
+                <contenttemplate>
+<asp:GridView id="gvPOSourceDetail" runat="server" Width="100%" ShowFooter="True" AutoGenerateColumns="false" 
+AutoGenerateSelectButton="false" Caption="PO Source Detail" DataKeyNames="PO_Source_Detail_ID">
+<Columns>
+<asp:CommandField ShowEditButton="True"></asp:CommandField>
+<asp:TemplateField><FooterTemplate>
+								<asp:LinkButton id="btnPurchaseOrderSourceDetailAdd" Text="Add" runat="server" CommandName="Add"></asp:LinkButton>
+</FooterTemplate>
+<ItemTemplate>
+								<asp:LinkButton id="btnPurchaseOrderSourceDetailDel" Text="Delete" runat="server" CommandName="Delete"></asp:LinkButton>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="ID"><ItemTemplate>
+                            <%#Container.DataItem("PO_Source_Detail_ID")%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Source Transaction Type"><EditItemTemplate>
+                           <asp:DropDownList CssClass="smallselect" runat="server" id="ddlSourceTransactionTypeEdit" DataValueField="PO_Source_Transaction_Type_ID" DataTextField="PO_Source_Transaction_Type_Name" DataSource='<%#fillddlSourceTransactionType()%>' SelectedValue=<%# Container.DataItem("PO_Source_Transaction_Type_ID")%>/>
+						   <asp:requiredfieldvalidator id="rfvSourceTransactionTypeEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="ddlSourceTransactionTypeEdit" Display="Dynamic" ErrorMessage="Source Transaction Type is required!" Enabled="False">*</asp:requiredfieldvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                            <asp:DropDownList CssClass="smallselect" runat="server" id="ddlSourceTransactionTypeAdd" DataValueField="PO_Source_Transaction_Type_ID" DataTextField="PO_Source_Transaction_Type_Name" DataSource='<%#fillddlSourceTransactionType()%>'/> 
+							<asp:requiredfieldvalidator id="rfvSourceTransactionTypeAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="ddlSourceTransactionTypeAdd" Display="Dynamic" ErrorMessage="Source Transaction Type is required!" Enabled="False">*</asp:requiredfieldvalidator>
+</FooterTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Source Transaction ID"><EditItemTemplate>
+                           <asp:TextBox ID="txtSourceTransactionIDEdit" runat="server" width="120px" CssClass="textBoxLeftSmall" Text='<%#Container.DataItem("Source_Transaction_ID")%> '></asp:TextBox> 
+							<asp:requiredfieldvalidator id="rfvSourceTransactionIDEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtSourceTransactionIDEdit" Display="Dynamic" ErrorMessage="Source Transaction ID is required!" Enabled="False">*</asp:requiredfieldvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                             <asp:TextBox ID="txtSourceTransactionIDAdd" runat="server" width="120px" CssClass="textBoxLeftSmall" ></asp:TextBox> 
+							 <asp:requiredfieldvalidator id="rfvSourceTransactionIDAdd" runat="server"  EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtSourceTransactionIDAdd" Display="Dynamic" ErrorMessage="Source Transaction ID is required!" Enabled="False">*</asp:requiredfieldvalidator>
+</FooterTemplate>
+<ItemTemplate>
+				<asp:linkbutton id="lbtnSourceRef"  runat="server" Text='<%#Container.DataItem("Source_Transaction_ID")%>' OnClick="lbtnSourceRef_Click"></asp:linkbutton>
+
+<%--                  <asp:HyperLink id="lnkDetail" NavigateUrl='<%# "MaterialProcurementRequest.aspx?OperationMode=Edit&MPRTransactionID="&DataBinder.Eval(Container.DataItem,"Source_Transaction_ID") %>' Runat="server" target="_blank">
+                	<%#Container.DataItem("Source_Transaction_ID")%>
+				  </asp:HyperLink>
+--%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="PH Transaction ID"><ItemTemplate>
+                	<%#Container.DataItem("PH_Transaction_ID")%>
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+   </asp:UpdatePanel>
+    </td>
+    </tr>
+  </table>
+  
+   <br />
+  <ajaxToolkit:CollapsiblePanelExtender ID="cpeItemServices" runat="Server"
+    TargetControlID="pnlItemServices"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_ItemServices"
+    CollapseControlID="pnlCollapsible_ItemServices"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_ItemServices_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_ItemServices_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+
+ 
+  <asp:Panel ID="pnlCollapsible_ItemServices" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Item and Service</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_ItemServices_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_ItemServices_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+   <asp:Panel ID="pnlItemServices" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+ 
+<table width="100%" border="0"> 
+      <tr>       
+             <%--<td class="tdRight" >
+              <asp:UpdatePanel id="UpdatePanel20" runat="server">
+                  <contenttemplate>
+                        
+                    </contenttemplate>
+                  </asp:UpdatePanel>
+             </td>--%>
+             <td align="right">
+                <asp:UpdatePanel id="UpdatePanel20" runat="server">
+                   <contenttemplate>
+                    <asp:CheckBox id="chkCustomerInfo" runat="server" Text="Load Customer info." AutoPostBack="True"></asp:CheckBox> 
+                    </contenttemplate>
+                  </asp:UpdatePanel>
+            </td> 
+             <td  align="left">
+                <asp:UpdatePanel id="UpdatePanel5" runat="server">
+                   <contenttemplate>
+                        <asp:Button id="btnLoadItems" runat="server" Width="100px" CssClass="button" Text="Load Items"></asp:Button> 
+                    </contenttemplate>
+                  </asp:UpdatePanel>
+             </td>
+     </tr>
+     <tr> 
+        <td class="tdCentre" colspan=2 width="100%">
+               <div class="scroll">
+            <asp:UpdatePanel id="UpdatePanel9" runat="server">
+                <contenttemplate>
+         
+<asp:GridView id="gvPOItemDetail" runat="server" Width="1500px" 
+ShowFooter="False" AutoGenerateColumns="false" 
+  AutoGenerateSelectButton="false" Caption="Item Detail" DataKeyNames="PO_Item_Detail_ID" RowStyle-VerticalAlign="Top">
+<Columns>
+<asp:TemplateField><ItemTemplate>
+<%--						<asp:LinkButton id="btnPOItemDetailDel" Text="Delete" runat="server" CommandName="Delete"></asp:LinkButton>
+--%>
+
+                          <asp:CheckBox Id="chkDeleteItem" runat="server" />
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField DataField="SNO" HeaderText="S.No."></asp:BoundField>
+<asp:TemplateField HeaderText="ID"><ItemTemplate>
+        					<%#Container.DataItem("PO_Item_Detail_ID")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Source Trans. ID"><ItemTemplate>
+        					<%#Container.DataItem("Source_Transaction_ID")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Item"><ItemTemplate>
+        					<%#Container.DataItem("Item_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Item Description"><ItemTemplate>
+                     <asp:TextBox ID="txtItemDescriptionEdit" runat="server" width="180px"  TextMode="MultiLine" Text='<%# Container.DataItem("Item_Description") %>' CssClass="textBoxLeftSmall" Rows="1"></asp:TextBox> 
+<%--        					<%#Container.DataItem("Item_Description")%>
+--%></ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Customer"><ItemTemplate>
+        					<%#Container.DataItem("Customer_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Site"><ItemTemplate>
+        					<%#Container.DataItem("Site_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+
+
+<asp:TemplateField HeaderText="Requested Quantity"><ItemTemplate>
+                            <%#Container.DataItem("Requested_Quantity")%>
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Un-Ordered Quantity"><ItemTemplate>
+                           <%#Container.DataItem("Unordered_Quantity")%> 
+                           <asp:HiddenField id="hdnUnorderedQuantity" runat="Server" Value='<%#Container.DataItem("Unordered_Quantity")+Container.DataItem("Ordered_Quantity")%> ' />
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Ordered Quantity"><ItemTemplate>
+                           <asp:TextBox ID="txtItemQuantityEdit" runat="server" width="35px" Text='<%# Container.DataItem("Ordered_Quantity")%>' CssClass="textBoxRightSmall" ></asp:TextBox> 
+						   <asp:requiredfieldvalidator id="rfvItemQuantityEdit" runat="server" CssClass="error" EnableClientScript="False"
+								ControlToValidate="txtItemQuantityEdit" Display="Dynamic" ErrorMessage="Quantity is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+                           <asp:regularexpressionvalidator id="revItemQuantityEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Quantity!"
+										Display="Dynamic" ControlToValidate="txtItemQuantityEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+     					   <%#Container.DataItem("Measurement_Type")%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Unit Price">
+<ItemTemplate>
+                           <asp:TextBox ID="txtItemUnitPriceEdit" runat="server" width="60px" CssClass="textBoxRightSmall" text='<%# String.Format("{0:F}",Container.DataItem("Unit_Price"))%> '></asp:TextBox> 
+							<asp:requiredfieldvalidator id="rfvItemUnitPriceEdit" runat="server" CssClass="error" EnableClientScript="False"
+								ControlToValidate="txtItemUnitPriceEdit" Display="Dynamic" ErrorMessage="Unit Price is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+							<asp:regularexpressionvalidator id="revItemUnitPriceEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Unit Price!"
+										Display="Dynamic" ControlToValidate="txtItemUnitPriceEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Total Amount">
+<ItemTemplate>
+        					<%#String.Format("{0:N}", Container.DataItem("Total_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="GST %"><ItemTemplate>
+                           <asp:TextBox ID="txtTaxRateEdit" runat="server" width="35px" CssClass="textBoxRightSmall" text='<%# String.format("{0:F2}",Container.DataItem("Tax_Rate"))%> '></asp:TextBox> 
+							<asp:requiredfieldvalidator id="rfvTaxRateEdit" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtTaxRateEdit" Display="Dynamic" ErrorMessage="Tax Rate is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+							<asp:regularexpressionvalidator id="revTaxRateEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Tax Rate!" Display="Dynamic" ControlToValidate="txtTaxRateEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="GST Amount"><ItemTemplate>
+        					<%#String.Format("{0:N2}", Container.DataItem("Tax_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="FED %"><ItemTemplate>
+                           <asp:TextBox ID="txtFEDRateEdit" runat="server" width="35px" CssClass="textBoxRightSmall" text='<%# String.format("{0:F2}",Container.DataItem("FED_Rate"))%> '></asp:TextBox> 
+							<asp:requiredfieldvalidator id="rfvFEDRateEdit" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtFEDRateEdit" Display="Dynamic" ErrorMessage="FED Rate is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+							<asp:regularexpressionvalidator id="revFEDRateEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in FED Rate!" Display="Dynamic" ControlToValidate="txtFEDRateEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="FED Amount"><ItemTemplate>
+        					<%#String.Format("{0:N2}", Container.DataItem("FED_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Net Amount">
+<ItemTemplate>
+        					<%#String.Format("{0:N2}", Container.DataItem("Net_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Estimated Landed 
+0">
+<ItemTemplate>
+                          <asp:TextBox ID="txtEstimatedLandedCostEdit" runat="server" width="60px" CssClass="textBoxRightSmall" text='<%# String.Format("{0:F}",Container.DataItem("Estimated_Landed_Cost"))%> '></asp:TextBox> 
+						  <asp:requiredfieldvalidator id="rfvEstimatedLandedCostEdit" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtEstimatedLandedCostEdit" Display="Dynamic" ErrorMessage="Estimated Landed Cost is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+						  <asp:regularexpressionvalidator id="revEstimatedLandedCostEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Estimated Landed Cost!" Display="Dynamic" ControlToValidate="txtEstimatedLandedCostEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Price History">
+<ItemTemplate>
+                  <asp:HyperLink id="lnkItem" NavigateUrl='<%# "/Procurement/Reports/POCostHistoryReport.aspx?ItemID="& DataBinder.Eval(Container.DataItem,"Item_ID") %>' Runat="server" target="_blank">
+                	View
+				  </asp:HyperLink>
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+
+</contenttemplate>
+</asp:UpdatePanel>
+</div>
+   </td>
+ </tr>
+   <tr>       
+            <td class="tdCenter" colspan="2" >
+                  <asp:UpdatePanel id="UpdatePanel522" runat="server">
+                      <contenttemplate>
+                        <asp:Button id="btnDeleteItems" runat="server" Width="100px" CssClass="button" Text="Delete Items"></asp:Button> 
+                      </contenttemplate>
+                  </asp:UpdatePanel>
+             </td>            
+     </tr>
+</table>
+
+  <br />
+  <div class="scroll">
+ <table width="100%"> 
+   <tr>       
+                 <td class="tdCenter" colspan="2">
+                  <asp:UpdatePanel id="UpdatePanel52" runat="server">
+                      <contenttemplate>
+                        <asp:Button id="btnLoadServices" runat="server" Width="100px" CssClass="button" Text="Load Services"></asp:Button> 
+                      </contenttemplate>
+                  </asp:UpdatePanel>
+             </td>
+   </tr>
+ <tr> 
+        <td class="tdCentre" colspan="2" width="100%">
+            <asp:UpdatePanel id="UpdatePanel10" runat="server">
+                <contenttemplate>
+<asp:GridView id="gvPOOutsourceServiceDetail" runat="server" Width="100%" 
+ShowFooter="False" AutoGenerateColumns="false" 
+AutoGenerateSelectButton="false" 
+Caption="Service Detail" DataKeyNames="PO_Outsource_Service_Detail_ID">
+<Columns>
+<asp:TemplateField><ItemTemplate>
+<%--					<asp:LinkButton id="btnPOServiceDetailDel" Text="Delete" runat="server" CommandName="Delete"></asp:LinkButton>
+--%>
+                        <asp:CheckBox Id="chkDeleteService" runat="server" />
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField DataField="SNO" HeaderText="S.No."></asp:BoundField>
+<asp:TemplateField HeaderText="ID"><ItemTemplate>
+        					<%#Container.DataItem("PO_Outsource_Service_Detail_ID")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Source Trans. ID"><ItemTemplate>
+        					<%#Container.DataItem("Source_Transaction_ID")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Outsource Service"><ItemTemplate>
+        					<%#Container.DataItem("Outsource_Service_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Service Description"><ItemTemplate>
+                     <asp:TextBox ID="txtServiceDescriptionEdit" runat="server" width="180px" TextMode="MultiLine" Text='<%# Container.DataItem("Service_Description") %>' CssClass="textBoxLeftSmall" Rows="1"></asp:TextBox> 
+<%--        					<%#Container.DataItem("Service_Description")%>
+--%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Quantity"><ItemTemplate>
+                           <asp:TextBox ID="txtServiceQuantityEdit" runat="server" width="35px" Text='<%# Container.DataItem("Quantity") %>' CssClass="textBoxRightSmall" ></asp:TextBox> 
+							<asp:requiredfieldvalidator id="rfvServiceQuantityEdit" runat="server" CssClass="error" EnableClientScript="False"
+								ControlToValidate="txtServiceQuantityEdit" Display="Dynamic" ErrorMessage="Quantity is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+                            <asp:regularexpressionvalidator id="revServiceQuantityEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Quantity!"
+										Display="Dynamic" ControlToValidate="txtServiceQuantityEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Customer"><ItemTemplate>
+        					<%#Container.DataItem("Customer_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Site"><ItemTemplate>
+        					<%#Container.DataItem("Site_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Total Amount"><ItemTemplate>
+                           <asp:TextBox ID="txtServiceTotalAmountEdit" runat="server" width="60px" CssClass="textBoxRightSmall" Text='<%# String.Format("{0:F}",Container.DataItem("Total_Amount"))%> '></asp:TextBox> 
+							<asp:requiredfieldvalidator id="rfvServiceTotalAmountEdit" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtServiceTotalAmountEdit" Display="Dynamic" ErrorMessage="Total Amount is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+							<asp:regularexpressionvalidator id="revServiceTotalAmountEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Total Amount!" Display="Dynamic" ControlToValidate="txtServiceTotalAmountEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Price History">
+<ItemTemplate>
+                  <asp:HyperLink id="lnkService" NavigateUrl='<%# "../Reports/POCostHistoryReport.aspx?OutsourceServiceID="& DataBinder.Eval(Container.DataItem,"Outsource_Service_ID") %>' Runat="server" target="_blank">
+                	View
+				  </asp:HyperLink>
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+ </asp:UpdatePanel>
+  </td>
+  </tr>
+   <tr>       
+              <td class="tdCenter" colspan="2">
+                  <asp:UpdatePanel id="UpdatePanel523" runat="server">
+                      <contenttemplate>
+                        <asp:Button id="btnDeleteServices" runat="server" Width="100px" CssClass="button" Text="Delete Services"></asp:Button> 
+                        </contenttemplate>
+                  </asp:UpdatePanel>
+             </td>            
+     </tr>
+  </table>
+  </div>
+  <br />
+  <div class="scroll">
+ <table width="100%" > 
+ <tr><td colspan="8" align="center">
+ <asp:UpdatePanel ID="updpnlCalculate" runat="server">
+ <ContentTemplate>
+  <asp:Button ID="btnCalculate" runat="server" Text="Calculate Amount" Width="120px" 
+         CssClass="button" />
+ </ContentTemplate>
+ </asp:UpdatePanel>
+ </td></tr>
+  <tr> 
+       <td class="tdRight" style="width:25%">PO Total Amount</td>
+       <td class="tdLeft" >
+           <asp:UpdatePanel id="UpdatePanel43" runat="server">
+               <contenttemplate>
+                    <asp:TextBox id="txtPOTotalAmount" runat="server" Width="75px" CssClass="textBoxRight" Readonly="True" Text="0.00"></asp:TextBox> 
+               </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+       <td class="tdRight" >Currency</td>
+       <td class="tdLeft" >
+           <asp:UpdatePanel id="UpdatePanel4" runat="server">
+               <contenttemplate>
+                    <asp:DropDownList id="ddlCurrency" runat="server" CssClass="select"></asp:DropDownList> <asp:RequiredFieldValidator id="rfvCurrency" runat="server" CssClass="error" ErrorMessage="Currency is required!" EnableViewState="False" Display="Dynamic" ControlToValidate="ddlCurrency">*</asp:RequiredFieldValidator> 
+               </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+   </tr>
+   <tr>
+       <td class="tdRight" style="width:25%">Advance Amount</td>
+       <td class="tdLeft" >
+           <asp:UpdatePanel id="UpdatePanel44" runat="server">
+               <contenttemplate>
+                    <asp:TextBox id="txtAdvanceAmount" runat="server" Width="75px" CssClass="textBoxRight" Readonly="True" Text="0"></asp:TextBox> 
+               </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+       <td class="tdRight" >WH Tax %</td>
+       <td class="tdLeft" >
+           <asp:UpdatePanel id="UpdatePanel48" runat="server">
+               <contenttemplate>
+                   
+                   <asp:TextBox ID="txtWHTRate" runat="server" Width="45px" Text=0
+                       CssClass="textBoxRight" AutoPostBack="false" ></asp:TextBox> 
+                 <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtender1" runat="server" 
+                        Enabled="True" TargetControlID="txtWHTRate" ValidChars=".0123456789">
+                </asp:FilteredTextBoxExtender>
+       
+                 <%-- <asp:RegularExpressionValidator ID="rgx" ControlToValidate="txtWHTRate" runat="server"
+      ErrorMessage="*" Display="Dynamic" ValidationExpression="[0-9]*\.?[0-9]*"></asp:RegularExpressionValidator>--%>
+               </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+       <td class="tdRight" style="width:20%">WHT Amount</td>
+       <td class="tdLeft" >
+           <asp:UpdatePanel id="UpdatePanel49" runat="server">
+               <contenttemplate>
+                    <asp:TextBox id="txtWHTAmount" runat="server" Width="75px" Text=0 CssClass="textBoxRight" Readonly="True"></asp:TextBox> 
+               </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+       <td class="tdRight" style="width:20%">Net Adv Paid</td>
+       <td class="tdLeft" >
+           <asp:UpdatePanel id="UpdatePanel50" runat="server">
+               <contenttemplate>
+                    <asp:TextBox id="txtNetAdvancePaidAmount" runat="server" Width="75px" Text=0 CssClass="textBoxRight" Readonly="True"></asp:TextBox> 
+               </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+   </tr>
+   <tr>
+       <td class="tdRight" >Net Amount</td>
+       <td class="tdLeft" >
+           <asp:UpdatePanel id="UpdatePanel46" runat="server">
+               <contenttemplate>
+                    <asp:TextBox id="txtNetAmount" runat="server" Width="75px" CssClass="textBoxRight" Readonly="True" Text="0"></asp:TextBox> 
+               </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+       <td class="tdRight" style="width:25%">Bank/Other Charges</td>
+       <td class="tdLeft" >
+           <asp:UpdatePanel id="UpdatePanel45" runat="server">
+               <contenttemplate>
+                    <asp:TextBox id="txtOtherCharges" runat="server" Width="75px" text=0 CssClass="textBoxRight" ></asp:TextBox> 
+                 <asp:FilteredTextBoxExtender ID="ftbeOtherCharges" runat="server" 
+                        Enabled="True" TargetControlID="txtOtherCharges" ValidChars=".0123456789">
+                </asp:FilteredTextBoxExtender>
+                </contenttemplate>
+           </asp:UpdatePanel>
+       </td>
+  </tr> 
+ </table> 
+ </div>
+  </asp:Panel>
+  <br />
+  <ajaxToolkit:CollapsiblePanelExtender ID="cpePO" runat="Server"
+    TargetControlID="pnlPO"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_PO"
+    CollapseControlID="pnlCollapsible_PO"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_PO_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_PO_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+
+
+  <asp:Panel ID="pnlCollapsible_PO" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Payment Detail</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_PO_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_PO_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+     <asp:Panel ID="pnlPO" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+     
+  <table width="70%"> 
+     <tr> 
+        <td class="tdCentre" width="100%">
+            <asp:UpdatePanel id="UpdatePanel11" runat="server">
+            <contenttemplate>
+<asp:GridView id="gvPOPaymentTermsDetail" runat="server" Width="100%" 
+DataKeyNames="PO_Payment_Terms_Detail_ID" EmptyDataText="No Payment Term Found!" 
+ShowFooter="True" AutoGenerateColumns="false" 
+AutoGenerateSelectButton="false" Caption="Payment Terms Detail" >
+<Columns>
+<asp:CommandField ShowEditButton="True"></asp:CommandField>
+<asp:TemplateField>
+<FooterTemplate>
+								<asp:LinkButton id="btnPOPaymentTermsDetailAdd" Text="Add" runat="server" CommandName="Add"></asp:LinkButton>
+</FooterTemplate>
+<ItemTemplate>
+								<asp:LinkButton id="btnPOPaymentTermsDetailDel" Text="Delete" runat="server" CommandName="Delete"></asp:LinkButton>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="ID">
+<ItemTemplate>
+                <%#Container.DataItem("PO_Payment_Terms_Detail_ID")%>        					
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Payment Term">
+<EditItemTemplate>
+                           <asp:DropDownList CssClass="smallselect" runat="server" id="ddlPaymentTermEdit" DataValueField="Payment_Term_ID" DataTextField="Payment_Term_Name" DataSource='<%#fillddlPaymentTerm()%>' SelectedValue=<%# Container.DataItem("Payment_Term_ID")%>/>
+						   <asp:requiredfieldvalidator id="rfvPaymentTermEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False"
+								ControlToValidate="ddlPaymentTermEdit" Display="Dynamic" ErrorMessage="Payment Term is required!" Enabled="False">*</asp:requiredfieldvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                            <asp:DropDownList CssClass="smallselect" runat="server" id="ddlPaymentTermAdd" DataValueField="Payment_Term_ID" DataTextField="Payment_Term_Name" DataSource='<%#fillddlPaymentTerm()%>'/> 
+							<asp:requiredfieldvalidator id="rfvPaymentTermAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False"
+								ControlToValidate="ddlPaymentTermAdd" Display="Dynamic" ErrorMessage="Payment Term is required!" Enabled="False">*</asp:requiredfieldvalidator>
+</FooterTemplate>
+<ItemTemplate>
+        					
+        					<asp:Label ID="lblPaymentTermName" runat="server" Text='<%#Container.DataItem("Payment_Term_Name")%>'></asp:Label>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Payment Due Date">
+<EditItemTemplate>
+                    <asp:TextBox ID="txtPaymentDueDateEdit" runat="server" text='<%# String.Format("{0:dd/MM/yyyy}",Container.DataItem("Payment_Due_Date"))%>' CssClass="textBoxLeftSmall" Width="80px"></asp:TextBox>
+                    <asp:Image ID="imgPaymentDueDateEdit" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                    <ajaxToolkit:CalendarExtender ID="cePaymentDueDateEdit" CssClass="MyCalendar" runat="server" TargetControlID ="txtPaymentDueDateEdit" Format ="dd/MM/yyyy" PopupButtonID="imgPaymentDueDateEdit"></ajaxToolkit:CalendarExtender>
+                    <asp:RegularExpressionValidator ID="revPaymentDueDateEdit" runat="server" ControlToValidate="txtPaymentDueDateEdit" CssClass="error" Display="Dynamic" EnableViewState="False" Enabled="false" ErrorMessage="Payment Due Date Edit is required as dd/mm/yyyy!" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$"  >*</asp:RegularExpressionValidator>
+                    
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtPaymentDueDateAdd" runat="server" CssClass="textBoxLeftSmall" Width="80px"></asp:TextBox>
+                    <asp:Image ID="imgPaymentDueDateAdd" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                    <ajaxToolkit:CalendarExtender ID="cePaymentDueDateAdd" CssClass="MyCalendar" runat="server" TargetControlID ="txtPaymentDueDateAdd" Format ="dd/MM/yyyy" PopupButtonID="imgPaymentDueDateAdd"></ajaxToolkit:CalendarExtender>
+                    <asp:RegularExpressionValidator ID="revPaymentDueDateAdd" runat="server" ControlToValidate="txtPaymentDueDateAdd" CssClass="error" Display="Dynamic" EnableViewState="False" Enabled="false" ErrorMessage="Payment Due Date Add is required as dd/mm/yyyy!" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$"  >*</asp:RegularExpressionValidator>
+                    
+</FooterTemplate>
+<ItemTemplate>
+        					<%# String.Format("{0:dd/MM/yyyy}",Container.DataItem("Payment_Due_Date"))%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Payment Due Days">
+<EditItemTemplate>
+                           <asp:TextBox ID="txtPaymentDueDaysEdit" runat="server" width="30px" Text='<%# Container.DataItem("Payment_Due_Days") %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+                            <asp:regularexpressionvalidator id="revPaymentDueDaysEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Payment Due Days!"
+										Display="Dynamic" ControlToValidate="txtPaymentDueDaysEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                             <asp:TextBox ID="txtPaymentDueDaysAdd" runat="server" width="30px" CssClass="textBoxRightSmall" ></asp:TextBox>                      
+                            <asp:regularexpressionvalidator id="revPaymentDueDaysAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Payment Due Days!"
+										Display="Dynamic" ControlToValidate="txtPaymentDueDaysAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Payment_Due_Days")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Payment %">
+<EditItemTemplate>
+                           <asp:TextBox ID="txtPaymentPercentageEdit" runat="server" width="30px" Text='<%# String.Format("{0:F}",Container.DataItem("Payment_Percentage")) %>'  CssClass="textBoxRightSmall" ></asp:TextBox>
+							<asp:requiredfieldvalidator id="rfvPaymentPercentageEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False"
+								ControlToValidate="txtPaymentPercentageEdit" Display="Dynamic" ErrorMessage="Payment Percentage is required!" Enabled="False">*</asp:requiredfieldvalidator>                        
+                            <asp:regularexpressionvalidator id="revPaymentPercentageEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Payment Percentage!"
+										Display="Dynamic" ControlToValidate="txtPaymentPercentageEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                             <asp:TextBox ID="txtPaymentPercentageAdd" runat="server" width="30px" CssClass="textBoxRightSmall" Text=0></asp:TextBox>                      
+							 <asp:requiredfieldvalidator id="rfvPaymentPercentageAdd" runat="server"  EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtPaymentPercentageAdd"
+										Display="Dynamic" ErrorMessage="Payment Percentage is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                            <asp:regularexpressionvalidator id="revPaymentPercentageAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Payment Percentage!"
+										Display="Dynamic" ControlToValidate="txtPaymentPercentageAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+        					
+        					<asp:Label ID="lblPaymentPercentage" runat="server" Text='<%# String.Format("{0:F}",Container.DataItem("Payment_Percentage"))%>'></asp:Label>
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+</asp:UpdatePanel>
+       </td>
+    </tr>
+  </table>
+   
+  <br />
+ <table width="70%" align="center"> 
+     <tr>     
+      <td  align="center" >
+          <asp:UpdatePanel id="UpdatePanel20660" runat="server">
+              <contenttemplate>
+           		<asp:linkbutton id="lnkPOPaymentReport" CssClass="label" runat="server" Text="View Payment Status"></asp:linkbutton>
+             </contenttemplate>
+          </asp:UpdatePanel>
+      </td>     
+  </tr>
+  
+  </table>
+  </asp:Panel>
+  <br />
+  
+<ajaxToolkit:CollapsiblePanelExtender ID="cpeCost" runat="Server"
+    TargetControlID="pnlCost"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_Cost"
+    CollapseControlID="pnlCollapsible_Cost"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_Cost_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_Cost_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+
+
+  <asp:Panel ID="pnlCollapsible_Cost" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Cost Sheet</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_Cost_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_Cost_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+
+     <asp:Panel ID="pnlCost" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+     <div class="scroll">
+   <table width="100%"> 
+     <tr> 
+        <td class="tdLeft" width="100%">
+            <asp:UpdatePanel id="UpdatePanel14" runat="server">
+            <ContentTemplate>
+<asp:GridView id="gvPOItemCostDetail" runat="server" Width="100%" 
+CssClass="tdCenter" ShowFooter="True" OnRowUpdating="gvPOItemCostDetail_RowUpdating" 
+OnRowEditing="gvPOItemCostDetail_RowEditing" OnRowCommand="gvPOItemCostDetail_RowCommand"
+ OnRowCancelingEdit="gvPOItemCostDetail_RowCancelingEdit"  OnRowDeleting="gvPOItemCostDetail_RowDeleting"
+    DataKeyNames="PO_Item_Cost_Detail_ID" CellPadding="4" AutoGenerateSelectButton="false"
+   AutoGenerateColumns="false" 
+   Caption="Item Cost Detail" EmptyDataText="No Item Cost Data Found!">
+<Columns>
+<asp:CommandField ShowEditButton="True"></asp:CommandField>
+<asp:TemplateField><FooterTemplate>
+								<asp:LinkButton id="btnPOItemCostDetailAdd" Text="Add" runat="server" CommandName="Add"></asp:LinkButton>
+</FooterTemplate>
+<ItemTemplate>
+								<asp:LinkButton id="btnPOItemCostDetailDel" Text="Delete" runat="server" CommandName="Delete"></asp:LinkButton>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="ID"><ItemTemplate>
+                    <%#Container.DataItem("PO_Item_Cost_Detail_ID")%>        					
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Item Name"><EditItemTemplate>
+       						<asp:DropDownList CssClass="smallselect" runat="server" id="ddlItemNameEdit" DataValueField="Item_ID" DataTextField="Item_Name" SelectedValue='<%#Container.DataItem("Item_ID")%>' DataSource='<%#fillddlItems()%>'/> 
+							<asp:requiredfieldvalidator id="rfvItemNameEdit" runat="server" CssClass="error" EnableClientScript="False"
+								ControlToValidate="ddlItemNameEdit" Display="Dynamic" ErrorMessage="Item is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                            <asp:DropDownList CssClass="smallselect" runat="server" id="ddlItemNameAdd" DataValueField="Item_ID" DataTextField="Item_Name" DataSource='<%#fillddlItems()%>' /> 
+                            <asp:requiredfieldvalidator id="rfvItemNameAdd" runat="server"  EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="ddlItemNameAdd" Display="Dynamic" ErrorMessage="Item is required!" Enabled="False">*</asp:requiredfieldvalidator>
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Item_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Rec Qty"><EditItemTemplate>
+                           <asp:TextBox ID="txtReceivedQuantityEdit" runat="server" width="30px" Text='<%# Container.DataItem("Received_Quantity") %>' CssClass="textBoxRightSmall" ></asp:TextBox> 
+							<asp:requiredfieldvalidator id="rfvReceivedQuantityEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False"
+								ControlToValidate="txtReceivedQuantityEdit" Display="Dynamic" ErrorMessage="Received Quantity is required!" Enabled="False">*</asp:requiredfieldvalidator>
+							<asp:regularexpressionvalidator id="revReceivedQuantityEdit" runat="server" CssClass="error" ErrorMessage="Numeric value is allowed Received Quantity!"
+										Display="Dynamic" ControlToValidate="txtReceivedQuantityEdit" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>	
+</EditItemTemplate>
+<FooterTemplate>
+                             <asp:TextBox ID="txtReceivedQuantityAdd" runat="server" Text=0 width="30px" CssClass="textBoxRightSmall"></asp:TextBox> 
+							 <asp:requiredfieldvalidator id="rfvReceivedQuantityAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtReceivedQuantityAdd"
+										Display="Dynamic" ErrorMessage="Received Quantity is required!" Enabled="False">*</asp:requiredfieldvalidator>
+							 <asp:regularexpressionvalidator id="revReceivedQuantityAdd" runat="server" CssClass="error" ErrorMessage="Numeric value is allowed Received Quantity!"
+										Display="Dynamic" ControlToValidate="txtReceivedQuantityAdd" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>			
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Received_Quantity")%>
+        					
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Currency Exchange Rate"><EditItemTemplate>
+                    <asp:TextBox ID="txtCurrencyExchangeRateEdit" runat="server" width="30px" Text='<%# String.Format("{0:F}",Container.DataItem("Currency_Exchange_Rate")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvCurrencyExchangeRateEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtCurrencyExchangeRateEdit" Display="Dynamic" ErrorMessage="Currency Exchange Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revCurrencyExchangeRateEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Currency Exchange Rate!" Display="Dynamic" ControlToValidate="txtCurrencyExchangeRateEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtCurrencyExchangeRateAdd" runat="server" width="30px" Text=1 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvCurrencyExchangeRateAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtCurrencyExchangeRateAdd" Display="Dynamic" ErrorMessage="Currency Exchange Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revCurrencyExchangeRateAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Currency Exchange Rate!" Display="Dynamic" ControlToValidate="txtCurrencyExchangeRateAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:F}", Container.DataItem("Currency_Exchange_Rate"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Total Price">
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Total_Price_Currency"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Ass Amount">
+<EditItemTemplate>
+                    <asp:TextBox ID="txtAssessibleAmountEdit" runat="server" width="60px" Text='<%# String.Format("{0:F}",Container.DataItem("Assessible_Amount")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvAssessibleAmountEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtAssessibleAmountEdit" Display="Dynamic" ErrorMessage="Assessible Amount is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revAssessibleAmountEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Assessible Amount!" Display="Dynamic" ControlToValidate="txtAssessibleAmountEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtAssessibleAmountAdd" runat="server" width="60px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvAssessibleAmountAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtAssessibleAmountAdd" Display="Dynamic" ErrorMessage="Assessible Amount is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revAssessibleAmountAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Assessible Amount!" Display="Dynamic" ControlToValidate="txtAssessibleAmountAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Assessible_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Duty Rate %"><EditItemTemplate>
+                    <asp:TextBox ID="txtCustomDutyRateEdit" runat="server" width="30px" Text='<%# String.Format("{0:F}",Container.DataItem("Custom_Duty_Rate")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvCustomDutyRateEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtCustomDutyRateEdit" Display="Dynamic" ErrorMessage="Custom Duty Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revCustomDutyRateEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Custom Duty Rate!" Display="Dynamic" ControlToValidate="txtCustomDutyRateEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtCustomDutyRateAdd" runat="server" width="30px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvCustomDutyRateAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtCustomDutyRateAdd" Display="Dynamic" ErrorMessage="Custom Duty Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revCustomDutyRateAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Custom Duty Rate!" Display="Dynamic" ControlToValidate="txtCustomDutyRateAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:F}", Container.DataItem("Custom_Duty_Rate"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Duty Amount">
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Custom_Duty_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="FED Rate %"><EditItemTemplate>
+                    <asp:TextBox ID="txtFederalExciseDutyRateEdit" runat="server" width="30px" Text='<%# String.Format("{0:F}",Container.DataItem("Federal_Excise_Duty_Rate")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvFederalExciseDutyRateEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtFederalExciseDutyRateEdit" Display="Dynamic" ErrorMessage="Federal Excise Duty Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revFederalExciseDutyRateEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Federal Excise Duty Rate!" Display="Dynamic" ControlToValidate="txtFederalExciseDutyRateEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtFederalExciseDutyRateAdd" runat="server" width="30px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvFederalExciseDutyRateAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtFederalExciseDutyRateAdd" Display="Dynamic" ErrorMessage="Federal Excise Duty Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revFederalExciseDutyRateAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Federal Excise Duty Rate!" Display="Dynamic" ControlToValidate="txtFederalExciseDutyRateAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:F}", Container.DataItem("Federal_Excise_Duty_Rate"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="FED Amount">
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Federal_Excise_Duty_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="ST Rate %"><EditItemTemplate>
+                    <asp:TextBox ID="txtSalesTaxRateEdit" runat="server" width="30px" Text='<%# String.Format("{0:F}",Container.DataItem("Sales_Tax_Rate")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvSalesTaxRateEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtSalesTaxRateEdit" Display="Dynamic" ErrorMessage="Sales Tax Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revSalesTaxRateEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Sales Tax Rate!" Display="Dynamic" ControlToValidate="txtSalesTaxRateEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtSalesTaxRateAdd" runat="server" width="30px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvSalesTaxRateAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtSalesTaxRateAdd" Display="Dynamic" ErrorMessage="Sales Tax Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revSalesTaxRateAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Sales Tax Rate!" Display="Dynamic" ControlToValidate="txtSalesTaxRateAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:F}", Container.DataItem("Sales_Tax_Rate"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="S Tax Amount">
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Sales_Tax_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="IT Rate %">
+<EditItemTemplate>
+                    <asp:TextBox ID="txtIncomeTaxRateEdit" runat="server" width="30px" Text='<%# String.Format("{0:F}",Container.DataItem("Income_Tax_Rate")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvIncomeTaxRateEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtIncomeTaxRateEdit" Display="Dynamic" ErrorMessage="Income Tax Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revIncomeTaxRateEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Income Tax Rate!" Display="Dynamic" ControlToValidate="txtIncomeTaxRateEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtIncomeTaxRateAdd" runat="server" width="30px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvIncomeTaxRateAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtIncomeTaxRateAdd" Display="Dynamic" ErrorMessage="Income Tax Rate is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revIncomeTaxRateAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Income Tax Rate!" Display="Dynamic" ControlToValidate="txtIncomeTaxRateAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:F}", Container.DataItem("Income_Tax_Rate"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Income Tax Amount">
+
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Income_Tax_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="CAA Charges">
+<EditItemTemplate>
+                    <asp:TextBox ID="txtCAAChargesEdit" runat="server" width="50px" Text='<%# String.Format("{0:F}",Container.DataItem("CAA_Charges")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvCAAChargesEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtCAAChargesEdit" Display="Dynamic" ErrorMessage="CAA Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revCAAChargesEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in CAA Charges!" Display="Dynamic" ControlToValidate="txtCAAChargesEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtCAAChargesAdd" runat="server" width="50px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvCAAChargesAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtCAAChargesAdd" Display="Dynamic" ErrorMessage="CAA Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revCAAChargesAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in CAA Charges!" Display="Dynamic" ControlToValidate="txtCAAChargesAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("CAA_Charges"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Excise Charges"><EditItemTemplate>
+                    <asp:TextBox ID="txtExciseTaxationChargesEdit" runat="server" width="50px" Text='<%# String.Format("{0:F}",Container.DataItem("Excise_Taxation_Charges")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvExciseTaxationChargesEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtExciseTaxationChargesEdit" Display="Dynamic" ErrorMessage="Excise Taxation Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revExciseTaxationChargesEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Excise Taxation Charges!" Display="Dynamic" ControlToValidate="txtExciseTaxationChargesEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtExciseTaxationChargesAdd" runat="server" width="50px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvExciseTaxationChargesAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtExciseTaxationChargesAdd" Display="Dynamic" ErrorMessage="Excise Taxation Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revExciseTaxationChargesAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Excise Taxation Charges!" Display="Dynamic" ControlToValidate="txtExciseTaxationChargesAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Excise_Taxation_Charges"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Bank Charges"><EditItemTemplate>
+                    <asp:TextBox ID="txtBankLCChargesEdit" runat="server" width="50px" Text='<%# String.Format("{0:F}",Container.DataItem("Bank_LC_Charges")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvBankLCChargesEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtBankLCChargesEdit" Display="Dynamic" ErrorMessage="Bank LC Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revBankLCChargesEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Bank LC Charges!" Display="Dynamic" ControlToValidate="txtBankLCChargesEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtBankLCChargesAdd" runat="server" width="50px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvBankLCChargesAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtBankLCChargesAdd" Display="Dynamic" ErrorMessage="Bank LC Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revBankLCChargesAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Bank LC Charges!" Display="Dynamic" ControlToValidate="txtBankLCChargesAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Bank_LC_Charges"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Clearing Charges"><EditItemTemplate>
+                    <asp:TextBox ID="txtClearingChargesEdit" runat="server" width="50px" Text='<%# String.Format("{0:F}",Container.DataItem("Clearing_Charges")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvClearingChargesEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtClearingChargesEdit" Display="Dynamic" ErrorMessage="Clearing Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revClearingChargesEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Clearing Charges!" Display="Dynamic" ControlToValidate="txtClearingChargesEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtClearingChargesAdd" runat="server" width="50px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvClearingChargesAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtClearingChargesAdd" Display="Dynamic" ErrorMessage="Clearing Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revClearingChargesAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Clearing Charges!" Display="Dynamic" ControlToValidate="txtClearingChargesAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Clearing_Charges"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Insurance Charges"><EditItemTemplate>
+                    <asp:TextBox ID="txtInsuranceChargesEdit" runat="server" width="50px" Text='<%# String.Format("{0:F}",Container.DataItem("Insurance_Charges")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvInsuranceChargesEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtInsuranceChargesEdit" Display="Dynamic" ErrorMessage="Insurance Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revInsuranceChargesEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Insurance Charges!" Display="Dynamic" ControlToValidate="txtInsuranceChargesEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtInsuranceChargesAdd" runat="server" width="50px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvInsuranceChargesAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtInsuranceChargesAdd" Display="Dynamic" ErrorMessage="Insurance Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revInsuranceChargesAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Insurance Charges!" Display="Dynamic" ControlToValidate="txtInsuranceChargesAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Insurance_Charges"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Freight Charges"><EditItemTemplate>
+                    <asp:TextBox ID="txtFreightChargesEdit" runat="server" width="50px" Text='<%# String.Format("{0:F}",Container.DataItem("Freight_Charges")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvFreightChargesEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtFreightChargesEdit" Display="Dynamic" ErrorMessage="Freight Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revFreightChargesEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Freight Charges!" Display="Dynamic" ControlToValidate="txtFreightChargesEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtFreightChargesAdd" runat="server" width="50px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvFreightChargesAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtFreightChargesAdd" Display="Dynamic" ErrorMessage="Freight Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revFreightChargesAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Freight Charges!" Display="Dynamic" ControlToValidate="txtFreightChargesAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Freight_Charges"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Other Charges"><EditItemTemplate>
+                    <asp:TextBox ID="txtOtherChargesEdit" runat="server" width="50px" Text='<%# String.Format("{0:F}",Container.DataItem("Other_Charges")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvOtherChargesEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtOtherChargesEdit" Display="Dynamic" ErrorMessage="Other Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revOtherChargesEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Other Charges!" Display="Dynamic" ControlToValidate="txtOtherChargesEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtOtherChargesAdd" runat="server" width="50px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvOtherChargesAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtOtherChargesAdd" Display="Dynamic" ErrorMessage="Other Charges is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revOtherChargesAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Other Charges!" Display="Dynamic" ControlToValidate="txtOtherChargesAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Other_Charges"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Total Landed Cost">
+
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Total_Landed_Cost"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Unit Landed Cost">
+
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Unit_Landed_Cost"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+
+</contenttemplate>
+ </asp:UpdatePanel>
+       </td>
+    </tr>
+ </table>
+</div>
+<br />    
+
+  <div class="scroll">
+   <table width="100%"> 
+    <tr> 
+        <td class="tdLeft" width="100%">
+            <asp:UpdatePanel id="UpdatePanel31" runat="server">
+                <contenttemplate>
+                    <asp:GridView ID="gvPOOutSourceServiceCostDetail" runat="server" 
+                        AutoGenerateColumns="false" AutoGenerateSelectButton="false" 
+                        Caption="OutSource Service Cost Detail" CellPadding="4" CssClass="tdCenter" 
+                        DataKeyNames="PO_OutsourceService_Cost_Detail_ID" 
+                        EmptyDataText="No OutSource Service Cost Data Found!" 
+                        OnRowCancelingEdit="gvPOOutSourceServiceCostDetail_RowCancelingEdit" 
+                        OnRowCommand="gvPOOutSourceServiceCostDetail_RowCommand" 
+                        OnRowDeleting="gvPOOutSourceServiceCostDetail_RowDeleting" 
+                        OnRowEditing="gvPOOutSourceServiceCostDetail_RowEditing" 
+                        OnRowUpdating="gvPOOutSourceServiceCostDetail_RowUpdating" ShowFooter="True" 
+                        Width="100%">
+                        <Columns>
+                            <asp:CommandField ShowEditButton="True" />
+                            <asp:TemplateField>
+                                <FooterTemplate>
+                                    <asp:LinkButton ID="btnPOOutSourceServiceCostDetailAdd" runat="server" CommandName="Add" Text="Add"></asp:LinkButton>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="btnPOOutSourceServiceCostDetailDel" runat="server" CommandName="Delete" Text="Delete"></asp:LinkButton>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="ID">
+                                <ItemTemplate>
+                                    <%#Container.DataItem("PO_OutsourceService_Cost_Detail_ID")%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="OutSource Service Name">
+                                <EditItemTemplate>
+                                    <asp:DropDownList ID="ddlOutSourceServiceNameEdit" runat="server" 
+                                        CssClass="smallselect" DataSource="<%#fillddlOutsourceService()%>" 
+                                        DataTextField="Outsource_Service_Name" DataValueField="Outsource_Service_ID" 
+                                        SelectedValue='<%#Container.DataItem("Outsource_Service_ID")%>' />
+                                    <asp:RequiredFieldValidator ID="rfvOutSourceServiceNameEdit" runat="server" 
+                                        ControlToValidate="ddlOutSourceServiceNameEdit" CssClass="error" 
+                                        Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" ErrorMessage="Outsource Service is required!">*</asp:RequiredFieldValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:DropDownList ID="ddlOutSourceServiceNameAdd" runat="server" 
+                                        CssClass="smallselect" DataSource="<%#fillddlOutsourceService()%>" 
+                                        DataTextField="Outsource_Service_Name" DataValueField="Outsource_Service_ID" />
+                                    <asp:RequiredFieldValidator ID="rfvOutSourceServiceNameAdd" runat="server" 
+                                        ControlToValidate="ddlOutsourceServiceNameAdd" CssClass="error" 
+                                        Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" ErrorMessage="Outsource Service is required!">*</asp:RequiredFieldValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#Container.DataItem("Outsource_Service_Name")%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Rec Qty">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceReceivedQuantityEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# Container.DataItem("OutsourceService_Received_Quantity") %>' 
+                                        width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceReceivedQuantityEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceReceivedQuantityEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Quantity is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceReceivedQuantityEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceReceivedQuantityEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" 
+                                        ErrorMessage="Numeric value is allowed Quantity!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceReceivedQuantityAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceReceivedQuantityAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceReceivedQuantityAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Quantity is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceReceivedQuantityAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceReceivedQuantityAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" 
+                                        ErrorMessage="Numeric value is allowed Quantity!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#Container.DataItem("OutsourceService_Received_Quantity")%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Currency Exchange Rate">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceCurrencyExchangeRateEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Currency_Exchange_Rate")) %>' 
+                                        width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceCurrencyExchangeRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCurrencyExchangeRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Currency Exchange Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceCurrencyExchangeRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCurrencyExchangeRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Currency Exchange Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceCurrencyExchangeRateAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="1" width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceCurrencyExchangeRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCurrencyExchangeRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Currency Exchange Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceCurrencyExchangeRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCurrencyExchangeRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Currency Exchange Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:F}", Container.DataItem("OutsourceService_Currency_Exchange_Rate"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Total Price">
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Total_Price_Currency"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Ass Amount">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceAssessibleAmountEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Assessible_Amount")) %>' 
+                                        width="60px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceAssessibleAmountEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceAssessibleAmountEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Assessible Amount is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceAssessibleAmountEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceAssessibleAmountEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Assessible Amount!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceAssessibleAmountAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="60px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceAssessibleAmountAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceAssessibleAmountAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Assessible Amount is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceAssessibleAmountAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceAssessibleAmountAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Assessible Amount!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Assessible_Amount"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Duty Rate %">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceCustomDutyRateEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Custom_Duty_Rate")) %>' 
+                                        width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceCustomDutyRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCustomDutyRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Custom Duty Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceCustomDutyRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCustomDutyRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Custom Duty Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceCustomDutyRateAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceCustomDutyRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCustomDutyRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Custom Duty Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceCustomDutyRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCustomDutyRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Service Duty Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:F}", Container.DataItem("OutsourceService_Custom_Duty_Rate"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Duty Amount">
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Custom_Duty_Amount"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="FED Rate %">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceFederalExciseDutyRateEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Federal_Excise_Duty_Rate")) %>' 
+                                        width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceFederalExciseDutyRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceFederalExciseDutyRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Federal Excise Duty Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceFederalExciseDutyRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceFederalExciseDutyRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Federal Excise Duty Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceFederalExciseDutyRateAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceFederalExciseDutyRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceFederalExciseDutyRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Federal Excise Duty Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceFederalExciseDutyRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceFederalExciseDutyRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Federal Excise Duty Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:F}", Container.DataItem("OutsourceService_Federal_Excise_Duty_Rate"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="FED Amount">
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Federal_Excise_Duty_Amount"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="ST Rate %">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceSalesTaxRateEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Sales_Tax_Rate")) %>' 
+                                        width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceSalesTaxRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceSalesTaxRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Sales Tax Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceSalesTaxRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceSalesTaxRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Sales Tax Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceSalesTaxRateAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceSalesTaxRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceSalesTaxRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Sales Tax Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceSalesTaxRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceSalesTaxRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Sales Tax Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:F}", Container.DataItem("OutsourceService_Sales_Tax_Rate"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="S Tax Amount">
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Sales_Tax_Amount"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="IT Rate %">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceIncomeTaxRateEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Income_Tax_Rate")) %>' 
+                                        width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceIncomeTaxRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceIncomeTaxRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Income Tax Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceIncomeTaxRateEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceIncomeTaxRateEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Outsource Service Income Tax Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceIncomeTaxRateAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="30px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceIncomeTaxRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceIncomeTaxRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Income Tax Rate is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceIncomeTaxRateAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceIncomeTaxRateAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Income Tax Rate!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:F}", Container.DataItem("OutsourceService_Income_Tax_Rate"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Income Tax Amount">
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Income_Tax_Amount"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="CAA Charges">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceCAAChargesEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_CAA_Charges")) %>' 
+                                        width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceCAAChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCAAChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="CAA Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceCAAChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCAAChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in CAA Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceCAAChargesAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceCAAChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCAAChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="CAA Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceCAAChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceCAAChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in CAA Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_CAA_Charges"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Excise Charges">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceExciseTaxationChargesEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Excise_Taxation_Charges")) %>' 
+                                        width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceExciseTaxationChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceExciseTaxationChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Excise Taxation Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceExciseTaxationChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceExciseTaxationChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Excise Taxation Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceExciseTaxationChargesAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceExciseTaxationChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceExciseTaxationChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Excise Taxation Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceExciseTaxationChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceExciseTaxationChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Excise Taxation Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Excise_Taxation_Charges"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Bank Charges">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceBankLCChargesEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Bank_LC_Charges")) %>' 
+                                        width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceBankLCChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceBankLCChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Bank LC Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceBankLCChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceBankLCChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Bank LC Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceBankLCChargesAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceBankLCChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceBankLCChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Bank LC Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceBankLCChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceBankLCChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Bank LC Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Bank_LC_Charges"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Clearing Charges">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceClearingChargesEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Clearing_Charges")) %>' 
+                                        width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceClearingChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceClearingChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Clearing Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceClearingChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceClearingChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Clearing Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceClearingChargesAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceClearingChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceClearingChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Clearing Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceClearingChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceClearingChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Clearing Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Clearing_Charges"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Insurance Charges">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceInsuranceChargesEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Insurance_Charges")) %>' 
+                                        width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceInsuranceChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceInsuranceChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Insurance Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceInsuranceChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceInsuranceChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Insurance Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceInsuranceChargesAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceInsuranceChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceInsuranceChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Insurance Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceInsuranceChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceInsuranceChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Insurance Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Insurance_Charges"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Freight Charges">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceFreightChargesEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Freight_Charges")) %>' 
+                                        width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceFreightChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceFreightChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Freight Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceFreightChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceFreightChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Freight Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceFreightChargesAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceFreightChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceFreightChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Freight Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceFreightChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceFreightChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Freight Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Freight_Charges"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Other Charges">
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceOtherChargesEdit" runat="server" 
+                                        CssClass="textBoxRightSmall" 
+                                        Text='<%# String.Format("{0:F}",Container.DataItem("OutsourceService_Other_Charges")) %>' 
+                                        width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceOtherChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceOtherChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Other Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceOtherChargesEdit" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceOtherChargesEdit" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Other Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </EditItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtOutsourceServiceOtherChargesAdd" runat="server" 
+                                        CssClass="textBoxRightSmall" Text="0" width="50px"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="rfvOutsourceServiceOtherChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceOtherChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        EnableViewState="False" 
+                                        ErrorMessage="Other Charges is required!">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revOutsourceServiceOtherChargesAdd" 
+                                        runat="server" ControlToValidate="txtOutsourceServiceOtherChargesAdd" 
+                                        CssClass="error" Display="Dynamic" EnableClientScript="False" Enabled="False" 
+                                        ErrorMessage="Only numeric value is allowed in Other Charges!" 
+                                        ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:RegularExpressionValidator>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Other_Charges"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Total Landed Cost">
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Total_Landed_Cost"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Unit Landed Cost">
+                                <ItemTemplate>
+                                    <%#String.Format("{0:N}", Container.DataItem("OutsourceService_Unit_Landed_Cost"))%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                    </asp:GridView>
+
+</contenttemplate>
+ </asp:UpdatePanel>
+  </td>
+  </tr>
+ </table>
+ </div>
+ </asp:Panel>
+<br />
+<ajaxToolkit:CollapsiblePanelExtender ID="cpeInvoicing" runat="Server"
+    TargetControlID="pnlInvoicing"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_Invoicing"
+    CollapseControlID="pnlCollapsible_Invoicing"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_Invoicing_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_Invoicing_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+
+  <asp:Panel ID="pnlCollapsible_Invoicing" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Invoice Detail</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_Invoicing_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_Invoicing_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+
+  <asp:Panel ID="pnlInvoicing" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+ <div class="scroll">
+ <table width="100%"> 
+     <tr> 
+        <td  align="center" width="100%">
+            <asp:UpdatePanel id="UpdatePanel28" runat="server">
+                <contenttemplate>
+<asp:GridView id="gvInvoiceDetail" runat="server" Width="100%" CssClass="tdCenter" AutoGenerateSelectButton="false"
+AutoGenerateColumns="false" DataKeyNames="PO_Invoice_Detail_ID" ShowFooter="True" EmptyDataText="No Invoice Data Found!" OnRowDeleting="gvInvoiceDetail_RowDeleting" OnRowCancelingEdit="gvInvoiceDetail_RowCancelingEdit" OnRowUpdating="gvInvoiceDetail_RowUpdating" OnRowEditing="gvInvoiceDetail_RowEditing" OnRowCommand="gvInvoiceDetail_RowCommand" >
+<Columns>
+<asp:CommandField ShowEditButton="True"></asp:CommandField>
+<asp:TemplateField>
+<FooterTemplate>
+								<asp:LinkButton  id="btnInvoiceDetailAdd" Text="Add" runat="server"   CommandName="Add"></asp:LinkButton>
+</FooterTemplate>
+<ItemTemplate>
+								<asp:LinkButton  id="btnInvoiceDetailDel" Text="Delete" runat="server"   CommandName="Delete"></asp:LinkButton>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="S No.">
+<ItemTemplate>
+        					<%#Container.DataItem("SNO")%>
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Inv Detail ID">
+<ItemTemplate>
+        					<%#Container.DataItem("PO_Invoice_Detail_ID")%>
+</ItemTemplate>
+</asp:TemplateField>
+
+
+<asp:TemplateField HeaderText="Invoice No.">
+<EditItemTemplate>
+                             <asp:TextBox ID="txtInvoiceNoEdit" runat="server" Text='<%# Container.DataItem("Invoice_No") %>' CssClass="textBoxLeftSmall" Width="100px"></asp:TextBox> 
+                             <asp:requiredfieldvalidator id="rfvInvoiceNoEdit" runat="server" CssClass="error" EnableClientScript="False"
+								ControlToValidate="txtInvoiceNoEdit" Display="Dynamic" ErrorMessage="Invoice No is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+                             
+</EditItemTemplate>
+<FooterTemplate>
+                             <asp:TextBox ID="txtInvoiceNoAdd" runat="server" CssClass="textBoxLeftSmall" Width="100px"></asp:TextBox> 
+                             <asp:requiredfieldvalidator id="rfvInvoiceNoAdd" runat="server" CssClass="error" EnableClientScript="False"
+								ControlToValidate="txtInvoiceNoAdd" Display="Dynamic" ErrorMessage="Invoice No is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Invoice_No")%>
+</ItemTemplate>
+</asp:TemplateField>
+
+
+<asp:TemplateField HeaderText="Invoice Date"><EditItemTemplate>
+            <asp:TextBox id="txtInvoiceDateEdit" runat="server" CssClass="textBoxLeftSmall" Text='<%# String.Format("{0:dd/MM/yyyy}",Container.DataItem("Invoice_Date")) %>' width="70px"></asp:TextBox> 
+            <asp:Image ID="imgInvoiceDateEdit" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+<ajaxToolkit:CalendarExtender ID="ceInvoiceDateEdit" CssClass="MyCalendar" runat="server" TargetControlID ="txtInvoiceDateEdit" Format ="dd/MM/yyyy" PopupButtonID="imgInvoiceDateEdit"></ajaxToolkit:CalendarExtender>
+
+            <asp:requiredfieldvalidator id="rfvInvoiceDateEdit" runat="server" CssClass="error" EnableViewState="False" Display="Dynamic" ErrorMessage="Invoice Date is required!" ControlToValidate="txtInvoiceDateEdit" Enabled="False" EnableClientScript="False">*</asp:requiredfieldvalidator>
+            <asp:RegularExpressionValidator id="revInvoiceDateEdit" runat="server" CssClass="error" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$" EnableViewState="False" Display="Dynamic" ErrorMessage="Invoice Date is required as dd/mm/yyyy!" ControlToValidate="txtInvoiceDateEdit" Enabled="False">*</asp:RegularExpressionValidator> 
+            
+</EditItemTemplate>
+<FooterTemplate>
+            <asp:TextBox id="txtInvoiceDateAdd" runat="server" CssClass="textBoxLeftSmall" width="70px"></asp:TextBox> 
+            <asp:Image ID="imgInvoiceDateAdd" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+<ajaxToolkit:CalendarExtender ID="ceDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtInvoiceDateAdd" Format ="dd/MM/yyyy" PopupButtonID="imgInvoiceDateAdd"></ajaxToolkit:CalendarExtender>
+
+            <asp:requiredfieldvalidator id="rfvInvoiceDateAdd" runat="server" CssClass="error" EnableViewState="False" Display="Dynamic" ErrorMessage="Invoice Date is required!" ControlToValidate="txtInvoiceDateAdd" Enabled="False" EnableClientScript="False">*</asp:requiredfieldvalidator>
+            <asp:RegularExpressionValidator id="revInvoiceDateAdd" runat="server" CssClass="error" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$" EnableViewState="False" Display="Dynamic" ErrorMessage="Invoice Date is required as dd/mm/yyyy!" ControlToValidate="txtInvoiceDateAdd" Enabled="False">*</asp:RegularExpressionValidator>
+            
+</FooterTemplate>
+<ItemTemplate>
+        					<%#String.Format("{0:dd/MM/yyyy}", Container.DataItem("Invoice_Date"))%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Invoice Receipt Date"><EditItemTemplate>
+       					<asp:TextBox ID="txtInvoiceReceiptDateEdit" runat="server" width="70px" Text='<%# String.Format("{0:dd/MM/yyyy}",Container.DataItem("Invoice_Receipt_Date")) %>' CssClass="textBoxLeftSmall"></asp:TextBox> 
+       					<asp:Image ID="imgInvoiceReceiptDateEdit" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+<ajaxToolkit:CalendarExtender ID="ceInvoiceReceiptDateEdit" CssClass="MyCalendar" runat="server" TargetControlID ="txtInvoiceReceiptDateEdit" Format ="dd/MM/yyyy" PopupButtonID="imgInvoiceReceiptDateEdit"></ajaxToolkit:CalendarExtender>
+
+                        <asp:requiredfieldvalidator id="rfvInvoiceReceiptDateEdit" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtInvoiceReceiptDateEdit" Display="Dynamic" ErrorMessage="Invoice Receipt Date is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+                        <asp:RegularExpressionValidator id="revInvoiceReceiptDateEdit" runat="server" CssClass="error" ControlToValidate="txtInvoiceReceiptDateEdit" ErrorMessage="Invoice Receipt Date is required as dd/mm/yyyy!" Display="Dynamic" EnableViewState="False" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$" Enabled="False">*</asp:RegularExpressionValidator>
+                        
+</EditItemTemplate>
+<FooterTemplate>
+                           <asp:TextBox ID="txtInvoiceReceiptDateAdd" runat="server" width="70px" CssClass="textBoxLeftSmall"></asp:TextBox> 
+                           <asp:Image ID="imgInvoiceReceiptDateAdd" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+<ajaxToolkit:CalendarExtender ID="ceInvoiceReceiptDateAdd" CssClass="MyCalendar" runat="server" TargetControlID ="txtInvoiceReceiptDateAdd" Format ="dd/MM/yyyy" PopupButtonID="imgInvoiceReceiptDateAdd"></ajaxToolkit:CalendarExtender>
+
+                           <asp:requiredfieldvalidator id="rfvInvoiceReceiptDateAdd" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtInvoiceReceiptDateAdd" Display="Dynamic" ErrorMessage="Invoice Receipt Date is required!" EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+                           <asp:RegularExpressionValidator id="revInvoiceReceiptDateAdd" runat="server" CssClass="error" ControlToValidate="txtInvoiceReceiptDateAdd" ErrorMessage="Invoice Receipt Date is required as dd/mm/yyyy!" Display="Dynamic" EnableViewState="False" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$" Enabled="False">*</asp:RegularExpressionValidator>
+                           
+</FooterTemplate>
+<ItemTemplate>
+        					<%#String.Format("{0:dd/MM/yyyy}", Container.DataItem("Invoice_Receipt_Date"))%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Inv Submission to Accounts Date"><EditItemTemplate>
+       					<asp:TextBox ID="txtInvoiceSubmissionAccountsDateEdit" runat="server" width="70px" Text='<%# String.Format("{0:dd/MM/yyyy}",Container.DataItem("Invoice_Submission_Accounts_Date")) %>' CssClass="textBoxLeftSmall"></asp:TextBox> 
+       					<asp:Image ID="imgInvoiceSubmissionAccountsDateEdit" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+<ajaxToolkit:CalendarExtender ID="ceInvoiceSubmissionAccountsDateEdit" CssClass="MyCalendar" runat="server" TargetControlID ="txtInvoiceSubmissionAccountsDateEdit" Format ="dd/MM/yyyy" PopupButtonID="imgInvoiceSubmissionAccountsDateEdit"></ajaxToolkit:CalendarExtender>
+
+                        <asp:RegularExpressionValidator id="revInvoiceSubmissionAccountsDateEdit" runat="server" CssClass="error" ControlToValidate="txtInvoiceSubmissionAccountsDateEdit" ErrorMessage="Invoice Submission Accounts Date is required as dd/mm/yyyy!" Display="Dynamic" EnableViewState="False" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$" Enabled="False">*</asp:RegularExpressionValidator>
+                        
+</EditItemTemplate>
+<FooterTemplate>
+                           <asp:TextBox ID="txtInvoiceSubmissionAccountsDateAdd" runat="server" width="70px" CssClass="textBoxLeftSmall"></asp:TextBox> 
+                        <asp:Image ID="imgInvoiceSubmissionAccountsDateAdd" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+<ajaxToolkit:CalendarExtender ID="ceInvoiceSubmissionAccountsDateAdd" CssClass="MyCalendar" runat="server" TargetControlID ="txtInvoiceSubmissionAccountsDateAdd" Format ="dd/MM/yyyy" PopupButtonID="imgInvoiceSubmissionAccountsDateAdd"></ajaxToolkit:CalendarExtender>
+
+                           <asp:RegularExpressionValidator id="revInvoiceSubmissionAccountsDateAdd" runat="server" CssClass="error" ControlToValidate="txtInvoiceSubmissionAccountsDateAdd" ErrorMessage="Invoice Submission Accounts Date is required as dd/mm/yyyy!" Display="Dynamic" EnableViewState="False" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$" Enabled="False">*</asp:RegularExpressionValidator>
+                        
+</FooterTemplate>
+<ItemTemplate>
+        					<%#String.Format("{0:dd/MM/yyyy}", Container.DataItem("Invoice_Submission_Accounts_Date"))%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Invoice Amount"><EditItemTemplate>
+                    <asp:TextBox ID="txtInvoiceAmountEdit" runat="server" width="50px" Text='<%# String.Format("{0:F}",Container.DataItem("Invoice_Amount")) %>' CssClass="textBoxRightSmall" ></asp:TextBox>
+				    <asp:requiredfieldvalidator id="rfvInvoiceAmountEdit" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtInvoiceAmountEdit" Display="Dynamic" ErrorMessage="Invoice Amount is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revInvoiceAmountEdit" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Invoice Amount!" Display="Dynamic" ControlToValidate="txtInvoiceAmountEdit" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+                    <asp:TextBox ID="txtInvoiceAmountAdd" runat="server" width="50px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox>                      
+				    <asp:requiredfieldvalidator id="rfvInvoiceAmountAdd" runat="server" EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="txtInvoiceAmountAdd" Display="Dynamic" ErrorMessage="Invoice Amount is required!" Enabled="False">*</asp:requiredfieldvalidator>
+                    <asp:regularexpressionvalidator id="revInvoiceAmountAdd" runat="server" CssClass="error" ErrorMessage="Only numeric value is allowed in Invoice Amount!" Display="Dynamic" ControlToValidate="txtInvoiceAmountAdd" Enabled="False" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>
+</FooterTemplate>
+<ItemTemplate>
+       					<%#String.Format("{0:N}", Container.DataItem("Invoice_Amount"))%> 
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+                </contenttemplate>
+            </asp:UpdatePanel>
+  </td>
+ </tr>
+ </table>
+</div>
+ </asp:Panel>
+  
+    <br />
+    
+  <table width="100%" > 
+     <tr> 
+        <td  width="100%" align="center">
+     <ajaxToolkit:CollapsiblePanelExtender ID="cpeSignatories" runat="Server"
+    TargetControlID="pnlSignatories"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_Signatories"
+    CollapseControlID="pnlCollapsible_Signatories"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_Signatories_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_Signatories_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+
+
+  <asp:Panel ID="pnlCollapsible_Signatories" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Approvals</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_Signatories_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_Signatories_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+   <asp:Panel ID="pnlSignatories" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+
+    <table class="Table" id="TableS" cellSpacing="1" cellPadding="1" width="98%" align="center" border="0">
+        <tr>
+            <td colspan ="7" align="center" class="tdHeader" style="text-align: left">Approvals</td>
+        </tr>  
+        <tr>
+              <td class="tdRight" >Prepared By:</td>
+              <td class="tdLeft" >
+                 <asp:UpdatePanel id="UpdatePanel12" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList id="ddlPreparedBy" runat="server" CssClass="select" Width="150px"></asp:DropDownList>
+                        <asp:RequiredFieldValidator id="rfvPreparedBy" runat="server"  EnableViewState="False" CssClass="error" Display="Dynamic" ErrorMessage="Prepared By is required!" ControlToValidate="ddlPreparedBy">*</asp:RequiredFieldValidator>
+                    </contenttemplate>
+                  </asp:UpdatePanel>
+              </td>
+              <td class="tdRight" >Prepared Date:</td>
+              <td class="tdLeft" >
+                  <asp:UpdatePanel id="UpdatePanel13" runat="server">
+                      <contenttemplate>
+                        <asp:TextBox id="txtPreparedDate" runat="server" Width="150px" CssClass="textBoxLeft"></asp:TextBox>
+                        <asp:RequiredFieldValidator id="rfvPreparedDate" runat="server" CssClass="error" ErrorMessage="Prepared date is required as dd/mm/yyyy!" Display="Dynamic" ControlToValidate="txtPreparedDate" EnableViewState="False">*</asp:RequiredFieldValidator> 
+                     </contenttemplate>
+                  </asp:UpdatePanel>
+               </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+        </tr>
+<%--        <tr>
+            <td class="tdRight" >Prepared Comment:</td>
+            <td class="tdLeft" colspan ="6" >
+                <asp:UpdatePanel id="UpdatePanel14" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox ID="txtPreparedComment" runat ="server" CssClass="textBoxLeft" Width="660px"></asp:TextBox>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>                 
+         </tr>
+--%>         <tr><td ><br /></td></tr>            
+         
+         <tr>
+                <td class="tdRight" >Modified By:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel36" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlModifiedBy" runat="server" CssClass="select" Width="150px"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight">Modified Date:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel37" runat="server">
+                        <contenttemplate>
+                            <asp:textbox  id="txtModifiedDate" runat="server" CssClass="textBoxLeft"  Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+         </tr>
+         
+         <tr><td ><br /></td></tr>            
+         <tr>
+                <td class="tdRight" >Status Changed By:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel38" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlStatusChangedBy" runat="server" CssClass="select" Width="150px"></asp:DropDownList>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight">Status Changed Date:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel39" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtStatusChangedDate" runat="server" CssClass="textBoxLeft" Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+         </tr>
+         <tr><td ><br /></td></tr> 
+         <tr>
+                <td class="tdRight" >Approved1 By Procurement:</td>
+                <td  class="tdLeft" >
+                    <asp:UpdatePanel id="UpdatePanel17" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlApproved1By" runat="server" CssClass="select" Width="150px"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Approved Date:</td>
+                <td  class="tdLeft" style="width: 204px" >
+                    <asp:UpdatePanel id="UpdatePanel18" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtApproved1Date" runat="server" CssClass="textBoxLeft" Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel19" runat="server">
+                        <contenttemplate>
+                           <asp:CheckBox Id="chkApproved1" Text ="Approved"  runat="server" />
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+<%--            <tr>
+                <td class="tdRight" >Approved Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                    <asp:UpdatePanel id="UpdatePanel20" runat="server">
+                        <contenttemplate>
+                            <asp:TextBox ID="txtApproved1Comment"  runat ="server" CssClass ="textBoxLeft" Width="660px"></asp:TextBox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                 
+            </tr>
+--%>         <tr><td ><br /></td></tr>            
+            <tr>
+                <td class="tdRight" >Approved2 By Accounts:</td>
+                <td  class="tdLeft" >
+                    <asp:UpdatePanel id="UpdatePanel21" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlApproved2By" runat="server" CssClass="select" Width="150px"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Approved Date:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel22" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtApproved2Date" runat="server" CssClass="textBoxLeft" Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Pay Commit Date:</td>                                
+                <td class="tdLeft" >
+                            <asp:textbox id="txtApproved2CommitDate" runat="server" Width="80px" CssClass="textBoxLeft"></asp:textbox> 
+                            <asp:Image ID="imgApproved2CommitDate" runat="server" ImageUrl="~/images/Calendar_scheduleHS.png" />
+                            <asp:RegularExpressionValidator ID="revApproved2CommitDate" runat="server" ControlToValidate="txtApproved2CommitDate" CssClass="error" Display="Dynamic" EnableViewState="False" ErrorMessage="Approved2 Commit Date is required as dd/mm/yyyy!" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$"  >*</asp:RegularExpressionValidator>
+                            <ajaxToolkit:CalendarExtender ID="ceApproved2CommitDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtApproved2CommitDate"  Format ="dd/MM/yyyy" PopupButtonID="imgApproved2CommitDate">
+                           </ajaxToolkit:CalendarExtender>
+                </td>                                
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel23" runat="server">
+                        <contenttemplate>
+                           <asp:CheckBox Id="chkApproved2" Text ="Approved"  runat="server"   />
+                         </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+<%--            <tr>
+                <td class="tdRight" >Approved Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                    <asp:UpdatePanel id="UpdatePanel24" runat="server">
+                        <contenttemplate>
+                            <asp:TextBox ID="txtApproved2Comment"  runat ="server" CssClass ="textBoxLeft" Width="660px"></asp:TextBox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                 
+            </tr>
+--%> 
+        <tr><td ><br /></td></tr>            
+        <tr>
+                <td class="tdRight">Approved3 By Finance:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel25" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlApproved3By" runat="server"   CssClass="select" Width="150px"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Approved Date:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel26" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtApproved3Date" runat="server"   CssClass="textBoxLeft"  Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel27" runat="server">
+                        <contenttemplate>
+                          <asp:CheckBox Id="chkApproved3" Text ="Approved" runat="server"   />
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+<%--            <tr>
+                <td class="tdRight" >Approved Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                    <asp:UpdatePanel id="UpdatePanel28" runat="server">
+                        <contenttemplate>
+                            <asp:TextBox ID="txtApproved3Comment"  runat ="server" CssClass ="textBoxLeft" Width="660px"></asp:TextBox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                 
+            </tr>
+--%> 
+        <tr><td ><br /></td></tr>            
+      <tr>
+                <td class="tdRight" >Approved4 By CEO:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel15" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlApproved4By" runat="server" CssClass="select" Width="150px"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight">Approved Date:</td>
+                <td  class="tdLeft" >
+                    <asp:UpdatePanel id="UpdatePanel16" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtApproved4Date" runat="server"   CssClass="textBoxLeft"  Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel29" runat="server">
+                        <contenttemplate>
+                          <asp:CheckBox Id="chkApproved4" Text ="Approved" runat="server" />
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+<%--            <tr>
+                <td class="tdRight" >Approved Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                            <asp:TextBox ID="txtApproved4Comment"  runat ="server" CssClass ="textBoxLeft" Width="660px"></asp:TextBox>
+                </td>                 
+            </tr>
+--%> 
+        <tr><td ><br /></td></tr>              
+        <tr>
+                <td class="tdRight" width=20%>PO Received Date:</td>
+                <td  class="tdLeft" width=20%>
+                            <asp:textbox id="txtReceivedDate" runat="server" Width="80px" CssClass="textBoxLeft"></asp:textbox> 
+                            <asp:Image ID="imgReceivedDate" runat="server" ImageUrl="~/images/Calendar_scheduleHS.png" />
+                            <asp:RegularExpressionValidator ID="revReceivedDate" runat="server" ControlToValidate="txtReceivedDate" CssClass="error" Display="Dynamic" EnableViewState="False" ErrorMessage="Received Date is required as dd/mm/yyyy!" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$"  >*</asp:RegularExpressionValidator>
+                            <ajaxToolkit:CalendarExtender ID="ceReceivedDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtReceivedDate"  Format ="dd/MM/yyyy" PopupButtonID="imgReceivedDate">
+                           </ajaxToolkit:CalendarExtender>
+                </td>
+                <td class="tdRight" width=13%></td>
+                <td class="tdLeft" width=18%></td>
+                <td class="tdRight" width=14%></td>
+                <td class="tdLeft" width=7%></td>
+                <td class="tdLeft" width=6%></td>
+            </tr>
+            
+   </table>
+  <br />
+  </asp:Panel>
+   <br />
+     <ajaxToolkit:CollapsiblePanelExtender ID="cpeApprovals" runat="Server"
+    TargetControlID="pnlApprovals"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_Approvals"
+    CollapseControlID="pnlCollapsible_Approvals"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_Approvals_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_Approvals_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+  <asp:Panel ID="pnlCollapsible_Approvals" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Routing</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_Approvals_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_Approvals_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+   
+   
+     <asp:Panel ID="pnlApprovals" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+      <div class="scroll">
+     <table class="Table" id="Table21" cellSpacing="1" cellPadding="1" width="85%" align="centre" border="0">
+        <tr>
+              <td class="tdRight" width="25%" >Send To:</td>
+              <td class="tdLeft" >
+                  <asp:UpdatePanel id="UpdatePanel32" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList id="ddlSendTo" runat="server" CssClass="select" ></asp:DropDownList>
+                        <asp:RequiredFieldValidator id="rfvSendTo" runat="server" CssClass="error" Display="Dynamic" ErrorMessage="Send To is required!" ControlToValidate="ddlSendTo">*</asp:RequiredFieldValidator>
+                     </contenttemplate>
+                  </asp:UpdatePanel>
+              </td>
+         </tr>
+         <tr>     
+              <td class="tdRight" width="25%" >Sending Reason:</td>
+              <td class="tdLeft" >
+                  <asp:UpdatePanel id="UpdatePanel33" runat="server">
+                      <contenttemplate>
+                        <asp:TextBox ID="txtSendingReason" runat ="server" TextMode="MultiLine" Width ="600px" CssClass="textBoxLeft" Rows="1"></asp:TextBox> 
+                     </contenttemplate>
+                  </asp:UpdatePanel>
+              </td>
+          </tr>
+          <tr>  
+              <td class="tdCenter" colspan="2">  
+                  <asp:UpdatePanel id="UpdatePanel338" runat="server">
+                      <contenttemplate>
+                          <asp:ValidationSummary ID="vsError" CssClass="error" runat="server" ShowMessageBox="True" /> 
+                     </contenttemplate>
+                  </asp:UpdatePanel>
+              </td>
+           </tr>
+           <tr>       
+              <td class="tdCenter" colspan="2">
+                  <asp:UpdatePanel id="UpdatePanel34" runat="server">
+                      <contenttemplate>
+                        <asp:Button id="btnSubmit" runat="server" CssClass="button" Text=" Submit " ></asp:Button> 
+                      </contenttemplate>
+                  </asp:UpdatePanel>
+             </td>            
+        </tr>
+   </table>
+</div>
+  <br />
+  
+     <div class="scroll">
+    <table class="Table2" id="Table13" cellSpacing="1" cellPadding="1" width="100%" align="centre" border="0">
+        <tr>
+           <td  align="center" width=100%> 
+               <asp:UpdatePanel id="UpdatePanel35" runat="server">
+                   <contenttemplate>
+
+  <asp:GridView id="gvForwardSummary" runat="server" Width="100%" AutoGenerateSelectButton="false" AutoGenerateColumns="false" ShowFooter="false">
+<Columns>
+<asp:BoundField DataField="User_ID" HeaderText="Sent By"></asp:BoundField>
+<asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy hh:mm tt}" DataField="Sent_Date" HeaderText="Sent Date"></asp:BoundField>
+<asp:BoundField DataField="Sent_Comments" HeaderText="Comments"></asp:BoundField>
+</Columns>
+</asp:GridView></contenttemplate>
+ </asp:UpdatePanel>
+ </td>
+  </tr> 
+   </table> 
+   </div>
+  </asp:Panel>
+        </td>
+    </tr>
+</table>
+</center> 
+
+</asp:Content>

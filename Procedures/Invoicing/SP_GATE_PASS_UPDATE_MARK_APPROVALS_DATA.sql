@@ -1,0 +1,86 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_GATE_PASS_UPDATE_MARK_APPROVALS_DATA'), N'IsProcedure') = 1
+DROP PROCEDURE SP_GATE_PASS_UPDATE_MARK_APPROVALS_DATA
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+/*
+*******************************************************************************
+
+-- Description / Purpose: -- Create procedure to Get Gate Pass Data.
+
+AA = Azhar Ayub
+ZA = Zuhair Ali
+OJ = Owais Jawed
+
+<ChangeLog>
+
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______		_____________________________________
+   001       18-07-2018       ZA			  Created.                  
+
+</ChangeLog>
+
+*******************************************************************************
+*/
+Create PROCEDURE [dbo].[SP_GATE_PASS_UPDATE_MARK_APPROVALS_DATA] 
+(
+	@TransactionID			bigint			,
+	@Approval1				varchar(20)		,
+	@Approval1Date			datetime = NULL	,
+	@Approval2				varchar(20)		,
+	@Approval2Date			datetime = NULL	,
+	@Approval3				varchar(20)		,
+	@Approval3Date			datetime = NULL	,
+	@Approval4				varchar(20)		,
+	@Approval4Date			datetime = NULL	,
+	@Approval5				varchar(20)		,
+	@Approval5Date			datetime = NULL	,
+	@Approval6				varchar(20)		,
+	@Approval6Date			datetime = NULL	,
+	@User_ID				varchar(20)		,
+	@Last_Approval			bit
+)
+
+AS
+	BEGIN --1
+		SET NOCOUNT ON
+			DECLARE @tState NVARCHAR(Max)
+
+		BEGIN TRY
+		 BEGIN
+		   BEGIN Transaction
+			  BEGIN 
+				UPDATE Gatepass_Master
+				SET 
+
+					Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+					Approval1_Date = @Approval1Date,
+					Approval2_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval2),
+					Approval2_Date = @Approval2Date,
+					Approval3_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval3),
+					Approval3_Date = @Approval3Date,
+					Approval4_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval4),
+					Approval4_Date = @Approval4Date,
+					Approval5_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval5),
+					Approval5_Date = @Approval5Date,
+					Approval6_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval6),
+					Approval6_Date = @Approval6Date,
+					Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+					Modified_Date = GETDATE(),
+					Last_Approved = @Last_Approval
+
+					WHERE 1=1
+					AND Gatepass_ID = @TransactionID	
+			  END
+			Commit Transaction
+			END
+		END TRY
+BEGIN CATCH
+			SET @tState = ERROR_MESSAGE()
+			SELECT @tState		
+		Rollback Transaction
+END CATCH
+END --1

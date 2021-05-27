@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<NewDataSet>
+<Table>
+    <ID></ID>
+    <name></name>
+  </Table>
+ <Table>
+    <ID>1</ID>
+    <name>Sales Person</name>
+  </Table>
+
+ <Table>
+    <ID>2</ID>
+    <name>Accounts Person</name>
+  </Table>
+
+ <Table>
+    <ID>3</ID>
+    <name>MIS Person</name>
+  </Table>
+  
+ <Table>
+    <ID>4</ID>
+    <name>Network Engineer</name>
+  </Table>
+ 
+ <Table>
+    <ID>5</ID>
+    <name>Administration Person</name>
+  </Table>
+ 
+</NewDataSet>

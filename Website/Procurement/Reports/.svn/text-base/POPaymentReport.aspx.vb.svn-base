@@ -1,0 +1,116 @@
+Imports Comstar.Modules.Common
+Imports Comstar.Security.SecurityBOL
+Imports Comstar.Procurement.ProcurementBOL
+Imports System.Data
+Imports System.Data.SqlClient
+
+Partial Class POPaymentReport
+    Inherits System.Web.UI.Page
+
+#Region "Declarations"
+    Dim POPaymentReportID As Integer = 146
+    Private POPaymentReportBO As PurchaseOrderBusinessObject
+    Dim _TransactionID As String
+#End Region
+
+#Region " Procedure "
+
+    Public Sub fillGVList()
+        Try
+            Me.txtPOAmount.Text = ""
+            Me.txtCurrency.Text = ""
+            Me.txtPOPaidAmount.Text = ""
+            Me.txtOtherPaidAmount.Text = ""
+            Me.txtPOBalanceAmount.Text = ""
+
+            Dim rst As Result = POPaymentReportBO.GetPOPaymentReport(Me.txtPOTransactionID.Text.Trim)
+
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                    Me.txtPOAmount.Text = String.Format("{0:N}", rst.ResultSet.Tables(0).Rows(0)("Total_Amount"))
+                    Me.txtCurrency.Text = String.Format("{0:N}", rst.ResultSet.Tables(0).Rows(0)("Symbol"))
+                    'Me.txtPOAmountRs.Text = String.Format("{0:N}", Me.txtPOAmount.Text * Me.txtExchangeRate.Text.Trim)
+
+                    If rst.ResultSet.Tables(1).Rows.Count > 0 Then
+                        Me.txtPOPaidAmount.Text = String.Format("{0:N}", rst.ResultSet.Tables(1).Compute("Sum(Currency_Paid_Amount)", "Currency_ID=" & rst.ResultSet.Tables(0).Rows(0)("Currency_ID")))
+                        Me.txtPOBalanceAmount.Text = String.Format("{0:N}", Me.txtPOAmount.Text.Trim - Me.txtPOPaidAmount.Text.Trim)
+                    End If
+
+                    If rst.ResultSet.Tables(0).Rows(0)("Currency_ID") <> 1 Then ' PO not in Rs.
+                        If rst.ResultSet.Tables(1).Rows.Count > 0 Then
+                            Me.txtOtherPaidAmount.Text = String.Format("{0:N}", rst.ResultSet.Tables(1).Compute("Sum(Currency_Paid_Amount)", "Currency_ID=1"))
+                        End If
+                    End If
+
+                    Me.gvList.Visible = True
+                    Me.gvList.DataSource = rst.ResultSet.Tables(1)
+                    Me.gvList.DataBind()
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Visible = True
+                    Me.gvList.Visible = False
+                    Me.lblerror.Text = "The PO Transaction ID does not exist!"
+                End If
+            Else
+                Me.lblerror.Visible = True
+                Me.lblerror.Text = rst.Message
+            End If
+
+        Catch ex As Exception
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = ex.Message
+        End Try
+    End Sub
+
+#End Region
+
+#Region " Events "
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Master.FindControl("MenuPlaceHolder").Visible = True
+        POPaymentReportBO = New PurchaseOrderBusinessObject
+        If Not Page.IsPostBack Then
+            Session("UserName") = User.Identity.Name
+            If Session("UserRights") Is Nothing Then
+                Dim userBO As New LoginBusinessObject()
+                Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Procurement)
+                If rst.IsSuccessful Then
+                    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                        Session("UserRights") = rst.ResultSet.Tables(0)
+                        Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
+                    Else
+                        Alert.Show("You aren't allowed to access the page!")
+                        Response.Redirect("../default.aspx", True)
+                    End If
+                End If
+            End If
+
+            If UtilityMethods.IsRightAllowed(Session("UserRights"), POPaymentReportID, "CanView") = False Then
+                Alert.Show("You aren't allowed to access the page!")
+                Response.Redirect("../default.aspx", True)
+            End If
+
+            'getting from Payment Voucher
+            Dim _POTransactionID As String = Request.QueryString("POTransactionID")
+
+            If _POTransactionID <> "" Then
+                Me.txtPOTransactionID.Text = _POTransactionID
+                Me.fillGVList()
+            End If
+        End If
+    End Sub
+
+    Protected Sub btnSearch_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnSearch.Click
+        Me.fillGVList()
+    End Sub
+
+#End Region
+
+End Class

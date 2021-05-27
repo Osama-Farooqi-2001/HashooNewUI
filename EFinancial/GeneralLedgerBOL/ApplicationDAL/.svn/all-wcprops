@@ -1,0 +1,305 @@
+K 25
+svn:wc:ra_dav:version-url
+V 81
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL
+END
+dsReceiptVoucherReport.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 116
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsReceiptVoucherReport.Designer.vb
+END
+OperatingFixedAssetReport.xss
+K 25
+svn:wc:ra_dav:version-url
+V 111
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/OperatingFixedAssetReport.xss
+END
+dsReceiptVoucherReport.xss
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsReceiptVoucherReport.xss
+END
+dsPHFPLReport.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsPHFPLReport.xsc
+END
+dsPaymentVoucherReport.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsPaymentVoucherReport.xsc
+END
+dsPHFPLReport.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsPHFPLReport.xsd
+END
+dsPaymentVoucherReport.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsPaymentVoucherReport.xsd
+END
+dsCOSSNotesReport.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 103
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsCOSSNotesReport.xsc
+END
+dsFundPositionReport.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 106
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsFundPositionReport.xsc
+END
+dsCOSSNotesReport.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 103
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsCOSSNotesReport.xsd
+END
+dsFundPositionReport.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 106
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsFundPositionReport.xsd
+END
+dsPHFPLReport.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 107
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsPHFPLReport.Designer.vb
+END
+dsPaymentVoucherReport.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 116
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsPaymentVoucherReport.Designer.vb
+END
+DataSet1.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/DataSet1.xsc
+END
+DataSet1.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/DataSet1.xsd
+END
+dsTrialBalance.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsTrialBalance.xsc
+END
+dsTrialBalance.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsTrialBalance.xsd
+END
+dsJournalVoucherReport1.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 109
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsJournalVoucherReport1.xsc
+END
+dsJournalVoucherReport1.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 109
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsJournalVoucherReport1.xsd
+END
+dsNotesReport.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsNotesReport.xsc
+END
+dsCOSSNotesReport.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 111
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsCOSSNotesReport.Designer.vb
+END
+dsNotesReport.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsNotesReport.xsd
+END
+dsPHFPLReport.xss
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsPHFPLReport.xss
+END
+dsPaymentVoucherReport.xss
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsPaymentVoucherReport.xss
+END
+dsFundPositionReport.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 114
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsFundPositionReport.Designer.vb
+END
+DataSet1.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 102
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/DataSet1.Designer.vb
+END
+DataSet1.vb
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/DataSet1.vb
+END
+dsTrialBalance.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsTrialBalance.Designer.vb
+END
+dsBillsPayableVoucherReport.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 113
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsBillsPayableVoucherReport.xsc
+END
+dsJournalVoucherReport1.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 117
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsJournalVoucherReport1.Designer.vb
+END
+dsCOSSNotesReport.xss
+K 25
+svn:wc:ra_dav:version-url
+V 103
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsCOSSNotesReport.xss
+END
+dsBillsPayableVoucherReport.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 113
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsBillsPayableVoucherReport.xsd
+END
+dsNotesReport.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 107
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsNotesReport.Designer.vb
+END
+dsFundPositionReport.xss
+K 25
+svn:wc:ra_dav:version-url
+V 106
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsFundPositionReport.xss
+END
+dsLedgerReport.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsLedgerReport.xsc
+END
+dsLedgerReport.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsLedgerReport.xsd
+END
+DataSet1.xss
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/DataSet1.xss
+END
+dsTrialBalance.xss
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsTrialBalance.xss
+END
+dsJournalVoucherReport1.xss
+K 25
+svn:wc:ra_dav:version-url
+V 109
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsJournalVoucherReport1.xss
+END
+dsBillsPayableVoucherReport.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 121
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsBillsPayableVoucherReport.Designer.vb
+END
+dsNotesReport.xss
+K 25
+svn:wc:ra_dav:version-url
+V 99
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsNotesReport.xss
+END
+dsBillsPayableVoucherReport.vb
+K 25
+svn:wc:ra_dav:version-url
+V 112
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsBillsPayableVoucherReport.vb
+END
+dsLedgerReport.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsLedgerReport.Designer.vb
+END
+dsBillsPayableVoucherReport.xss
+K 25
+svn:wc:ra_dav:version-url
+V 113
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsBillsPayableVoucherReport.xss
+END
+OperatingFixedAssetReport.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 111
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/OperatingFixedAssetReport.xsc
+END
+dsLedgerReport.xss
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsLedgerReport.xss
+END
+OperatingFixedAssetReport.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 111
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/OperatingFixedAssetReport.xsd
+END
+dsReceiptVoucherReport.xsc
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsReceiptVoucherReport.xsc
+END
+dsReceiptVoucherReport.xsd
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/dsReceiptVoucherReport.xsd
+END
+OperatingFixedAssetReport.Designer.vb
+K 25
+svn:wc:ra_dav:version-url
+V 119
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/EFinancial/GeneralLedgerBOL/ApplicationDAL/OperatingFixedAssetReport.Designer.vb
+END

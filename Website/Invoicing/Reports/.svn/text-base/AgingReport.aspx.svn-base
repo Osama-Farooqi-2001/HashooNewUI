@@ -1,0 +1,350 @@
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Invoicing/MasterPage.master" AutoEventWireup="false" CodeFile="AgingReport.aspx.vb" Inherits="Invoicing_Reports_AgingReport" Theme="blue" %>
+<asp:Content ID="Content2" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<style type="text/css">
+        /* A scrolable div */
+        .GridViewContainer
+        {          
+            margin-left:auto; 
+            margin-right:auto; 
+            width: 900px; 
+            border:solid 0px #000; 
+            overflow: auto; 
+            padding:6px; 
+            height:400px;
+        }
+     
+
+    .divlist
+    {
+        height:200px;
+         /*width:200px;*/
+        overflow-y:auto;
+    }
+
+    .divitem
+    {
+         background-color:#e7e7e7;
+          
+          color:#000;
+          /*style="height:120px; overflow-y:scroll;"*/
+    }
+    
+    .divhighlighted
+    {
+         
+         background-color:#326597;
+         color:White;
+    }
+       
+    </style>
+<table width ="100%">
+    <tr><td align="center">
+    <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+        <asp:UpdatePanel ID="ajaxPanel4" runat ="server" UpdateMode="Always" ><ContentTemplate>
+        <asp:label ID="lblError" runat="server" style="color:Red" Visible='True'></asp:label>
+       </ContentTemplate> </asp:UpdatePanel>
+    </td></tr>
+    </table>
+    <table class="Table" id="Table2" cellspacing="1" cellpadding="1" width="850px" align="center" border="0" >
+    <tr><td colspan="2" class="tdHeader">Invoice Aging and Advance Report</td></tr>
+    <tr><td class="tdRight"  valign="top">
+    <asp:UpdatePanel ID="updpnlfilter" runat="server">
+    <ContentTemplate>
+        <%--<asp:dropdownlist ID="ddlCustomer" runat="server" AppendDataBoundItems="true" Width="300px" CssClass="select">
+    <asp:ListItem Text="All" Value=""></asp:ListItem>
+    </asp:dropdownlist><br />--%>
+    Customer/COA
+    <asp:TextBox ID="txtCustomer" runat="server" Text="" CssClass="textBoxLeft" Width="300px"  AutoPostBack="true" OnTextChanged="txtCustomer_TextChanged"></asp:TextBox>
+    <asp:AutoCompleteExtender ID="aceCustomer" TargetControlID="txtCustomer" 
+										ServiceMethod="GetCOAList"   
+										CompletionInterval="1000" EnableCaching="True" 
+										MinimumPrefixLength="1" FirstRowSelected="true"  
+										CompletionListElementID="AutoComplete" 
+										CompletionSetCount="30"
+										OnClientItemSelected ="COASelected"
+        								runat="server" /> 
+    <asp:HiddenField ID="hdnCOAID" runat="server" Value="" />
+    <div id="AutoComplete" style="height:100px; overflow-y:scroll;"> </div>
+    </ContentTemplate>
+    </asp:UpdatePanel>
+    </td>
+    <td class="tdLeft">
+    Invoice Type <asp:DropDownList ID="ddlInvoiceType" runat="server" Width="150px"  CssClass="select">
+    <asp:ListItem Text="All" Value=""></asp:ListItem>
+    <asp:ListItem Text="Sales Tax Invoice" Value="SALESTAX INVOICE"></asp:ListItem>
+    <asp:ListItem Text="Service Invoice" Value="SERVICE INVOICE"></asp:ListItem>
+    <asp:ListItem Text="Commercial Invoice" Value="COMMERCIAL INVOICE"></asp:ListItem>
+    </asp:DropDownList>
+    </td></tr>
+    <tr>
+    <td class="tdRight" >
+    <asp:UpdatePanel ID="updpnlLoad" runat="server">
+    <ContentTemplate>
+    <asp:HiddenField ID="hdnLimitCount" runat="server" Value="8" />
+    Aging Duration <asp:DropDownList ID="ddlDaySpan" runat="server" AutoPostBack="true" Width="90px" CssClass="select">
+    <asp:ListItem Text="5 days" Value="5"></asp:ListItem>
+    <asp:ListItem Text="10 days" Value="10"></asp:ListItem>
+    <asp:ListItem Text="15 days" Value="15"></asp:ListItem>
+    <asp:ListItem Text="30 days" Value="30"></asp:ListItem>
+    <asp:ListItem Text="45 days" Value="45"></asp:ListItem>
+    <asp:ListItem Text="60 days" Value="60"></asp:ListItem>
+    <asp:ListItem Text="75 days" Value="75"></asp:ListItem>
+    <asp:ListItem Text="90 days" Value="90"></asp:ListItem>
+    </asp:DropDownList>  Duration Limit 
+    <asp:DropDownList ID="ddlDaySpanLimit" runat="server"  Width="90px" CssClass="select"></asp:DropDownList> 
+    Date <asp:TextBox ID="txtEndDate" Width="80px" MaxLength="11" runat="server" Text="" CssClass="textBoxLeft" ></asp:TextBox>
+      <asp:Image ID="imgFromDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                    <ajaxToolkit:CalendarExtender ID="ceEndDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtEndDate"  Format ="dd/MM/yyyy" PopupButtonID="imgFromDate" >
+                    </ajaxToolkit:CalendarExtender>               
+    <asp:Button ID="btnSearch" runat="server" Text="View" /> &nbsp; 
+    </ContentTemplate>
+    </asp:UpdatePanel>
+    </td>
+    <td class="tdLeft" valign="top">
+          
+          <asp:Button id="btnExport" runat="server" Text="Export"/>
+    </td></tr>
+    </table>
+    
+  
+    <%--  <div id="GridViewContainer" class="GridViewContainer" >
+       
+       </div>--%><br />
+       <asp:UpdatePanel ID="updpnlgrid" runat="server" UpdateMode="Always">
+       <ContentTemplate>
+       <asp:TabContainer ID="TabIssue" runat="server" ActiveTabIndex="0" Width="930px" Height="400px" CssClass="yui" ScrollBars="Auto"  >
+        <asp:TabPanel runat="server" ID="tabReceipt"  HeaderText="Invoice Aging Report" >
+            <ContentTemplate>
+   <%--          <asp:UpdatePanel ID="updPanelAging" runat="server" >
+       <ContentTemplate>--%>
+    
+       <asp:GridView ID="gvAgingReceived" runat="server" EnableTheming="false" GridLines="Both"  CssClass="tablestyle" ShowFooter="true">
+       <HeaderStyle CssClass="headerstyle" />
+       <RowStyle CssClass="rowstyle" />
+       <FooterStyle CssClass="footerstyle" />
+       </asp:GridView>
+       
+<%--       </ContentTemplate>
+       </asp:UpdatePanel>--%>
+            </ContentTemplate>
+          </asp:TabPanel>
+          <asp:TabPanel runat="server" ID="tabAdvance"  HeaderText="Advance Report" >
+            <ContentTemplate>
+
+     <asp:GridView ID="gvAgingAdvance" runat="server" EnableTheming="false" GridLines="Both" AutoGenerateColumns="false"  CssClass="tablestyle">
+       <HeaderStyle CssClass="headerstyle" />
+       <RowStyle CssClass="rowstyle" />
+       <Columns>
+       <asp:BoundField DataField="COA_ID" HeaderText="COA ID" />
+       <asp:BoundField DataField="Transaction_ID" HeaderText="Trans. ID"/>
+       <asp:BoundField DataField="COA_Name" HeaderText="Customer"/>
+       <asp:BoundField DataField="Description" HeaderText="Description"/>
+       <asp:BoundField DataField="Gross_Amount" HeaderText="Amount" DataFormatString="{0:N2}" HtmlEncode="false"/>
+       <asp:TemplateField HeaderText="Invoice Adjustment" ItemStyle-Width="200px">
+       <ItemStyle VerticalAlign="Top" />
+       <ItemTemplate>
+       <asp:Label ID="lblInvoices" runat="server" Text='<%# Eval("Source_Ref_No1") %>' Visible="False"></asp:Label>
+       <asp:HiddenField ID="hdnRVDetailID" runat="server" Value='<%# Eval("RV_Detail_ID") %>' />
+       <asp:GridView ID="gv_Invoice" runat="server" EnableTheming="true" AutoGenerateColumns="false" ShowFooter="true" GridLines="Both" OnRowCommand="gv_Invoice_RowCommand">
+       <Columns>
+       <asp:TemplateField HeaderText="Invoice No.">
+       <ItemTemplate>
+       <%#Eval("Invoice_No")%>
+       </ItemTemplate>
+       <FooterTemplate>      
+       <asp:TextBox ID="txtInvoice" runat="server" Text='<%# Eval("Source_Ref_No1") %>' CssClass="textBoxLeft" Width="100px" OnTextChanged="txtInvoice_TextChanged" AutoPostBack="True" ValidationGroup="advance"></asp:TextBox>
+       <asp:AutoCompleteExtender ID="ace" TargetControlID="txtInvoice" 
+										ServiceMethod="GetTransactionList"   
+										UseContextKey="True" 
+									    CompletionListCssClass="divlist"
+									     CompletionListItemCssClass="divitem"
+									      CompletionListHighlightedItemCssClass="divhighlighted"
+										CompletionListElementID=""
+										CompletionInterval="1000" EnableCaching="True" 
+										MinimumPrefixLength="1" FirstRowSelected="true"  
+										CompletionSetCount="30"
+										OnClientItemSelected ="IAmSelected"
+        								runat="server" />  
+            <asp:HiddenField ID="hdnTransactionid" runat="server" Value="" />
+            <%--<asp:RequiredFieldValidator ID="rfvInvoice" runat="server" ControlToValidate="txtInvoice" Text="*" ErrorMessage="Invoice No. is required" Display="Dynamic" ValidationGroup="advance"></asp:RequiredFieldValidator>--%>
+       </FooterTemplate>
+       </asp:TemplateField>
+       <asp:TemplateField HeaderText="Adjust Amount">
+       <ItemTemplate><%#Eval("Adjusted_Amount")%></ItemTemplate>
+       <FooterTemplate>
+       <asp:TextBox ID="txtAdjustment" runat="server" Text="0.00" CssClass="textBoxRightSmall" Width="75px" ValidationGroup="advance"></asp:TextBox>
+       <asp:FilteredTextBoxExtender ID="FTBtxtAdjustment" runat="server" TargetControlID="txtAdjustment" FilterType="Custom" ValidChars=".0123456789"  />
+       <%--<asp:RequiredFieldValidator ID="rfvAmount" runat="server" ControlToValidate="txtAdjustment" Text="*" ErrorMessage="Amount. is required" Display="Dynamic" ValidationGroup="advance"></asp:RequiredFieldValidator>--%>
+       </FooterTemplate>       
+       </asp:TemplateField>
+       <asp:TemplateField>
+       <ItemTemplate>
+      <asp:LinkButton ID="lnlDelete" runat="server" Text="Delete" commandName="remove" CommandArgument='<%# Eval("Invoice_No") %>'></asp:LinkButton>
+       </ItemTemplate>
+       <FooterTemplate>
+        <asp:LinkButton ID="lnkAdd" runat="server" Text="Add" ValidationGroup="advance"  CommandName="add"></asp:LinkButton>
+       </FooterTemplate>
+       </asp:TemplateField>
+       </Columns>
+       </asp:GridView>
+      <div id='GVAutoComplete_<%# Eval("RV_Detail_ID") %>'  />
+     
+       </ItemTemplate>
+       </asp:TemplateField>
+       <asp:TemplateField >
+       <ItemStyle VerticalAlign="Top" />
+       <ItemTemplate>
+       <asp:Label ID="lblTransactionid" runat="server" Text='<%# Eval("Source_Ref_No1") %>' Visible="false"></asp:Label>
+       <asp:Button ID="btnUpdate" runat="server" Text="Update" CommandName="updateinvoice"  CommandArgument='<%# Eval("RV_Detail_ID") %>' CssClass="button" OnClientClick="return confirm('Do you want to update the transaction?');"/>
+       </ItemTemplate>
+       </asp:TemplateField>
+    
+       </Columns>
+       </asp:GridView>
+
+            </ContentTemplate>
+          </asp:TabPanel>
+              <asp:TabPanel runat="server" ID="tabIncomplete"  HeaderText="Un-Recorded Invoices" >
+             <ContentTemplate>
+             
+               <asp:GridView ID="gvIncompleteInvoice" runat="server" EnableTheming="false" GridLines="Both" AutoGenerateColumns="false"  CssClass="tablestyle" Width="100%">
+       <HeaderStyle CssClass="headerstyle" />
+       <RowStyle CssClass="rowstyle" />
+       <Columns>
+       <asp:BoundField DataField="InvoiceNo" HeaderText="Invoice No."/>
+       <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" />
+       <asp:BoundField DataField="InvoiceDate" HeaderText="Invoice Date" DataFormatString="{0:dd/MM/yyyy}"/>
+       <asp:BoundField DataField="Due_Date" HeaderText="Due Date"  DataFormatString="{0:dd/MM/yyyy}"/>
+       <asp:TemplateField  HeaderText="Invoice Amount">
+       <ItemTemplate>
+       <%#String.Concat(Eval("Symbol"), " ", String.Format("{0:N2}", Eval("Amount")))%>
+       </ItemTemplate>
+       </asp:TemplateField>
+       </Columns>
+       </asp:GridView>
+       
+             </ContentTemplate>
+             </asp:TabPanel>
+              <asp:TabPanel runat="server" ID="TabUnreconciled"  HeaderText="Un-Reconciled Transactions" >
+             <ContentTemplate>
+             
+             <asp:GridView ID="gvUnReconciled" runat="server" EnableTheming="false" GridLines="Both" AutoGenerateColumns="false"  CssClass="tablestyle">
+       <HeaderStyle CssClass="headerstyle" />
+       <RowStyle CssClass="rowstyle" />
+       <Columns>
+       <asp:BoundField DataField="COA_ID" HeaderText="COA ID" />
+       <asp:BoundField DataField="Transaction_ID" HeaderText="Trans. ID"/>
+       <asp:BoundField DataField="COA_Name" HeaderText="Customer"/>
+       <%--<asp:BoundField DataField="Description" HeaderText="Description" ItemStyle-Width="100px" ItemStyle-Wrap="true"/>--%>
+       <asp:TemplateField HeaderText="Description">
+       <ItemTemplate>
+       <div style="width:100px; overflow:auto;">
+       <%#Eval("Description")%>
+       </div>
+       </ItemTemplate>
+       </asp:TemplateField>
+       <asp:BoundField DataField="Amount" HeaderText="Amount" DataFormatString="{0:N2}" HtmlEncode="false"/>
+       <asp:TemplateField HeaderText="Invoice Adjustment" ItemStyle-Width="200px">
+       <ItemStyle VerticalAlign="Top" />
+       <ItemTemplate>
+       <asp:HiddenField ID="hdnDetailID" runat="server" Value='<%# Eval("Detail_ID") %>' />
+       <asp:Label ID="lblInvoices" runat="server" Text="" Visible="True"></asp:Label>
+       <asp:GridView ID="gv_Invoice" runat="server" EnableTheming="true" AutoGenerateColumns="false" ShowFooter="true" GridLines="Both" OnRowCommand="gv_Invoice_unreconciled_RowCommand">
+       <Columns>
+       <asp:TemplateField HeaderText="Invoice No.">
+       <ItemTemplate>
+       <%#Eval("Invoice_No")%>
+       </ItemTemplate>
+       <FooterTemplate>      
+       <asp:TextBox ID="txtInvoice" runat="server" Text='' CssClass="textBoxLeft" ValidationGroup="unreconcile" Width="100px" OnTextChanged="txtUnreconciledInvoice_TextChanged" AutoPostBack="True"></asp:TextBox>
+       <asp:AutoCompleteExtender ID="ace" TargetControlID="txtInvoice" 
+										ServiceMethod="GetTransactionList"   
+										UseContextKey="True" 
+									    CompletionListCssClass="divlist"
+									     CompletionListItemCssClass="divitem"
+									      CompletionListHighlightedItemCssClass="divhighlighted"
+										CompletionListElementID=""
+										CompletionInterval="1000" EnableCaching="True" 
+										MinimumPrefixLength="1" FirstRowSelected="true"  
+										CompletionSetCount="30"
+										OnClientItemSelected ="IAmSelectedUnreconciled"
+        								runat="server" />  
+            <asp:HiddenField ID="hdnTransactionid" runat="server" Value="" />
+            <%--<asp:RequiredFieldValidator ID="rfvInvoice" runat="server" ControlToValidate="txtInvoice" Text="*" ErrorMessage="Invoice No. is required" Display="Dynamic" ValidationGroup="unreconcile"></asp:RequiredFieldValidator>--%>
+       </FooterTemplate>
+       </asp:TemplateField>
+       <asp:TemplateField HeaderText="Adjust Amount">
+       <ItemTemplate><%#Eval("Adjusted_Amount")%></ItemTemplate>
+       <FooterTemplate>
+       <asp:TextBox ID="txtAdjustment" runat="server" Text="0.00" ValidationGroup="unreconcile" CssClass="textBoxRightSmall" Width="75px" ></asp:TextBox>
+       <asp:FilteredTextBoxExtender ID="FTBtxtAdjustment" runat="server" TargetControlID="txtAdjustment" FilterType="Custom" ValidChars=".0123456789"  />
+       <%--<asp:RequiredFieldValidator ID="rfvAmount" runat="server" ControlToValidate="txtAdjustment" Text="*" ErrorMessage="Amount. is required" Display="Dynamic" ValidationGroup="unreconcile"></asp:RequiredFieldValidator>--%>
+       </FooterTemplate>       
+       </asp:TemplateField>
+       <asp:TemplateField>
+       <ItemTemplate>
+      <asp:LinkButton ID="lnlDelete" runat="server" Text="Delete" commandName="remove" CommandArgument='<%# Eval("Invoice_No") %>'></asp:LinkButton>
+       </ItemTemplate>
+       <FooterTemplate>
+        <asp:LinkButton ID="lnkAdd" runat="server" Text="Add"  CommandName="add" ValidationGroup="unreconcile" ></asp:LinkButton>
+       </FooterTemplate>
+       </asp:TemplateField>
+       </Columns>
+       </asp:GridView>
+      <div id='GVUnreconciledAutoComplete_<%# Eval("Detail_ID") %>'  />
+     
+       </ItemTemplate>
+       </asp:TemplateField>
+       <asp:TemplateField >
+       <ItemStyle VerticalAlign="Top" />
+       <ItemTemplate>
+       <asp:Button ID="btnUpdate" runat="server" Text="Update" CommandName="updateinvoice"  CommandArgument='<%# Eval("Detail_ID") %>' CssClass="button" OnClientClick="return confirm('Do you want to update the un-reconciled transaction?');"/>
+       </ItemTemplate>
+       </asp:TemplateField>
+    
+       </Columns>
+       </asp:GridView>
+             
+             </ContentTemplate>
+             </asp:TabPanel>
+        </asp:TabContainer>
+       </ContentTemplate>
+       </asp:UpdatePanel>
+    
+    <script language ="javascript" type="text/javascript" >
+				  
+				    function IAmSelected(source, eventArgs) {
+				        var strctrlName = source.get_element().id;
+				        var ArrayInvoice = eventArgs.get_text().split(" ");
+				        document.getElementById(strctrlName).value = ArrayInvoice[0];
+				        var ctrlamountfldname = strctrlName.replace("_txtInvoice", "_txtAdjustment")
+				        var ctrlhdnfldname = strctrlName.replace("_txtInvoice", "_hdnTransactionid");
+				        //alert(" Key : " + eventArgs.get_text() + "  Value :  " + eventArgs.get_value());
+				        document.getElementById(ctrlhdnfldname).value = eventArgs.get_value();
+				        document.getElementById(ctrlamountfldname).value = ArrayInvoice[1];				        
+				    }
+
+
+				    function IAmSelectedUnreconciled(source, eventArgs) {
+				        var strctrlName = source.get_element().id;
+				        var ArrayInvoice = eventArgs.get_text().split(" ");
+				        document.getElementById(strctrlName).value = ArrayInvoice[0];
+				        var ctrlamountfldname = strctrlName.replace("_txtInvoice", "_txtAdjustment")
+				        var ctrlhdnfldname = strctrlName.replace("_txtInvoice", "_hdnTransactionid");
+				        document.getElementById(ctrlhdnfldname).value = eventArgs.get_value();
+				        document.getElementById(ctrlamountfldname).value = ArrayInvoice[1];
+				    }
+
+				    function COASelected(source, eventArgs) {
+				        document.getElementById('ctl00_BodyContentPlaceHolder_hdnCOAID').value = eventArgs.get_value();				        
+				    }
+				  
+	</script>
+</asp:Content>
+

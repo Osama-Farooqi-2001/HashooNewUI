@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<NewDataSet>
+    <Table>
+        <ID>O</ID>
+        <name>Ok</name>
+    </Table>
+  <Table>
+        <ID>R</ID>
+        <name>Rejected</name>
+    </Table>
+</NewDataSet>

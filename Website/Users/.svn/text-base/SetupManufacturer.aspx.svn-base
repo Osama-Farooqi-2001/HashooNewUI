@@ -1,0 +1,76 @@
+<%@ Page Language="vb" AutoEventWireup="false" Codefile="SetupManufacturer.aspx.vb" MasterPageFile="~/MasterPage.master"  Inherits="WebInventory_SetupManufacturer" Theme="blue"%>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter" style="WIDTH: 918px">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<table class="Table" id="tblSetupManufacturer" cellSpacing="1" cellPadding="1" width="45%" align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">Master Manufacturer Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight" style="WIDTH: 199px">Manufacturer ID</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+								<asp:textbox id="txtManufacturerID" runat="server" CssClass="textBoxRight" Width="80px" MaxLength="5"></asp:textbox><asp:regularexpressionvalidator id="revManufacturerID" runat="server" CssClass="error" ControlToValidate="txtManufacturerID"
+										Display="Dynamic" ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator><asp:requiredfieldvalidator id="rfvManufacturerID" runat="server" CssClass="error" ControlToValidate="txtManufacturerID"
+										Display="Dynamic" ErrorMessage="Manufacturer ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" style="WIDTH: 199px">Manufacturer Name</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtManufacturerName" runat="server" Width="283px" CssClass="textBoxLeft" MaxLength="100"></asp:textbox><asp:requiredfieldvalidator id="rfvManufacturerName" runat="server" CssClass="error" ControlToValidate="txtManufacturerName"
+										Display="Dynamic" ErrorMessage="Manufacturer Name is required." EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">&nbsp;&nbsp;
+                                  <asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+									<asp:validationsummary id="vsSetupManufacturer" runat="server" CssClass="error" ShowMessageBox="True" Width="416px"></asp:validationsummary>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+									<P align="center">
+									<asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+<%--									<asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button>
+--%>									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+									</ContentTemplate></asp:UpdatePanel> 
+									</P>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td  align="center"><br />
+					<div class="bigscrolldata">
+                    <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+                <asp:GridView SkinID="subgrid"  ID="GridView1"  DataKeyNames="ID" AutoGenerateColumns=true  AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server" OnSorting="GridView1_Sorting" Width="60%"  AllowPaging="false" AllowSorting=True  >
+             
+                </asp:GridView>
+				</ContentTemplate></asp:UpdatePanel> 
+				</div>
+				</td>
+				</tr>
+			</table>
+</asp:Content>

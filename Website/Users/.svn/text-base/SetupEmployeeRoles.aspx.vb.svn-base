@@ -1,0 +1,166 @@
+Imports Comstar.Modules.Common
+Imports Comstar.Security.SecurityBOL
+Imports System.Data
+Imports System.Data.SqlClient
+'Imports Comstar.Procurement.ProcurementBOL
+
+Partial Class SetupEmployeeRoles
+    Inherits System.Web.UI.Page
+
+#Region "Declarations"
+    Private RoleBO As RoleBusinessObject
+    Private FormID As Integer = 65
+    Dim ModuleType As String
+#End Region
+
+#Region "Procedure"
+
+    Private Sub fillddlModule()
+
+        Dim rst As Result = RoleBO.GetModuleData()
+
+        If rst.IsSuccessful Then
+            Me.ddlModule.DataSource = rst.ResultSet.Tables(0)
+            Me.ddlModule.DataValueField = "Module_ID"
+            Me.ddlModule.DataTextField = "Module_Name"
+            Me.ddlModule.DataBind()
+
+            Me.lblError.Text = ""
+        Else
+            Me.lblError.Text = rst.Message
+        End If
+
+    End Sub
+
+    Private Sub fillddlRoles()
+
+        Dim rst As Result = RoleBO.GetRoleData(Me.ddlModule.SelectedValue)
+
+        If rst.IsSuccessful Then
+            Me.ddlRoles.DataSource = rst.ResultSet.Tables(0)
+            Me.ddlRoles.DataValueField = "Role_ID"
+            Me.ddlRoles.DataTextField = "Role_Name"
+            Me.ddlRoles.DataBind()
+
+            Me.ddlRoles.Items.Insert(0, New ListItem("-- Select --", 0))
+            Me.lblError.Text = ""
+        Else
+            Me.lblError.Text = rst.Message
+        End If
+
+    End Sub
+
+    Private Sub fillGVEmployeeData()
+        Dim rst As Result = RoleBO.GetEmployeeData(Me.ddlRoles.SelectedValue)
+
+        If rst.IsSuccessful Then
+            Me.gvEmployee.Visible = True
+            Me.gvEmployee.DataSource = rst.ResultSet.Tables(0)
+            Me.gvEmployee.DataBind()
+            Me.lblError.Text = ""
+        Else
+            Me.lblError.Text = rst.Message
+        End If
+    End Sub
+
+#End Region
+
+#Region "events"
+    'Protected Sub Page_PreInit(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.PreInit
+    '    ModuleType = Request.QueryString("m")
+    '    If ModuleType Is Nothing Then
+    '        ModuleType = "procurement"
+    '    End If
+    '    Me.MasterPageFile = UtilityMethods.GetModuleMasterPage(ModuleType)
+    'End Sub
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+      
+    End Sub
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        RoleBO = New RoleBusinessObject
+        Master.FindControl("MenuPlaceHolder").Visible = True
+
+
+        If Not Page.IsPostBack Then
+            Session("UserName") = User.Identity.Name
+            
+
+            'If Session("UserRights") Is Nothing Then
+            Dim userBO As New LoginBusinessObject()
+            Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Security)
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                    Session("HomeUserRights") = rst.ResultSet.Tables(0)
+                    'Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
+                Else
+                    Alert.Show("You aren't allowed to access the page!")
+                    Response.Redirect("../default.aspx", True)
+                End If
+            End If
+            'End If
+
+
+
+            If UtilityMethods.IsRightAllowed(Session("HomeUserRights"), FormID, "CanPrepare") = False Then
+                Me.btnSave.Enabled = False
+
+                If UtilityMethods.IsRightAllowed(Session("HomeUserRights"), FormID, "CanView") = False Then
+                    Alert.Show("You aren't allowed to access the page!")
+                    Response.Redirect("../default.aspx", True)
+                End If
+            Else
+                Me.btnSave.Enabled = True
+            End If
+
+            fillddlModule()
+            fillddlRoles()
+            'fillGVEmployeeData()
+        End If
+    End Sub
+
+    Protected Sub btnSave_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnSave.Click
+        Dim strUserID As String
+        Dim strChkEmp As Boolean
+        Dim params As New ArrayList
+
+        For Each row As GridViewRow In Me.gvEmployee.Rows
+            strUserID = row.Cells(1).Text
+            strChkEmp = CType(row.FindControl("chkEmployee"), CheckBox).Checked
+
+            If strChkEmp = True Then
+                params.Add(strUserID)
+            End If
+        Next
+
+        Dim rst As Result = RoleBO.InsertEmployeeRoles(ddlRoles.SelectedValue, params)
+
+        If rst.IsSuccessful Then
+            'Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel5, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+            Alert.Show("The record has been saved successfully!")
+            'Response.Write("<Script Language=JavaScript>alert('The record has been saved!')</Script>")
+            Me.lblError.Text = ""
+        Else
+            Me.lblError.Text = rst.Message
+        End If
+    End Sub
+
+    Protected Sub ddlModule_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles ddlModule.SelectedIndexChanged
+        Me.fillddlRoles()
+        Me.gvEmployee.DataSource = Nothing
+        Me.gvEmployee.DataBind()
+    End Sub
+
+    Protected Sub ddlRoles_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles ddlRoles.SelectedIndexChanged
+        Me.fillGVEmployeeData()
+    End Sub
+
+#End Region
+
+  
+End Class

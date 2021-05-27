@@ -1,0 +1,187 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_GATE_PASS_GET_DATA'), N'IsProcedure') = 1
+DROP PROCEDURE SP_GATE_PASS_GET_DATA
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+/*
+*******************************************************************************
+
+-- Description / Purpose: -- Create procedure to Get Gate Pass Data.
+
+AA = Azhar Ayub
+ZA = Zuhair Ali
+OJ = Owais Jawed
+
+<ChangeLog>
+
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______		_____________________________________
+   001       18-07-2018       ZA			  Created.                  
+
+</ChangeLog>
+
+*******************************************************************************
+*/
+
+CREATE PROCEDURE [dbo].[SP_GATE_PASS_GET_DATA]
+
+@Gatepass_ID bigint
+
+AS
+
+BEGIN
+	SELECT 
+		  Gatepass_ID,
+		  Transaction_ID,
+		  (
+			SELECT Branch_Name 
+			FROM SETUP_BRANCH_MASTER 
+			WHERE Branch_ID = Property_ID
+		  ) AS Property_Name,
+		  Property_ID,
+		  (
+			SELECT Name
+			FROM SETUP_DEPARTMENT_MASTER
+			WHERE Department_ID = GM.Department_ID
+		  ) AS Requested_By_Department_Name,
+		  Department_ID,
+		  Gatepass_Date,		
+		  Issue_Type,
+		  Is_Returnable,
+		  Gatepass_Reason_ID,
+		  CASE WHEN Issue_Type = 'S' THEN (SELECT Supplier_Name FROM setup_supplier_master 
+													  WHERE Supplier_ID = Issue_To_ID)
+			ELSE (					SELECT Branch_Name 
+			                        FROM [PSL].[dbo].SETUP_BRANCH_MASTER
+									WHERE 1=1
+									AND [PSL].[dbo].SETUP_BRANCH_MASTER.Branch_ID =GM.Issue_To_ID
+									UNION
+
+									SELECT Branch_Name FROM [HHL].[dbo].SETUP_BRANCH_MASTER
+									WHERE 1=1
+									AND [HHL].[dbo].SETUP_BRANCH_MASTER.Branch_ID  =GM.Issue_To_ID
+									) END AS Required_For,
+		  Created_By_ID,
+		 -- (
+			--SELECT (First_Name + ' ' + ISNULL(NULLIF (Middle_Name, '') + ' ', '') + '' + Last_Name) 
+			--FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+			--WHERE User_ID = Created_By_ID 
+		 -- ) AS Make_Name,
+		  (
+			SELECT User_ID 
+			FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+			WHERE Employee_ID = GM.Created_By_ID 
+		  ) AS Make_Name,
+		  Created_Date,
+
+		  Designation_Approval_1 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval1_By_ID ),
+		  Designation_Approval_2 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval2_By_ID ),
+		  Designation_Approval_3 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval3_By_ID ),
+		  Designation_Approval_4 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval4_By_ID ),
+		  Designation_Approval_5 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval5_By_ID ),
+		  Designation_Approval_6 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval6_By_ID ),
+		  Approval1_By_ID,
+		  Approval1_Date,
+		  Approval2_By_ID,
+		  Approval2_Date,
+		  Approval3_By_ID,
+		  Approval3_Date,
+		  Approval4_By_ID,
+		  Approval4_Date,
+		  Approval5_By_ID,
+		  Approval5_Date,
+		  Approval6_By_ID,
+		  Approval6_Date,
+		  Approval1Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval1_By_ID  
+						  ),
+		  Approval2Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval2_By_ID  
+						  ),
+		  Approval3Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval3_By_ID  
+						  ),
+		  Approval4Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval4_By_ID  
+						  ),
+		  Approval5Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval5_By_ID  
+						  ),
+		  Approval6Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval6_By_ID  
+						  ),
+						  Actual_Return_Date,
+						  Expected_Return_Date
+    FROM Gatepass_Master GM
+	WHERE Gatepass_ID = @Gatepass_ID
+
+	SELECT
+	GSD.Gatepass_ID
+,	IM.Transaction_ID AS Issue_Name
+,	CASE WHEN IM.Issue_Type = 'B'
+	THEN (SELECT Branch_Name FROM SETUP_BRANCH_MASTER WHERE IM.Branch_ID = Branch_ID)
+	WHEN IM.Issue_Type = 'S' 
+	THEN SSM.Supplier_Name 	
+	END AS Required_For
+	,im.Transaction_ID as Issue_ID
+	FROM
+	Gatepass_Source_Detail GSD
+	LEFT JOIN ISSUE_MASTER IM ON GSD.Issue_ID = IM.Transaction_ID
+	LEFT OUTER JOIN [setup_supplier_master] ssm ON ssm.[supplier_ID] = IM.Issue_ID
+	WHERE 1=1
+	AND Gatepass_ID = 1
+
+	SELECT
+		  ROW_NUMBER() OVER(ORDER BY ISIM.Item_ID) AS SNO,
+		  ISIM.Item_ID,
+		  Name AS Item_Name,
+		  CAST(GPID.Quantity AS INT) AS Quantity,
+		  GPID.Serial_No,
+		  ISIM.Description,
+		  ISIM.Measurement_Type 
+	FROM Gatepass_Item_Detail GPID
+	INNER JOIN INVENTORY_setup_item_master ISIM
+	ON ISIM.Item_ID = GPID.Item_ID
+	WHERE Gatepass_ID = @Gatepass_ID
+
+	SELECT
+		psam.User_ID ,
+		sepm.User_ID as [Sent_To],
+		CONVERT(datetime,[Send_Date],103) as [Sent_Date],
+		[Sent_Comments]
+	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psam
+	INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = psam.Sent_To 
+	WHERE
+		[Transaction_ID] = @Gatepass_ID
+		AND [Form_ID] = 322
+		 And ActivityType_ID <> 18
+	ORDER By Send_Date
+
+END

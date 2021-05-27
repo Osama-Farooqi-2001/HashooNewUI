@@ -1,0 +1,22 @@
+﻿Public Class ActivityTypes
+    Public Shared PREPARED As String = "Prepared"
+    Public Shared APPROVED1 As String = "Approved 1"
+    Public Shared APPROVED2 As String = "Approved 2"
+    Public Shared APPROVED3 As String = "Approved 3"
+    Public Shared APPROVED4 As String = "Approved 4"
+    Public Shared APPROVED5 As String = "Approved 5"
+    Public Shared APPROVED6 As String = "Approved 6"
+    Public Shared APPROVED7 As String = "Approved 7"
+    Public Shared APPROVED8 As String = "Approved 8"
+    Public Shared APPROVED9 As String = "Approved 9"
+    Public Shared APPROVED10 As String = "Approved 10"
+    Public Shared APPROVED11 As String = "Approved 11"
+    Public Shared APPROVED12 As String = "Approved 12"
+    Public Shared APPROVED13 As String = "Approved 13"
+    Public Shared RECEIVED As String = "RECEIVED"
+    Public Shared UPDATED As String = "Updated"
+    Public Shared FORWARDED As String = "Forwarded"
+    Public Shared VIEWED As String = "Viewed"
+    Public Shared CHECKED As String = "Checked"
+End Class
+

@@ -1,0 +1,1533 @@
+Imports Comstar.Modules.Common
+Imports Comstar.Procurement.ProcurementBOL
+Imports Comstar.Security.SecurityBOL
+Imports System.Data
+Imports System.Data.SqlClient
+Imports System.Web.Services
+
+Partial Class MaterialProcurementRequest
+    Inherits System.Web.UI.Page
+
+#Region "Declarations"
+    Dim MPRFormID As Integer = 79
+    Private MPRBO As MaterialProcurementRequestBusinessObject
+    Dim _TransactionID As String
+#End Region
+
+#Region "Procedures"
+
+    Public Sub LoadStartupData()
+        Dim rst As Result = MPRBO.GetStartUpData()
+
+        If rst.IsSuccessful Then
+            Me.ddlSendTo.DataSource = rst.ResultSet.Tables(0)
+            Me.ddlSendTo.DataValueField = "User_ID"
+            Me.ddlSendTo.DataTextField = "Emp_Name"
+            Me.ddlSendTo.DataBind()
+            Me.ddlSendTo.SelectedValue = User.Identity.Name
+
+            Me.ddlStatus.DataSource = rst.ResultSet.Tables(1)
+            Me.ddlStatus.DataValueField = "Status_ID"
+            Me.ddlStatus.DataTextField = "Status_Name"
+            Me.ddlStatus.DataBind()
+
+            Me.ddlSubDivision.DataSource = rst.ResultSet.Tables(2)
+            Me.ddlSubDivision.DataValueField = "Sub_Division_ID"
+            Me.ddlSubDivision.DataTextField = "Sub_Division_Name"
+            Me.ddlSubDivision.DataBind()
+            Me.ddlSubDivision.Items.Insert(0, New ListItem("None", ""))
+
+            Me.ddldepartment.DataSource = rst.ResultSet.Tables(3)
+            Me.ddldepartment.DataTextField = "Name"
+            Me.ddldepartment.DataValueField = "Department_ID"
+            Me.ddldepartment.DataBind()
+            Me.ddldepartment.Items.Insert(0, New ListItem("None", ""))
+
+            Me.ddlCustomerID.Items.Insert(0, New ListItem("None", ""))
+            Me.ddlPurpose.Items.Insert(0, New ListItem("None", ""))
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return
+        End If
+    End Sub
+
+    Public Sub LoadDetailStartupData()
+        Dim rst As Result = MPRBO.GetDetailStartUpData()
+
+        If rst.IsSuccessful Then
+            '   Session("ItemCategory") = rst.ResultSet.Tables(0)
+            Session("Nature") = rst.ResultSet.Tables(1)
+            Session("OutSourceService") = rst.ResultSet.Tables(2)
+            Session("MPRAttachmentTypeTable") = rst.ResultSet.Tables(3)
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return
+        End If
+    End Sub
+
+    Private Sub SetControlsEnableStatus(ByVal status As Boolean)
+        Me.txtTransactionID.ReadOnly = True
+        Me.txtTransactionDate.ReadOnly = True
+
+        Me.txtMaterialRequiredDate.Enabled = status
+        Me.imgMaterialRequiredDate.Visible = status
+        Me.txtPHTransactionID.ReadOnly = Not status
+        Me.ddlCustomerID.Enabled = status
+        Me.ddlPurpose.Enabled = status
+        Me.ddlStatus.Enabled = status
+        Me.txtComment.ReadOnly = Not status
+        Me.ddlSubDivision.Enabled = status
+        Me.ddldepartment.Enabled = status
+        Me.txtJobCode.ReadOnly = Not status
+        Me.chkShowOutsourceService.Visible = status
+        If Me.gvOutSourceServiceDetail.Visible = True Then
+            Me.chkShowOutsourceService.Visible = False
+        End If
+        Me.gvAttachmentDetail.ShowFooter = status
+        Me.gvAttachmentDetail.Columns(0).Visible = status
+        Me.gvAttachmentDetail.Columns(1).Visible = status
+
+        Me.gvItemDetail.Columns(0).Visible = status
+        Me.gvItemDetail.Columns(1).Visible = status
+        Me.gvItemDetail.ShowFooter = status
+
+        Me.gvOutSourceServiceDetail.Columns(0).Visible = status
+        Me.gvOutSourceServiceDetail.Columns(1).Visible = status
+        Me.gvOutSourceServiceDetail.ShowFooter = status
+
+    End Sub
+
+    Private Sub SetControlVisibleStatus(ByVal status As Boolean)
+        Me.lblCustomer.Visible = status
+        Me.ddlCustomerID.Visible = status
+        Me.lblPurpose.Visible = status
+        Me.ddlPurpose.Visible = status
+    End Sub
+
+    Private Sub SetSignatoriesEnableStatus(ByVal status As Boolean)
+
+        Me.ddlPreparedBy.Enabled = status
+        'Me.txtPreparedComment.ReadOnly = Not status
+        Me.txtPreparedDate.ReadOnly = True
+
+        Me.ddlModifiedBy.Enabled = status
+        Me.txtModifiedDate.ReadOnly = True
+
+        Me.ddlStatusChangedBy.Enabled = status
+        Me.txtStatusChangedDate.ReadOnly = True
+
+        Me.ddlApproved1By.Enabled = status
+        Me.txtApproved1Date.ReadOnly = True
+        'Me.txtApproved1Comment.ReadOnly = Not status
+        Me.chkApproved1.Enabled = status
+
+        Me.ddlApproved2By.Enabled = status
+        Me.txtApproved2Date.ReadOnly = True
+        'Me.txtApproved2Comment.ReadOnly = Not status
+        Me.chkApproved2.Enabled = status
+
+        Me.ddlApproved3By.Enabled = status
+        Me.txtApproved3Date.ReadOnly = True
+        'Me.txtApproved3Comment.ReadOnly = Not status
+        Me.chkApproved3.Enabled = status
+
+        Me.ddlApproved4By.Enabled = status
+        Me.txtApproved4Date.ReadOnly = True
+        'Me.txtApproved4Comment.ReadOnly = Not status
+        Me.chkApproved4.Enabled = status
+
+        Me.ddlApproved5By.Enabled = status
+        Me.txtApproved5Date.ReadOnly = True
+        'Me.txtApproved5Comment.ReadOnly = Not status
+        Me.chkApproved5.Enabled = status
+
+        Me.ddlReceivedBy.Enabled = status
+        Me.txtReceivdDate.ReadOnly = True
+        'Me.txtReceivedComment.ReadOnly = Not status
+        Me.chkReceived.Enabled = status
+
+    End Sub
+
+    Private Sub SetMasterValidatorsEnableStatus(ByVal status As Boolean)
+        Me.rfvTransactionDate.Enabled = status
+        Me.revTransactionDate.Enabled = status
+        Me.rfvMaterialRequiredDate.Enabled = status
+        Me.revMaterialRequiredDate.Enabled = status
+        Me.rfvStatus.Enabled = status
+
+        Me.rfvPreparedBy.Enabled = status
+        Me.rfvPreparedDate.Enabled = status
+        Me.rfvSendTo.Enabled = status
+
+    End Sub
+
+    Protected Function GetMDYDate(ByVal dt As String) As DateTime
+        Dim sp() As String = dt.Split("/")
+        Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
+    End Function
+
+    Public Function LoadPHFData(ByVal _PHTransactionID As String) As Result
+        Return MPRBO.GetPHFData(_PHTransactionID)
+    End Function
+
+    'Public Function FillddlCategoryItem(ByVal CategoryID As Long) As Result
+    '    ' calling in case of Add
+    '    Return MPRBO.GetItemData(CategoryID)
+    'End Function
+
+    Public Sub LoadDDL(ByVal rst As Result)
+        Me.ddlCustomerID.Items.Clear()
+        Me.ddlPurpose.Items.Clear()
+
+        Me.ddlCustomerID.Items.Add(New ListItem(rst.ResultSet.Tables(0).Rows(0)("Customer_Name"), rst.ResultSet.Tables(0).Rows(0)("Customer_ID")))
+        Me.ddlPurpose.Items.Add(New ListItem(rst.ResultSet.Tables(0).Rows(0)("Purpose_Name"), rst.ResultSet.Tables(0).Rows(0)("Purpose_ID")))
+
+        'Me.ddlCustomerID.Items.Insert(0, New ListItem("NA", ""))
+    End Sub
+
+    'Public Sub DefaultSetting()
+    '    ' to be called when Preparing form
+    '    Me.gvItemDetail.Visible = False
+    '    Me.gvOutSourceServiceDetail.Visible = False
+
+    '    Me.txtTransactionDate.Text = Format(DateTime.Now, "dd/MM/yyyy")
+    '    txtMaterialRequiredDate.Text = Format(DateTime.Now, "dd/MM/yyyy")
+
+    'End Sub
+
+    Public Sub fillGVAttachmentDetail()
+        Dim rst As Result = MPRBO.GetAttachmentDetailData(ViewState("MPRID"))
+
+        If rst.IsSuccessful Then
+            Me.gvAttachmentDetail.Visible = True
+
+            If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                rst.ResultSet.Tables(0).Rows.Add(rst.ResultSet.Tables(0).NewRow()) '; // add empty row
+                Me.gvAttachmentDetail.DataSource = rst.ResultSet.Tables(0)
+                Me.gvAttachmentDetail.DataBind()
+                Me.gvAttachmentDetail.Rows(0).Visible = False
+                Me.gvAttachmentDetail.Rows(0).Controls.Clear()
+                Me.gvAttachmentDetail.Rows(0).Cells.Clear()
+            Else
+                Me.gvAttachmentDetail.DataSource = rst.ResultSet.Tables(0)
+                Me.gvAttachmentDetail.DataBind()
+            End If
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+
+    End Sub
+
+    Public Function fillddlMPRAttachmentType() As DataTable
+        Return CType(Session("MPRAttachmentTypeTable"), DataTable)
+    End Function
+
+    'Public Function fillddlItemCategory() As DataTable
+    '    Return CType(Session("ItemCategory"), DataTable)
+    'End Function
+
+    'Public Sub fillddlItemID()
+    '    If Session("ItemsByCategory") Is Nothing Then
+    '        Dim _myTable As DataTable = MPRBO.GetItemMasterData().ResultSet.Tables(0)
+    '        Session("ItemsByCategory") = _myTable
+    '    End If
+
+    '    'Return Session("ItemsByCategory")
+    'End Sub
+
+    'Public Function fillddlItem(ByVal ItemID As String) As DataTable
+    '    ' calling in case of edit
+    '    Dim rst As Result = MPRBO.GetItemData(ItemID)
+
+    '    If rst.IsSuccessful Then
+    '        Return rst.ResultSet.Tables(0)
+    '    Else
+    '        Me.lblerror.Visible = True
+    '        Me.lblerror.Text = rst.Message
+    '    End If
+    '    Return Nothing
+    'End Function
+
+    Public Function fillddlNature() As DataTable
+        Return CType(Session("Nature"), DataTable)
+    End Function
+
+    Public Function fillddlSites() As DataTable
+        If Session(txtTransactionID.Text.Trim + "Sites") Is Nothing Then
+            Dim dt As New DataTable
+            dt.Columns.Add("Site_ID")
+            dt.Columns.Add("Site_Name")
+
+            Dim dr As DataRow = dt.NewRow
+            dr("Site_ID") = String.Empty
+            dr("Site_Name") = "None"
+            dt.Rows.Add(dr)
+
+            Session(txtTransactionID.Text.Trim + "Sites") = dt
+            'Else
+            '    Dim dt As DataTable = CType(Session(txtTransactionID.Text.Trim + "Sites"), DataTable)
+
+            '    Dim dr As DataRow = dt.NewRow
+            '    dr("Site_ID") = DBNull.Value
+            '    dr("Site_Name") = "NA"
+            '    dt.Rows.Add(dr)
+
+            '    Session(txtTransactionID.Text.Trim + "Sites") = dt
+        End If
+
+        Return CType(Session(txtTransactionID.Text.Trim + "Sites"), DataTable)
+    End Function
+
+    Public Function fillddlOutSourceService() As DataTable
+        Return CType(Session("OutSourceService"), DataTable)
+    End Function
+
+    Public Function CreateMPRItemDetailTable() As DataTable
+        Dim dt As New DataTable
+        dt.Columns.Add("SNO")
+        dt.Columns.Add("MPR_Item_Detail_ID")
+        dt.Columns.Add("Material_Procurement_Request_ID")
+        dt.Columns.Add("Item_ID")
+        dt.Columns.Add("Item_Name")
+        dt.Columns.Add("Item_Description")
+        dt.Columns.Add("Item_Mode")
+        dt.Columns.Add("Quantity")
+        dt.Columns.Add("Measurement_Type")
+        dt.Columns.Add("Nature_ID")
+        dt.Columns.Add("Nature")
+        dt.Columns.Add("Site_ID")
+        dt.Columns.Add("Site_Name")
+        dt.Columns.Add("Available_Quantity")
+        dt.Columns.Add("Issue_Quantity")
+        dt.Columns.Add("Receipt_Quantity")
+        dt.Columns.Add("Item_Last_Price")
+
+        Return dt
+
+    End Function
+
+    Public Function CreateMPROutSourceServiceDetailTable() As DataTable
+        Dim dt As New DataTable
+        dt.Columns.Add("SNO")
+        dt.Columns.Add("MPR_Outsource_Service_Detail_ID")
+        dt.Columns.Add("Material_Procurement_Request_ID")
+        dt.Columns.Add("Outsource_Service_ID")
+        dt.Columns.Add("Outsource_Service_Name")
+        dt.Columns.Add("Service_Description")
+        dt.Columns.Add("Quantity")
+        dt.Columns.Add("Site_ID")
+        dt.Columns.Add("Site_Name")
+
+        Return dt
+
+    End Function
+
+    Public Sub LoadMPRItemDetail(ByVal dtMPRItems As DataTable)
+        Me.gvItemDetail.Visible = True
+
+        If dtMPRItems.Rows.Count = 0 Then
+            dtMPRItems.Rows.Add(dtMPRItems.NewRow()) '; // add empty row
+            Me.gvItemDetail.DataSource = dtMPRItems
+            Me.gvItemDetail.DataBind()
+            Me.gvItemDetail.Rows(0).Visible = False
+            Me.gvItemDetail.Rows(0).Controls.Clear()
+            Me.gvItemDetail.Rows(0).Cells.Clear()
+        Else
+            Me.gvItemDetail.DataSource = dtMPRItems
+            Me.gvItemDetail.DataBind()
+        End If
+        If Not Me.txtPHTransactionID.Text.Trim.ToUpper.StartsWith("PHF") Then
+            Me.gvItemDetail.Columns(13).Visible = False
+        Else
+            Me.gvItemDetail.Columns(13).Visible = True
+        End If
+
+        ViewState("MPRItemDetailID") = dtMPRItems.Rows(dtMPRItems.Rows.Count - 1)("MPR_Item_Detail_ID")
+
+        If ViewState("MPRItemDetailID").ToString() = "" Then
+            ViewState("MPRItemDetailID") = 0
+        End If
+    End Sub
+
+    Public Sub LoadMPROutSourceServiceDetail(ByVal dtMPROutSourceService As DataTable)
+        Me.gvOutSourceServiceDetail.Visible = True
+
+        If dtMPROutSourceService.Rows.Count = 0 Then
+            dtMPROutSourceService.Rows.Add(dtMPROutSourceService.NewRow()) '; // add empty row
+            Me.gvOutSourceServiceDetail.DataSource = dtMPROutSourceService
+            Me.gvOutSourceServiceDetail.DataBind()
+            Me.gvOutSourceServiceDetail.Rows(0).Visible = False
+            Me.gvOutSourceServiceDetail.Rows(0).Controls.Clear()
+            Me.gvOutSourceServiceDetail.Rows(0).Cells.Clear()
+        Else
+            Me.gvOutSourceServiceDetail.DataSource = dtMPROutSourceService
+            Me.gvOutSourceServiceDetail.DataBind()
+        End If
+        If Not Me.txtPHTransactionID.Text.Trim.ToUpper.StartsWith("PHF") Then
+            Me.gvOutSourceServiceDetail.Columns(7).Visible = False
+
+        Else
+            Me.gvOutSourceServiceDetail.Columns(7).Visible = True
+
+        End If
+        'Dim ds As New DataSet
+        'ds.Tables.Add(dtMPROutSourceService.Copy())
+
+        'ViewState("MPROutsourceServiceDetailID") = ds.Tables(0).Rows(ds.Tables(0).Rows.Count - 1)("MPR_Outsource_Service_Detail_ID")
+        ViewState("MPROutsourceServiceDetailID") = dtMPROutSourceService.Rows(dtMPROutSourceService.Rows.Count - 1)("MPR_Outsource_Service_Detail_ID")
+
+        If ViewState("MPROutsourceServiceDetailID").ToString() = "" Then
+            ViewState("MPROutsourceServiceDetailID") = 0
+        End If
+    End Sub
+
+#End Region
+
+#Region "Events"
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Master.FindControl("MenuPlaceHolder").Visible = True
+        MPRBO = New MaterialProcurementRequestBusinessObject
+        If Not Page.IsPostBack Then
+            hdnMPRSD.Value = False
+            hdnMPRID.Value = False
+
+            Session("UserName") = User.Identity.Name
+            Session("ItemsByCategory") = Nothing
+
+            If Session("UserRights") Is Nothing Then
+                Dim userBO As New LoginBusinessObject()
+                Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Procurement)
+                If rst.IsSuccessful Then
+                    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                        Session("UserRights") = rst.ResultSet.Tables(0)
+                        Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
+                    Else
+                        Alert.Show("You aren't allowed to access the page!")
+                        Response.Redirect("../default.aspx", True)
+                    End If
+                End If
+            End If
+
+            If UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanView") = False Then
+                Response.Redirect("../default.aspx", True)
+            End If
+
+            Me.SetControlsEnableStatus(False)
+            Me.SetControlVisibleStatus(False)
+            Me.SetSignatoriesEnableStatus(False)
+
+            If Request.QueryString("OperationMode") = "Add" Then
+                If Not Me.ddlPreparedBy.Items.Count > 0 Then
+                    If UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanPrepare") Then
+                        Me.ddlPreparedBy.Items.Clear()
+                        Me.ddlPreparedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+                        Me.txtPreparedDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+                        Me.ddlPreparedBy.Enabled = True
+                        'Me.txtPreparedComment.ReadOnly = False
+                        Me.txtTransactionDate.Text = Format(DateTime.Now, "dd/MM/yyyy")
+
+                        SetControlsEnableStatus(True)
+                        LoadStartupData()
+                        LoadDetailStartupData()
+
+                        Dim rnd As New Random()
+                        Me.txtTransactionID.Text = "newMPR" + rnd.Next(1000, 99999999).ToString()
+
+                        Session(txtTransactionID.Text.Trim + "MPRItemDetailTable") = CreateMPRItemDetailTable()
+                        Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable") = CreateMPROutSourceServiceDetailTable()
+
+                        Me.LoadMPRItemDetail(Session(txtTransactionID.Text.Trim + "MPRItemDetailTable"))
+                        Me.LoadMPROutSourceServiceDetail(Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable"))
+                        Me.gvOutSourceServiceDetail.Visible = False
+                    Else
+                        ' No Prepare right
+                        Response.Write("<Script Language=JavaScript>alert('You aren't allowed to create a MPR!')</Script>")
+                        Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    End If
+                End If
+            End If
+
+            If Request.QueryString("OperationMode") = "Edit" Then
+                Dim rst As Result
+                'here load all data
+                _TransactionID = Request.QueryString("MPRTransactionID") 'if calling from other Forms
+
+                If _TransactionID <> Nothing Then
+                    rst = Me.MPRBO.GetMPRData(Me._TransactionID)
+                Else
+                    rst = Me.MPRBO.GetMPRData(CType(Request.QueryString("MPRID"), Long), Request.QueryString("PHTransID"))
+                End If
+
+                If rst.IsSuccessful Then
+                    Me.LoadStartupData()
+                    Me.LoadMPRData(rst.ResultSet)
+
+                    If Not Request.QueryString("SentTo") = User.Identity.Name Then
+                        ViewState("isForwardOnly") = 1
+                        Me.SetControlsEnableStatus(False)
+                    End If
+
+                    If Not ViewState("isForwardOnly") = 1 Then
+                        LoadSignatories()
+                    End If
+
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = rst.Message
+                End If
+            End If
+            'fillddlItemID()
+
+        End If
+    End Sub
+
+    Protected Sub LoadMPRData(ByVal ds As DataSet)
+
+        If ds.Tables(0).Rows.Count > 0 Then
+            ViewState("MPRID") = ds.Tables(0).Rows(0)("Material_Procurement_Request_ID")
+            Me.txtTransactionID.Text = ds.Tables(0).Rows(0)("Transaction_ID")
+            Me.txtTransactionDate.Text = Format(ds.Tables(0).Rows(0)("Transaction_Date"), "dd/MM/yyyy")
+            Me.txtMaterialRequiredDate.Text = Format(ds.Tables(0).Rows(0)("Material_Required_Date"), "dd/MM/yyyy")
+            Me.txtPHTransactionID.Text = ds.Tables(0).Rows(0)("PH_Transaction_ID")
+
+
+            If ds.Tables(0).Rows(0).IsNull("Customer_ID") = False Then
+                Me.SetControlVisibleStatus(True)
+                Me.ddlCustomerID.Items.Clear()
+                Me.ddlCustomerID.Items.Insert(0, New ListItem(ds.Tables(0).Rows(0)("Customer_Name"), ds.Tables(0).Rows(0)("Customer_ID")))
+                'Me.ddlCustomerID.Items.Insert(0, New ListItem("NA", ""))
+                Me.ddlCustomerID.SelectedValue = ds.Tables(0).Rows(0)("Customer_ID")
+            End If
+
+            If ds.Tables(0).Rows(0).IsNull("Purpose_ID") = False Then
+                Me.ddlPurpose.Items.Clear()
+                Me.ddlPurpose.Items.Insert(0, New ListItem(ds.Tables(0).Rows(0)("Purpose_Name"), ds.Tables(0).Rows(0)("Purpose_ID")))
+            End If
+
+            Me.ddlSubDivision.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Sub_Division_ID"), "", ds.Tables(0).Rows(0)("Sub_Division_ID"))
+            Me.ddldepartment.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Department_ID"), "", ds.Tables(0).Rows(0)("Department_ID"))
+            Me.txtJobCode.Text = IIf(ds.Tables(0).Rows(0).IsNull("Job_Code"), "", ds.Tables(0).Rows(0)("Job_Code"))
+            Me.txtComment.Text = ds.Tables(0).Rows(0)("Comment")
+            Me.ddlStatus.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Status_ID"), 1, ds.Tables(0).Rows(0)("Status_ID"))
+            ViewState("StatusID") = Me.ddlStatus.SelectedValue
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Prepared_By_ID")) Then
+                Me.ddlPreparedBy.Items.Clear()
+                Me.ddlPreparedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Prepared_EMP_Name"), ds.Tables(0).Rows(0)("Prepared_By_ID")))
+                Me.txtPreparedDate.Text = Format(ds.Tables(0).Rows(0)("Prepared_Date"), "dd/MM/yyyy hh:mm tt")
+                '   Me.txtPreparedComment.Text = IIf(dtMaster.Rows(0).IsNull("Prepared_Comment"), "", dtMaster.Rows(0)("Prepared_Comment"))
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Modified_By_ID")) Then
+                Me.ddlModifiedBy.Items.Clear()
+                Me.ddlModifiedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Modified_Emp_Name"), ds.Tables(0).Rows(0)("Modified_By_ID")))
+                Me.txtModifiedDate.Text = Format(ds.Tables(0).Rows(0)("Modified_Date"), "dd/MM/yyyy hh:mm tt")
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Status_Changed_By_ID")) Then
+                Me.ddlStatusChangedBy.Items.Clear()
+                Me.ddlStatusChangedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Status_Changed_Emp_Name"), ds.Tables(0).Rows(0)("Status_Changed_By_ID")))
+                Me.txtStatusChangedDate.Text = Format(ds.Tables(0).Rows(0)("Status_Changed_Date"), "dd/MM/yyyy hh:mm tt")
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved1_By_ID")) Then
+                Me.ddlApproved1By.Items.Clear()
+                Me.ddlApproved1By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved1_EMP_Name"), ds.Tables(0).Rows(0)("Approved1_By_ID")))
+                Me.txtApproved1Date.Text = Format(ds.Tables(0).Rows(0)("Approved1_Date"), "dd/MM/yyyy hh:mm tt")
+                '  Me.txtApproved1Comment.Text = IIf(dtMaster.Rows(0).IsNull("Approved1_Comment"), "", dtMaster.Rows(0)("Approved1_Comment"))
+                Me.chkApproved1.Checked = True
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved2_By_ID")) Then
+                Me.ddlApproved2By.Items.Clear()
+                Me.ddlApproved2By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved2_EMP_Name"), ds.Tables(0).Rows(0)("Approved2_By_ID")))
+                Me.txtApproved2Date.Text = Format(ds.Tables(0).Rows(0)("Approved2_Date"), "dd/MM/yyyy hh:mm tt")
+                ' Me.txtApproved2Comment.Text = IIf(dtMaster.Rows(0).IsNull("Approved2_Comment"), "", dtMaster.Rows(0)("Approved2_Comment"))
+                Me.chkApproved2.Checked = True
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved3_By_ID")) Then
+                Me.ddlApproved3By.Items.Clear()
+                Me.ddlApproved3By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved3_EMP_Name"), ds.Tables(0).Rows(0)("Approved3_By_ID")))
+                Me.txtApproved3Date.Text = Format(ds.Tables(0).Rows(0)("Approved3_Date"), "dd/MM/yyyy hh:mm tt")
+                ' Me.txtApproved3Comment.Text = IIf(dtMaster.Rows(0).IsNull("Approved3_Comment"), "", dtMaster.Rows(0)("Approved3_Comment"))
+                Me.chkApproved3.Checked = True
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved4_By_ID")) Then
+                Me.ddlApproved4By.Items.Clear()
+                Me.ddlApproved4By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved4_EMP_Name"), ds.Tables(0).Rows(0)("Approved4_By_ID")))
+                Me.txtApproved4Date.Text = Format(ds.Tables(0).Rows(0)("Approved4_Date"), "dd/MM/yyyy hh:mm tt")
+                ' Me.txtApproved4Comment.Text = IIf(dtMaster.Rows(0).IsNull("Approved4_Comment"), "", dtMaster.Rows(0)("Approved4_Comment"))
+                Me.chkApproved4.Checked = True
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved5_By_ID")) Then
+                Me.ddlApproved5By.Items.Clear()
+                Me.ddlApproved5By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved5_EMP_Name"), ds.Tables(0).Rows(0)("Approved5_By_ID")))
+                Me.txtApproved5Date.Text = Format(ds.Tables(0).Rows(0)("Approved5_Date"), "dd/MM/yyyy hh:mm tt")
+                ' Me.txtApproved5Comment.Text = IIf(dtMaster.Rows(0).IsNull("Approved5_Comment"), "", dtMaster.Rows(0)("Approved5_Comment"))
+                Me.chkApproved5.Checked = True
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Received_By_ID")) Then
+                Me.ddlReceivedBy.Items.Clear()
+                Me.ddlReceivedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Received_EMP_Name"), ds.Tables(0).Rows(0)("Received_By_ID")))
+                Me.txtReceivdDate.Text = Format(ds.Tables(0).Rows(0)("Received_Date"), "dd/MM/yyyy hh:mm tt")
+                'Me.txtReceivedComment.Text = IIf(ds.Tables(0).Rows(0).IsNull("Received_Comment"), "", ds.Tables(0).Rows(0)("Received_Comment"))
+                Me.chkReceived.Checked = True
+            End If
+
+            'it's required to show grid footer before grid bind
+            If UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanEdit") And Me.ddlApproved3By.Items.Count = 0 And Request.QueryString("SentTo") = User.Identity.Name Then
+                'if any user has edit rights
+                'can edit till Receiving
+
+                Me.LoadDetailStartupData()
+                Me.gvItemDetail.ShowFooter = True
+                Me.gvOutSourceServiceDetail.ShowFooter = True
+                Me.gvAttachmentDetail.ShowFooter = True
+            Else
+                Me.gvItemDetail.ShowFooter = False
+                Me.gvOutSourceServiceDetail.ShowFooter = False
+                Me.gvAttachmentDetail.ShowFooter = False
+            End If
+
+            Session(txtTransactionID.Text.Trim + "MPRItemDetailTable") = ds.Tables(1)
+            Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable") = ds.Tables(2)
+
+            Dim dt As DataTable = ds.Tables(5)
+            Dim dr As DataRow = dt.NewRow
+            dr("Site_ID") = DBNull.Value
+            dr("Site_Name") = "None"
+            dt.Rows.Add(dr)
+            Session(txtTransactionID.Text.Trim + "Sites") = dt
+
+            Me.LoadMPRItemDetail(ds.Tables(1))
+            Me.LoadMPROutSourceServiceDetail(ds.Tables(2))
+
+            If Me.gvOutSourceServiceDetail.Rows.Count = 1 And Me.gvOutSourceServiceDetail.Rows(0).Visible = False Then
+                Me.chkShowOutsourceService.Visible = True
+                Me.gvOutSourceServiceDetail.Visible = False
+            Else
+                Me.chkShowOutsourceService.Visible = False
+                Me.gvOutSourceServiceDetail.Visible = True
+            End If
+
+            Me.gvForwardSummary.Visible = True
+            Me.gvForwardSummary.DataSource = ds.Tables(3)
+            Me.gvForwardSummary.DataBind()
+
+            Me.gvPOList.Visible = True
+            Me.gvPOList.DataSource = ds.Tables(4)
+            Me.gvPOList.DataBind()
+
+            Me.fillGVAttachmentDetail()
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = "The record couldn't be fetched!"
+            Exit Sub
+        End If
+    End Sub
+
+    Protected Sub txtPHTransactionID_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs)
+        PHTransactionIDChanged()
+    End Sub
+
+    Public Sub PHTransactionIDChanged()
+        Me.ddlCustomerID.Items.Clear()
+        Me.ddlPurpose.Items.Clear()
+        Session(txtTransactionID.Text.Trim + "Sites") = Nothing
+
+        If Me.txtPHTransactionID.Text.Trim = String.Empty Or Me.txtPHTransactionID.Text.ToUpper.StartsWith("PHF") = False Then
+            Me.ddlCustomerID.Items.Insert(0, New ListItem("None", ""))
+            Me.ddlPurpose.Items.Insert(0, New ListItem("None", ""))
+            Me.lblerror.Text = ""
+            Me.gvItemDetail.Columns(9).Visible = False
+            Me.gvOutSourceServiceDetail.Columns(7).Visible = False
+            Exit Sub
+        End If
+
+        Dim rst As Result = LoadPHFData(Me.txtPHTransactionID.Text.Trim)
+
+        If rst.IsSuccessful Then
+            If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                If rst.ResultSet.Tables(0).Rows(0)("Status_ID") = 3 Then
+                    'error if cancelled
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = "The " & Me.txtPHTransactionID.Text & " is cancelled!"
+                    Me.txtPHTransactionID.Text = ""
+                    Exit Sub
+                End If
+
+                If rst.ResultSet.Tables(0).Rows(0)("Purpose_ID") = 3 Then ''Or _ds.Tables(0).Rows(0)("Purpose_ID") = 1 Or _ds.Tables(0).Rows(0)("Purpose_ID") = 7 Or _ds.Tables(0).Rows(0)("Purpose_ID") = 12 Or _ds.Tables(0).Rows(0)("Purpose_ID") = 6 Or _ds.Tables(0).Rows(0)("Purpose_ID") = 21 Or _ds.Tables(0).Rows(0)("Purpose_ID") = 11 Then ' Trouble shooting
+                    If rst.ResultSet.Tables(0).Rows(0).IsNull("Approved5_By_ID") And rst.ResultSet.Tables(0).Rows(0).IsNull("Approved3_By_ID") And rst.ResultSet.Tables(0).Rows(0).IsNull("Approved13_By_ID") Then ''And _ds.Tables(0).Rows(0).IsNull("Approved5_By_ID") And _ds.Tables(0).Rows(0).IsNull("Approved6_By_ID") Then
+                        Me.lblerror.Text = "The " & Me.txtPHTransactionID.Text & " is not yet Approved by 3,5,13!"
+                        Me.txtPHTransactionID.Text = ""
+                        Exit Sub
+                    End If
+                Else 'other than above purposes 
+                    If rst.ResultSet.Tables(0).Rows(0).IsNull("Approved3_By_ID") And rst.ResultSet.Tables(0).Rows(0).IsNull("Approved1_By_ID") And rst.ResultSet.Tables(0).Rows(0).IsNull("Approved6_By_ID") And rst.ResultSet.Tables(0).Rows(0).IsNull("Approved12_By_ID") And rst.ResultSet.Tables(0).Rows(0).IsNull("Approved13_By_ID") Then
+                        Me.lblerror.Text = "The " & Me.txtPHTransactionID.Text & " is not yet Approved 1,3,6,12,13!"
+                        Me.txtPHTransactionID.Text = ""
+                        Exit Sub
+                    End If
+                End If
+
+                If rst.ResultSet.Tables(1).Rows.Count = 0 Then
+                    'error No Site available 
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = "No Sites data found for " & Me.txtPHTransactionID.Text & "; Causes Link detail is cancelled OR No Link detail is entered in the PHF!"
+                    Me.txtPHTransactionID.Text = ""
+                    Exit Sub
+                End If
+
+                Me.SetControlVisibleStatus(True)
+                Dim dt As DataTable = rst.ResultSet.Tables(1)
+                Dim dr As DataRow = dt.NewRow
+                dr("Site_ID") = DBNull.Value
+                dr("Site_Name") = "None"
+                dt.Rows.Add(dr)
+
+                Session(txtTransactionID.Text.Trim + "Sites") = dt
+                LoadDDL(rst)
+
+                Me.LoadMPRItemDetail(CreateMPRItemDetailTable())
+                Me.LoadMPROutSourceServiceDetail(CreateMPROutSourceServiceDetailTable())
+                Me.lblerror.Text = ""
+            Else
+                Me.lblerror.Visible = True
+                Me.lblerror.Text = "No record found for: " & Me.txtPHTransactionID.Text & "!"
+                Me.txtPHTransactionID.Text = ""
+
+                Me.ddlCustomerID.Items.Insert(0, New ListItem("None", ""))
+                Me.ddlPurpose.Items.Insert(0, New ListItem("None", ""))
+
+            End If
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return
+        End If
+    End Sub
+
+    'Protected Sub Add_ItemCategory_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs)
+    '    Try
+    '        Dim ddlItemCategory As DropDownList = CType(sender, DropDownList)
+    '        'Dim txtItem As TextBox = DirectCast(Me.gvItemDetail.FooterRow.FindControl("txtitem"), TextBox)
+    '        'Dim hdnItem As HiddenField = DirectCast(Me.gvItemDetail.FooterRow.FindControl("hdnItemCode"), HiddenField)
+    '        'Dim ddlItemAdd As DropDownList = DirectCast(Me.gvItemDetail.FooterRow.FindControl("ddlItemAdd"), DropDownList)
+    '        'txtItem.Text = ""
+    '        'hdnItem.Value = ""
+
+    '        Dim dt As DataTable
+    '        If ddlItemCategory.SelectedValue = "" Or ddlItemCategory.SelectedValue = "0" Then
+    '            dt = fillddlItemID()
+    '        Else
+    '            Dim rst As Result = FillddlCategoryItem(ddlItemCategory.SelectedValue)
+    '            dt = rst.ResultSet.Tables(0)
+    '        End If
+    '        Session("ItemsByCategory") = dt
+    '        'ddlItemAdd.DataSource = 
+    '        'ddlItemAdd.DataBind()
+
+    '    Catch ex As Exception
+    '        Me.lblerror.Text = ex.ToString
+    '    End Try
+    'End Sub
+
+    Private Sub PopulateBusinessObject()
+
+        MPRBO.TransactionDate = GetMDYDate(Me.txtTransactionDate.Text.Trim)
+        MPRBO.MaterialRequiredDate = GetMDYDate(Me.txtMaterialRequiredDate.Text.Trim)
+        MPRBO.PHTransactionID = Me.txtPHTransactionID.Text.Trim.ToUpper
+
+        MPRBO.CustomerID = IIf(Me.ddlCustomerID.SelectedValue = Nothing, Nothing, Me.ddlCustomerID.SelectedValue)
+        MPRBO.PurposeID = IIf(Me.ddlPurpose.SelectedValue = Nothing, Nothing, Me.ddlPurpose.SelectedValue)
+        MPRBO.SubDivisionID = IIf(Me.ddlSubDivision.SelectedValue = Nothing, Nothing, Me.ddlSubDivision.SelectedValue)
+        MPRBO.DepartmentID = IIf(Me.ddldepartment.SelectedValue = Nothing, Nothing, Me.ddldepartment.SelectedValue)
+        MPRBO.StatusID = Me.ddlStatus.SelectedValue
+        MPRBO.Comment = Me.txtComment.Text.Trim
+        MPRBO.JobCode = Me.txtJobCode.Text.Trim
+
+        If Request.QueryString("OperationMode") = "Add" Then
+            MPRBO.PreparedByID = Me.ddlPreparedBy.SelectedValue
+            MPRBO.PreparedComment = "" 'Me.txtPreparedComment.Text
+            MPRBO.PreparedDate = GetMDYDate(Me.txtPreparedDate.Text)
+        End If
+
+        If Request.QueryString("OperationMode") = "Edit" Then
+            MPRBO.MaterialProcurementRequestID = ViewState("MPRID")
+            MPRBO.TransactionID = Me.txtTransactionID.Text.Trim
+
+            If Me.ddlModifiedBy.Items.Count > 0 Then
+                MPRBO.ModifiedByID = Me.ddlModifiedBy.SelectedValue
+                MPRBO.ModifiedDate = GetMDYDate(Me.txtModifiedDate.Text)
+            End If
+
+            If Not ViewState("StatusID") = Me.ddlStatus.SelectedValue Then
+                MPRBO.StatusChangedByID = User.Identity.Name
+                MPRBO.StatusChangedDate = DateTime.Now
+
+            ElseIf Me.ddlStatusChangedBy.Items.Count > 0 Then
+                MPRBO.StatusChangedByID = Me.ddlStatusChangedBy.SelectedValue
+                MPRBO.StatusChangedDate = GetMDYDate(Me.txtStatusChangedDate.Text)
+            End If
+
+            If Me.ddlApproved1By.Items.Count > 0 Then
+                MPRBO.Approved1ByID = Me.ddlApproved1By.SelectedValue
+                MPRBO.Approved1Date = GetMDYDate(Me.txtApproved1Date.Text)
+                MPRBO.Approved1Comment = "" 'Me.txtApproved1Comment.Text
+                MPRBO.IsApproved1Approved = Me.chkApproved1.Checked
+            End If
+
+            If Me.ddlApproved2By.Items.Count > 0 Then
+                MPRBO.Approved2ByID = Me.ddlApproved2By.SelectedValue
+                MPRBO.Approved2Date = GetMDYDate(Me.txtApproved2Date.Text)
+                MPRBO.Approved2Comment = "" 'Me.txtApproved2Comment.Text
+                MPRBO.IsApproved2Approved = Me.chkApproved2.Checked
+            End If
+
+            If Me.ddlApproved3By.Items.Count > 0 Then
+                MPRBO.Approved3ByID = Me.ddlApproved3By.SelectedValue
+                MPRBO.Approved3Date = GetMDYDate(Me.txtApproved3Date.Text)
+                MPRBO.Approved3Comment = "" 'Me.txtApproved3Comment.Text
+                MPRBO.IsApproved3Approved = Me.chkApproved3.Checked
+            End If
+
+            If Me.ddlApproved4By.Items.Count > 0 Then
+                MPRBO.Approved4ByID = Me.ddlApproved4By.SelectedValue
+                MPRBO.Approved4Date = GetMDYDate(Me.txtApproved4Date.Text)
+                MPRBO.Approved4Comment = "" 'Me.txtApproved4Comment.Text
+                MPRBO.IsApproved4Approved = Me.chkApproved4.Checked
+            End If
+
+            If Me.ddlApproved5By.Items.Count > 0 Then
+                MPRBO.Approved5ByID = Me.ddlApproved5By.SelectedValue
+                MPRBO.Approved5Date = GetMDYDate(Me.txtApproved5Date.Text)
+                MPRBO.Approved5Comment = "" 'Me.txtApproved5Comment.Text
+                MPRBO.IsApproved5Approved = Me.chkApproved5.Checked
+            End If
+
+            If Me.ddlReceivedBy.Items.Count > 0 Then
+                MPRBO.ReceivedByID = Me.ddlReceivedBy.SelectedValue
+                MPRBO.ReceivedDate = GetMDYDate(Me.txtReceivdDate.Text)
+                MPRBO.ReceivedComment = "" 'Me.txtApproved3Comment.Text
+                MPRBO.IsReceivedApproved = Me.chkReceived.Checked
+            End If
+        End If
+    End Sub
+
+    Protected Sub btnSubmit_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim rst As Result
+        Try
+            '' Verify whther Item detail exists     
+            'Dim dt As DataTable = Session("MPRItemDetailTable")
+            'If dt.Rows.Count < 1 Then
+            '    lblerror.Visible = True
+            '    lblerror.Text = "Item detail not entered!"
+            '    Return
+            'Else
+            '    lblerror.Visible = False
+            '    lblerror.Text = ""
+            'End If
+
+            '' Verify whther OutSource Service detail exists
+            'Dim dt2 As DataTable = Session("OutSourceServiceDetailTable")
+            'If dt2.Rows.Count < 1 Then
+            '    lblerror.Visible = True
+            '    lblerror.Text = "OutSource Service detail not entered!"
+            '    Return
+            'Else
+            '    lblerror.Visible = False
+            '    lblerror.Text = ""
+            'End If
+
+            If Request.QueryString("OperationMode") = "Add" Then
+                Me.SetMasterValidatorsEnableStatus(True)
+                'Page.Validate()
+
+                If Page.IsValid = True Then
+                    PopulateBusinessObject()
+
+                    rst = Me.MPRBO.InsertRecord(Session(txtTransactionID.Text.Trim + "MPRItemDetailTable"), Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable"), User.Identity.Name, MPRFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Session(txtTransactionID.Text.Trim + "MPRItemDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "Attachments") = Nothing
+                        Session("ItemCategory") = Nothing
+                        Session("ItemsByCategory") = Nothing
+                        Session("Nature") = Nothing
+                        Session("OutSourceService") = Nothing
+                        Session(txtTransactionID.Text.Trim + "Sites") = Nothing
+
+                        Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel31, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+                        Response.Redirect("MaterialProcurementRequestList.aspx")
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return
+                    End If
+                End If
+            End If
+
+            If Request.QueryString("OperationMode") = "Edit" Then
+
+                If ViewState("isForwardOnly") = 1 Then
+                    If Request.QueryString("MPRID") Is Nothing Then
+                        Response.Write("<Script Language=JavaScript>alert('Couldn't find MPR ID in Query String!')</Script>")
+                        Exit Sub
+                    End If
+
+                    rst = Me.MPRBO.InsertForwardRecord(User.Identity.Name, Request.QueryString("MPRID"), MPRFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Response.Redirect("MaterialProcurementRequestList.aspx")
+                        Return
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Exit Sub
+                    End If
+                End If
+
+                Me.SetMasterValidatorsEnableStatus(True)
+                'Page.Validate()
+
+                If Page.IsValid = True Then
+                    PopulateBusinessObject()
+                    rst = Me.MPRBO.UpdateRecord(Session(txtTransactionID.Text.Trim + "MPRItemDetailTable"), Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable"), User.Identity.Name, MPRFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text, hdnMPRID.Value, hdnMPRSD.Value)
+
+                    If rst.IsSuccessful Then
+                        Session(txtTransactionID.Text.Trim + "MPRItemDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "Attachments") = Nothing
+                        Session("ItemCategory") = Nothing
+                        Session("ItemsByCategory") = Nothing
+                        Session("Nature") = Nothing
+                        Session("OutSourceService") = Nothing
+                        Session(txtTransactionID.Text.Trim + "Sites") = Nothing
+
+                        Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel31, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+                        Response.Redirect("MaterialProcurementRequestList.aspx")
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return
+                    End If
+                End If
+            End If
+
+        Catch ex As Exception
+            Me.lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Protected Sub LoadSignatories()
+
+        If UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanEdit") And Request.QueryString("SentTo") = User.Identity.Name And Me.ddlApproved1By.Items.Count = 0 And Me.ddlApproved4By.Items.Count = 0 And Me.ddlApproved3By.Items.Count = 0 Then
+            'if an user has edit rightsm can edit till Receiving
+            Me.SetControlsEnableStatus(True)
+            Me.ddlModifiedBy.Items.Clear()
+            Me.ddlModifiedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtModifiedDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlModifiedBy.Enabled = True
+        End If
+
+        If UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanChangeStatus") Then
+            Me.ddlStatus.Enabled = True
+        Else
+            Me.ddlStatus.Enabled = False
+        End If
+
+        If Me.ddlApproved1By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanApprove1") Then
+            Me.ddlApproved1By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtApproved1Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlApproved1By.Enabled = True
+            Me.chkApproved1.Enabled = True
+            '   Me.txtApproved1Comment.ReadOnly = False
+
+        ElseIf Me.ddlApproved2By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanApprove2") Then
+            Me.ddlApproved2By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtApproved2Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlApproved2By.Enabled = True
+            Me.chkApproved2.Enabled = True
+            '  Me.txtApproved2Comment.ReadOnly = False
+
+        ElseIf Me.ddlApproved3By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanApprove3") Then
+            Me.ddlApproved3By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtApproved3Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlApproved3By.Enabled = True
+            Me.chkApproved3.Enabled = True
+            '  Me.txtApproved3Comment.ReadOnly = False
+
+        ElseIf Me.ddlApproved4By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanApprove4") Then
+            Me.ddlApproved4By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtApproved4Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlApproved4By.Enabled = True
+            Me.chkApproved4.Enabled = True
+            '  Me.txtApproved4Comment.ReadOnly = False
+
+        ElseIf Me.ddlApproved5By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanApprove5") Then
+            Me.ddlApproved5By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtApproved5Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlApproved5By.Enabled = True
+            Me.chkApproved5.Enabled = True
+            '  Me.txtApproved5Comment.ReadOnly = False
+
+            'ElseIf Me.ddlReceivedBy.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanReceive") And User.Identity.Name = Me.ddlPreparedBy.SelectedValue Then
+            '    Me.ddlReceivedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            '    Me.txtReceivdDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            '    Me.ddlReceivedBy.Enabled = True
+            '    Me.chkReceived.Enabled = True
+            '    ' Me.txtApproved3Comment.ReadOnly = False
+        ElseIf Me.ddlReceivedBy.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanReceive") And User.Identity.Name = Me.ddlPreparedBy.SelectedValue And Me.ddlApproved3By.Items.Count > 0 Or Me.ddlApproved5By.Items.Count > 0 Then
+            Me.ddlReceivedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtReceivdDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlReceivedBy.Enabled = True
+            Me.chkReceived.Enabled = True
+            ' Me.txtApproved3Comment.ReadOnly = False
+        Else ' in case of view right
+            If UtilityMethods.IsRightAllowed(Session("UserRights"), MPRFormID, "CanEdit") = False Then
+                ViewState("isForwardOnly") = 1
+                Me.SetControlsEnableStatus(False)
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvAttachmentDetail.RowCommand
+        Dim rst As Result
+        Dim fileName As String
+
+        If e.CommandName.Equals("Add") Then
+
+            Dim ddlMPRAttachmentType As DropDownList = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("ddlMPRAttachmentTypeAdd"), DropDownList)
+            Dim rfvMPRAttachmentType As RequiredFieldValidator = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("rfvMPRAttachmentTypeAdd"), RequiredFieldValidator)
+            rfvMPRAttachmentType.Enabled = True
+
+            Dim fuAttachment As FileUpload = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("fuAttachmentAdd"), FileUpload)
+            Dim rfvAttachment As RequiredFieldValidator = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("rfvAttachmentAdd"), RequiredFieldValidator)
+            rfvAttachment.Enabled = True
+
+            Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+            Dim companyid As Integer = UserProfileInfo.GetProfile.CompanyID.ToString
+            'Page.Validate()
+            If Page.IsValid = True Then
+                Me.MPRBO.MaterialProcurementRequestID = ViewState("MPRID")
+                Me.MPRBO.MPRAttachmentTypeID = ddlMPRAttachmentType.SelectedValue
+                Me.MPRBO.AttachmentRefNo = txtAttachmentRefNo.Text.Trim
+
+                If fuAttachment.HasFile Then
+                    'set filename= "-SVF.doc" AttachmentDetailID will be set in SP after insert
+                    fileName = ddlMPRAttachmentType.SelectedItem.Text & System.IO.Path.GetExtension(fuAttachment.PostedFile.FileName)
+                    Me.MPRBO.Attachment = fileName
+                    Me.MPRBO.TransactionID = String.Concat(companyid, "-", Me.txtTransactionID.Text.Trim)
+
+                    rst = Me.MPRBO.InsertAttachmentRecord()
+
+                    If rst.IsSuccessful Then
+                        'rst gets fname as "MPR080900001-ADID-SVF.doc"
+                        fileName = String.Concat(companyid, "-", Me.txtTransactionID.Text & "-" & rst.Identity & "-" & fileName)
+                        Dim SaveLocation As String = Server.MapPath("~/Procurement/MPRAttachment") & "\" & fileName
+                        fuAttachment.PostedFile.SaveAs(SaveLocation)
+
+                        Me.lblerror.Visible = False
+                        Me.lblerror.Text = ""
+                        Me.gvAttachmentDetail.EditIndex = -1
+                        Me.fillGVAttachmentDetail()
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                    End If
+
+                Else
+                    Response.Write("<Script Language=JavaScript>alert('Please select a file to upload!')</Script>")
+                    Exit Sub
+                End If
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs) Handles gvAttachmentDetail.RowEditing
+        Me.gvAttachmentDetail.ShowFooter = False
+        Me.gvAttachmentDetail.EditIndex = e.NewEditIndex
+        Me.fillGVAttachmentDetail()
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs) Handles gvAttachmentDetail.RowUpdating
+        Dim rst As Result
+
+        Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.Rows(e.RowIndex).FindControl("txtAttachmentRefNoEdit"), TextBox)
+
+        Me.MPRBO.MPRAttachmentDetailID = Me.gvAttachmentDetail.DataKeys(e.RowIndex).Values(0).ToString()
+        Me.MPRBO.MaterialProcurementRequestID = ViewState("MPRID")
+        Me.MPRBO.AttachmentRefNo = txtAttachmentRefNo.Text.Trim
+
+        rst = Me.MPRBO.UpdateAttachmentRecord()
+
+        If rst.IsSuccessful Then
+            Me.lblerror.Visible = False
+            Me.lblerror.Text = ""
+            Me.gvAttachmentDetail.ShowFooter = True
+            Me.gvAttachmentDetail.EditIndex = -1
+            Me.fillGVAttachmentDetail()
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs) Handles gvAttachmentDetail.RowCancelingEdit
+        Me.gvAttachmentDetail.ShowFooter = True
+        Me.gvAttachmentDetail.EditIndex = -1
+        Me.fillGVAttachmentDetail()
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs) Handles gvAttachmentDetail.RowDeleting
+        Dim rst As Result
+
+        'Dim hlAttachmentView As HyperLink = DirectCast(Me.gvAttachmentDetail.Rows(e.RowIndex).FindControl("hlAttachmentView"), HyperLink)
+
+        Dim fileName As String = Me.gvAttachmentDetail.Rows(e.RowIndex).Cells(5).Text
+        Me.MPRBO.MPRAttachmentDetailID = Me.gvAttachmentDetail.DataKeys(e.RowIndex).Values(0).ToString()
+        rst = Me.MPRBO.DeleteAttachmentRecord()
+
+        If rst.IsSuccessful Then
+            System.IO.File.Delete(Server.MapPath("/Procurement/MPRAttachment") & "\" & fileName) 'deleting file
+
+            Me.lblerror.Visible = False
+            Me.lblerror.Text = ""
+            Me.gvAttachmentDetail.ShowFooter = True
+            Me.gvAttachmentDetail.EditIndex = -1
+            Me.fillGVAttachmentDetail()
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+
+    End Sub
+
+    Protected Sub gvItemDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+        If e.CommandName.Equals("Add") Then
+            hdnMPRID.Value = True
+
+            Dim txtItem As TextBox = DirectCast(Me.gvItemDetail.FooterRow.FindControl("txtitem"), TextBox)
+            Dim hdnItem As HiddenField = DirectCast(Me.gvItemDetail.FooterRow.FindControl("hdnItemCode"), HiddenField)
+
+            'If txtItem.Text = "" Then
+            '    Exit Sub
+            'End If
+            'DirectCast(CType(sender, TextBox).Text.Substring(CType(sender, TextBox).Text.IndexOf("- ") + 1).Trim, TextBox)
+
+            'Dim hdnItem As HiddenField = hdnItemCode
+            'DirectCast(Me.gvItemDetail.FooterRow.FindControl("hdnItemCode"), HiddenField)
+            'Dim ddlItemAdd As DropDownList = DirectCast(Me.gvItemDetail.FooterRow.FindControl("ddlItemAdd"), DropDownList)
+            'Dim rfvItem As RequiredFieldValidator = DirectCast(Me.gvItemDetail.FooterRow.FindControl("rfvItemAdd"), RequiredFieldValidator)
+            'rfvItem.Enabled = True
+            'Dim ItemID As String = txtItem.Text.Substring(txtItem.Text.IndexOf("-- ") + 2).Trim
+            'CType(sender, TextBox).Text.Substring(CType(sender, TextBox).Text.IndexOf("-- ") + 2).Trim.ToString()
+
+            If IsItemValid(hdnItem.Value) = False Then
+                Me.lblerror.Text = "The item does not exist in the inventory!"
+                Exit Sub
+            End If
+
+            Dim txtItemDescriptionAdd As TextBox = DirectCast(Me.gvItemDetail.FooterRow.FindControl("txtItemDescriptionAdd"), TextBox)
+            Dim txtItemQuantityAdd As TextBox = DirectCast(Me.gvItemDetail.FooterRow.FindControl("txtItemQuantityAdd"), TextBox)
+            'Dim rfvItemQuantity As RequiredFieldValidator = DirectCast(Me.gvItemDetail.FooterRow.FindControl("rfvItemQuantityAdd"), RequiredFieldValidator)
+            'Dim revItemQuantity As RegularExpressionValidator = DirectCast(Me.gvItemDetail.FooterRow.FindControl("revItemQuantityAdd"), RegularExpressionValidator)
+            'revItemQuantity.Enabled = True
+            'rfvItemQuantity.Enabled = True
+
+            Dim ddlNatureAdd As DropDownList = DirectCast(Me.gvItemDetail.FooterRow.FindControl("ddlNatureAdd"), DropDownList)
+            'Dim rfvNature As RequiredFieldValidator = DirectCast(Me.gvItemDetail.FooterRow.FindControl("rfvNatureAdd"), RequiredFieldValidator)
+            'rfvNature.Enabled = True
+
+            Dim ddlSite As DropDownList = DirectCast(Me.gvItemDetail.FooterRow.FindControl("ddlItemSiteAdd"), DropDownList)
+
+            'Page.Validate()
+            'If Page.IsValid Then
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "MPRItemDetailTable")
+
+            If Me.gvItemDetail.Rows(0).Visible = False Then
+                dt.Rows.Clear()
+            End If
+
+            Dim dr As DataRow = dt.NewRow()
+            'Me.PopulateRow(dr, ViewState("MPRItemDetailID") + 1)
+
+            dr("MPR_Item_Detail_ID") = ViewState("MPRItemDetailID") + 1
+            dr("Item_ID") = hdnItem.Value
+            dr("Item_Name") = txtItem.Text.Substring(0, txtItem.Text.IndexOf(" --")).Trim
+            dr("Item_Description") = txtItemDescriptionAdd.Text.Trim
+            dr("Quantity") = txtItemQuantityAdd.Text
+            dr("Nature") = ddlNatureAdd.SelectedItem.Text
+            dr("Nature_ID") = ddlNatureAdd.SelectedValue
+
+            If ddlSite.SelectedValue <> Nothing Then
+                dr("Site_Name") = ddlSite.SelectedItem.Text
+                dr("Site_ID") = ddlSite.SelectedValue
+            End If
+
+            dt.Rows.Add(dr)
+            dt.AcceptChanges()
+
+            ViewState("MPRItemDetailID") = ViewState("MPRItemDetailID") + 1
+            Session(txtTransactionID.Text.Trim + "MPRItemDetailTable") = dt
+
+            Me.gvItemDetail.DataSource = dt
+            Me.gvItemDetail.DataBind()
+            'End If
+        End If
+    End Sub
+
+    Protected Sub gvItemDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs)
+        hdnMPRID.Value = True
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "MPRItemDetailTable")
+
+        Me.gvItemDetail.ShowFooter = False
+        Me.gvItemDetail.EditIndex = e.NewEditIndex
+        LoadMPRItemDetail(dt)
+
+    End Sub
+
+    Protected Sub gvItemDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs)
+        hdnMPRID.Value = True
+
+        'Dim ddlItemEdit As DropDownList = DirectCast(Me.gvItemDetail.Rows(e.RowIndex).FindControl("ddlItemEdit"), DropDownList)
+        'Dim rfvItem As RequiredFieldValidator = DirectCast(Me.gvItemDetail.Rows(e.RowIndex).FindControl("rfvItemEdit"), RequiredFieldValidator)
+        'rfvItem.Enabled = True
+
+        Dim txtItemDescriptionEdit As TextBox = DirectCast(Me.gvItemDetail.Rows(e.RowIndex).FindControl("txtItemDescriptionEdit"), TextBox)
+        Dim txtItemQuantityEdit As TextBox = DirectCast(Me.gvItemDetail.Rows(e.RowIndex).FindControl("txtItemQuantityEdit"), TextBox)
+        'Dim rfvItemQuantity As RequiredFieldValidator = DirectCast(Me.gvItemDetail.Rows(e.RowIndex).FindControl("rfvItemQuantityEdit"), RequiredFieldValidator)
+        'Dim revItemQuantity As RegularExpressionValidator = DirectCast(Me.gvItemDetail.Rows(e.RowIndex).FindControl("revItemQuantityEdit"), RegularExpressionValidator)
+        'revItemQuantity.Enabled = True
+        'rfvItemQuantity.Enabled = True
+
+        Dim ddlNatureEdit As DropDownList = DirectCast(Me.gvItemDetail.Rows(e.RowIndex).FindControl("ddlNatureEdit"), DropDownList)
+        'Dim rfvNature As RequiredFieldValidator = DirectCast(Me.gvItemDetail.Rows(e.RowIndex).FindControl("rfvNatureEdit"), RequiredFieldValidator)
+        'rfvNature.Enabled = True
+
+        Dim ddlSite As DropDownList = DirectCast(Me.gvItemDetail.Rows(e.RowIndex).FindControl("ddlItemSiteEdit"), DropDownList)
+
+        'Page.Validate()
+        If Page.IsValid Then
+            ViewState("Selected_MPRItemDetailID") = Me.gvItemDetail.DataKeys(e.RowIndex).Values(0).ToString()
+
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "MPRItemDetailTable")
+            Dim dr() As DataRow = dt.Select("MPR_Item_Detail_ID=" + ViewState("Selected_MPRItemDetailID"))
+
+            dr(0)("MPR_Item_Detail_ID") = ViewState("Selected_MPRItemDetailID")
+            'dr(0)("Item_ID") = ddlItemEdit.SelectedValue
+            'dr(0)("Item_Name") = ddlItemEdit.SelectedItem.Text
+            dr(0)("Item_Description") = txtItemDescriptionEdit.Text.Trim
+            dr(0)("Quantity") = txtItemQuantityEdit.Text
+            dr(0)("Nature") = ddlNatureEdit.SelectedItem.Text
+            dr(0)("Nature_ID") = ddlNatureEdit.SelectedValue
+            dr(0)("Site_Name") = IIf(ddlSite.SelectedValue = Nothing, DBNull.Value, ddlSite.SelectedItem.Text)
+            dr(0)("Site_ID") = IIf(ddlSite.SelectedValue = Nothing, DBNull.Value, ddlSite.SelectedValue)
+
+
+            'Me.PopulateRowEdit(drows(0), Me._MPRItemDetailID, e)
+            dt.AcceptChanges()
+
+            Session(txtTransactionID.Text.Trim + "MPRItemDetailTable") = dt
+            Me.gvItemDetail.ShowFooter = True
+            Me.gvItemDetail.EditIndex = -1
+            Me.gvItemDetail.DataSource = dt
+            Me.gvItemDetail.DataBind()
+
+        End If
+    End Sub
+
+    Protected Sub gvItemDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs) Handles gvItemDetail.RowCancelingEdit
+        Me.gvItemDetail.ShowFooter = True
+        Me.gvItemDetail.EditIndex = -1
+
+        Me.gvItemDetail.DataSource = Session(txtTransactionID.Text.Trim + "MPRItemDetailTable")
+        Me.gvItemDetail.DataBind()
+    End Sub
+
+    'Protected Sub gvItemDetail_RowDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewRowEventArgs) Handles gvItemDetail.RowDataBound
+    '    If e.Row.RowType = DataControlRowType.Footer Then
+    '        Dim ddlCategory = CType(e.Row.FindControl("ddlCategoryAdd"), DropDownList)
+    '        ddlCategory.AutoPostBack = True
+    '        AddHandler ddlCategory.SelectedIndexChanged, AddressOf Add_ItemCategory_SelectedIndexChanged
+
+    '    End If
+    'End Sub
+
+    Protected Sub gvItemDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs) Handles gvItemDetail.RowDeleting
+        hdnMPRID.Value = True
+        'ViewState("Selected_MPRItemDetailID") = Me.gvItemDetail.DataKeys(e.RowIndex).Values(0).ToString()
+
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "MPRItemDetailTable")
+        'Dim dr() As DataRow = dt.Select("MPR_Item_Detail_ID=" & ViewState("Selected_MPRItemDetailID"))
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(txtTransactionID.Text.Trim + "MPRItemDetailTable") = dt
+        Me.LoadMPRItemDetail(dt)
+
+    End Sub
+
+    Protected Sub gvOutSourceServiceDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+        If e.CommandName.Equals("Add") Then
+            hdnMPRSD.Value = True
+            Dim ddlOutsourceService As DropDownList = DirectCast(Me.gvOutSourceServiceDetail.FooterRow.FindControl("ddlOutsourceServiceAdd"), DropDownList)
+            'Dim rfvOutsourceService As RequiredFieldValidator = DirectCast(Me.gvOutSourceServiceDetail.FooterRow.FindControl("rfvOutsourceServiceAdd"), RequiredFieldValidator)
+            'rfvOutsourceService.Enabled = True
+
+            Dim txtServiceDescription As TextBox = DirectCast(Me.gvOutSourceServiceDetail.FooterRow.FindControl("txtServiceDescriptionAdd"), TextBox)
+
+            Dim txtServiceQuantity As TextBox = DirectCast(Me.gvOutSourceServiceDetail.FooterRow.FindControl("txtServiceQuantityAdd"), TextBox)
+            'Dim rfvServiceQuantity As RequiredFieldValidator = DirectCast(Me.gvOutSourceServiceDetail.FooterRow.FindControl("rfvServiceQuantityAdd"), RequiredFieldValidator)
+            'Dim revServiceQuantity As RegularExpressionValidator = DirectCast(Me.gvOutSourceServiceDetail.FooterRow.FindControl("revServiceQuantityAdd"), RegularExpressionValidator)
+            'revServiceQuantity.Enabled = True
+            'rfvServiceQuantity.Enabled = True
+
+            Dim ddlServiceSite As DropDownList = DirectCast(Me.gvOutSourceServiceDetail.FooterRow.FindControl("ddlServiceSiteAdd"), DropDownList)
+
+            'Page.Validate()
+            If Page.IsValid Then
+                Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable")
+
+                If Me.gvOutSourceServiceDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                Dim dr As DataRow = dt.NewRow()
+                dr("MPR_Outsource_Service_Detail_ID") = ViewState("MPROutsourceServiceDetailID") + 1
+                dr("Outsource_Service_Name") = ddlOutsourceService.SelectedItem.Text
+                dr("Outsource_Service_ID") = ddlOutsourceService.SelectedValue
+                dr("Service_Description") = txtServiceDescription.Text.Trim
+                dr("Quantity") = txtServiceQuantity.Text.Trim
+
+                If ddlServiceSite.SelectedValue <> Nothing Then
+                    dr("Site_Name") = ddlServiceSite.SelectedItem.ToString
+                    dr("Site_ID") = ddlServiceSite.SelectedValue
+                End If
+
+                'Me.PopulateOutSourceServiceDetailTableRow(dr, ViewState("MPROutsourceServiceDetailID") + 1)
+                dt.Rows.Add(dr)
+                dt.AcceptChanges()
+
+                ViewState("MPROutsourceServiceDetailID") = ViewState("MPROutsourceServiceDetailID") + 1
+                Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable") = dt
+
+                Me.gvOutSourceServiceDetail.DataSource = dt
+                Me.gvOutSourceServiceDetail.DataBind()
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvOutSourceServiceDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs)
+        hdnMPRSD.Value = True
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable")
+
+        Me.gvOutSourceServiceDetail.ShowFooter = False
+        Me.gvOutSourceServiceDetail.EditIndex = e.NewEditIndex
+        LoadMPROutSourceServiceDetail(dt)
+
+    End Sub
+
+    Protected Sub gvOutSourceServiceDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs) Handles gvOutSourceServiceDetail.RowUpdating
+        hdnMPRSD.Value = True
+        Dim ddlOutsourceService As DropDownList = DirectCast(Me.gvOutSourceServiceDetail.Rows(e.RowIndex).FindControl("ddlOutsourceServiceEdit"), DropDownList)
+        'Dim rfvOutsourceService As RequiredFieldValidator = DirectCast(Me.gvOutSourceServiceDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceEdit"), RequiredFieldValidator)
+        'rfvOutsourceService.Enabled = True
+
+        Dim txtServiceDescription As TextBox = DirectCast(Me.gvOutSourceServiceDetail.Rows(e.RowIndex).FindControl("txtServiceDescriptionEdit"), TextBox)
+
+        Dim txtServiceQuantity As TextBox = DirectCast(Me.gvOutSourceServiceDetail.Rows(e.RowIndex).FindControl("txtServiceQuantityEdit"), TextBox)
+        'Dim rfvServiceQuantity As RequiredFieldValidator = DirectCast(Me.gvOutSourceServiceDetail.Rows(e.RowIndex).FindControl("rfvServiceQuantityEdit"), RequiredFieldValidator)
+        'Dim revServiceQuantity As RegularExpressionValidator = DirectCast(Me.gvOutSourceServiceDetail.Rows(e.RowIndex).FindControl("revServiceQuantityEdit"), RegularExpressionValidator)
+        'revServiceQuantity.Enabled = True
+        'rfvServiceQuantity.Enabled = True
+
+        Dim ddlServiceSite As DropDownList = DirectCast(Me.gvOutSourceServiceDetail.Rows(e.RowIndex).FindControl("ddlServiceSiteEdit"), DropDownList)
+
+        'Page.Validate()
+        If Page.IsValid Then
+            ViewState("Selected_MPROursourceServiceDetailID") = Me.gvOutSourceServiceDetail.DataKeys(e.RowIndex).Values(0).ToString()
+            'Me._MPROutsourceServiceDetailID = ViewState("Selected_MPROursourceServiceDetailID")
+
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable")
+            Dim dr() As DataRow = dt.Select("MPR_Outsource_Service_Detail_ID=" + ViewState("Selected_MPROursourceServiceDetailID"))
+
+            dr(0)("MPR_Outsource_Service_Detail_ID") = ViewState("Selected_MPROursourceServiceDetailID")
+            dr(0)("Outsource_Service_Name") = ddlOutsourceService.SelectedItem.Text
+            dr(0)("Outsource_Service_ID") = ddlOutsourceService.SelectedValue
+            dr(0)("Service_Description") = txtServiceDescription.Text.Trim
+            dr(0)("Quantity") = txtServiceQuantity.Text
+            dr(0)("Site_Name") = IIf(ddlServiceSite.SelectedValue = Nothing, DBNull.Value, ddlServiceSite.SelectedItem.Text)
+            dr(0)("Site_ID") = IIf(ddlServiceSite.SelectedValue = Nothing, DBNull.Value, ddlServiceSite.SelectedValue)
+
+            'If ddlServiceSite.SelectedValue <> Nothing Then
+            '    dr(0)("Site_Name") = ddlServiceSite.SelectedItem.ToString
+            '    dr(0)("Site_ID") = ddlServiceSite.SelectedValue
+            'End If
+
+            dt.AcceptChanges()
+
+            Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable") = dt
+            Me.gvOutSourceServiceDetail.ShowFooter = True
+            Me.gvOutSourceServiceDetail.EditIndex = -1
+            Me.gvOutSourceServiceDetail.DataSource = dt
+            Me.gvOutSourceServiceDetail.DataBind()
+        End If
+    End Sub
+
+    Protected Sub gvOutSourceServiceDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs) Handles gvOutSourceServiceDetail.RowCancelingEdit
+        Me.gvOutSourceServiceDetail.ShowFooter = True
+        Me.gvOutSourceServiceDetail.EditIndex = -1
+
+        Me.gvOutSourceServiceDetail.DataSource = Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable")
+        Me.gvOutSourceServiceDetail.DataBind()
+    End Sub
+
+    Protected Sub gvOutSourceServiceDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs) Handles gvOutSourceServiceDetail.RowDeleting
+        hdnMPRSD.Value = True
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable")
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(txtTransactionID.Text.Trim + "OutSourceServiceDetailTable") = dt
+        LoadMPROutSourceServiceDetail(dt)
+
+    End Sub
+
+    Protected Sub lbtnPHTransactionID_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles lbtnPHTransactionID.Click
+        'ViewState("click") = ViewState("click") + 1
+        'ClientScript.RegisterStartupScript(Me.GetType, ViewState("click"), "window.open('/PMS/Transactions/ProjectHandover.aspx?OperationMode=Edit&PHTransactionID=" & Me.txtPHTransactionID.Text & "&UserID=" & User.Identity.Name & "')", True)
+        Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel43, Me.GetType(), "click", "window.open('../../PMS/Transactions/ProjectHandover.aspx?OperationMode=Edit&PHTransactionID=" & Me.txtPHTransactionID.Text & "')", True)
+
+    End Sub
+
+    Function IsItemValid(ByVal ItemID As String) As Boolean
+        Dim dt As DataTable
+        dt = HttpContext.Current.Session("ItemsByCategory")
+
+        'If dt Is Nothing Then
+        '    fillddlItemID()
+        '    dt = CType(Session("ItemsByCategory"), DataTable)
+        'End If
+
+        Dim foundRows As DataRow() = dt.Select("Item_ID='" & ItemID & "'", "", DataViewRowState.OriginalRows)
+        
+        If foundRows.Length <= 0 Then
+            Return False
+        Else
+            Return True
+        End If
+    End Function
+
+    Public Sub txtitem_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim hdnItemCode As HiddenField
+        hdnItemCode = CType(Me.gvItemDetail.FooterRow.FindControl("hdnItemCode"), HiddenField)
+
+        Dim ItemID As String = CType(sender, TextBox).Text.Substring(CType(sender, TextBox).Text.IndexOf("-- ") + 2).Trim
+
+        If ItemID <> "" Then
+            If IsItemValid(ItemID) Then
+                hdnItemCode.Value = ItemID.Trim.ToUpper
+                Me.lblerror.Text = ""
+            Else
+                Me.lblerror.Text = "The item does not exist in the inventory!"
+                Exit Sub
+            End If
+        End If
+    End Sub
+
+    <WebMethod()> _
+   <Script.Services.ScriptMethod()> _
+Public Shared Function GetItemList( _
+ByVal prefixText As String, _
+ByVal count As Integer) As String()
+        Dim dt As DataTable
+        Dim dv As DataView
+        Dim suggestions As List(Of String) = New List(Of String)
+        dt = HttpContext.Current.Session("ItemsByCategory")
+
+        If dt Is Nothing Then
+            Dim _obj As New MaterialProcurementRequestBusinessObject
+            dt = _obj.GetItemMasterData("").Tables(0)
+            HttpContext.Current.Session("ItemsByCategory") = dt
+        End If
+
+        If Not dt Is Nothing Then
+            dv = dt.Copy.DefaultView
+            'dv.RowFilter = "Name like  '%" & prefixText & "%'"
+            dv.RowFilter = "Name like  '%" & prefixText & "%' OR Item_ID Like '%" & prefixText & "%'"
+
+            'dv.RowFilter = "Item_ID '" & prefixText & "%'"
+            dv.Sort = "Name Asc"
+
+            Dim c As String = prefixText.First()
+            Dim Num As Double
+            Dim isNum As Boolean = Double.TryParse(c, Num)
+            Dim indx As Integer = 0
+            For Each dvr As DataRowView In dv
+
+                If indx <= count Then
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + "  ---  " + dvr.Item("Item_ID"), dvr.Item("Item_ID")))
+                    indx += 1
+                End If
+
+            Next
+        End If
+        Return suggestions.ToArray()
+    End Function
+
+    Protected Sub chkShowOutsourceService_CheckedChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles chkShowOutsourceService.CheckedChanged
+        'If Request.QueryString("operationmode") = "edit" Then
+        If chkShowOutsourceService.Checked Then
+            Me.gvOutSourceServiceDetail.Visible = True
+        Else
+            Me.gvOutSourceServiceDetail.Visible = False
+        End If
+        'End If
+
+        'If Request.QueryString("OperationMode") = "Add" Then
+        '    If chkShowOutsourceService.Checked Then
+        '        Me.gvOutSourceServiceDetail.Visible = True
+        '    Else
+        '        Me.gvOutSourceServiceDetail.Visible = False
+        '    End If
+        'Else
+        '    If chkShowOutsourceService.Checked Then
+        '        gvOutSourceServiceDetail.Visible = False
+        '    Else
+        '        gvOutSourceServiceDetail.Visible = True
+        '    End If
+        'End If
+
+    End Sub
+
+#End Region
+
+End Class

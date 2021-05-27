@@ -1,0 +1,999 @@
+Imports System.Data.SqlClient
+Imports System.Collections.Generic
+Imports Comstar.Modules.Common
+Imports Comstar.Procurement.ProcurementDAL
+
+Public Class AdministrativeMaterialRequestBusinessObject
+
+#Region "Declarations"
+
+    Private saBO As New SystemActivityBusinessObject()
+    Private AMRDO As New AdministrativeMaterialRequestDataObject(Connections.Procurement)
+
+    Private _AdministrativeMaterialRequisitionID As Long
+    Private _TransactionID As String
+    Private _TransactionDate As Date
+    Private _MaterialRequiredDate As Date
+    Private _SourceRefNo As String
+    Private _Comment As String
+    Private _StatusID As Integer
+    Private _TotalPrice As Double
+
+    Private _PreparedByID As String
+    Private _PreparedDate As Date
+    Private _PreparedComment As String
+    Private _ModifiedByID As String
+    Private _ModifiedDate As Date
+    Private _StatusChangedByID As String
+    Private _StatusChangedDate As Date
+    Private _Approved1ByID As String
+    Private _Approved1Date As Date
+    Private _Approved1Comment As String
+    Private _IsApproved1Approved As Boolean
+    Private _Approved2ByID As String
+    Private _Approved2Date As Date
+    Private _Approved2Comment As String
+    Private _IsApproved2Approved As Boolean
+    Private _Approved3ByID As String
+    Private _Approved3Date As Date
+    Private _Approved3CommitDate As Date
+    Private _Approved3Comment As String
+    Private _IsApproved3Approved As Boolean
+    Private _Approved4ByID As String
+    Private _Approved4Date As Date
+    Private _Approved4CommitDate As Date
+    Private _Approved4Comment As String
+    Private _IsApproved4Approved As Boolean
+    Private _Approved5ByID As String
+    Private _Approved5Date As Date
+    Private _Approved5Comment As String
+    Private _IsApproved5Approved As Boolean
+    Private _Approved6ByID As String
+    Private _Approved6Date As Date
+    Private _Approved6Comment As String
+    Private _IsApproved6Approved As Boolean
+    Private _ReceivedByID As String
+    Private _ReceivedDate As Date
+    Private _ReceivedComment As String
+    Private _IsReceivedApproved As Boolean
+
+    ''-- Attachment Declarations
+    Private _AMRAttachmentDetailID As Long
+    Private _AMRAttachmentTypeID As Long
+    Private _Attachment As String
+    Private _AttachmentRefNo As String
+
+#End Region
+
+#Region "Property AMRMaster"
+
+    Public Property AdministrativeMaterialRequisitionID() As Long
+        Get
+            Return _AdministrativeMaterialRequisitionID
+        End Get
+        Set(ByVal value As Long)
+            _AdministrativeMaterialRequisitionID = value
+        End Set
+    End Property
+
+    Public Property TransactionID() As String
+        Get
+            Return _TransactionID
+        End Get
+        Set(ByVal value As String)
+            _TransactionID = value
+        End Set
+    End Property
+
+    Public Property TransactionDate() As Date
+        Get
+            Return _TransactionDate
+        End Get
+        Set(ByVal value As Date)
+            _TransactionDate = value
+        End Set
+    End Property
+
+    Public Property MaterialRequiredDate() As Date
+        Get
+            Return _MaterialRequiredDate
+        End Get
+        Set(ByVal value As Date)
+            _MaterialRequiredDate = value
+        End Set
+    End Property
+
+    Public Property SourceRefNo() As String
+        Get
+            Return _SourceRefNo
+        End Get
+        Set(ByVal value As String)
+            _SourceRefNo = value
+        End Set
+    End Property
+
+    Public Property Comment() As String
+        Get
+            Return _Comment
+        End Get
+        Set(ByVal value As String)
+            _Comment = value
+        End Set
+    End Property
+
+    Public Property TotalPrice() As Double
+        Get
+            Return _TotalPrice
+        End Get
+        Set(ByVal value As Double)
+            _TotalPrice = value
+        End Set
+    End Property
+
+    Public Property StatusID() As Integer
+        Get
+            Return _StatusID
+        End Get
+        Set(ByVal value As Integer)
+            _StatusID = value
+        End Set
+    End Property
+
+    Public Property PreparedByID() As String
+        Get
+            Return _PreparedByID
+        End Get
+        Set(ByVal value As String)
+            _PreparedByID = value
+        End Set
+    End Property
+
+    Public Property PreparedDate() As Date
+        Get
+            Return _PreparedDate
+        End Get
+        Set(ByVal value As Date)
+            _PreparedDate = value
+        End Set
+    End Property
+
+    Public Property PreparedComment() As String
+        Get
+            Return _PreparedComment
+        End Get
+        Set(ByVal value As String)
+            _PreparedComment = value
+        End Set
+    End Property
+
+    Public Property ModifiedByID() As String
+        Get
+            Return _ModifiedByID
+        End Get
+        Set(ByVal value As String)
+            _ModifiedByID = value
+        End Set
+    End Property
+
+    Public Property ModifiedDate() As Date
+        Get
+            Return _ModifiedDate
+        End Get
+        Set(ByVal value As Date)
+            _ModifiedDate = value
+        End Set
+    End Property
+
+    Public Property StatusChangedByID() As String
+        Get
+            Return _StatusChangedByID
+        End Get
+        Set(ByVal value As String)
+            _StatusChangedByID = value
+        End Set
+    End Property
+
+    Public Property StatusChangedDate() As Date
+        Get
+            Return _StatusChangedDate
+        End Get
+        Set(ByVal value As Date)
+            _StatusChangedDate = value
+        End Set
+    End Property
+
+    Public Property Approved1ByID() As String
+        Get
+            Return _Approved1ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved1ByID = value
+        End Set
+    End Property
+
+    Public Property Approved1Date() As Date
+        Get
+            Return _Approved1Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved1Date = value
+        End Set
+    End Property
+
+    Public Property Approved1Comment() As String
+        Get
+            Return _Approved1Comment
+        End Get
+        Set(ByVal value As String)
+            _Approved1Comment = value
+        End Set
+    End Property
+
+    Public Property IsApproved1Approved() As Boolean
+        Get
+            Return Me._IsApproved1Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved1Approved = value
+        End Set
+    End Property
+
+    Public Property Approved2ByID() As String
+        Get
+            Return _Approved2ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved2ByID = value
+        End Set
+    End Property
+
+    Public Property Approved2Date() As Date
+        Get
+            Return _Approved2Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved2Date = value
+        End Set
+    End Property
+
+    Public Property Approved2Comment() As String
+        Get
+            Return _Approved2Comment
+        End Get
+        Set(ByVal value As String)
+            _Approved2Comment = value
+        End Set
+    End Property
+
+    Public Property IsApproved2Approved() As Boolean
+        Get
+            Return Me._IsApproved2Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved2Approved = value
+        End Set
+    End Property
+
+    Public Property Approved3ByID() As String
+        Get
+            Return _Approved3ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved3ByID = value
+        End Set
+    End Property
+
+    Public Property Approved3CommitDate() As Date
+        Get
+            Return _Approved3CommitDate
+        End Get
+        Set(ByVal value As Date)
+            _Approved3CommitDate = value
+        End Set
+    End Property
+
+    Public Property Approved3Date() As Date
+        Get
+            Return _Approved3Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved3Date = value
+        End Set
+    End Property
+
+    Public Property Approved3Comment() As String
+        Get
+            Return _Approved3Comment
+        End Get
+        Set(ByVal value As String)
+            _Approved3Comment = value
+        End Set
+    End Property
+
+    Public Property IsApproved3Approved() As Boolean
+        Get
+            Return Me._IsApproved3Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved3Approved = value
+        End Set
+    End Property
+
+    Public Property Approved4ByID() As String
+        Get
+            Return _Approved4ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved4ByID = value
+        End Set
+    End Property
+
+    Public Property Approved4CommitDate() As Date
+        Get
+            Return _Approved4CommitDate
+        End Get
+        Set(ByVal value As Date)
+            _Approved4CommitDate = value
+        End Set
+    End Property
+
+    Public Property Approved4Date() As Date
+        Get
+            Return _Approved4Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved4Date = value
+        End Set
+    End Property
+
+    Public Property Approved4Comment() As String
+        Get
+            Return _Approved4Comment
+        End Get
+        Set(ByVal value As String)
+            _Approved4Comment = value
+        End Set
+    End Property
+
+    Public Property IsApproved4Approved() As Boolean
+        Get
+            Return Me._IsApproved4Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved4Approved = value
+        End Set
+    End Property
+
+    Public Property Approved5ByID() As String
+        Get
+            Return _Approved5ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved5ByID = value
+        End Set
+    End Property
+
+    Public Property Approved5Date() As Date
+        Get
+            Return _Approved5Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved5Date = value
+        End Set
+    End Property
+
+    Public Property Approved5Comment() As String
+        Get
+            Return _Approved5Comment
+        End Get
+        Set(ByVal value As String)
+            _Approved5Comment = value
+        End Set
+    End Property
+
+    Public Property IsApproved5Approved() As Boolean
+        Get
+            Return Me._IsApproved5Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved5Approved = value
+        End Set
+    End Property
+
+    Public Property Approved6ByID() As String
+        Get
+            Return _Approved6ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved6ByID = value
+        End Set
+    End Property
+
+    Public Property Approved6Date() As Date
+        Get
+            Return _Approved6Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved6Date = value
+        End Set
+    End Property
+
+    Public Property Approved6Comment() As String
+        Get
+            Return _Approved6Comment
+        End Get
+        Set(ByVal value As String)
+            _Approved6Comment = value
+        End Set
+    End Property
+
+    Public Property IsApproved6Approved() As Boolean
+        Get
+            Return Me._IsApproved6Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved6Approved = value
+        End Set
+    End Property
+
+    Public Property ReceivedByID() As String
+        Get
+            Return _ReceivedByID
+        End Get
+        Set(ByVal value As String)
+            _ReceivedByID = value
+        End Set
+    End Property
+
+    Public Property ReceivedDate() As Date
+        Get
+            Return _ReceivedDate
+        End Get
+        Set(ByVal value As Date)
+            _ReceivedDate = value
+        End Set
+    End Property
+
+    Public Property ReceivedComment() As String
+        Get
+            Return _ReceivedComment
+        End Get
+        Set(ByVal value As String)
+            _ReceivedComment = value
+        End Set
+    End Property
+
+    Public Property IsReceivedApproved() As Boolean
+        Get
+            Return Me._IsReceivedApproved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsReceivedApproved = value
+        End Set
+    End Property
+
+#End Region
+
+#Region "Property Attachment"
+
+    Public Property AMRAttachmentDetailID() As Long
+        Get
+            Return _AMRAttachmentDetailID
+        End Get
+        Set(ByVal value As Long)
+            _AMRAttachmentDetailID = value
+        End Set
+    End Property
+
+    Public Property AMRAttachmentTypeID() As Long
+        Get
+            Return _AMRAttachmentTypeID
+        End Get
+        Set(ByVal value As Long)
+            _AMRAttachmentTypeID = value
+        End Set
+    End Property
+
+    Public Property Attachment() As String
+        Get
+            Return _Attachment
+        End Get
+        Set(ByVal value As String)
+            _Attachment = value
+        End Set
+    End Property
+
+    Public Property AttachmentRefNo() As String
+        Get
+            Return _AttachmentRefNo
+        End Get
+        Set(ByVal value As String)
+            _AttachmentRefNo = value
+        End Set
+    End Property
+
+#End Region
+
+#Region "Procedure"
+
+    Public Function GetStartUpData() As Result
+        Return AMRDO.GetStartUpData()
+    End Function
+
+    Public Function GetDetailStartUpData() As Result
+        Return AMRDO.GetDetailStartUpData()
+    End Function
+
+    Public Function GetItemData(ByVal CategoryID As Long) As Result
+        Return AMRDO.GetItemData(CategoryID)
+    End Function
+
+    Public Function InsertAttachmentRecord() As Result
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@Administrative_Material_Requisition_ID", Me.AdministrativeMaterialRequisitionID))
+        params.Add(New SqlParameter("@AMR_Attachment_Type_ID", Me.AMRAttachmentTypeID))
+        params.Add(New SqlParameter("@Attachment", Me.Attachment))
+        params.Add(New SqlParameter("@Attachment_Ref_No", Me.AttachmentRefNo))
+        params.Add(New SqlParameter("@Transaction_ID", Me.TransactionID))
+
+        Return AMRDO.InsertAttachmentRecord(params)
+
+    End Function
+
+    Public Function GetAttachmentDetailData(ByVal AMRID As Integer) As Result
+        Return AMRDO.GetAttachmentDetailData(AMRID)
+    End Function
+
+    Public Function UpdateAttachmentRecord() As Result
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@AMR_Attachment_Detail_ID", Me.AMRAttachmentDetailID))
+        params.Add(New SqlParameter("@Administrative_Material_Requisition_ID", Me.AdministrativeMaterialRequisitionID))
+        params.Add(New SqlParameter("@Attachment_Ref_No", Me.AttachmentRefNo))
+
+        Return AMRDO.UpdateAttachmentRecord(params)
+
+    End Function
+
+    Public Function DeleteAttachmentRecord() As Result
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@AMR_Attachment_Detail_ID", Me.AMRAttachmentDetailID))
+
+        Return AMRDO.DeleteAttachmentRecord(params)
+
+    End Function
+
+    Public Function InsertRecord(ByVal dtAMRItemDetail As DataTable, ByVal dtOutsourceServiceDetail As DataTable, ByVal userID As String, ByVal AMRFormID As Integer, ByVal sentTo As String, ByVal sentComments As String) As Result
+        Dim params As New ArrayList
+        Dim con As SqlConnection = AMRDO.GetConnection()
+        Try
+            params.Add(New SqlParameter("@Transaction_Date", Me.TransactionDate))
+            params.Add(New SqlParameter("@Material_Required_Date", Me.MaterialRequiredDate))
+            params.Add(New SqlParameter("@Source_Ref_No", Me.SourceRefNo))
+            params.Add(New SqlParameter("@Comment", Me.Comment))
+            params.Add(New SqlParameter("@Status_ID", Me.StatusID))
+            params.Add(New SqlParameter("@Total_Price", Me.TotalPrice))
+            params.Add(New SqlParameter("@Prepared_By_ID", Me.PreparedByID))
+            params.Add(New SqlParameter("@Prepared_Date", Me.PreparedDate))
+            params.Add(New SqlParameter("@Prepared_Comment", Me.PreparedComment))
+
+            con.Open()
+            Dim trans As SqlTransaction = con.BeginTransaction()
+            Dim rst As Result = AMRDO.InsertMasterRecord(params, trans)
+
+            If rst.IsSuccessful Then
+                Dim rst2, rst3, rst4 As Result
+                Dim detailParams, detailParams2 As ArrayList
+                Dim dr, dr2 As DataRow
+
+                For Each dr In dtAMRItemDetail.Rows
+                    If Not dr(1) Is System.DBNull.Value Then
+                        detailParams = Me.GetDetailParams(rst.Identity, dr)
+                        rst2 = AMRDO.InsertItemDetailRecord(detailParams, trans)
+
+                        If Not rst2.IsSuccessful Then
+                            trans.Rollback()
+                            con.Close()
+                            Return rst2
+                        End If
+                    End If
+                Next
+
+                For Each dr2 In dtOutsourceServiceDetail.Rows
+                    If Not dr2(1) Is System.DBNull.Value Then
+                        detailParams2 = Me.GetDetailParams1(rst.Identity, dr2)
+                        rst3 = AMRDO.InsertOutSourceServiceDetailRecord(detailParams2, trans)
+
+                        If Not rst3.IsSuccessful Then
+                            trans.Rollback()
+                            con.Close()
+                            Return rst3
+                        End If
+                    End If
+                Next
+
+                rst4 = saBO.InsertRecord(userID, rst.Identity, AMRFormID, ActivityTypes.PREPARED, sentTo, sentComments)
+
+                If Not rst4.IsSuccessful Then
+                    trans.Rollback()
+                    con.Close()
+                    Return rst4
+                End If
+
+                trans.Commit()
+                con.Close()
+                Return rst
+            Else
+                trans.Rollback()
+                con.Close()
+                Return rst
+            End If
+
+        Catch ex As Exception
+            Dim rst As New Result
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            con.Close()
+            Return rst
+        Finally
+            con.Close()
+        End Try
+    End Function
+
+    Public Function UpdateRecord(ByVal dtAMRItemDetail As DataTable, ByVal dtOutsourceServiceDetail As DataTable, ByVal dtInvoiceDetail As DataTable, ByVal userID As String, ByVal AMRFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal hdnAMRID As String, ByVal hdnAMRSD As String) As Result
+        Dim params As New ArrayList
+        Dim con As SqlConnection = AMRDO.GetConnection()
+        Try
+            params.Add(New SqlParameter("@Administrative_Material_Requisition_ID", Me.AdministrativeMaterialRequisitionID))
+            params.Add(New SqlParameter("@Transaction_ID", Me.TransactionID))
+            params.Add(New SqlParameter("@Transaction_Date", Me.TransactionDate))
+            params.Add(New SqlParameter("@Material_Required_Date", Me.MaterialRequiredDate))
+            params.Add(New SqlParameter("@Source_Ref_No", Me.SourceRefNo))
+            params.Add(New SqlParameter("@Comment", Me.Comment))
+            params.Add(New SqlParameter("@Status_ID", Me.StatusID))
+            params.Add(New SqlParameter("@Total_Price", Me.TotalPrice))
+
+            If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
+                params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
+                params.Add(New SqlParameter("@Modified_Date", DateTime.Now))
+            End If
+
+            If Not Me.StatusChangedByID = Nothing And Me.StatusChangedByID <> "" Then
+                params.Add(New SqlParameter("@Status_Changed_By_ID", Me.StatusChangedByID))
+                params.Add(New SqlParameter("@Status_Changed_Date", Me.StatusChangedDate))
+            End If
+
+            If Me.IsApproved1Approved Then
+                params.Add(New SqlParameter("@Approved1_By_ID", Me.Approved1ByID))
+                params.Add(New SqlParameter("@Approved1_Date", Me.Approved1Date))
+                params.Add(New SqlParameter("@Approved1_Comment", Me.Approved1Comment))
+            End If
+
+            If Me.IsApproved2Approved Then
+                params.Add(New SqlParameter("@Approved2_By_ID", Me.Approved2ByID))
+                params.Add(New SqlParameter("@Approved2_Date", Me.Approved2Date))
+                params.Add(New SqlParameter("@Approved2_Comment", Me.Approved2Comment))
+            End If
+
+            If Me.IsApproved3Approved Then
+                params.Add(New SqlParameter("@Approved3_By_ID", Me.Approved3ByID))
+                params.Add(New SqlParameter("@Approved3_Date", Me.Approved3Date))
+                If Not Me.Approved3CommitDate = "1/1/1900" Then
+                    params.Add(New SqlParameter("@Approved3_Commit_Date", Me.Approved3CommitDate))
+                End If
+                params.Add(New SqlParameter("@Approved3_Comment", Me.Approved3Comment))
+            End If
+
+            If Me.IsApproved4Approved Then
+                params.Add(New SqlParameter("@Approved4_By_ID", Me.Approved4ByID))
+                params.Add(New SqlParameter("@Approved4_Date", Me.Approved4Date))
+                If Not Me.Approved4CommitDate = "1/1/1900" Then
+                    params.Add(New SqlParameter("@Approved4_Commit_Date", Me.Approved4CommitDate))
+                End If
+                params.Add(New SqlParameter("@Approved4_Comment", Me.Approved4Comment))
+            End If
+
+            If Me.IsApproved5Approved Then
+                params.Add(New SqlParameter("@Approved5_By_ID", Me.Approved5ByID))
+                params.Add(New SqlParameter("@Approved5_Date", Me.Approved5Date))
+                params.Add(New SqlParameter("@Approved5_Comment", Me.Approved5Comment))
+            End If
+
+            If Me.IsApproved6Approved Then
+                params.Add(New SqlParameter("@Approved6_By_ID", Me.Approved6ByID))
+                params.Add(New SqlParameter("@Approved6_Date", Me.Approved6Date))
+                params.Add(New SqlParameter("@Approved6_Comment", Me.Approved6Comment))
+            End If
+
+            If Me.IsReceivedApproved Then
+                params.Add(New SqlParameter("@Received_By_ID", Me.ReceivedByID))
+                params.Add(New SqlParameter("@Received_Date", Me.ReceivedDate))
+                params.Add(New SqlParameter("@Received_Comment", Me.ReceivedComment))
+            End If
+
+            con.Open()
+            Dim trans As SqlTransaction = con.BeginTransaction()
+
+            Dim rst As Result = AMRDO.UpdateMasterRecord(params, trans)
+
+            If rst.IsSuccessful Then
+                Dim rst2, rst3, rst4 As Result
+                Dim detailParams, detailParams2, detailParams3 As ArrayList
+                Dim dr, dr2, dr3 As DataRow
+
+                If IsApproved3Approved = False Then
+                    If hdnAMRID = "True" Then
+
+                        rst2 = AMRDO.DeleteAMRItemDetail(Me.AdministrativeMaterialRequisitionID, trans)
+
+                        If Not rst2.IsSuccessful Then
+                            trans.Rollback()
+                            con.Close()
+                            Return rst2
+                        End If
+
+                        For Each dr In dtAMRItemDetail.Rows
+                            If Not dr(1) Is System.DBNull.Value Then 'needed to check when null data in row
+                                detailParams = Me.GetDetailParams(Me.AdministrativeMaterialRequisitionID, dr)
+                                rst2 = AMRDO.InsertItemDetailRecord(detailParams, trans)
+
+                                If Not rst2.IsSuccessful Then
+                                    trans.Rollback()
+                                    con.Close()
+                                    Return rst2
+                                End If
+                            End If
+                        Next
+                    End If
+
+                    If hdnAMRSD = "True" Then
+
+                        rst3 = AMRDO.DeleteAMROutSourceServiceDetail(Me.AdministrativeMaterialRequisitionID, trans)
+
+                        If Not rst3.IsSuccessful Then
+                            trans.Rollback()
+                            con.Close()
+                            Return rst3
+                        End If
+
+                        For Each dr2 In dtOutsourceServiceDetail.Rows
+                            If Not dr2(1) Is System.DBNull.Value Then 'needed to check when null data in row
+                                detailParams2 = Me.GetDetailParams1(Me.AdministrativeMaterialRequisitionID, dr2)
+                                rst3 = AMRDO.InsertOutSourceServiceDetailRecord(detailParams2, trans)
+
+                                If Not rst3.IsSuccessful Then
+                                    trans.Rollback()
+                                    con.Close()
+                                    Return rst3
+                                End If
+                            End If
+                        Next
+                    End If
+                Else
+                    'Update Item detail and outsource service
+                    For Each dr In dtAMRItemDetail.Rows
+                        If Not dr(1) Is System.DBNull.Value Then 'needed to check when null data in row
+                            detailParams = Me.GetAMRItemDetailUpdateParams(dr)
+                            rst2 = AMRDO.UpdateItemDetailRecord(detailParams, trans)
+
+                            If Not rst2.IsSuccessful Then
+                                trans.Rollback()
+                                con.Close()
+                                Return rst2
+                            End If
+                        End If
+                    Next
+
+                    For Each dr2 In dtOutsourceServiceDetail.Rows
+                        If Not dr2(1) Is System.DBNull.Value Then 'needed to check when null data in row
+                            detailParams2 = Me.GetAMRServiceDetailUpdateParams(dr2)
+                            rst3 = AMRDO.UpdateOutSourceServiceDetailRecord(detailParams2, trans)
+
+                            If Not rst3.IsSuccessful Then
+                                trans.Rollback()
+                                con.Close()
+                                Return rst3
+                            End If
+                        End If
+                    Next
+
+                End If
+                rst4 = AMRDO.DeleteAMRInvoiceDetail(Me.AdministrativeMaterialRequisitionID, trans)
+
+                If Not rst4.IsSuccessful Then
+                    trans.Rollback()
+                    con.Close()
+                    Return rst4
+                End If
+
+                For Each dr3 In dtInvoiceDetail.Rows
+                    If Not dr3(1) Is System.DBNull.Value Then 'needed to check when null data in row
+                        detailParams3 = Me.GetDetailParams2(Me.AdministrativeMaterialRequisitionID, dr3)
+                        rst4 = AMRDO.InsertInvoiceDetailRecord(detailParams3, trans)
+
+                        If Not rst4.IsSuccessful Then
+                            trans.Rollback()
+                            con.Close()
+                            Return rst4
+                        End If
+                    End If
+                Next
+
+                rst = ForwardByUserSelection(userID, Me.AdministrativeMaterialRequisitionID, AMRFormID, sentTo, sentComments)
+
+                If Not rst.IsSuccessful Then
+                    trans.Rollback()
+                    con.Close()
+                    Return rst
+                End If
+
+                trans.Commit()
+                con.Close()
+                Return rst
+            Else
+                trans.Rollback()
+                con.Close()
+                Return rst
+            End If
+
+        Catch ex As Exception
+            Dim rst As New Result
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            con.Close()
+            Return rst
+        Finally
+            con.Close()
+        End Try
+    End Function
+    Private Function GetAMRItemDetailUpdateParams(ByVal dr As DataRow) As ArrayList
+        Dim params As New ArrayList
+        params.Add(New SqlParameter("@AMR_Item_Detail_ID", dr("AMR_Item_Detail_ID")))
+        params.Add(New SqlParameter("@Payment_Mode_ID", dr("Payment_Mode_ID")))
+        params.Add(New SqlParameter("@Supplier_ID", dr("Supplier_ID")))
+        params.Add(New SqlParameter("@Estimated_Unit_Price", dr("Estimated_Unit_Price")))
+        params.Add(New SqlParameter("@Payment_Terms", dr("Payment_Terms")))
+        Return params
+    End Function
+    Private Function GetDetailParams(ByVal AMRID As Long, ByVal dr As DataRow) As ArrayList
+
+        Dim params As New ArrayList
+        'params.Add(New SqlParameter("@MPR_Item_Detail_ID", MPRItemDetailID))
+        params.Add(New SqlParameter("@Administrative_Material_Requisition_ID", AMRID))
+        params.Add(New SqlParameter("@Item_ID", dr("Item_ID")))
+        params.Add(New SqlParameter("@Item_Description", dr("Item_Description")))
+        params.Add(New SqlParameter("@Quantity", dr("Quantity")))
+        params.Add(New SqlParameter("@Purpose_ID", dr("Purpose_ID")))
+        params.Add(New SqlParameter("@Department_Detail_ID", dr("Department_Detail_ID")))
+        params.Add(New SqlParameter("@User_ID", dr("User_ID")))
+        params.Add(New SqlParameter("@Payment_Mode_ID", dr("Payment_Mode_ID")))
+        params.Add(New SqlParameter("@Supplier_ID", dr("Supplier_ID")))
+        params.Add(New SqlParameter("@Estimated_Unit_Price", dr("Estimated_Unit_Price")))
+        params.Add(New SqlParameter("@Payment_Terms", dr("Payment_Terms")))
+
+
+        Return params
+    End Function
+
+
+
+    Private Function GetAMRServiceDetailUpdateParams(ByVal dr As DataRow) As ArrayList
+
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@AMR_Service_Detail_ID", dr("AMR_Service_Detail_ID")))
+        params.Add(New SqlParameter("@Payment_Mode_ID", dr("Payment_Mode_ID")))
+        params.Add(New SqlParameter("@Supplier_ID", dr("Supplier_ID")))
+        params.Add(New SqlParameter("@Estimated_Total_Price", dr("Estimated_Total_Price")))
+        params.Add(New SqlParameter("@Payment_Terms", dr("Payment_Terms")))
+
+        Return params
+    End Function
+
+    Private Function GetDetailParams1(ByVal AMRID As Long, ByVal dr As DataRow) As ArrayList
+
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@Administrative_Material_Requisition_ID", AMRID))
+        params.Add(New SqlParameter("@Outsource_Service_ID", dr("Outsource_Service_ID")))
+        params.Add(New SqlParameter("@Service_Description", dr("Service_Description")))
+        params.Add(New SqlParameter("@Quantity", dr("Quantity")))
+        params.Add(New SqlParameter("@Department_Detail_ID", dr("Department_Detail_ID")))
+        params.Add(New SqlParameter("@User_ID", dr("User_ID")))
+        params.Add(New SqlParameter("@Payment_Mode_ID", dr("Payment_Mode_ID")))
+        params.Add(New SqlParameter("@Supplier_ID", dr("Supplier_ID")))
+        params.Add(New SqlParameter("@Estimated_Total_Price", dr("Estimated_Total_Price")))
+        params.Add(New SqlParameter("@Payment_Terms", dr("Payment_Terms")))
+
+        Return params
+    End Function
+
+    Private Function GetDetailParams2(ByVal AMRID As Long, ByVal dr As DataRow) As ArrayList
+
+        Dim params As New ArrayList
+
+        params.Add(New SqlParameter("@Administrative_Material_Requisition_ID", AMRID))
+        params.Add(New SqlParameter("@Invoice_No", dr("Invoice_No")))
+        params.Add(New SqlParameter("@Invoice_Date", dr("Invoice_Date")))
+        params.Add(New SqlParameter("@Invoice_Receipt_Date", dr("Invoice_Receipt_Date")))
+        params.Add(New SqlParameter("@Invoice_Submission_Accounts_Date", dr("Invoice_Submission_Accounts_Date")))
+	params.Add(New SqlParameter("@Invoice_Amount", dr("Invoice_Amount")))
+
+        Return params
+    End Function
+
+    Private Function ForwardByUserSelection(ByVal UserID As String, ByVal AMRID As Long, ByVal FormID As Integer, ByVal sentTo As String, ByVal sentComments As String) As Result
+        If Me.IsReceivedApproved And Me.ReceivedByID = UserID Then
+            Return saBO.InsertRecord(Me.ReceivedByID, AMRID, FormID, ActivityTypes.RECEIVED, sentTo, sentComments)
+        End If
+
+        If Me.IsApproved5Approved And Me.Approved5ByID = UserID Then
+            Return saBO.InsertRecord(Me.Approved5ByID, AMRID, FormID, ActivityTypes.APPROVED5, sentTo, sentComments)
+        End If
+
+        If Me.IsApproved4Approved And Me.Approved4ByID = UserID Then
+            Return saBO.InsertRecord(Me.Approved4ByID, AMRID, FormID, ActivityTypes.APPROVED4, sentTo, sentComments)
+        End If
+
+        If Me.IsApproved6Approved And Me.Approved6ByID = UserID Then
+            Return saBO.InsertRecord(Me.Approved6ByID, AMRID, FormID, ActivityTypes.APPROVED6, sentTo, sentComments)
+        End If
+
+        If Me.IsApproved3Approved And Me.Approved3ByID = UserID Then
+            Return saBO.InsertRecord(Me.Approved3ByID, AMRID, FormID, ActivityTypes.APPROVED3, sentTo, sentComments)
+        End If
+
+        If Me.IsApproved2Approved And Me.Approved2ByID = UserID Then
+            Return saBO.InsertRecord(Me.Approved2ByID, AMRID, FormID, ActivityTypes.APPROVED2, sentTo, sentComments)
+        End If
+
+        If Me.IsApproved1Approved And Me.Approved1ByID = UserID Then
+            Return saBO.InsertRecord(Me.Approved1ByID, AMRID, FormID, ActivityTypes.APPROVED1, sentTo, sentComments)
+        End If
+
+        'end else for all, modify and status changed
+        Return saBO.InsertRecord(UserID, AMRID, FormID, ActivityTypes.UPDATED, sentTo, sentComments)
+
+    End Function
+
+    Public Function InsertViewRecord(ByVal userID As String, ByVal TransID As String, ByVal FormID As Integer, ByVal sentTo As String, ByVal sentComments As String) As Result
+        Return saBO.InsertRecord(userID, TransID, FormID, ActivityTypes.VIEWED, sentTo, sentComments)
+    End Function
+
+    Public Function InsertForwardRecord(ByVal userID As String, ByVal TransID As Integer, ByVal FormID As Integer, ByVal sentTo As String, ByVal sentComments As String) As Result
+        Return saBO.InsertRecord(userID, TransID, FormID, ActivityTypes.FORWARDED, sentTo, sentComments)
+    End Function
+
+    Public Function GetAMRData(ByVal Transaction_ID As String) As Result
+        Return AMRDO.GetAMRData(Transaction_ID)
+    End Function
+    Public Function GetAvailablequantity(ByVal Item_ID As String, ByVal Status_ID As Char) As Integer
+        Return AMRDO.GetAvailableQuan(Item_ID, Status_ID)
+
+    End Function
+
+    Public Function GetAMRData(ByVal AMRID As Long) As Result
+        Return AMRDO.GetAMRData(AMRID)
+    End Function
+
+    Public Function GetAMRList(ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _Status As String, ByVal _AMRTransactionID As String, ByVal _SentTo As String, ByVal _FromDate As String, ByVal _ToDate As String, ByVal _Purpose As String, ByVal _OutsourceServiceID As String, ByVal _UserID As String, ByVal _Item As String, ByVal _POStatus As String, ByVal _POTransactionID As String, ByVal _Department As String, ByVal _Employee As String, ByVal _Supplier As String, ByVal _Invoice_No As String, ByVal _TransactionStatus As String) As Result
+        Return AMRDO.GetAMRList(_strRecord, _maxRecord, _Status, _AMRTransactionID, _SentTo, _FromDate, _ToDate, _Purpose, _OutsourceServiceID, _UserID, _Item, _POStatus, _POTransactionID, _Department, _Employee, _Supplier, _Invoice_No, _TransactionStatus)
+    End Function
+
+    Public Function GetAMRListStartUpData() As Result
+        Return AMRDO.GetAMRListStartUpData()
+    End Function
+
+    Public Function GetItemCategoryData() As Result
+        Return AMRDO.GetItemCategoryData()
+    End Function
+
+    Public Function GetItemMasterData(ByVal status As String) As DataSet
+        Return AMRDO.GetItemMasterData(status)
+    End Function
+
+#End Region
+
+End Class

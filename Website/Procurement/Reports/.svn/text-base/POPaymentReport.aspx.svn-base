@@ -1,0 +1,115 @@
+<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false" CodeFile="POPaymentReport.aspx.vb" Inherits="POPaymentReport" Theme="blue"  %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server"> 
+
+<center>
+   <asp:UpdatePanel id="UpdatePanel0022" runat="server">
+                    <contenttemplate>
+             			<asp:label id="lblerror" runat="server" CssClass="error" Visible="false"></asp:label>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+    <table class="Table" id="Table2" cellSpacing="1" cellPadding="1" width="50%" align="center" border="0">
+     
+         <tr>
+             <td colspan="3"  style="text-align:center" class="tdHeader" >
+                 <span style="font-size: 10pt">Purchase Order Payment Report</span>
+            </td>         
+        </tr>  
+        <tr><td><br /></td></tr>
+        <tr>
+            <td class="tdRight" style="width: 30%">PO Transaction ID</td>
+            <td class="tdLeft" style="width: 25%">
+                <asp:UpdatePanel id="UpdatePanel001" runat="server">
+                    <contenttemplate>
+                            <asp:TextBox id="txtPOTransactionID" runat="server" Width="130px" CssClass="textBoxLeft"></asp:TextBox> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+            <td class="tdLeft" style="width: 30%">
+              <asp:UpdatePanel id="UpdatePanel002" runat="server">
+                    <contenttemplate>
+                        <asp:Button id="btnSearch" runat="server" CssClass="button" Text="View"></asp:Button> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+  </table>
+  <br />
+    <table class="Table" id="Table1" cellSpacing="1" cellPadding="1" width="70%" align="center" border="0">
+        <tr>
+            <td class="tdRight">PO Amount</td>
+            <td  class ="tdLeft">
+              <asp:UpdatePanel id="UpdatePanel003" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtPOAmount" runat="server" Width="110px" CssClass="textBoxRight" ReadOnly="true" ></asp:TextBox> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+                
+            </td>
+            <td class="tdRight">PO Paid Amount</td>
+            <td  class ="tdLeft">
+            <asp:UpdatePanel id="UpdatePanel004" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtPOPaidAmount" runat="server" Width="110px" CssClass="textBoxRight" ReadOnly="true" ></asp:TextBox> 
+                         </contenttemplate>
+                </asp:UpdatePanel>
+                
+            </td>
+            <td class="tdRight">Balance</td>
+            <td  class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel005" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtPOBalanceAmount" runat="server" Width="110px" CssClass="textBoxRight" ReadOnly="true" ></asp:TextBox> 
+                        </contenttemplate>
+                </asp:UpdatePanel>
+                
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight">Currency</td>
+            <td  class ="tdLeft">
+            <asp:UpdatePanel id="UpdatePanel006" runat="server">
+                  <contenttemplate>   
+                        <asp:TextBox id="txtCurrency" runat="server" Width="110px" CssClass="textBoxLeft" ReadOnly="true"></asp:TextBox> 
+                   </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+            <td class="tdRight">Other Paid Amount</td>
+            <td  class ="tdLeft">
+            <asp:UpdatePanel id="UpdatePanel007" runat="server">
+                  <contenttemplate>   
+                        <asp:TextBox id="txtOtherPaidAmount" runat="server" Width="110px" CssClass="textBoxRight" ReadOnly="true" ></asp:TextBox> 
+                  </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td> <br /></td>
+        </tr>
+  <tr>
+   <td colspan="6" align="center"> 
+    <div class="bigscroll">
+<asp:UpdatePanel id="UpdatePanel008" runat="server">
+   <contenttemplate>
+<asp:GridView id="gvList" runat="server" Width="100%" Font-Size="10px" Font-Names="Verdana" DataKeyNames="PV_Transaction_ID" GridLines="None" ForeColor="#333333" CellPadding="4" AutoGenerateColumns="False" EmptyDataText="No Payment is found for this PO!">
+<Columns>
+<asp:TemplateField HeaderText="PV Transaction ID"><ItemTemplate>
+      <asp:HyperLink id="lnkDetail" NavigateUrl='<%# "../../EFinancials/Vouchers/PaymentVoucher.aspx?OperationMode=Edit&SentTo=&PaymentVoucherID="& DataBinder.Eval(Container.DataItem,"Payment_Voucher_ID") %>' Runat="server" Target="_blank" >
+            <%# DataBinder.Eval(Container.DataItem,"PV_Transaction_ID") %>
+	  </asp:HyperLink>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy}" DataField="Transaction_Date" HeaderText="PV Date"></asp:BoundField>
+<asp:BoundField DataField="COA_Name" HeaderText="COA Name"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:N}" DataField="Currency_Paid_Amount" HeaderText="Currency Paid Amount"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:N}" DataField="Currency_Exchange_Rate" HeaderText="Currency Exch Rate"></asp:BoundField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+</asp:UpdatePanel>
+    </div>
+   </td>
+  </tr> 
+ </table>
+</center>
+</asp:Content>
+

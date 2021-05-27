@@ -1,0 +1,305 @@
+using Modules.Common;
+using Security.SecurityBOL;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using SecurityCS.BAL;
+using System.IO;
+using System.Text;
+using System.Web.Security;
+using Inventory.InventoryBOL;
+using InventoryData.BLL;
+
+public partial class WebInventory_SetupStore : System.Web.UI.Page
+{
+    #region Declaration
+    //private clsSetup _cls;
+    int FormID = 171;
+    SetupWarehouseBO whbo = new SetupWarehouseBO();
+    #endregion
+
+    #region Procedure
+
+    public DataTable UserRights
+    {
+        get
+        {
+            return (DataTable)ViewState["UserRights"];
+        }
+        set
+        {
+            ViewState["UserRights"] = value;
+        }
+    }
+
+    public DataTable InventoryUserRights
+    {
+        get
+        {
+            return (DataTable)ViewState["InventoryUserRights"];
+        }
+        set
+        {
+            ViewState["InventoryUserRights"] = value;
+        }
+    }
+
+    private void fillGridView1(string _strFilter)
+    {
+        Result rst = whbo.GetALLListData(_strFilter);
+        if ((bool)rst.IsSuccessful)
+        {
+            if (rst.ResultSet.Tables.Count == 0)
+            {
+                return;
+            }
+            this.GridView1.Visible = true;
+            this.GridView1.DataSource = rst.ResultSet.Tables[0];
+            this.GridView1.DataBind();
+
+            this.lblError.Text = "";
+        }
+        else
+        {
+            this.lblError.Visible = true;
+            this.lblError.Text = rst.Message.ToString();
+        }
+    }
+
+    private void txtClear()
+    {
+        txtWarehouseID.ReadOnly = true;
+        txtWarehouseID.Text = "";
+        txtWarehouseName.Text = "";
+        txtAddress1.Text = "";
+        txtAddress2.Text = "";
+        txtAddress3.Text = "";
+        txtPhone.Text = "";
+        txtFax.Text = "";
+        lblError.Text = "";
+    }
+
+    #endregion
+
+    #region Events
+    protected void Page_Init(object sender, System.EventArgs e)
+    {
+        if (!User.Identity.IsAuthenticated)
+        {
+            FormsAuthentication.RedirectToLoginPage();
+            Response.End();
+        }
+
+    }
+
+    private void Page_Load(object sender, System.EventArgs e)
+    {
+
+        if (!Page.IsPostBack)
+        {
+
+            if (UserRights == null)
+            {
+                LoginBusinessObject userBO = new LoginBusinessObject();
+                Result rst = userBO.GetUserRightByForm(User.Identity.Name, FormID);
+                if ((bool)rst.IsSuccessful)
+                {
+                    if (rst.ResultSet.Tables[0].Rows.Count > 0)
+                    {
+                        UserRights = rst.ResultSet.Tables[0];
+                    }
+                    else
+                    {
+                        Alert.Show("You aren't allowed to access the page!");
+                        Response.Redirect("~/default.aspx", true);
+                    }
+                }
+            }
+
+            if (UtilityMethods.IsRightAllowed(UserRights, FormID, "CanView") == false)
+            {
+                Response.Redirect("~/default.aspx", true);
+            }
+
+            lst_Category1.DataSource = whbo.GetCategory1Data();
+            lst_Category1.DataBind();
+            //this.fillGridView1();
+
+
+            //_cls = new clsSetup();
+            //rfvWarehouseName.Enabled = false;
+            //rfvWarehouseID.Enabled = false;
+            //revWarehouseID.Enabled = false;
+            //rfvAddress1.Enabled = false;
+            //try {
+            //    if (!Page.IsPostBack) {
+            //        Session["UserName"] = User.Identity.Name;
+            //        bool blnLogin = false;
+            //        if ((Session["InventoryUserRights"] == null)) {
+            //            // FROM MASTER SETUP
+            //            LoginBusinessObject userBO = new LoginBusinessObject();
+            //            Result rst = userBO.GetUserRightByForm(HttpContext.Current.User.Identity.Name.ToString(), Convert.ToInt64(Modules.Common.Modules.Inventory));
+            //            if (rst.IsSuccessful) {
+            //                if ((rst.ResultSet.Tables[0].Rows.Count > 0)) {
+            //                    Session["InventoryUserRights"] = rst.ResultSet.Tables[0];
+            //                    blnLogin = true;
+            //                }
+            //                else {
+            //                    blnLogin = false;
+            //                }
+
+            //            }
+
+            //        }
+            //        else {
+            //            blnLogin = true;
+            //        }
+
+            //        if ((blnLogin == false)) {
+            //            Response.Write("<Script Language=JavaScript>alert(\'You are not allowed to access the page!\')</Script>");
+            //            Response.Write("<Script Language=JavaScript>parent.location.href=\'../default.aspx\'</Script>");
+            //            return;
+            //        }
+
+            //        if ((UtilityMethods.IsRightAllowed(InventoryUserRights, FormID, "CanPrepare") == false))
+            //        {
+            //            this.btnSave.Enabled = false;
+            //            if ((UtilityMethods.IsRightAllowed(InventoryUserRights, FormID, "CanView") == false))
+            //            {
+            //                Response.Write("<Script Language=JavaScript>alert(\'You are not allowed to access the page!\')</Script>");
+            //                Response.Write("<Script Language=JavaScript>parent.location.href=\'../default.aspx\'</Script>");
+            //                return;
+            //            }
+
+            //        }
+            //        else {
+            //            this.btnSave.Enabled = true;
+            //        }
+
+            //        //    fillDGWarehouse()
+            //        //   setDSApplication()
+            //    }
+
+            //}
+            //catch (Exception ex) {
+            //    lblError.Text = ex.ToString();
+            //}
+
+        }
+    }
+
+    private void btnSave_Click(object sender, System.EventArgs e)
+    {
+        //string _ReturnValue;
+        //string _RetVal;
+        //try {
+        //    rfvWarehouseName.Enabled = true;
+        //    rfvAddress1.Enabled = true;
+        //    Page.Validate();
+        //    if ((Page.IsValid == true)) {
+        //        if ((ViewState["RecFound"] != "1")) {
+        //            _RetVal = _cls.Insert(("Insert Into setup_Warehouse_master (warehouse_name,Address1,Address2,Address3,Phone_No,Fax_No,Make_ID" +
+        //                ",Make_Date) Values (\'" 
+        //                            + (txtWarehouseName.Text + ("\', \'" 
+        //                            + (txtAddress1.Text + ("\', \'" 
+        //                            + (txtAddress2.Text + ("\', \'" 
+        //                            + (txtAddress3.Text + ("\', \'" 
+        //                            + (txtPhone.Text + ("\', \'" 
+        //                            + (txtFax.Text + ("\', \'" 
+        //                            + (User.Identity.Name + "\', getdate())")))))))))))))));
+        //        }
+        //        else if ((ViewState["RecFound"] == "1")) {
+        //            _RetVal = _cls.Insert(("update setup_Warehouse_master set warehouse_name=\'" 
+        //                            + (txtWarehouseName.Text + ("\',Address1=\'" 
+        //                            + (txtAddress1.Text + ("\',Address2=\'" 
+        //                            + (txtAddress2.Text + ("\',Address3=\'" 
+        //                            + (txtAddress3.Text + ("\',Phone_No=\'" 
+        //                            + (txtPhone.Text + ("\',Fax_No=\'" 
+        //                            + (txtFax.Text + ("\', Edit_by=\'" 
+        //                            + (User.Identity.Name + ("\', Edit_Date= getdate() where Warehouse_ID=\'" 
+        //                            + (txtWarehouseID.Text + "\'")))))))))))))))));
+        //        }
+
+        //        _ReturnValue = _RetVal.Split(";");
+        //        if ((_ReturnValue[0].ToString() == "0")) {
+        //            lblError.Text = _ReturnValue[1].ToString();
+        //        }
+        //        else {
+        //            // ClientScript.RegisterStartupScript(Me.GetType, "alert1", "alert('" & _ReturnValue(1) & "')", True)
+        //            Alert.Show(_ReturnValue[1].ToString());
+        //            //  Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "alert", "alert('" & _ReturnValue(1) & "')", True)
+        //            //  setDSApplication()
+        //            txtClear();
+        //            ViewState["RecFound"] = "";
+        //        }
+
+        //    }
+
+        //}
+        //catch (Exception ex) {
+        //    lblError.Text = ex.ToString();
+        //}
+
+    }
+
+    private void btnReset_Click(object sender, System.EventArgs e)
+    {
+        txtClear();
+    }
+
+    //'Private Sub fillData()
+    //'    Dim _myTable As DataTable
+    //'    Try
+    //'        revWarehouseID.Enabled = True
+    //'        rfvWarehouseID.Enabled = True
+    //'        Page.Validate()
+    //'        If Page.IsValid = True Then
+    //'            _myTable = _cls.QueryTable("select Warehouse_id 'ID', Warehouse_name 'Name',Address1,Address2,Address3,Phone_No,Fax_No from setup_Warehouse_master where Warehouse_id='" & txtWarehouseID.Text & "' order by 2")
+
+    //'            If _myTable.Rows.Count > 0 Then
+    //'                txtWarehouseName.Text = _myTable.Rows(0)("Name")
+    //'                txtAddress1.Text = _myTable.Rows(0)("Address1")
+    //'                txtAddress2.Text = _myTable.Rows(0)("Address2")
+    //'                txtAddress3.Text = _myTable.Rows(0)("Address3")
+    //'                txtPhone.Text = _myTable.Rows(0)("Phone_No")
+    //'                txtFax.Text = _myTable.Rows(0)("Fax_No")
+    //'                ViewState("RecFound") = "1"
+    //'                txtWarehouseID.ReadOnly = True
+    //'                Exit Sub
+    //'            End If
+
+    //'            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "alert1", "alert('The record does not exist!')", True)
+    //'            'Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "alert", "alert('The record does not exist!')", True)
+    //'            txtClear()
+    //'        End If
+
+    //'    Catch ex As Exception
+    //'        lblError.Text = ex.ToString
+    //'    End Try
+    //'End Sub
+
+    protected void btnFind_Click(object sender, System.EventArgs e)
+    {
+        fillGridView1(txtFind.Text.Trim());
+    }
+
+    protected void GridView1_SelectedIndexChanged(object sender, System.EventArgs e)
+    {
+        GridViewRow row = GridView1.SelectedRow;
+        this.txtWarehouseID.Text = row.Cells[1].Text;
+        this.txtWarehouseName.Text = row.Cells[2].Text;
+        this.txtAddress1.Text = row.Cells[3].Text;
+        this.txtAddress2.Text = row.Cells[4].Text;
+        this.txtAddress3.Text = row.Cells[5].Text;
+        this.txtPhone.Text = row.Cells[6].Text;
+        this.txtFax.Text = row.Cells[7].Text;
+        ViewState["RecFound"] = "1";
+        this.lblError.Text = "";
+    }
+    #endregion
+
+}

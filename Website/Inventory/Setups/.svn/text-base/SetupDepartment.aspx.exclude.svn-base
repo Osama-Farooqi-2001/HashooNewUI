@@ -1,0 +1,87 @@
+<%@ Page Language="vb" AutoEventWireup="false" MasterPageFile="~/Inventory/MasterPage.master" Codefile="SetupDepartment.aspx.vb" Inherits="WebInventory_SetupDpartment" Theme="blue"%>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table id="Table1" width="100%" cellSpacing="0" cellPadding="0" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td class="tdcenter">
+						<table class="Table" id="tblSetupDepartment" cellSpacing="1" cellPadding="1" width="45%"
+							align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">
+									Master Department Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight" style="WIDTH: 229px">Department ID</td>
+								<td class="tdLeft">
+                    			<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+									<asp:textbox id="txtDepartmentID" runat="server" CssClass="textBoxRight" Width="80px" MaxLength="5"></asp:textbox>
+									<asp:regularexpressionvalidator id="revDepartmentID" runat="server" CssClass="error" ControlToValidate="txtDepartmentID"
+										Display="Dynamic" ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									<asp:requiredfieldvalidator id="rfvDepartmentID" runat="server" CssClass="error" ControlToValidate="txtDepartmentID"
+										Display="Dynamic" ErrorMessage="Department ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" style="WIDTH: 229px">Department Name</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtDepartmentName" runat="server" CssClass="textBoxLeft" Width="176px" MaxLength="30"></asp:textbox><asp:requiredfieldvalidator id="rfvDepartmentName" runat="server" ErrorMessage="Department Name is required."
+										CssClass="error" Display="Dynamic" ControlToValidate="txtDepartmentName" EnableClientScript="False">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" style="WIDTH: 229px">Address</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+									<asp:textbox id="txtAddress" runat="server" Width="290px" CssClass="textBoxLeft" MaxLength="100"></asp:textbox>
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colspan="2">
+									<asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+									<asp:ValidationSummary id="vsSetupDepartment" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+							<tr>
+								<td class="tdCenter" colspan="2"><br/>
+                                    <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+<%--									<asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button>
+--%>									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td  align="center"><br />
+					<div class="scroll">
+                        <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+                      <asp:GridView  SkinID="subgrid" ID="GridView1"  DataKeyNames="ID" AutoGenerateColumns="true" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server" OnSorting="GridView1_Sorting" Width="100%"  AllowPaging="false" AllowSorting=True >
+               
+                    </asp:GridView>
+	</ContentTemplate></asp:UpdatePanel> 
+	</div>
+					</td>
+				</tr>
+			</table>
+</asp:Content>

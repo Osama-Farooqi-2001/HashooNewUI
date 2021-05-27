@@ -1,0 +1,69 @@
+<%@ Page Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="UserPendingCountReport.aspx.vb" Inherits="UserPendingCountReport" Theme="blue" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+
+ <center> 
+      <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+
+    <table class="Table" id="Table2" cellSpacing="1" cellPadding="1" width="40%" align="center" border="0">
+        <tr>
+            <td colspan="4" class="tdCenter">
+                <asp:UpdatePanel id="UpdatePanel1" runat="server">
+                    <contenttemplate>
+            			<asp:label id="lblerror" runat="server" CssClass="error" ></asp:label>
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+        </tr>
+         <tr>
+             <td colspan="4"  style="text-align:center" class="tdHeader" >
+                    Transactions Pending Count Report
+            </td>         
+        </tr>  
+        <tr><td><br /></td></tr>
+        <tr>
+            <td class ="tdRight" width="25%" >User</td>
+            <td class ="tdLeft" width="60%" >
+                <asp:UpdatePanel id="UpdatePanel11" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList id="ddlUserID" runat="server" cssClass="select"></asp:DropDownList> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            <td class="tdLeft" width="20%" >
+                <asp:UpdatePanel id="UpdatePanel27" runat="server">
+                    <contenttemplate>
+                        <asp:Button id="btnSearch" onclick="btnSearch_Click" runat="server" CssClass="button" Text="View" ></asp:Button> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+                </td>
+        </tr>
+  </table>
+  <br />
+  <table class="Table2" id="Table1" cellSpacing="1" cellPadding="1" width="40%" align="center" border="0">
+        <tr>
+            <td align="center"></td>
+        </tr>
+            <tr>
+                <td align="center" style="text-align: center"> 
+                <asp:UpdatePanel id="UpdatePanel17" runat="server">
+                    <contenttemplate>
+<asp:GridView id="gvList" runat="server" Width="100%" AutoGenerateColumns="False" AutoGenerateSelectbutton="False" showfooter="False" EmptyDataText="No Data Found!" GridLines="None" >
+<Columns>
+<asp:BoundField DataField="Transaction_Name" HeaderText="Transactions"></asp:BoundField>
+<asp:BoundField DataField="Count" HeaderText="Action Items"></asp:BoundField>
+</Columns>
+</asp:GridView> 
+</contenttemplate> 
+             </asp:UpdatePanel> 
+        </td>
+    </tr>
+    </table>
+</center>
+</asp:Content>
+

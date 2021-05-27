@@ -1,0 +1,817 @@
+Imports System.Data.SqlClient
+Imports Comstar.Modules.Common
+
+Public Class PurchaseOrderDataObject
+
+#Region "Declaration"
+    Private objDataBase As SqlDataAccessLayer
+#End Region
+
+#Region "Procedure"
+
+    Public Sub New(ByVal connectionString As String)
+        objDataBase = New SqlDataAccessLayer(connectionString)
+    End Sub
+
+    Public Function GetStartUpData() As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            'objCommand.Parameters.Add("@OperationMode", SqlDbType.VarChar).Value = _OperationMode
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_STARTUP_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        End Try
+
+    End Function
+
+    Public Function GetPOItemDetailData(ByVal sourceTransactionID As String, ByVal CustomerInfo As Byte, ByVal POSourceTransactionTypeID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@SourceTransactionID", SqlDbType.VarChar).Value = sourceTransactionID
+            objCommand.Parameters.Add("@LoadWithoutCustomer", SqlDbType.Bit).Value = CustomerInfo
+            objCommand.Parameters.Add("@POSourceTransactionTypeID", SqlDbType.BigInt).Value = POSourceTransactionTypeID
+
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_ITEM_DETAIL_SOURCE_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal POSourceTransactionTypeID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@SourceTransactionID", SqlDbType.VarChar).Value = sourceTransactionID
+            objCommand.Parameters.Add("@POSourceTransactionTypeID", SqlDbType.BigInt).Value = POSourceTransactionTypeID
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_SOURCE_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    'Public Function GetPaymentTerms() As Result
+    '    Dim rst As New Result
+    '    Dim objCommand As New SqlCommand
+    '    Try
+    '        rst = objDataBase.FillDataSet("SP_GET_PAYMENT_TERMS", objCommand)
+
+    '        Return rst
+
+    '    Catch ex As Exception
+    '        rst.IsSuccessful = False
+    '        rst.Message = ex.Message
+    '        Return rst
+
+    '    End Try
+
+    'End Function
+
+    Public Function InsertMasterRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_MASTER_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function InsertPOSourceDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_SOURCE_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function InsertPOPaymentTermsDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function InsertPOPaymentDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_PAYMENT_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function InsertPOItemDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_ITEM_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function InsertPOServiceDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeletePOSourceDetail(ByVal POID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Purchase_Order_ID", SqlDbType.BigInt).Value = POID
+            rst = objDataBase.ExecuteNonQuery("SP_PURCHASE_ORDER_SOURCE_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeletePOPaymentTermsDetail(ByVal POID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Purchase_Order_ID ", SqlDbType.BigInt).Value = POID
+            rst = objDataBase.ExecuteNonQuery("SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeletePOPaymentDetail(ByVal POID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Purchase_Order_ID ", SqlDbType.BigInt).Value = POID
+            rst = objDataBase.ExecuteNonQuery("SP_PURCHASE_ORDER_PAYMENT_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeletePOItemDetail(ByVal POID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Purchase_Order_ID ", SqlDbType.BigInt).Value = POID
+            rst = objDataBase.ExecuteNonQuery("SP_PURCHASE_ORDER_ITEM_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeletePOServiceDetail(ByVal POID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Purchase_Order_ID ", SqlDbType.BigInt).Value = POID
+            rst = objDataBase.ExecuteNonQuery("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function UpdateMasterRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_MASTER_UPDATE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetPOData(ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_GET_DATA_BY_TRANSACTION", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetPOData(ByVal POID As Long) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Purchase_Order_ID", SqlDbType.BigInt).Value = POID
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_GET_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetPOCostHistoryReportStartUpData() As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_COST_HISTORY_REPORT_STARTUP_DATA", objCommand)
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function GetPOListStartUpData() As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_LIST_STARTUP_DATA", objCommand)
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function GetPOList(ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _Status As String, ByVal _POTransactionID As String, ByVal _MPRTransactionID As String, ByVal _SentTo As String, ByVal _FromDate As String, ByVal _ToDate As String, ByVal _TransactionStatus As String, ByVal _Supplier As String, ByVal _ItemServiceID As String, ByVal _PaymentID As String, ByVal _DeliveryDate As String, ByVal _PaymentTermID As String, ByVal _OutsourceServiceID As String, ByVal _UserID As String, ByVal _Item As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = _Status
+            objCommand.Parameters.Add("@MPR_Transaction_ID", SqlDbType.VarChar).Value = IIf(_MPRTransactionID = "", DBNull.Value, _MPRTransactionID)
+            objCommand.Parameters.Add("@PO_Transaction_ID", SqlDbType.VarChar).Value = IIf(_POTransactionID = "", DBNull.Value, _POTransactionID)
+            objCommand.Parameters.Add("@Sent_To", SqlDbType.VarChar).Value = IIf(_SentTo = "", DBNull.Value, _SentTo)
+            objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = _FromDate
+            objCommand.Parameters.Add("@To_Date", SqlDbType.VarChar).Value = _ToDate
+            objCommand.Parameters.Add("@TransactionStatusID", SqlDbType.BigInt).Value = IIf(_TransactionStatus = "", DBNull.Value, _TransactionStatus)
+            objCommand.Parameters.Add("@Supplier", SqlDbType.VarChar).Value = _Supplier
+            objCommand.Parameters.Add("@Item", SqlDbType.VarChar).Value = IIf(_Item = "", DBNull.Value, _Item)
+            objCommand.Parameters.Add("@Delivery_Date", SqlDbType.VarChar).Value = _DeliveryDate
+            objCommand.Parameters.Add("@Payment_Term_ID", SqlDbType.BigInt).Value = IIf(_PaymentTermID = "", DBNull.Value, _PaymentTermID)
+            objCommand.Parameters.Add("@Outsource_Service_ID", SqlDbType.BigInt).Value = IIf(_OutsourceServiceID = "", DBNull.Value, _OutsourceServiceID)
+            objCommand.Parameters.Add("@UserID", SqlDbType.VarChar).Value = _UserID
+            objCommand.Parameters.Add("@Payment", SqlDbType.VarChar).Value = IIf(_PaymentID = "", DBNull.Value, _PaymentID)
+            objCommand.Parameters.Add("@ItemService", SqlDbType.VarChar).Value = IIf(_ItemServiceID = "", DBNull.Value, _ItemServiceID)
+
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_LIST_DATA", objCommand, _strRecord, _maxRecord, "PURCHASE_ORDER_MASTER")
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+    End Function
+
+    Public Function GetPOCostHistoryReport(ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _itemID As String, ByVal _outsourceServiceID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.VarChar).Value = _itemID
+            objCommand.Parameters.Add("@Outsource_Service_ID", SqlDbType.BigInt).Value = IIf(_outsourceServiceID = "", DBNull.Value, _outsourceServiceID)
+
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_COST_HISTORY_REPORT_DATA", objCommand, _strRecord, _maxRecord, "PURCHASE_ORDER_MASTER")
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+    End Function
+
+    Public Function GetItemData(ByVal CategoryID As Long) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Category_ID", SqlDbType.BigInt).Value = CategoryID
+            rst = objDataBase.FillDataSet("SP_PROCUREMENT_GET_CATEGORY_ITEM_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetAttachmentDetailData(ByVal POID As Integer) As Result
+        Dim rst As New Result
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Purchase_Order_ID")
+            paramValues.Add(POID)
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_ATTACHMENT_DETAIL_DATA", param, paramValues)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+
+    End Function
+
+    Public Function InsertAttachmentRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_ATTACHMENT_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function UpdateAttachmentRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_ATTACHMENT_DETAIL_UPDATE", objCommand, True)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function DeleteAttachmentRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_ATTACHMENT_DETAIL_DELETE", objCommand, True)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function GetConnection() As SqlConnection
+        Return objDataBase.Connection
+    End Function
+
+    Public Function GetPOReport(ByVal TransactionID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = TransactionID
+
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_GET_REPORT", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function GetPODateComparisonReport(ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _FromDate As String, ByVal _ToDate As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = _FromDate
+            objCommand.Parameters.Add("@To_Date", SqlDbType.VarChar).Value = _ToDate
+
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_DATE_COMPARISON_REPORT_DATA", objCommand, _strRecord, _maxRecord, "MATERIAL_PROCUREMENT_REQUEST_MASTER")
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+    End Function
+
+    Public Function InsertPOItemCostDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_ITEM_COST_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeletePOItemCostDetail(ByVal POID As Integer, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Purchase_Order_ID ", SqlDbType.BigInt).Value = POID
+            rst = objDataBase.ExecuteNonQuery("SP_PURCHASE_ORDER_ITEM_COST_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    ''Public Function GetPOItemCostDetailReport(ByVal _strRecord As Integer, ByVal _maxRecord As Integer, ByVal _itemID As String, ByVal _POTransactionID As String) As Result
+    ''    Dim rst As New Result
+    ''    Dim objCommand As New SqlCommand
+    ''    Try
+    ''        objCommand.Parameters.Add("@Item_ID", SqlDbType.VarChar).Value = IIf(_itemID = "", DBNull.Value, _itemID)
+    ''        objCommand.Parameters.Add("@PO_Transaction_ID", SqlDbType.VarChar).Value = IIf(_POTransactionID = "", DBNull.Value, _POTransactionID)
+    ''        rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_ITEM_COST_DETAIL_REPORT_DATA", objCommand, _strRecord, _maxRecord, "PURCHASE_ORDER_ITEM_COST_DETAIL")
+    ''        Return rst
+
+    ''    Catch ex As Exception
+    ''        rst.IsSuccessful = False
+    ''        rst.Message = ex.Message
+    ''        Return rst
+    ''    End Try
+    ''End Function
+
+    Public Function GetPOItemCostDetailReport(ByVal _OutsourceServiceID As String, ByVal _itemID As String, ByVal _POTransactionID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.VarChar).Value = IIf(_itemID = "", DBNull.Value, _itemID)
+            ''objCommand.Parameters.Add("@Outsource_Service_ID", SqlDbType.VarChar).Value = IIf(_OutsourceServiceID = "", DBNull.Value, _OutsourceServiceID)
+            objCommand.Parameters.Add("@Outsource_Service_ID", SqlDbType.BigInt).Value = IIf(_OutsourceServiceID = "", DBNull.Value, _OutsourceServiceID)
+            objCommand.Parameters.Add("@PO_Transaction_ID", SqlDbType.VarChar).Value = IIf(_POTransactionID = "", DBNull.Value, _POTransactionID)
+            ''     rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_ITEM_COST_DETAIL_REPORT_DATA", objCommand, _strRecord, _maxRecord, "PURCHASE_ORDER_ITEM_COST_DETAIL")
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_ITEM_COST_DETAIL_REPORT_DATA", objCommand)
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+    End Function
+
+    Public Function InsertInvoiceDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_INVOICE_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeletePOInvoiceDetail(ByVal PurchaseOrderID As Long, ByVal trans As SqlTransaction) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Purchase_Order_ID", SqlDbType.BigInt).Value = PurchaseOrderID
+            rst = objDataBase.ExecuteNonQuery("SP_PURCHASE_ORDER_INVOICE_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function GetItemMasterData(ByVal status As String) As DataSet
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Status")
+            paramValues.Add(status)
+            rst = objDataBase.FillDataSet("SP_GET_ITEM_ALL_DATA", param, paramValues)
+
+            Return rst.ResultSet
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst.ResultSet
+
+        End Try
+
+    End Function
+
+    Public Function GetPOPaymentReport(ByVal PO_Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@PO_Transaction_ID", SqlDbType.VarChar).Value = PO_Transaction_ID
+            'objCommand.CommandTimeout = 600
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_PAYMENT_GET_REPORT", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function InsertPOOutsourceServiceCostDetailRecord(ByVal params As ArrayList, ByVal trans As SqlTransaction) As Result
+        ''Added By Hasan 
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.Transaction = trans
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_COST_DETAIL_INSERT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeletePOOutsourceServiceCostDetail(ByVal POID As Integer, ByVal trans As SqlTransaction) As Result
+        ''Added By Hasan 
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Transaction = trans
+            objCommand.Parameters.Add("@Purchase_Order_ID ", SqlDbType.BigInt).Value = POID
+            rst = objDataBase.ExecuteNonQuery("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_COST_DETAIL_DELETE", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+#End Region
+
+End Class
+

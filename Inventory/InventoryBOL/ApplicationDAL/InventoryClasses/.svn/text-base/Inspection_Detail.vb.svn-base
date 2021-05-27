@@ -1,0 +1,304 @@
+﻿Imports System.Data
+Imports System.Data.Sql
+Imports System.Data.SqlClient
+Imports Microsoft.VisualBasic
+Imports Comstar.Modules.Common
+Imports System.Text
+
+Public Class Inspection_Detail
+
+#Region " Declaration "
+    Private _ID As Long
+    Private _TransactionID As String
+    Private _ItemID As String
+    Private _SerialNo As String
+    Private _Quantity As Long
+    Private _Status As String
+    Private objDataBase As New clsSetup()
+#End Region
+
+#Region "Property"
+
+    Public Property ID() As Long
+        Get
+            Return _ID
+        End Get
+        Set(ByVal value As Long)
+            _ID = value
+        End Set
+    End Property
+
+    Public Property TransactionID() As String
+        Get
+            Return _TransactionID
+        End Get
+        Set(ByVal value As String)
+            _TransactionID = value
+        End Set
+    End Property
+
+    Public Property ItemID() As String
+        Get
+            Return _ItemID
+        End Get
+        Set(ByVal value As String)
+            _ItemID = value
+        End Set
+    End Property
+
+    Public Property SerialNo() As String
+        Get
+            Return _SerialNo
+        End Get
+        Set(ByVal value As String)
+            _SerialNo = value
+        End Set
+    End Property
+
+    Public Property Quantity() As Long
+        Get
+            Return _Quantity
+        End Get
+        Set(ByVal value As Long)
+            _Quantity = value
+        End Set
+    End Property
+
+    Public Property Status() As String
+        Get
+            Return _Status
+        End Get
+        Set(ByVal value As String)
+            _Status = value
+        End Set
+    End Property
+#End Region
+
+#Region "Procedure"
+    Public Function GetStartupData() As DataSet
+        'Dim param As New ArrayList
+        'Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            'param.Add("User_ID")
+            'paramValues.Add(_UserID)
+
+            _ds = objDataBase.FillDataSet("SP_INSPECTION_MASTER_STARTUP_DATA")
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetMasterData(ByVal _TransactionID As String) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(_TransactionID)
+
+            _ds = objDataBase.FillDataSet("SP_INSPECTION_MASTER_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetDetailData(ByVal _TransactionID As String) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(_TransactionID)
+
+            _ds = objDataBase.FillDataSet("SP_INSPECTION_DETAIL_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function InsertRecord() As String
+        Dim _RetVal As String
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = TransactionID
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.NVarChar).Value = ItemID
+            objCommand.Parameters.Add("@Serial_No", SqlDbType.NVarChar).Value = SerialNo
+            objCommand.Parameters.Add("@Quantity", SqlDbType.BigInt).Value = Quantity
+            objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = Status
+            _RetVal = objDataBase.ExecuteNonQuery("SP_INSPECTION_DETAIL_INSERT", objCommand)
+
+            Return _RetVal
+
+        Catch ex As Exception
+            ex.ToString()
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function UpdateRecord() As String
+        Dim _RetVal As String
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@ID", SqlDbType.BigInt).Value = ID
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = TransactionID
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.NVarChar).Value = ItemID
+            objCommand.Parameters.Add("@Serial_No", SqlDbType.NVarChar).Value = SerialNo
+            objCommand.Parameters.Add("@Quantity", SqlDbType.BigInt).Value = Quantity
+            objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = Status
+            _RetVal = objDataBase.ExecuteNonQuery("SP_INSPECTION_DETAIL_UPDATE", objCommand)
+
+            Return _RetVal
+
+        Catch ex As Exception
+            ex.ToString()
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function DeleteRecord() As String
+        Dim _RetVal As String
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@ID", SqlDbType.BigInt).Value = ID
+            _RetVal = objDataBase.ExecuteNonQuery("SP_INSPECTION_DETAIL_DELETE", objCommand)
+
+            Return _RetVal
+
+        Catch ex As Exception
+            ex.ToString()
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function InspectionTemplateByPO(ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(Transaction_ID)
+            rst = objDataBase.FillResultDataSet("[SP_INSPECTION_TEMPLATE_BY_PO]", param, paramValues)
+            Return rst
+
+        Catch exs As SqlException
+            rst.IsSuccessful = False
+            rst.Message = exs.Message
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function InspectionTemplateByMPR(ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(Transaction_ID)
+            rst = objDataBase.FillResultDataSet("[SP_INSPECTION_TEMPLATE_BY_MPR]", param, paramValues)
+            Return rst
+
+        Catch exs As SqlException
+            rst.IsSuccessful = False
+            rst.Message = exs.Message
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function ValidatePO(ByVal Transaction_ID As String, ByRef ReturnVal As String) As Boolean
+        Dim dt As DataTable
+        Try
+            Dim sql As New StringBuilder("")
+            sql.Append("select POM.Transaction_ID,POM.Supplier_ID,POD.Purchase_Order_ID,COUNT(POD.Item_ID) TotalItems from dbo.PURCHASE_ORDER_ITEM_DETAIL POD ")
+            sql.Append("JOIN dbo.PURCHASE_ORDER_MASTER POM on POD.Purchase_Order_ID=POM.Purchase_Order_ID ")
+            sql.Append("and POM.transaction_id='").Append(Transaction_ID).Append("' ")
+            sql.Append("and POM.Status_ID=1 ")
+            sql.Append("GROUP BY POM.Transaction_ID,POM.Supplier_ID,POD.Purchase_Order_ID")
+            dt = objDataBase.QueryTable(sql.ToString)
+
+            If Not dt Is Nothing Then
+                If dt.Rows.Count > 0 Then
+                    ReturnVal = dt.Rows(0)("Supplier_ID")
+                Else
+                    Return False
+                End If
+            Else
+                Return False
+            End If
+            Return True
+
+        Catch ex As Exception
+            Return False
+        End Try
+    End Function
+
+    Public Function ValidateMPR(ByVal Transaction_ID As String) As Boolean
+        Dim dt As DataTable
+        Try
+            Dim sql As New StringBuilder("")
+
+            sql.Append("select MPRM.Transaction_ID,MPRD.Material_Procurement_Request_ID,COUNT(MPRD.Item_ID) TotalItems  from dbo.MATERIAL_PROCUREMENT_REQUEST_ITEM_DETAIL MPRD  ")
+            sql.Append("JOIN dbo.MATERIAL_PROCUREMENT_REQUEST_MASTER MPRM on MPRD.Material_Procurement_Request_ID=MPRM.Material_Procurement_Request_ID ")
+            sql.Append("and MPRM.transaction_id='").Append(Transaction_ID).Append("' ")
+            sql.Append("and MPRM.Status_ID=1 ")
+            sql.Append("GROUP BY MPRM.Transaction_ID,MPRD.Material_Procurement_Request_ID")
+
+            dt = objDataBase.QueryTable(sql.ToString)
+
+            If Not dt Is Nothing Then
+                If dt.Rows.Count > 0 Then
+                    Return True
+                Else
+                    Return False
+                End If
+            Else
+                Return False
+            End If
+
+            'Return True
+        Catch ex As Exception
+            Return False
+        End Try
+    End Function
+
+    Public Function GetItemMasterData(ByVal Status As String) As DataSet
+        Dim rst As Result
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Status")
+            paramValues.Add(Status)
+            rst = objDataBase.FillResultDataSet("SP_GET_ITEM_ALL_DATA", param, paramValues)
+            Return rst.ResultSet
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+#End Region
+End Class

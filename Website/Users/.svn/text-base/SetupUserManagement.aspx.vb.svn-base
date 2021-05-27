@@ -1,0 +1,267 @@
+﻿Imports System.Web.Services
+Imports Comstar.Modules.Common
+Imports Comstar.Security.SecurityBOL
+Partial Class Users_UserManagement
+    Inherits System.Web.UI.Page
+
+#Region "Declarations"
+    Private RoleBO As RoleBusinessObject
+    Private ChangeAdminPasswordBO As SetupChangeAdministratorPasswordBusinessObject
+    Dim FormID As Integer = 154
+    Dim ModuleType As String
+#End Region
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+
+    <WebMethod()> _
+   Public Shared Function checkusernameavailability(ByVal strUserName As String) As String
+        Return System.Web.Security.Membership.GetUser(strUserName) Is Nothing
+    End Function
+
+    'Protected Sub ddlAccountStatus_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles ddlAccountStatus.SelectedIndexChanged
+    '    If Me.ddlAccountStatus.SelectedValue = "1" Then
+    '        Me.rbtActiveStatus.Visible = True
+    '    Else
+    '        Me.rbtActiveStatus.Visible = False
+    '    End If
+    'End Sub
+
+    Protected Sub ListView1_DataBound(ByVal sender As Object, ByVal e As System.EventArgs) Handles ListView1.DataBound
+        If Me.ListView1.EditIndex > -1 Then
+            Dim lvitem As ListViewItem = Me.ListView1.EditItem
+            Try
+                Dim lblUser As Label = CType(lvitem.FindControl("User_IDLabel"), Label)
+                Dim ckbRevokeRights As CheckBox = CType(lvitem.FindControl("ckbRevokeRights"), CheckBox)
+                Dim txtUser As TextBox = CType(lvitem.FindControl("User_IDTextBox"), TextBox)
+                'Modify Edit Item Values
+                If lblUser.Text <> String.Empty Then
+                    txtUser.Enabled = False
+                    ckbRevokeRights.Checked = False
+                Else
+                    ckbRevokeRights.Checked = False
+                    ckbRevokeRights.Enabled = False
+                End If
+
+                'Me.updpnlmembers.Update()
+            Catch ex As Exception
+                'PageMessage.ShowAlert(AlertMessage, PageMessage.MessageType.Errors, ex.Message)
+            End Try
+            lblMessage.Text = ""
+            lblMessage.ForeColor = Drawing.Color.Green
+        End If
+    End Sub
+
+
+
+    Protected Sub ListView1_ItemCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewCommandEventArgs) Handles ListView1.ItemCommand
+        Select Case e.CommandName
+            Case "Update"
+                UpdateMembers(e.CommandArgument, e.Item)
+                Exit Select
+        End Select
+    End Sub
+
+
+
+    Private Sub UpdateMembers(ByVal UserName As String, ByVal editItem As ListViewItem)
+        Dim txtUserID As TextBox = CType(editItem.FindControl("User_IDTextBox"), TextBox)
+        Dim txtEmail As TextBox = CType(editItem.FindControl("EmailTextBox"), TextBox)
+        Dim lblFullName As Label = CType(editItem.FindControl("Full_NameLabel"), Label)
+        Dim ckbIsActive As CheckBox = CType(editItem.FindControl("IsActiveCheckBox"), CheckBox)
+        Dim lblEmployeeID As Label = CType(editItem.FindControl("Employee_IDLabel"), Label)
+        Dim txtConfirmPassword As TextBox = CType(editItem.FindControl("txtConfirmPassword"), TextBox)
+        Dim ckbIsExternalLoginAllowed As CheckBox = CType(editItem.FindControl("ckbExternalLoginAllowed"), CheckBox)
+        Dim ckbRevokeRights As CheckBox = CType(editItem.FindControl("ckbRevokeRights"), CheckBox)
+        Dim txtIPAddress As TextBox = CType(editItem.FindControl("txtIPAddress"), TextBox)
+        Dim objUser As MembershipUser
+        Dim objProfile As ProfileCommon
+        Dim objEmployee As New BOMembership
+        If UserName = String.Empty Then
+            'insert Member
+            If CreateUser(txtUserID.Text, txtConfirmPassword.Text, lblFullName.Text, txtEmail.Text, Me.ddlCompany.SelectedValue, ckbIsActive.Checked) Then
+                Try
+                    objEmployee.UpdateMembership(Me.ddlCompany.SelectedValue, lblEmployeeID.Text, txtUserID.Text, IIf(txtConfirmPassword.Text = String.Empty, Nothing, txtConfirmPassword.Text), txtEmail.Text, ckbIsActive.Checked)
+                    lblMessage.Text = "Member Created Successfully!"
+                    lblMessage.ForeColor = Drawing.Color.Green
+                Catch ex As Exception
+                    lblMessage.Text = ex.Message
+                    lblMessage.ForeColor = Drawing.Color.Red
+                    Exit Sub
+                End Try
+            Else
+                Exit Sub
+            End If
+        Else
+            Try
+                'Update Membership
+                objUser = Membership.GetUser(UserName)
+                objProfile = Profile.GetProfile(UserName)
+                With objUser
+                    If txtConfirmPassword.Text <> String.Empty Then
+                        .ChangePassword(objUser.GetPassword(), txtConfirmPassword.Text)
+                    End If
+                    .Email = txtEmail.Text
+                    .IsApproved = ckbIsActive.Checked
+                    If .IsLockedOut Then
+                        .UnlockUser()
+                    End If
+                End With
+                With objProfile
+                    .Member.Email = txtEmail.Text
+                    .Member.IsActive = ckbIsActive.Checked
+                    .PersonalInfo.IsExternalLoginAllowed = ckbIsExternalLoginAllowed.Checked
+                    .PersonalInfo.IPAddress = txtIPAddress.Text
+                    .Save()
+                End With
+                objEmployee.UpdateMembership(Me.ddlCompany.SelectedValue, lblEmployeeID.Text, txtUserID.Text, IIf(txtConfirmPassword.Text = String.Empty, Nothing, txtConfirmPassword.Text), txtEmail.Text, ckbIsActive.Checked)
+                Membership.UpdateUser(objUser)
+                'Revokes Rights if InActive and Revoked is marked
+                If ckbIsActive.Checked = False Then
+                    If ckbRevokeRights.Checked Then
+                        ChangeAdminPasswordBO.DeleteUserRights(UserName.ToString.ToLower)
+                    End If
+                End If
+
+            Catch ex As Exception
+                lblMessage.Text = ex.Message
+                lblMessage.ForeColor = Drawing.Color.Red
+                Exit Sub
+            End Try
+        End If
+        lblMessage.Text = "User account updated successfully!"
+        lblMessage.ForeColor = Drawing.Color.Green
+        Me.ListView1.EditIndex = -1
+    End Sub
+    Function CreateUser(ByVal UserID As String, ByVal Password As String, ByVal FullName As String, ByVal Email As String, ByVal CompanyID As Integer, ByVal IsActive As Boolean) As Boolean
+        Dim newUser As MembershipUser = Nothing
+        Try
+            Dim myProfile As ProfileCommon
+            Dim Status As MembershipCreateStatus
+            Dim strRole As String = String.Empty
+            newUser = Membership.CreateUser(UserID, Password, Email, Nothing, Nothing, IsActive, Status)
+            If newUser Is Nothing Then
+                'Error Registering User
+                Me.lblMessage.Text = GetErrorMessage(Status)
+                Me.lblMessage.ForeColor = System.Drawing.Color.Red
+                Return False
+            Else
+                Roles.AddUserToRole(newUser.UserName, "EFinancial")
+                Roles.AddUserToRole(newUser.UserName, "Procurement")
+                Roles.AddUserToRole(newUser.UserName, "PMS")
+                Roles.AddUserToRole(newUser.UserName, "Inventory")
+                Roles.AddUserToRole(newUser.UserName, "Invoicing")
+                Roles.AddUserToRole(newUser.UserName, "HRM")
+                'Roles.AddUserToRole(newUser.UserName, "SAASAdmin")
+                myProfile = CType(ProfileCommon.Create(newUser.UserName, True), ProfileCommon)
+                'Default Membership Properties for All Users
+                myProfile.Member.UserName = newUser.UserName
+                myProfile.Member.RoleName = "EFinancial,Procurement,PMS,Inventory,Invoicing,HRM"
+                myProfile.Member.IsActive = IsActive
+                myProfile.Member.Email = Email
+                'FOR ALL USERS
+                myProfile.PersonalInfo.DisplayName = FullName
+                myProfile.PersonalInfo.CompanyID = CompanyID
+                myProfile.Save()
+                Return True
+            End If
+        Catch exM As MembershipCreateUserException
+            Me.SDSProfile.DeleteParameters("UserName").DefaultValue = newUser.UserName
+            Me.SDSProfile.Delete()
+            Membership.DeleteUser(newUser.UserName, True)
+            Return False
+        Catch exP As Exception
+            Me.SDSProfile.DeleteParameters("UserName").DefaultValue = newUser.UserName
+            Me.SDSProfile.Delete()
+            Membership.DeleteUser(newUser.UserName, True)
+            Return False
+        End Try
+    End Function
+
+    Protected Sub ListView1_ItemUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewUpdateEventArgs) Handles ListView1.ItemUpdating
+        e.Cancel = True
+    End Sub
+
+    Public Function GetErrorMessage(ByVal status As MembershipCreateStatus) As String
+        Select Case status
+            Case MembershipCreateStatus.DuplicateUserName
+                Return "UserName already exists,Please enter a Different UserName."
+            Case MembershipCreateStatus.DuplicateEmail
+                Return "A UserName for that Email Address already exists. Please enter a different e-mail address."
+            Case MembershipCreateStatus.InvalidPassword
+                Return "The password provided is invalid. Please enter a valid password value."
+            Case MembershipCreateStatus.InvalidEmail
+                Return "The e-mail address provided is invalid. Please check the value and try again."
+            Case MembershipCreateStatus.InvalidAnswer
+                Return "The password retrieval answer provided is invalid. Please check the value and try again."
+            Case MembershipCreateStatus.InvalidQuestion
+                Return "The password retrieval question provided is invalid. Please check the value and try again."
+            Case MembershipCreateStatus.InvalidUserName
+                Return "The user name provided is invalid. Please check the value and try again."
+            Case MembershipCreateStatus.ProviderError
+                Return "The authentication provider returned an error. Please verify your entry and try again. If the problem persists, please contact your system administrator."
+            Case MembershipCreateStatus.UserRejected
+                Return "The user creation request has been canceled. Please verify your entry and try again. If the problem persists, please contact your system administrator."
+            Case Else
+                Return "An unknown error occurred. Please verify your entry and try again. If the problem persists, please contact your system administrator."
+        End Select
+    End Function
+
+
+
+
+    Protected Sub ODSEmployees_Selecting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ObjectDataSourceSelectingEventArgs) Handles ODSEmployees.Selecting
+        If ddlAccountStatus.SelectedValue <> "1" Then
+            e.InputParameters("IsActive") = Nothing
+        Else
+            e.InputParameters("IsActive") = IIf(Me.rbtActiveStatus.SelectedValue = "True", True, False)
+        End If
+    End Sub
+
+    Protected Sub btnSearch_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnSearch.Click
+        lblMessage.Text = ""
+        lblMessage.ForeColor = Drawing.Color.Green
+        Me.ListView1.DataBind()
+    End Sub
+
+    
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        RoleBO = New RoleBusinessObject
+        ChangeAdminPasswordBO = New SetupChangeAdministratorPasswordBusinessObject
+
+        Master.FindControl("MenuPlaceHolder").Visible = True
+
+        If Not Page.IsPostBack Then
+            Session("UserName") = User.Identity.Name
+            ' If Session("HomeUserRights") Is Nothing Then
+            Dim userBO As New LoginBusinessObject()
+            Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Security)
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                    Session("HomeUserRights") = rst.ResultSet.Tables(0)
+                    'Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
+                Else
+                    Alert.Show("You aren't allowed to access the page!")
+                    Response.Redirect("../default.aspx", True)
+                End If
+            End If
+            'End If
+
+            If UtilityMethods.IsRightAllowed(Session("HomeUserRights"), FormID, "CanPrepare") = False Then
+                'Me.btnSave.Enabled = False
+                
+                If UtilityMethods.IsRightAllowed(Session("HomeUserRights"), FormID, "CanView") = False Then
+                    Alert.Show("You aren't allowed to access the page!")
+                    'Response.Redirect("../default.aspx", True)
+                End If
+            Else
+                'Me.btnSave.Enabled = True
+            End If
+        End If
+    End Sub
+End Class

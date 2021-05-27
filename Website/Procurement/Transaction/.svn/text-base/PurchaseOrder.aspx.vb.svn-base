@@ -1,0 +1,2711 @@
+Imports Comstar.Modules.Common
+Imports Comstar.Security.SecurityBOL
+Imports Comstar.Procurement.ProcurementBOL
+Imports System.Data
+Imports System.Data.SqlClient
+
+Partial Class PurchaseOrder
+    Inherits System.Web.UI.Page
+
+#Region "Declarations"
+    Dim POFormID As Integer = 82
+    Private POBO As PurchaseOrderBusinessObject
+    Dim _TransactionID As String
+#End Region
+
+#Region "Procedure"
+
+    Private Sub SetControlsEnableStatus(ByVal status As Boolean)
+        Me.txtTransactionID.ReadOnly = True
+        Me.txtTransactionDate.ReadOnly = True
+
+        Me.ddlSupplier.Enabled = status
+        Me.ddlCurrency.Enabled = status
+        Me.txtDeliveryDate.Enabled = status
+        Me.imgDeliveryDate.Visible = status
+        Me.txtExpStoreInDate.Enabled = status
+        Me.imgExpStoreInDate.Visible = status
+        Me.ddlStatus.Enabled = status
+        Me.txtComment.ReadOnly = Not status
+        Me.txtReceivedDate.Enabled = status
+        Me.imgReceivedDate.Visible = status
+        Me.btnLoadItems.Enabled = status
+        Me.btnDeleteItems.Enabled = status
+        Me.btnLoadServices.Enabled = status
+        Me.btnDeleteServices.Enabled = status
+        Me.txtPOTotalAmount.ReadOnly = True
+        Me.txtOtherCharges.ReadOnly = Not status
+        Me.txtImportRefNo.ReadOnly = Not status
+        Me.chkCustomerInfo.Enabled = status
+
+        Me.gvPOSourceDetail.Columns(0).Visible = status
+        Me.gvPOSourceDetail.Columns(1).Visible = status
+        Me.gvPOSourceDetail.ShowFooter = status
+
+        Me.gvAttachmentDetail.ShowFooter = status
+        Me.gvAttachmentDetail.Columns(0).Visible = status
+        Me.gvAttachmentDetail.Columns(1).Visible = status
+
+        Me.gvPOItemDetail.Enabled = status
+        Me.gvPOOutsourceServiceDetail.Enabled = status
+
+        Me.gvPOPaymentTermsDetail.Columns(0).Visible = status
+        Me.gvPOPaymentTermsDetail.Columns(1).Visible = status
+        Me.gvPOPaymentTermsDetail.ShowFooter = status
+
+        ''Me.gvPOPaymentDetail.Enabled = status
+        Me.gvPOItemCostDetail.Columns(0).Visible = status
+        Me.gvPOItemCostDetail.Columns(1).Visible = status
+        Me.gvPOItemCostDetail.ShowFooter = status
+
+        ''''''''Added by Hasan''''''' 
+        Me.gvPOOutSourceServiceCostDetail.Columns(0).Visible = status
+        Me.gvPOOutSourceServiceCostDetail.Columns(1).Visible = status
+        Me.gvPOOutSourceServiceCostDetail.ShowFooter = status
+        ''''''''''''''''''''''' 
+
+        Me.gvInvoiceDetail.Columns(0).Visible = status
+        Me.gvInvoiceDetail.Columns(1).Visible = status
+        Me.gvInvoiceDetail.ShowFooter = status
+    End Sub
+
+    Private Sub SetSignatoriesEnableStatus(ByVal status As Boolean)
+
+        Me.ddlPreparedBy.Enabled = status
+        'Me.txtPreparedComment.ReadOnly = Not status
+        Me.txtPreparedDate.ReadOnly = True
+
+        Me.ddlModifiedBy.Enabled = status
+        Me.txtModifiedDate.ReadOnly = True
+
+        Me.ddlStatusChangedBy.Enabled = status
+        Me.txtStatusChangedDate.ReadOnly = True
+
+        Me.ddlApproved1By.Enabled = status
+        Me.txtApproved1Date.ReadOnly = True
+        'Me.txtApproved1Comment.ReadOnly = Not status
+        Me.chkApproved1.Enabled = status
+
+        Me.ddlApproved2By.Enabled = status
+        Me.txtApproved2Date.ReadOnly = True
+        Me.txtApproved2CommitDate.ReadOnly = Not status
+        Me.imgApproved2CommitDate.Visible = status
+        'Me.txtApproved2Comment.ReadOnly = Not status
+        Me.chkApproved2.Enabled = status
+
+        Me.ddlApproved3By.Enabled = status
+        Me.txtApproved3Date.ReadOnly = True
+        'Me.txtApproved2Comment.ReadOnly = Not status
+        Me.chkApproved3.Enabled = status
+
+        Me.ddlApproved4By.Enabled = status
+        Me.txtApproved4Date.ReadOnly = True
+        'Me.txtApproved2Comment.ReadOnly = Not status
+        Me.chkApproved4.Enabled = status
+
+    End Sub
+
+    Private Sub SetMasterValidatorsEnableStatus(ByVal status As Boolean)
+        Me.rfvTransactionDate.Enabled = status
+        Me.revTransactionDate.Enabled = status
+        Me.rfvSupplier.Enabled = status
+        Me.rfvDeliveryDate.Enabled = status
+        Me.revDeliveryDate.Enabled = status
+        ' Me.rfvExpStoreInDate.Enabled = status
+        Me.revExpStoreInDate.Enabled = status
+        Me.rfvStatus.Enabled = status
+        Me.rfvCurrency.Enabled = status
+
+        Me.rfvPreparedBy.Enabled = status
+        Me.rfvPreparedDate.Enabled = status
+        Me.rfvSendTo.Enabled = status
+
+    End Sub
+
+    Public Sub LoadStartupData()
+
+        Dim rst As Result = POBO.GetStartUpData()
+
+        If rst.IsSuccessful Then
+            'If Request.QueryString("OperationMode") = "Add" Then
+            Me.ddlSupplier.DataSource = rst.ResultSet.Tables(0)
+            Me.ddlSupplier.DataValueField = "Supplier_ID"
+            Me.ddlSupplier.DataTextField = "Supplier_Name"
+            Me.ddlSupplier.DataBind()
+            'End If
+
+            Me.ddlCurrency.DataSource = rst.ResultSet.Tables(1)
+            Me.ddlCurrency.DataValueField = "Currency_ID"
+            Me.ddlCurrency.DataTextField = "Symbol"
+            Me.ddlCurrency.DataBind()
+
+            Me.ddlStatus.DataSource = rst.ResultSet.Tables(2)
+            Me.ddlStatus.DataValueField = "Status_ID"
+            Me.ddlStatus.DataTextField = "Status_Name"
+            Me.ddlStatus.DataBind()
+
+            Me.ddlSendTo.DataSource = rst.ResultSet.Tables(3)
+            Me.ddlSendTo.DataValueField = "User_ID"
+            Me.ddlSendTo.DataTextField = "Emp_Name"
+            Me.ddlSendTo.DataBind()
+            Me.ddlSendTo.SelectedValue = User.Identity.Name
+
+            Session("PaymentTerms") = rst.ResultSet.Tables(4)
+            Session("POAttachmentTypeTable") = rst.ResultSet.Tables(5)
+            Session("POSourceTransactionTypeTable") = rst.ResultSet.Tables(6)
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return
+        End If
+    End Sub
+
+    Public Function CreatePOSourceDetailTable() As DataTable
+
+        Dim dt As New DataTable
+        dt.Columns.Add("PO_Source_Detail_ID")
+        dt.Columns.Add("PO_Source_Transaction_Type_ID")
+        '  dt.Columns.Add("PO_Source_Transaction_Type_Name")
+        dt.Columns.Add("Source_Transaction_ID")
+        dt.Columns.Add("PH_Transaction_ID")
+
+        Return dt
+    End Function
+
+    Public Function CreatePOPaymentTermsDetailTable() As DataTable
+        Dim dt As New DataTable
+        dt.Columns.Add("PO_Payment_Terms_Detail_ID")
+        dt.Columns.Add("Payment_Term_ID")
+        dt.Columns.Add("Payment_Term_Name")
+        dt.Columns.Add("Payment_Due_Date", GetType(DateTime))
+        dt.Columns.Add("Payment_Due_Days")
+        dt.Columns.Add("Payment_Percentage")
+        '  dt.Columns.Add(New DataColumn("Bills_Payable_Voucher_ID", (22).GetType()))
+
+        Return dt
+    End Function
+
+    Public Function CreateInvoiceDetailTable() As DataTable
+        Dim dt As New DataTable
+        dt.Columns.Add("SNO")
+        dt.Columns.Add("PO_Invoice_Detail_ID")
+        dt.Columns.Add("Purchase_Order_ID")
+        dt.Columns.Add("Invoice_No")
+        dt.Columns.Add("Invoice_Date", GetType(DateTime))
+        dt.Columns.Add("Invoice_Receipt_Date", GetType(DateTime))
+        dt.Columns.Add("Invoice_Submission_Accounts_Date", GetType(DateTime))
+        dt.Columns.Add("Invoice_Amount")
+
+        Return dt
+
+    End Function
+
+    'Public Function CreatePOPaymentDetailTable() As DataTable
+
+    '    Dim dt As New DataTable
+    '    dt.Columns.Add("PO_Payment_Detail_ID")
+    '    dt.Columns.Add("External_Ref_No")
+    '    dt.Columns.Add("Payment_Date")
+    '    dt.Columns.Add("Payment_Amount")
+    '    dt.Columns.Add("Bank_Charges")
+
+    '    Return dt
+    'End Function
+
+    Public Sub LoadPOSourceDetail(ByVal dtPOSourceDetail As DataTable)
+        Me.gvPOSourceDetail.Visible = True
+
+        If dtPOSourceDetail.Rows.Count = 0 Then
+            dtPOSourceDetail.Rows.Add(dtPOSourceDetail.NewRow()) '; // add empty row
+            Me.gvPOSourceDetail.DataSource = dtPOSourceDetail
+            Me.gvPOSourceDetail.DataBind()
+            Me.gvPOSourceDetail.Rows(0).Visible = False
+            Me.gvPOSourceDetail.Rows(0).Controls.Clear()
+            Me.gvPOSourceDetail.Rows(0).Cells.Clear()
+        Else
+            Me.gvPOSourceDetail.DataSource = dtPOSourceDetail
+            Me.gvPOSourceDetail.DataBind()
+        End If
+
+        ViewState("POSourceDetailID") = dtPOSourceDetail.Rows(dtPOSourceDetail.Rows.Count - 1)("PO_Source_Detail_ID")
+
+        If ViewState("POSourceDetailID").ToString() = "" Then
+            ViewState("POSourceDetailID") = 0
+        End If
+    End Sub
+
+    Public Sub LoadPOPaymentTermsDetail(ByVal dtPOPaymentTermsDetail As DataTable)
+        Me.gvPOPaymentTermsDetail.Visible = True
+
+        If dtPOPaymentTermsDetail.Rows.Count = 0 Then
+            dtPOPaymentTermsDetail.Rows.Add(dtPOPaymentTermsDetail.NewRow()) '; // add empty row
+            Me.gvPOPaymentTermsDetail.DataSource = dtPOPaymentTermsDetail
+            Me.gvPOPaymentTermsDetail.DataBind()
+            Me.gvPOPaymentTermsDetail.Rows(0).Visible = False
+            Me.gvPOPaymentTermsDetail.Rows(0).Controls.Clear()
+            Me.gvPOPaymentTermsDetail.Rows(0).Cells.Clear()
+
+        Else
+            Me.gvPOPaymentTermsDetail.DataSource = dtPOPaymentTermsDetail
+            Me.gvPOPaymentTermsDetail.DataBind()
+        End If
+
+        ViewState("POPaymentTermsDetailID") = dtPOPaymentTermsDetail.Rows(dtPOPaymentTermsDetail.Rows.Count - 1)("PO_Payment_Terms_Detail_ID")
+
+        If ViewState("POPaymentTermsDetailID").ToString() = "" Then
+            ViewState("POPaymentTermsDetailID") = 0
+        End If
+    End Sub
+
+    'Public Sub LoadPOPaymentDetail(ByVal dtPOPaymentDetail As DataTable)
+    '    Me.gvPOPaymentDetail.Visible = True
+    '    If dtPOPaymentDetail.Rows.Count = 0 Then
+    '        dtPOPaymentDetail.Rows.Add(dtPOPaymentDetail.NewRow()) '; // add empty row
+    '        Me.gvPOPaymentDetail.DataSource = dtPOPaymentDetail
+    '        Me.gvPOPaymentDetail.DataBind()
+    '        Me.gvPOPaymentDetail.Rows(0).Visible = False
+    '        Me.gvPOPaymentDetail.Rows(0).Controls.Clear()
+    '        Me.gvPOPaymentDetail.Rows(0).Cells.Clear()
+
+    '    Else
+    '        Me.gvPOPaymentDetail.DataSource = dtPOPaymentDetail
+    '        Me.gvPOPaymentDetail.DataBind()
+    '    End If
+
+    '    ViewState("POPaymentDetailID") = dtPOPaymentDetail.Rows(dtPOPaymentDetail.Rows.Count - 1)("PO_Payment_Detail_ID")
+
+    '    If ViewState("POPaymentDetailID").ToString() = "" Then
+    '        ViewState("POPaymentDetailID") = 0
+    '    End If
+    'End Sub
+
+    Public Sub LoadPOItemCostDetail(ByVal dtPOItemCostDetail As DataTable)
+        Me.gvPOItemCostDetail.Visible = True
+
+        If dtPOItemCostDetail.Rows.Count = 0 Then
+            dtPOItemCostDetail.Rows.Add(dtPOItemCostDetail.NewRow()) '; // add empty row
+            Me.gvPOItemCostDetail.DataSource = dtPOItemCostDetail
+            Me.gvPOItemCostDetail.DataBind()
+            Me.gvPOItemCostDetail.Rows(0).Visible = False
+            Me.gvPOItemCostDetail.Rows(0).Controls.Clear()
+            Me.gvPOItemCostDetail.Rows(0).Cells.Clear()
+        Else
+            Me.gvPOItemCostDetail.DataSource = dtPOItemCostDetail
+            Me.gvPOItemCostDetail.DataBind()
+        End If
+
+        ViewState("POItemCostDetailID") = dtPOItemCostDetail.Rows(dtPOItemCostDetail.Rows.Count - 1)("PO_Item_Cost_Detail_ID")
+
+        If ViewState("POItemCostDetailID").ToString() = "" Then
+            ViewState("POItemCostDetailID") = 0
+        End If
+    End Sub
+
+    Public Sub LoadPOOutsourceServiceCostDetail(ByVal dtPOOutsourceServiceCostDetail As DataTable)
+        '''''' Added by Hasan 
+        Me.gvPOOutSourceServiceCostDetail.Visible = True
+
+        If dtPOOutsourceServiceCostDetail.Rows.Count = 0 Then
+            dtPOOutsourceServiceCostDetail.Rows.Add(dtPOOutsourceServiceCostDetail.NewRow()) '; // add empty row
+            Me.gvPOOutSourceServiceCostDetail.DataSource = dtPOOutsourceServiceCostDetail
+            Me.gvPOOutSourceServiceCostDetail.DataBind()
+            Me.gvPOOutSourceServiceCostDetail.Rows(0).Visible = False
+            Me.gvPOOutSourceServiceCostDetail.Rows(0).Controls.Clear()
+            Me.gvPOOutSourceServiceCostDetail.Rows(0).Cells.Clear()
+        Else
+            Me.gvPOOutSourceServiceCostDetail.DataSource = dtPOOutsourceServiceCostDetail
+            Me.gvPOOutSourceServiceCostDetail.DataBind()
+        End If
+
+        ViewState("POOutsourceServiceCostDetailID") = dtPOOutsourceServiceCostDetail.Rows(dtPOOutsourceServiceCostDetail.Rows.Count - 1)("PO_OutsourceService_Cost_Detail_ID")
+
+        If ViewState("POOutsourceServiceCostDetailID").ToString() = "" Then
+            ViewState("POOutsourceServiceCostDetailID") = 0
+        End If
+    End Sub
+
+    Public Sub LoadInvoiceDetail(ByVal dtPOInvoice As DataTable)
+        Me.gvInvoiceDetail.Visible = True
+
+        If dtPOInvoice.Rows.Count = 0 Then
+            dtPOInvoice.Rows.Add(dtPOInvoice.NewRow()) '; // add empty row
+            Me.gvInvoiceDetail.DataSource = dtPOInvoice
+            Me.gvInvoiceDetail.DataBind()
+            Me.gvInvoiceDetail.Rows(0).Visible = False
+            Me.gvInvoiceDetail.Rows(0).Controls.Clear()
+            Me.gvInvoiceDetail.Rows(0).Cells.Clear()
+        Else
+            Me.gvInvoiceDetail.DataSource = dtPOInvoice
+            Me.gvInvoiceDetail.DataBind()
+        End If
+
+        ViewState("POInvoiceDetailID") = dtPOInvoice.Rows(dtPOInvoice.Rows.Count - 1)("PO_Invoice_Detail_ID")
+
+        If ViewState("POInvoiceDetailID").ToString() = "" Then
+            ViewState("POInvoiceDetailID") = 0
+        End If
+    End Sub
+
+    Public Sub fillGVAttachmentDetail()
+        Dim rst As Result = POBO.GetAttachmentDetailData(ViewState("POID"))
+
+        If rst.IsSuccessful Then
+            Me.gvAttachmentDetail.Visible = True
+
+            If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                rst.ResultSet.Tables(0).Rows.Add(rst.ResultSet.Tables(0).NewRow()) '; // add empty row
+                Me.gvAttachmentDetail.DataSource = rst.ResultSet.Tables(0)
+                Me.gvAttachmentDetail.DataBind()
+                Me.gvAttachmentDetail.Rows(0).Visible = False
+                Me.gvAttachmentDetail.Rows(0).Controls.Clear()
+                Me.gvAttachmentDetail.Rows(0).Cells.Clear()
+            Else
+                Me.gvAttachmentDetail.DataSource = rst.ResultSet.Tables(0)
+                Me.gvAttachmentDetail.DataBind()
+            End If
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+
+    End Sub
+
+    Protected Function GetMDYDate(ByVal dt As String) As DateTime
+        Dim sp() As String = dt.Split("/")
+        Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
+    End Function
+
+    Public Function fillddlPaymentTerm() As DataTable
+        Return CType(Session("PaymentTerms"), DataTable)
+    End Function
+
+    Public Function fillddlPOAttachmentType() As DataTable
+        Return CType(Session("POAttachmentTypeTable"), DataTable)
+    End Function
+
+    Public Function fillddlSourceTransactionType() As DataTable
+
+        Return CType(Session("POSourceTransactionTypeTable"), DataTable)
+
+        'Dim _dt As New DataTable
+        '_dt.Columns.Add("ID")
+        '_dt.Columns.Add("Name")
+
+        'Dim _dr As DataRow = _dt.NewRow()
+        '_dr("ID") = 1
+        '_dr("Name") = "MPR"
+
+        '_dt.Rows.Add(_dr)
+        'Return _dt
+
+    End Function
+
+    Public Function fillddlItems() As DataTable
+        Return CType(Session(Me.txtTransactionID.Text + "ItemName"), DataTable)
+    End Function
+
+    Public Function fillddlOutsourceService() As DataTable
+        ''''Added by Hasan
+        Return CType(Session(Me.txtTransactionID.Text + "OutsourceServiceName"), DataTable)
+    End Function
+
+    'Public Sub WHT_AmountCalculation()
+    '    Dim advAmount, WHTRate As Double
+
+    '    If Me.txtAdvanceAmount.Text.Trim > 0 Then
+    '        advAmount = CType(Me.txtAdvanceAmount.Text, Double)
+    '        WHTRate = CType(Me.txtWHTRate.Text, Double)
+    '        Me.txtWHTAmount.Text = String.Format("{0:N2}", Math.Round(advAmount * WHTRate / 100, MidpointRounding.AwayFromZero))
+    '        Me.txtNetAdvancePaidAmount.Text = String.Format("{0:N2}", Math.Round(advAmount - CType(txtWHTAmount.Text, Double), MidpointRounding.AwayFromZero))
+    '    Else
+    '        Me.txtWHTRate.Text = 0
+    '        Me.txtWHTAmount.Text = 0
+    '        Me.txtNetAdvancePaidAmount.Text = 0
+    '    End If
+
+    'End Sub
+#End Region
+
+#Region "Events"
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        POBO = New PurchaseOrderBusinessObject
+        Master.FindControl("MenuPlaceHolder").Visible = True
+
+        If Not Page.IsPostBack Then
+            hdnPOSD.Value = False
+            hdnPOPTD.Value = False
+            Session("UserName") = User.Identity.Name
+            If Session("UserRights") Is Nothing Then
+                Dim userBO As New LoginBusinessObject()
+                Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Procurement)
+                If rst.IsSuccessful Then
+                    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                        Session("UserRights") = rst.ResultSet.Tables(0)
+                        Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
+                    Else
+                        Alert.Show("You aren't allowed to access the page!")
+                        Response.Redirect("../default.aspx", True)
+                    End If
+                End If
+            End If
+
+            If UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanView") = False Then
+                Response.Redirect("../default.aspx", True)
+            End If
+
+            Me.SetControlsEnableStatus(False)
+            Me.SetSignatoriesEnableStatus(False)
+
+            'Session("POSourceDetailTable") = CreatePOSourceDetailTable()
+            'Session("POPaymentTermsDetailTable") = CreatePOPaymentTermsDetailTable()
+            'Session("POPaymentDetailTable") = CreatePOPaymentDetailTable()
+
+            If Request.QueryString("OperationMode") = "Add" Then
+                If Not Me.ddlPreparedBy.Items.Count > 0 Then
+                    If UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanPrepare") Then
+                        Me.ddlPreparedBy.Items.Clear()
+                        Me.ddlPreparedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+                        Me.txtPreparedDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+                        Me.ddlPreparedBy.Enabled = True
+                        'Me.txtPreparedComment.ReadOnly = False
+                        Me.txtTransactionDate.Text = Format(DateTime.Now, "dd/MM/yyyy")
+
+                        SetControlsEnableStatus(True)
+                        LoadStartupData()
+
+                        Dim rnd As New Random()
+                        Me.txtTransactionID.Text = "newPO" + rnd.Next(1000, 99999999).ToString()
+
+                        Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = CreatePOSourceDetailTable()
+                        Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable") = CreatePOPaymentTermsDetailTable()
+                        Session(txtTransactionID.Text.Trim + "InvoiceDetailTable") = CreateInvoiceDetailTable()
+
+                        Me.LoadPOSourceDetail(Session(txtTransactionID.Text.Trim + "POSourceDetailTable"))
+                        Me.LoadPOPaymentTermsDetail(Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable"))
+                        Me.LoadInvoiceDetail(Session(txtTransactionID.Text.Trim + "InvoiceDetailTable"))
+
+                        ' to avoid null error while saving if dont load items or services
+                        Dim _dtTemp As New DataTable
+                        Session(txtTransactionID.Text.Trim + "POItemDetailTable") = _dtTemp
+                        Session(txtTransactionID.Text.Trim + "POServiceDetailTable") = _dtTemp
+
+                    Else
+                        ' No Prepare right
+                        Response.Write("<Script Language=JavaScript>alert('You aren't allowed to create a PO!')</Script>")
+                        Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    End If
+                End If
+            End If
+
+            If Request.QueryString("OperationMode") = "Edit" Then
+                Dim rst As Result
+                Dim _ID As String
+
+                'here load all data
+                _TransactionID = Request.QueryString("POTransactionID") 'if calling from other Forms
+
+                If _TransactionID <> Nothing Then
+                    rst = Me.POBO.GetPOData(Me._TransactionID)
+                    ' _ID = _TransactionID
+                Else
+                    rst = Me.POBO.GetPOData(CType(Request.QueryString("POID"), Long))
+                    _ID = CType(Request.QueryString("POID"), String)
+                End If
+
+                If rst.IsSuccessful Then
+                    Me.LoadStartupData()
+                    Me.LoadPOData(rst.ResultSet)
+
+                    If Not Request.QueryString("SentTo") = User.Identity.Name Then
+                        ViewState("isForwardOnly") = 1
+                        Me.SetControlsEnableStatus(False)
+
+                        If _ID <> "" Then
+                            'it's to record viewing users log for CEO
+                            Me.POBO.InsertViewRecord(User.Identity.Name, _ID, POFormID, User.Identity.Name, Me.txtSendingReason.Text)
+                        End If
+                    End If
+
+                    If Not ViewState("isForwardOnly") = 1 Then
+                        LoadSignatories()
+                    End If
+
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = rst.Message
+                End If
+            End If
+        End If
+    End Sub
+
+    Protected Sub LoadPOData(ByVal ds As DataSet)
+
+        If ds.Tables(0).Rows.Count > 0 Then
+            ViewState("POID") = ds.Tables(0).Rows(0)("Purchase_Order_ID")
+            Me.txtTransactionID.Text = ds.Tables(0).Rows(0)("Transaction_ID")
+            Me.txtTransactionDate.Text = Format(ds.Tables(0).Rows(0)("Transaction_Date"), "dd/MM/yyyy")
+            Me.ddlSupplier.Items.Insert(0, New ListItem(ds.Tables(0).Rows(0)("Supplier_Name"), ds.Tables(0).Rows(0)("Supplier_ID")))
+            Me.ddlCurrency.SelectedValue = ds.Tables(0).Rows(0)("Currency_ID")
+            Me.txtDeliveryDate.Text = Format(ds.Tables(0).Rows(0)("Delivery_Date"), "dd/MM/yyyy")
+            Me.txtComment.Text = ds.Tables(0).Rows(0)("Comment")
+            Me.txtSubject.Text = IIf(IsDBNull(ds.Tables(0).Rows(0)("Subject")), "", ds.Tables(0).Rows(0)("Subject"))
+            Me.txtQuotationNo.Text = IIf(IsDBNull(ds.Tables(0).Rows(0)("Quotation_No")), "", ds.Tables(0).Rows(0)("Quotation_No"))
+            Me.txtQuotationDate.Text = IIf(IsDBNull(ds.Tables(0).Rows(0)("Quotation_Date")), "", ds.Tables(0).Rows(0)("Quotation_Date"))
+            'Me.txtDeliveryTermNote.Text = IIf(IsDBNull(ds.Tables(0).Rows(0)("Delivery_Term_note")), "", ds.Tables(0).Rows(0)("Delivery_Term_note"))
+            Me.txtNoteforAdvanceChequeNote.Text = IIf(IsDBNull(ds.Tables(0).Rows(0)("Note_For_Advance_Cheque_Note")), "", ds.Tables(0).Rows(0)("Note_For_Advance_Cheque_Note"))
+            Me.ddlStatus.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Status_ID"), 1, ds.Tables(0).Rows(0)("Status_ID"))
+            Me.txtOtherCharges.Text = String.Format("{0:F}", ds.Tables(0).Rows(0)("Other_Charges"))
+            Me.txtPOTotalAmount.Text = String.Format("{0:N}", ds.Tables(0).Rows(0)("Total_Amount"))
+            Me.txtWHTRate.Text = IIf(ds.Tables(0).Rows(0)("WHT_Rate").ToString = "", 0, String.Format("{0:F2}", ds.Tables(0).Rows(0)("WHT_Rate")))
+            
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Import_Ref_No")) Then
+                Me.txtImportRefNo.Text = ds.Tables(0).Rows(0)("Import_Ref_No")
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Expected_Receipt_Date")) And Not ds.Tables(0).Rows(0)("Expected_Receipt_Date") Is Nothing Then
+                Me.txtExpStoreInDate.Text = Format(ds.Tables(0).Rows(0)("Expected_Receipt_Date"), "dd/MM/yyyy")
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Received_Date")) And Not ds.Tables(0).Rows(0)("Received_Date") Is Nothing Then
+                Me.txtReceivedDate.Text = Format(ds.Tables(0).Rows(0)("Received_Date"), "dd/MM/yyyy")
+            End If
+
+            ViewState("StatusID") = Me.ddlStatus.SelectedValue
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Prepared_By_ID")) Then
+                Me.ddlPreparedBy.Items.Clear()
+                Me.ddlPreparedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Prepared_EMP_Name"), ds.Tables(0).Rows(0)("Prepared_By_ID")))
+                Me.txtPreparedDate.Text = Format(ds.Tables(0).Rows(0)("Prepared_Date"), "dd/MM/yyyy hh:mm tt")
+                '   Me.txtPreparedComment.Text = IIf(dtMaster.Rows(0).IsNull("Prepared_Comment"), "", dtMaster.Rows(0)("Prepared_Comment"))
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Modified_By_ID")) Then
+                Me.ddlModifiedBy.Items.Clear()
+                Me.ddlModifiedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Modified_Emp_Name"), ds.Tables(0).Rows(0)("Modified_By_ID")))
+                Me.txtModifiedDate.Text = Format(ds.Tables(0).Rows(0)("Modified_Date"), "dd/MM/yyyy hh:mm tt")
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Status_Changed_By_ID")) Then
+                Me.ddlStatusChangedBy.Items.Clear()
+                Me.ddlStatusChangedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Status_Changed_Emp_Name"), ds.Tables(0).Rows(0)("Status_Changed_By_ID")))
+                Me.txtStatusChangedDate.Text = Format(ds.Tables(0).Rows(0)("Status_Changed_Date"), "dd/MM/yyyy hh:mm tt")
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved1_By_ID")) Then
+                Me.ddlApproved1By.Items.Clear()
+                Me.ddlApproved1By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved1_EMP_Name"), ds.Tables(0).Rows(0)("Approved1_By_ID")))
+                Me.txtApproved1Date.Text = Format(ds.Tables(0).Rows(0)("Approved1_Date"), "dd/MM/yyyy hh:mm tt")
+                '  Me.txtApproved1Comment.Text = IIf(dtMaster.Rows(0).IsNull("Approved1_Comment"), "", dtMaster.Rows(0)("Approved1_Comment"))
+                Me.chkApproved1.Checked = True
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved2_By_ID")) Then
+                Me.ddlApproved2By.Items.Clear()
+                Me.ddlApproved2By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved2_EMP_Name"), ds.Tables(0).Rows(0)("Approved2_By_ID")))
+                Me.txtApproved2Date.Text = Format(ds.Tables(0).Rows(0)("Approved2_Date"), "dd/MM/yyyy hh:mm tt")
+
+                If Not IsDBNull(ds.Tables(0).Rows(0)("Approved2_Commit_Date")) And Not ds.Tables(0).Rows(0)("Approved2_Commit_Date") Is Nothing Then
+                    Me.txtApproved2CommitDate.Text = Format(ds.Tables(0).Rows(0)("Approved2_Commit_Date"), "dd/MM/yyyy")
+                End If
+
+                ' Me.txtApproved2Comment.Text = IIf(dtMaster.Rows(0).IsNull("Approved2_Comment"), "", dtMaster.Rows(0)("Approved2_Comment"))
+                Me.chkApproved2.Checked = True
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved3_By_ID")) Then
+                Me.ddlApproved3By.Items.Clear()
+                Me.ddlApproved3By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved3_EMP_Name"), ds.Tables(0).Rows(0)("Approved3_By_ID")))
+                Me.txtApproved3Date.Text = Format(ds.Tables(0).Rows(0)("Approved3_Date"), "dd/MM/yyyy hh:mm tt")
+                ' Me.txtApproved2Comment.Text = IIf(dtMaster.Rows(0).IsNull("Approved2_Comment"), "", dtMaster.Rows(0)("Approved2_Comment"))
+                Me.chkApproved3.Checked = True
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved4_By_ID")) Then
+                Me.ddlApproved4By.Items.Clear()
+                Me.ddlApproved4By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved4_EMP_Name"), ds.Tables(0).Rows(0)("Approved4_By_ID")))
+                Me.txtApproved4Date.Text = Format(ds.Tables(0).Rows(0)("Approved4_Date"), "dd/MM/yyyy hh:mm tt")
+                ' Me.txtApproved2Comment.Text = IIf(dtMaster.Rows(0).IsNull("Approved2_Comment"), "", dtMaster.Rows(0)("Approved2_Comment"))
+                Me.chkApproved4.Checked = True
+            End If
+
+            'it's required to show grid footer before grid bind
+            If UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanEdit") And Request.QueryString("SentTo") = User.Identity.Name Then
+
+                If Me.ddlApproved4By.Items.Count = 0 Then
+                    'if any user has edit right, can edit till final approval
+                    Me.gvPOSourceDetail.ShowFooter = True
+                    Me.gvPOPaymentTermsDetail.ShowFooter = True
+                    Me.gvAttachmentDetail.ShowFooter = True
+                End If
+
+                'Me.gvPOPaymentDetail.ShowFooter = True
+                Me.gvPOItemCostDetail.ShowFooter = True
+                Me.gvPOOutSourceServiceCostDetail.ShowFooter = True ''Added by hasan
+                Me.gvInvoiceDetail.ShowFooter = True
+                Me.txtImportRefNo.ReadOnly = False
+            Else
+                Me.gvPOSourceDetail.ShowFooter = False
+                Me.gvPOPaymentTermsDetail.ShowFooter = False
+                'Me.gvPOPaymentDetail.ShowFooter = False
+                Me.gvAttachmentDetail.ShowFooter = False
+                Me.gvPOItemCostDetail.ShowFooter = False
+                Me.gvPOOutSourceServiceCostDetail.ShowFooter = False '' added by hasan
+                Me.gvInvoiceDetail.ShowFooter = False
+            End If
+
+            Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = ds.Tables(1)
+            Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable") = ds.Tables(2)
+            'Session(txtTransactionID.Text.Trim + "POPaymentDetailTable") = ds.Tables(3)
+            Session(txtTransactionID.Text.Trim + "POItemDetailTable") = ds.Tables(3)
+            Session(txtTransactionID.Text.Trim + "POServiceDetailTable") = ds.Tables(4)
+            Session(txtTransactionID.Text + "ItemName") = ds.Tables(6)
+            Session(txtTransactionID.Text.Trim + "POItemCostDetailTable") = ds.Tables(7)
+            Session(txtTransactionID.Text.Trim + "InvoiceDetailTable") = ds.Tables(8)
+            Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable") = ds.Tables(9) '' added by hasan
+            Session(Me.txtTransactionID.Text + "OutsourceServiceName") = ds.Tables(10) ''added by hasan
+
+            Me.LoadPOSourceDetail(ds.Tables(1))
+            Me.LoadPOPaymentTermsDetail(ds.Tables(2))
+            ''Me.LoadPOPaymentDetail(ds.Tables(3))
+
+            fillGVItemDetail(ds.Tables(3))
+            'Me.gvPOItemDetail.DataSource = ds.Tables(3)
+            'Me.gvPOItemDetail.DataBind()
+
+            Me.gvPOOutsourceServiceDetail.DataSource = ds.Tables(4)
+            Me.gvPOOutsourceServiceDetail.DataBind()
+
+            Me.gvForwardSummary.Visible = True
+            Me.gvForwardSummary.DataSource = ds.Tables(5)
+            Me.gvForwardSummary.DataBind()
+
+            Me.LoadPOItemCostDetail(ds.Tables(7))
+            Me.LoadInvoiceDetail(ds.Tables(8))
+            Me.LoadPOOutsourceServiceCostDetail(ds.Tables(9)) ''added by hasan 
+            fillGVAttachmentDetail()
+
+            'If Me.txtWHTRate.Text > 0 Then
+            '    WHT_AmountCalculation()
+            'End If
+            CalculateAdvanceTaxAmount()
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = "The record couldn't be fetched!"
+            Exit Sub
+        End If
+    End Sub
+
+    Public Sub LoadSignatories()
+
+        If UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanEdit") And Request.QueryString("SentTo") = User.Identity.Name Then
+            If Me.ddlApproved4By.Items.Count = 0 Then
+                'if an user has edit rightsm can edit till CEO approval
+                Me.SetControlsEnableStatus(True)
+            End If
+
+            Me.txtReceivedDate.Enabled = True 'to enter Supplier recei date by Procurement
+            Me.imgReceivedDate.Visible = True
+            'Me.gvPOPaymentDetail.Enabled = True
+
+            'Procurement users can enter cost detail after CEO's approval
+            Me.gvPOItemCostDetail.Columns(0).Visible = True
+            Me.gvPOItemCostDetail.Columns(1).Visible = True
+            Me.gvPOItemCostDetail.ShowFooter = True
+
+            Me.gvPOOutSourceServiceCostDetail.Columns(0).Visible = True
+            Me.gvPOOutSourceServiceCostDetail.Columns(1).Visible = True
+            Me.gvPOOutSourceServiceCostDetail.ShowFooter = True
+
+            Me.gvInvoiceDetail.Columns(0).Visible = True
+            Me.gvInvoiceDetail.Columns(1).Visible = True
+            Me.gvInvoiceDetail.ShowFooter = True
+
+            Me.ddlModifiedBy.Items.Clear()
+            Me.ddlModifiedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtModifiedDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlModifiedBy.Enabled = True
+        End If
+
+        If UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanChangeStatus") Then
+            Me.ddlStatus.Enabled = True
+        Else
+            Me.ddlStatus.Enabled = False
+        End If
+
+        If Me.ddlApproved1By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove1") Then
+            Me.ddlApproved1By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtApproved1Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlApproved1By.Enabled = True
+            Me.chkApproved1.Enabled = True
+            '   Me.txtApproved1Comment.ReadOnly = False
+
+        ElseIf Me.ddlApproved2By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove2") Then
+            Me.ddlApproved2By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtApproved2Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlApproved2By.Enabled = True
+            Me.chkApproved2.Enabled = True
+            Me.txtApproved2CommitDate.ReadOnly = False
+            'Me.txtApproved2Comment.ReadOnly = False
+            Me.imgApproved2CommitDate.Visible = True
+
+            'for Accounts if he has double rights
+            If Me.ddlApproved3By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove3") Then
+                Me.ddlApproved3By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+                Me.txtApproved3Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+                Me.ddlApproved3By.Enabled = True
+                Me.chkApproved3.Enabled = True
+            End If
+
+        ElseIf Me.ddlApproved3By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove3") Then
+            Me.ddlApproved3By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtApproved3Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlApproved3By.Enabled = True
+            Me.chkApproved3.Enabled = True
+            '  Me.txtApproved3Comment.ReadOnly = False
+
+        ElseIf Me.ddlApproved4By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove4") Then
+            Me.ddlApproved4By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtApproved4Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlApproved4By.Enabled = True
+            Me.chkApproved4.Enabled = True
+            '  Me.txtApproved4Comment.ReadOnly = False
+
+        Else ' in case of view right
+            If UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanEdit") = False Then
+                ViewState("isForwardOnly") = 1
+            End If
+        End If
+    End Sub
+
+    Private Sub PopulateBusinessObject(ByVal BusinessObject As PurchaseOrderBusinessObject)
+
+        POBO.TransactionDate = GetMDYDate(Me.txtTransactionDate.Text.Trim)
+        POBO.SupplierID = Me.ddlSupplier.SelectedValue
+        POBO.DeliveryDate = GetMDYDate(Me.txtDeliveryDate.Text.Trim)
+        If Me.txtExpStoreInDate.Text.Trim <> "" Then
+            POBO.ExpectedReceiptDate = GetMDYDate(Me.txtExpStoreInDate.Text.Trim)
+        End If
+        POBO.StatusID = Me.ddlStatus.SelectedValue
+        POBO.Comment = Me.txtComment.Text.Trim
+        POBO.CurrencyID = Me.ddlCurrency.SelectedValue
+        POBO.OtherCharges = IIf(Me.txtOtherCharges.Text.Trim = "", 0.0, Me.txtOtherCharges.Text.Trim)
+        POBO.TotalAmount = CType(ViewState("NetAmount"), Double) + CType(Me.txtOtherCharges.Text.Trim, Double)
+        POBO.WHTRate = IIf(Me.txtWHTRate.Text = "", 0, txtWHTRate.Text.Trim)
+        ' IIf(txtPaymentDueDays.Text.Trim = "", 0, txtPaymentDueDays.Text.Trim)
+        POBO.ImportRefNo = Me.txtImportRefNo.Text.Trim
+        POBO.Subject = Me.txtSubject.Text.Trim
+        POBO.Quotation_No = Me.txtQuotationNo.Text.Trim
+        POBO.Quotation_Date = Me.txtQuotationDate.Text.Trim
+        'POBO.Delivery_Term_note = Me.txtDeliveryTermNote.Text.Trim
+        POBO.Note_For_Advance_Cheque_Note = Me.txtNoteforAdvanceChequeNote.Text.Trim
+
+
+        If Request.QueryString("OperationMode") = "Add" Then
+            POBO.PreparedByID = Me.ddlPreparedBy.SelectedValue
+            POBO.PreparedComment = "" 'Me.txtPreparedComment.Text
+            POBO.PreparedDate = GetMDYDate(Me.txtPreparedDate.Text)
+        End If
+
+        If Request.QueryString("OperationMode") = "Edit" Then
+            POBO.PurchaseOrderID = ViewState("POID")
+            POBO.TransactionID = Me.txtTransactionID.Text.Trim
+            'POBO.WHTRate = Me.txtWHTRate.Text
+            If Me.ddlModifiedBy.Items.Count > 0 Then
+                POBO.ModifiedByID = Me.ddlModifiedBy.SelectedValue
+                POBO.ModifiedDate = GetMDYDate(Me.txtModifiedDate.Text)
+            End If
+
+            If Not ViewState("StatusID") = Me.ddlStatus.SelectedValue Then
+                POBO.StatusChangedByID = User.Identity.Name
+                POBO.StatusChangedDate = DateTime.Now
+
+            ElseIf Me.ddlStatusChangedBy.Items.Count > 0 Then
+                POBO.StatusChangedByID = Me.ddlStatusChangedBy.SelectedValue
+                POBO.StatusChangedDate = GetMDYDate(Me.txtStatusChangedDate.Text)
+            End If
+
+            If Me.ddlApproved1By.Items.Count > 0 Then
+                POBO.Approved1ByID = Me.ddlApproved1By.SelectedValue
+                POBO.Approved1Date = GetMDYDate(Me.txtApproved1Date.Text)
+                POBO.Approved1Comment = "" 'Me.txtApproved1Comment.Text
+                POBO.IsApproved1Approved = Me.chkApproved1.Checked
+            End If
+
+            If Me.ddlApproved2By.Items.Count > 0 Then
+                POBO.Approved2ByID = Me.ddlApproved2By.SelectedValue
+                POBO.Approved2Date = GetMDYDate(Me.txtApproved2Date.Text)
+                If Me.txtApproved2CommitDate.Text <> "" Then
+                    POBO.Approved2CommitDate = GetMDYDate(Me.txtApproved2CommitDate.Text)
+                End If
+                POBO.Approved2Comment = "" 'Me.txtApproved2Comment.Text
+                POBO.IsApproved2Approved = Me.chkApproved2.Checked
+            End If
+
+            If Me.ddlApproved3By.Items.Count > 0 Then
+                POBO.Approved3ByID = Me.ddlApproved3By.SelectedValue
+                POBO.Approved3Date = GetMDYDate(Me.txtApproved3Date.Text)
+                POBO.Approved3Comment = "" 'Me.txtApproved2Comment.Text
+                POBO.IsApproved3Approved = Me.chkApproved3.Checked
+            End If
+
+            If Me.ddlApproved4By.Items.Count > 0 Then
+                POBO.Approved4ByID = Me.ddlApproved4By.SelectedValue
+                POBO.Approved4Date = GetMDYDate(Me.txtApproved4Date.Text)
+                POBO.Approved4Comment = "" 'Me.txtApproved2Comment.Text
+                POBO.IsApproved4Approved = Me.chkApproved4.Checked
+            End If
+
+            If Me.txtReceivedDate.Text.Trim <> "" Then
+                POBO.ReceivedDate = GetMDYDate(Me.txtReceivedDate.Text)
+            End If
+
+        End If
+    End Sub
+
+    Protected Sub btnSubmit_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnSubmit.Click
+        Dim rst As Result
+        Try
+            If Request.QueryString("OperationMode") = "Add" Then
+                Me.SetMasterValidatorsEnableStatus(True)
+                Page.Validate()
+
+                If Page.IsValid = True Then
+                    ViewState("NetAmount") = Nothing
+                    ' checking Items
+                    If Not Session(txtTransactionID.Text.Trim + "POItemDetailTable") Is Nothing Then
+                        If VerifyItemRecord() = False Then
+                            'If item not verified
+                            Exit Sub
+                        End If
+                    End If
+
+                    ' checking Services
+                    If Not Session(txtTransactionID.Text.Trim + "POServiceDetailTable") Is Nothing Then
+                        If VerifyServiceRecord() = False Then
+                            'If Service not verified
+                            Exit Sub
+                        End If
+                    End If
+
+                    PopulateBusinessObject(Me.POBO)
+                    rst = Me.POBO.InsertRecord(Session(txtTransactionID.Text.Trim + "POServiceDetailTable"), Session(txtTransactionID.Text.Trim + "POItemDetailTable"), Session(txtTransactionID.Text.Trim + "POSourceDetailTable"), Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable"), Session(txtTransactionID.Text.Trim + "InvoiceDetailTable"), User.Identity.Name, POFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POPaymentDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POServiceDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POItemDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POItemCostDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "InvoiceDetailTable") = Nothing
+                        Session("PaymentTerms") = Nothing
+
+                        Session(Me.txtTransactionID.Text.Trim + "Attachments") = Nothing
+                        Session(Me.txtTransactionID.Text + "ItemName") = Nothing
+                        Session(Me.txtTransactionID.Text + "OutsourceServiceName") = Nothing ''added by hasan
+                        Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable") = Nothing ''added by hasan
+
+                        Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel34, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+                        Response.Redirect("PurchaseOrderList.aspx")
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return
+                    End If
+                End If
+            End If
+
+            If Request.QueryString("OperationMode") = "Edit" Then
+
+                If ViewState("isForwardOnly") = 1 Then
+                    If Request.QueryString("POID") Is Nothing Then
+                        Response.Write("<Script Language=JavaScript>alert('Couldn't find PO ID in Query String!')</Script>")
+                        Exit Sub
+                    End If
+
+                    rst = Me.POBO.InsertForwardRecord(User.Identity.Name, Request.QueryString("POID"), POFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Response.Redirect("PurchaseOrderList.aspx")
+                        Return
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Exit Sub
+                    End If
+                End If
+
+                Me.SetMasterValidatorsEnableStatus(True)
+                Page.Validate()
+
+                If Page.IsValid = True Then
+                    ViewState("NetAmount") = Nothing
+                    ' checking Items
+                    If Not Session(txtTransactionID.Text.Trim + "POItemDetailTable") Is Nothing Then
+                        If VerifyItemRecord() = False Then
+                            'If item not verified
+                            Exit Sub
+                        End If
+                    End If
+
+                    ' checking Services
+                    If Not Session(txtTransactionID.Text.Trim + "POServiceDetailTable") Is Nothing Then
+                        If VerifyServiceRecord() = False Then
+                            'If Service not verified
+                            Exit Sub
+                        End If
+                    End If
+
+                    PopulateBusinessObject(Me.POBO)
+                    'Below pass Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable")
+                    rst = Me.POBO.UpdateRecord(Session(txtTransactionID.Text.Trim + "POServiceDetailTable"), Session(txtTransactionID.Text.Trim + "POItemDetailTable"), Session(txtTransactionID.Text.Trim + "POSourceDetailTable"), Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable"), Session(txtTransactionID.Text.Trim + "InvoiceDetailTable"), Session(txtTransactionID.Text.Trim + "POItemCostDetailTable"), Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable"), User.Identity.Name, POFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text, Session("UserRights"), hdnPOSD.Value, hdnPOPTD.Value)
+
+                    If rst.IsSuccessful Then
+                        Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable") = Nothing
+                        ''Session(txtTransactionID.Text.Trim + "POPaymentDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POServiceDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POItemDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "Attachments") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POItemCostDetailTable") = Nothing
+                        Session("PaymentTerms") = Nothing
+                        Session(Me.txtTransactionID.Text + "ItemName") = Nothing
+                        Session(Me.txtTransactionID.Text + "OutsourceServiceName") = Nothing ''added by hasan
+                        Session(txtTransactionID.Text.Trim + "InvoiceDetailTable") = Nothing
+                        Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable") = Nothing ''added by hasan
+
+                        'Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel34, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+                        Alert.Show("The record has been saved successfully!")
+
+                        Response.Redirect("PurchaseOrderList.aspx")
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return
+                    End If
+                End If
+            End If
+
+        Catch ex As Exception
+            Me.lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Function VerifyItemRecord() As Boolean
+        If Not Session(txtTransactionID.Text.Trim + "POItemDetailTable") Is Nothing Then
+            ' Verify whther Item detail exists
+
+            For Each row As GridViewRow In Me.gvPOItemDetail.Rows
+                If Not IsItemRowValid(row) Then
+                    Return False
+                    Exit Function
+                End If
+            Next
+
+            Return True
+        End If
+    End Function
+
+    Private Function IsItemRowValid(ByVal row As GridViewRow) As Boolean
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
+        Dim dr() As DataRow = dt.Select("SNO ='" + row.Cells(1).Text + "'")
+
+        Dim txtItemDescription As TextBox = CType(row.FindControl("txtItemDescriptionEdit"), TextBox)
+
+        Dim hdnUnorderedQuantity As HiddenField = CType(row.FindControl("hdnUnorderedQuantity"), HiddenField)
+        Dim txtItemQuantity As TextBox = CType(row.FindControl("txtItemQuantityEdit"), TextBox)
+        Dim rfvItemQuantity As RequiredFieldValidator = CType(row.FindControl("rfvItemQuantityEdit"), RequiredFieldValidator)
+        Dim revItemQuantity As RegularExpressionValidator = CType(row.FindControl("revItemQuantityEdit"), RegularExpressionValidator)
+        revItemQuantity.Enabled = True
+        rfvItemQuantity.Enabled = True
+
+        Dim txtItemUnitPrice As TextBox = CType(row.FindControl("txtItemUnitPriceEdit"), TextBox)
+        Dim revItemUnitPrice As RegularExpressionValidator = CType(row.FindControl("revItemUnitPriceEdit"), RegularExpressionValidator)
+        Dim rfvItemUnitPrice As RequiredFieldValidator = CType(row.FindControl("rfvItemUnitPriceEdit"), RequiredFieldValidator)
+        revItemUnitPrice.Enabled = True
+        rfvItemUnitPrice.Enabled = True
+
+        Dim txtTaxRate As TextBox = CType(row.FindControl("txtTaxRateEdit"), TextBox)
+        Dim revTaxRate As RegularExpressionValidator = CType(row.FindControl("revTaxRateEdit"), RegularExpressionValidator)
+        Dim rfvTaxRate As RequiredFieldValidator = CType(row.FindControl("rfvTaxRateEdit"), RequiredFieldValidator)
+        revTaxRate.Enabled = True
+        rfvTaxRate.Enabled = True
+
+        Dim txtFEDRate As TextBox = CType(row.FindControl("txtFEDRateEdit"), TextBox)
+
+        Dim txtEstimatedLandedCost As TextBox = CType(row.FindControl("txtEstimatedLandedCostEdit"), TextBox)
+        Dim revEstimatedLandedCost As RegularExpressionValidator = CType(row.FindControl("revEstimatedLandedCostEdit"), RegularExpressionValidator)
+        Dim rfvEstimatedLandedCost As RequiredFieldValidator = CType(row.FindControl("rfvEstimatedLandedCostEdit"), RequiredFieldValidator)
+        revEstimatedLandedCost.Enabled = True
+        rfvEstimatedLandedCost.Enabled = True
+
+        Page.Validate()
+        If Page.IsValid = True Then
+            'set data into row
+
+            If CInt(txtItemQuantity.Text.Trim) > CInt(hdnUnorderedQuantity.Value) Then
+                Me.lblerror.Visible = True
+                Me.lblerror.Text = "Error: The quantity at S.No. " & dr(0)("SNO") & " is over entered! Please check Source Quantity!"
+                Return False
+                Exit Function
+            End If
+
+            dr(0)("Item_Description") = txtItemDescription.Text.Trim
+            dr(0)("Ordered_Quantity") = txtItemQuantity.Text.Trim
+            dr(0)("Tax_Rate") = txtTaxRate.Text.Trim
+            dr(0)("FED_Rate") = txtFEDRate.Text.Trim
+            dr(0)("Unit_Price") = txtItemUnitPrice.Text.Trim
+            dr(0)("Estimated_Landed_Cost") = txtEstimatedLandedCost.Text.Trim
+
+            Dim _ta As Double = dr(0)("Ordered_Quantity") * dr(0)("Unit_Price")
+            dr(0)("Total_Amount") = _ta
+            dr(0)("Tax_Amount") = Math.Round(_ta * dr(0)("Tax_Rate") / 100, MidpointRounding.AwayFromZero)
+            dr(0)("FED_Amount") = Math.Round(_ta * dr(0)("FED_Rate") / 100, MidpointRounding.AwayFromZero)
+            dr(0)("Net_Amount") = _ta + dr(0)("Tax_Amount") + dr(0)("FED_Amount")
+
+            'Dim _na As Double = _ta + Math.Round(_ta * dr(0)("Tax_Rate") / 100) + Math.Round(_ta * dr(0)("FED_Rate") / 100)
+
+            ViewState("NetAmount") = ViewState("NetAmount") + dr(0)("Net_Amount")
+
+            Me.lblerror.Text = ""
+            Return True
+        End If
+
+        Return False
+    End Function
+
+    Private Function VerifyServiceRecord() As Boolean
+
+        If Not Session(txtTransactionID.Text.Trim + "POServiceDetailTable") Is Nothing Then
+            ' Verify whther Service detail exists
+
+            For Each row As GridViewRow In Me.gvPOOutsourceServiceDetail.Rows
+                If Not IsServiceRowValid(row) Then
+                    Return False
+                    Exit Function
+                End If
+            Next
+
+            Return True
+        End If
+    End Function
+
+    Private Function IsServiceRowValid(ByVal row As GridViewRow) As Boolean
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POServiceDetailTable")
+        Dim dr() As DataRow = dt.Select("SNO ='" + row.Cells(1).Text + "'")
+
+        Dim txtServiceDescription As TextBox = CType(row.FindControl("txtServiceDescriptionEdit"), TextBox)
+        Dim txtServiceQuantity As TextBox = CType(row.FindControl("txtServiceQuantityEdit"), TextBox)
+        Dim rfvServiceQuantity As RequiredFieldValidator = CType(row.FindControl("rfvServiceQuantityEdit"), RequiredFieldValidator)
+        Dim revServiceQuantity As RegularExpressionValidator = CType(row.FindControl("revServiceQuantityEdit"), RegularExpressionValidator)
+        revServiceQuantity.Enabled = True
+        rfvServiceQuantity.Enabled = True
+
+        Dim txtServiceTotalAmount As TextBox = CType(row.FindControl("txtServiceTotalAmountEdit"), TextBox)
+        Dim revServiceTotalAmount As RegularExpressionValidator = CType(row.FindControl("revServiceTotalAmountEdit"), RegularExpressionValidator)
+        Dim rfvServiceTotalAmount As RequiredFieldValidator = CType(row.FindControl("rfvServiceTotalAmountEdit"), RequiredFieldValidator)
+        revServiceTotalAmount.Enabled = True
+        rfvServiceTotalAmount.Enabled = True
+
+        Page.Validate()
+        If Page.IsValid = True Then
+            'set data into row
+
+            dr(0)("Service_Description") = txtServiceDescription.Text.Trim
+            dr(0)("Quantity") = txtServiceQuantity.Text
+            dr(0)("Total_Amount") = txtServiceTotalAmount.Text
+
+            ViewState("NetAmount") = ViewState("NetAmount") + dr(0)("Total_Amount")
+            Return True
+        End If
+
+        Return False
+    End Function
+
+    Protected Sub lbtnSourceRef_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim lbtnSourceRef As LinkButton = CType(sender, LinkButton)
+        Dim rnd As New Random()
+
+        If lbtnSourceRef.Text.Trim.Substring(0, 3) = "AMR" Then ' for new PHF
+            Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel8, Me.GetType(), rnd.Next(), "window.open('AdministrativeMaterialRequest.aspx?OperationMode=Edit&AMRTransactionID=" & lbtnSourceRef.Text.Trim & "&UserID=" & User.Identity.Name & "')", True)
+
+        ElseIf lbtnSourceRef.Text.Trim.Substring(0, 3) = "MPR" Then ' for new survey request
+            Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel8, Me.GetType(), rnd.Next(), "window.open('MaterialProcurementRequest.aspx?OperationMode=Edit&MPRTransactionID=" & lbtnSourceRef.Text.Trim & "&UserID=" & User.Identity.Name & "')", True)
+        End If
+    End Sub
+
+    Protected Sub gvPOSourceDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvPOSourceDetail.RowCommand
+
+        If e.CommandName.Equals("Add") Then
+            hdnPOSD.Value = True
+            Dim ddlSourceTransactionType As DropDownList = DirectCast(Me.gvPOSourceDetail.FooterRow.FindControl("ddlSourceTransactionTypeAdd"), DropDownList)
+            Dim rfvSourceTransactionType As RequiredFieldValidator = DirectCast(Me.gvPOSourceDetail.FooterRow.FindControl("rfvSourceTransactionTypeAdd"), RequiredFieldValidator)
+            rfvSourceTransactionType.Enabled = True
+
+            Dim txtSourceTransactionID As TextBox = DirectCast(Me.gvPOSourceDetail.FooterRow.FindControl("txtSourceTransactionIDAdd"), TextBox)
+            Dim rfvSourceTransactionID As RequiredFieldValidator = DirectCast(Me.gvPOSourceDetail.FooterRow.FindControl("rfvSourceTransactionIDAdd"), RequiredFieldValidator)
+            rfvSourceTransactionID.Enabled = True
+
+            Page.Validate()
+            If Page.IsValid Then
+                Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POSourceDetailTable")
+
+                If Me.gvPOSourceDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                Dim dr As DataRow = dt.NewRow()
+
+                'Me.PopulateRow(dr, ViewState("POSourceDetailID") + 1)
+                dr("PO_Source_Detail_ID") = ViewState("POSourceDetailID") + 1
+                dr("PO_Source_Transaction_Type_ID") = ddlSourceTransactionType.SelectedValue
+                '       dr("PO_Source_Transaction_Type_Name") = ddlSourceTransactionType.SelectedItem.Text
+                dr("Source_Transaction_ID") = txtSourceTransactionID.Text.Trim
+
+                dt.Rows.Add(dr)
+                dt.AcceptChanges()
+
+                ViewState("POSourceDetailID") = ViewState("POSourceDetailID") + 1
+                Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = dt
+
+                Me.gvPOSourceDetail.DataSource = dt
+                Me.gvPOSourceDetail.DataBind()
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvPOSourceDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs) Handles gvPOSourceDetail.RowEditing
+        hdnPOSD.Value = True
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POSourceDetailTable")
+
+        Me.gvPOSourceDetail.ShowFooter = False
+        Me.gvPOSourceDetail.EditIndex = e.NewEditIndex
+        Me.LoadPOSourceDetail(dt)
+
+    End Sub
+
+    Protected Sub gvPOSourceDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs) Handles gvPOSourceDetail.RowUpdating
+        hdnPOSD.Value = True
+        Dim ddlSourceTransactionType As DropDownList = DirectCast(Me.gvPOSourceDetail.Rows(e.RowIndex).FindControl("ddlSourceTransactionTypeEdit"), DropDownList)
+        Dim rfvSourceTransactionType As RequiredFieldValidator = DirectCast(Me.gvPOSourceDetail.Rows(e.RowIndex).FindControl("rfvSourceTransactionTypeEdit"), RequiredFieldValidator)
+        rfvSourceTransactionType.Enabled = True
+
+        Dim txtSourceTransactionID As TextBox = DirectCast(Me.gvPOSourceDetail.Rows(e.RowIndex).FindControl("txtSourceTransactionIDEdit"), TextBox)
+        Dim rfvSourceTransactionID As RequiredFieldValidator = DirectCast(Me.gvPOSourceDetail.Rows(e.RowIndex).FindControl("rfvSourceTransactionIDEdit"), RequiredFieldValidator)
+        rfvSourceTransactionID.Enabled = True
+
+        Page.Validate()
+        If Page.IsValid Then
+            ViewState("Selected_POSourceDetailID") = Me.gvPOSourceDetail.DataKeys(e.RowIndex).Values(0).ToString()
+
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POSourceDetailTable")
+            Dim dr() As DataRow = dt.Select("PO_Source_Detail_ID=" + ViewState("Selected_POSourceDetailID"))
+
+            dr(0)("PO_Source_Detail_ID") = ViewState("Selected_POSourceDetailID")
+            dr(0)("PO_Source_Transaction_Type_ID") = ddlSourceTransactionType.SelectedValue
+            '  dr(0)("PO_Source_Transaction_Type_Name") = ddlSourceTransactionType.SelectedItem.Text
+            dr(0)("Source_Transaction_ID") = txtSourceTransactionID.Text.Trim
+
+            dt.AcceptChanges()
+
+            Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = dt
+            Me.gvPOSourceDetail.ShowFooter = True
+            Me.gvPOSourceDetail.EditIndex = -1
+            Me.gvPOSourceDetail.DataSource = dt
+            Me.gvPOSourceDetail.DataBind()
+
+        End If
+    End Sub
+
+    Protected Sub gvPOSourceDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs) Handles gvPOSourceDetail.RowCancelingEdit
+        Me.gvPOSourceDetail.ShowFooter = True
+        Me.gvPOSourceDetail.EditIndex = -1
+
+        Me.gvPOSourceDetail.DataSource = Session(txtTransactionID.Text.Trim + "POSourceDetailTable")
+        Me.gvPOSourceDetail.DataBind()
+    End Sub
+
+    Protected Sub gvPOSourceDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs) Handles gvPOSourceDetail.RowDeleting
+        hdnPOSD.Value = True
+        'ViewState("Selected_MPRItemDetailID") = Me.gvItemDetail.DataKeys(e.RowIndex).Values(0).ToString()
+
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POSourceDetailTable")
+        'Dim dr() As DataRow = dt.Select("MPR_Item_Detail_ID=" & ViewState("Selected_MPRItemDetailID"))
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = dt
+        Me.LoadPOSourceDetail(dt)
+
+    End Sub
+
+    Protected Sub gvPOPaymentTermsDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvPOPaymentTermsDetail.RowCommand
+
+        If e.CommandName.Equals("Add") Then
+            hdnPOPTD.Value = True
+            Dim ddlPaymentTerm As DropDownList = DirectCast(Me.gvPOPaymentTermsDetail.FooterRow.FindControl("ddlPaymentTermAdd"), DropDownList)
+            Dim rfvPaymentTerm As RequiredFieldValidator = DirectCast(Me.gvPOPaymentTermsDetail.FooterRow.FindControl("rfvPaymentTermAdd"), RequiredFieldValidator)
+            rfvPaymentTerm.Enabled = True
+
+            Dim txtPaymentDueDate As TextBox = DirectCast(Me.gvPOPaymentTermsDetail.FooterRow.FindControl("txtPaymentDueDateAdd"), TextBox)
+            Dim revPaymentDueDate As RegularExpressionValidator = DirectCast(Me.gvPOPaymentTermsDetail.FooterRow.FindControl("revPaymentDueDateAdd"), RegularExpressionValidator)
+            revPaymentDueDate.Enabled = True
+
+            Dim txtPaymentDueDays As TextBox = DirectCast(Me.gvPOPaymentTermsDetail.FooterRow.FindControl("txtPaymentDueDaysAdd"), TextBox)
+            Dim revPaymentDueDays As RegularExpressionValidator = DirectCast(Me.gvPOPaymentTermsDetail.FooterRow.FindControl("revPaymentDueDaysAdd"), RegularExpressionValidator)
+            revPaymentDueDays.Enabled = True
+
+            Dim txtPaymentPercentage As TextBox = DirectCast(Me.gvPOPaymentTermsDetail.FooterRow.FindControl("txtPaymentPercentageAdd"), TextBox)
+            Dim rfvPaymentPercentage As RequiredFieldValidator = DirectCast(Me.gvPOPaymentTermsDetail.FooterRow.FindControl("rfvPaymentPercentageAdd"), RequiredFieldValidator)
+            Dim revPaymentPercentage As RegularExpressionValidator = DirectCast(Me.gvPOPaymentTermsDetail.FooterRow.FindControl("revPaymentPercentageAdd"), RegularExpressionValidator)
+            rfvPaymentPercentage.Enabled = True
+            revPaymentPercentage.Enabled = True
+
+            Page.Validate()
+            If Page.IsValid Then
+                Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable")
+
+                If Me.gvPOPaymentTermsDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                Dim dr As DataRow = dt.NewRow()
+
+                'Me.PopulateRowPaymentTerms(dr, ViewState("POPaymentTermsDetailID") + 1)
+
+                dr("PO_Payment_Terms_Detail_ID") = ViewState("POPaymentTermsDetailID") + 1
+                dr("Payment_Term_ID") = ddlPaymentTerm.SelectedValue
+                dr("Payment_Term_Name") = ddlPaymentTerm.SelectedItem.Text
+
+                If txtPaymentDueDate.Text.Trim <> "" Then
+                    dr("Payment_Due_Date") = Me.GetMDYDate(txtPaymentDueDate.Text.Trim)
+                End If
+
+                dr("Payment_Due_Days") = IIf(txtPaymentDueDays.Text.Trim = "", 0, txtPaymentDueDays.Text.Trim)
+                dr("Payment_Percentage") = txtPaymentPercentage.Text.Trim
+
+                dt.Rows.Add(dr)
+                dt.AcceptChanges()
+
+                ViewState("POPaymentTermsDetailID") = ViewState("POPaymentTermsDetailID") + 1
+                Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable") = dt
+
+                Me.gvPOPaymentTermsDetail.DataSource = dt
+                Me.gvPOPaymentTermsDetail.DataBind()
+
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvPOPaymentTermsDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs) Handles gvPOPaymentTermsDetail.RowEditing
+        hdnPOPTD.Value = True
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable")
+
+        Me.gvPOPaymentTermsDetail.ShowFooter = False
+        Me.gvPOPaymentTermsDetail.EditIndex = e.NewEditIndex
+        LoadPOPaymentTermsDetail(dt)
+
+    End Sub
+
+    Protected Sub gvPOPaymentTermsDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs) Handles gvPOPaymentTermsDetail.RowUpdating
+        hdnPOPTD.Value = True
+        Dim ddlPaymentTerm As DropDownList = DirectCast(Me.gvPOPaymentTermsDetail.Rows(e.RowIndex).FindControl("ddlPaymentTermEdit"), DropDownList)
+        Dim rfvPaymentTerm As RequiredFieldValidator = DirectCast(Me.gvPOPaymentTermsDetail.Rows(e.RowIndex).FindControl("rfvPaymentTermEdit"), RequiredFieldValidator)
+        rfvPaymentTerm.Enabled = True
+
+        Dim txtPaymentDueDate As TextBox = DirectCast(Me.gvPOPaymentTermsDetail.Rows(e.RowIndex).FindControl("txtPaymentDueDateEdit"), TextBox)
+        Dim revPaymentDueDate As RegularExpressionValidator = DirectCast(Me.gvPOPaymentTermsDetail.Rows(e.RowIndex).FindControl("revPaymentDueDateEdit"), RegularExpressionValidator)
+        revPaymentDueDate.Enabled = True
+
+        Dim txtPaymentDueDays As TextBox = DirectCast(Me.gvPOPaymentTermsDetail.Rows(e.RowIndex).FindControl("txtPaymentDueDaysEdit"), TextBox)
+        Dim revPaymentDueDays As RegularExpressionValidator = DirectCast(Me.gvPOPaymentTermsDetail.Rows(e.RowIndex).FindControl("revPaymentDueDaysEdit"), RegularExpressionValidator)
+        revPaymentDueDays.Enabled = True
+
+        Dim txtPaymentPercentage As TextBox = DirectCast(Me.gvPOPaymentTermsDetail.Rows(e.RowIndex).FindControl("txtPaymentPercentageEdit"), TextBox)
+        Dim rfvPaymentPercentage As RequiredFieldValidator = DirectCast(Me.gvPOPaymentTermsDetail.Rows(e.RowIndex).FindControl("rfvPaymentPercentageEdit"), RequiredFieldValidator)
+        Dim revPaymentPercentage As RegularExpressionValidator = DirectCast(Me.gvPOPaymentTermsDetail.Rows(e.RowIndex).FindControl("revPaymentPercentageEdit"), RegularExpressionValidator)
+        rfvPaymentPercentage.Enabled = True
+        revPaymentPercentage.Enabled = True
+
+        Page.Validate()
+        If Page.IsValid Then
+
+            ViewState("Selected_POPaymentTermsDetailID") = Me.gvPOPaymentTermsDetail.DataKeys(e.RowIndex).Values(0).ToString()
+
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable")
+            Dim dr() As DataRow = dt.Select("PO_Payment_Terms_Detail_ID=" + ViewState("Selected_POPaymentTermsDetailID"))
+
+            dr(0)("PO_Payment_Terms_Detail_ID") = ViewState("Selected_POPaymentTermsDetailID")
+            dr(0)("Payment_Term_ID") = ddlPaymentTerm.SelectedValue
+            dr(0)("Payment_Term_Name") = ddlPaymentTerm.SelectedItem.Text
+
+            If txtPaymentDueDate.Text.Trim <> "" Then
+                dr(0)("Payment_Due_Date") = Me.GetMDYDate(txtPaymentDueDate.Text.Trim)
+            Else
+                dr(0)("Payment_Due_Date") = DBNull.Value
+            End If
+
+            dr(0)("Payment_Due_Days") = IIf(txtPaymentDueDays.Text.Trim = "", 0, txtPaymentDueDays.Text.Trim)
+            dr(0)("Payment_Percentage") = txtPaymentPercentage.Text.Trim
+
+            dt.AcceptChanges()
+
+            Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable") = dt
+            Me.gvPOPaymentTermsDetail.ShowFooter = True
+            Me.gvPOPaymentTermsDetail.EditIndex = -1
+            Me.gvPOPaymentTermsDetail.DataSource = dt
+            Me.gvPOPaymentTermsDetail.DataBind()
+
+        End If
+    End Sub
+
+    Protected Sub gvPOPaymentTermsDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs) Handles gvPOPaymentTermsDetail.RowCancelingEdit
+        Me.gvPOPaymentTermsDetail.ShowFooter = True
+        Me.gvPOPaymentTermsDetail.EditIndex = -1
+
+        Me.gvPOPaymentTermsDetail.DataSource = Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable")
+        Me.gvPOPaymentTermsDetail.DataBind()
+    End Sub
+
+    Protected Sub gvPOPaymentTermsDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs) Handles gvPOPaymentTermsDetail.RowDeleting
+        hdnPOPTD.Value = True
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable")
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(txtTransactionID.Text.Trim + "POPaymentTermsDetailTable") = dt
+        Me.LoadPOPaymentTermsDetail(dt)
+
+    End Sub
+
+    ''Protected Sub gvPOPaymentDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvPOPaymentDetail.RowCommand
+
+    ''    If e.CommandName.Equals("Add") Then
+
+    ''        Dim txtPaymentDate As TextBox = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("txtPaymentDateAdd"), TextBox)
+    ''        Dim rfvPaymentDate As RequiredFieldValidator = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("rfvPaymentDateAdd"), RequiredFieldValidator)
+    ''        Dim revPaymentDate As RegularExpressionValidator = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("revPaymentDateAdd"), RegularExpressionValidator)
+    ''        rfvPaymentDate.Enabled = True
+    ''        revPaymentDate.Enabled = True
+
+    ''        Dim txtPaymentAmount As TextBox = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("txtPaymentAmountAdd"), TextBox)
+    ''        Dim rfvPaymentAmount As RequiredFieldValidator = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("rfvPaymentAmountAdd"), RequiredFieldValidator)
+    ''        Dim revPaymentAmount As RegularExpressionValidator = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("revPaymentAmountAdd"), RegularExpressionValidator)
+    ''        rfvPaymentAmount.Enabled = True
+    ''        revPaymentAmount.Enabled = True
+
+    ''        Dim txtExternalRefNo As TextBox = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("txtExternalRefNoAdd"), TextBox)
+
+    ''        Dim txtBankCharges As TextBox = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("txtBankChargesAdd"), TextBox)
+    ''        Dim rfvBankCharges As RequiredFieldValidator = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("rfvBankChargesAdd"), RequiredFieldValidator)
+    ''        Dim revBankCharges As RegularExpressionValidator = DirectCast(Me.gvPOPaymentDetail.FooterRow.FindControl("revBankChargesAdd"), RegularExpressionValidator)
+    ''        rfvBankCharges.Enabled = True
+    ''        revBankCharges.Enabled = True
+
+    ''        Page.Validate()
+    ''        If Page.IsValid Then
+    ''            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POPaymentDetailTable")
+
+    ''            If Me.gvPOPaymentDetail.Rows(0).Visible = False Then
+    ''                dt.Rows.Clear()
+    ''            End If
+
+    ''            Dim dr As DataRow = dt.NewRow()
+
+    ''            dr("PO_Payment_Detail_ID") = ViewState("POPaymentDetailID") + 1
+    ''            dr("Payment_Date") = Me.GetMDYDate(txtPaymentDate.Text.Trim)
+    ''            dr("Payment_Amount") = txtPaymentAmount.Text.Trim
+    ''            dr("External_Ref_No") = txtExternalRefNo.Text.Trim
+    ''            dr("Bank_Charges") = txtBankCharges.Text.Trim
+
+    ''            dt.Rows.Add(dr)
+    ''            dt.AcceptChanges()
+
+    ''            ViewState("POPaymentDetailID") = ViewState("POPaymentDetailID") + 1
+    ''            Session(txtTransactionID.Text.Trim + "POPaymentDetailTable") = dt
+
+    ''            Me.gvPOPaymentDetail.DataSource = dt
+    ''            Me.gvPOPaymentDetail.DataBind()
+    ''        End If
+    ''    End If
+    ''End Sub
+
+    ''Protected Sub gvPOPaymentDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs) Handles gvPOPaymentDetail.RowEditing
+
+    ''    Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POPaymentDetailTable")
+
+    ''    Me.gvPOPaymentDetail.ShowFooter = False
+    ''    Me.gvPOPaymentDetail.EditIndex = e.NewEditIndex
+    ''    Me.LoadPOPaymentDetail(dt)
+
+    ''End Sub
+
+    ''Protected Sub gvPOPaymentDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs) Handles gvPOPaymentDetail.RowUpdating
+
+    ''    Dim txtPaymentDate As TextBox = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("txtPaymentDateEdit"), TextBox)
+    ''    Dim rfvPaymentDate As RequiredFieldValidator = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("rfvPaymentDateEdit"), RequiredFieldValidator)
+    ''    Dim revPaymentDate As RegularExpressionValidator = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("revPaymentDateEdit"), RegularExpressionValidator)
+    ''    rfvPaymentDate.Enabled = True
+    ''    revPaymentDate.Enabled = True
+
+    ''    Dim txtPaymentAmount As TextBox = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("txtPaymentAmountEdit"), TextBox)
+    ''    Dim rfvPaymentAmount As RequiredFieldValidator = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("rfvPaymentAmountEdit"), RequiredFieldValidator)
+    ''    Dim revPaymentAmount As RegularExpressionValidator = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("revPaymentAmountEdit"), RegularExpressionValidator)
+    ''    rfvPaymentAmount.Enabled = True
+    ''    revPaymentAmount.Enabled = True
+
+    ''    Dim txtExternalRefNo As TextBox = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("txtExternalRefNoEdit"), TextBox)
+
+    ''    Dim txtBankCharges As TextBox = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("txtBankChargesEdit"), TextBox)
+    ''    Dim rfvBankCharges As RequiredFieldValidator = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("rfvBankChargesEdit"), RequiredFieldValidator)
+    ''    Dim revBankCharges As RegularExpressionValidator = DirectCast(Me.gvPOPaymentDetail.Rows(e.RowIndex).FindControl("revBankChargesEdit"), RegularExpressionValidator)
+    ''    rfvBankCharges.Enabled = True
+    ''    revBankCharges.Enabled = True
+
+    ''    Page.Validate()
+    ''    If Page.IsValid Then
+    ''        ViewState("Selected_POPaymentDetailID") = Me.gvPOPaymentDetail.DataKeys(e.RowIndex).Values(0).ToString()
+
+    ''        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POPaymentDetailTable")
+    ''        Dim dr() As DataRow = dt.Select("PO_Payment_Detail_ID=" + ViewState("Selected_POPaymentDetailID"))
+
+    ''        dr(0)("PO_Payment_Detail_ID") = ViewState("Selected_POPaymentDetailID")
+    ''        dr(0)("Payment_Date") = Me.GetMDYDate(txtPaymentDate.Text.Trim)
+    ''        dr(0)("Payment_Amount") = txtPaymentAmount.Text.Trim
+    ''        dr(0)("External_Ref_No") = txtExternalRefNo.Text.Trim
+    ''        dr(0)("Bank_Charges") = txtBankCharges.Text.Trim
+
+    ''        dt.AcceptChanges()
+
+    ''        Session(txtTransactionID.Text.Trim + "POPaymentDetailTable") = dt
+    ''        Me.gvPOPaymentDetail.ShowFooter = True
+    ''        Me.gvPOPaymentDetail.EditIndex = -1
+    ''        Me.gvPOPaymentDetail.DataSource = dt
+    ''        Me.gvPOPaymentDetail.DataBind()
+
+    ''    End If
+    ''End Sub
+
+    ''Protected Sub gvPOPaymentDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs) Handles gvPOPaymentDetail.RowCancelingEdit
+    ''    Me.gvPOPaymentDetail.ShowFooter = True
+    ''    Me.gvPOPaymentDetail.EditIndex = -1
+
+    ''    Me.gvPOPaymentDetail.DataSource = Session(txtTransactionID.Text.Trim + "POPaymentDetailTable")
+    ''    Me.gvPOPaymentDetail.DataBind()
+    ''End Sub
+
+    ''Protected Sub gvPOPaymentDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs) Handles gvPOPaymentDetail.RowDeleting
+
+    ''    Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POPaymentDetailTable")
+
+    ''    dt.Rows(e.RowIndex).Delete()
+    ''    dt.AcceptChanges()
+
+    ''    Session(txtTransactionID.Text.Trim + "POPaymentDetailTable") = dt
+    ''    Me.LoadPOPaymentDetail(dt)
+
+    ''End Sub
+
+    Protected Sub btnLoadItems_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnLoadItems.Click
+
+        If Session(txtTransactionID.Text.Trim + "POItemDetailTable") Is Nothing Then
+            Dim _dtTemp As New DataTable
+            Session(txtTransactionID.Text.Trim + "POItemDetailTable") = _dtTemp
+        End If
+
+        If CType(Session(txtTransactionID.Text.Trim + "POItemDetailTable"), DataTable).Rows.Count = 0 Then
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POSourceDetailTable")
+            Dim str, sourceTransactionID As String
+
+            sourceTransactionID = "a"
+
+            For r As Integer = 0 To dt.Rows.Count - 1
+                str = IIf(IsDBNull(dt.Rows(r)("Source_Transaction_ID")), String.Empty, dt.Rows(r)("Source_Transaction_ID"))
+                sourceTransactionID = sourceTransactionID & "," & str
+            Next
+
+            Dim rst As Result = POBO.GetPOItemDetailData(sourceTransactionID, Me.chkCustomerInfo.Checked, dt.Rows(0)("PO_Source_Transaction_Type_ID"))
+
+            If rst.IsSuccessful Then
+                Session(txtTransactionID.Text.Trim + "POItemDetailTable") = rst.ResultSet.Tables(0)
+
+                fillGVItemDetail(rst.ResultSet.Tables(0))
+                'Me.gvPOItemDetail.Visible = True
+                'Me.gvPOItemDetail.DataSource = rst.ResultSet.Tables(0)
+                'Me.gvPOItemDetail.DataBind()
+
+                Me.lblerror.Text = ""
+            Else
+                Me.lblerror.Visible = True
+                Me.lblerror.Text = rst.Message
+            End If
+        End If
+    End Sub
+
+    Protected Sub fillGVItemDetail(ByVal dt As DataTable)
+        If dt.Rows.Count > 0 Then
+            If dt.Rows(0).IsNull("Customer_Name") Then
+                Me.gvPOItemDetail.Columns(6).Visible = False
+            End If
+            If dt.Rows(0).IsNull("Site_Name") Then
+                Me.gvPOItemDetail.Columns(7).Visible = False
+            End If
+        End If
+
+        Me.gvPOItemDetail.Visible = True
+        Me.gvPOItemDetail.DataSource = dt
+        Me.gvPOItemDetail.DataBind()
+
+    End Sub
+
+    Protected Sub btnLoadServices_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnLoadServices.Click
+
+        If Session(txtTransactionID.Text.Trim + "POServiceDetailTable") Is Nothing Then
+            Dim _dtTemp As New DataTable
+            Session(txtTransactionID.Text.Trim + "POServiceDetailTable") = _dtTemp
+        End If
+
+        If CType(Session(txtTransactionID.Text.Trim + "POServiceDetailTable"), DataTable).Rows.Count = 0 Then
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POSourceDetailTable")
+            Dim str, sourceTransactionID As String
+
+            sourceTransactionID = "a"
+
+            For r As Integer = 0 To dt.Rows.Count - 1
+                str = dt.Rows(r)("Source_Transaction_ID")
+                sourceTransactionID = sourceTransactionID & "," & str
+            Next
+
+            Dim rst As Result = POBO.GetPOServiceDetailData(sourceTransactionID, dt.Rows(0)("PO_Source_Transaction_Type_ID"))
+
+            If rst.IsSuccessful Then
+                Session(txtTransactionID.Text.Trim + "POServiceDetailTable") = rst.ResultSet.Tables(0)
+
+                Me.gvPOOutsourceServiceDetail.Visible = True
+                Me.gvPOOutsourceServiceDetail.DataSource = rst.ResultSet.Tables(0)
+                Me.gvPOOutsourceServiceDetail.DataBind()
+
+                Me.lblerror.Text = ""
+            Else
+                Me.lblerror.Visible = True
+                Me.lblerror.Text = rst.Message
+            End If
+        End If
+    End Sub
+
+    Protected Sub btnDeleteItems_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnDeleteItems.Click
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
+
+        For Each row As GridViewRow In Me.gvPOItemDetail.Rows
+
+            Dim chkDelete As CheckBox = CType(row.FindControl("chkDeleteItem"), CheckBox)
+
+            If chkDelete.Checked = True Then
+                dt.Rows(row.RowIndex).Delete()
+            End If
+        Next
+
+        dt.AcceptChanges()
+        Session(txtTransactionID.Text.Trim + "POItemDetailTable") = dt
+        Me.gvPOItemDetail.Visible = True
+        Me.gvPOItemDetail.DataSource = dt
+        Me.gvPOItemDetail.DataBind()
+
+    End Sub
+
+    Protected Sub btnDeleteServices_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnDeleteServices.Click
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POServiceDetailTable")
+
+        For Each row As GridViewRow In Me.gvPOOutsourceServiceDetail.Rows
+
+            Dim chkDelete As CheckBox = CType(row.FindControl("chkDeleteService"), CheckBox)
+
+            If chkDelete.Checked = True Then
+                dt.Rows(row.RowIndex).Delete()
+            End If
+        Next
+
+        dt.AcceptChanges()
+        Session(txtTransactionID.Text.Trim + "POServiceDetailTable") = dt
+        Me.gvPOOutsourceServiceDetail.DataSource = dt
+        Me.gvPOOutsourceServiceDetail.DataBind()
+
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvAttachmentDetail.RowCommand
+
+        Dim rst As Result
+        Dim fileName As String
+
+        If e.CommandName.Equals("Add") Then
+
+            Dim ddlPOAttachmentType As DropDownList = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("ddlPOAttachmentTypeAdd"), DropDownList)
+            Dim rfvPOAttachmentType As RequiredFieldValidator = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("rfvPOAttachmentTypeAdd"), RequiredFieldValidator)
+            rfvPOAttachmentType.Enabled = True
+
+            Dim fuAttachment As FileUpload = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("fuAttachmentAdd"), FileUpload)
+            Dim rfvAttachment As RequiredFieldValidator = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("rfvAttachmentAdd"), RequiredFieldValidator)
+            rfvAttachment.Enabled = True
+
+            Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+            Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
+            Page.Validate()
+            If Page.IsValid = True Then
+                Me.POBO.PurchaseOrderID = ViewState("POID")
+                Me.POBO.POAttachmentTypeID = ddlPOAttachmentType.SelectedValue
+                Me.POBO.AttachmentRefNo = txtAttachmentRefNo.Text.Trim
+
+                If fuAttachment.HasFile Then
+                    'set filename= "-SVF.doc" AttachmentDetailID will be set in SP after insert
+                    fileName = ddlPOAttachmentType.SelectedItem.Text & System.IO.Path.GetExtension(fuAttachment.PostedFile.FileName)
+                    Me.POBO.Attachment = fileName
+                    Me.POBO.TransactionID = String.Concat(companyid, "-", Me.txtTransactionID.Text.Trim)
+
+                    rst = Me.POBO.InsertAttachmentRecord()
+
+                    If rst.IsSuccessful Then
+                        'rst gets fname as "MPR080900001-ADID-SVF.doc"
+                        fileName = String.Concat(companyid, "-", Me.txtTransactionID.Text & "-" & rst.Identity & "-" & fileName)
+                        Dim SaveLocation As String = Server.MapPath("~/Procurement/POAttachment") & "\" & fileName
+                        fuAttachment.PostedFile.SaveAs(SaveLocation)
+
+                        Me.lblerror.Visible = False
+                        Me.lblerror.Text = ""
+                        Me.gvAttachmentDetail.EditIndex = -1
+                        Me.fillGVAttachmentDetail()
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                    End If
+
+                Else
+                    Response.Write("<Script Language=JavaScript>alert('Please select a file to upload!')</Script>")
+                    Exit Sub
+                End If
+            End If
+
+        End If
+
+
+
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs)
+
+        Me.gvAttachmentDetail.ShowFooter = False
+        Me.gvAttachmentDetail.EditIndex = e.NewEditIndex
+        Me.fillGVAttachmentDetail()
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs)
+
+        Dim rst As Result
+
+        Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.Rows(e.RowIndex).FindControl("txtAttachmentRefNoEdit"), TextBox)
+
+        Me.POBO.POAttachmentDetailID = Me.gvAttachmentDetail.DataKeys(e.RowIndex).Values(0).ToString()
+        Me.POBO.PurchaseOrderID = ViewState("POID")
+        Me.POBO.AttachmentRefNo = txtAttachmentRefNo.Text.Trim
+
+        rst = Me.POBO.UpdateAttachmentRecord()
+
+        If rst.IsSuccessful Then
+            Me.lblerror.Visible = False
+            Me.lblerror.Text = ""
+            Me.gvAttachmentDetail.ShowFooter = True
+            Me.gvAttachmentDetail.EditIndex = -1
+            Me.fillGVAttachmentDetail()
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs)
+        Me.gvAttachmentDetail.ShowFooter = True
+        Me.gvAttachmentDetail.EditIndex = -1
+        Me.fillGVAttachmentDetail()
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs)
+
+        Dim rst As Result
+
+        'Dim hlAttachmentView As HyperLink = DirectCast(Me.gvAttachmentDetail.Rows(e.RowIndex).FindControl("hlAttachmentView"), HyperLink)
+
+        Dim fileName As String = Me.gvAttachmentDetail.Rows(e.RowIndex).Cells(5).Text
+        Me.POBO.POAttachmentDetailID = Me.gvAttachmentDetail.DataKeys(e.RowIndex).Values(0).ToString()
+        rst = Me.POBO.DeleteAttachmentRecord()
+
+        If rst.IsSuccessful Then
+            System.IO.File.Delete(Server.MapPath("POAttachment") & "\" & fileName) 'deleting file
+
+            Me.lblerror.Visible = False
+            Me.lblerror.Text = ""
+            Me.gvAttachmentDetail.ShowFooter = True
+            Me.gvAttachmentDetail.EditIndex = -1
+            Me.fillGVAttachmentDetail()
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+
+    End Sub
+
+    Protected Sub gvPOItemCostDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+
+        If e.CommandName.Equals("Add") Then
+
+            Dim ddlItemName As DropDownList = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("ddlItemNameAdd"), DropDownList)
+            Dim rfvItemName As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvItemNameAdd"), RequiredFieldValidator)
+            rfvItemName.Enabled = True
+
+            Dim txtReceivedQuantity As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtReceivedQuantityAdd"), TextBox)
+            Dim rfvReceivedQuantity As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvReceivedQuantityAdd"), RequiredFieldValidator)
+            Dim revReceivedQuantity As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revReceivedQuantityAdd"), RegularExpressionValidator)
+            revReceivedQuantity.Enabled = True
+            rfvReceivedQuantity.Enabled = True
+
+            Dim txtCurrencyExchangeRate As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtCurrencyExchangeRateAdd"), TextBox)
+            Dim rfvCurrencyExchangeRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvCurrencyExchangeRateAdd"), RequiredFieldValidator)
+            Dim revCurrencyExchangeRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revCurrencyExchangeRateAdd"), RegularExpressionValidator)
+            revCurrencyExchangeRate.Enabled = True
+            rfvCurrencyExchangeRate.Enabled = True
+
+            Dim txtAssessibleAmount As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtAssessibleAmountAdd"), TextBox)
+            Dim rfvAssessibleAmount As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvAssessibleAmountAdd"), RequiredFieldValidator)
+            Dim revAssessibleAmount As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revAssessibleAmountAdd"), RegularExpressionValidator)
+            revAssessibleAmount.Enabled = True
+            rfvAssessibleAmount.Enabled = True
+
+            Dim txtCustomDutyRate As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtCustomDutyRateAdd"), TextBox)
+            Dim rfvCustomDutyRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvCustomDutyRateAdd"), RequiredFieldValidator)
+            Dim revCustomDutyRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revCustomDutyRateAdd"), RegularExpressionValidator)
+            revCustomDutyRate.Enabled = True
+            rfvCustomDutyRate.Enabled = True
+
+            Dim txtFederalExciseDutyRate As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtFederalExciseDutyRateAdd"), TextBox)
+            Dim rfvFederalExciseDutyRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvFederalExciseDutyRateAdd"), RequiredFieldValidator)
+            Dim revFederalExciseDutyRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revFederalExciseDutyRateAdd"), RegularExpressionValidator)
+            revFederalExciseDutyRate.Enabled = True
+            rfvFederalExciseDutyRate.Enabled = True
+
+            Dim txtSalesTaxRate As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtSalesTaxRateAdd"), TextBox)
+            Dim rfvSalesTaxRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvSalesTaxRateAdd"), RequiredFieldValidator)
+            Dim revSalesTaxRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revSalesTaxRateAdd"), RegularExpressionValidator)
+            revSalesTaxRate.Enabled = True
+            rfvSalesTaxRate.Enabled = True
+
+            Dim txtIncomeTaxRate As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtIncomeTaxRateAdd"), TextBox)
+            Dim rfvIncomeTaxRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvIncomeTaxRateAdd"), RequiredFieldValidator)
+            Dim revIncomeTaxRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revIncomeTaxRateAdd"), RegularExpressionValidator)
+            revIncomeTaxRate.Enabled = True
+            rfvIncomeTaxRate.Enabled = True
+
+            Dim txtCAACharges As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtCAAChargesAdd"), TextBox)
+            Dim rfvCAACharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvCAAChargesAdd"), RequiredFieldValidator)
+            Dim revCAACharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revCAAChargesAdd"), RegularExpressionValidator)
+            revCAACharges.Enabled = True
+            rfvCAACharges.Enabled = True
+
+            Dim txtExciseTaxationCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtExciseTaxationChargesAdd"), TextBox)
+            Dim rfvExciseTaxationCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvExciseTaxationChargesAdd"), RequiredFieldValidator)
+            Dim revExciseTaxationCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revExciseTaxationChargesAdd"), RegularExpressionValidator)
+            revExciseTaxationCharges.Enabled = True
+            rfvExciseTaxationCharges.Enabled = True
+
+            Dim txtBankLCCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtBankLCChargesAdd"), TextBox)
+            Dim rfvBankLCCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvBankLCChargesAdd"), RequiredFieldValidator)
+            Dim revBankLCCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revBankLCChargesAdd"), RegularExpressionValidator)
+            revBankLCCharges.Enabled = True
+            rfvBankLCCharges.Enabled = True
+
+            Dim txtClearingCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtClearingChargesAdd"), TextBox)
+            Dim rfvClearingCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvClearingChargesAdd"), RequiredFieldValidator)
+            Dim revClearingCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revClearingChargesAdd"), RegularExpressionValidator)
+            revClearingCharges.Enabled = True
+            rfvClearingCharges.Enabled = True
+
+            Dim txtInsuranceCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtInsuranceChargesAdd"), TextBox)
+            Dim rfvInsuranceCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvInsuranceChargesAdd"), RequiredFieldValidator)
+            Dim revInsuranceCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revInsuranceChargesAdd"), RegularExpressionValidator)
+            revInsuranceCharges.Enabled = True
+            rfvInsuranceCharges.Enabled = True
+
+            Dim txtFreightCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtFreightChargesAdd"), TextBox)
+            Dim rfvFreightCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvFreightChargesAdd"), RequiredFieldValidator)
+            Dim revFreightCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revFreightChargesAdd"), RegularExpressionValidator)
+            revFreightCharges.Enabled = True
+            rfvFreightCharges.Enabled = True
+
+            Dim txtOtherCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("txtOtherChargesAdd"), TextBox)
+            Dim rfvOtherCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("rfvOtherChargesAdd"), RequiredFieldValidator)
+            Dim revOtherCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.FooterRow.FindControl("revOtherChargesAdd"), RegularExpressionValidator)
+            revOtherCharges.Enabled = True
+            rfvOtherCharges.Enabled = True
+
+            Dim unit_price, tpc, sta, ita, ulc, tlc, _cdAmount, _fedAmount As Double
+
+            ViewState("Selected_POItemID") = ddlItemName.SelectedValue
+            Dim dt1 As DataTable = Session(Me.txtTransactionID.Text + "ItemName")
+            Dim dr1() As DataRow = dt1.Select("Item_ID='" + ViewState("Selected_POItemID") + "'")
+            unit_price = (CType(dr1(0)("Unit_Price"), Double))
+
+            Page.Validate()
+            If Page.IsValid Then
+                Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POItemCostDetailTable")
+
+                If Me.gvPOItemCostDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                tpc = (((CType(txtReceivedQuantity.Text.Trim, Double) * unit_price) * (CType(txtCurrencyExchangeRate.Text.Trim, Double))))
+                _cdAmount = (CType(txtAssessibleAmount.Text.Trim, Double) * CType(txtCustomDutyRate.Text.Trim, Double)) / 100
+                _fedAmount = (CType(txtAssessibleAmount.Text.Trim, Double) * CType(txtFederalExciseDutyRate.Text.Trim, Double)) / 100
+                sta = ((CType(txtAssessibleAmount.Text.Trim, Double) + _cdAmount) * CType(txtSalesTaxRate.Text.Trim, Double)) / 100
+                ita = ((CType(txtAssessibleAmount.Text.Trim, Double) + _cdAmount + sta) * CType(txtIncomeTaxRate.Text.Trim, Double)) / 100
+
+                tlc = tpc + _cdAmount + _fedAmount + sta + ita + CType(txtCAACharges.Text.Trim, Double) + CType(txtExciseTaxationCharges.Text.Trim, Double) + CType(txtBankLCCharges.Text.Trim, Double) + CType(txtClearingCharges.Text.Trim, Double) + CType(txtInsuranceCharges.Text.Trim, Double) + CType(txtFreightCharges.Text.Trim, Double) + CType(txtOtherCharges.Text.Trim, Double)
+                ulc = tlc / txtReceivedQuantity.Text.Trim
+
+                Dim dr As DataRow = dt.NewRow()
+
+                dr("PO_Item_Cost_Detail_ID") = ViewState("POItemCostDetailID") + 1
+                dr("Item_ID") = ddlItemName.SelectedValue
+                dr("Item_Name") = ddlItemName.SelectedItem.Text
+                dr("Received_Quantity") = txtReceivedQuantity.Text.Trim
+                dr("Currency_Exchange_Rate") = txtCurrencyExchangeRate.Text.Trim
+                dr("Total_Price_Currency") = String.Format("{0:N}", tpc)
+                dr("Assessible_Amount") = txtAssessibleAmount.Text.Trim
+                dr("Custom_Duty_Rate") = txtCustomDutyRate.Text.Trim
+                dr("Custom_Duty_Amount") = _cdAmount
+                dr("Federal_Excise_Duty_Rate") = txtFederalExciseDutyRate.Text.Trim
+                dr("Federal_Excise_Duty_Amount") = _fedAmount
+                dr("Sales_Tax_Rate") = txtSalesTaxRate.Text.Trim
+                dr("Sales_Tax_Amount") = sta
+                dr("Income_Tax_Rate") = txtIncomeTaxRate.Text.Trim
+                dr("Income_Tax_Amount") = ita
+                dr("CAA_Charges") = txtCAACharges.Text.Trim
+                dr("Excise_Taxation_Charges") = txtExciseTaxationCharges.Text.Trim
+                dr("Bank_LC_Charges") = txtBankLCCharges.Text.Trim
+                dr("Clearing_Charges") = txtClearingCharges.Text.Trim
+                dr("Insurance_Charges") = txtInsuranceCharges.Text.Trim
+                dr("Freight_Charges") = txtFreightCharges.Text.Trim
+                dr("Other_Charges") = txtOtherCharges.Text.Trim
+                dr("Total_Landed_Cost") = tlc
+                dr("Unit_Landed_Cost") = ulc
+
+                dt.Rows.Add(dr)
+                dt.AcceptChanges()
+
+                'Dim dr6 As DataRow
+                'For Each dr6 In dt.Rows
+                '    If dr6("PO_Item_Cost_Detail_ID") Is System.DBNull.Value Then
+                '        Exit Sub
+                '    End If
+                'Next
+
+                ViewState("POItemCostDetailID") = ViewState("POItemCostDetailID") + 1
+                Session(Me.txtTransactionID.Text.Trim + "POItemCostDetailTable") = dt
+
+                'For Each dr6 In CType(Session(Me.txtTransactionID.Text.Trim + "POItemCostDetailTable"), DataTable).Rows
+                '    If dr6("PO_Item_Cost_Detail_ID") Is System.DBNull.Value Then
+                '        Exit Sub
+                '    End If
+                'Next
+
+                Me.gvPOItemCostDetail.DataSource = dt
+                Me.gvPOItemCostDetail.DataBind()
+
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvPOItemCostDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs)
+
+        Dim ddlItemName As DropDownList = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("ddlItemNameEdit"), DropDownList)
+        Dim rfvItemName As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvItemNameEdit"), RequiredFieldValidator)
+        rfvItemName.Enabled = True
+
+        Dim txtReceivedQuantity As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtReceivedQuantityEdit"), TextBox)
+        Dim rfvReceivedQuantity As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvReceivedQuantityEdit"), RequiredFieldValidator)
+        Dim revReceivedQuantity As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revReceivedQuantityEdit"), RegularExpressionValidator)
+        revReceivedQuantity.Enabled = True
+        rfvReceivedQuantity.Enabled = True
+
+        Dim txtCurrencyExchangeRate As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtCurrencyExchangeRateEdit"), TextBox)
+        Dim rfvCurrencyExchangeRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvCurrencyExchangeRateEdit"), RequiredFieldValidator)
+        Dim revCurrencyExchangeRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revCurrencyExchangeRateEdit"), RegularExpressionValidator)
+        revCurrencyExchangeRate.Enabled = True
+        rfvCurrencyExchangeRate.Enabled = True
+
+        Dim txtAssessibleAmount As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtAssessibleAmountEdit"), TextBox)
+        Dim rfvAssessibleAmount As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvAssessibleAmountEdit"), RequiredFieldValidator)
+        Dim revAssessibleAmount As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revAssessibleAmountEdit"), RegularExpressionValidator)
+        revAssessibleAmount.Enabled = True
+        rfvAssessibleAmount.Enabled = True
+
+        Dim txtCustomDutyRate As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtCustomDutyRateEdit"), TextBox)
+        Dim rfvCustomDutyRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvCustomDutyRateEdit"), RequiredFieldValidator)
+        Dim revCustomDutyRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revCustomDutyRateEdit"), RegularExpressionValidator)
+        revCustomDutyRate.Enabled = True
+        rfvCustomDutyRate.Enabled = True
+
+        Dim txtFederalExciseDutyRate As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtFederalExciseDutyRateEdit"), TextBox)
+        Dim rfvFederalExciseDutyRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvFederalExciseDutyRateEdit"), RequiredFieldValidator)
+        Dim revFederalExciseDutyRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revFederalExciseDutyRateEdit"), RegularExpressionValidator)
+        revFederalExciseDutyRate.Enabled = True
+        rfvFederalExciseDutyRate.Enabled = True
+
+        Dim txtSalesTaxRate As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtSalesTaxRateEdit"), TextBox)
+        Dim rfvSalesTaxRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvSalesTaxRateEdit"), RequiredFieldValidator)
+        Dim revSalesTaxRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revSalesTaxRateEdit"), RegularExpressionValidator)
+        revSalesTaxRate.Enabled = True
+        rfvSalesTaxRate.Enabled = True
+
+        Dim txtIncomeTaxRate As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtIncomeTaxRateEdit"), TextBox)
+        Dim rfvIncomeTaxRate As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvIncomeTaxRateEdit"), RequiredFieldValidator)
+        Dim revIncomeTaxRate As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revIncomeTaxRateEdit"), RegularExpressionValidator)
+        revIncomeTaxRate.Enabled = True
+        rfvIncomeTaxRate.Enabled = True
+
+        Dim txtCAACharges As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtCAAChargesEdit"), TextBox)
+        Dim rfvCAACharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvCAAChargesEdit"), RequiredFieldValidator)
+        Dim revCAACharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revCAAChargesEdit"), RegularExpressionValidator)
+        revCAACharges.Enabled = True
+        rfvCAACharges.Enabled = True
+
+        Dim txtExciseTaxationCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtExciseTaxationChargesEdit"), TextBox)
+        Dim rfvExciseTaxationCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvExciseTaxationChargesEdit"), RequiredFieldValidator)
+        Dim revExciseTaxationCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revExciseTaxationChargesEdit"), RegularExpressionValidator)
+        revExciseTaxationCharges.Enabled = True
+        rfvExciseTaxationCharges.Enabled = True
+
+        Dim txtBankLCCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtBankLCChargesEdit"), TextBox)
+        Dim rfvBankLCCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvBankLCChargesEdit"), RequiredFieldValidator)
+        Dim revBankLCCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revBankLCChargesEdit"), RegularExpressionValidator)
+        revBankLCCharges.Enabled = True
+        rfvBankLCCharges.Enabled = True
+
+        Dim txtClearingCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtClearingChargesEdit"), TextBox)
+        Dim rfvClearingCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvClearingChargesEdit"), RequiredFieldValidator)
+        Dim revClearingCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revClearingChargesEdit"), RegularExpressionValidator)
+        revClearingCharges.Enabled = True
+        rfvClearingCharges.Enabled = True
+
+        Dim txtInsuranceCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtInsuranceChargesEdit"), TextBox)
+        Dim rfvInsuranceCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvInsuranceChargesEdit"), RequiredFieldValidator)
+        Dim revInsuranceCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revInsuranceChargesEdit"), RegularExpressionValidator)
+        revInsuranceCharges.Enabled = True
+        rfvInsuranceCharges.Enabled = True
+
+        Dim txtFreightCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtFreightChargesEdit"), TextBox)
+        Dim rfvFreightCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvFreightChargesEdit"), RequiredFieldValidator)
+        Dim revFreightCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revFreightChargesEdit"), RegularExpressionValidator)
+        revFreightCharges.Enabled = True
+        rfvFreightCharges.Enabled = True
+
+        Dim txtOtherCharges As TextBox = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("txtOtherChargesEdit"), TextBox)
+        Dim rfvOtherCharges As RequiredFieldValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("rfvOtherChargesEdit"), RequiredFieldValidator)
+        Dim revOtherCharges As RegularExpressionValidator = DirectCast(Me.gvPOItemCostDetail.Rows(e.RowIndex).FindControl("revOtherChargesEdit"), RegularExpressionValidator)
+        revOtherCharges.Enabled = True
+        rfvOtherCharges.Enabled = True
+
+        Dim unit_price, tpc, sta, ita, ulc, tlc, _cdAmount, _fedAmount As Double
+
+        ViewState("Selected_POItemID") = ddlItemName.SelectedValue
+        Dim dt1 As DataTable = Session(Me.txtTransactionID.Text + "ItemName")
+        Dim dr1() As DataRow = dt1.Select("Item_ID='" + ViewState("Selected_POItemID") + "'")
+        unit_price = (CType(dr1(0)("Unit_Price"), Double))
+
+        tpc = (((CType(txtReceivedQuantity.Text.Trim, Double) * unit_price) * (CType(txtCurrencyExchangeRate.Text.Trim, Double))))
+        _cdAmount = (CType(txtAssessibleAmount.Text.Trim, Double) * CType(txtCustomDutyRate.Text.Trim, Double)) / 100
+        _fedAmount = (CType(txtAssessibleAmount.Text.Trim, Double) * CType(txtFederalExciseDutyRate.Text.Trim, Double)) / 100
+        sta = ((CType(txtAssessibleAmount.Text.Trim, Double) + _cdAmount) * CType(txtSalesTaxRate.Text.Trim, Double)) / 100
+        ita = ((CType(txtAssessibleAmount.Text.Trim, Double) + _cdAmount + sta) * CType(txtIncomeTaxRate.Text.Trim, Double)) / 100
+
+        tlc = tpc + _cdAmount + _fedAmount + sta + ita + CType(txtCAACharges.Text.Trim, Double) + CType(txtExciseTaxationCharges.Text.Trim, Double) + CType(txtBankLCCharges.Text.Trim, Double) + CType(txtClearingCharges.Text.Trim, Double) + CType(txtInsuranceCharges.Text.Trim, Double) + CType(txtFreightCharges.Text.Trim, Double) + CType(txtOtherCharges.Text.Trim, Double)
+        ulc = tlc / txtReceivedQuantity.Text.Trim
+
+        Page.Validate()
+        If Page.IsValid Then
+            ViewState("Selected_POItemCostDetailID") = Me.gvPOItemCostDetail.DataKeys(e.RowIndex).Values(0).ToString()
+
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POItemCostDetailTable")
+            Dim dr() As DataRow = dt.Select("PO_Item_Cost_Detail_ID=" + ViewState("Selected_POItemCostDetailID"))
+
+            dr(0)("PO_Item_Cost_Detail_ID") = ViewState("Selected_POItemCostDetailID")
+            dr(0)("Item_ID") = ddlItemName.SelectedValue
+            dr(0)("Item_Name") = ddlItemName.SelectedItem.Text
+            dr(0)("Received_Quantity") = txtReceivedQuantity.Text.Trim
+            dr(0)("Currency_Exchange_Rate") = txtCurrencyExchangeRate.Text.Trim
+            dr(0)("Total_Price_Currency") = tpc
+            dr(0)("Assessible_Amount") = txtAssessibleAmount.Text.Trim
+            dr(0)("Custom_Duty_Rate") = txtCustomDutyRate.Text.Trim
+            dr(0)("Custom_Duty_Amount") = _cdAmount
+            dr(0)("Federal_Excise_Duty_Rate") = txtFederalExciseDutyRate.Text.Trim
+            dr(0)("Federal_Excise_Duty_Amount") = _fedAmount
+            dr(0)("Sales_Tax_Rate") = txtSalesTaxRate.Text.Trim
+            dr(0)("Sales_Tax_Amount") = sta
+            dr(0)("Income_Tax_Rate") = txtIncomeTaxRate.Text.Trim
+            dr(0)("Income_Tax_Amount") = ita
+            dr(0)("CAA_Charges") = txtCAACharges.Text.Trim
+            dr(0)("Excise_Taxation_Charges") = txtExciseTaxationCharges.Text.Trim
+            dr(0)("Bank_LC_Charges") = txtBankLCCharges.Text.Trim
+            dr(0)("Clearing_Charges") = txtClearingCharges.Text.Trim
+            dr(0)("Insurance_Charges") = txtInsuranceCharges.Text.Trim
+            dr(0)("Freight_Charges") = txtFreightCharges.Text.Trim
+            dr(0)("Other_Charges") = txtOtherCharges.Text.Trim
+            dr(0)("Total_Landed_Cost") = tlc
+            dr(0)("Unit_Landed_Cost") = ulc
+
+            dt.AcceptChanges()
+
+            Session(txtTransactionID.Text.Trim + "POItemCostDetailTable") = dt
+            Me.gvPOItemCostDetail.ShowFooter = True
+            Me.gvPOItemCostDetail.EditIndex = -1
+            Me.gvPOItemCostDetail.DataSource = dt
+            Me.gvPOItemCostDetail.DataBind()
+
+        End If
+    End Sub
+
+    Protected Sub gvPOItemCostDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs)
+
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POItemCostDetailTable")
+
+        Me.gvPOItemCostDetail.ShowFooter = False
+        Me.gvPOItemCostDetail.EditIndex = e.NewEditIndex
+        Me.LoadPOItemCostDetail(dt)
+
+    End Sub
+
+    Protected Sub gvPOItemCostDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs)
+
+        Me.gvPOItemCostDetail.ShowFooter = True
+        Me.gvPOItemCostDetail.EditIndex = -1
+
+        Me.gvPOItemCostDetail.DataSource = Session(txtTransactionID.Text.Trim + "POItemCostDetailTable")
+        Me.gvPOItemCostDetail.DataBind()
+
+    End Sub
+
+    Protected Sub gvPOItemCostDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs)
+
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POItemCostDetailTable")
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(txtTransactionID.Text.Trim + "POItemCostDetailTable") = dt
+
+        Me.LoadPOItemCostDetail(dt)
+
+    End Sub
+
+    Protected Sub gvPOOutSourceServiceCostDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+        If e.CommandName.Equals("Add") Then
+
+            Dim ddlOutSourceServiceName As DropDownList = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("ddlOutSourceServiceNameAdd"), DropDownList)
+            Dim rfvOutSourceServiceName As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutSourceServiceNameAdd"), RequiredFieldValidator)
+            rfvOutSourceServiceName.Enabled = True
+
+            Dim txtOutsourceServiceReceivedQuantity As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceReceivedQuantityAdd"), TextBox)
+            Dim rfvOutsourceServiceReceivedQuantity As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceReceivedQuantityAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceReceivedQuantity As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceReceivedQuantityAdd"), RegularExpressionValidator)
+            revOutsourceServiceReceivedQuantity.Enabled = True
+            rfvOutsourceServiceReceivedQuantity.Enabled = True
+
+            Dim txtOutsourceServiceCurrencyExchangeRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceCurrencyExchangeRateAdd"), TextBox)
+            Dim rfvOutsourceServiceCurrencyExchangeRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceCurrencyExchangeRateAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceCurrencyExchangeRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceCurrencyExchangeRateAdd"), RegularExpressionValidator)
+            revOutsourceServiceCurrencyExchangeRate.Enabled = True
+            rfvOutsourceServiceCurrencyExchangeRate.Enabled = True
+
+            Dim txtOutsourceServiceAssessibleAmount As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceAssessibleAmountAdd"), TextBox)
+            Dim rfvOutsourceServiceAssessibleAmount As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceAssessibleAmountAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceAssessibleAmount As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceAssessibleAmountAdd"), RegularExpressionValidator)
+            revOutsourceServiceAssessibleAmount.Enabled = True
+            rfvOutsourceServiceAssessibleAmount.Enabled = True
+
+            Dim txtOutsourceServiceCustomDutyRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceCustomDutyRateAdd"), TextBox)
+            Dim rfvOutsourceServiceCustomDutyRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceCustomDutyRateAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceCustomDutyRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceCustomDutyRateAdd"), RegularExpressionValidator)
+            revOutsourceServiceCustomDutyRate.Enabled = True
+            rfvOutsourceServiceCustomDutyRate.Enabled = True
+
+            Dim txtOutsourceServiceFederalExciseDutyRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceFederalExciseDutyRateAdd"), TextBox)
+            Dim rfvOutsourceServiceFederalExciseDutyRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceFederalExciseDutyRateAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceFederalExciseDutyRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceFederalExciseDutyRateAdd"), RegularExpressionValidator)
+            revOutsourceServiceFederalExciseDutyRate.Enabled = True
+            rfvOutsourceServiceFederalExciseDutyRate.Enabled = True
+
+            Dim txtOutsourceServiceSalesTaxRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceSalesTaxRateAdd"), TextBox)
+            Dim rfvOutsourceServiceSalesTaxRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceSalesTaxRateAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceSalesTaxRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceSalesTaxRateAdd"), RegularExpressionValidator)
+            revOutsourceServiceSalesTaxRate.Enabled = True
+            rfvOutsourceServiceSalesTaxRate.Enabled = True
+
+            Dim txtOutsourceServiceIncomeTaxRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceIncomeTaxRateAdd"), TextBox)
+            Dim rfvOutsourceServiceIncomeTaxRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceIncomeTaxRateAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceIncomeTaxRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceIncomeTaxRateAdd"), RegularExpressionValidator)
+            revOutsourceServiceIncomeTaxRate.Enabled = True
+            rfvOutsourceServiceIncomeTaxRate.Enabled = True
+
+            Dim txtOutsourceServiceCAACharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceCAAChargesAdd"), TextBox)
+            Dim rfvOutsourceServiceCAACharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceCAAChargesAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceCAACharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceCAAChargesAdd"), RegularExpressionValidator)
+            revOutsourceServiceCAACharges.Enabled = True
+            rfvOutsourceServiceCAACharges.Enabled = True
+
+            Dim txtOutsourceServiceExciseTaxationCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceExciseTaxationChargesAdd"), TextBox)
+            Dim rfvOutsourceServiceExciseTaxationCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceExciseTaxationChargesAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceExciseTaxationCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceExciseTaxationChargesAdd"), RegularExpressionValidator)
+            revOutsourceServiceExciseTaxationCharges.Enabled = True
+            rfvOutsourceServiceExciseTaxationCharges.Enabled = True
+
+            Dim txtOutsourceServiceBankLCCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceBankLCChargesAdd"), TextBox)
+            Dim rfvOutsourceServiceBankLCCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceBankLCChargesAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceBankLCCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceBankLCChargesAdd"), RegularExpressionValidator)
+            revOutsourceServiceBankLCCharges.Enabled = True
+            rfvOutsourceServiceBankLCCharges.Enabled = True
+
+            Dim txtOutsourceServiceClearingCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceClearingChargesAdd"), TextBox)
+            Dim rfvOutsourceServiceClearingCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceClearingChargesAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceClearingCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceClearingChargesAdd"), RegularExpressionValidator)
+            revOutsourceServiceClearingCharges.Enabled = True
+            rfvOutsourceServiceClearingCharges.Enabled = True
+
+            Dim txtOutsourceServiceInsuranceCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceInsuranceChargesAdd"), TextBox)
+            Dim rfvOutsourceServiceInsuranceCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceInsuranceChargesAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceInsuranceCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceInsuranceChargesAdd"), RegularExpressionValidator)
+            revOutsourceServiceInsuranceCharges.Enabled = True
+            rfvOutsourceServiceInsuranceCharges.Enabled = True
+
+            Dim txtOutsourceServiceFreightCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceFreightChargesAdd"), TextBox)
+            Dim rfvOutsourceServiceFreightCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceFreightChargesAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceFreightCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceFreightChargesAdd"), RegularExpressionValidator)
+            revOutsourceServiceFreightCharges.Enabled = True
+            rfvOutsourceServiceFreightCharges.Enabled = True
+
+            Dim txtOutsourceServiceOtherCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("txtOutsourceServiceOtherChargesAdd"), TextBox)
+            Dim rfvOutsourceServiceOtherCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("rfvOutsourceServiceOtherChargesAdd"), RequiredFieldValidator)
+            Dim revOutsourceServiceOtherCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.FooterRow.FindControl("revOutsourceServiceOtherChargesAdd"), RegularExpressionValidator)
+            revOutsourceServiceOtherCharges.Enabled = True
+            rfvOutsourceServiceOtherCharges.Enabled = True
+
+            Dim outsourceService_unit_price, outsourceService_tpc, outsourceService_sta, outsourceService_ita, outsourceService_ulc, outsourceService_tlc, _outsourceService_cdAmount, _outsourceService_fedAmount As Double
+
+            ViewState("Selected_POOutsourceServiceID") = ddlOutSourceServiceName.SelectedValue
+            Dim dt1 As DataTable = Session(Me.txtTransactionID.Text + "OutSourceServiceName")
+            Dim dr1() As DataRow = dt1.Select("Outsource_Service_ID='" + ViewState("Selected_POOutsourceServiceID") + "'")
+            outsourceService_unit_price = (CType(dr1(0)("Total_Amount"), Double)) '' must ask to sanaullah
+
+            Page.Validate()
+            If Page.IsValid Then
+                Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable")
+
+                If Me.gvPOOutSourceServiceCostDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                ''outsourceService_tpc = (((CType(txtOutsourceServiceReceivedQuantity.Text.Trim, Double) * outsourceService_unit_price) * (CType(txtOutsourceServiceCurrencyExchangeRate.Text.Trim, Double))))
+                outsourceService_tpc = ((outsourceService_unit_price) * (CType(txtOutsourceServiceCurrencyExchangeRate.Text.Trim, Double)))
+                _outsourceService_cdAmount = (CType(txtOutsourceServiceAssessibleAmount.Text.Trim, Double) * CType(txtOutsourceServiceCustomDutyRate.Text.Trim, Double)) / 100
+                _outsourceService_fedAmount = (CType(txtOutsourceServiceAssessibleAmount.Text.Trim, Double) * CType(txtOutsourceServiceFederalExciseDutyRate.Text.Trim, Double)) / 100
+                outsourceService_sta = ((CType(txtOutsourceServiceAssessibleAmount.Text.Trim, Double) + _outsourceService_cdAmount) * CType(txtOutsourceServiceSalesTaxRate.Text.Trim, Double)) / 100
+                outsourceService_ita = ((CType(txtOutsourceServiceAssessibleAmount.Text.Trim, Double) + _outsourceService_cdAmount + outsourceService_sta) * CType(txtOutsourceServiceIncomeTaxRate.Text.Trim, Double)) / 100
+
+                outsourceService_tlc = outsourceService_tpc + _outsourceService_cdAmount + _outsourceService_fedAmount + outsourceService_sta + outsourceService_ita + CType(txtOutsourceServiceCAACharges.Text.Trim, Double) + CType(txtOutsourceServiceExciseTaxationCharges.Text.Trim, Double) + CType(txtOutsourceServiceBankLCCharges.Text.Trim, Double) + CType(txtOutsourceServiceClearingCharges.Text.Trim, Double) + CType(txtOutsourceServiceInsuranceCharges.Text.Trim, Double) + CType(txtOutsourceServiceFreightCharges.Text.Trim, Double) + CType(txtOutsourceServiceOtherCharges.Text.Trim, Double)
+                outsourceService_ulc = outsourceService_tlc / txtOutsourceServiceReceivedQuantity.Text.Trim
+
+                Dim dr As DataRow = dt.NewRow()
+
+                dr("PO_OutsourceService_Cost_Detail_ID") = ViewState("POOutSourceServiceCostDetailID") + 1
+                dr("Outsource_Service_ID") = ddlOutSourceServiceName.SelectedValue
+                dr("Outsource_Service_Name") = ddlOutSourceServiceName.SelectedItem.Text
+                dr("OutsourceService_Received_Quantity") = txtOutsourceServiceReceivedQuantity.Text.Trim
+                dr("OutsourceService_Currency_Exchange_Rate") = txtOutsourceServiceCurrencyExchangeRate.Text.Trim
+                dr("OutsourceService_Total_Price_Currency") = String.Format("{0:N}", outsourceService_tpc)
+                dr("OutsourceService_Assessible_Amount") = txtOutsourceServiceAssessibleAmount.Text.Trim
+                dr("OutsourceService_Custom_Duty_Rate") = txtOutsourceServiceCustomDutyRate.Text.Trim
+                dr("OutsourceService_Custom_Duty_Amount") = _outsourceService_cdAmount
+                dr("OutsourceService_Federal_Excise_Duty_Rate") = txtOutsourceServiceFederalExciseDutyRate.Text.Trim
+                dr("OutsourceService_Federal_Excise_Duty_Amount") = _outsourceService_fedAmount
+                dr("OutsourceService_Sales_Tax_Rate") = txtOutsourceServiceSalesTaxRate.Text.Trim
+                dr("OutsourceService_Sales_Tax_Amount") = outsourceService_sta
+                dr("OutsourceService_Income_Tax_Rate") = txtOutsourceServiceIncomeTaxRate.Text.Trim
+                dr("OutsourceService_Income_Tax_Amount") = outsourceService_ita
+                dr("OutsourceService_CAA_Charges") = txtOutsourceServiceCAACharges.Text.Trim
+                dr("OutsourceService_Excise_Taxation_Charges") = txtOutsourceServiceExciseTaxationCharges.Text.Trim
+                dr("OutsourceService_Bank_LC_Charges") = txtOutsourceServiceBankLCCharges.Text.Trim
+                dr("OutsourceService_Clearing_Charges") = txtOutsourceServiceClearingCharges.Text.Trim
+                dr("OutsourceService_Insurance_Charges") = txtOutsourceServiceInsuranceCharges.Text.Trim
+                dr("OutsourceService_Freight_Charges") = txtOutsourceServiceFreightCharges.Text.Trim
+                dr("OutsourceService_Other_Charges") = txtOutsourceServiceOtherCharges.Text.Trim
+                dr("OutsourceService_Total_Landed_Cost") = outsourceService_tlc
+                dr("OutsourceService_Unit_Landed_Cost") = outsourceService_ulc
+
+                dt.Rows.Add(dr)
+                dt.AcceptChanges()
+
+
+                ViewState("POOutSourceServiceCostDetailID") = ViewState("POOutSourceServiceCostDetailID") + 1
+                Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable") = dt
+
+
+                Me.gvPOOutSourceServiceCostDetail.DataSource = dt
+                Me.gvPOOutSourceServiceCostDetail.DataBind()
+
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvPOOutSourceServiceCostDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs)
+        '''Added by Hasan
+        Dim ddlOutSourceServiceName As DropDownList = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("ddlOutSourceServiceNameEdit"), DropDownList)
+        Dim rfvOutSourceServiceName As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutSourceServiceNameEdit"), RequiredFieldValidator)
+        rfvOutSourceServiceName.Enabled = True
+
+        Dim txtOutsourceServiceReceivedQuantity As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceReceivedQuantityEdit"), TextBox)
+        Dim rfvOutsourceServiceReceivedQuantity As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceReceivedQuantityEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceReceivedQuantity As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceReceivedQuantityEdit"), RegularExpressionValidator)
+        revOutsourceServiceReceivedQuantity.Enabled = True
+        rfvOutsourceServiceReceivedQuantity.Enabled = True
+
+        Dim txtOutsourceServiceCurrencyExchangeRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceCurrencyExchangeRateEdit"), TextBox)
+        Dim rfvOutsourceServiceCurrencyExchangeRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceCurrencyExchangeRateEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceCurrencyExchangeRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceCurrencyExchangeRateEdit"), RegularExpressionValidator)
+        revOutsourceServiceCurrencyExchangeRate.Enabled = True
+        rfvOutsourceServiceCurrencyExchangeRate.Enabled = True
+
+        Dim txtOutsourceServiceAssessibleAmount As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceAssessibleAmountEdit"), TextBox)
+        Dim rfvOutsourceServiceAssessibleAmount As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceAssessibleAmountEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceAssessibleAmount As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceAssessibleAmountEdit"), RegularExpressionValidator)
+        revOutsourceServiceAssessibleAmount.Enabled = True
+        rfvOutsourceServiceAssessibleAmount.Enabled = True
+
+        Dim txtOutsourceServiceCustomDutyRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceCustomDutyRateEdit"), TextBox)
+        Dim rfvOutsourceServiceCustomDutyRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceCustomDutyRateEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceCustomDutyRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceCustomDutyRateEdit"), RegularExpressionValidator)
+        revOutsourceServiceCustomDutyRate.Enabled = True
+        rfvOutsourceServiceCustomDutyRate.Enabled = True
+
+        Dim txtOutsourceServiceFederalExciseDutyRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceFederalExciseDutyRateEdit"), TextBox)
+        Dim rfvOutsourceServiceFederalExciseDutyRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceFederalExciseDutyRateEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceFederalExciseDutyRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceFederalExciseDutyRateEdit"), RegularExpressionValidator)
+        revOutsourceServiceFederalExciseDutyRate.Enabled = True
+        rfvOutsourceServiceFederalExciseDutyRate.Enabled = True
+
+        Dim txtOutsourceServiceSalesTaxRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceSalesTaxRateEdit"), TextBox)
+        Dim rfvOutsourceServiceSalesTaxRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceSalesTaxRateEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceSalesTaxRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceSalesTaxRateEdit"), RegularExpressionValidator)
+        revOutsourceServiceSalesTaxRate.Enabled = True
+        rfvOutsourceServiceSalesTaxRate.Enabled = True
+
+        Dim txtOutsourceServiceIncomeTaxRate As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceIncomeTaxRateEdit"), TextBox)
+        Dim rfvOutsourceServiceIncomeTaxRate As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceIncomeTaxRateEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceIncomeTaxRate As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceIncomeTaxRateEdit"), RegularExpressionValidator)
+        revOutsourceServiceIncomeTaxRate.Enabled = True
+        rfvOutsourceServiceIncomeTaxRate.Enabled = True
+
+        Dim txtOutsourceServiceCAACharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceCAAChargesEdit"), TextBox)
+        Dim rfvOutsourceServiceCAACharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceCAAChargesEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceCAACharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceCAAChargesEdit"), RegularExpressionValidator)
+        revOutsourceServiceCAACharges.Enabled = True
+        rfvOutsourceServiceCAACharges.Enabled = True
+
+        Dim txtOutsourceServiceExciseTaxationCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceExciseTaxationChargesEdit"), TextBox)
+        Dim rfvOutsourceServiceExciseTaxationCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceExciseTaxationChargesEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceExciseTaxationCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceExciseTaxationChargesEdit"), RegularExpressionValidator)
+        revOutsourceServiceExciseTaxationCharges.Enabled = True
+        rfvOutsourceServiceExciseTaxationCharges.Enabled = True
+
+        Dim txtOutsourceServiceBankLCCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceBankLCChargesEdit"), TextBox)
+        Dim rfvOutsourceServiceBankLCCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceBankLCChargesEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceBankLCCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceBankLCChargesEdit"), RegularExpressionValidator)
+        revOutsourceServiceBankLCCharges.Enabled = True
+        rfvOutsourceServiceBankLCCharges.Enabled = True
+
+        Dim txtOutsourceServiceClearingCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceClearingChargesEdit"), TextBox)
+        Dim rfvOutsourceServiceClearingCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceClearingChargesEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceClearingCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceClearingChargesEdit"), RegularExpressionValidator)
+        revOutsourceServiceClearingCharges.Enabled = True
+        rfvOutsourceServiceClearingCharges.Enabled = True
+
+        Dim txtOutsourceServiceInsuranceCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceInsuranceChargesEdit"), TextBox)
+        Dim rfvOutsourceServiceInsuranceCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceInsuranceChargesEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceInsuranceCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceInsuranceChargesEdit"), RegularExpressionValidator)
+        revOutsourceServiceInsuranceCharges.Enabled = True
+        rfvOutsourceServiceInsuranceCharges.Enabled = True
+
+        Dim txtOutsourceServiceFreightCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceFreightChargesEdit"), TextBox)
+        Dim rfvOutsourceServiceFreightCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceFreightChargesEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceFreightCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceFreightChargesEdit"), RegularExpressionValidator)
+        revOutsourceServiceFreightCharges.Enabled = True
+        rfvOutsourceServiceFreightCharges.Enabled = True
+
+        Dim txtOutsourceServiceOtherCharges As TextBox = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("txtOutsourceServiceOtherChargesEdit"), TextBox)
+        Dim rfvOutsourceServiceOtherCharges As RequiredFieldValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("rfvOutsourceServiceOtherChargesEdit"), RequiredFieldValidator)
+        Dim revOutsourceServiceOtherCharges As RegularExpressionValidator = DirectCast(Me.gvPOOutSourceServiceCostDetail.Rows(e.RowIndex).FindControl("revOutsourceServiceOtherChargesEdit"), RegularExpressionValidator)
+        revOutsourceServiceOtherCharges.Enabled = True
+        rfvOutsourceServiceOtherCharges.Enabled = True
+
+        Dim outsourceService_unit_price, outsourceService_tpc, outsourceService_sta, outsourceService_ita, outsourceService_ulc, outsourceService_tlc, _outsourceService_cdAmount, _outsourceService_fedAmount As Double
+
+        ViewState("Selected_POOutsourceServiceID") = ddlOutSourceServiceName.SelectedValue
+        Dim dt1 As DataTable = Session(Me.txtTransactionID.Text + "OutSourceServiceName")
+        Dim dr1() As DataRow = dt1.Select("Outsource_Service_ID='" + ViewState("Selected_POOutsourceServiceID") + "'")
+        ''outsourceService_unit_price = (CType(dr1(0)("Total_Amount"), Double)) '' must ask to sanaullah
+        outsourceService_unit_price = (CType(dr1(0)("Total_Amount"), Double)) '' sanaullah told to add service total amount not unit _amount
+
+        ''outsourceService_tpc = (((CType(txtOutsourceServiceReceivedQuantity.Text.Trim, Double) * outsourceService_unit_price) * (CType(txtOutsourceServiceCurrencyExchangeRate.Text.Trim, Double))))
+        outsourceService_tpc = ((outsourceService_unit_price) * (CType(txtOutsourceServiceCurrencyExchangeRate.Text.Trim, Double)))
+
+        _outsourceService_cdAmount = (CType(txtOutsourceServiceAssessibleAmount.Text.Trim, Double) * CType(txtOutsourceServiceCustomDutyRate.Text.Trim, Double)) / 100
+        _outsourceService_fedAmount = (CType(txtOutsourceServiceAssessibleAmount.Text.Trim, Double) * CType(txtOutsourceServiceFederalExciseDutyRate.Text.Trim, Double)) / 100
+        outsourceService_sta = ((CType(txtOutsourceServiceAssessibleAmount.Text.Trim, Double) + _outsourceService_cdAmount) * CType(txtOutsourceServiceSalesTaxRate.Text.Trim, Double)) / 100
+        outsourceService_ita = ((CType(txtOutsourceServiceAssessibleAmount.Text.Trim, Double) + _outsourceService_cdAmount + outsourceService_sta) * CType(txtOutsourceServiceIncomeTaxRate.Text.Trim, Double)) / 100
+
+        outsourceService_tlc = outsourceService_tpc + _outsourceService_cdAmount + _outsourceService_fedAmount + outsourceService_sta + outsourceService_ita + CType(txtOutsourceServiceCAACharges.Text.Trim, Double) + CType(txtOutsourceServiceExciseTaxationCharges.Text.Trim, Double) + CType(txtOutsourceServiceBankLCCharges.Text.Trim, Double) + CType(txtOutsourceServiceClearingCharges.Text.Trim, Double) + CType(txtOutsourceServiceInsuranceCharges.Text.Trim, Double) + CType(txtOutsourceServiceFreightCharges.Text.Trim, Double) + CType(txtOutsourceServiceOtherCharges.Text.Trim, Double)
+        outsourceService_ulc = outsourceService_tlc / txtOutsourceServiceReceivedQuantity.Text.Trim
+
+        Page.Validate()
+        If Page.IsValid Then
+            ViewState("Selected_POOutsourceServiceCostDetailID") = Me.gvPOOutSourceServiceCostDetail.DataKeys(e.RowIndex).Values(0).ToString()
+
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable")
+            Dim dr() As DataRow = dt.Select("PO_OutsourceService_Cost_Detail_ID=" + ViewState("Selected_POOutsourceServiceCostDetailID"))
+
+            dr(0)("PO_OutsourceService_Cost_Detail_ID") = ViewState("POOutSourceServiceCostDetailID") + 1
+            dr(0)("Outsource_Service_ID") = ddlOutSourceServiceName.SelectedValue
+            dr(0)("Outsource_Service_Name") = ddlOutSourceServiceName.SelectedItem.Text
+            dr(0)("OutsourceService_Received_Quantity") = txtOutsourceServiceReceivedQuantity.Text.Trim
+            dr(0)("OutsourceService_Currency_Exchange_Rate") = txtOutsourceServiceCurrencyExchangeRate.Text.Trim
+            dr(0)("OutsourceService_Total_Price_Currency") = String.Format("{0:N}", outsourceService_tpc)
+            dr(0)("OutsourceService_Assessible_Amount") = txtOutsourceServiceAssessibleAmount.Text.Trim
+            dr(0)("OutsourceService_Custom_Duty_Rate") = txtOutsourceServiceCustomDutyRate.Text.Trim
+            dr(0)("OutsourceService_Custom_Duty_Amount") = _outsourceService_cdAmount
+            dr(0)("OutsourceService_Federal_Excise_Duty_Rate") = txtOutsourceServiceFederalExciseDutyRate.Text.Trim
+            dr(0)("OutsourceService_Federal_Excise_Duty_Amount") = _outsourceService_fedAmount
+            dr(0)("OutsourceService_Sales_Tax_Rate") = txtOutsourceServiceSalesTaxRate.Text.Trim
+            dr(0)("OutsourceService_Sales_Tax_Amount") = outsourceService_sta
+            dr(0)("OutsourceService_Income_Tax_Rate") = txtOutsourceServiceIncomeTaxRate.Text.Trim
+            dr(0)("OutsourceService_Income_Tax_Amount") = outsourceService_ita
+            dr(0)("OutsourceService_CAA_Charges") = txtOutsourceServiceCAACharges.Text.Trim
+            dr(0)("OutsourceService_Excise_Taxation_Charges") = txtOutsourceServiceExciseTaxationCharges.Text.Trim
+            dr(0)("OutsourceService_Bank_LC_Charges") = txtOutsourceServiceBankLCCharges.Text.Trim
+            dr(0)("OutsourceService_Clearing_Charges") = txtOutsourceServiceClearingCharges.Text.Trim
+            dr(0)("OutsourceService_Insurance_Charges") = txtOutsourceServiceInsuranceCharges.Text.Trim
+            dr(0)("OutsourceService_Freight_Charges") = txtOutsourceServiceFreightCharges.Text.Trim
+            dr(0)("OutsourceService_Other_Charges") = txtOutsourceServiceOtherCharges.Text.Trim
+            dr(0)("OutsourceService_Total_Landed_Cost") = outsourceService_tlc
+            dr(0)("OutsourceService_Unit_Landed_Cost") = outsourceService_ulc
+
+            dt.AcceptChanges()
+
+            Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable") = dt
+            Me.gvPOOutSourceServiceCostDetail.ShowFooter = True
+            Me.gvPOOutSourceServiceCostDetail.EditIndex = -1
+            Me.gvPOOutSourceServiceCostDetail.DataSource = dt
+            Me.gvPOOutSourceServiceCostDetail.DataBind()
+
+        End If
+    End Sub
+
+    Protected Sub gvPOOutSourceServiceCostDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs)
+        '''Added by Hasan
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable")
+
+        Me.gvPOOutSourceServiceCostDetail.ShowFooter = False
+        Me.gvPOOutSourceServiceCostDetail.EditIndex = e.NewEditIndex
+        Me.LoadPOOutsourceServiceCostDetail(dt)
+
+    End Sub
+
+    Protected Sub gvPOOutSourceServiceCostDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs)
+        '''Added by Hasan
+        Me.gvPOOutSourceServiceCostDetail.ShowFooter = True
+        Me.gvPOOutSourceServiceCostDetail.EditIndex = -1
+
+        Me.gvPOOutSourceServiceCostDetail.DataSource = Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable")
+        Me.gvPOOutSourceServiceCostDetail.DataBind()
+
+    End Sub
+
+    Protected Sub gvPOOutSourceServiceCostDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs)
+        '''Added by Hasan
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable")
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(txtTransactionID.Text.Trim + "POOutsourceServiceCostDetailTable") = dt
+
+        Me.LoadPOOutsourceServiceCostDetail(dt)
+
+    End Sub
+
+    Protected Sub gvInvoiceDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+
+        If e.CommandName.Equals("Add") Then
+
+            Dim txtInvoiceNoAdd As TextBox = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("txtInvoiceNoAdd"), TextBox)
+            Dim rfvInvoiceNo As RequiredFieldValidator = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("rfvInvoiceNoAdd"), RequiredFieldValidator)
+            rfvInvoiceNo.Enabled = True
+
+            Dim txtInvoiceDate As TextBox = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("txtInvoiceDateAdd"), TextBox)
+            Dim rfvInvoiceDate As RequiredFieldValidator = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("rfvInvoiceDateAdd"), RequiredFieldValidator)
+            Dim revInvoiceDate As RegularExpressionValidator = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("revInvoiceDateAdd"), RegularExpressionValidator)
+            rfvInvoiceDate.Enabled = True
+            revInvoiceDate.Enabled = True
+
+            Dim txtInvoiceReceiptDate As TextBox = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("txtInvoiceReceiptDateAdd"), TextBox)
+            Dim revInvoiceReceiptDate As RegularExpressionValidator = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("revInvoiceReceiptDateAdd"), RegularExpressionValidator)
+            Dim rfvInvoiceReceiptDate As RequiredFieldValidator = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("rfvInvoiceReceiptDateAdd"), RequiredFieldValidator)
+            rfvInvoiceReceiptDate.Enabled = True
+            revInvoiceReceiptDate.Enabled = True
+
+            Dim txtInvoiceSubmissionAccountsDate As TextBox = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("txtInvoiceSubmissionAccountsDateAdd"), TextBox)
+            Dim revInvoiceSubmissionAccountsDate As RegularExpressionValidator = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("revInvoiceSubmissionAccountsDateAdd"), RegularExpressionValidator)
+            revInvoiceSubmissionAccountsDate.Enabled = True
+
+            Dim txtInvoiceAmount As TextBox = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("txtInvoiceAmountAdd"), TextBox)
+            Dim rfvInvoiceAmount As RequiredFieldValidator = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("rfvInvoiceAmountAdd"), RequiredFieldValidator)
+            Dim revInvoiceAmount As RegularExpressionValidator = DirectCast(Me.gvInvoiceDetail.FooterRow.FindControl("revInvoiceAmountAdd"), RegularExpressionValidator)
+            revInvoiceAmount.Enabled = True
+            rfvInvoiceAmount.Enabled = True
+
+            Page.Validate()
+            If Page.IsValid Then
+                Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "InvoiceDetailTable")
+
+                If Me.gvInvoiceDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                Dim dr As DataRow = dt.NewRow()
+                dr("PO_Invoice_Detail_ID") = ViewState("POInvoiceDetailID") + 1
+                dr("Invoice_No") = txtInvoiceNoAdd.Text.Trim
+                dr("Invoice_Date") = Me.GetMDYDate(txtInvoiceDate.Text.Trim)
+                dr("Invoice_Receipt_Date") = Me.GetMDYDate(txtInvoiceReceiptDate.Text.Trim)
+                If txtInvoiceSubmissionAccountsDate.Text.Trim <> "" Then
+                    dr("Invoice_Submission_Accounts_Date") = Me.GetMDYDate(txtInvoiceSubmissionAccountsDate.Text.Trim)
+                End If
+                dr("Invoice_Amount") = txtInvoiceAmount.Text.Trim
+
+                dt.Rows.Add(dr)
+                dt.AcceptChanges()
+
+                ViewState("POInvoiceDetailID") = ViewState("POInvoiceDetailID") + 1
+                Session(txtTransactionID.Text.Trim + "InvoiceDetailTable") = dt
+
+                Me.gvInvoiceDetail.DataSource = dt
+                Me.gvInvoiceDetail.DataBind()
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvInvoiceDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs)
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "InvoiceDetailTable")
+
+        Me.gvInvoiceDetail.ShowFooter = False
+        Me.gvInvoiceDetail.EditIndex = e.NewEditIndex
+        LoadInvoiceDetail(dt)
+    End Sub
+
+    Protected Sub gvInvoiceDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs)
+
+        Dim txtInvoiceNo As TextBox = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("txtInvoiceNoEdit"), TextBox)
+        Dim rfvInvoiceNo As RequiredFieldValidator = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("rfvInvoiceNoEdit"), RequiredFieldValidator)
+        rfvInvoiceNo.Enabled = True
+
+        Dim txtInvoiceDate As TextBox = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("txtInvoiceDateEdit"), TextBox)
+        Dim revInvoiceDate As RegularExpressionValidator = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("revInvoiceDateEdit"), RegularExpressionValidator)
+        Dim rfvInvoiceDate As RequiredFieldValidator = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("rfvInvoiceDateEdit"), RequiredFieldValidator)
+        revInvoiceDate.Enabled = True
+        rfvInvoiceDate.Enabled = True
+
+        Dim txtInvoiceReceiptDate As TextBox = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("txtInvoiceReceiptDateEdit"), TextBox)
+        Dim revInvoiceReceiptDate As RegularExpressionValidator = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("revInvoiceReceiptDateEdit"), RegularExpressionValidator)
+        Dim rfvInvoiceReceiptDate As RequiredFieldValidator = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("rfvInvoiceReceiptDateEdit"), RequiredFieldValidator)
+        rfvInvoiceReceiptDate.Enabled = True
+        revInvoiceReceiptDate.Enabled = True
+
+        Dim txtInvoiceSubmissionAccountsDate As TextBox = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("txtInvoiceSubmissionAccountsDateEdit"), TextBox)
+        Dim revInvoiceSubmissionAccountsDate As RegularExpressionValidator = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("revInvoiceSubmissionAccountsDateEdit"), RegularExpressionValidator)
+        revInvoiceSubmissionAccountsDate.Enabled = True
+
+        Dim txtInvoiceAmount As TextBox = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("txtInvoiceAmountEdit"), TextBox)
+        Dim rfvInvoiceAmount As RequiredFieldValidator = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("rfvInvoiceAmountEdit"), RequiredFieldValidator)
+        Dim revInvoiceAmount As RegularExpressionValidator = DirectCast(Me.gvInvoiceDetail.Rows(e.RowIndex).FindControl("revInvoiceAmountEdit"), RegularExpressionValidator)
+        revInvoiceAmount.Enabled = True
+        rfvInvoiceAmount.Enabled = True
+
+        Page.Validate()
+        If Page.IsValid Then
+            ViewState("Selected_POInvoiceDetailID") = Me.gvInvoiceDetail.DataKeys(e.RowIndex).Values(0).ToString()
+
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "InvoiceDetailTable")
+            Dim dr() As DataRow = dt.Select("PO_Invoice_Detail_ID=" + ViewState("Selected_POInvoiceDetailID"))
+
+            dr(0)("PO_Invoice_Detail_ID") = ViewState("Selected_POInvoiceDetailID")
+            dr(0)("Invoice_No") = txtInvoiceNo.Text.Trim
+            dr(0)("Invoice_Date") = Me.GetMDYDate(txtInvoiceDate.Text.Trim)
+            dr(0)("Invoice_Receipt_Date") = Me.GetMDYDate(txtInvoiceReceiptDate.Text.Trim)
+            If txtInvoiceSubmissionAccountsDate.Text.Trim <> "" Then
+                dr(0)("Invoice_Submission_Accounts_Date") = Me.GetMDYDate(txtInvoiceSubmissionAccountsDate.Text.Trim)
+            End If
+            dr(0)("Invoice_Amount") = txtInvoiceAmount.Text.Trim
+
+            dt.AcceptChanges()
+
+            Session(txtTransactionID.Text.Trim + "InvoiceDetailTable") = dt
+            Me.gvInvoiceDetail.ShowFooter = True
+            Me.gvInvoiceDetail.EditIndex = -1
+            Me.gvInvoiceDetail.DataSource = dt
+            Me.gvInvoiceDetail.DataBind()
+
+        End If
+    End Sub
+
+    Protected Sub gvInvoiceDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs)
+        Me.gvInvoiceDetail.ShowFooter = True
+        Me.gvInvoiceDetail.EditIndex = -1
+
+        Me.gvInvoiceDetail.DataSource = Session(txtTransactionID.Text.Trim + "InvoiceDetailTable")
+        Me.gvInvoiceDetail.DataBind()
+    End Sub
+
+    Protected Sub gvInvoiceDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs)
+
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "InvoiceDetailTable")
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(txtTransactionID.Text.Trim + "InvoiceDetailTable") = dt
+        Me.LoadInvoiceDetail(dt)
+    End Sub
+
+    Protected Sub lnkPOPaymentReport_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles lnkPOPaymentReport.Click
+        Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel20660, Me.GetType(), "click", "window.open('../Reports/POPaymentReport.aspx?&POTransactionID=" & Me.txtTransactionID.Text.Trim & "')", True)
+    End Sub
+
+    'Protected Sub gvPOPaymentTermsDetail_RowDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewRowEventArgs) Handles gvPOPaymentTermsDetail.RowDataBound
+    '    Dim AdvRate As Double = 0
+    '    Dim AdvAmount As Double
+
+    '    'If e.Row.RowType = DataControlRowType.Header Then
+    '    '    AdvRate = 0
+    '    'End If
+    '    If e.Row.RowType = DataControlRowType.DataRow Then
+    '        If CType(e.Row.DataItem, DataRowView)("Payment_Term_Name").ToString.ToLower.Contains("advance") Then
+    '            ViewState("AdvRate") = CType(e.Row.DataItem, DataRowView)("Payment_Percentage")
+    '            'AdvAmount = (AdvRate / 100) * txtPOTotalAmount.Text
+    '            'Me.txtAdvanceAmount.Text = String.Format("{0:N2}", AdvAmount)
+    '            'Me.txtNetAmount.Text = String.Format("{0:N2}", txtPOTotalAmount.Text - AdvAmount)
+    '        End If
+    '    End If
+
+    '    If e.Row.RowType = DataControlRowType.Footer Then
+    '        AdvRate = IIf(ViewState("AdvRate") Is Nothing, 0, CType(ViewState("AdvRate"), Double))
+    '        AdvAmount = (AdvRate / 100) * txtPOTotalAmount.Text
+    '        Me.txtAdvanceAmount.Text = String.Format("{0:N2}", Math.Round(AdvAmount, MidpointRounding.AwayFromZero))
+    '        Me.txtNetAmount.Text = String.Format("{0:N2}", txtPOTotalAmount.Text - AdvAmount)
+    '        ViewState("AdvRate") = Nothing
+    '    End If
+    'End Sub
+
+    'Protected Sub txtWHTRate_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles txtWHTRate.TextChanged
+    '    WHT_AmountCalculation()
+    'End Sub
+
+    Protected Sub btnCalculate_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnCalculate.Click
+        ViewState("NetAmount") = Nothing
+        ' checking Items
+        If Not Session(txtTransactionID.Text.Trim + "POItemDetailTable") Is Nothing Then
+            If VerifyItemRecord() = False Then
+                'If item not verified
+                Exit Sub
+            Else
+                fillGVItemDetail(Session(txtTransactionID.Text.Trim + "POItemDetailTable"))
+            End If
+        End If
+
+        ' checking Services
+        If Not Session(txtTransactionID.Text.Trim + "POServiceDetailTable") Is Nothing Then
+            If VerifyServiceRecord() = False Then
+                'If Service not verified
+                Exit Sub
+            Else
+                Me.gvPOOutsourceServiceDetail.DataSource = Session(txtTransactionID.Text.Trim + "POServiceDetailTable")
+                Me.gvPOOutsourceServiceDetail.DataBind()
+            End If
+        End If
+
+        Me.txtPOTotalAmount.Text = String.Format("{0:N}", ViewState("NetAmount"))
+        'Me.txtNetAmount.Text = String.Format("{0:N}", CType(Me.txtPOTotalAmount.Text, Double) - CType(Me.txtAdvanceAmount.Text, Double))
+
+        CalculateAdvanceTaxAmount()
+
+    End Sub
+
+    Protected Sub CalculateAdvanceTaxAmount()
+        Dim AdvRate As Double = 0
+        Dim advAmount, WHTRate As Double
+        Dim lblPaymentPercentage, lblPaymentTermName As Label
+
+        'Dim dt As DataTable = CType(Me.gvPOPaymentTermsDetail.DataSource, DataTable)
+        For Each item As GridViewRow In Me.gvPOPaymentTermsDetail.Rows
+            If item.RowType = DataControlRowType.DataRow Then
+                lblPaymentPercentage = CType(item.FindControl("lblPaymentPercentage"), Label)
+                lblPaymentTermName = CType(item.FindControl("lblPaymentTermName"), Label)
+
+                If Not lblPaymentTermName Is Nothing Then
+                    If lblPaymentTermName.Text.ToString.ToLower.Contains("advance") Then
+                        ViewState("AdvRate") = lblPaymentPercentage.Text.Trim
+                        Exit For
+                    End If
+                End If
+            End If
+        Next
+
+        AdvRate = IIf(ViewState("AdvRate") Is Nothing, 0, CType(ViewState("AdvRate"), Double))
+        advAmount = txtPOTotalAmount.Text * AdvRate / 100
+        Me.txtAdvanceAmount.Text = String.Format("{0:N2}", Math.Round(advAmount, MidpointRounding.AwayFromZero))
+        Me.txtNetAmount.Text = String.Format("{0:N2}", txtPOTotalAmount.Text - advAmount)
+
+        If Me.txtAdvanceAmount.Text.Trim > 0 And Me.txtWHTRate.Text.Trim > 0 Then
+            advAmount = CType(Me.txtAdvanceAmount.Text, Double)
+            WHTRate = CType(Me.txtWHTRate.Text, Double)
+            Me.txtWHTAmount.Text = String.Format("{0:N2}", Math.Round(advAmount * WHTRate / 100, MidpointRounding.AwayFromZero))
+            Me.txtNetAdvancePaidAmount.Text = String.Format("{0:N2}", Math.Round(advAmount - CType(txtWHTAmount.Text, Double), MidpointRounding.AwayFromZero))
+        Else
+            Me.txtWHTRate.Text = 0
+            Me.txtWHTAmount.Text = 0
+            Me.txtNetAdvancePaidAmount.Text = 0
+        End If
+
+        ViewState("AdvRate") = Nothing
+
+    End Sub
+#End Region
+
+End Class

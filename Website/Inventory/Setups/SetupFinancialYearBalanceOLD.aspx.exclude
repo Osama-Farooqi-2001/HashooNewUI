@@ -1,0 +1,214 @@
+<%@ Page Language="vb" AutoEventWireup="false" Codefile="SetupFinancialYearBalanceOLD.aspx.vb" Inherits="WebInventory.SetupFinancialYearBalance"%>
+<%@ Register TagPrefix="ajax" Namespace="MagicAjax.UI.Controls" Assembly="MagicAjax" %>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+	<HEAD>
+	 <title>.::: Procure-To-Pay :::. <%= Session("UserID") %>	</title>
+		<meta content="Microsoft Visual Studio .NET 7.1" name="GENERATOR">
+		<meta content="Visual Basic .NET 7.1" name="CODE_LANGUAGE">
+		<meta content="JavaScript" name="vs_defaultClientScript">
+		<meta content="http://schemas.microsoft.com/intellisense/ie5" name="vs_targetSchema">
+		<LINK href="JVCSS/globCss.css" type="text/css" rel="stylesheet">
+		<!--Menu-->
+		<script language="JavaScript" src="JVCSS/cv.js"></script>
+		<script language="JavaScript" src="JVCSS/mm_menu.js"></script>
+		<!--/Menu-->
+	</HEAD>
+	<body class="body" bottomMargin="0" leftMargin="0" topMargin="0" rightMargin="0">
+		<!--Menu-->
+		<script language="JavaScript">mmLoadMenus('<%=Session("AuthorizedForms")%>') </script>
+		<table cellSpacing="0" cellPadding="0" width="97%" align="center" border="0">
+			<!--DWLayoutTable-->
+			<tr class="TRMenu">
+				<td class="tdCenter"><a 
+      href='/CDNS/default.aspx' target=_parent 
+      ><IMG id="imgHome" height="21" src="Images/home.gif" width="92" border="0" name="imgHome"></a>
+					<IMG id="imgSetup" height="21" src="Images/setup.gif" width="92" useMap="#mapSetup" border="0"
+						name="imgSetup"> <IMG id="imgTransaction" height="21" src="Images/Transaction.gif" width="92" useMap="#mapTransaction"
+						border="0" name="imgTransaction"> <IMG id="imgReport" height="21" src="Images/Reports.gif" width="92" useMap="#mapReport"
+						border="0" name="imgReport"> <A href="/MasterWeb/logout.aspx" target="_parent"><IMG id="imgLogout" height="21" src="Images/Logout.gif" width="92" border="0" name="imgLogout"></A>
+				</td>
+			</tr>
+		</table>
+		<map id="mapSetup" name="mapSetup">
+			<area onmouseover="MM_showMenu(window.mm_menu_1112075850_0,0,21,null,'imgSetup')" onmouseout="MM_startTimeout();"
+				shape="RECT" coords="5,5,90,24" href="#">
+		</map><map id="mapTransaction" name="mapTransaction">
+			<area onmouseover="MM_showMenu(window.mm_menu_1112075851_0,0,21,null,'imgTransaction')"
+				onmouseout="MM_startTimeout();" shape="RECT" coords="5,5,90,24" href="#">
+		</map><map id="mapReport" name="mapReport">
+			<area onmouseover="MM_showMenu(window.mm_menu_1112075852_0,0,21,null,'imgReport')" onmouseout="MM_startTimeout();"
+				shape="RECT" coords="5,5,90,24" href="#">
+		</map>
+		<!--/Menu-->
+		<FORM id="frmIssue" method="post" runat="server">
+
+			<TABLE id="Table1" cellSpacing="0" cellPadding="0" width="97%" align="center" border="0">
+				<TR>
+					<TD class="tdCenter">
+					<ajax:ajaxpanel ID="Ajaxpanel1" runat="server">
+					<asp:label id="lblerror" runat="server" CssClass="error"></asp:label>
+					</ajax:ajaxpanel> 
+					</TD>
+				</TR>
+				<TR>
+					<TD class="tdcenter">
+						<TABLE class="Table" id="Table2" cellSpacing="1" cellPadding="1" width="75%" align="center"
+							border="0">
+							<TBODY>
+								<TR>
+									<TD class="tdHeader" colSpan="2">Financial Year Balance Setup</TD>
+								</TR>
+								<TR>
+									<TD class="tdRight" style="WIDTH: 194px">Start Date</TD>
+									<TD class="tdLeft" colSpan="3">
+									<ajax:ajaxpanel ID="Ajaxpanel2" runat="server">
+									<asp:textbox id="txtStartDate" runat="server" CssClass="textBoxLeft" Width="88px" MaxLength="10"></asp:textbox><asp:regularexpressionvalidator id="revStartDate" runat="server" CssClass="error" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$"
+											EnableClientScript="False" ControlToValidate="txtStartDate"  ErrorMessage="Start date is required as dd/mm/yyyy">*</asp:regularexpressionvalidator><asp:requiredfieldvalidator id="rfvStartDate" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtStartDate"
+											 ErrorMessage="Start Date is required.">*</asp:requiredfieldvalidator>
+											</ajax:ajaxpanel> 
+											</TD>
+								</TR>
+								<TR>
+									<TD class="tdRight" style="WIDTH: 194px">End Date</TD>
+									<TD class="tdLeft">
+									<ajax:ajaxpanel ID="Ajaxpanel3" runat="server">
+									<asp:textbox id="txtEndDate" runat="server" CssClass="textBoxLeft" Width="88px" MaxLength="10"></asp:textbox><asp:regularexpressionvalidator id="revEndDate" runat="server" CssClass="error" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$"
+											EnableClientScript="False" ControlToValidate="txtEndDate"  ErrorMessage="End date is required as dd/mm/yyyy">*</asp:regularexpressionvalidator><asp:requiredfieldvalidator id="rfvEndDate" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtEndDate"
+											 ErrorMessage="End Date is required.">*</asp:requiredfieldvalidator>&nbsp;&nbsp;
+											</ajax:ajaxpanel> 
+											</TD>
+								</TR>
+								<tr>
+									<td class="tdRight" style="WIDTH: 194px">Item ID
+									</td>
+									<td class="tdLeft">
+									<ajax:ajaxpanel ID="Ajaxpanel4" runat="server">
+									<asp:dropdownlist id="ddlItemID" runat="server" CssClass="select" AutoPostBack="True"></asp:dropdownlist><asp:requiredfieldvalidator id="rfvItemID" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="ddlItemID"
+											 ErrorMessage="Item ID is required.">*</asp:requiredfieldvalidator>
+											</ajax:ajaxpanel> 
+											</td>
+								</tr>
+							</TBODY>
+						</TABLE>
+					</TD>
+				</TR>
+				<TR>
+					<TD class="tdCenter"><br>
+                    <ajax:ajaxpanel ID="Ajaxpanel5" runat="server">
+						<asp:datagrid id="dgBalance" runat="server" CssClass="tdLeft" Width="99%" BorderColor="#999999"
+							BorderStyle="None" BorderWidth="1px" BackColor="White" CellPadding="3" GridLines="None"
+							PageSize="25" HorizontalAlign="Center" ShowFooter="True" AutoGenerateColumns="False" DataKeyField="UniqueID">
+							<SelectedItemStyle Font-Bold="True" ForeColor="White" BackColor="#008A8C"></SelectedItemStyle>
+							<ItemStyle Font-Size="XX-Small" ForeColor="Black" BackColor="#EEEEEE"></ItemStyle>
+							<HeaderStyle Font-Size="XX-Small" Font-Bold="True" ForeColor="White" BackColor="#000084"></HeaderStyle>
+							<FooterStyle Font-Size="XX-Small" ForeColor="Black" BackColor="#CCCCCC"></FooterStyle>
+							<Columns>
+								<asp:EditCommandColumn UpdateText="Update" CancelText="Cancel" EditText="Edit">
+									<ItemStyle Width="30px"></ItemStyle>
+								</asp:EditCommandColumn>
+								<asp:TemplateColumn>
+									<ItemTemplate>
+										<asp:LinkButton Width="5" id="btnDel" Text="Delete" Runat="server" CommandName="Delete"></asp:LinkButton>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:LinkButton Width="5" id="btnAdd" Text="Add" Runat="server" CommandName="Insert"></asp:LinkButton>
+									</FooterTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="Serial No">
+									<ItemTemplate>
+										<%#  Container.DataItem("Serial_No") %>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:textbox id="Add_SerialNo" MaxLength="30" Width="110px" runat="server" CssClass="textBoxLeftSmall"></asp:textbox>
+									</FooterTemplate>
+									<EditItemTemplate>
+										<asp:textbox id="Edit_SerialNo" MaxLength="30" Text='<%# Container.DataItem("Serial_No") %>' Width="110px" runat="server" CssClass="textBoxLeftSmall">
+										</asp:textbox>
+									</EditItemTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="Quantity">
+									<ItemTemplate>
+										<%#  Container.DataItem("Opening_Balance") %>
+										<%#  Container.DataItem("Measurement_Type") %>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:textbox id="Add_Quantity" Width="40px" MaxLength="6" runat="server" CssClass="textBoxRightSmall"></asp:textbox>
+										<asp:requiredfieldvalidator id="rfvQuantity" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="Add_Quantity"
+											 ErrorMessage="Quantity is required." Enabled="False">*</asp:requiredfieldvalidator>
+										<asp:regularexpressionvalidator id="revQuantity" runat="server" CssClass="error" ErrorMessage="Quantity must be greater than 0."
+											 ControlToValidate="Add_Quantity" EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									</FooterTemplate>
+									<EditItemTemplate>
+										<asp:textbox id="Edit_Quantity" MaxLength="6" Text='<%# Container.DataItem("Opening_Balance") %>' Width="40px" runat="server" CssClass="textBoxRightSmall">
+										</asp:textbox>
+										<asp:requiredfieldvalidator id="rfvQuantityEdit" runat="server" CssClass="error" EnableClientScript="False"
+											ControlToValidate="Edit_Quantity"  ErrorMessage="Quantity is required." Enabled="False">*</asp:requiredfieldvalidator>
+										<asp:regularexpressionvalidator id="revQuantityEdit" runat="server" CssClass="error" ErrorMessage="Quantity must be greater than 0."
+											 ControlToValidate="Edit_Quantity" EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									</EditItemTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="Nature">
+									<ItemTemplate>
+										<%#  Container.DataItem("Nature") %>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:DropDownList CssClass="smallselect" runat="server" id="Add_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>'/>
+									</FooterTemplate>
+									<EditItemTemplate>
+										<asp:DropDownList CssClass="smallselect" runat="server" id="Edit_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>' SelectedIndex='<%#getSelectedIndex(Container.DataItem("Nature_ID"))%>' />
+									</EditItemTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="Status">
+									<ItemTemplate>
+										<%#  Container.DataItem("Status") %>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:DropDownList CssClass="smallselect" runat="server" id="Add_Status" DataValueField="ID" DataTextField="Name" DataSource='<%#fillddlItemStatus()%>' />
+									</FooterTemplate>
+									<EditItemTemplate>
+										<asp:DropDownList CssClass="smallselect" runat="server" id="Edit_Status" DataValueField="ID" DataTextField="Name" DataSource='<%#fillddlItemStatus()%>' SelectedIndex='<%#getSelectedIndex(Container.DataItem("Status_ID"))%>' />
+									</EditItemTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="Warehouse">
+									<ItemTemplate>
+										<%#  Container.DataItem("Warehouse") %>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:DropDownList CssClass="smallselect" runat="server" id="Add_Warehouse" DataValueField="ID" DataTextField="Name" DataSource='<%#fillddlWarehouseID()%>'/>
+									</FooterTemplate>
+									<EditItemTemplate>
+										<asp:DropDownList CssClass="smallselect" runat="server" id="Edit_Warehouse" DataValueField="ID" DataTextField="Name" DataSource='<%#fillddlWarehouseID()%>' SelectedIndex='<%#getSelectedIndex(Container.DataItem("ID"))%>'/>
+									</EditItemTemplate>
+								</asp:TemplateColumn>
+							</Columns>
+							<PagerStyle HorizontalAlign="Center" ForeColor="Black" BackColor="#999999" Mode="NumericPages"></PagerStyle>
+                            <AlternatingItemStyle BackColor="#DCDCDC" />
+						</asp:datagrid>
+						</ajax:ajaxpanel> 
+						</TD>
+				</TR>
+				<tr>
+					<td class="tdcenter"><br>
+						<TABLE id="table4" cellSpacing="1" cellPadding="1" width="100%" align="center" border="0">
+							<TR>
+								<TD class="tdCenter" colSpan="4">
+								<ajax:ajaxpanel ID="Ajaxpanel6" runat="server">
+								<asp:validationsummary id="vsBalance" runat="server" CssClass="error" Width="473px" ShowMessageBox="True"></asp:validationsummary>
+								</ajax:ajaxpanel> 
+								</TD>
+							</TR>
+							<TR>
+								<TD class="tdCenter" colSpan="4"><br>
+                                <ajax:ajaxpanel ID="Ajaxpanel7" runat="server">
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Setup Current Balances"></asp:button>&nbsp;<asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button>&nbsp;<asp:button id="btnReset" runat="server" CssClass="Button" Text="Reset"></asp:button>&nbsp;
+								</ajax:ajaxpanel> 
+								</TD>
+							</TR>
+						</TABLE>
+					</td>
+				</tr>
+			</TABLE>
+		</FORM>
+	</body>
+</HTML>

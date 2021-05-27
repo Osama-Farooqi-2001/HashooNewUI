@@ -1,0 +1,271 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<siteMap xmlns="http://schemas.microsoft.com/AspNet/SiteMap-File-1.0" >
+  <siteMapNode url="" title="Home" description="">
+    <!-- First Level Category -->
+    <siteMapNode url="~/Dashboard.aspx" title="Dashboard" description="" roles="*" />
+    <siteMapNode url="" title="Catalogue" description="" roles="*" />
+
+    <!-- Second Level Category -->
+    <siteMapNode url="" title="Transaction" description="" roles="*" >
+      <siteMapNode url="" title="&lt;span class='fa fa-clone fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Purchase Request" description="" roles="*" >
+          <siteMapNode url="~/Procurement/Transaction/AdministrativeMaterialRequest.aspx?OperationMode=Add" title="Create PR" description="" FormID ="102"></siteMapNode>
+          <siteMapNode url="~/procurement/Transaction/AdministrativeMaterialRequestList.aspx?Status=NextLevelAction" title="Check PR Status" description="" FormID ="103"></siteMapNode>
+          <siteMapNode url="~/Procurement/Transaction/AdministrativeMaterialRequestList.aspx" title="Pending PR" description="" FormID ="103"></siteMapNode>
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-file-text-o fa-3x'&gt;&lt;/span&gt;" description="">
+        <!-- Fourth Level Category -->
+        <siteMapNode url="" title="Purchase Order" description="" roles="*" >
+          <siteMapNode url="~/Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Add" title="Create PO" description="" roles="conditional" FormID ="82"></siteMapNode>
+          <siteMapNode url="~/Procurement/Transaction/PurchaseOrderList.aspx?Status=NextLevelAction" title="Check PO Status" description="" roles="conditional" FormID ="83"></siteMapNode>
+          <siteMapNode url="~/Procurement/Transaction/PurchaseOrderList.aspx" title="Pending PO" description="" FormID ="83"></siteMapNode>
+          <siteMapNode url="~/RFQ/Transaction/RFQProjectList.aspx" title="Project" description=""  FormID ="366"></siteMapNode>
+          <siteMapNode url="~/RFQ/Transaction/RFQBasic.aspx?OperationMode=Add" title="Create RFQ" description="" roles="conditional" FormID ="363"></siteMapNode>
+          <siteMapNode url="~/RFQ/Transaction/RFQList.aspx" title="RFQ List" description="" roles="conditional" FormID ="364"></siteMapNode>
+          <siteMapNode url="~/RFQ/Transaction/PendingRFQCS.aspx" title="Pending RFQ" description=""  FormID ="369"></siteMapNode>
+          <siteMapNode url="~/RFQ/Reports/RFQReports.aspx" title="RFQ Report" roles="*" FormID ="377" />
+          <siteMapNode url="~/RFQ/Reports/RFQActivityLogReport.aspx" title="RFQ Activity Log Report" roles="*" FormID ="374" />
+          <siteMapNode url="~/RFQ/Reports/RFQItemReport.aspx" title="RFQ Item Report" roles="*" FormID ="376" />
+          <siteMapNode url="~/RFQ/Reports/RFQComparisonReport.aspx" title="RFQ Comparison Report" roles="*" FormID ="375" />
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Invoice" description="" roles="*" >
+          <siteMapNode url="~/Invoicing/Transaction/SalesTaxInvoiceList.aspx" title="Pending Payment Advice" description="" FormID ="117" ></siteMapNode>
+          <!--<siteMapNode url="~/Invoicing/Transaction/CashMemorandumInvoice.aspx?OperationMode=Add" title="Cash Memo Invoice" description="" FormID ="324" ></siteMapNode>-->
+          <!--<siteMapNode url="~/Invoicing/Transaction/CashMemorandumInvoiceList.aspx?OperationMode=Add" title="Pending Cash Memo Invoice" description="" FormID ="324" ></siteMapNode>-->
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Inventory" description="" roles="*" >
+          <!--<siteMapNode url="~/Inventory/Transactions/Receipt.aspx" title="Create Receipt Note" description="" FormID ="163" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/ReceiptList.aspx" title="Pending Receipt Note" description="" FormID ="162" ></siteMapNode>-->
+          <siteMapNode url="~/Inventory/Transactions/Receipt.aspx" title="Create Receipt" description="" FormID ="163" ></siteMapNode>
+          <!--Changes by Owais-->
+          <siteMapNode url="~/Inventory/Transactions/ReceiptList.aspx?Status=NextLevelAction" title="Check Receipt Status" description="" FormID ="162" ></siteMapNode>
+          <!--Changes by Owais-->
+          <siteMapNode url="~/Inventory/Transactions/ReceiptList.aspx" title="Pending Receipt" description="" FormID ="162" ></siteMapNode>
+
+          <siteMapNode url="~/Inventory/Transactions/PurchaseReturn.aspx" title="Create Purchase Return" description="" FormID ="386" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/PurchaseReturnList.aspx" title="Purchase Return List" description="" FormID ="387" ></siteMapNode>
+          
+          <!--Changes by Zuhair-->
+          <!--<siteMapNode url="~/Inventory/Transactions/mrr.aspx" title="Create Issue Request" description="" FormID ="159" ></siteMapNode>-->
+          <!--Changes by Owais-->
+          <siteMapNode url="~/Inventory/Transactions/mrr.aspx" title="Create IR" description="" FormID ="159" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/mrrList.aspx?Status=NextLevelAction" title="Check IR Status" description="" FormID ="158" ></siteMapNode>
+          <!--Changes by Owais-->
+          <!--<siteMapNode url="~/Inventory/Transactions/mrrList.aspx" title="Pending Issue Request" description="" FormID ="158" ></siteMapNode>-->
+          <!--Changes by Owais-->
+          <siteMapNode url="~/Inventory/Transactions/mrrList.aspx" title="Pending IR" description="" FormID ="158" ></siteMapNode>
+          
+          <siteMapNode url="~/Inventory/Transactions/Issue.aspx" title="Create Issue Note" description="" FormID ="161" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/Issuelist.aspx" title="Pending Issue Note" description="" FormID ="161" ></siteMapNode>
+
+
+          <siteMapNode url="~/Inventory/Transactions/StoreReturn.aspx" title="Create Store Return" description="" FormID ="384" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/StoreReturnList.aspx" title="Store Return List" description="" FormID ="385" ></siteMapNode>
+
+          
+          
+          <siteMapNode url="~/Inventory/Transactions/GatePass.aspx" title="Create Gate Pass" description="" FormID ="322" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/GatePassList.aspx" title="Pending Gate Pass" description="" FormID ="323" ></siteMapNode>
+          <!--<siteMapNode url="~/Inventory/Transactions/InspectionReport.aspx?OperationMode=Add" title="Inspection Report" description="" FormID ="203" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/InspectionList.aspx" title="Inspection Report list" description="" FormID ="193" ></siteMapNode>-->
+          <siteMapNode url="~/Inventory/Transactions/InspectionReport.aspx?OperationMode=Add" title="Create Inspection Report" description="" FormID ="203" ></siteMapNode>
+          <!--Changes by Owais-->
+          <siteMapNode url="~/Inventory/Transactions/InspectionList.aspx" title="Pending Inspection Report" description="" FormID ="193" ></siteMapNode>
+          <!--Changes by Owais-->
+          <siteMapNode url="~/Inventory/Transactions/Unconsumed_Stock_Items.aspx?OperationMode=Add" title="Unconsumed Stock" description="" FormID ="341" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/Department_Stock_Items_List.aspx" title="Unconsumed Stock List" description="" FormID ="342" ></siteMapNode>
+          <siteMapNode url="~/FinancialIntegration/SetupPurchaseJVPosting.aspx" title="Purchase JV for MFF" description="" FormID ="356"></siteMapNode>
+          <siteMapNode url="~/FinancialIntegration/SetupConsumptionJVPosting.aspx" title="Consumption JV for MFF" description="" FormID ="361"></siteMapNode>
+          <siteMapNode url="~/FinancialIntegration/SetupPurchConsumJVPosting.aspx" title="Purchase / Consumption JV for IDs" description="" FormID ="382"></siteMapNode>
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Article Request" description="" roles="*" >
+          <siteMapNode url="~/Inventory/Transactions/ArticleOpeningSetup.aspx" title="Create Article Request"  description="" roles="*" formID="335"/>
+          <siteMapNode url="~/Inventory/Transactions/ArticleOpeningList.aspx?Status=NextLevelAction" title="Check AR Status"  description="" roles="*" formID="336"/>
+          <siteMapNode url="~/Inventory/Transactions/ArticleOpeningList.aspx" title="Pending AR"  description="" roles="*" formID="336"/>
+
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Recipe Costing" description="" roles="*" >
+          <siteMapNode url="~/Recipe/ManageRecipe.aspx" title="Create Recipe" description="" FormID ="321" ></siteMapNode>
+          <siteMapNode url="~/Recipe/ManageRecipelist.aspx" title="Recipe List " description="" FormID ="326" ></siteMapNode>
+
+        </siteMapNode>
+      </siteMapNode>
+
+
+    </siteMapNode>
+
+    <siteMapNode url="" title="Report" description="" roles="*">
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Catalogue Report" description="" roles="*" >
+          <siteMapNode url="~/Inventory/Reports/CatalogReport.aspx" title="Catalogue Report" description="" roles="*" FormID ="168" />
+          <siteMapNode url="~/EmployeeReport.aspx" title="Employee Report" description="" roles="*" FormID ="270" />
+          <siteMapNode url="~/Users/MasterSupplierSetupReport.aspx" title="Supplier Report" description="" roles="*" FormID ="276" />
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="PR / PO Report" description="" roles="*" >
+          <siteMapNode url="~/Inventory/Reports/PurchaseRequestReport.aspx" title="Purchase Request Report" roles="*" FormID ="318" />
+          <siteMapNode url="~/Inventory/Reports/PurchaseOrderReport.aspx" title="Purchase Order Report" roles="*" FormID ="319" />
+          <siteMapNode url="~/Procurement/Reports/POItemCostDetailReport.aspx?Item_ID=" title="Price History Report" description="" roles="*" FormID ="101" />
+          <siteMapNode url="~/Procurement/Reports/PRApprovalHistoryReport.aspx" title="PR Approval History" roles="*" FormID ="327" />
+          <!--Changes by Owais-->
+          <siteMapNode url="~/Procurement/Reports/POApprovalHistoryReport.aspx" title="PO Approval History" roles="*" FormID ="328" />
+          <siteMapNode url="~/Procurement/Reports/PRKPIReport.aspx" title="PR KPI Report" roles="*" FormID ="351" />
+          <siteMapNode url="~/Procurement/Reports/POKPIReport.aspx" title="PO KPI Report" roles="*" FormID ="352" />
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <!--Changes by Owais-->
+        <siteMapNode url="" title="Inventory Report" description="" roles="*" >
+          <siteMapNode url="~/Inventory/Reports/ItemCurrentBalanceStatusReportAllNew.aspx" title="Stock in Hand Report" roles="*" FormID ="179" />
+          <siteMapNode url="~/Inventory/Reports/StockOnHandReport.aspx" title="Stock Detail Report"  description="" roles="*" formID="338"/>
+          <siteMapNode url="~/Inventory/Reports/ItemledgerReport.aspx" title="Item Ledger Report" roles="*" FormID ="247" />
+          <siteMapNode url="~/Inventory/Reports/ReceiptReport.aspx" title="Receipt Report" roles="*" FormID ="329" />
+          <siteMapNode url="~/Inventory/Reports/PurchaseReturnReport.aspx" title="Purchase Return Report" roles="*" FormID ="388" />
+          <siteMapNode url="~/Inventory/Reports/IssueRequestReport.aspx" title="Issue Request Report" roles="*" FormID ="330" />
+          <siteMapNode url="~/Inventory/Reports/IssueNoteReport.aspx" title="Issue Note Report" roles="*" FormID ="331" />
+          <siteMapNode url="~/Inventory/Reports/StoreReturnReport.aspx" title="Store Return Report" roles="*" FormID ="389" />
+          <siteMapNode url="~/Inventory/Reports/ItemTransactionHistoryReportAll.aspx" title="Transaction History Report" roles="*" FormID ="178" />
+          <siteMapNode url="~/Inventory/Reports/FinancialYearBalanceReport.aspx" title="Financial Year Balance Report" roles="*" FormID ="177" />
+          <siteMapNode url="~/Inventory/Reports/ConsumptionReport.aspx" title="Consumption Report by Item Group" roles="*" FormID ="333" />
+          <siteMapNode url="~/Inventory/Reports/ArticleConsumptionReport.aspx" title="Consumption Report by Article" roles="*" FormID ="334" />
+          <siteMapNode url="~/Inventory/Reports/ArticleRequestReport.aspx" title="Article Request Report"  description="" roles="*" formID="337"/>
+          <siteMapNode url="~/Inventory/Reports/ReOrderStockReport.aspx" title="Reorder Stock Report"  description="" roles="*" formID="340"/>
+          <siteMapNode url="~/Inventory/Reports/DepartmentStockTransferReport.aspx" title="Department Stock Transfer Report"  description="" roles="*" formID="349"/>
+          <siteMapNode url="~/Inventory/Reports/POReceivingBalanceReport.aspx" title="PO Receiving Balance Report"  description="" roles="*" formID="350"/>
+          <siteMapNode url="~/Inventory/Reports/InventoryAgingReport.aspx" title="Inventory Aging Report"  description="" roles="*" formID="343"/>
+          <siteMapNode url="~/Inventory/Reports/ExpiredItemsReport.aspx" title="Expired Items Report"  description="" roles="*" formID="344"/>
+          <siteMapNode url="~/Inventory/Reports/PendinginvTransaction.aspx" title="Pending Inventory Report"  description="" roles="*" formID="348"/>
+          <siteMapNode url="~/Inventory/Reports/SlowMovingReport.aspx" title="Slow Moving Report"  description="" roles="*" formID="346"/>
+          <siteMapNode url="~/Inventory/Reports/PriceComparisonReport.aspx" title="Price Comparison Report"  description="" roles="*" formID="347"/>
+
+
+        </siteMapNode>
+      </siteMapNode>
+
+
+
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Payment Advice Report" description="" roles="*" >
+
+          <siteMapNode url="~/Users/UnpaidInvoiceReport.aspx" title="Unpaid PA Report" roles="*" FormID ="280" />
+          <siteMapNode url="~/Invoicing/Reports/SalesTaxInvoiceReportEmployee.aspx" title="PA Report" roles="*" FormID ="277" />
+          <!--<siteMapNode url="~/Procurement/Reports/PRApprovalHistoryReport.aspx" title="PR Approval History Report" roles="*" FormID ="327" />
+          <siteMapNode url="~/Procurement/Reports/POApprovalHistoryReport.aspx" title="PO Approval History Report" roles="*" FormID ="328" />-->
+          <!--<siteMapNode url="~/Inventory/Reports/FinancialYearBalanceReport.aspx" title="Financial Year Balance Report" roles="*" FormID ="177" />
+          <siteMapNode url="~/Inventory/Reports/ItemTransactionHistoryReportAll.aspx" title="Transaction History Report" roles="*" FormID ="178" />
+          <siteMapNode url="~/Inventory/Reports/ItemCurrentBalanceStatusReportAllNew.aspx" title="Stock in Hand Report" roles="*" FormID ="179" />-->
+        </siteMapNode>
+      </siteMapNode>
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Gate Pass Report" description="" roles="*" >
+          <siteMapNode url="~/Inventory/Reports/GatePassReport.aspx" title="Gate Pass Report"  description="" roles="*" formID="378"/>
+          <siteMapNode url="~/Recipe/RecipeReport.aspx" title="Recipe Report " description="" FormID ="382" ></siteMapNode>
+
+        </siteMapNode>
+      </siteMapNode>
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Financial Integration Report" description="" roles="*" >
+          <siteMapNode url="~/FinancialIntegration/Reports/ItemCategoryCOAMappingReport.aspx" title="Item Category COA Mapping Report" roles="*" FormID ="358" />
+          <siteMapNode url="~/FinancialIntegration/Reports/SetupSupplierWithCOAReport.aspx" title="Supplier COA Mapping Report" roles="*" FormID ="359" />
+          <siteMapNode url="~/FinancialIntegration/Reports/DepartmentCOAMappingReport.aspx" title="Department COA Mapping Report" roles="*" FormID ="360" />
+        </siteMapNode>
+      </siteMapNode>
+
+
+
+
+    </siteMapNode>
+
+
+
+
+    <siteMapNode url="" title="Settings" description="" roles="*">
+      <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Setup" description="" roles="*" >
+          <siteMapNode url="~/Users/changepassword.aspx" title="Change Password"  description="" roles="*" />
+          <siteMapNode url="~/Users/MasterCurrencySetup.aspx" title="Currency"  description="" roles="*" formID="10"/>
+          <siteMapNode url="~/Users/CreditTerm.aspx" title="Credit Terms"  description="" roles="*" FormID ="311" />
+          <siteMapNode url="~/Users/SetupDepartment.aspx" title="Department"  description="" roles="*" FormID ="302" />
+          <siteMapNode url="~/Users/SetupEmployeeProfile.aspx" title="Employee Profile"  description="" roles="*" FormID ="275" />
+          <siteMapNode url="~/Users/ExpenseBudgetList.aspx" title="Expense Budget"  description="" roles="*" formID="199"/>
+          <siteMapNode url="~/Users/Master_Company_Setup.aspx" title="Hashoo Group of Companies" description="" roles="*" formID="2"/>
+          <siteMapNode url="~/Inventory/Setups/ReceiptWorkflowSetup.aspx" title="Inventory Workflow Setup" description="" FormID ="320"></siteMapNode>
+          <siteMapNode url="~/Users/MasterBranchSetup.aspx" title="Property"  description=""    roles="*" formID="3"/>
+          <siteMapNode url="~/Procurement/Setups/SetupAssignPR2ndLevelCategory.aspx" title="Procurement Category Assignment Setup" description="" FormID ="316"></siteMapNode>
+          <siteMapNode url="~/inventory/setups/SetupStore.aspx" title="Store"  description="" roles="*" formID="171"/>
+          <siteMapNode url="~/inventory/setups/SetupMeasurment.aspx" title="Units of Measurement" description="" roles="*" formID="190"/>
+          <siteMapNode url="~/Users/FiscalYearSetup.aspx" title="Opening Financial Balance" description="" roles="*" formID="27"/>
+          <siteMapNode url="~/Inventory/Setups/SetupGatePassWorkflow.aspx" title="Gate Pass Workflow" description="" roles="*" formID="379"/>
+          <siteMapNode url="~/Inventory/Setups/SetupPaymentAdviceWorkflow.aspx" title="Payment Advice Workflow" description="" roles="*" formID="380"/>
+          <siteMapNode url="~/Inventory/Setups/SetupArticleWorkflow.aspx" title="Article Workflow" description="" roles="*" formID="381"/>
+          <siteMapNode url="~/Inventory/Transactions/InventoryMonthlyClosing.aspx" title="Stock Closing Month" description="" roles="*" formID="383"/>
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="PR / PO Management" description="" roles="*" >
+          <siteMapNode url="~/Users/SetupChangeRouting.aspx" title="Change PR Routing" description="" FormID ="282"></siteMapNode>
+          <siteMapNode url="~/Users/SetupChangeRoutingPO.aspx" title="Change PO Routing" description="" FormID ="317"></siteMapNode>
+          <siteMapNode url="~/Users/SetupGeneralTerms.aspx" title=" PO General Terms" description="" roles="*" FormID ="310" />
+          <siteMapNode url="~/Users/SetupTransactionsApprovalStatusChange.aspx" title="Modify Transaction" description="" FormID ="147"></siteMapNode>
+          <siteMapNode url="~/Procurement/Setups/PR_ApprovalHierarchy.aspx" title="PR Workflow" description="" FormID ="315"></siteMapNode>
+          <siteMapNode url="~/Procurement/Setups/PO_ApprovalHierarchy.aspx" title="PO Workflow" description="" FormID ="314"></siteMapNode>
+        </siteMapNode>
+      </siteMapNode>
+
+
+
+      <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Item Management" description="" roles="*" >
+          <siteMapNode url="~/inventory/setups/SetupCategory.aspx" title="Category"  description=""    roles="*" formID="167"/>
+          <siteMapNode url="~/inventory/setups/SetupItem.aspx" title="Item / Article"  description="" roles="*" formID="168"/>
+          <siteMapNode url="~/inventory/setups/SetupCatalog.aspx" title="Item Catalogue"  description="" roles="*" formID="332"/>
+          <siteMapNode url="~/Inventory/setups/SetupFinancialYearProcess.aspx" title="Financial Year Balance Transfer"  description="" roles="*" formID="173"/>
+          <siteMapNode url="~/inventory/setups/SetupInventoryItemReorderLevel.aspx" title="Item Stock Level" description="" roles="*" formID="339"/>
+        </siteMapNode>
+      </siteMapNode>
+      <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Supplier" description="" roles="*" >
+          <siteMapNode url="~/Users/MasterSupplierSetup.aspx" title="Supplier"  description=""    roles="*" formID="25"/>
+
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Role" description="" roles="*" >
+          <siteMapNode url="~/users/SetupResetPassword.aspx" title="Reset Password"  description="" roles="*" formID="298"/>
+          <siteMapNode url="~/users/SetupRole.aspx" title="Role"  description="" roles="*" formID="63"/>
+          <siteMapNode url="~/users/SetupRolesRights.aspx" title="Role Rights"  description=""    roles="*" formID="64"/>
+          <siteMapNode url="~/users/SetupEmployeeRoles.aspx" title="Role Assignment"  description="" roles="*" formID="65"/>
+          <siteMapNode url="~/users/SetupUserManagement.aspx" title="User Management"  description="" roles="*" formID="154"/>
+          <siteMapNode url="~/Users/SetupEmployeeCompany.aspx" title="Employee Company"  description="" roles="*" FormID ="312" />
+        </siteMapNode>
+      </siteMapNode>
+      <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Financial Integration" description="" roles="*" >
+          <siteMapNode url="~/FinancialIntegration/ItemGroupMappingWIthCOA.aspx" title="Item Category and COA Mapping" description="" FormID ="357"></siteMapNode>
+          <siteMapNode url="~/FinancialIntegration/SetupDepartmentWithCOA.aspx" title="Department and COA Mapping" description="" FormID ="353"></siteMapNode>
+          <siteMapNode url="~/FinancialIntegration/SetupSupplierWithCOA.aspx" title="Supplier and COA Mapping" description="" FormID ="354"></siteMapNode>
+          <siteMapNode url="~/FinancialIntegration/SetupTaxWithCOA.aspx" title="Tax and COA Mapping" description="" FormID ="355"></siteMapNode>
+        </siteMapNode>
+      </siteMapNode>
+    </siteMapNode>
+  </siteMapNode>
+</siteMap>

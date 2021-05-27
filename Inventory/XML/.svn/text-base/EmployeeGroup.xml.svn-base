@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<NewDataSet>
+<Table>
+    <ID></ID>
+    <name></name>
+  </Table>
+<Table>
+    <ID>1</ID>
+    <name>Central Resources Group</name>
+  </Table>
+
+ <Table>
+    <ID>2</ID>
+    <name>Network Services Group</name>
+  </Table>
+
+ <Table>
+    <ID>3</ID>
+    <name>Systems Enabling Group</name>
+  </Table>
+</NewDataSet>

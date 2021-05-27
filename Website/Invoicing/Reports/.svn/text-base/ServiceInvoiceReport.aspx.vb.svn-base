@@ -1,0 +1,86 @@
+Imports CrystalDecisions.CrystalReports.Engine
+Imports CrystalDecisions.Shared
+Imports CrystalDecisions.Reporting
+Imports CrystalDecisions.CrystalReports
+Imports Comstar.Modules.Common
+Imports Comstar.Security.SecurityBOL
+Imports Comstar.Invoicing.InvoicingBOL
+
+Partial Class ServiceInvoiceReport
+    Inherits System.Web.UI.Page
+
+    Dim rptDocument As New ReportDocument
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+        ConfigureCrystalReports()
+    End Sub
+
+    Private Sub ConfigureCrystalReports()
+        Try
+            Dim reportPath As String
+
+            If Session("SRShowLinkDetail") = "True" Then
+                reportPath = Server.MapPath("ServiceInvoiceDetailReport.rpt")
+            Else
+                reportPath = Server.MapPath("ServiceInvoiceReport.rpt")
+            End If
+
+            rptDocument = New ReportDocument()
+            rptDocument.Load(reportPath)
+
+            Dim SIBO As New ServiceInvoiceBusinessObject()
+            Dim rst As Result = SIBO.GetSIReport(Session("SRIFromTransactionID"), Session("SRIToTransactionID"), Session("SRShowLinkDetail"))
+
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = "No data found!"
+                    Exit Sub
+                Else
+                    Me.lblerror.Text = ""
+                End If
+
+                rst.ResultSet.Tables(0).TableName = "SP_SERVICE_INVOICE_MASTER_GET_REPORT"
+
+                If Session("SRShowLinkDetail") = "True" Then
+                    rst.ResultSet.Tables(1).TableName = "SP_SERVICE_INVOICE_RENTAL_LINK_DETAIL_GET_REPORT"
+                    rst.ResultSet.Tables(2).TableName = "SP_SERVICE_INVOICE_SERVICE_LINK_DETAIL_GET_REPORT"
+                Else
+                    rst.ResultSet.Tables(1).TableName = "SP_SERVICE_INVOICE_RENTAL_DETAIL_GET_REPORT"
+                    rst.ResultSet.Tables(2).TableName = "SP_SERVICE_INVOICE_SERVICE_DETAIL_GET_REPORT"
+                End If
+
+                rst.ResultSet.Tables(3).TableName = "SP_SERVICE_INVOICE_BANK_DETAIL_GET_REPORT"
+
+                rptDocument.SetDataSource(rst.ResultSet)
+                Me.CRVReport.ReportSource = rptDocument
+
+                'Dim pfs As ParameterFields = Me.CRVReport.ParameterFieldInfo
+                'Dim pdv, pdvINote As New ParameterDiscreteValue
+                ' Dim InvoiceNote As String = Session("STIInvoiceNote")
+                'pdv.Value = InvoiceNote
+                'Dim pf As ParameterField = pfs("InvoiceNote")
+                'pf.CurrentValues.Add(pdv)
+
+                Me.CRVReport.DisplayGroupTree = False
+                Me.lblerror.Text = ""
+            Else
+                Me.lblerror.Visible = True
+                Me.lblerror.Text = rst.Message
+            End If
+
+        Catch ex As Exception
+            Me.lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Protected Sub Page_Unload(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Unload
+        Me.rptDocument.Close()
+        Me.rptDocument.Dispose()
+    End Sub
+
+End Class

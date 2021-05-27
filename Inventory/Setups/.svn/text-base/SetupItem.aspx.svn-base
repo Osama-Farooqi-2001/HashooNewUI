@@ -1,0 +1,240 @@
+<%@ Page Language="vb" AutoEventWireup="false" MasterPageFile="~/Inventory/MasterPage.master" Codefile="SetupItem.aspx.vb" Inherits="WebInventory_SetupItem" Theme="blue"%>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblerror" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td class="tdcenter">
+						<table class="Table" id="tblSetupCategory" cellSpacing="1" cellPadding="1" width="70%"
+							align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="4">Master Item Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Category ID</td>
+								<td class="tdLeft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+								<asp:dropdownlist id="ddlCategoryID" runat="server" CssClass="select" 
+                                        AutoPostBack="True"></asp:dropdownlist>
+								<asp:requiredfieldvalidator id="rfvCategoryID" runat="server" CssClass="error" ErrorMessage="Category ID is required!"
+										Display="Dynamic" ControlToValidate="ddlCategoryID" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Item ID</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtItemID" runat="server" CssClass="textBoxLeft"  Width="130px"></asp:textbox>
+								<%--<asp:regularexpressionvalidator id="revItemID" runat="server" CssClass="error" ErrorMessage="Must enter 07 Alphanumeric values in Item ID." Display="Dynamic" ControlToValidate="txtItemID" EnableClientScript="False" ValidationExpression="[\d\w]{7}">*</asp:regularexpressionvalidator>--%>
+								<asp:requiredfieldvalidator id="rfvItemID" runat="server" CssClass="error" ErrorMessage="Item ID is required!"
+										Display="Dynamic" ControlToValidate="txtItemID" EnableClientScript="False">*</asp:requiredfieldvalidator>
+<%--										<asp:FilteredTextBoxExtender ID="FilteredTextBoxExtender2" runat="server" TargetControlID="txtItemID" FilterType="Custom"  FilterMode="ValidChars" ValidChars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" />
+--%>										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Item Name</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+								<asp:textbox id="txtItemName" runat="server" CssClass="textBoxLeft" MaxLength="100" Width="354px"></asp:textbox><asp:requiredfieldvalidator id="rfvItemName" runat="server" CssClass="error" ErrorMessage="Item Name is required!"
+										Display="Dynamic" ControlToValidate="txtItemName" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Description</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+								<asp:textbox id="txtDescription" runat="server" CssClass="textBoxLeft" MaxLength="255" Width="354px"></asp:textbox>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Part No.</td>
+								<td class="tdleft">
+								<asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+								<asp:textbox id="txtPartNo" runat="server" CssClass="textBoxLeft" MaxLength="100" Width="224px"></asp:textbox>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Manufacturer ID</td>
+								<td class="tdleft" Width="96px">
+								<asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+								 <asp:dropdownlist id="ddlManufacturerID" runat="server" CssClass="select"></asp:dropdownlist>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+								<td class="tdRight">Item Mode</td>
+								<td class="tdleft">
+								<asp:UpdatePanel ID="UpdatePanel3" runat="server"><ContentTemplate>
+								<asp:dropdownlist id="ddlItemMode" runat="server" CssClass="select" ></asp:dropdownlist>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Measurement Type</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel8" runat="server"><ContentTemplate>
+								<asp:dropdownlist id="ddlMeasurementType" runat="server" CssClass="select"></asp:dropdownlist>
+								<asp:requiredfieldvalidator id="rfvMeasurementType" runat="server" CssClass="error" ErrorMessage="Measurement Type is required!"
+										Display="Dynamic" ControlToValidate="ddlMeasurementType" EnableClientScript="False">*</asp:requiredfieldvalidator>
+
+<%--								<asp:textbox id="txtMeasurementType" runat="server" CssClass="textBoxLeft" MaxLength="10" Width="96px"></asp:textbox>
+--%>								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+								<td class="tdRight">Item Type</td>
+								<td class="tdleft">
+								<asp:UpdatePanel ID="Ajaxpanel9" runat="server"><ContentTemplate>
+								<asp:radiobutton id="rbLocal" runat="server" CssClass="radio" Checked="True" GroupName="rbType" Text="Local"></asp:radiobutton>&nbsp;&nbsp;
+								<asp:radiobutton id="rbImported" runat="server" CssClass="radio" GroupName="rbType" Text="Imported"></asp:radiobutton>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Minimum Level</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel10" runat="server"><ContentTemplate>
+								<asp:textbox id="txtMinimumLevel" runat="server" CssClass="textBoxRight" MaxLength="5" Width="64px">0</asp:textbox><asp:regularexpressionvalidator id="revMinimumLevel" runat="server" CssClass="error" ErrorMessage="Only Numeric values allowed!"
+										Display="Dynamic" ControlToValidate="txtMinimumLevel" EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+								<td class="tdRight">Warehouse ID</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel11" runat="server"><ContentTemplate>
+								<asp:dropdownlist id="ddlWarehouseID" runat="server" CssClass="select"></asp:dropdownlist><asp:requiredfieldvalidator id="rfvWarehouseID" runat="server" CssClass="error" ErrorMessage="Warehouse is required!"
+										Display="Dynamic" ControlToValidate="ddlWarehouseID" EnableClientScript="False">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Maximum Level</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel12" runat="server"><ContentTemplate>
+								<asp:textbox id="txtMaximumLevel" runat="server" CssClass="textBoxRight" MaxLength="5" Width="64px">0</asp:textbox><asp:regularexpressionvalidator id="revMaximumLevel" runat="server" CssClass="error" ErrorMessage="Only Numeric values allowed!"
+										Display="Dynamic" ControlToValidate="txtMaximumLevel" EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+								<td class="tdRight">Standard Price</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel13" runat="server"><ContentTemplate>
+								<asp:textbox id="txtStandardPrice" runat="server" CssClass="textBoxRight" MaxLength="10" Width="96px">0</asp:textbox><asp:regularexpressionvalidator id="revStandardPrice" runat="server" CssClass="error" ErrorMessage="Only Numeric values allowed!"
+										Display="Dynamic" ControlToValidate="txtStandardPrice" EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Reorder Level</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel14" runat="server"><ContentTemplate>
+								<asp:textbox id="txtReorderLevel" runat="server" CssClass="textBoxRight" MaxLength="5" Width="64px">0</asp:textbox><asp:regularexpressionvalidator id="revReorderLevel" runat="server" CssClass="error" ErrorMessage="Only Numeric values allowed!"
+										Display="Dynamic" ControlToValidate="txtReorderLevel" EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+								<td class="tdRight">Last Price</td>
+								<td class="tdLeft">
+								<asp:UpdatePanel ID="Ajaxpanel15" runat="server"><ContentTemplate>
+								<asp:textbox id="txtLastPrice" runat="server" CssClass="textBoxRight" MaxLength="10" Width="96px">0</asp:textbox><asp:regularexpressionvalidator id="revLastPrice" runat="server" CssClass="error" ErrorMessage="Only Numeric values allowed!"
+										Display="Dynamic" ControlToValidate="txtLastPrice" EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Location</td>
+								<td class="tdleft">
+								<asp:UpdatePanel ID="UpdatePanel1" runat="server"><ContentTemplate>
+								<asp:textbox id="txtlocation" runat="server" CssClass="textBoxLeft" MaxLength="100" Width="224px"></asp:textbox>
+								
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+								<td class="tdRight" >Is Active</td>
+								<td class="tdLeft">
+                                  <asp:UpdatePanel ID="UpdatePanel2" runat="server"><ContentTemplate>
+									<asp:CheckBox ID="ckbIsActive" runat="server"  />
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="4">
+								<asp:UpdatePanel ID="Ajaxpanel16" runat="server"><ContentTemplate>
+								<asp:validationsummary id="vsSetupItem" runat="server" CssClass="error" Width="374px" ShowMessageBox="True"></asp:validationsummary>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="4"><br>
+									<asp:UpdatePanel ID="Ajaxpanel17" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+<%--									<asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button>
+--%>									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+                                   </ContentTemplate> </asp:UpdatePanel> 
+                                </td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td class="tdCenter"><br>
+					<table class="Table" id="table2" cellSpacing="1" cellPadding="1" width="95%"
+							align="center" border="0">
+			    	<tr>
+			    	<td class="tdright" align="right">
+                        <asp:UpdatePanel ID="Ajaxpanel20" runat="server"><ContentTemplate>
+                        Category <asp:dropdownlist id="ddlCategoryFind" runat="server" CssClass="select"></asp:dropdownlist>				    
+			    	</ContentTemplate></asp:UpdatePanel> 
+			    	</td>
+			    	
+			    	    <td class="tdRight" >Item Name</td>
+					<td class="tdLeft" >
+						<asp:UpdatePanel ID="Ajaxpanel18" runat="server"><ContentTemplate>
+						<asp:TextBox id="txtItem" runat="server" CssClass="textBoxLeft" Width="100px" ></asp:TextBox> 
+                            
+<%--                        <asp:AutoCompleteExtender ID="txtItem_AutoCompleteExtender" runat="server" 
+                            ServiceMethod="GetItemList" TargetControlID="txtItem"  
+                             CompletionListElementID="AutoCompleteMyElement"
+                            CompletionInterval="0" EnableCaching="True" 
+                            MinimumPrefixLength="1" FirstRowSelected="true"  
+                            CompletionListHighlightedItemCssClass="AutoCompleteListhighlight"
+                              CompletionListItemCssClass="AutoCompleteListCss"
+                            CompletionSetCount="30"
+                            UseContextKey="True">
+                        </asp:AutoCompleteExtender> 
+                        <div id="AutoCompleteMyElement" ></div>
+--%>
+    		        		<asp:button id="btnFind" accessKey="F" runat="server" CssClass="button" Text="Find" ></asp:button>
+                      </ContentTemplate>
+                       
+                       </asp:UpdatePanel> 
+				        </td>
+				    </tr>
+                <tr>
+                <td  align="center" colspan=4> 
+                <br /> 
+                <div class="bigscroll">
+                    <asp:UpdatePanel ID="Ajaxpanel19" runat="server"><ContentTemplate>
+                    <asp:GridView  SkinID="subgrid" ID="GridView1" GridLines=None DataKeyNames="Item ID" AutoGenerateColumns="true" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server"  Width="100%"   AllowPaging="false" AllowSorting="False"  >
+                    
+                </asp:GridView>
+              </ContentTemplate>  </asp:UpdatePanel> 
+              
+            </div>
+
+                    </td></tr>
+                	</table> 
+	                </td>
+				</tr>
+			
+			</table>
+</asp:Content>

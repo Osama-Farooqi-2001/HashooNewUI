@@ -1,0 +1,302 @@
+﻿#AHVerticalBar {
+    position: absolute;
+    left: 20px;
+    top: 30px;
+    height: 123px;
+    background-color: #ccc;
+    width: 1px;
+}
+
+.AHShadowApply {
+    -webkit-box-shadow: 0 5px 10px -4px rgba(0,0,0,.75);
+    -moz-box-shadow: 0 5px 10px -4px rgba(0,0,0,.75);
+    box-shadow: 0 5px 10px -4px rgba(0,0,0,.75);
+}
+
+.AHLightShadowApply {
+    -webkit-box-shadow: 0 5px 10px -4px rgba(0,0,0,.35);
+    -moz-box-shadow: 0 5px 10px -4px rgba(0,0,0,.35);
+    box-shadow: 0 5px 10px -4px rgba(0,0,0,.35);
+}
+
+#caretHelp {
+    cursor: pointer;
+}
+
+.ah-dropdown-help {
+    position: absolute;
+    top: 45px;
+    right: 0;
+    display: none;
+    background: rgba(255,255,255,.99);
+    height: auto;
+    width: auto;
+    border: 1px solid #ccc;
+    margin: 0 56px;
+    z-index: 999;
+}
+
+    .ah-dropdown-help ul li {
+        padding: 0 9px;
+        display: block !important;
+    }
+
+.AHlogoImg {
+    width: 110px;
+    height: 60px;
+    vertical-align: middle;
+}
+
+#AHHeader::after, .AHVisionWrapper::after, .AHPageFooter::after, .AHDashboardWrapperChild::after {
+    content: '';
+    flex-grow: 1;
+    order: 0;
+}
+
+#hypHelp {
+    color: #007dc5;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 0 50px;
+}
+
+#hyplogo {
+    color: #007dc5;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.AHUCContainer {
+    width: 100%;
+}
+
+.AHLoginControl {
+    position: absolute;
+    top: 0;
+    right: -15px;
+    width: 30%;
+    height: 400px;
+    background: transparent;
+    z-index: 3;
+    margin: 0 15px;
+    overflow: hidden;
+    padding: 9px 0;
+}
+
+    .AHLoginControl .AHContent {
+        position: relative;
+        background: #fff;
+        margin: 0 30px;
+        height: 100%;
+    }
+
+        .AHLoginControl .AHContent .AHBar {
+            height: 3px;
+            background: #1488cc;
+            background: -webkit-linear-gradient(to right,#1488cc,#2b32b2);
+            background: linear-gradient(to right,#1488cc,#2b32b2);
+        }
+
+.owlItem {
+    position: relative;
+    height: 380px;
+    margin-top: 25px;
+}
+
+    .owlItem .owlImg {
+        z-index: 1;
+    }
+
+        .owlItem .owlImg img {
+            position: relative;
+            top: -25px;
+        }
+
+    .owlItem .owlContents {
+        position: absolute;
+        z-index: 2;
+        display: table;
+        top: 0;
+        width: 70%;
+        height: 100%;
+    }
+
+        .owlItem .owlContents #wrapLogo {
+            width: 200px;
+            height: 45px;
+            display: inline-block;
+            border: 1px solid #007dc5;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 22px;
+            background: #007dc5;
+        }
+
+        .owlItem .owlContents .owlHeading, .owlItem .owlContents .owlText {
+            display: table-cell;
+        }
+
+            .owlItem .owlContents .owlHeading h1, .owlItem .owlContents .owlHeading h2, .owlItem .owlContents .owlHeading h3, .owlItem .owlContents .owlHeading h4, .owlItem .owlContents .owlHeading h5, .owlItem .owlContents .owlHeading h6, .owlItem .owlContents .owlText h1, .owlItem .owlContents .owlText h2, .owlItem .owlContents .owlText h3, .owlItem .owlContents .owlText h4, .owlItem .owlContents .owlText h5, .owlItem .owlContents .owlText h6 {
+                color: #005030 !important;
+            }
+
+        .owlItem .owlContents .owlHeading {
+            vertical-align: top;
+            width: 30%;
+        }
+
+            .owlItem .owlContents .owlHeading h1, .owlItem .owlContents .owlHeading img, .owlItem .owlContents .owlHeading h2, .owlItem .owlContents .owlHeading h3, .owlItem .owlContents .owlHeading h4, .owlItem .owlContents .owlHeading h5, .owlItem .owlContents .owlHeading h6 {
+                padding: 9px 22px;
+                display: inline-block;
+                background-color: rgba(25,106,169,.65);
+                background-color: #cfd2d5;
+                border-radius: 9px;
+                margin: 22px;
+                font-size: 22px;
+            }
+
+        .owlItem .owlContents .owlText {
+            width: 40%;
+            vertical-align: middle;
+        }
+
+.AHFancyTextBox {
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid #cfd2d5;
+    outline: none;
+    width: 100%;
+    font-size: 14px !important;
+    padding: 6px 3px;
+    margin: 12px 0;
+    color: #007dc5;
+}
+
+    .AHFancyTextBox:focus {
+        border-bottom: 1px solid #cfd2d5;
+    }
+
+    .AHFancyTextBox::-webkit-input-placeholder {
+        color: #cfd2d5;
+        font-style: normal;
+        font-size: 16px;
+    }
+
+    .AHFancyTextBox::-moz-placeholder {
+        color: #cfd2d5;
+        font-style: normal;
+        font-size: 16px;
+    }
+
+    .AHFancyTextBox:-ms-input-placeholder {
+        color: #cfd2d5;
+        font-style: normal;
+        font-size: 16px;
+    }
+
+    .AHFancyTextBox:-moz-placeholder {
+        color: #cfd2d5;
+        font-style: normal;
+        font-size: 16px;
+    }
+
+.AHLoginView {
+    width: 90%;
+    margin: 0 auto;
+}
+
+.AHVisionWrapper {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+    .AHVisionWrapper .AhMission .AhHeader {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII="),linear-gradient(to right,#24d195,#008488);
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII="),-webkit-linear-gradient(to right,#24d195,#008488);
+    }
+
+    .AHVisionWrapper .AhVision .AhHeader {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII="),linear-gradient(to right,#0190c1,#2e56a6);
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII="),-webkit-linear-gradient(to right,#0190c1,#2e56a6);
+    }
+
+    .AHVisionWrapper .AhValues .AhHeader {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII="),linear-gradient(to right,#1488cc,#7d16d5);
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII="),-webkit-linear-gradient(to right,#1488cc,#7d16d5);
+    }
+
+    .AHVisionWrapper .AhMission ul, .AHVisionWrapper .AhVision ul, .AHVisionWrapper .AhValues ul, .AHVisionWrapper .AhSpeakOurFacility ul {
+        background: #fff;
+        padding: 0 30px;
+        height: 100%;
+        margin: 0;
+    }
+
+        .AHVisionWrapper .AhMission ul li, .AHVisionWrapper .AhVision ul li, .AHVisionWrapper .AhValues ul li, .AHVisionWrapper .AhSpeakOurFacility ul li {
+            background: #fff;
+            color: #0c3c7d;
+            padding: 6px 0;
+            font-size: 14px;
+            list-style-type: square;
+        }
+
+    .AHVisionWrapper .AhMission, .AHVisionWrapper .AhVision, .AHVisionWrapper .AhValues {
+        width: 20%;
+        margin: 0 20px;
+        border-top-left-radius: 9px;
+        border-top-right-radius: 9px;
+        overflow: hidden;
+    }
+
+        .AHVisionWrapper .AhMission .AhHeader, .AHVisionWrapper .AhVision .AhHeader, .AHVisionWrapper .AhValues .AhHeader {
+            position: relative;
+            padding: 0 15px;
+            text-align: center;
+            font-size: 22px;
+            color: #fff;
+            height: 63px;
+            line-height: 63px;
+            -webkit-box-shadow: 0 0 6px 0 rgba(0,0,0,.75);
+            -moz-box-shadow: 0 0 6px 0 rgba(0,0,0,.75);
+            box-shadow: 0 0 6px 0 rgba(0,0,0,.75);
+        }
+
+    .AHVisionWrapper .AhSpeakOurFacility {
+        position: relative;
+        width: 30%;
+        color: #0c3c7d;
+    }
+
+        .AHVisionWrapper .AhSpeakOurFacility dl {
+            height: 100%;
+        }
+
+            .AHVisionWrapper .AhSpeakOurFacility dl dt {
+                padding: 6px 30px;
+                font-size: 14px;
+            }
+
+                .AHVisionWrapper .AhSpeakOurFacility dl dt a {
+                    color: #0c3c7d;
+                    font-size: 14px;
+                    font-weight: 300;
+                    text-decoration: underline;
+                }
+
+                .AHVisionWrapper .AhSpeakOurFacility dl dt.AHFacilityHeader {
+                    font-weight: bold;
+                }
+
+.AHForgetWrapper {
+    width: 100%;
+}
+
+    .AHForgetWrapper td {
+        padding: 9px;
+    }
+
+#caretHelp.fa {
+    vertical-align: middle;
+    padding: 0 6px;
+}

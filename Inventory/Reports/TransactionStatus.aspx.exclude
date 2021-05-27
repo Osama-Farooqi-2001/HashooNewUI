@@ -1,0 +1,302 @@
+<%@ Page Language="vb" AutoEventWireup="false" Codefile="TransactionStatus.aspx.vb" Inherits="WebInventory_TransactionStatus" MasterPageFile="~/Inventory/MasterPage.master" %>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+    <table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr><td> 
+				<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+				<asp:UpdatePanel ID="Ajaxpanel22" runat="server"><ContentTemplate>
+                    <asp:Label ID="lblerror" runat="server" CssClass="error"></asp:Label>
+                   </ContentTemplate> </asp:UpdatePanel> 
+                    </td></tr>
+				<tr>
+						<td class="tdcenter">
+						<div class="bigscroll">
+						<table class="Table" id="tblTransactionStatus" cellSpacing="1" cellPadding="1" width="100%"
+							align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="15">Transaction Status Report</td>
+							</tr>
+							
+							<tr>
+								<td class="tdCenter" colSpan="1">Transaction</td>
+								<td class="tdCenter" colSpan="1">
+    							<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>		    
+	    								<asp:dropdownlist id="ddlTransaction" runat="server" CssClass="select" AutoPostBack="True"></asp:dropdownlist>
+                               </ContentTemplate> </asp:UpdatePanel> 
+								</td>
+								<td class="tdCenter" colSpan="1">Status</td>
+								<td class="tdCenter" colSpan="1">
+	    						<asp:UpdatePanel ID="Ajaxpanel2" runat="server">	<ContentTemplate>	    
+									<asp:dropdownlist id="ddlStatus" runat="server" CssClass="select"></asp:dropdownlist>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>	
+								<td class="tdCenter" colSpan="1">
+								<asp:UpdatePanel ID="Ajaxpanel23" runat="server"><ContentTemplate>
+								<asp:label id="lblTransactionID" runat="server"  Width="58px" BackColor="Transparent">Trans ID</asp:label>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+								<td class="tdCenter" colSpan="1">
+	                            <asp:UpdatePanel ID="Ajaxpanel3" runat="server">	<ContentTemplate>	    
+<%--	    								<asp:dropdownlist id="ddlTransactionID" runat="server" AutoPostBack=true CssClass="select"></asp:dropdownlist>
+--%>        					<asp:textbox id="txtTransactionID" runat="server" CssClass="textBoxLeft" Width="130px"></asp:textbox>
+                                </ContentTemplate></asp:UpdatePanel>
+    							</td>								
+								<td class="tdCenter" colSpan="1"><asp:label id="lblDate" runat="server"  BackColor="Transparent">Date</asp:label></td>
+								<td class="tdCenter" colSpan="1">
+								<asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>		    
+	    							<asp:textbox id="txtTransactionDate" runat="server" CssClass="textBoxLeft" Width="88px" MaxLength="10"></asp:textbox>
+                        		</ContentTemplate></asp:UpdatePanel> 
+								</td>
+								<td class="tdCenter" style="WIDTH: 143px" colSpan="2">
+        						<asp:UpdatePanel ID="Ajaxpanel5" runat="server">	<ContentTemplate>	    
+									<asp:checkbox id="chkAdvanceFilter" runat="server" CssClass="checkbox" AutoPostBack="True" Text="Advance Filter" BackColor="Transparent"></asp:checkbox>
+								</ContentTemplate></asp:UpdatePanel> 
+									</td>
+								<td class="tdCenter" colSpan="1"></td>
+							</tr>
+						
+                        <tr>
+								<td class="tdcenter" colSpan="15">
+									<table id="tblFilter" cellSpacing="1" cellPadding="1" width="80%" align="center" border="0">
+										<tr>
+											<td class="tdRight" style="WIDTH: 138px" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel24" runat="server"><ContentTemplate>
+											<asp:label id="lblOrigin" runat="server" Width="108px" Visible="False">Particular & Sites</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" style="WIDTH: 93px" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel7" runat="server">	<ContentTemplate>	    
+												<asp:dropdownlist id="ddlOriginType" runat="server" CssClass="select" AutoPostBack="True" Visible="False"></asp:dropdownlist>
+    										</ContentTemplate></asp:UpdatePanel> 	
+											</td>
+											<td class="tdLeft" style="WIDTH: 109px" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel8" runat="server">	<ContentTemplate>	    
+												<asp:dropdownlist id="ddlOriginID" runat="server" CssClass="select" AutoPostBack="True" Visible="False"></asp:dropdownlist>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel9" runat="server">		<ContentTemplate>    
+    											<asp:dropdownlist id="ddlSite" runat="server" CssClass="select" Visible="False"></asp:dropdownlist>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdRight" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel35" runat="server"><ContentTemplate>
+											<asp:label id="lblPurpose" runat="server"  Visible="False" BackColor="Transparent">Purpose</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel10" runat="server"><ContentTemplate>		    
+												<asp:dropdownlist id="ddlPurposeID" runat="server" CssClass="select" Visible="False"></asp:dropdownlist>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+										</tr>
+									</table>
+								</td>
+							</tr>
+							<tr>
+								<td class="tdcenter" colSpan="15">
+									<table id="tblFilter2" cellSpacing="1" cellPadding="1" width="80%" align="center" border="0">
+										<tr>
+											<td class="tdRight">
+											<asp:UpdatePanel ID="Ajaxpanel25" runat="server"><ContentTemplate>
+											<asp:label id="lblForm" runat="server"  Width="79px" Visible="False" BackColor="Transparent">Trans Name</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft">
+											<asp:UpdatePanel ID="Ajaxpanel11" runat="server">	<ContentTemplate>	    
+												<asp:dropdownlist id="ddlFormID" runat="server" CssClass="select" Visible="False"></asp:dropdownlist>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdRight">
+											<asp:UpdatePanel ID="Ajaxpanel34" runat="server"><ContentTemplate>
+											<asp:label id="lblService" runat="server"  Visible="False" BackColor="Transparent">Service</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft">
+											<asp:UpdatePanel ID="Ajaxpanel12" runat="server">		<ContentTemplate>    
+											<asp:dropdownlist id="ddlServiceID" runat="server" CssClass="select" Visible="False"></asp:dropdownlist>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdRight" style="WIDTH: 67px" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel26" runat="server"><ContentTemplate>
+											<asp:label id="lblPHFRef" runat="server"  Width="48px" Visible="False" BackColor="Transparent">PHF ID</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel13" runat="server">	<ContentTemplate>	    
+                                                <asp:TextBox ID="txtPHFRef" runat="server" CssClass="textBoxLeft" Width="100px"></asp:TextBox>
+    										</ContentTemplate></asp:UpdatePanel> 		
+											</td>
+											<td class="tdRight" style="WIDTH: 67px" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel41" runat="server"><ContentTemplate>
+											    <asp:label id="lblLinkID" runat="server"  Width="48px" Visible="False" BackColor="Transparent">Link ID</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel42" runat="server">	<ContentTemplate>	    
+                                                <asp:TextBox ID="txtLinkID" runat="server" CssClass="textBoxRight" Width="50px"></asp:TextBox>
+    										</ContentTemplate></asp:UpdatePanel> 		
+											</td>
+											<td class="tdRight" style="WIDTH: 184px" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel27" runat="server"><ContentTemplate>
+											<asp:label id="lblMRRRef" runat="server"  Width="47px" Visible="False" BackColor="Transparent">MRR ID</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+	    									<td class="tdLeft" colSpan="1">
+		                                    <asp:UpdatePanel ID="Ajaxpanel14" runat="server">	<ContentTemplate>	    
+<%--												<asp:dropdownlist id="ddlMRRRef" runat="server" AutoPostBack=true CssClass="select" Visible="False"></asp:dropdownlist>
+--%>                                                <asp:TextBox ID="txtMRRRef" runat="server" CssClass="textBoxRight" MaxLength="10"
+                                                    Width="96px"></asp:TextBox>
+                                            </ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdRight" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel28" runat="server"><ContentTemplate>
+											<asp:label id="lblWarehouse" runat="server"  Visible="False" BackColor="Transparent">Warehouse</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel15" runat="server">	<ContentTemplate>	    
+												<asp:dropdownlist id="ddlWarehouseID" runat="server" CssClass="select" Visible="False"></asp:dropdownlist>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdRight" style="WIDTH: 67px" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel29" runat="server"><ContentTemplate>
+											<asp:label id="lblItemIssue" runat="server"  Width="75px" Visible="False" BackColor="Transparent">Item Status</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel16" runat="server">	<ContentTemplate>	    
+												<asp:dropdownlist id="ddlItemIssueStatus" runat="server" CssClass="select" Visible="False"></asp:dropdownlist>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdRight" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel30" runat="server"><ContentTemplate>
+											<asp:label id="lblIssueRef" runat="server"  Visible="False" BackColor="Transparent">Issue ID</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel17" runat="server">	<ContentTemplate>	    
+<%--												<asp:dropdownlist id="ddlIssueRef" runat="server" CssClass="select" AutoPostBack=true Visible="False"></asp:dropdownlist>
+--%>                                                <asp:TextBox ID="txtIssueRef" runat="server" CssClass="textBoxRight" MaxLength="10"
+                                                    Width="96px"></asp:TextBox>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdRight" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel31" runat="server"><ContentTemplate>
+											<asp:label id="lblReceiptRef" runat="server"  Visible="False" BackColor="Transparent">Receipt ID</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel18" runat="server">	<ContentTemplate>	    
+<%--												<asp:dropdownlist id="ddlReceiptRef" runat="server" CssClass="select" Visible="False"></asp:dropdownlist>
+--%>                                                <asp:TextBox ID="txtReceiptRef" runat="server" CssClass="textBoxRight" MaxLength="10"
+                                                    Width="96px"></asp:TextBox>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdRight" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel32" runat="server"><ContentTemplate>
+											<asp:label id="lblTransportationRef" runat="server"  Visible="False" BackColor="Transparent">Transport Ref</asp:label>
+										</ContentTemplate>	</asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel19" runat="server">	<ContentTemplate>	    
+												<asp:dropdownlist id="ddlTransportationRef" runat="server" CssClass="select" Visible="False"></asp:dropdownlist>
+											</ContentTemplate></asp:UpdatePanel> 
+												</td>
+											<td class="tdRight" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel39" runat="server"><ContentTemplate>
+											<asp:label id="lblIssuePHFRef" runat="server"  Visible="False" Width="110px" BackColor="Transparent">Issue PHF ID</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel40" runat="server">	<ContentTemplate>	    
+                                                <asp:TextBox ID="txtIssuePHFRef" runat="server" CssClass="textBoxLeft" MaxLength="10"
+                                                    Width="88px"></asp:TextBox>
+<%--												<asp:dropdownlist id="ddlIssuePHFRef" runat="server" CssClass="select" Visible="False"></asp:dropdownlist>
+--%>										</ContentTemplate>	</asp:UpdatePanel> 
+											</td>
+											<td class="tdRight" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel33" runat="server"><ContentTemplate>
+											<asp:label id="lblPORef" runat="server"  Visible="False" Width="63px" BackColor="Transparent">PO Ref</asp:label>
+											</ContentTemplate></asp:UpdatePanel> 
+											</td>
+											<td class="tdLeft" colSpan="1">
+											<asp:UpdatePanel ID="Ajaxpanel20" runat="server">	<ContentTemplate>	    
+                                                <asp:TextBox ID="txtPORef" runat="server" CssClass="textBoxLeft" Width="88px"></asp:TextBox>
+										</ContentTemplate>	</asp:UpdatePanel> 
+											</td>
+										</tr>
+									</table>
+							</td>
+							</tr>
+							<tr>
+							<td  align="center" colSpan="13" >
+							    <asp:UpdatePanel ID="Ajaxpanel6" runat="server">		   <ContentTemplate> 
+									<asp:button id="btnView" accessKey="V" runat="server" CssClass="button" Text="Search"></asp:button>
+                               </ContentTemplate> </asp:UpdatePanel> 
+							</td>
+							</tr>
+						</table>
+						</div>
+					</td>
+					</tr> 
+				<tr>
+                <td class="tdCenter" colspan=4>
+                  <br /> 
+                  <div class="bigscroll">
+	              <asp:UpdatePanel ID="Ajaxpanel21" runat="server">	<ContentTemplate>	    
+                    <asp:GridView  ID="GridView1" EmptyDataText="No Data Found!" DataKeyNames="Transaction ID" AutoGenerateColumns=false OnSorting="GridView1_Sorting" runat="server" Width="100%" AllowPaging="false" AllowSorting=True ShowFooter="true" >
+                    <Columns> 
+                      
+                       	<asp:TemplateField  HeaderText="Trans. ID">
+							<ItemTemplate>
+								<a href="<%#getSelectedForm()%>?TransactionID=<%#Container.DataItem("Transaction ID")%>&FormID=<%#Container.DataItem("Document")%>"  target="_self" >
+										<%#Container.DataItem("Transaction ID")%>
+			    				</a>
+							</ItemTemplate>
+						</asp:TemplateField>		
+
+                        <asp:BoundField DataField="Date" HeaderText="Date"/>
+                        <asp:BoundField DataField="Document" HeaderText="Transaction Name"/>
+                        <asp:BoundField DataField="ID" HeaderText="Particular"/>
+                        <asp:BoundField DataField="PHFRef" HeaderText="PHF Ref."/>
+                        <asp:BoundField DataField="Prepared By" HeaderText="Prepared By"/>
+                        <asp:BoundField DataField="Sent By" HeaderText="Sent By"/>
+                        <asp:BoundField DataField="Sent To" HeaderText="Sent To"/>
+
+				    </Columns>
+		            </asp:GridView>
+                   </ContentTemplate> </asp:UpdatePanel> 
+                  </div>
+                </td>
+               </tr>
+               	<tr>
+				    <td align="center" style="height: 22px">
+				    <asp:UpdatePanel ID="Ajaxpanel36" runat="server"><ContentTemplate>
+				    <asp:button ID="btnFirst" runat="server" Text="First" cssclass="button" CommandName="First" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnPrevious" runat="server" Text="Previous" cssclass="button" CommandName="Previous" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnNext" runat="server" Text="Next" cssclass="button" CommandName="Next" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnLast" runat="server" Text="Last" cssclass="button" CommandName="Last" OnCommand="ChangePage" Visible="False"/>
+	               	</ContentTemplate></asp:UpdatePanel> 
+				    </td>
+				</tr>
+				<tr>
+				    <td align="center">
+                        <asp:UpdatePanel ID="Ajaxpanel37" runat="server"><ContentTemplate>
+                        <asp:label ID="lblPageText1" runat="server"   Visible="False" BackColor="Transparent" BorderColor="Transparent"> Page </asp:label>
+                        <asp:label ID="lblCurrentPage" runat="server"  Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:label>
+                             &nbsp;<asp:label ID="lblPageText2" runat="server"   Visible="False" BackColor="Transparent" BorderColor="Transparent"> of </asp:label>
+                        <asp:Label ID="lbltotalPages" runat="server"  Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:Label>
+                        </ContentTemplate></asp:UpdatePanel> 
+<%--                        <asp:UpdatePanel ID="Ajaxpanel38" runat="server"><ContentTemplate>
+                       
+                       </ContentTemplate> </asp:UpdatePanel> --%>
+                        </td>
+				</tr>
+			</table>
+</asp:Content>

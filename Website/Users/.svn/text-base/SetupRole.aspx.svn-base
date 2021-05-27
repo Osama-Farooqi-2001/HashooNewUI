@@ -1,0 +1,164 @@
+<%@ Page Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="SetupRole.aspx.vb" Inherits="SetupRole" Theme="blue"  %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+  <center> 
+
+          <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+
+    <table width="100%">
+        <TR>
+			<TD class="tdCenter" >
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+			</TD>
+		</TR>
+        <tr>
+           <td>
+         
+            <table align="center" width="50%" class="TableHeader">
+              <tr>
+                    <td style="text-align:center" class="tdHeader">
+                        Master Role Setup</td>                
+               </tr>
+            </table>       
+               
+         <table align="center" width="50%" class="Table" >
+         <tr>
+            <td class="tdRight" width="40%">Role ID</td> 
+            <td class="tdLeft" width="60%">
+                <asp:UpdatePanel id="UpdatePanel12" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtRoleID" runat="server" Width="50px" CssClass="textBoxRight" ReadOnly="True"></asp:TextBox> 
+                        <asp:RequiredFieldValidator id="rfvRoleID" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Role ID is required!" ControlToValidate="txtRoleID">*</asp:RequiredFieldValidator> 
+                        <asp:regularexpressionvalidator id="revRoleID" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Only Numeric values allowed!" ControlToValidate="txtRoleID" ValidationExpression="\d+">*</asp:regularexpressionvalidator> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+             </td>
+        </tr>
+			
+         <tr>
+            <td class="tdRight" width="40%" >Role Name</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel id="UpdatePanel1" runat="server">
+                    <contenttemplate>
+                          <asp:TextBox ID="txtRoleName" runat="server"  Width="250px" MaxLength="75" CssClass="textBoxLeft"></asp:TextBox>
+                          <asp:RequiredFieldValidator id="rfvRoleName" runat="server" ControlToValidate="txtRoleName" ErrorMessage="Role Name is required!" CssClass="error" Display="Dynamic" EnableClientScript="False" >*</asp:RequiredFieldValidator>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+             </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Description</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel id="UpdatePanel2" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtDescription" runat="server" Width="250px" CssClass="textBoxLeft" MaxLength="100"></asp:TextBox> <asp:RequiredFieldValidator id="rfvDescription" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Description is required!" ControlToValidate="txtDescription">*</asp:RequiredFieldValidator> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Module ID</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel id="UpdatePanel3" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList ID="ddlModule" runat="server" CssClass="select">
+                        </asp:DropDownList>
+                        <asp:RequiredFieldValidator id="rfvModule" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Module is required!" ControlToValidate="ddlModule">*</asp:RequiredFieldValidator> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+        
+        <tr>
+            <td class="tdRight" width="40%" >Is Active</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel id="UpdatePanel4" runat="server">
+                       <contenttemplate>
+                                 <asp:CheckBox ID="chkIsActive" runat="server" CssClass="checkbox"  />
+                        </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+        <TR>
+			<TD class="tdCenter" colSpan="2">
+						<asp:ValidationSummary id="vs" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+			</TD>
+		</TR>
+		<tr><td><br /></td></tr>
+        <tr>
+            <td class="tdRight" width="40%" >
+                 <asp:UpdatePanel id="UpdatePanel5" runat="server">
+                    <contenttemplate>
+        				<asp:button id="btnSave" accessKey="S" runat="server" Text="Save" CssClass="button"></asp:button>
+                    </contenttemplate>
+                </asp:UpdatePanel>				
+            </td>
+            <td class="tdLeft" width="60%" >
+				<asp:UpdatePanel id="UpdatePanel66" runat="server">
+                    <contenttemplate>
+                		<asp:button id="btnReset" accessKey="R" runat="server" CssClass="button" Text="Reset"></asp:button>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+	       </td> 	
+        </tr> 
+        <tr>
+        <td> <br />
+        </td>
+        </tr>
+      </table>
+        <br /> 
+        
+        <table align="center" width="60%" class="Table">
+        <tr>
+            <td class="tdRight" width="40%" >Select Module </td>
+            <td class="tdLeft" width="20%" >
+                <asp:UpdatePanel id="UpdatePanel33" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList ID="ddlModuleView" runat="server" CssClass="select">
+                        </asp:DropDownList>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td> 
+            <td class="tdLeft" width="40%">
+                 <asp:UpdatePanel id="UpdatePanel55" runat="server">
+                    <contenttemplate>
+        				<asp:button id="btnView" runat="server" Text="View" CssClass="button"   ></asp:button>
+                    </contenttemplate>
+                </asp:UpdatePanel>				
+            </td>
+        </tr>
+          <tr>
+            <td class="tdCenter" colspan=3> 
+                <asp:UpdatePanel id="UpdatePanel6" runat="server">
+                    <contenttemplate>
+<asp:GridView id="gvRole" SkinID="subgrid" runat="server"  DataKeyNames="Role_ID" AutoGenerateColumns="False" AutoGenerateSelectbutton="True" EmptyDataText="No Data Found!" >
+
+<Columns>
+<asp:BoundField DataField="Role_ID" HeaderText="Role ID"></asp:BoundField>
+<asp:BoundField DataField="Role_Name" HeaderText="Role Name"></asp:BoundField>
+<asp:BoundField DataField="Description" NullDisplayText=" " HeaderText="Description"></asp:BoundField>
+<asp:BoundField DataField="Module_ID" HeaderText="Module ID"></asp:BoundField>
+<asp:BoundField DataField="Module_Name" HeaderText="Module Name"></asp:BoundField>
+<asp:BoundField DataField="IsActive" HeaderText="Active"></asp:BoundField>
+<asp:BoundField DataField="Created_By_ID" HeaderText="Prepared By"></asp:BoundField>
+<asp:BoundField DataField="Created_Date" HeaderText="Prepared Date"></asp:BoundField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+              </asp:UpdatePanel>
+            <br />
+         </td>
+        </tr>
+    </table>
+    </td> 
+   </tr> 
+ </TABLE>
+
+</center> 
+</asp:Content>
+

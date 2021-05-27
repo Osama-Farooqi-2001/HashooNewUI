@@ -1,0 +1,1370 @@
+Imports Comstar.Modules.Common
+Imports Comstar.Security.SecurityBOL
+Imports Comstar.Invoicing.InvoicingBOL
+Imports System.Data
+Imports System.Data.SqlClient
+
+Partial Class ServiceInvoiceSource
+    Inherits System.Web.UI.Page
+
+#Region "Declarations"
+    Private SISFormID As Integer = 124
+    Private ServiceInvoiceSourceBO As ServiceInvoiceSourceBusinessObject
+#End Region
+
+#Region "Procedure"
+
+    Private Sub SetControlsEnableStatus(ByVal status As Boolean)
+
+        Me.txtTransactionID.ReadOnly = True
+        Me.txtTransactionDate.ReadOnly = True
+        Me.imgTransactionDate.Visible = status
+        ceTransactionDate.Enabled = status
+        Me.txtPreviousTransactionID.ReadOnly = Not status
+        Me.btnLoadInvoicePreviousData.Enabled = status
+
+        Me.ddlCustomer.Enabled = status
+        Me.txtCustomerPORefNo.ReadOnly = Not status
+        Me.txtTotalRentAmount.ReadOnly = True
+        Me.txtTotalServiceAmount.ReadOnly = True
+        Me.ddlCurrency.Enabled = status
+        Me.txtPaymentDueDuration.ReadOnly = Not status
+        Me.ddlStatus.Enabled = status
+        Me.txtComment.ReadOnly = Not status
+
+        Me.gvServiceInvoiceSourceSourceDetail.Columns(0).Visible = status
+        Me.gvServiceInvoiceSourceSourceDetail.ShowFooter = status
+
+        Me.btnLoadRentalItems.Enabled = status
+        Me.gvServiceInvoiceSourceRentalItemDetail.Enabled = status
+        Me.btnDeleteRentalItems.Enabled = status
+
+        Me.btnLoadRentalLinkDetail.Enabled = status
+        Me.gvServiceInvoiceSourceRentalLinkDetail.Enabled = status
+        Me.gvServiceInvoiceSourceRentalLinkDetail.ShowFooter = status
+        Me.btnDeleteRentalLink.Enabled = status
+        Me.btnCalculateRentalLinkDetailAmount.Enabled = status
+
+        Me.btnLoadServiceLinkDetail.Enabled = status
+        Me.gvServiceInvoiceSourceServiceLinkDetail.Enabled = status
+        Me.gvServiceInvoiceSourceServiceLinkDetail.ShowFooter = status
+        Me.btnDeleteServiceLink.Enabled = status
+        Me.btnCalculateServiceLinkDetailAmount.Enabled = status
+
+        Me.gvAttachmentDetail.ShowFooter = status
+        Me.gvAttachmentDetail.Columns(0).Visible = status
+        Me.gvAttachmentDetail.Columns(1).Visible = status
+
+    End Sub
+
+    Private Sub SetSignatoriesEnableStatus(ByVal status As Boolean)
+
+        Me.ddlPreparedBy.Enabled = status
+        'Me.txtPreparedComment.ReadOnly = Not status
+        Me.txtPreparedDate.ReadOnly = True
+
+        Me.ddlModifiedBy.Enabled = status
+        Me.txtModifiedDate.ReadOnly = True
+
+        Me.ddlStatusChangedBy.Enabled = status
+        Me.txtStatusChangedDate.ReadOnly = True
+
+    End Sub
+
+    Private Sub SetMasterValidatorsEnableStatus(ByVal status As Boolean)
+
+        Me.rfvTransactionID.Enabled = status
+        Me.rfvTransactionDate.Enabled = status
+        Me.revTransactionDate.Enabled = status
+        Me.rfvPaymentDueDuration.Enabled = status
+        Me.revPaymentDueDuration.Enabled = status
+        Me.rfvStatus.Enabled = status
+        Me.rfvCurrency.Enabled = status
+
+        Me.rfvPreparedBy.Enabled = status
+        Me.rfvPreparedDate.Enabled = status
+        Me.rfvSendTo.Enabled = status
+
+    End Sub
+
+    Public Sub LoadStartupData()
+
+        Dim rst As Result = ServiceInvoiceSourceBO.GetStartUpData()
+
+        If rst.IsSuccessful Then
+
+            Me.ddlCurrency.DataSource = rst.ResultSet.Tables(0)
+            Me.ddlCurrency.DataValueField = "Currency_ID"
+            Me.ddlCurrency.DataTextField = "Symbol"
+            Me.ddlCurrency.DataBind()
+
+            Me.ddlStatus.DataSource = rst.ResultSet.Tables(1)
+            Me.ddlStatus.DataValueField = "Status_ID"
+            Me.ddlStatus.DataTextField = "Status_Name"
+            Me.ddlStatus.DataBind()
+
+            Me.ddlSendTo.DataSource = rst.ResultSet.Tables(2)
+            Me.ddlSendTo.DataValueField = "User_ID"
+            Me.ddlSendTo.DataTextField = "EMP_Name"
+            Me.ddlSendTo.DataBind()
+            Me.ddlSendTo.SelectedValue = User.Identity.Name
+
+            Session("DurationType") = rst.ResultSet.Tables(3)
+            Me.txtTotalRentAmount.Text = 0
+            Me.txtTotalServiceAmount.Text = 0
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return
+        End If
+    End Sub
+
+    Public Function CreateServiceInvoiceSourceSourceDetailTable() As DataTable
+
+        Dim dt As New DataTable
+        dt.Columns.Add("Service_Invoice_Source_Source_Detail_ID")
+        dt.Columns.Add("Source_Ref_ID")
+
+        Return dt
+    End Function
+
+    Public Sub LoadServiceInvoiceSourceSourceDetail(ByVal dtServiceInvoiceSourceSourceDetail As DataTable)
+
+        Me.gvServiceInvoiceSourceSourceDetail.Visible = True
+
+        If dtServiceInvoiceSourceSourceDetail.Rows.Count = 0 Then
+            dtServiceInvoiceSourceSourceDetail.Rows.Add(dtServiceInvoiceSourceSourceDetail.NewRow()) '; // add empty row
+            Me.gvServiceInvoiceSourceSourceDetail.DataSource = dtServiceInvoiceSourceSourceDetail
+            Me.gvServiceInvoiceSourceSourceDetail.DataBind()
+            Me.gvServiceInvoiceSourceSourceDetail.Rows(0).Visible = False
+            Me.gvServiceInvoiceSourceSourceDetail.Rows(0).Controls.Clear()
+            Me.gvServiceInvoiceSourceSourceDetail.Rows(0).Cells.Clear()
+        Else
+            Me.gvServiceInvoiceSourceSourceDetail.DataSource = dtServiceInvoiceSourceSourceDetail
+            Me.gvServiceInvoiceSourceSourceDetail.DataBind()
+        End If
+
+        ViewState("ServiceInvoiceSourceSourceDetailID") = dtServiceInvoiceSourceSourceDetail.Rows(dtServiceInvoiceSourceSourceDetail.Rows.Count - 1)("Service_Invoice_Source_Source_Detail_ID")
+
+        If ViewState("ServiceInvoiceSourceSourceDetailID").ToString() = "" Then
+            ViewState("ServiceInvoiceSourceSourceDetailID") = 0
+        End If
+
+    End Sub
+
+    Public Sub fillGVAttachmentDetail()
+        Dim rst As Result = ServiceInvoiceSourceBO.GetAttachmentDetailData(ViewState("ServiceInvoiceSourceID"))
+
+        If rst.IsSuccessful Then
+            Me.gvAttachmentDetail.Visible = True
+
+            If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                rst.ResultSet.Tables(0).Rows.Add(rst.ResultSet.Tables(0).NewRow()) '; // add empty row
+                Me.gvAttachmentDetail.DataSource = rst.ResultSet.Tables(0)
+                Me.gvAttachmentDetail.DataBind()
+                Me.gvAttachmentDetail.Rows(0).Visible = False
+                Me.gvAttachmentDetail.Rows(0).Controls.Clear()
+                Me.gvAttachmentDetail.Rows(0).Cells.Clear()
+            Else
+                Me.gvAttachmentDetail.DataSource = rst.ResultSet.Tables(0)
+                Me.gvAttachmentDetail.DataBind()
+            End If
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+
+    End Sub
+
+    Protected Function GetMDYDate(ByVal dt As String) As DateTime
+        Dim sp() As String = dt.Split("/")
+        Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
+    End Function
+
+    Private Sub PopulateBusinessObject(ByVal BusinessObject As ServiceInvoiceSourceBusinessObject)
+
+        ServiceInvoiceSourceBO.TransactionDate = GetMDYDate(Me.txtTransactionDate.Text.Trim)
+        ServiceInvoiceSourceBO.CustomerID = Me.ddlCustomer.SelectedValue
+        ServiceInvoiceSourceBO.CustomerPORef = Me.txtCustomerPORefNo.Text.Trim
+        ServiceInvoiceSourceBO.StatusID = Me.ddlStatus.SelectedValue
+        ServiceInvoiceSourceBO.CurrencyID = Me.ddlCurrency.SelectedValue
+        ServiceInvoiceSourceBO.PaymentDueDuration = Me.txtPaymentDueDuration.Text.Trim
+        ServiceInvoiceSourceBO.Comment = Me.txtComment.Text.Trim
+        ServiceInvoiceSourceBO.TotalRentAmount = Me.txtTotalRentAmount.Text.Trim
+        ServiceInvoiceSourceBO.TotalServiceAmount = Me.txtTotalServiceAmount.Text.Trim
+
+        If Request.QueryString("OperationMode") = "Add" Then
+            ServiceInvoiceSourceBO.PreparedByID = Me.ddlPreparedBy.SelectedValue
+            ServiceInvoiceSourceBO.PreparedComment = "" 'Me.txtPreparedComment.Text
+            ServiceInvoiceSourceBO.PreparedDate = GetMDYDate(Me.txtPreparedDate.Text)
+        End If
+
+        If Request.QueryString("OperationMode") = "Edit" Then
+            ServiceInvoiceSourceBO.ServiceInvoiceSourceID = ViewState("ServiceInvoiceSourceID")
+            ServiceInvoiceSourceBO.TransactionID = Me.txtTransactionID.Text.Trim
+
+            If Me.ddlModifiedBy.Items.Count > 0 Then
+                ServiceInvoiceSourceBO.ModifiedByID = Me.ddlModifiedBy.SelectedValue
+                ServiceInvoiceSourceBO.ModifiedDate = GetMDYDate(Me.txtModifiedDate.Text)
+            End If
+
+            If Not ViewState("StatusID") = Me.ddlStatus.SelectedValue Then
+                ServiceInvoiceSourceBO.StatusChangedByID = User.Identity.Name
+                ServiceInvoiceSourceBO.StatusChangedDate = DateTime.Now
+
+            ElseIf Me.ddlStatusChangedBy.Items.Count > 0 Then
+                ServiceInvoiceSourceBO.StatusChangedByID = Me.ddlStatusChangedBy.SelectedValue
+                ServiceInvoiceSourceBO.StatusChangedDate = GetMDYDate(Me.txtStatusChangedDate.Text)
+            End If
+        End If
+    End Sub
+
+    Protected Sub LoadServiceInvoiceSourceData(ByVal ds As DataSet)
+
+        If ds.Tables(0).Rows.Count > 0 Then
+            ViewState("ServiceInvoiceSourceID") = ds.Tables(0).Rows(0)("Service_Invoice_Source_ID")
+            Me.txtTransactionID.Text = ds.Tables(0).Rows(0)("Transaction_ID")
+            Me.txtTransactionDate.Text = Format(ds.Tables(0).Rows(0)("Transaction_Date"), "dd/MM/yyyy")
+            Me.ddlCustomer.Items.Insert(0, New ListItem(ds.Tables(0).Rows(0)("Customer_Name"), ds.Tables(0).Rows(0)("Customer_ID")))
+            Me.txtComment.Text = ds.Tables(0).Rows(0)("Comment")
+            Me.ddlCurrency.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Currency_ID"), 1, ds.Tables(0).Rows(0)("Currency_ID"))
+            Me.txtPaymentDueDuration.Text = ds.Tables(0).Rows(0)("Payment_Due_Duration")
+            Me.ddlStatus.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Status_ID"), 1, ds.Tables(0).Rows(0)("Status_ID"))
+            Me.txtCustomerPORefNo.Text = IIf(ds.Tables(0).Rows(0).IsNull("Customer_PO_Ref"), "", ds.Tables(0).Rows(0)("Customer_PO_Ref"))
+            Me.txtTotalRentAmount.Text = String.Format("{0:N}", ds.Tables(0).Rows(0)("Total_Rent_Amount"))
+            Me.txtTotalServiceAmount.Text = String.Format("{0:N}", ds.Tables(0).Rows(0)("Total_Service_Amount"))
+            Me.txtTotalAmount.Text = String.Format("{0:N}", CType(Me.txtTotalRentAmount.Text, Double) + CType(Me.txtTotalServiceAmount.Text, Double))
+
+            ViewState("StatusID") = Me.ddlStatus.SelectedValue
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Prepared_By_ID")) Then
+                Me.ddlPreparedBy.Items.Clear()
+                Me.ddlPreparedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Prepared_EMP_Name"), ds.Tables(0).Rows(0)("Prepared_By_ID")))
+                Me.txtPreparedDate.Text = Format(ds.Tables(0).Rows(0)("Prepared_Date"), "dd/MM/yyyy hh:mm tt")
+                ''Me.txtPreparedComment.Text = IIf(dtMaster.Rows(0).IsNull("Prepared_Comment"), "", dtMaster.Rows(0)("Prepared_Comment")) ''change check all comments 
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Modified_By_ID")) Then
+                Me.ddlModifiedBy.Items.Clear()
+                Me.ddlModifiedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Modified_Emp_Name"), ds.Tables(0).Rows(0)("Modified_By_ID")))
+                Me.txtModifiedDate.Text = Format(ds.Tables(0).Rows(0)("Modified_Date"), "dd/MM/yyyy hh:mm tt")
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Status_Changed_By_ID")) Then
+                Me.ddlStatusChangedBy.Items.Clear()
+                Me.ddlStatusChangedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Status_Changed_Emp_Name"), ds.Tables(0).Rows(0)("Status_Changed_By_ID")))
+                Me.txtStatusChangedDate.Text = Format(ds.Tables(0).Rows(0)("Status_Changed_Date"), "dd/MM/yyyy hh:mm tt")
+            End If
+
+            'it's required to show grid footer before grid bind
+            If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), SISFormID, "CanEdit") And Request.QueryString("SentTo") = User.Identity.Name Then
+                If ds.Tables(0).Rows(0).IsNull("Service_Invoice_ID") Or ds.Tables(0).Rows(0)("Service_Invoice_ID") Is Nothing Then
+                    'if any user has edit right, can edit till creation of Service Invoice
+                    Me.gvAttachmentDetail.ShowFooter = True
+                    Me.gvServiceInvoiceSourceSourceDetail.ShowFooter = True
+                    Me.gvServiceInvoiceSourceRentalLinkDetail.ShowFooter = True
+                Else
+                    Me.gvAttachmentDetail.ShowFooter = False
+                    Me.gvServiceInvoiceSourceSourceDetail.ShowFooter = False
+                    Me.gvServiceInvoiceSourceRentalLinkDetail.ShowFooter = False
+                End If
+            Else
+                Me.gvAttachmentDetail.ShowFooter = False
+                Me.gvServiceInvoiceSourceSourceDetail.ShowFooter = False
+                Me.gvServiceInvoiceSourceRentalLinkDetail.ShowFooter = False
+            End If
+
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable") = ds.Tables(1)
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable") = ds.Tables(2)
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = ds.Tables(3)
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = ds.Tables(4)
+
+            Me.LoadServiceInvoiceSourceSourceDetail(ds.Tables(1))
+
+            Me.gvServiceInvoiceSourceRentalItemDetail.DataSource = ds.Tables(2)
+            Me.gvServiceInvoiceSourceRentalItemDetail.DataBind()
+
+            Me.gvServiceInvoiceSourceRentalLinkDetail.DataSource = ds.Tables(3)
+            Me.gvServiceInvoiceSourceRentalLinkDetail.DataBind()
+
+            Me.gvServiceInvoiceSourceServiceLinkDetail.DataSource = ds.Tables(4)
+            Me.gvServiceInvoiceSourceServiceLinkDetail.DataBind()
+
+            Me.gvForwardSummary.Visible = True
+            Me.gvForwardSummary.DataSource = ds.Tables(5)
+            Me.gvForwardSummary.DataBind()
+
+            Me.fillGVAttachmentDetail()
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = "The record couldn't be fetched!"
+            Exit Sub
+        End If
+    End Sub
+
+    Public Sub LoadSignatories(ByVal ds As DataSet)
+
+        If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), SISFormID, "CanEdit") = True And Request.QueryString("SentTo") = User.Identity.Name Then
+            If ds.Tables(0).Rows(0).IsNull("Service_Invoice_ID") Or ds.Tables(0).Rows(0)("Service_Invoice_ID") Is Nothing Then
+                'if any user has edit right, can edit till creation of Service Invoice
+                Me.SetControlsEnableStatus(True)
+            End If
+
+            Me.ddlModifiedBy.Items.Clear()
+            Me.ddlModifiedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+            Me.txtModifiedDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+            Me.ddlModifiedBy.Enabled = True
+        End If
+
+        If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), SISFormID, "CanChangeStatus") = True Then
+            Me.ddlStatus.Enabled = True
+        Else
+            Me.ddlStatus.Enabled = False
+        End If
+
+        If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), SISFormID, "CanView") = True Then
+            If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), SISFormID, "CanEdit") = False Then
+                ViewState("isForwardOnly") = 1
+            End If
+        End If
+    End Sub
+
+    Public Function fillddlDurationType() As DataTable
+        Return CType(Session("DurationType"), DataTable)
+    End Function
+
+    Public Function fillddlLink() As DataTable
+        Return CType(Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable"), DataTable)
+    End Function
+
+    Public Function fillddlServiceLink() As DataTable
+        Return CType(Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable"), DataTable)
+    End Function
+
+#End Region
+
+#Region "Events"
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        ServiceInvoiceSourceBO = New ServiceInvoiceSourceBusinessObject
+        If Not Page.IsPostBack Then
+            Session("UserName") = User.Identity.Name
+            If Session("InvoicingUserRights") Is Nothing Then
+                Dim userBO As New LoginBusinessObject()
+                Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Invoicing)
+                If rst.IsSuccessful Then
+                    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                        Session("InvoicingUserRights") = rst.ResultSet.Tables(0)
+                        'Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
+                    Else
+                        Alert.Show("You aren't allowed to access the page!")
+                        Response.Redirect("../default.aspx", True)
+                    End If
+                End If
+            End If
+            If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), SISFormID, "CanView") = False Then
+                Response.Write("<Script Language=JavaScript>alert('You don't have view rights of this form!')</Script>")
+                Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+            End If
+
+            Me.SetControlsEnableStatus(False)
+            Me.SetSignatoriesEnableStatus(False)
+
+            If Request.QueryString("OperationMode") = "Add" Then
+                If Not Me.ddlPreparedBy.Items.Count > 0 Then
+                    If UtilityMethods.IsRightAllowed(Session("InvoicingUserRights"), SISFormID, "CanPrepare") Then
+                        Me.ddlPreparedBy.Items.Clear()
+                        Me.ddlPreparedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+                        Me.txtPreparedDate.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+                        Me.ddlPreparedBy.Enabled = True
+                        'Me.txtPreparedComment.ReadOnly = False
+                        Me.txtTransactionDate.Text = Format(DateTime.Now, "dd/MM/yyyy")
+
+                        Me.SetControlsEnableStatus(True)
+                        Me.LoadStartupData()
+
+                        Dim rnd As New Random()
+                        Me.txtTransactionID.Text = "newSIS" + rnd.Next(1000, 99999999).ToString()
+
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable") = CreateServiceInvoiceSourceSourceDetailTable()
+                        Me.LoadServiceInvoiceSourceSourceDetail(Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable"))
+
+                        ' to avoid null error while saving if dont load items or other items
+                        Dim _dtTemp As New DataTable
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable") = _dtTemp
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = _dtTemp
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = _dtTemp
+                    Else
+                        ' No Prepare right
+                        Response.Write("<Script Language=JavaScript>alert('You aren't allowed to create a Service Invoice Source!')</Script>")
+                        Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    End If
+                End If
+            End If
+
+            If Request.QueryString("OperationMode") = "Edit" Then
+                Dim rst As Result
+
+                'here load all data
+                Dim _TransactionID As String = Request.QueryString("SISTransactionID") 'if calling from other Forms
+
+                If _TransactionID <> Nothing Then
+                    rst = Me.ServiceInvoiceSourceBO.GetServiceInvoiceSourceData(_TransactionID)
+                Else
+                    rst = Me.ServiceInvoiceSourceBO.GetServiceInvoiceSourceData(CType(Request.QueryString("ServiceInvoiceSourceID"), Long))
+                End If
+
+                If rst.IsSuccessful Then
+                    Me.LoadStartupData()
+                    Me.LoadServiceInvoiceSourceData(rst.ResultSet)
+
+                    If Not Request.QueryString("SentTo") = User.Identity.Name Then
+                        ViewState("isForwardOnly") = 1
+                        Me.SetControlsEnableStatus(False)
+                    End If
+
+                    If Not ViewState("isForwardOnly") = 1 Then
+                        LoadSignatories(rst.ResultSet)
+                    End If
+
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = rst.Message
+                End If
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvServiceInvoiceSourceSourceDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+
+        If e.CommandName.Equals("Add") Then
+
+            Dim txtSourceRefID As TextBox = DirectCast(Me.gvServiceInvoiceSourceSourceDetail.FooterRow.FindControl("txtSourceRefIDAdd"), TextBox)
+            Dim rfvSourceRefID As RequiredFieldValidator = DirectCast(Me.gvServiceInvoiceSourceSourceDetail.FooterRow.FindControl("rfvSourceRefIDAdd"), RequiredFieldValidator)
+            rfvSourceRefID.Enabled = True
+
+            Page.Validate()
+            If Page.IsValid Then
+
+                Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable")
+
+                If Me.gvServiceInvoiceSourceSourceDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                Dim rst As Result = ServiceInvoiceSourceBO.VerifySourceCustomer(txtSourceRefID.Text.Trim)
+
+                If rst.IsSuccessful Then
+                    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                        If dt.Rows.Count = 0 Then
+                            Me.ddlCustomer.Items.Clear()
+                            Me.ddlCustomer.DataSource = rst.ResultSet.Tables(0)
+                            Me.ddlCustomer.DataValueField = "CustomerID"
+                            Me.ddlCustomer.DataTextField = "CustomerName"
+                            Me.ddlCustomer.DataBind()
+                            Me.lblerror.Text = ""
+                        Else
+                            If Me.ddlCustomer.SelectedValue <> rst.ResultSet.Tables(0).Rows(0)("CustomerID") Then
+                                Me.lblerror.Visible = True
+                                Me.lblerror.Text = "Error: The IGR No. is invalid because the customer is not same!"
+                                Exit Sub
+                            Else
+                                Me.lblerror.Text = ""
+                            End If
+                        End If
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = "Error: The IGR No. is invalid or inactive or not approved!"
+                        Exit Sub
+                    End If
+                Else
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = rst.Message
+                    Exit Sub
+                End If
+
+                Dim dr As DataRow = dt.NewRow()
+
+                dr("Service_Invoice_Source_Source_Detail_ID") = ViewState("ServiceInvoiceSourceSourceDetailID") + 1
+                dr("Source_Ref_ID") = txtSourceRefID.Text.Trim
+
+                dt.Rows.Add(dr)
+                dt.AcceptChanges()
+
+                ViewState("ServiceInvoiceSourceSourceDetailID") = ViewState("ServiceInvoiceSourceSourceDetailID") + 1
+                Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable") = dt
+
+                Me.gvServiceInvoiceSourceSourceDetail.DataSource = dt
+                Me.gvServiceInvoiceSourceSourceDetail.DataBind()
+
+            End If
+        End If
+    End Sub
+
+    Protected Sub gvServiceInvoiceSourceSourceDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs)
+
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable")
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable") = dt
+        Me.LoadServiceInvoiceSourceSourceDetail(dt)
+
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+        Dim rst As Result
+        Dim fileName As String
+
+        If e.CommandName.Equals("Add") Then
+            Dim fuAttachment As FileUpload = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("fuAttachmentAdd"), FileUpload)
+            Dim rfvAttachment As RequiredFieldValidator = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("rfvAttachmentAdd"), RequiredFieldValidator)
+            rfvAttachment.Enabled = True
+
+            Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+            Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
+            Page.Validate()
+            If Page.IsValid = True Then
+                Me.ServiceInvoiceSourceBO.ServiceInvoiceSourceID = ViewState("ServiceInvoiceSourceID")
+                Me.ServiceInvoiceSourceBO.AttachmentRefNo = txtAttachmentRefNo.Text.Trim
+
+                If fuAttachment.HasFile Then
+                    'set filename= "-SVF.doc" AttachmentDetailID will be set in SP after insert
+                    fileName = System.IO.Path.GetExtension(fuAttachment.PostedFile.FileName) ''check again
+                    Me.ServiceInvoiceSourceBO.Attachment = fileName
+                    Me.ServiceInvoiceSourceBO.TransactionID = String.Concat(companyid, "-", Me.txtTransactionID.Text.Trim)
+
+                    rst = Me.ServiceInvoiceSourceBO.InsertAttachmentRecord()
+
+                    If rst.IsSuccessful Then
+
+                        fileName = String.Concat(companyid, "-", Me.txtTransactionID.Text & "-" & rst.Identity & "-" & fileName)
+                        Dim SaveLocation As String = Server.MapPath("~/Invoicing/ServiceInvoiceSourceAttachment") & "\" & fileName
+                        fuAttachment.PostedFile.SaveAs(SaveLocation)
+
+                        Me.lblerror.Visible = False
+                        Me.lblerror.Text = ""
+                        Me.gvAttachmentDetail.EditIndex = -1
+                        Me.fillGVAttachmentDetail()
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                    End If
+
+                Else
+                    Response.Write("<Script Language=JavaScript>alert('Please select a file to upload!')</Script>")
+                    Exit Sub
+                End If
+            End If
+        End If
+
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewEditEventArgs)
+        Me.gvAttachmentDetail.ShowFooter = False
+        Me.gvAttachmentDetail.EditIndex = e.NewEditIndex
+        Me.fillGVAttachmentDetail()
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewUpdateEventArgs)
+        Dim rst As Result
+
+        Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.Rows(e.RowIndex).FindControl("txtAttachmentRefNoEdit"), TextBox)
+
+        Me.ServiceInvoiceSourceBO.ServiceInvoiceSourceAttachmentDetailID = Me.gvAttachmentDetail.DataKeys(e.RowIndex).Values(0).ToString()
+        Me.ServiceInvoiceSourceBO.ServiceInvoiceSourceID = ViewState("ServiceInvoiceSourceID")
+        Me.ServiceInvoiceSourceBO.AttachmentRefNo = txtAttachmentRefNo.Text
+
+        rst = Me.ServiceInvoiceSourceBO.UpdateAttachmentRecord()
+
+        If rst.IsSuccessful Then
+            Me.lblerror.Visible = False
+            Me.lblerror.Text = ""
+            Me.gvAttachmentDetail.ShowFooter = True
+            Me.gvAttachmentDetail.EditIndex = -1
+            Me.fillGVAttachmentDetail()
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs)
+        Me.gvAttachmentDetail.ShowFooter = True
+        Me.gvAttachmentDetail.EditIndex = -1
+        Me.fillGVAttachmentDetail()
+    End Sub
+
+    Protected Sub gvAttachmentDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs)
+        Dim rst As Result
+
+        'Dim hlAttachmentView As HyperLink = DirectCast(Me.gvAttachmentDetail.Rows(e.RowIndex).FindControl("hlAttachmentView"), HyperLink)
+
+        Dim fileName As String = Me.gvAttachmentDetail.Rows(e.RowIndex).Cells(5).Text
+        Me.ServiceInvoiceSourceBO.ServiceInvoiceSourceAttachmentDetailID = Me.gvAttachmentDetail.DataKeys(e.RowIndex).Values(0).ToString()
+        rst = Me.ServiceInvoiceSourceBO.DeleteAttachmentRecord()
+
+        If rst.IsSuccessful Then
+            System.IO.File.Delete(Server.MapPath("../ServiceInvoiceSourceAttachment") & "\" & fileName) 'deleting file
+
+            Me.lblerror.Visible = False
+            Me.lblerror.Text = ""
+            Me.gvAttachmentDetail.ShowFooter = True
+            Me.gvAttachmentDetail.EditIndex = -1
+            Me.fillGVAttachmentDetail()
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+    End Sub
+
+    Protected Sub btnSubmit_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim rst As Result
+        Try
+            If Request.QueryString("OperationMode") = "Add" Then
+                Me.SetMasterValidatorsEnableStatus(True)
+                Page.Validate()
+
+                If Page.IsValid = True Then
+                    If VerifyRentalLinkPeriod() = False Then
+                        Exit Sub
+                    End If
+                    If VerifyServiceLinkPeriod() = False Then
+                        Exit Sub
+                    End If
+
+                    PopulateBusinessObject(Me.ServiceInvoiceSourceBO)
+                    rst = Me.ServiceInvoiceSourceBO.InsertRecord(Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable"), Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable"), Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable"), Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable"), User.Identity.Name, SISFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = Nothing
+
+                        Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel34, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+                        Response.Redirect("ServiceInvoiceSourceList.aspx")
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return
+                    End If
+                End If
+            End If
+
+            If Request.QueryString("OperationMode") = "Edit" Then
+
+                If ViewState("isForwardOnly") = 1 Then
+                    If Request.QueryString("ServiceInvoiceSourceID") Is Nothing Then
+                        Response.Write("<Script Language=JavaScript>alert('Couldn't find Service Invoice Source ID in Query String!')</Script>")
+                        Exit Sub
+                    End If
+
+                    rst = Me.ServiceInvoiceSourceBO.InsertForwardRecord(User.Identity.Name, Request.QueryString("ServiceInvoiceSourceID"), SISFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Response.Redirect("ServiceInvoiceSourceList.aspx")
+                        Return
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Exit Sub
+                    End If
+                End If
+
+                Me.SetMasterValidatorsEnableStatus(True)
+                Page.Validate()
+
+                If Page.IsValid = True Then
+                    If VerifyRentalLinkPeriod() = False Then
+                        Exit Sub
+                    End If
+                    If VerifyServiceLinkPeriod() = False Then
+                        Exit Sub
+                    End If
+
+                    PopulateBusinessObject(Me.ServiceInvoiceSourceBO)
+                    rst = Me.ServiceInvoiceSourceBO.UpdateRecord(Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable"), Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable"), Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable"), Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable"), User.Identity.Name, SISFormID, Me.ddlSendTo.SelectedValue, Me.txtSendingReason.Text)
+
+                    If rst.IsSuccessful Then
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = Nothing
+                        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = Nothing
+
+                        Web.UI.ScriptManager.RegisterStartupScript(Me.UpdatePanel34, Me.GetType(), "click", "alert('The record has been saved successfully!')", True)
+                        Response.Redirect("ServiceInvoiceSourceList.aspx")
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return
+                    End If
+                End If
+            End If
+
+        Catch ex As Exception
+            Me.lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Protected Sub btnLoadRentalItems_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+
+        If Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable") Is Nothing Then
+            Dim _dtTemp As New DataTable
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable") = _dtTemp
+        End If
+
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable")
+        Dim str, SourceRefID As String
+        SourceRefID = "a"
+
+        For r As Integer = 0 To dt.Rows.Count - 1
+            str = dt.Rows(r)("Source_Ref_ID")
+            SourceRefID = SourceRefID & "," & str
+        Next
+
+        Dim rst As Result = ServiceInvoiceSourceBO.GetSourceRentalItemDetailData(SourceRefID)
+
+        If rst.IsSuccessful Then
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable") = rst.ResultSet.Tables(0)
+
+            Me.gvServiceInvoiceSourceRentalItemDetail.Visible = True
+            Me.gvServiceInvoiceSourceRentalItemDetail.DataSource = rst.ResultSet.Tables(0)
+            Me.gvServiceInvoiceSourceRentalItemDetail.DataBind()
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+
+    End Sub
+
+    Protected Sub btnDeleteRentalItems_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable")
+
+        For Each row As GridViewRow In Me.gvServiceInvoiceSourceRentalItemDetail.Rows
+            Dim chkDelete As CheckBox = CType(row.FindControl("chkDeleteRentalItem"), CheckBox)
+
+            If chkDelete.Checked = True Then
+                dt.Rows(row.RowIndex).Delete()
+            End If
+        Next
+
+        dt.AcceptChanges()
+        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable") = dt
+        Me.gvServiceInvoiceSourceRentalItemDetail.Visible = True
+        Me.gvServiceInvoiceSourceRentalItemDetail.DataSource = dt
+        Me.gvServiceInvoiceSourceRentalItemDetail.DataBind()
+
+    End Sub
+
+    Protected Sub btnLoadRentalLinkDetail_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+
+        If Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") Is Nothing Then
+            Dim _dtTemp As New DataTable
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = _dtTemp
+        End If
+
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable")
+        Dim str, SourceRefID As String
+        SourceRefID = "a"
+
+        For r As Integer = 0 To dt.Rows.Count - 1
+            str = dt.Rows(r)("Source_Ref_ID")
+            SourceRefID = SourceRefID & "," & str
+        Next
+
+        Dim rst As Result = ServiceInvoiceSourceBO.GetSourceRentalLinkDetailData(SourceRefID)
+
+        If rst.IsSuccessful Then
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = rst.ResultSet.Tables(0)
+
+            Me.gvServiceInvoiceSourceRentalLinkDetail.ShowFooter = True
+            Me.gvServiceInvoiceSourceRentalLinkDetail.DataSource = rst.ResultSet.Tables(0)
+            Me.gvServiceInvoiceSourceRentalLinkDetail.DataBind()
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+
+    End Sub
+
+    Protected Sub btnDeleteRentalLink_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable")
+
+        For Each row As GridViewRow In Me.gvServiceInvoiceSourceRentalLinkDetail.Rows
+            Dim chkDelete As CheckBox = CType(row.FindControl("chkDeleteRentalLink"), CheckBox)
+
+            If chkDelete.Checked = True Then
+                dt.Rows(row.RowIndex).Delete()
+            End If
+        Next
+
+        dt.AcceptChanges()
+        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = dt
+        Me.gvServiceInvoiceSourceRentalLinkDetail.Visible = True
+        Me.gvServiceInvoiceSourceRentalLinkDetail.DataSource = dt
+        Me.gvServiceInvoiceSourceRentalLinkDetail.DataBind()
+
+    End Sub
+
+    Protected Sub gvServiceInvoiceSourceRentalLinkDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+        If e.CommandName.Equals("Add") Then
+
+            Dim ddlRentalLink As DropDownList = DirectCast(Me.gvServiceInvoiceSourceRentalLinkDetail.FooterRow.FindControl("ddlRentalLinkAdd"), DropDownList)
+
+            Page.Validate()
+            If Page.IsValid Then
+                Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable")
+
+                If Me.gvServiceInvoiceSourceRentalLinkDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                Dim dr2() As DataRow = dt.Select("Project_Completion_ID='" + ddlRentalLink.SelectedValue + "'")
+
+                If dr2.Length > 0 Then
+                    Dim dr As DataRow = dt.NewRow()
+
+                    'dr("Service_Invoice_Source_Rental_Link_Detail_ID") = Nothing 'ViewState("ServiceInvoiceSourceRentalLinkDetailID") + 1
+                    dr("SNO") = dt.Rows(dt.Rows.Count - 1)("SNO") + 1
+                    dr("Project_Completion_ID") = ddlRentalLink.SelectedValue
+                    dr("Invoice_Generation_Request_ID") = dr2(0)("Invoice_Generation_Request_ID")
+                    dr("IGR_Transaction_ID") = dr2(0)("IGR_Transaction_ID")
+                    dr("Service_Name") = dr2(0)("Service_Name")
+                    dr("Link_Name") = dr2(0)("Link_Name")
+                    dr("Project_Completion_Date") = dr2(0)("Project_Completion_Date")
+                    dr("Rental_Invoice_Start_Date") = DateTime.Parse(dr2(0)("Rental_Invoice_End_Date")).AddDays(1)
+
+                    'dr("Data_Rate_Per_Link") = dr2(0)("Data_Rate_Per_Link")
+                    dr("Rental_Duration_Type_ID") = dr2(0)("Rental_Duration_Type_ID")
+                    dr("Rental_Invoice_Duration") = dr2(0)("Rental_Invoice_Duration")
+                    dr("Rent_Amount") = dr2(0)("Rent_Amount")
+                    dr("Total_Rent_Amount") = "0.00"
+
+                    dt.Rows.Add(dr)
+                    dt.AcceptChanges()
+
+                    'ViewState("ServiceInvoiceSourceRentalLinkDetailID") = ViewState("ServiceInvoiceSourceRentalLinkDetailID") + 1
+                End If
+
+                Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = dt
+
+                Me.gvServiceInvoiceSourceRentalLinkDetail.DataSource = dt
+                Me.gvServiceInvoiceSourceRentalLinkDetail.DataBind()
+
+            End If
+        End If
+    End Sub
+
+    Protected Sub btnCalculateRentalLinkDetailAmount_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Me.CalculateTotalRentAmount()
+        'Dim dtServiceInvoiceSourceRentalLinkDetail As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable")
+
+        'Me.gvServiceInvoiceSourceRentalLinkDetail.DataSource = dtServiceInvoiceSourceRentalLinkDetail
+        'Me.gvServiceInvoiceSourceRentalLinkDetail.DataBind()
+    End Sub
+
+    Private Function CalculateTotalRentAmount() As Boolean
+
+        Dim dr As GridViewRow
+        Dim txtRentAmount, txtRentalInvoiceDuration, txtRentalDescription, txtRentalInvoiceStartDate As TextBox
+        Dim sa, gridTotal, duration As Double
+        Dim ddlDurationType As DropDownList
+        Dim sDate, eDate As DateTime
+        Dim revRentalInvoiceDuration, revRentalInvoiceStartDate, revRentAmount As RegularExpressionValidator
+        Dim rfvRentalDurationType, rfvRentalInvoiceDuration, rfvRentAmount, rfvRentalInvoiceStartDate As RequiredFieldValidator
+
+        Dim dtServiceInvoiceSourceRentalLinkDetail As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable")
+
+        If Not dtServiceInvoiceSourceRentalLinkDetail Is Nothing Then
+            For Each dr In Me.gvServiceInvoiceSourceRentalLinkDetail.Rows
+
+                txtRentalDescription = DirectCast(dr.FindControl("txtRentalDescription"), TextBox)
+                ddlDurationType = DirectCast(dr.FindControl("ddlRentalDurationType"), DropDownList)
+                txtRentalInvoiceDuration = DirectCast(dr.FindControl("txtRentalInvoiceDuration"), TextBox)
+                txtRentalInvoiceStartDate = DirectCast(dr.FindControl("txtRentalInvoiceStartDate"), TextBox)
+                txtRentAmount = DirectCast(dr.FindControl("txtRentAmount"), TextBox)
+
+                rfvRentalDurationType = DirectCast(dr.FindControl("rfvRentalDurationType"), RequiredFieldValidator)
+                revRentalInvoiceDuration = DirectCast(dr.FindControl("revRentalInvoiceDuration"), RegularExpressionValidator)
+                rfvRentalInvoiceDuration = DirectCast(dr.FindControl("rfvRentalInvoiceDuration"), RequiredFieldValidator)
+                revRentalInvoiceStartDate = DirectCast(dr.FindControl("revRentalInvoiceStartDate"), RegularExpressionValidator)
+                rfvRentalInvoiceStartDate = DirectCast(dr.FindControl("rfvRentalInvoiceStartDate"), RequiredFieldValidator)
+                revRentAmount = DirectCast(dr.FindControl("revRentAmount"), RegularExpressionValidator)
+                rfvRentAmount = DirectCast(dr.FindControl("rfvRentAmount"), RequiredFieldValidator)
+                rfvRentalDurationType.Enabled = True
+                revRentalInvoiceDuration.Enabled = True
+                rfvRentalInvoiceDuration.Enabled = True
+                revRentalInvoiceStartDate.Enabled = True
+                rfvRentalInvoiceStartDate.Enabled = True
+                revRentAmount.Enabled = True
+                rfvRentAmount.Enabled = True
+
+                Page.Validate()
+                If Page.IsValid = True Then
+
+                    If Double.TryParse(txtRentAmount.Text.Trim(), sa) = False Then
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = "Rent Amount at S.No. " & dr.Cells(1).Text & " is invalid!"
+                        Return False
+                    Else
+                        Me.lblerror.Text = ""
+                    End If
+
+                    Dim dr2() As DataRow
+                    dr2 = dtServiceInvoiceSourceRentalLinkDetail.Select("SNO='" + dr.Cells(1).Text.Trim() + "'")
+                    ' And Link_Name = '" + dr.Cells(4).Text.Trim() + 
+
+                    If dr2.Length > 0 Then
+                        dr2(0)("Rental_Description") = txtRentalDescription.Text.Trim
+                        dr2(0)("Rental_Duration_Type_ID") = IIf(ddlDurationType.SelectedValue = "", DBNull.Value, ddlDurationType.SelectedValue)
+                        dr2(0)("Rental_Invoice_Duration") = IIf(txtRentalInvoiceDuration.Text.Trim = "", DBNull.Value, txtRentalInvoiceDuration.Text.Trim)
+                        dr2(0)("Rent_Amount") = sa
+
+                        sDate = DateTime.Parse(UtilityMethods.GetMDYFormat(txtRentalInvoiceStartDate.Text.Trim))
+
+                        If ddlDurationType.SelectedValue <> "" Then
+                            If Double.TryParse(txtRentalInvoiceDuration.Text.Trim(), duration) Then
+
+                                If ddlDurationType.SelectedValue = 1 Then
+                                    eDate = sDate.AddDays(duration - 1)
+
+                                ElseIf ddlDurationType.SelectedValue = 2 Then
+                                    eDate = sDate.AddMonths(duration).AddDays(-1)
+                                End If
+
+                                dr2(0)("Rental_Invoice_Start_Date") = sDate
+                                dr2(0)("Rental_Invoice_End_Date") = eDate
+                                dr2(0)("Total_Rent_Amount") = sa * duration
+
+                            End If
+                        Else
+                            dr2(0)("Rental_Invoice_Start_Date") = sDate
+                            dr2(0)("Rental_Invoice_End_Date") = DBNull.Value
+                            dr2(0)("Total_Rent_Amount") = sa
+                        End If
+
+                        gridTotal = gridTotal + CType(dr2(0)("Total_Rent_Amount"), Double)
+                    End If
+                End If
+            Next
+
+            dtServiceInvoiceSourceRentalLinkDetail.AcceptChanges()
+
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = dtServiceInvoiceSourceRentalLinkDetail
+            Me.gvServiceInvoiceSourceRentalLinkDetail.DataSource = dtServiceInvoiceSourceRentalLinkDetail
+            Me.gvServiceInvoiceSourceRentalLinkDetail.DataBind()
+
+            Me.txtTotalRentAmount.Text = String.Format("{0:N}", gridTotal)
+            Me.txtTotalAmount.Text = String.Format("{0:N}", CType(Me.txtTotalRentAmount.Text, Double) + CType(Me.txtTotalServiceAmount.Text, Double))
+        End If
+
+        Return True
+
+    End Function
+
+    Protected Sub gvServiceInvoiceSourceServiceLinkDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs)
+        If e.CommandName.Equals("Add") Then
+
+            Dim ddlServiceLink As DropDownList = DirectCast(Me.gvServiceInvoiceSourceServiceLinkDetail.FooterRow.FindControl("ddlServiceLinkAdd"), DropDownList)
+
+            Page.Validate()
+            If Page.IsValid Then
+                Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable")
+
+                If Me.gvServiceInvoiceSourceServiceLinkDetail.Rows(0).Visible = False Then
+                    dt.Rows.Clear()
+                End If
+
+                Dim dr2() As DataRow = dt.Select("Project_Completion_ID='" + ddlServiceLink.SelectedValue + "'")
+
+                If dr2.Length > 0 Then
+                    Dim dr As DataRow = dt.NewRow()
+
+                    'dr("Service_Invoice_Source_Rental_Link_Detail_ID") = Nothing 'ViewState("ServiceInvoiceSourceRentalLinkDetailID") + 1
+                    dr("SNO") = dt.Rows(dt.Rows.Count - 1)("SNO") + 1
+                    dr("Project_Completion_ID") = ddlServiceLink.SelectedValue
+                    dr("Invoice_Generation_Request_ID") = dr2(0)("Invoice_Generation_Request_ID")
+                    dr("IGR_Transaction_ID") = dr2(0)("IGR_Transaction_ID")
+                    dr("Other_Service_Name") = dr2(0)("Other_Service_Name")
+                    dr("Link_Name") = dr2(0)("Link_Name")
+                    dr("Quantity") = dr2(0)("Quantity")
+                    ''dr("Project_Completion_Date") = dr2(0)("Project_Completion_Date")
+                    dr("Service_Invoice_Start_Date") = DateTime.Parse(dr2(0)("Service_Invoice_End_Date")).AddDays(1)
+
+                    'dr("Data_Rate_Per_Link") = dr2(0)("Data_Rate_Per_Link")
+                    dr("Service_Duration_Type_ID") = dr2(0)("Service_Duration_Type_ID")
+                    dr("Service_Invoice_Duration") = dr2(0)("Service_Invoice_Duration")
+                    dr("Service_Amount") = dr2(0)("Service_Amount")
+                    dr("Total_Service_Amount") = "0.00"
+
+                    dt.Rows.Add(dr)
+                    dt.AcceptChanges()
+
+                    'ViewState("ServiceInvoiceSourceRentalLinkDetailID") = ViewState("ServiceInvoiceSourceRentalLinkDetailID") + 1
+                End If
+
+                Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = dt
+
+                Me.gvServiceInvoiceSourceServiceLinkDetail.DataSource = dt
+                Me.gvServiceInvoiceSourceServiceLinkDetail.DataBind()
+
+            End If
+        End If
+    End Sub
+
+    Protected Sub btnLoadServiceLinkDetail_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+
+        If Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") Is Nothing Then
+            Dim _dtTemp As New DataTable
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = _dtTemp
+        End If
+
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable")
+        Dim str, SourceRefID As String
+        SourceRefID = "a"
+
+        For r As Integer = 0 To dt.Rows.Count - 1
+            str = dt.Rows(r)("Source_Ref_ID")
+            SourceRefID = SourceRefID & "," & str
+        Next
+
+        Dim rst As Result = ServiceInvoiceSourceBO.GetSourceServiceLinkDetailData(SourceRefID)
+
+        If rst.IsSuccessful Then
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = rst.ResultSet.Tables(0)
+
+            Me.gvServiceInvoiceSourceServiceLinkDetail.Visible = True
+            Me.gvServiceInvoiceSourceServiceLinkDetail.DataSource = rst.ResultSet.Tables(0)
+            Me.gvServiceInvoiceSourceServiceLinkDetail.DataBind()
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+    End Sub
+
+    Protected Sub btnDeleteServiceLink_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+
+        Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable")
+
+        For Each row As GridViewRow In Me.gvServiceInvoiceSourceServiceLinkDetail.Rows
+            Dim chkDelete As CheckBox = CType(row.FindControl("chkDeleteServiceLink"), CheckBox)
+
+            If chkDelete.Checked = True Then
+                dt.Rows(row.RowIndex).Delete()
+            End If
+        Next
+
+        dt.AcceptChanges()
+
+        Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = dt
+        Me.gvServiceInvoiceSourceServiceLinkDetail.Visible = True
+        Me.gvServiceInvoiceSourceServiceLinkDetail.DataSource = dt
+        Me.gvServiceInvoiceSourceServiceLinkDetail.DataBind()
+
+    End Sub
+
+    Protected Sub btnCalculateServiceLinkDetailAmount_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Me.CalculateTotalServiceAmount()
+
+        'Dim dtServiceInvoiceSourceServiceLinkDetail As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable")
+        'Me.gvServiceInvoiceSourceServiceLinkDetail.DataSource = dtServiceInvoiceSourceServiceLinkDetail
+        'Me.gvServiceInvoiceSourceServiceLinkDetail.DataBind()
+    End Sub
+
+    Private Function CalculateTotalServiceAmount() As Boolean
+
+        Dim dr As GridViewRow
+        Dim txtServiceInvoiceStartDate, txtServiceAmount, txtServiceInvoiceDuration, txtServiceDescription As TextBox
+        Dim sa, duration, gridTotal As Double
+        Dim ddlDurationType As DropDownList
+        Dim sDate, eDate As DateTime
+        Dim revServiceInvoiceDuration, revServiceInvoiceStartDate, revServiceAmount As RegularExpressionValidator
+        Dim rfvServiceAmount As RequiredFieldValidator
+
+        Dim dtServiceInvoiceSourceServiceLinkDetail As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable")
+
+        If Not dtServiceInvoiceSourceServiceLinkDetail Is Nothing Then
+            For Each dr In Me.gvServiceInvoiceSourceServiceLinkDetail.Rows
+
+                txtServiceDescription = DirectCast(dr.FindControl("txtServiceDescription"), TextBox)
+                ddlDurationType = DirectCast(dr.FindControl("ddlServiceDurationType"), DropDownList)
+                txtServiceInvoiceDuration = DirectCast(dr.FindControl("txtServiceInvoiceDuration"), TextBox)
+                txtServiceInvoiceStartDate = DirectCast(dr.FindControl("txtServiceInvoiceStartDate"), TextBox)
+                txtServiceAmount = DirectCast(dr.FindControl("txtServiceAmount"), TextBox)
+
+                revServiceInvoiceDuration = DirectCast(dr.FindControl("revServiceInvoiceDuration"), RegularExpressionValidator)
+                revServiceInvoiceStartDate = DirectCast(dr.FindControl("revServiceInvoiceStartDate"), RegularExpressionValidator)
+                revServiceAmount = DirectCast(dr.FindControl("revServiceAmount"), RegularExpressionValidator)
+                rfvServiceAmount = DirectCast(dr.FindControl("rfvServiceAmount"), RequiredFieldValidator)
+                revServiceInvoiceDuration.Enabled = True
+                revServiceInvoiceStartDate.Enabled = True
+                revServiceAmount.Enabled = True
+                rfvServiceAmount.Enabled = True
+
+                Page.Validate()
+                If Page.IsValid = True Then
+
+                    If Double.TryParse(txtServiceAmount.Text.Trim(), sa) = False Then
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = "Service Amount at S.No." & dr.Cells(1).Text + " is invalid!"
+                        Return False
+                    Else
+                        Me.lblerror.Text = ""
+                    End If
+
+                    Dim dr2() As DataRow
+                    dr2 = dtServiceInvoiceSourceServiceLinkDetail.Select("SNO='" + dr.Cells(1).Text.Trim() + "'")
+
+                    If dr2.Length > 0 Then
+                        dr2(0)("Service_Description") = txtServiceDescription.Text.Trim
+                        dr2(0)("Service_Duration_Type_ID") = IIf(ddlDurationType.SelectedValue = "", DBNull.Value, ddlDurationType.SelectedValue)
+                        dr2(0)("Service_Invoice_Duration") = IIf(txtServiceInvoiceDuration.Text.Trim = "", DBNull.Value, txtServiceInvoiceDuration.Text.Trim)
+                        dr2(0)("Service_Amount") = sa
+
+                        If ddlDurationType.SelectedValue <> "" Then
+                            sDate = DateTime.Parse(UtilityMethods.GetMDYFormat(txtServiceInvoiceStartDate.Text.Trim))
+
+                            If Double.TryParse(txtServiceInvoiceDuration.Text.Trim(), duration) Then
+
+                                If ddlDurationType.SelectedValue = 1 Then
+                                    eDate = sDate.AddDays(duration - 1)
+
+                                ElseIf ddlDurationType.SelectedValue = 2 Then
+                                    eDate = sDate.AddMonths(duration).AddDays(-1)
+                                End If
+
+                                dr2(0)("Service_Invoice_Start_Date") = sDate
+                                dr2(0)("Service_Invoice_End_Date") = eDate
+                                dr2(0)("Total_Service_Amount") = Math.Round(sa * duration * CType(dr.Cells(7).Text.Trim(), Integer))
+                            End If
+                        Else
+                            dr2(0)("Service_Invoice_Start_Date") = DBNull.Value
+                            dr2(0)("Service_Invoice_End_Date") = DBNull.Value
+                            dr2(0)("Service_Invoice_Duration") = DBNull.Value
+                            dr2(0)("Total_Service_Amount") = (sa * CType(dr.Cells(7).Text.Trim(), Integer))
+                        End If
+
+                        gridTotal = gridTotal + CType(dr2(0)("Total_Service_Amount"), Double)
+                    End If
+                End If
+            Next
+
+            dtServiceInvoiceSourceServiceLinkDetail.AcceptChanges()
+
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = dtServiceInvoiceSourceServiceLinkDetail
+            Me.gvServiceInvoiceSourceServiceLinkDetail.DataSource = dtServiceInvoiceSourceServiceLinkDetail
+            Me.gvServiceInvoiceSourceServiceLinkDetail.DataBind()
+
+            Me.txtTotalServiceAmount.Text = String.Format("{0:N}", gridTotal)
+            Me.txtTotalAmount.Text = String.Format("{0:N}", CType(Me.txtTotalRentAmount.Text, Double) + CType(Me.txtTotalServiceAmount.Text, Double))
+
+            'If Me.gvServiceInvoiceSourceServiceLinkDetail.Rows.Count > 0 Then
+            '    lblTotalServiceGridAmount = DirectCast(Me.gvServiceInvoiceSourceRentalLinkDetail.FooterRow.FindControl("lblTotalServiceGridAmount"), Label)
+            '    lblTotalServiceGridAmount.Text = String.Format("{0:C}", gridTotal).Substring(1)
+            'End If
+        End If
+
+        Return True
+    End Function
+
+    Protected Sub btnLoadInvoicePreviousData_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+
+        Dim rst As Result = ServiceInvoiceSourceBO.GetSourcePreviousInvoiceTransactionData(Me.txtPreviousTransactionID.Text.Trim)
+
+        If rst.IsSuccessful Then
+            Me.ddlCustomer.Items.Clear()
+            If rst.ResultSet.Tables.Count = 0 Then
+                Exit Sub
+            End If
+
+            Dim dt As DataTable = rst.ResultSet.Tables(0)
+            Me.ddlCustomer.Items.Clear()
+            Me.ddlCustomer.Items.Insert(0, New ListItem(dt.Rows(0)("Customer_Name"), dt.Rows(0)("Customer_ID")))
+            Me.txtComment.Text = dt.Rows(0)("Comment")
+            Me.ddlCurrency.SelectedValue = IIf(dt.Rows(0).IsNull("Currency_ID"), 1, dt.Rows(0)("Currency_ID"))
+            Me.txtCustomerPORefNo.Text = IIf(dt.Rows(0).IsNull("Customer_PO_Ref"), "", dt.Rows(0)("Customer_PO_Ref"))
+            Me.txtPaymentDueDuration.Text = IIf(dt.Rows(0).IsNull("Payment_Due_Duration"), 1, dt.Rows(0)("Payment_Due_Duration"))
+            Me.txtTotalRentAmount.Text = String.Format("{0:N}", dt.Rows(0)("Total_Rent_Amount"))
+            Me.txtTotalServiceAmount.Text = String.Format("{0:N}", dt.Rows(0)("Total_Service_Amount"))
+            Me.txtTotalAmount.Text = String.Format("{0:N}", CType(Me.txtTotalRentAmount.Text, Double) + CType(Me.txtTotalServiceAmount.Text, Double))
+
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable") = rst.ResultSet.Tables(1)
+            Me.gvServiceInvoiceSourceSourceDetail.DataSource = rst.ResultSet.Tables(1)
+            Me.gvServiceInvoiceSourceSourceDetail.DataBind()
+
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalItemDetailTable") = rst.ResultSet.Tables(2)
+            Me.gvServiceInvoiceSourceRentalItemDetail.DataSource = rst.ResultSet.Tables(2)
+            Me.gvServiceInvoiceSourceRentalItemDetail.DataBind()
+
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") = rst.ResultSet.Tables(3)
+            Me.gvServiceInvoiceSourceRentalLinkDetail.DataSource = rst.ResultSet.Tables(3)
+            Me.gvServiceInvoiceSourceRentalLinkDetail.DataBind()
+
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") = rst.ResultSet.Tables(4)
+            Me.gvServiceInvoiceSourceServiceLinkDetail.DataSource = rst.ResultSet.Tables(4)
+            Me.gvServiceInvoiceSourceServiceLinkDetail.DataBind()
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+    End Sub
+
+    Protected Sub btnLoadTaskRecurrenceData_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim rst As Result = ServiceInvoiceSourceBO.GetTaskRecurrenceData(Me.txtTaskRecurrenceTransactionID.Text.Trim)
+
+        If rst.IsSuccessful Then
+
+            Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceSourceDetailTable") = rst.ResultSet.Tables(0)
+            Me.gvServiceInvoiceSourceSourceDetail.DataSource = rst.ResultSet.Tables(0)
+            Me.gvServiceInvoiceSourceSourceDetail.DataBind()
+
+            If rst.ResultSet.Tables(1).Rows.Count > 0 Then
+                Me.ddlCustomer.Items.Clear()
+                Me.ddlCustomer.DataSource = rst.ResultSet.Tables(1)
+                Me.ddlCustomer.DataValueField = "CustomerID"
+                Me.ddlCustomer.DataTextField = "CustomerName"
+                Me.ddlCustomer.DataBind()
+            End If
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+        End If
+    End Sub
+
+    Private Function VerifyRentalLinkPeriod() As Boolean
+        Dim rst As Result
+        Dim SISRentalLinkDetailID, InvoiceGenerationRequestID As String
+        Dim RentalInvoiceStartDate, RentalInvoiceEndDate As Date
+        Dim TransactionID As String
+
+        If Not Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable") Is Nothing Then
+            Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceRentalLinkDetailTable")
+
+            For r As Integer = 0 To dt.Rows.Count - 1
+                SISRentalLinkDetailID = IIf(dt.Rows(r).IsNull("Service_Invoice_Source_Rental_Link_Detail_ID"), "", dt.Rows(r)("Service_Invoice_Source_Rental_Link_Detail_ID"))
+                InvoiceGenerationRequestID = dt.Rows(r)("Invoice_Generation_Request_ID")
+                RentalInvoiceStartDate = dt.Rows(r)("Rental_Invoice_Start_Date")
+                RentalInvoiceEndDate = dt.Rows(r)("Rental_Invoice_End_Date")
+
+                'checking in exisitng DataTable
+                Dim dr2() As DataRow = dt.Select("Invoice_Generation_Request_ID=" & InvoiceGenerationRequestID & " And SNO <>'" & dt.Rows(r)("SNO") & "' And ((Rental_Invoice_Start_Date >= '" & RentalInvoiceStartDate & "' And Rental_Invoice_Start_Date <='" & RentalInvoiceEndDate & "') OR (Rental_Invoice_End_Date >= '" & RentalInvoiceStartDate & "' And Rental_Invoice_End_Date <='" & RentalInvoiceEndDate & "') OR ('" & RentalInvoiceStartDate & "' >= Rental_Invoice_Start_Date And '" & RentalInvoiceStartDate & "' <= Rental_Invoice_End_Date) OR ('" & RentalInvoiceEndDate & "' >= Rental_Invoice_Start_Date And '" & RentalInvoiceEndDate & "' <=Rental_Invoice_End_Date))")
+
+                If dr2.Length > 0 Then
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = "Error: Invalid Rental Invoice period entered at S.No." & dr2(0)("SNO") & " for Link: " & dr2(0)("Link_Name") & "!"
+                    Return False
+                    Exit Function
+                End If
+
+                ''checking in Database
+                rst = ServiceInvoiceSourceBO.VerifyRentalLinkPeriod(Me.txtTransactionID.Text.Trim, SISRentalLinkDetailID, InvoiceGenerationRequestID, RentalInvoiceStartDate, RentalInvoiceEndDate)
+
+                If rst.IsSuccessful Then
+                    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                        TransactionID = rst.ResultSet.Tables(0).Rows(0)("Transaction_ID")
+
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = "Error: Invalid Rental Invoice period entered at S.No." & dt.Rows(r)("SNO") & " for Link: " & dt.Rows(r)("Link_Name") & "; " & TransactionID & " is having the same Period!"
+                        Return False
+                        Exit Function
+                    End If
+
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = rst.Message
+                    Return False
+                End If
+            Next
+        End If
+
+        Return True
+    End Function
+
+    Private Function VerifyServiceLinkPeriod() As Boolean
+        Dim rst As Result
+        Dim SISServiceLinkDetailID, InvoiceGenerationRequestID As String
+        Dim ServiceInvoiceStartDate, ServiceInvoiceEndDate As Date
+        Dim OtherServiceID As Integer
+        Dim TransactionID As String
+
+        If Not Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable") Is Nothing Then
+            Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "ServiceInvoiceSourceServiceLinkDetailTable")
+
+            For r As Integer = 0 To dt.Rows.Count - 1
+                If dt.Rows(r).IsNull("Service_Duration_Type_ID") = False Then
+
+                    SISServiceLinkDetailID = dt.Rows(r)("Service_Invoice_Source_Service_Link_Detail_ID")
+                    InvoiceGenerationRequestID = dt.Rows(r)("Invoice_Generation_Request_ID")
+                    ServiceInvoiceStartDate = dt.Rows(r)("Service_Invoice_Start_Date")
+                    ServiceInvoiceEndDate = dt.Rows(r)("Service_Invoice_End_Date")
+                    OtherServiceID = dt.Rows(r)("Other_Service_ID")
+
+                    'checking in exisitng DataTable
+                    Dim dr2() As DataRow = dt.Select("Invoice_Generation_Request_ID=" & InvoiceGenerationRequestID & " And SNO <>'" & dt.Rows(r)("SNO") & "' And Other_Service_ID =" & dt.Rows(r)("Other_Service_ID") & " And ((Service_Invoice_Start_Date >= '" & ServiceInvoiceStartDate & "' And Service_Invoice_Start_Date <='" & ServiceInvoiceEndDate & "') OR (Service_Invoice_End_Date >= '" & ServiceInvoiceStartDate & "' And Service_Invoice_End_Date <='" & ServiceInvoiceEndDate & "') OR ('" & ServiceInvoiceStartDate & "' >= Service_Invoice_Start_Date And '" & ServiceInvoiceStartDate & "' <= Service_Invoice_End_Date) OR ('" & ServiceInvoiceEndDate & "' >= Service_Invoice_Start_Date And '" & ServiceInvoiceEndDate & "' <=Service_Invoice_End_Date))")
+
+                    If dr2.Length > 0 Then
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = "Error: Invalid Service Invoice period entered at S.No." & dr2(0)("SNO") & " for Link: " & dr2(0)("Link_Name") & "!"
+                        Return False
+                        Exit Function
+                    End If
+
+                    'checking in Database
+                    rst = ServiceInvoiceSourceBO.VerifyServiceLinkPeriod(Me.txtTransactionID.Text.Trim, SISServiceLinkDetailID, InvoiceGenerationRequestID, ServiceInvoiceStartDate, ServiceInvoiceEndDate, OtherServiceID)
+
+                    If rst.IsSuccessful Then
+                        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                            TransactionID = rst.ResultSet.Tables(0).Rows(0)("Transaction_ID")
+
+                            Me.lblerror.Visible = True
+                            Me.lblerror.Text = "Error: Invalid Service Invoice period entered at S.No." & dt.Rows(r)("SNO") & " for Link: " & dt.Rows(r)("Link_Name") & "; " & TransactionID & " is having the same Period!"
+                            Return False
+                            Exit Function
+                        End If
+
+                        Me.lblerror.Text = ""
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return False
+                    End If
+                End If
+            Next
+        End If
+
+        Return True
+    End Function
+
+    Protected Sub lbtnSourceRef_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim lbtnSourceRef As LinkButton = CType(sender, LinkButton)
+        Dim rnd As New Random()
+        Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel8, Me.GetType(), rnd.Next(), "window.open('../../PMS/Transactions/InvoiceGenerationRequest.aspx?OperationMode=Edit&IGRTransactionID=" & lbtnSourceRef.Text.Trim & "&UserID=" & User.Identity.Name & "')", True)
+    End Sub
+
+#End Region
+
+End Class

@@ -1,0 +1,36 @@
+﻿<asp:TextBox SkinID="small-textbox" runat="server" CssClass="textbox-small"></asp:TextBox>
+<asp:TextBox SkinID="textbox-login" runat="server" CssClass="textbox-login"></asp:TextBox>
+<asp:TextBox runat="server" CssClass="textbox-large"></asp:TextBox>
+<asp:Button SkinID="large-button" runat="server" CssClass="button-large" />
+<asp:Button runat="server" CssClass="button" />
+<asp:DropDownList runat="server" CssClass="chzn-select" width="150px"></asp:DropDownList>
+<asp:DropDownList SkinID="WithOutJquery" runat="server" CssClass="DropDown"></asp:DropDownList>
+<asp:TextBoxWatermarkExtender runat="server" WatermarkCssClass="textbox-login"></asp:TextBoxWatermarkExtender>                  
+<asp:RequiredFieldValidator runat="server" Display="None"></asp:RequiredFieldValidator>         
+<asp:CalendarExtender runat="server" CssClass="MyCalendar"></asp:CalendarExtender>        
+<asp:GridView runat="server" AutoGenerateColumns="False" CssClass="Grid-view" AllowPaging="true" PageSize="20">                                
+    <HeaderStyle CssClass="Header-Class" />
+    <RowStyle CssClass="Row-Class" />
+    <AlternatingRowStyle CssClass="Alternet-Row-Class" />
+    <FooterStyle CssClass="Footer-Class" />
+    <PagerStyle CssClass="Pager-Class" />
+    <EmptyDataRowStyle CssClass="Empty-Class" />
+    <SelectedRowStyle CssClass="Selected-Row-Class" />
+</asp:GridView>  
+<asp:GridView SkinId="WithOutPaging" runat="server" CssClass="Grid-view" AutoGenerateColumns="False" >                                
+    <HeaderStyle CssClass="Header-Class" />
+    <RowStyle CssClass="Row-Class" />
+    <AlternatingRowStyle CssClass="Alternet-Row-Class" />
+    <FooterStyle CssClass="Footer-Class" />
+    <PagerStyle CssClass="Pager-Class" />
+    <EmptyDataRowStyle CssClass="Empty-Class" />
+    <SelectedRowStyle CssClass="Selected-Row-Class" />
+</asp:GridView>
+ <asp:DataGrid runat="server" CssClass="Grid-view" AutoGenerateColumns="False">
+    <HeaderStyle CssClass="Header-Class" />
+    <ItemStyle CssClass="Row-Class" />
+    <AlternatingItemStyle CssClass="Alternet-Row-Class" />
+    <FooterStyle CssClass="Footer-Class" />
+    <PagerStyle CssClass="Pager-Class" Mode="NumericPages" />
+</asp:DataGrid>
+<ajaxToolkit:TabContainer runat="server" UseVerticalStripPlacement="false"  CssClass="Tab"></ajaxToolkit:TabContainer>

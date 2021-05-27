@@ -1,0 +1,693 @@
+Imports System.Data
+Imports System.Data.Sql
+Imports System.Data.SqlClient
+Imports Microsoft.VisualBasic
+Imports Comstar.Modules.Common
+Imports System.Text
+
+Public Class Receipt_Detail
+#Region " Declaration "
+    Private _ID As Long
+    Private _TransactionID As String
+    Private _ItemID As String
+    Private _SerialNo As String
+    Private _Quantity As Long
+    Private _Cost As Long
+    Private _FromSiteID As Long
+    Private _ToSiteID As Long
+    Private _NatureID As Long
+    Private _Type As String
+    Private _Status As String
+    Private _TaxRate As Double
+    Private _FEDRate As Double
+
+    Private objDataBase As New clsSetup()
+
+#End Region
+
+#Region "Property"
+
+    Public Property ID() As Long
+        Get
+            Return _ID
+        End Get
+        Set(ByVal value As Long)
+            _ID = value
+        End Set
+    End Property
+
+    Public Property TransactionID() As String
+        Get
+            Return _TransactionID
+        End Get
+        Set(ByVal value As String)
+            _TransactionID = value
+        End Set
+    End Property
+
+    Public Property ItemID() As String
+        Get
+            Return _ItemID
+        End Get
+        Set(ByVal value As String)
+            _ItemID = value
+        End Set
+    End Property
+
+    Public Property SerialNo() As String
+        Get
+            Return _SerialNo
+        End Get
+        Set(ByVal value As String)
+            _SerialNo = value
+        End Set
+    End Property
+
+    Public Property Quantity() As Long
+        Get
+            Return _Quantity
+        End Get
+        Set(ByVal value As Long)
+            _Quantity = value
+        End Set
+    End Property
+
+    Public Property Cost() As Long
+        Get
+            Return _Cost
+        End Get
+        Set(ByVal value As Long)
+            _Cost = value
+        End Set
+    End Property
+
+    Public Property FromSiteID() As Long
+        Get
+            Return _FromSiteID
+        End Get
+        Set(ByVal value As Long)
+            _FromSiteID = value
+        End Set
+    End Property
+
+    Public Property ToSiteID() As Long
+        Get
+            Return _ToSiteID
+        End Get
+        Set(ByVal value As Long)
+            _ToSiteID = value
+        End Set
+    End Property
+
+    Public Property NatureID() As Long
+        Get
+            Return _NatureID
+        End Get
+        Set(ByVal value As Long)
+            _NatureID = value
+        End Set
+    End Property
+
+    Public Property Type() As String
+        Get
+            Return _Type
+        End Get
+        Set(ByVal value As String)
+            _Type = value
+        End Set
+    End Property
+
+    Public Property Status() As String
+        Get
+            Return _Status
+        End Get
+        Set(ByVal value As String)
+            _Status = value
+        End Set
+    End Property
+
+    Public Property TAXRate() As Double
+        Get
+            Return _TaxRate
+        End Get
+        Set(ByVal value As Double)
+            _TaxRate = value
+        End Set
+    End Property
+
+    Public Property FEDRate() As Double
+        Get
+            Return _FEDRate
+        End Get
+        Set(ByVal value As Double)
+            _FEDRate = value
+        End Set
+    End Property
+
+#End Region
+
+#Region "Procedure"
+    'Public Function GetItemMasterData() As DataSet
+    '    Dim _ds As DataSet
+    '    Try
+    '        _ds = objDataBase.FillDataSet("SP_GET_ITEM_ALL_DATA")
+    '        Return _ds
+
+    '    Catch ex As Exception
+    '        ex.ToString()
+    '    End Try
+    'End Function
+
+    Public Function GetUnCheckedTransaction(ByVal _Transaction_ID As String, ByVal _Warehouse_ID As Int64) As String
+        Dim dt As New DataTable
+        Try
+            Dim Transactions As String = ""
+            Dim SQL As String = String.Concat("select dbo.[GET_RECEIPT_PENDING_CHECKED_BY]('", _Transaction_ID, "',", _Warehouse_ID, ") as Unchecked_Transactions")
+            dt = objDataBase.QueryTable(SQL)
+            If Not dt.Rows(0).IsNull("Unchecked_Transactions") Then
+                Transactions = dt.Rows(0)("Unchecked_Transactions")
+            End If
+            Return Transactions
+        Catch ex As Exception
+            Return 0
+        End Try
+    End Function
+
+    Public Function GetLastTransactionDate(ByVal _Transaction_ID As String, ByVal _Warehouse_ID As Int64) As Nullable(Of Date)
+        Dim dt As New DataTable
+        Try
+            Dim LTDate As Nullable(Of Date)
+            Dim SQL As String = String.Concat("select dbo.[GET_RECEIPT_LAST_TRANSACTION_DATE]('", _Transaction_ID, "',", _Warehouse_ID, ") as Last_Transaction_Date")
+            dt = objDataBase.QueryTable(SQL)
+            If dt.Rows(0).IsNull("Last_Transaction_Date") Then
+                LTDate = Nothing
+            Else
+                LTDate = dt.Rows(0)("Last_Transaction_Date")
+            End If
+            Return LTDate
+        Catch ex As Exception
+            Return Nothing
+        End Try
+    End Function
+
+    Public Function GetStartupData(ByVal _UserID As String) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("User_ID")
+            paramValues.Add(_UserID)
+
+            _ds = objDataBase.FillDataSet("SP_RECEIPT_MASTER_STARTUP_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetItemMasterData(ByVal Status As String) As DataSet
+        Dim _ds As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Status")
+            paramValues.Add(Status)
+            _ds = objDataBase.FillDataSet("SP_GET_ITEM_ALL_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetDetailData(ByVal _TransactionID As String) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(_TransactionID)
+
+            _ds = objDataBase.FillDataSet("SP_RECEIPT_DETAIL_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetMasterData(ByVal _TransactionID As String) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(_TransactionID)
+
+            _ds = objDataBase.FillDataSet("SP_RECEIPT_MASTER_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetIssueData(ByVal _IssueTransactionID As String) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("Issue_Trans_ID")
+            paramValues.Add(_IssueTransactionID)
+
+            _ds = objDataBase.FillDataSet("SP_RECEIPT_ISSUE_REF_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function InsertRecord() As String
+        Dim _RetVal As String
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = TransactionID
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.VarChar).Value = ItemID
+            objCommand.Parameters.Add("@Serial_No", SqlDbType.VarChar).Value = SerialNo
+            objCommand.Parameters.Add("@Quantity", SqlDbType.BigInt).Value = Quantity
+            objCommand.Parameters.Add("@Cost", SqlDbType.BigInt).Value = Cost
+            objCommand.Parameters.Add("@From_Site_ID", SqlDbType.BigInt).Value = FromSiteID
+            objCommand.Parameters.Add("@To_Site_ID", SqlDbType.BigInt).Value = ToSiteID
+            objCommand.Parameters.Add("@Nature_ID", SqlDbType.BigInt).Value = NatureID
+            objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
+            objCommand.Parameters.Add("@Type", SqlDbType.VarChar).Value = Type
+            objCommand.Parameters.Add("@TAX_Rate", SqlDbType.Money).Value = TAXRate
+            objCommand.Parameters.Add("@FED_Rate", SqlDbType.Money).Value = FEDRate
+            _RetVal = objDataBase.ExecuteNonQuery("sp_receipt_detail_insert", objCommand)
+
+            Return _RetVal
+
+        Catch ex As Exception
+            ex.ToString()
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function UpdateRecord() As String
+        Dim _RetVal As String
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@ID", SqlDbType.BigInt).Value = ID
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = TransactionID
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.NVarChar).Value = ItemID
+            objCommand.Parameters.Add("@Serial_No", SqlDbType.NVarChar).Value = SerialNo
+            objCommand.Parameters.Add("@Quantity", SqlDbType.BigInt).Value = Quantity
+            objCommand.Parameters.Add("@Cost", SqlDbType.BigInt).Value = Cost
+            objCommand.Parameters.Add("@From_Site_ID", SqlDbType.BigInt).Value = FromSiteID
+            objCommand.Parameters.Add("@To_Site_ID", SqlDbType.BigInt).Value = ToSiteID
+            objCommand.Parameters.Add("@Nature_ID", SqlDbType.BigInt).Value = NatureID
+            objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = Status
+            objCommand.Parameters.Add("@Type", SqlDbType.NVarChar).Value = Type
+            _RetVal = objDataBase.ExecuteNonQuery("sp_receipt_detail_update", objCommand)
+
+            Return _RetVal
+
+        Catch ex As Exception
+            ex.ToString()
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function DeleteRecord() As String
+        Dim _RetVal As String
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@ID", SqlDbType.BigInt).Value = ID
+            _RetVal = objDataBase.ExecuteNonQuery("sp_receipt_detail_delete", objCommand)
+
+            Return _RetVal
+
+        Catch ex As Exception
+            ex.ToString()
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+    Public Function UpdateReceiptFinancialSummary(ByVal Transaction_ID As String, ByVal Item_ID As String, ByVal Unit_Price As Double, ByVal Tax_Rate As Double, ByVal Fed_Rate As Double) As String
+        Dim _RetVal As String
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = Transaction_ID
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.NVarChar).Value = Item_ID
+            objCommand.Parameters.Add("@Unit_Price", SqlDbType.Money).Value = Unit_Price
+            objCommand.Parameters.Add("@Tax_Rate", SqlDbType.Money).Value = Tax_Rate
+            objCommand.Parameters.Add("@Fed_Rate", SqlDbType.Money).Value = Fed_Rate
+            _RetVal = objDataBase.ExecuteNonQuery("[sp_receipt_detail_financial_summary_update]", objCommand)
+            Return _RetVal
+        Catch exs As SqlException
+            Return exs.Message.ToString
+        Catch ex As Exception
+            Return ex.Message.ToString
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function SelectCountRecord(ByVal _TransactionID As String, ByVal _ItemID As String, ByVal _SerialNo As String, ByVal _ID As Long) As DataTable
+        Dim tempDataTable As New DataTable
+        Dim _SqlWhere As String = Nothing
+        Try
+            If Not _ID = 0 Then _SqlWhere = " And ID <> '" & _ID & "'"
+
+            tempDataTable = objDataBase.QueryTable("Select Count(*) Count1 from Receipt_Detail Where Transaction_ID='" & _TransactionID & "'" & _SqlWhere & " And Item_ID = '" & _ItemID & "' And Serial_No='" & _SerialNo & "'")
+            Return tempDataTable
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function SelectReceiptRecord(ByVal _TransactionID As String) As DataTable
+        Dim tempDataTable As New DataTable
+        Try
+            tempDataTable = objDataBase.QueryTable("Select rd.Item_ID,rd.Serial_No,rd.Quantity,rd.Nature_ID,rd.Status from receipt_detail rd,inventory_setup_item_master im Where rd.Item_ID=im.Item_ID and rd.Transaction_ID ='" & _TransactionID & "' order by im.Name,rd.Serial_No")
+
+            Return tempDataTable
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function SelectCurrentBalanceRecord(ByVal _ItemID As String, ByVal _SerialNo As String) As DataTable
+        Dim tempDataTable As New DataTable
+        Try
+            tempDataTable = objDataBase.QueryTable("Select CB1.Warehouse_ID, CB1.Nature_ID,CB1.Status_ID  from Current_Balance_Detail1 CBD,Current_Balance CB1 Where CB1.Current_Balance_ID=CBD.Current_Balance_ID And CBD.Serial_No='" & _SerialNo & "' And CBD.Current_Balance_ID IN (select Max(Current_Balance_ID) from Current_Balance CB Where CB.Item_ID='" & _ItemID & "' Group By CB.Warehouse_ID, CB.Nature_ID, CB.Status_ID)")
+            Return tempDataTable
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function SelectCurrentBalanceNonSerialNoRecord(ByVal _ItemID As String, ByVal _Quantity As Long, ByVal _NatureID As Long, ByVal _OriginID As Long, ByVal _StatusID As String) As DataTable
+        Dim tempDataTable As New DataTable
+        Try
+            tempDataTable = objDataBase.QueryTable("Select Count(*) Count1 from Current_Balance CB Where CB.Balance_Quantity >= " & _Quantity & " And CB.Current_Balance_ID IN (select Max(Current_Balance_ID) from Current_Balance Where Item_ID='" & _ItemID & "' And Warehouse_ID=" & _OriginID & " and Nature_ID=" & _NatureID & " and Status_ID='" & _StatusID & "')")
+            Return tempDataTable
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+    Public Function ValidatePO(ByVal Transaction_ID As String, ByRef ReturnVal As String) As Boolean
+        Dim dt As DataTable
+        Try
+            Dim sql As New StringBuilder("")
+            'sql.Append("With Data AS (")
+            sql.Append("select POM.Transaction_ID,POM.Supplier_ID,POD.Purchase_Order_ID,COUNT(POD.Item_ID) TotalItems from dbo.PURCHASE_ORDER_ITEM_DETAIL POD ")
+            sql.Append("JOIN dbo.PURCHASE_ORDER_MASTER POM on POD.Purchase_Order_ID=POM.Purchase_Order_ID ")
+            sql.Append("and POM.transaction_id='").Append(Transaction_ID).Append("' ")
+            sql.Append("and POM.Status_ID=1 ")
+            sql.Append("GROUP BY POM.Transaction_ID,POM.Supplier_ID,POD.Purchase_Order_ID")
+            'sql.Append(")SELECT D.*,POSD.Source_Transaction_ID FROM DATA D LEFT OUTER JOIN PURCHASE_ORDER_SOURCE_DETAIL POSD ON D.Purchase_Order_ID=POSD.Purchase_Order_ID")
+            dt = objDataBase.QueryTable(sql.ToString)
+
+            If Not dt Is Nothing Then
+                If dt.Rows.Count > 0 Then
+                    ReturnVal = dt.Rows(0)("Supplier_ID")
+                    'MPR_No = IIf(dt.Rows(0).IsNull("Source_Transaction_ID"), "", dt.Rows(0)("Source_Transaction_ID"))
+                    'If Not MPR_No.ToUpper.StartsWith("MPR") Then
+                    '    MPR_No = ""
+                    'End If
+                Else
+                    Return False
+                End If
+            Else
+                Return False
+            End If
+            Return True
+        Catch ex As Exception
+            Return False
+        End Try
+    End Function
+    Public Function ValidateMPR(ByVal Transaction_ID As String, ByRef ReturnVal As String) As Boolean
+        Dim dt As DataTable
+        Try
+            Dim sql As New StringBuilder("")
+
+            sql.Append("select MPRM.Transaction_ID,MPRM.Customer_ID,MPRD.Material_Procurement_Request_ID,COUNT(MPRD.Item_ID) TotalItems  from dbo.MATERIAL_PROCUREMENT_REQUEST_ITEM_DETAIL MPRD  ")
+            sql.Append("JOIN dbo.MATERIAL_PROCUREMENT_REQUEST_MASTER MPRM on MPRD.Material_Procurement_Request_ID=MPRM.Material_Procurement_Request_ID ")
+            sql.Append("and MPRM.transaction_id='").Append(Transaction_ID).Append("' ")
+            sql.Append("GROUP BY MPRM.Transaction_ID,MPRM.Customer_ID,MPRD.Material_Procurement_Request_ID")
+
+            dt = objDataBase.QueryTable(sql.ToString)
+
+            If Not dt Is Nothing Then
+                If dt.Rows.Count > 0 Then
+                    ReturnVal = dt.Rows(0)("Customer_ID")
+                Else
+                    Return False
+                End If
+            Else
+                Return False
+            End If
+            Return True
+        Catch ex As Exception
+            Return False
+        End Try
+    End Function
+    Public Function ValidateInspection(ByVal Transaction_ID As String, ByRef ReturnVal As String) As Boolean
+        Dim dt As DataTable
+        Try
+            Dim sql As New StringBuilder("")
+
+            sql.Append("select IRM.Transaction_ID,COUNT(ID.Item_ID) TotalItems from dbo.INSPECTION_DETAIL ID ")
+            sql.Append("JOIN dbo.INSPECTION_MASTER IRM on ID.Transaction_ID=IRM.Transaction_ID ")
+            sql.Append("and IRM.transaction_id='").Append(Transaction_ID).Append("' ")
+            sql.Append("GROUP BY IRM.Transaction_ID")
+
+            dt = objDataBase.QueryTable(sql.ToString)
+
+            If Not dt Is Nothing Then
+                If dt.Rows.Count > 0 Then
+                    ReturnVal = 0
+                Else
+                    Return False
+                End If
+            Else
+                Return False
+            End If
+            Return True
+        Catch ex As Exception
+            Return False
+        End Try
+    End Function
+    Public Function ItemPriceByIssueRef(ByVal Transaction_ID As String, ByVal Item_ID As String, ByRef ReturnVal As Double) As Boolean
+        Dim dt As DataTable
+        Try
+            Dim sql As New StringBuilder("")
+
+            sql.Append("select TOP 1 UnitPrice from issue_detail  ")
+            sql.Append("where transaction_ID='").Append(Transaction_ID).Append("' ")
+            sql.Append("and Item_ID='").Append(Item_ID).Append("' ORDER BY UnitPrice DESC")
+            dt = objDataBase.QueryTable(sql.ToString)
+            ReturnVal = 0
+            If Not dt Is Nothing Then
+                If dt.Rows.Count > 0 Then
+                    ReturnVal = dt.Rows(0)("UnitPrice")
+                Else
+                    Return False
+                End If
+            Else
+                Return False
+            End If
+            Return True
+        Catch ex As Exception
+            Return False
+        End Try
+    End Function
+    Public Function SelectExistingCurrentBalanceRecord(ByVal _ItemID As String, ByVal _WarehouseID As Long, ByVal _NatureID As Long, ByVal _StatusID As String) As DataTable
+        Dim tempDataTable As New DataTable
+        Try
+            tempDataTable = objDataBase.QueryTable("Select CB.Current_Balance_ID, CB.Balance_Quantity, COUNT(CBD.Serial_No) 'Count_Serial_No' from Current_Balance CB Left Outer Join Current_Balance_Detail1 CBD on CB.Current_Balance_ID=CBD.Current_Balance_ID And CB.Item_ID=CBD.Item_ID Where CB.Current_Balance_ID = (Select Max(Current_Balance_ID) from Current_Balance where Item_ID='" & _ItemID & "' and Warehouse_ID=" & _WarehouseID & " and Nature_ID=" & _NatureID & " and Status_ID='" & _StatusID & "') GROUP BY CB.Current_Balance_ID, CB.Balance_Quantity")
+            Return tempDataTable
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function SelectMaxCurrentBalanceRecord(ByVal _ItemID As String, ByVal _WarehouseID As Long, ByVal _NatureID As Long, ByVal _StatusID As String) As DataTable
+        Dim tempDataTable As New DataTable
+        Try
+            tempDataTable = objDataBase.QueryTable("Select Max(Current_Balance_ID) from Current_Balance where Item_ID='" & _ItemID & "' and Warehouse_ID=" & _WarehouseID & " and Nature_ID=" & _NatureID & " and Status_ID='" & _StatusID & "'")
+            Return tempDataTable
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function ProcessReceipt(ByRef Conn As SqlConnection, ByRef Trans As SqlTransaction, ByVal Transaction_ID As String, ByVal Warehouse_ID As Int64) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(Transaction_ID)
+            param.Add("UserName")
+            paramValues.Add(UserProfileInfo.GetProfile.UserName)
+            param.Add("Warehouse_ID")
+            paramValues.Add(Warehouse_ID)
+            rst = objDataBase.FillResultDataSet(Conn, Trans, "[SP_RECEIPT_CHECKED_INSERT]", param, paramValues)
+            Return rst
+        Catch exs As SqlException
+            rst.IsSuccessful = False
+            rst.Message = exs.Message
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function ReceiptTemplateByPO(ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(Transaction_ID)
+            rst = objDataBase.FillResultDataSet("[SP_RECEIPT_TEMPLATE_BY_PO]", param, paramValues)
+            Return rst
+        Catch exs As SqlException
+            rst.IsSuccessful = False
+            rst.Message = exs.Message
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+    Public Function ReceiptTemplateByMPR(ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(Transaction_ID)
+            rst = objDataBase.FillResultDataSet("[SP_RECEIPT_TEMPLATE_BY_MPR]", param, paramValues)
+            Return rst
+        Catch exs As SqlException
+            rst.IsSuccessful = False
+            rst.Message = exs.Message
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
+    Public Function ReceiptTemplateByInspection(ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(Transaction_ID)
+            rst = objDataBase.FillResultDataSet("[SP_RECEIPT_TEMPLATE_BY_INSPECTION]", param, paramValues)
+            Return rst
+        Catch exs As SqlException
+            rst.IsSuccessful = False
+            rst.Message = exs.Message
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+    Public Function ReceiptFinancialSummary(ByVal Transaction_ID As String) As DataTable
+        Dim dt As DataTable
+        Try
+
+            Dim sql As New StringBuilder("")
+            sql.Append("WITH Data AS (")
+            sql.Append("select RD.transaction_ID,RD.Item_ID,IM.Name,Sum(RD.Quantity)Receive_Quantity from receipt_detail  RD  ")
+            sql.Append("JOIN inventory_setup_item_master IM on RD.Item_ID=IM.Item_ID ")
+            sql.Append("and RD.transaction_id='").Append(Transaction_ID).Append("' ")
+            sql.Append("group by RD.transaction_ID,RD.Item_ID,IM.Name ")
+            sql.Append(")select ROW_NUMBER() OVER(ORDER BY Name) as SNO,D.*,convert(money,0)as Unit_Price,convert(money,0)as Tax_Rate,convert(money,0)as FED_Rate FROM DATA D")
+            dt = objDataBase.QueryTable(sql.ToString)
+            Return dt
+        Catch exs As SqlException
+            Return Nothing
+        Catch ex As Exception
+            Return Nothing
+        Finally
+        End Try
+
+    End Function
+    Public Function ValidateReceipt(ByVal Transaction_ID As String, ByVal Item_ID As String, ByVal Serial_No As String, ByVal Nature_ID As String, ByVal Status_ID As Char, ByVal Quantity As Int64, ByVal Warehouse_ID As Int64) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Transaction_ID")
+            param.Add("Item_ID")
+            param.Add("Serial_No")
+            param.Add("Nature_ID")
+            param.Add("Status_ID")
+            param.Add("Quantity")
+            param.Add("Warehouse_ID")
+            paramValues.Add(Transaction_ID)
+            paramValues.Add(Item_ID)
+            paramValues.Add(Serial_No)
+            paramValues.Add(Nature_ID)
+            paramValues.Add(Status_ID)
+            paramValues.Add(Quantity)
+            paramValues.Add(Warehouse_ID)
+            rst = objDataBase.FillResultDataSet("[SP_RECEIPT_Validation]", param, paramValues)
+            Return rst
+        Catch exs As SqlException
+            rst.IsSuccessful = False
+            rst.Message = exs.Message
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+#End Region
+
+End Class

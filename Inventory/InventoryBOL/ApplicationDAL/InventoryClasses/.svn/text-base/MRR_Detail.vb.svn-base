@@ -1,0 +1,127 @@
+Imports System.Data
+Imports System.Data.Sql
+Imports System.Data.Sqlclient
+Imports Microsoft.VisualBasic
+
+Public Class MRR_Detail
+
+#Region " Declaration "
+
+    Private objDataBase As New clsSetup()
+
+#End Region
+
+    Public Function GetStartupData(ByVal LoadServicePurpose As Boolean) As DataSet
+        Dim _ds As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("LoadServicePurpose")
+            paramValues.Add(LoadServicePurpose)
+            _ds = objDataBase.FillDataSet("SP_MRR_MASTER_STARTUP_DATA", param, paramValues)
+            Return _ds
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetStartupData1() As DataSet
+        Dim _ds As DataSet
+        Try
+            _ds = objDataBase.FillDataSet("SP_MRR_MASTER_STARTUP_DATA1")
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetStartupData2() As DataSet
+        Dim _ds As DataSet
+        Try
+            _ds = objDataBase.FillDataSet("SP_MRR_MASTER_STARTUP_DATA2")
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetSiteMasterData(ByVal _TypeID As String, ByVal _ID As Integer) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("Type_ID")
+            param.Add("ID")
+            paramValues.Add(_TypeID)
+            paramValues.Add(_ID)
+
+            _ds = objDataBase.FillDataSet("SP_SITE_MASTER_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetItemAllData() As DataSet
+        Dim _ds As DataSet
+        Try
+
+            _ds = objDataBase.FillDataSet("SP_MRR_GET_SERVICE_ITEM_DATA")
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetMRRDetail2Data(ByVal _TransactionID As String) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(_TransactionID)
+
+            _ds = objDataBase.FillDataSet("SP_MRR_DETAIL2_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetPHOldData(ByVal _TransactionID As String) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(_TransactionID)
+
+            _ds = objDataBase.FillDataSet("SP_PROJECT_HANDOVER_OLD_GET_STARTUP_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Public Function GetItemMasterData(ByVal Status As String) As DataSet
+        Dim _ds As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Try
+            param.Add("Status")
+            paramValues.Add(Status)
+            _ds = objDataBase.FillDataSet("SP_GET_ITEM_ALL_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+End Class

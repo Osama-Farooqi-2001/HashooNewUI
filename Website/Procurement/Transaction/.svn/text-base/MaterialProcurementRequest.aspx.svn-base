@@ -1,0 +1,993 @@
+<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false" CodeFile="MaterialProcurementRequest.aspx.vb" Inherits="MaterialProcurementRequest" Theme="blue" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<center> 
+  
+         <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+           
+        
+    <table class="Table" id="Table2"  cellSpacing="1" cellPadding="1" width="75%" align="center" border="0">
+        <tr>
+            <td colspan="4" class="tdCenter">
+                <asp:UpdatePanel id="UpdatePanel33" runat="server">
+                    <contenttemplate>
+            			<asp:label id="lblerror" runat="server" CssClass="error" ></asp:label>
+            			<asp:HiddenField id="hdnMPRID" runat="server"></asp:HiddenField>
+            			<asp:HiddenField id="hdnMPRSD" runat="server"></asp:HiddenField>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+         <tr>
+             <td colspan="4"  style="text-align:center" class="tdHeader" >
+                 Material/Service Procurement Request</td>         
+        </tr>  
+    <tr>
+    <td colspan="4"><br /></td></tr>
+    <tr> 
+      <td class="tdRight" style="width: 15%">Transaction ID</td>
+      <td class="tdLeft" style="width: 35%">
+          <asp:UpdatePanel id="UpdatePanel1" runat="server">
+              <contenttemplate>
+                    <asp:TextBox id="txtTransactionID" runat="server" Width="150px" CssClass="textBoxLeft" ReadOnly="True"></asp:TextBox> 
+                    <asp:RequiredFieldValidator id="rfvTransactionID" runat="server" CssClass="error" ControlToValidate="txtTransactionID" ErrorMessage="Transaction ID is required!" Display="Dynamic" enabled="False">*</asp:RequiredFieldValidator> 
+                </contenttemplate>
+          </asp:UpdatePanel>
+      </td> 
+      
+    <td class="tdRight" width="20%"> Transaction Date </td> 
+    <td style="width:35%;"class="tdLeft">
+        <asp:UpdatePanel id="UpdatePanel2" runat="server">
+            <contenttemplate>
+                <asp:TextBox id="txtTransactionDate" runat="server" Width="150px" CssClass="textBoxLeft" ReadOnly="True" MaxLength="10"></asp:TextBox>
+                <asp:CalendarExtender ID="txtTransactionDate_CalendarExtender" runat="server" Format="dd/MM/yyyy" 
+                    Enabled="True" TargetControlID="txtTransactionDate">
+                </asp:CalendarExtender>
+                <asp:RegularExpressionValidator id="revTransactionDate" runat="server" CssClass="error" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$" EnableViewState="False" Display="Dynamic" ErrorMessage="Transaction Date is required as dd/mm/yyyy." ControlToValidate="txtTransactionDate">*</asp:RegularExpressionValidator> <asp:RequiredFieldValidator id="rfvTransactionDate" runat="server" CssClass="error" EnableViewState="False" Display="Dynamic" ErrorMessage="Transaction Date is required!" ControlToValidate="txtTransactionDate">*</asp:RequiredFieldValidator> 
+            </contenttemplate>
+        </asp:UpdatePanel>
+      
+    </td>
+  </tr>
+  <tr >            
+       <td class="tdRight" style="width: 15%">
+           <asp:UpdatePanel id="UpdatePanel43" runat="server">
+               <contenttemplate>
+    		<asp:linkbutton id="lbtnPHTransactionID" CssClass="label" runat="server" Text="Source Trans ID"></asp:linkbutton>
+               </contenttemplate>
+          </asp:UpdatePanel>
+       </td>
+       <td  class="tdLeft" style="width: 35%">
+           <asp:UpdatePanel id="UpdatePanel4" runat="server">
+               <contenttemplate>
+                <asp:TextBox id="txtPHTransactionID" runat="server" Width="150px" CssClass="textBoxLeft" AutoPostBack="True" OnTextChanged="txtPHTransactionID_TextChanged"></asp:TextBox>
+               </contenttemplate>
+          </asp:UpdatePanel>
+       </td>
+       <td  class="tdRight" width="20%" >Material Required Date</td>
+       <td class="tdLeft" style="width: 35%">
+                <asp:TextBox id="txtMaterialRequiredDate" runat="server" Width="150px" CssClass="textBoxLeft"></asp:TextBox><asp:RegularExpressionValidator id="revMaterialRequiredDate" runat="server" Width="1px" CssClass="error" ControlToValidate="txtMaterialRequiredDate" ErrorMessage="Material Required Date is required as dd/mm/yyyy!" Display="Dynamic" EnableViewState="False" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$">*</asp:RegularExpressionValidator><asp:RequiredFieldValidator id="rfvMaterialRequiredDate" runat="server" CssClass="error" ControlToValidate="txtMaterialRequiredDate" ErrorMessage="Material Required Date is required!" Display="Dynamic" EnableViewState="False">*</asp:RequiredFieldValidator> 
+                  <asp:Image ID="imgMaterialRequiredDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                <ajaxToolkit:CalendarExtender ID="ceMaterialRequiredDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtMaterialRequiredDate" Format ="dd/MM/yyyy" PopupButtonID="imgMaterialRequiredDate"></ajaxToolkit:CalendarExtender>
+       </td>
+    </tr>
+    <tr>
+        <td class="tdRight" style="width: 15%">
+            <asp:UpdatePanel id="UpdatePanel3" runat="server">
+                <contenttemplate>
+                    <asp:label id="lblCustomer" runat="server" Text="Customer"></asp:label> 
+                </contenttemplate>
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdLeft" style="width: 35%">
+            <asp:UpdatePanel id="UpdatePanel5" runat="server">
+                <contenttemplate>
+                    <asp:DropDownList id="ddlCustomerID" runat="server" Width="280px" CssClass="select"></asp:DropDownList> 
+                </contenttemplate>
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdRight" width="20%">
+            <asp:UpdatePanel id="UpdatePanel13" runat="server">
+                <contenttemplate>
+                    <asp:label id="lblPurpose" runat="server" Text="Purpose"></asp:label> 
+                </contenttemplate>
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdLeft" style="width: 35%">
+            <asp:UpdatePanel id="UpdatePanel6" runat="server">
+                <contenttemplate>
+                    <asp:DropDownList id="ddlPurpose" runat="server" Width="150px" CssClass="select"></asp:DropDownList>
+                </contenttemplate>
+            </asp:UpdatePanel>
+        </td>
+ </tr>
+    <tr>
+        <td class="tdRight" style="width: 15%">
+                        Job Code</td>
+        <td class="tdLeft" style="width: 35%">
+            <asp:UpdatePanel ID="updpnljobcode" runat="server">
+                <ContentTemplate>
+                    <asp:TextBox ID="txtJobCode" runat="server" CssClass="textBoxLeft" 
+                        MaxLength="50" Text="" Width="150px"></asp:TextBox>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdRight" width="20%">
+            Department</td>
+        <td class="tdLeft" style="width: 35%">
+            <asp:UpdatePanel id="UpdatePanel29999" runat="server">
+                <contenttemplate>
+                    <asp:DropDownList id="ddldepartment" runat="server" Width="150px" 
+                        CssClass="select"></asp:DropDownList>
+                </contenttemplate>
+            </asp:UpdatePanel>
+        </td>
+ </tr>
+<tr>
+        <td class="tdRight" style="width: 15%" >Status</td>
+        <td class="tdLeft" style="width: 35%">
+            <asp:UpdatePanel id="UpdatePanel8" runat="server">
+                <contenttemplate>
+                    <asp:DropDownList id="ddlStatus" runat="server" Width="100px" CssClass="select"></asp:DropDownList> 
+                      <asp:RequiredFieldValidator id="rfvStatus" runat="server" CssClass="error" ErrorMessage="Status is required!" Display="Dynamic" ControlToValidate="ddlStatus" EnableViewState="False">*</asp:RequiredFieldValidator> 
+                </contenttemplate>     
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdRight" style="width: 20%">Procure By</td>
+        <td class="tdLeft" style="width: 35%">  
+            <asp:UpdatePanel id="UpdatePanel21" runat="server">
+                <contenttemplate>
+                    <asp:DropDownList id="ddlSubDivision" runat="server" CssClass="select"></asp:DropDownList>
+                </contenttemplate>
+            </asp:UpdatePanel>
+        </td>
+ </tr>
+ <tr>            
+     <td class="tdRight" style="width: 15%">Comment</td>
+     <td  class="tdLeft" colspan="3">
+         <asp:UpdatePanel id="UpdatePanel7" runat="server">
+             <contenttemplate>
+                    <asp:TextBox id="txtComment" runat="server" Width="550px" CssClass="textBoxLeft" TextMode="MultiLine" Rows="2" Height="30px"></asp:TextBox> 
+             </contenttemplate>
+         </asp:UpdatePanel>
+     </td>
+    </tr>
+</table>
+  
+    <br />
+  <table width="65%">
+  <tr> 
+      <td class="tdCenter" width="100%"> 
+<asp:GridView id="gvAttachmentDetail" runat="server" Width="100%" EmptyDataText="" ShowFooter="true" DataKeyNames="MPR_Attachment_Detail_ID" AutoGenerateColumns="false"  AutoGenerateSelectButton="false">
+<Columns>
+<asp:CommandField ShowEditButton="True"></asp:CommandField>
+<asp:TemplateField>
+<FooterTemplate>
+						<asp:LinkButton id="btnAttachmentAdd" Text="Add" runat="server" CommandName="Add"></asp:LinkButton>
+</FooterTemplate>
+<ItemTemplate>
+						<asp:LinkButton  id="btnAttachmentDel" Text="Delete" runat="server" CommandName="Delete"></asp:LinkButton>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="ID">
+<ItemTemplate>
+        					<%#Container.DataItem("MPR_Attachment_Detail_ID")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Attachment Type">
+<FooterTemplate>
+							<asp:DropDownList id="ddlMPRAttachmentTypeAdd" CssClass="smallselect" runat="server" DataValueField="MPR_Attachment_Type_ID" DataTextField="MPR_Attachment_Type_Name" DataSource='<%#fillddlMPRAttachmentType()%>'/>
+							<asp:requiredfieldvalidator id="rfvMPRAttachmentTypeAdd" runat="server"  EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="ddlMPRAttachmentTypeAdd"
+										Display="Dynamic" ErrorMessage="Attachment Type is required!" Enabled="False">*</asp:requiredfieldvalidator>
+</FooterTemplate>
+<ItemTemplate >
+        					<%#Container.DataItem("MPR_Attachment_Type_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Attachment">
+<FooterTemplate>
+                            <asp:FileUpload ID="fuAttachmentAdd" runat="server" CssClass="textBoxLeftSmall" Width="250px" />
+							<asp:requiredfieldvalidator id="rfvAttachmentAdd" runat="server"  EnableViewState="False" CssClass="error" EnableClientScript="False" ControlToValidate="fuAttachmentAdd"
+										Display="Dynamic" ErrorMessage="Attachment is required!" Enabled="False">*</asp:requiredfieldvalidator>
+</FooterTemplate>
+<ItemTemplate>
+                               <asp:HyperLink ID="hlAttachmentView" runat="server" NavigateUrl='<%#"../MPRAttachment/"&DataBinder.Eval(Container.DataItem,"Attachment")%>' Target="_blank">View</asp:HyperLink>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField DataField="Attachment" HeaderText="File"></asp:BoundField>
+
+<asp:TemplateField HeaderText="Attachment Ref No.">
+<EditItemTemplate>
+                             <asp:TextBox ID="txtAttachmentRefNoEdit" runat="server" Text='<%# Container.DataItem("Attachment_Ref_No") %>' CssClass="textBoxLeftSmall" Width="100px"></asp:TextBox> 
+</EditItemTemplate>
+<FooterTemplate>
+                             <asp:TextBox ID="txtAttachmentRefNoAdd" runat="server" CssClass="textBoxLeftSmall" Width="100px"></asp:TextBox> 
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Attachment_Ref_No")%>
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+     </td>
+    </tr>
+  </table>
+
+    <br />
+    
+    <ajaxToolkit:CollapsiblePanelExtender ID="cpeItemServices" runat="Server"
+    TargetControlID="pnlItemServices"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_ItemServices"
+    CollapseControlID="pnlCollapsible_ItemServices"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_ItemServices_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_ItemServices_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+   
+      <asp:Panel ID="pnlCollapsible_ItemServices" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+          
+           
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Item and Service</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_ItemServices_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_ItemServices_ImageButton1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+<asp:Panel ID="pnlItemServices" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+  <table width="85%"> 
+     <tr> 
+        <td  align="center" width="100%">
+        <div class="scroll">
+            <asp:UpdatePanel id="UpdatePanel9" runat="server">
+                <contenttemplate>
+<asp:ValidationSummary ID="vsError0" CssClass="error" runat="server" ShowMessageBox="True"  ValidationGroup="items" ShowSummary="false"/>
+<asp:GridView id="gvItemDetail" runat="server" Width="98%"  
+                        OnRowUpdating="gvItemDetail_RowUpdating" OnRowEditing="gvItemDetail_RowEditing" 
+                        EmptyDataText="No Item Data Found!" ShowFooter="True" 
+                        AutoGenerateColumns="False" OnRowCommand="gvItemDetail_RowCommand" 
+                        DataKeyNames="MPR_Item_Detail_ID" EnableTheming=true >
+<Columns>
+<asp:CommandField ShowEditButton="True" ValidationGroup="items"></asp:CommandField>
+<asp:TemplateField>
+<FooterTemplate>
+
+<asp:LinkButton  id="btnItemAdd" Text="Add" runat="server"   CommandName="Add" ValidationGroup="items"></asp:LinkButton>
+</FooterTemplate>
+<ItemTemplate>
+								<asp:LinkButton  id="btnItemDel" ValidationGroup="items" Text="Delete" runat="server"   CommandName="Delete" CausesValidation="false"></asp:LinkButton>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="S No."><ItemTemplate>
+        					<%#Container.DataItem("SNO")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="ID"><ItemTemplate>
+        					<%#Container.DataItem("MPR_Item_Detail_ID")%>
+</ItemTemplate>
+</asp:TemplateField>
+<%--<asp:TemplateField>
+<FooterTemplate>
+    <asp:DropDownList CssClass="smallselect" runat="server"  AuoPostBack="true" id="ddlCategoryAdd" DataValueField="Category_ID" DataTextField="Category_Name" DataSource='<%#fillddlItemCategory()%>'  OnSelectedIndexChanged="Add_ItemCategory_SelectedIndexChanged" > 
+    </asp:DropDownList>
+</FooterTemplate>
+</asp:TemplateField>
+--%>
+
+<asp:TemplateField HeaderText="Item">
+<FooterTemplate>
+<asp:TextBox ID="txtItem" runat="server" Text="" Width="180px" CssClass="textBoxLeftSmall" OnTextChanged="txtitem_TextChanged"   AutoPostBack="true"></asp:TextBox>
+<asp:AutoCompleteExtender ID="ace" TargetControlID="txtitem" ServiceMethod="GetItemList" CompletionListElementID="AutoCompleteMyElement"
+                                                
+                            CompletionInterval="0" EnableCaching="True" 
+                            MinimumPrefixLength="1" FirstRowSelected="true"  
+                            CompletionListHighlightedItemCssClass="AutoCompleteListhighlight"
+                             CompletionListItemCssClass="AutoCompleteListCss"
+                            CompletionSetCount="30"
+                            OnClientItemSelected ="IAmSelected" runat="server" UseContextKey="True" /> 
+         <div id="AutoCompleteMyElement" ></div>  
+        <asp:requiredfieldvalidator id="rfvItemAdd" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtitem" Display="Dynamic" ErrorMessage="Item is required." EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+        <asp:HiddenField ID="hdnItemCode" runat="server" Value="" />
+
+                          <%--  <asp:DropDownList CssClass="smallselect"  ValidationGroup="items" runat="server" id="ddlItemAdd" DataValueField="Item_ID" DataTextField="Name" /> 
+                            <asp:requiredfieldvalidator id="rfvItemAdd"  ValidationGroup="items" runat="server"  CssClass="error" ControlToValidate="ddlItemAdd" Display="Dynamic" ErrorMessage="Item is required!" >*</asp:requiredfieldvalidator>--%>
+</FooterTemplate>
+
+<ItemTemplate>
+        					<%#Container.DataItem("Item_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Description">
+<EditItemTemplate>
+                           <asp:TextBox ID="txtItemDescriptionEdit" runat="server" width="180px"  TextMode="MultiLine" Text='<%# Container.DataItem("Item_Description") %>' CssClass="textBoxLeftSmall" Rows="1"></asp:TextBox> 
+</EditItemTemplate>
+<FooterTemplate>
+                           <asp:TextBox ID="txtItemDescriptionAdd" runat="server" width="180px" TextMode="MultiLine" CssClass="textBoxLeftSmall"  Rows="1"></asp:TextBox> 
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Item_Description")%> 
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Item Mode">
+<%--        <EditItemTemplate>
+            <%--<asp:RequiredFieldValidator ID="rfvNatureEdit" runat="server" 
+                ControlToValidate="ddlNatureEdit" CssClass="error" Display="Dynamic" 
+                ErrorMessage="Nature is required!" ValidationGroup="items">*</asp:RequiredFieldValidator>--%>
+           
+      
+             <ItemTemplate>
+                <%#Container.DataItem("Item_Mode")%>
+        </ItemTemplate>
+    </asp:TemplateField> 
+
+
+
+<asp:TemplateField HeaderText="Quantity">
+<EditItemTemplate>
+                           <asp:TextBox ID="txtItemQuantityEdit"  ValidationGroup="items" runat="server" width="30px" Text='<%# Container.DataItem("Quantity") %>' CssClass="textBoxRightSmall" ></asp:TextBox> 
+							<asp:requiredfieldvalidator  ValidationGroup="items" id="rfvItemQuantityEdit" runat="server" CssClass="error" ControlToValidate="txtItemQuantityEdit" Display="Dynamic" ErrorMessage="Quantity is required!" >*</asp:requiredfieldvalidator>
+							<asp:CompareValidator ID="cmpmin" runat="server"  ValidationGroup="items" ControlToValidate="txtItemQuantityEdit" Operator="GreaterThan"  Display="Dynamic" Type="Integer" ValueToCompare="0" ErrorMessage="Minimum quantity should be greater than 0!"  Text="*"/>
+							<%--<asp:regularexpressionvalidator id="revItemQuantityEdit" runat="server" CssClass="error" ErrorMessage="Numeric value is allowed Quantity!"
+										Display="Dynamic" ControlToValidate="txtItemQuantityEdit" ValidationExpression="^[-+]?\d+(\.\d+)?$" >*</asp:regularexpressionvalidator>	--%>
+</EditItemTemplate>
+<FooterTemplate>
+                             <asp:TextBox ID="txtItemQuantityAdd"  ValidationGroup="items" runat="server" Text=0 width="40px" CssClass="textBoxRightSmall"></asp:TextBox> 
+							 <asp:requiredfieldvalidator id="rfvItemQuantityAdd"  ValidationGroup="items" runat="server" CssClass="error" ControlToValidate="txtItemQuantityAdd"
+										Display="Dynamic" ErrorMessage="Quantity is required!" >*</asp:requiredfieldvalidator>
+							<asp:CompareValidator ID="cmpmin"  ValidationGroup="items" runat="server" ControlToValidate="txtItemQuantityAdd" Operator="GreaterThan"  Display="Dynamic" Type="Integer" ValueToCompare="0" ErrorMessage="Minimum quantity should be greater than 0!" Text="*" />
+<%--							 <asp:regularexpressionvalidator id="revItemQuantityAdd" runat="server" CssClass="error" ErrorMessage="Numeric value is allowed Quantity!"
+										Display="Dynamic" ControlToValidate="txtItemQuantityAdd" ValidationExpression="^[-+]?\d+(\.\d+)?$" >*</asp:regularexpressionvalidator>			--%>
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Quantity")%>
+        					<%#Container.DataItem("Measurement_Type")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Available Qty">
+ 
+    <Itemtemplate><%#Container.DataItem("Available_Quantity")%> </Itemtemplate>
+</asp:TemplateField>
+    <asp:TemplateField HeaderText="Last Year Iss">
+     <Itemtemplate><%#Container.DataItem("Issue_Quantity")%> </Itemtemplate>
+    </asp:TemplateField>
+    <asp:TemplateField HeaderText="Last Year Rec">
+     <Itemtemplate><%#Container.DataItem("Receipt_Quantity")%> </Itemtemplate>
+    </asp:TemplateField>
+    <asp:TemplateField HeaderText="Last Price">
+     <Itemtemplate><%#Container.DataItem("Item_Last_Price")%> </Itemtemplate>
+    </asp:TemplateField>
+    <asp:TemplateField HeaderText="Nature">
+        <EditItemTemplate>
+            <asp:RequiredFieldValidator ID="rfvNatureEdit" runat="server" 
+                ControlToValidate="ddlNatureEdit" CssClass="error" Display="Dynamic" 
+                ErrorMessage="Nature is required!" ValidationGroup="items">*</asp:RequiredFieldValidator>
+            <asp:DropDownList ID="ddlNatureEdit" runat="server" CssClass="smallselect" 
+                DataSource="<%#fillddlNature()%>" DataTextField="Nature" 
+                DataValueField="Nature_ID" SelectedValue='<%#Container.DataItem("Nature_ID")%>' 
+                ValidationGroup="items" />
+        </EditItemTemplate>
+        <FooterTemplate>
+            <asp:RequiredFieldValidator ID="rfvNatureAdd" runat="server" 
+                ControlToValidate="ddlNatureAdd" CssClass="error" Display="Dynamic" 
+                ErrorMessage="Nature is required!" ValidationGroup="items">*</asp:RequiredFieldValidator>
+            <asp:DropDownList ID="ddlNatureAdd" runat="server" CssClass="smallselect" 
+                DataSource="<%#fillddlNature()%>" DataTextField="Nature" 
+                DataValueField="Nature_ID" ValidationGroup="items" />
+        </FooterTemplate>
+        <ItemTemplate>
+            <%#Container.DataItem("Nature")%>
+        </ItemTemplate>
+    </asp:TemplateField> 
+    <asp:TemplateField HeaderText="Site">
+        <EditItemTemplate>
+            <asp:DropDownList ID="ddlItemSiteEdit" runat="server" CssClass="smallselect" 
+                DataSource="<%#fillddlSites()%>" DataTextField="Site_Name" 
+                DataValueField="Site_ID" SelectedValue='<%#Container.DataItem("Site_ID")%>' />
+        </EditItemTemplate>
+        <FooterTemplate>
+            <asp:DropDownList ID="ddlItemSiteAdd" runat="server" CssClass="smallselect" 
+                DataSource="<%#fillddlSites()%>" DataTextField="Site_Name" 
+                DataValueField="Site_ID" />
+        </FooterTemplate>
+        <ItemTemplate>
+            <%#Container.DataItem("Site_Name")%>
+        </ItemTemplate>
+    </asp:TemplateField>
+</Columns>
+</asp:GridView> 
+
+</contenttemplate>
+    </asp:UpdatePanel>
+    </div>
+    </td>
+    </tr>
+  </table>
+    <asp:UpdatePanel ID="UpdatePanel34433" runat="server">
+        <contenttemplate>
+            <asp:CheckBox ID="chkShowOutsourceService" runat="server" AutoPostBack="True" Text="Show/Hide Outsource Service" />
+        </contenttemplate>
+    </asp:UpdatePanel>
+
+  <br />
+<table width="85%"> 
+     <tr> 
+        <td  align="center" width="100%">
+        <div class="scroll">
+        <asp:UpdatePanel id="UpdatePanel25" runat="server"><contenttemplate>
+            <asp:UpdatePanel id="UpdatePanel10" runat="server">
+            <contenttemplate>
+            <asp:ValidationSummary ID="vsError2" CssClass="error" runat="server" ShowMessageBox="True"  ValidationGroup="service" ShowSummary="false"/> 
+<asp:GridView id="gvOutSourceServiceDetail" runat="server" Width="98%" 
+                    DataKeyNames="MPR_Outsource_Service_Detail_ID" 
+                    OnRowCommand="gvOutSourceServiceDetail_RowCommand" 
+                    AutoGenerateSelectButton="false" AutoGenerateColumns="false" ShowFooter="True" 
+                    EmptyDataText="No Outsource Service Data Found!" 
+                    OnRowEditing="gvOutSourceServiceDetail_RowEditing" 
+                    OnRowUpdating="gvOutSourceServiceDetail_RowUpdating" Visible="False" >
+<Columns>
+<asp:CommandField ShowEditButton="True"></asp:CommandField>
+<asp:TemplateField><FooterTemplate>
+
+								<asp:LinkButton  id="btnOutSourceServiceDetailAdd" Text="Add" runat="server"   CommandName="Add" ValidationGroup="service"></asp:LinkButton>
+</FooterTemplate>
+<ItemTemplate>
+								<asp:LinkButton  id="btnOutSourceServiceDetailDel" Text="Delete" runat="server"   CommandName="Delete"  ValidationGroup="service" CausesValidation="false"></asp:LinkButton>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="S No."><ItemTemplate>
+        					<%#Container.DataItem("SNO")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="ID"><ItemTemplate>
+        					<%#Container.DataItem("MPR_Outsource_Service_Detail_ID")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Outsource Service">
+<EditItemTemplate>
+       						<asp:DropDownList CssClass="smallselect" runat="server" id="ddlOutsourceServiceEdit" DataValueField="Outsource_Service_ID" DataTextField="Outsource_Service_Name" SelectedValue='<%#Container.DataItem("Outsource_Service_ID")%>' DataSource='<%#fillddlOutSourceService()%>'  ValidationGroup="service"/> 
+							<asp:requiredfieldvalidator id="rfvOutsourceServiceEdit" runat="server" CssClass="error" ControlToValidate="ddlOutsourceServiceEdit" Display="Dynamic" ErrorMessage="Outsource Service is required!"  ValidationGroup="service">*</asp:requiredfieldvalidator>
+</EditItemTemplate>
+<FooterTemplate>
+							<asp:DropDownList CssClass="smallselect" runat="server" id="ddlOutsourceServiceAdd" DataValueField="Outsource_Service_ID" DataTextField="Outsource_Service_Name" DataSource='<%#fillddlOutSourceService()%>'  ValidationGroup="service"/> 
+							<asp:requiredfieldvalidator id="rfvOutsourceServiceAdd" runat="server"  CssClass="error" ControlToValidate="ddlOutsourceServiceAdd" Display="Dynamic" ErrorMessage="Outsource Service is required!"  ValidationGroup="service">*</asp:requiredfieldvalidator>
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Outsource_Service_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Description">
+<EditItemTemplate>
+                           <asp:TextBox ID="txtServiceDescriptionEdit" runat="server" width="200px" TextMode="MultiLine" Text='<%# Container.DataItem("Service_Description") %>' CssClass="textBoxLeftSmall" Rows="1"></asp:TextBox> 
+</EditItemTemplate>
+<FooterTemplate>
+                           <asp:TextBox ID="txtServiceDescriptionAdd" runat="server" width="200px" TextMode="MultiLine" CssClass="textBoxLeftSmall"  Rows="1" ></asp:TextBox> 
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Service_Description")%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Quantity">
+<EditItemTemplate>
+                           <asp:TextBox ID="txtServiceQuantityEdit"  ValidationGroup="service" runat="server" width="40px" Text='<%# Container.DataItem("Quantity") %>' CssClass="textBoxRightSmall" ></asp:TextBox> 
+							<asp:requiredfieldvalidator id="rfvServiceQuantityEdit"  ValidationGroup="service" runat="server" CssClass="error" ControlToValidate="txtServiceQuantityEdit" Display="Dynamic" ErrorMessage="Quantity is required!" >*</asp:requiredfieldvalidator>
+								<asp:CompareValidator ID="cmpminedit" runat="server" ValidationGroup="service" ControlToValidate="txtServiceQuantityEdit" Operator="GreaterThan"  Display="Dynamic" Type="Integer" ValueToCompare="0" ErrorMessage="Minimum quantity should be greater than 0" Text="*" />
+                          <%--  <asp:regularexpressionvalidator id="revServiceQuantityEdit" runat="server" CssClass="error" ErrorMessage="Numeric value is allowed in Quantity!"
+										Display="Dynamic" ControlToValidate="txtServiceQuantityEdit" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>--%>
+</EditItemTemplate>
+<FooterTemplate>
+                             <asp:TextBox ID="txtServiceQuantityAdd" runat="server"  ValidationGroup="service" width="40px" Text=0 CssClass="textBoxRightSmall" ></asp:TextBox> 
+							 <asp:requiredfieldvalidator id="rfvServiceQuantityAdd"  ValidationGroup="service" runat="server"  CssClass="error" ControlToValidate="txtServiceQuantityAdd" Display="Dynamic" ErrorMessage="Quantity is required!" >*</asp:requiredfieldvalidator>
+										<asp:CompareValidator ID="cmpminadd" runat="server"  ValidationGroup="service" ControlToValidate="txtServiceQuantityAdd" Operator="GreaterThan"  Display="Dynamic" Type="Integer" ValueToCompare="0" ErrorMessage="Minimum quantity should be greater than 0" Text="*" />
+<%--                             <asp:regularexpressionvalidator id="revServiceQuantityAdd" runat="server" CssClass="error" ErrorMessage="Numeric value is allowed in Quantity!"
+										Display="Dynamic" ControlToValidate="txtServiceQuantityAdd" EnableClientScript="False" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator>--%>
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Quantity")%> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Site">
+<EditItemTemplate>
+                           <asp:DropDownList CssClass="smallselect" runat="server" id="ddlServiceSiteEdit" DataValueField="Site_ID" DataTextField="Site_Name" SelectedValue='<%#Container.DataItem("Site_ID")%>' DataSource='<%#fillddlSites()%>'/> 
+</EditItemTemplate>
+<FooterTemplate>
+                             <asp:DropDownList CssClass="smallselect" runat="server" id="ddlServiceSiteAdd" DataValueField="Site_ID" DataTextField="Site_Name" DataSource='<%#fillddlSites()%>' /> 
+</FooterTemplate>
+<ItemTemplate>
+        					<%#Container.DataItem("Site_Name")%>
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+  </contenttemplate>
+ </asp:UpdatePanel>
+  </contenttemplate>
+ </asp:UpdatePanel>
+ </div>
+  </td>
+ </tr>
+ </table>
+   </asp:Panel>
+     <br />
+   <table width="50%" > 
+        <tr>
+           <td class="tdCenter" width=100%> 
+             <asp:UpdatePanel id="UpdatePanel29998" runat="server">
+                 <contenttemplate>
+<asp:GridView  id="gvPOList"  runat="server" Width="100%" AutoGenerateSelectButton="false" AutoGenerateColumns="false" ShowFooter="false">
+<Columns>
+<asp:TemplateField HeaderText="PO Transaction ID">
+<ItemTemplate>
+                  <asp:HyperLink id="hlPOTransID" NavigateUrl='<%# "PurchaseOrder.aspx?OperationMode=Edit&POTransactionID="&DataBinder.Eval(Container.DataItem,"PO_Transaction_ID") %>' Runat="server" target="_blank">
+                	<%#Container.DataItem("PO_Transaction_ID")%>
+				  </asp:HyperLink>
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+             </asp:UpdatePanel>
+         </td>
+        </tr> 
+   </table> 
+ 
+  
+  <ajaxToolkit:CollapsiblePanelExtender ID="cpeSignatories" runat="Server"
+    TargetControlID="pnlSignatories"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_signatories"
+    CollapseControlID="pnlCollapsible_signatories"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_signatories_Label1"
+    CollapsedText=""
+    ExpandedText="Hide Details" 
+    ImageControlID="pnlCollapsible_signatories_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+    <asp:Panel ID="pnlCollapsible_signatories" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Approvals</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_signatories_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_signatories_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+   <asp:Panel ID="pnlSignatories" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+   <table width="85%" class ="Table"> 
+        <tr>
+            <td colspan ="7" align="center" class="tdHeader" style="text-align: left">Approvals</td>
+        </tr>  
+        <tr>
+              <td class="tdRight" style="width:200px" >Prepared By:</td>
+              <td class="tdLeft" >
+                  
+                  <asp:UpdatePanel id="UpdatePanel11" runat="server">
+                      <contenttemplate>
+                        <asp:DropDownList id="ddlPreparedBy" runat="server" CssClass="select" Width="150px"></asp:DropDownList><asp:RequiredFieldValidator id="rfvPreparedBy" runat="server"  EnableViewState="False" CssClass="error" Display="Dynamic" ErrorMessage="Prepared By is required!" ControlToValidate="ddlPreparedBy">*</asp:RequiredFieldValidator>
+                      </contenttemplate>
+                  </asp:UpdatePanel>
+          
+              </td>
+              <td class="tdRight"  >Prepared Date:</td>
+              <td class="tdLeft" >
+                  <asp:UpdatePanel id="UpdatePanel12" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtPreparedDate" runat="server" Width="150px" CssClass="textBoxLeft"></asp:TextBox>&nbsp; <asp:RequiredFieldValidator id="rfvPreparedDate" runat="server" CssClass="error" ErrorMessage="Prepared date is required as dd/mm/yyyy!" Display="Dynamic" ControlToValidate="txtPreparedDate" EnableViewState="False">*</asp:RequiredFieldValidator> 
+                    </contenttemplate>
+                  </asp:UpdatePanel>
+          
+               </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+        </tr>
+        <tr>   
+ <%--            <td class="tdRight" >Prepared Comment:</td>
+            <td class="tdLeft" colspan ="6" >
+               <asp:UpdatePanel id="UpdatePanel13" runat="server"><contenttemplate>
+                        <asp:TextBox ID="txtPreparedComment" runat ="server" CssClass="textBoxLeft" Width="660px"></asp:TextBox>
+                </contenttemplate>
+                </asp:UpdatePanel>
+            </td>                 
+--%>         </tr>
+         <tr><td ><br /></td></tr>            
+         <tr>
+                <td class="tdRight" >Modified By:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel14" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlModifiedBy" runat="server"   CssClass="select" Width="150px"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+          
+                </td>
+                <td class="tdRight">Modified Date:</td>
+                <td  class="tdLeft" >
+                    <asp:UpdatePanel id="UpdatePanel15" runat="server">
+                        <contenttemplate>
+                            <asp:textbox  id="txtModifiedDate" runat="server" CssClass="textBoxLeft"  Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+         </tr>
+         <tr><td ><br /></td></tr>            
+         <tr>
+                <td class="tdRight" >Status Changed By:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel16" runat="server">
+                      <contenttemplate>
+                            <asp:DropDownList id="ddlStatusChangedBy" runat="server" CssClass="select" Width="150px"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight">Status Changed Date:</td>
+                <td  class="tdLeft" >
+                    <asp:UpdatePanel id="UpdatePanel17" runat="server">
+                        <contenttemplate>
+                            <asp:textbox  id="txtStatusChangedDate" runat="server" CssClass="textBoxLeft"  Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+         </tr>
+         <tr><td ><br /></td></tr>            
+         <tr>
+                <td class="tdRight">Approved1 By (AM/TL):</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel18" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlApproved1By" runat="server"   CssClass="select" Width="150px"></asp:DropDownList> 
+                         </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Approved Date:</td>
+                <td  class="tdLeft" >
+                    <asp:UpdatePanel id="UpdatePanel19" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtApproved1Date" runat="server" CssClass="textBoxLeft"  Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel20" runat="server">
+                        <contenttemplate>
+                           <asp:CheckBox Id="chkApproved1" Text ="Approved"  runat="server"   />
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+            <tr>
+ <%--               <td class="tdRight" >Approved Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                    <asp:UpdatePanel id="UpdatePanel21" runat="server">
+                        <contenttemplate>
+                            <asp:TextBox ID="txtApproved1Comment"  runat ="server" CssClass ="textBoxLeft" Width="660px"></asp:TextBox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                 
+--%>            </tr>
+         <tr><td ><br /></td></tr>            
+         <tr>
+                <td class="tdRight">Approved4 By (Dpty.Manager/Manager):</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel181" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlApproved4By" runat="server" CssClass="select" Width="150px"></asp:DropDownList> 
+                         </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Approved Date:</td>
+                <td  class="tdLeft" >
+                    <asp:UpdatePanel id="UpdatePanel199" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtApproved4Date" runat="server" CssClass="textBoxLeft" Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel2022" runat="server">
+                        <contenttemplate>
+                           <asp:CheckBox Id="chkApproved4" Text ="Approved"  runat="server"   />
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+            <tr>
+ <%--               <td class="tdRight" >Approved Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                    <asp:UpdatePanel id="UpdatePanel21" runat="server">
+                        <contenttemplate>
+                            <asp:TextBox ID="txtApproved4Comment"  runat ="server" CssClass ="textBoxLeft" Width="660px"></asp:TextBox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                 
+--%>            </tr>
+         <tr><td ><br /></td></tr>            
+            <tr>
+                <td class="tdRight">Approved2 By Marketing:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel22" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlApproved2By" runat="server"   CssClass="select" Width="150px"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Approved Date:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel23" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtApproved2Date" runat="server"   CssClass="textBoxLeft"  Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel24" runat="server">
+                        <contenttemplate>
+                          <asp:CheckBox Id="chkApproved2" Text ="Approved" runat="server"   />
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+            <tr>
+<%--                <td class="tdRight" >Approved Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                    <asp:UpdatePanel id="UpdatePanel25" runat="server">
+                        <contenttemplate>
+                            <asp:TextBox ID="txtApproved2Comment"  runat ="server" CssClass ="textBoxLeft" Width="660px"></asp:TextBox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+               </td>                 
+--%>             </tr>
+         <tr><td ><br /></td></tr>            
+            <tr>
+                <td class="tdRight">Approved3 By Procurement:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel122" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlApproved3By" runat="server"   CssClass="select" Width="150px"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Approved Date:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel123" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtApproved3Date" runat="server"   CssClass="textBoxLeft"  Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel224" runat="server">
+                        <contenttemplate>
+                          <asp:CheckBox Id="chkApproved3" Text ="Approved" runat="server"   />
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+            <tr>
+<%--                <td class="tdRight" >Approved Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                    <asp:UpdatePanel id="UpdatePanel25" runat="server">
+                        <contenttemplate>
+                            <asp:TextBox ID="txtApproved2Comment"  runat ="server" CssClass ="textBoxLeft" Width="660px"></asp:TextBox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+               </td>                 
+--%>             </tr>
+         <tr><td ><br /></td></tr>            
+         <tr>
+                <td class="tdRight">Approved5 By Procurement Head:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel1811" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlApproved5By" runat="server" CssClass="select" Width="150px"></asp:DropDownList> 
+                         </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Approved Date:</td>
+                <td  class="tdLeft" >
+                    <asp:UpdatePanel id="UpdatePanel1999" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtApproved5Date" runat="server" CssClass="textBoxLeft" Width="150px"></asp:textbox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft" ></td>                                
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel20222" runat="server">
+                        <contenttemplate>
+                           <asp:CheckBox Id="chkApproved5" Text ="Approved"  runat="server"   />
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+            <tr>
+ <%--               <td class="tdRight" >Approved Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                    <asp:UpdatePanel id="UpdatePanel21" runat="server">
+                        <contenttemplate>
+                            <asp:TextBox ID="txtApproved5Comment"  runat ="server" CssClass ="textBoxLeft" Width="660px"></asp:TextBox>
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                 
+--%>            </tr>
+         <tr><td ><br /></td></tr>            
+            <tr>
+                <td class="tdRight">Received By:</td>
+                <td  class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel26" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlReceivedBy" runat="server" Width="150px" CssClass="select"></asp:DropDownList> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight" >Received Date:</td>
+                <td  class="tdLeft" >
+                    <asp:UpdatePanel id="UpdatePanel27" runat="server">
+                        <contenttemplate>
+                            <asp:textbox id="txtReceivdDate" runat="server" Width="150px" CssClass="textBoxLeft"></asp:textbox> 
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+                <td class="tdRight"></td>
+                <td  class="tdLeft"></td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel241" runat="server">
+                        <contenttemplate>
+                          <asp:CheckBox Id="chkReceived" Text ="Approved" runat="server"   />
+                        </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
+            <tr> 
+<%--                <td class="tdRight" >Received Comment:</td>
+                <td class="tdLeft" colspan ="6">
+                    <asp:UpdatePanel id="UpdatePanel28" runat="server">
+                        <contenttemplate>
+                            <asp:TextBox id="txtReceivedComment" runat="server" Width="660px" CssClass="textBoxLeft"></asp:TextBox> 
+                         </contenttemplate>
+                    </asp:UpdatePanel>
+                </td>                 
+--%>            </tr>
+         <tr><td ><br /></td></tr>            
+   </table>
+   </asp:Panel>
+   <br />
+   <ajaxToolkit:CollapsiblePanelExtender ID="cpeApprovals" runat="Server"
+    TargetControlID="pnlApprovals"
+    CollapsedSize="0"
+    Collapsed="True"
+    ExpandControlID="pnlCollapsible_Approvals"
+    CollapseControlID="pnlCollapsible_Approvals"
+    AutoCollapse="False"
+    AutoExpand="False"
+    TextLabelID="pnlCollapsible_Approvals_Label1"
+    CollapsedText=""
+    ExpandedText="" 
+    ImageControlID="pnlCollapsible_Approvals_Image1"
+    ExpandedImage="~/images/collapse_blue.jpg"
+    CollapsedImage="~/images/expand_blue.jpg"
+    ExpandDirection="Vertical" />
+   <asp:Panel ID="pnlCollapsible_Approvals" runat="server" CssClass="collapsePanelHeader" Height="30px" Width="900px"> 
+            <div style="padding:5px; cursor: pointer; vertical-align: middle;width:890px; height:30px;"  onclick="javascript:scrollWin(this);" >
+                <div style="float: left;">Routing</div>
+                <div style="float: left; margin-left: 20px;">
+                    <asp:Label ID="pnlCollapsible_Approvals_Label1" runat="server"></asp:Label>
+                </div>
+                <div style="float: right; vertical-align: middle;">
+                    <asp:ImageButton ID="pnlCollapsible_Approvals_Image1" runat="server" ImageUrl="~/images/expand_blue.jpg" AlternateText="(Show Details...)"/>
+                </div>
+            </div>
+        </asp:Panel>
+    <asp:Panel ID="pnlApprovals" runat="server"  CssClass="collapsePanel" Height="0" Width="900px" >
+  <table width="85%" class ="Table"> 
+        <tr>
+              <td class="tdRight" width="25%" >Send To:</td>
+              <td class="tdLeft" >
+                  <asp:UpdatePanel id="UpdatePanel29" runat="server">
+                      <contenttemplate>
+                        <asp:DropDownList id="ddlSendTo" runat="server" CssClass="select" ></asp:DropDownList>
+                        <asp:RequiredFieldValidator id="rfvSendTo" runat="server" CssClass="error" Display="Dynamic" ErrorMessage="Send To is required!" ControlToValidate="ddlSendTo">*</asp:RequiredFieldValidator>
+                        </contenttemplate>
+                  </asp:UpdatePanel>
+              </td>
+         </tr>
+         <tr>     
+              <td class="tdRight" width="25%" >Sending Reason:</td>
+              <td class="tdLeft" >
+                  <asp:UpdatePanel id="UpdatePanel30" runat="server">
+                      <contenttemplate>
+                        <asp:TextBox ID="txtSendingReason" runat ="server" TextMode="MultiLine"  Width ="600px" CssClass="textBoxLeft" Rows="1"></asp:TextBox> 
+                      </contenttemplate>
+                  </asp:UpdatePanel>
+              </td>
+          </tr>
+          <tr>  
+              <td class="tdCenter" colspan="2">  
+                  <asp:UpdatePanel id="UpdatePanel94" runat="server">
+                     <contenttemplate>
+                          <asp:ValidationSummary ID="vsError" CssClass="error" runat="server" ShowMessageBox="True" /> 
+                     </contenttemplate> 
+                  </asp:UpdatePanel> 
+              </td>
+           </tr>
+           <tr>       
+              <td class="tdCenter" colspan="2">
+                  <asp:UpdatePanel id="UpdatePanel31" runat="server">
+                      <contenttemplate>
+                        <asp:Button id="btnSubmit" runat="server" CssClass="button" Text=" Submit " OnClick="btnSubmit_Click"></asp:Button> 
+                      </contenttemplate>
+                  </asp:UpdatePanel>
+             </td>            
+        </tr>
+   </table>
+  <br />
+
+  <table width="85%" class ="Table"> 
+    <tr>
+        <td class="tdCenter" width=100%>  
+    <asp:UpdatePanel id="UpdatePanel32" runat="server">
+        <contenttemplate>
+             
+<asp:GridView id="gvForwardSummary" runat="server" Width="100%" AutoGenerateSelectButton="false" AutoGenerateColumns="false" ShowFooter="false">
+<Columns>
+<asp:BoundField DataField="User_ID" HeaderText="Sent By"></asp:BoundField>
+<asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy hh:mm tt}" DataField="Sent_Date" HeaderText="Sent Date"></asp:BoundField>
+<asp:BoundField DataField="Sent_Comments" HeaderText="Comments"></asp:BoundField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+    </asp:UpdatePanel>
+    </td>
+   </tr> 
+  </table> 
+  
+  </asp:Panel>
+  </center>
+  <script language ="javascript"  type="text/javascript">
+   
+    function IAmSelected(source, eventArgs) {
+
+        //alert(" Key : " + eventArgs.get_text() + "  Value :  " + eventArgs.get_value());
+        document.getElementById('ctl00_BodyContentPlaceHolder_gvItemDetail_ctl03_hdnItemCode').value = eventArgs.get_value();
+        //alert(document.getElementById('ctl00_BodyContentPlaceHolder_TabIssue_tabIssueDetail_dgIssueDetail_ctl02_hdnItemCode').value);
+    }
+	</script>
+</asp:Content>
+

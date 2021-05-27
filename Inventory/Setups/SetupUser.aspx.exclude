@@ -1,0 +1,170 @@
+<%@ Page Language="vb" AutoEventWireup="false" Codefile="SetupUser.aspx.vb" Inherits="WebInventory_SetupUser" MasterPageFile="~/Inventory/MasterPage.master" %>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+    <table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblerror" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td class="tdcenter">
+						<table class="Table" id="tblSetupCategory" cellSpacing="1" cellPadding="1" width="70%"
+							align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="4">Master&nbsp;User Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight">User&nbsp;ID</td>
+								<td class="tdleft" colSpan="3">
+									<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+									<asp:textbox id="txtUserID" runat="server" CssClass="textBoxLeft" Width="200px" MaxLength="20"></asp:textbox>
+									<asp:requiredfieldvalidator id="rfvUserID" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtUserID"
+										 ErrorMessage="User ID is required.">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">First Name</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtFirstName" runat="server" CssClass="textBoxLeft" Width="200px" MaxLength="25"></asp:textbox><asp:requiredfieldvalidator id="rfvFirstName" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtFirstName"
+										 ErrorMessage="First Name is required.">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Last Name</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+								<asp:textbox id="txtLastName" runat="server" CssClass="textBoxLeft" Width="200px" MaxLength="25"></asp:textbox><asp:requiredfieldvalidator id="rfvLastName" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtLastName"
+										 ErrorMessage="Last Name is required.">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Password</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+								<asp:textbox id="txtPassword" runat="server" CssClass="textBoxLeft" Width="144px" MaxLength="15"></asp:textbox><asp:requiredfieldvalidator id="rfvPassword" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtPassword"
+										 ErrorMessage="Password is required.">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Employee No.</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+								<asp:textbox id="txtEmployeeNo" runat="server" CssClass="textBoxLeft" Width="48px" MaxLength="5"></asp:textbox><asp:requiredfieldvalidator id="rfvEmployeeNo" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtEmployeeNo"
+										 ErrorMessage="Employee No.  is required.">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Department</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+								<asp:dropdownlist id="ddlDepartmentID" runat="server" CssClass="select"></asp:dropdownlist><asp:requiredfieldvalidator id="rfvDepartmentID" runat="server" CssClass="error" EnableClientScript="False"
+										ControlToValidate="ddlDepartmentID"  ErrorMessage="Department is required.">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Employee Group</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel8" runat="server"><ContentTemplate>
+								<asp:dropdownlist id="ddlEmployeeGroup" runat="server" CssClass="select"></asp:dropdownlist><asp:requiredfieldvalidator id="rfvEmployeeGroup" runat="server" CssClass="error" EnableClientScript="False"
+										ControlToValidate="ddlEmployeeGroup"  ErrorMessage="Employee Group is required.">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Employee Group Level</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel9" runat="server"><ContentTemplate>
+								<asp:dropdownlist id="ddlEmpGroupLevel" runat="server" CssClass="select"></asp:dropdownlist><asp:requiredfieldvalidator id="rfvEmpGroupLevel" runat="server" CssClass="error" EnableClientScript="False"
+										ControlToValidate="ddlEmpGroupLevel"  ErrorMessage="Employee Group Level is required.">*</asp:requiredfieldvalidator>
+										</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Job Nature</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel10" runat="server"><ContentTemplate>
+								<asp:dropdownlist id="ddlJobNature" runat="server" CssClass="select"></asp:dropdownlist><asp:requiredfieldvalidator id="rfvJobNature" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="ddlJobNature"
+										 ErrorMessage="Job Nature is required.">*</asp:requiredfieldvalidator>
+									</ContentTemplate></asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight">Account Disable</td>
+								<td class="tdleft" colSpan="3">
+								<asp:UpdatePanel ID="Ajaxpanel11" runat="server"><ContentTemplate>
+								<asp:radiobutton id="rbNo" runat="server" CssClass="radio" Text="No" GroupName="rbAccountDisable"
+										Checked="True"></asp:radiobutton>&nbsp;&nbsp;&nbsp;
+									<asp:radiobutton id="rbYes" runat="server" CssClass="radio" Text="Yes" GroupName="rbAccountDisable"></asp:radiobutton>
+									</ContentTemplate></asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="4">
+								<asp:UpdatePanel ID="Ajaxpanel12" runat="server"><ContentTemplate>
+								<asp:validationsummary id="vsSetupUser" runat="server" CssClass="error" Width="374px" ShowMessageBox="True"></asp:validationsummary>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="4"><br>
+                                    <asp:UpdatePanel ID="Ajaxpanel13" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+<%--									<asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button>
+--%>									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+                                   </ContentTemplate> </asp:UpdatePanel> 
+                                </td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td class="tdCenter"><br>
+					<table class="Table" id="table2" cellSpacing="1" cellPadding="1" width="95%"
+							align="center" border="0">
+			    	<tr>
+			    	    <td class="tdRight" >User Name</td>
+						<td class="tdLeft" >
+						<asp:UpdatePanel ID="Ajaxpanel14" runat="server"><ContentTemplate>
+						<asp:textbox id="txtFind" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="200px"></asp:textbox>
+    		        		<asp:button id="btnFind" accessKey="F" runat="server" CssClass="button" Text="Find" OnClick="btnFind_Click"></asp:button>
+    		        		</ContentTemplate></asp:UpdatePanel> 
+				        </td>
+				    </tr>
+                <tr>
+                <td class="tdCenter" colspan=4> 
+                <br /> 
+                <asp:Panel id="Panel1" runat="server">
+                    <asp:UpdatePanel ID="Ajaxpanel15" runat="server"><ContentTemplate>
+                    <asp:GridView  ID="GridView1" GridLines=None runat="server" DataKeyNames="User_ID" AutoGenerateColumns=true  AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" OnSorting="GridView1_Sorting" Width="100%" BackColor="White" BorderColor="#999999" BorderWidth="1px" CellPadding="3"  AllowPaging="False" AllowSorting=True BorderStyle="None" Font-Size="XX-Small" >
+                    <FooterStyle BackColor="#CCCCCC" Font-Size="XX-Small" ForeColor="Black" />
+                  <SelectedRowStyle BackColor="#008A8C" ForeColor="White" Font-Bold="True" />
+                    <PagerStyle Font-Underline=True  BackColor="Silver" ForeColor="Blue" HorizontalAlign="Center" Font-Size="X-Small" BorderStyle="None"  />
+                  <HeaderStyle BackColor="#000084" Font-Bold="True" Font-Size="XX-Small" ForeColor="White" />
+                    <AlternatingRowStyle BackColor="Gainsboro" />
+                        <RowStyle BackColor="#EEEEEE" ForeColor="Black" />
+                </asp:GridView>
+            </ContentTemplate></asp:UpdatePanel> 
+            </asp:Panel>
+                    </td>
+                    </tr>
+                	</table> 
+	                </td>
+				</tr>
+			</table>
+</asp:Content>

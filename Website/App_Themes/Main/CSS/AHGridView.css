@@ -1,0 +1,89 @@
+﻿.Ah-Grid-view {
+  font-size: 14px;
+  /*height: 270px;*/
+  /*.Row-Class {
+        td:first-child {
+            text-align: left !important;
+            padding-left: 9px;
+        }
+    }*/
+  /*th {
+        padding: 6px;
+    }
+
+    td {
+        padding:  9px;
+    }*/
+}
+
+.Ah-Grid-view tr, .Ah-Grid-view th {
+  border-bottom: 1px solid #ddd;
+  background: transparent;
+  text-align: left;
+  height: 30px;
+}
+
+.Ah-Grid-view tr, .Ah-Grid-view th, .Ah-Grid-view td {
+  padding: 0 9px;
+  text-align: center;
+}
+
+.Ah-Grid-view .ah-Header-Class {
+  background-color: #a5a5a5;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.Ah-Grid-view tr.Row-Class:hover {
+  background-color: transparent;
+  color: #0E3D4F;
+  font-size: 12px !important;
+}
+
+.Ah-Grid-view tr.Row-Class:hover a {
+  background-color: transparent;
+  color: #0E3D4F;
+}
+
+.Ah-Grid-view tr.Alternet-Row-Class:hover {
+  background-color: transparent;
+  color: #0E3D4F;
+  font-size: 12px !important;
+}
+
+.Ah-Grid-view tr.Alternet-Row-Class:hover a {
+  background-color: transparent;
+  color: #0E3D4F;
+}
+
+.Ah-Grid-view .Row-Class td {
+  text-align: center;
+  border: none;
+  padding: 5px 1px;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.Ah-Grid-view .Row-Class td:hover {
+  color: #0E3D4F;
+}
+
+.Ah-Grid-view .Alternet-Row-Class td {
+  text-align: center;
+  border: none;
+  padding: 5px 1px;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.Ah-Grid-view .Empty-Class td {
+  background-color: transparent;
+  width: auto;
+  padding: inherit;
+  border: none;
+  font-size: 12px;
+  color: #0E3D4F;
+}
+
+/*# sourceMappingURL=AHGridView.css.map */

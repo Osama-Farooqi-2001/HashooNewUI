@@ -1,0 +1,9 @@
+﻿Public Enum Modules
+    GeneralLedger = 1
+    PMS = 2
+    Procurement = 3
+    Invoicing = 4
+    Security = 5
+    Inventory = 6
+    HumanResource = 7
+End Enum

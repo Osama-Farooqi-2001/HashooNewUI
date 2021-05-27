@@ -1,0 +1,2211 @@
+Imports System.Data.SqlClient
+Imports System.Web.Mail
+Imports System.Net.Mail.MailMessage
+Imports System.Data
+Imports Comstar.Modules.Common
+Imports Comstar.Inventory.InventoryBOL
+Imports Comstar.Security.SecurityBOL
+Imports System.Web.Services
+
+Partial Class WebInventory_Receipt
+    Inherits System.Web.UI.Page
+
+#Region " Declaration "
+    Private _cls As clsSetup
+    Private _objDataDetail As Receipt_Detail
+    Private _myDs As DataSet
+    Private _myCnn As SqlConnection
+    Private _myTrans As SqlTransaction
+    Dim ReceiptFormID As Integer = 163
+#End Region
+
+#Region " Procedure "
+
+    Private Sub setDefaults()    ' will run when user prepare new form
+        txtPreparedBy.Text = Session("UserName")
+        txtPreparedBy.ToolTip = Session("UserName")
+        txtReceivingDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+        txtPreparedDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+        txtTransactionID.ReadOnly = False
+    End Sub
+
+    Private Sub setInputEnabled(ByVal _value As Boolean)
+        '  btnSearch.Visible = False
+        Me.ddlDocumentID.Enabled = _value
+        Me.txtPHFRef.ReadOnly = Not _value
+        Me.txtIssueRef.Enabled = _value
+        ddlWarehouseID.Enabled = _value
+        'dgReceiptDetail.Columns(0).Visible = _value
+        dgReceiptDetail.Columns(1).Visible = _value
+        Me.txtBillingDate.Enabled = _value
+        Me.imgBillingDate.Visible = _value
+
+        If (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") And _value Then
+            Me.dgReceiptDetail.ShowFooter = _value
+        Else
+            'Purcahse but POF is 0
+            Me.dgReceiptDetail.ShowFooter = False
+            'tabPanelPO.Enabled = False
+        End If
+
+        ' dgReceiptDetail.ShowFooter = _value
+        Dim lv As ListView
+        'disable PO edit
+        lv = CType(Me.tabPanelPO.FindControl("lvReceiptTemplate"), ListView)
+        lv.Enabled = _value
+        SetCostingEnabled(_value)
+
+        If _value = True Then
+            DocumentIDChanged()
+        Else
+            txtPORef.ReadOnly = True
+            rfvPORef.Enabled = False
+            Me.txtIssueRef.Enabled = False
+            rfvIssueRef.Enabled = False
+        End If
+
+        txtReceivingDate.Enabled = _value
+        imgReceivingDate.Visible = _value
+        txtPreparedBy.ReadOnly = True
+        txtPreparedDate.ReadOnly = True
+        txtGivenBy.ReadOnly = True
+        txtGivenDate.ReadOnly = True
+        txtCheckedBy.ReadOnly = True
+        txtCheckedDate.ReadOnly = True
+        chkGivenByApproved.Enabled = False
+        txtApprove2By.ReadOnly = True
+        txtApprove2Date.ReadOnly = True
+        chkCheckedByApproved.Enabled = False
+        chkApprove2ByApproved.Enabled = False
+        lblerror.Text = ""
+
+        txtInspectionNo.ReadOnly = Not _value
+        Me.txtMPRNo.ReadOnly = Not _value
+        txtPHLinkDetailID.ReadOnly = Not _value
+        txtInvoiceNo.ReadOnly = Not _value
+        ddlPurchasedBy.Enabled = _value
+        ddlPurchaseType.Enabled = _value
+        txtAdvanceRate.ReadOnly = Not _value
+
+        revReceiveDate.Enabled = False
+        revTransactionID.Enabled = False
+        revPreparedDate.Enabled = False
+        rfvPreparedDate.Enabled = False
+        rfvSendTo.Enabled = False
+        rfvDocumentID.Enabled = False
+        rfvOriginID.Enabled = False
+        rfvOriginTypeID.Enabled = False
+        rfvReceiveDate.Enabled = False
+        rfvPHFRef.Enabled = False
+        rfvTransactionID.Enabled = False
+        rfvWarehouseID.Enabled = False
+        rfvPreparedBy.Enabled = False
+        rfvSendTo.Enabled = False
+        Me.revBillingDate.Enabled = False
+
+    End Sub
+
+    Sub SetCostingEnabled(ByVal _value As Boolean)
+        For idxCol As Integer = 11 To 17
+            Me.dgReceiptDetail.Columns(idxCol).Visible = _value
+        Next
+        Me.trNetAmountdetails.Visible = _value
+        Me.tabExpenseDetail.Visible = _value
+        Me.tabPanelFinancialSummary.Visible = _value
+        Dim lv As ListView
+        'disable expense edit
+        lv = CType(Me.tabExpenseDetail.FindControl("lvExpenseType"), ListView)
+        lv.Enabled = _value
+        'disable costing edit
+        lv = CType(Me.tabPanelFinancialSummary.FindControl("lvFinancialSummary"), ListView)
+        lv.Enabled = _value
+    End Sub
+
+    Private Sub fillDDL()
+        Dim _ds As DataSet = _objDataDetail.GetStartupData(User.Identity.Name)
+        '_myDs = _cls.Query("SELECT Form_ID, Name From setup_form_master WHERE (Type = 4) and Form_ID in (select Form_ID from setup_group_detail where Group_ID IN (Select Group_ID from setup_assign_user_group where User_ID='" & user.identity.name & "')) ; select Warehouse_ID id,Warehouse_Name name from setup_warehouse_master order by 2 ; select (First_Name + ' ' + ISNULL(NULLIF(Middle_Name, '') + ' ', '') + '' + Last_Name) User_Name, Lower(User_ID) 'User_ID' from MASTERSETUP.dbo.setup_employee_personal_master where User_ID in (Select distinct User_ID from [inventoryautomation].[dbo].[setup_assign_user_group] where Group_ID in (Select distinct Group_ID from [inventoryautomation].[dbo].[setup_group_detail] where Group_Type_ID in (2,3) And Form_ID In (Select Form_ID from setup_form_master where Type=4))) order by 1 ")
+
+        fillddlDocumentID(_ds.Tables(0))
+        fillddlWarehouseid(_ds.Tables(1))
+        fillddlSendTo(_ds.Tables(2))
+        fillddlPurchaseType(_ds.Tables(3))
+        fillddlPurchasedBy(_ds.Tables(4))
+
+        'fillddlDocumentID()
+        'fillddlWarehouseid()
+        'fillddlSendTo()
+        fillddlOriginType()
+    End Sub
+
+    Sub fillExpenseType()
+        Dim _myTable As DataTable
+        Dim sql As New StringBuilder("")
+        sql.Append("select RDE.Receipt_Expense_Detail_ID,ETM.Expense_Type_ID,ETM.Expense_Type_Name,ETM.Description,RDE.Expense_Amount ")
+        sql.Append("from RECEIPT_DETAIL_EXPENSE RDE ")
+        sql.Append("JOIN setup_expense_type_master ETM ON RDE.Expense_Type_ID=ETM.Expense_Type_ID ")
+        sql.Append("WHERE RDE.Transaction_ID='").Append(Me.txtTransactionID.Text.Trim).Append("'")
+        _myTable = _cls.QueryTable(sql.ToString)
+        Dim NetAmount As Double = 0
+        Dim TotalExpense As Double = 0
+        If _myTable.Rows.Count > 0 Then
+            NetAmount = CDbl(Me.txtTotalAmount.Text.Replace(",", "")) - CDbl(Me.txtAdvance.Text.Replace(",", ""))
+            TotalExpense = _myTable.Compute("sum(Expense_Amount)", "")
+            Me.txtExpense.Text = String.Format("{0:N2}", TotalExpense)
+            NetAmount += TotalExpense
+            Me.txtNetAmount.Text = String.Format("{0:N2}", NetAmount)
+        End If
+
+        Me.lvExpenseType.DataSource = _myTable
+        Me.lvExpenseType.DataBind()
+    End Sub
+
+    Public Function fillddlExpenseType() As DataTable
+        If Session("DTExpense") Is Nothing Then
+            Dim _myTable As DataTable
+            Dim sql As New StringBuilder("")
+            sql.Append("select ETM.Expense_Type_ID,Expense_Type_Name from setup_expense_type_master ETM ORDER BY 2")
+            _cls = New clsSetup
+            _myTable = _cls.QueryTable(sql.ToString)
+            Session("DTExpense") = _myTable
+        End If
+        Return CType(Session("DTExpense"), DataTable)
+    End Function
+
+    Private Sub fillddlPurchaseType(ByVal _dt As DataTable)
+        Me.ddlPurchaseType.DataSource = _dt
+        ddlPurchaseType.DataTextField = "Purchase_Type_Name"
+        ddlPurchaseType.DataValueField = "Purchase_Type_ID"
+        ddlPurchaseType.DataBind()
+    End Sub
+
+    Private Sub fillddlPurchasedBy(ByVal _dt As DataTable)
+        Me.ddlPurchasedBy.DataSource = _dt
+        ddlPurchasedBy.DataTextField = "Employee_Name"
+        ddlPurchasedBy.DataValueField = "Employee_ID"
+        ddlPurchasedBy.DataBind()
+    End Sub
+
+    Private Sub fillddlOriginType()
+        Dim _myTable As DataTable
+        AppUtility.setConfig()
+        _myTable = CType(HttpContext.Current.Session("DSOriginType"), DataSet).Tables(0)
+        ddlOriginTypeID.DataSource = _myTable
+        ddlOriginTypeID.DataTextField = "Name"
+        ddlOriginTypeID.DataValueField = "id"
+        ddlOriginTypeID.DataBind()
+        ddlOriginTypeID.Items.Insert(0, New ListItem("-- Select --", ""))
+        ddlOriginTypeID.SelectedIndex = 0
+    End Sub
+
+    Private Sub fillddlOriginID(ByVal _OriginTypeID As String, ByVal _ID As String)
+        Dim _dt As DataTable
+        Dim _sqlWhere As String = ""
+
+        Try
+            Select Case _OriginTypeID
+                Case "C"
+                    If _ID.Trim.Length > 0 Then _sqlWhere = " And CustomerID='" & _ID & "'"
+                    _dt = _cls.QueryTable("select CustomerID id,CustomerName Name from customerprofile Where IsActive=1 " & _sqlWhere & " order by 2")
+
+                Case "S"
+                    If _ID.Trim.Length > 0 Then _sqlWhere = " And Supplier_ID='" & _ID & "'"
+                    _dt = _cls.QueryTable("select Supplier_ID id,supplier_Name name from setup_supplier_master Where IsActive=1 " & _sqlWhere & " order by 2")
+
+                Case "D"
+                    If _ID.Trim.Length > 0 Then _sqlWhere = " And department_ID='" & _ID & "'"
+                    _dt = _cls.QueryTable("select department_ID id,Name name from setup_department_master Where IsActive=1 " & _sqlWhere & " order by 2")
+
+                Case "W"
+                    If _ID.Trim.Length > 0 Then _sqlWhere = " And Warehouse_ID='" & _ID & "'"
+                    _dt = _cls.QueryTable("select Warehouse_ID id,Warehouse_Name name from setup_warehouse_master Where IsActive=1 " & _sqlWhere & " order by 2")
+            End Select
+
+            ddlOriginID.DataSource = _dt
+            ddlOriginID.DataTextField = "Name"
+            ddlOriginID.DataValueField = "ID"
+            ddlOriginID.DataBind()
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub fillddlDocumentID(ByVal _dt As DataTable)
+        ddlDocumentID.DataSource = _dt
+        ddlDocumentID.DataTextField = "Name"
+        ddlDocumentID.DataValueField = "Form_id"
+        ddlDocumentID.DataBind()
+    End Sub
+
+    Private Sub sendMail()
+        'Dim _Mail As New MailMessage
+        'Try
+        '    _Mail.From = Session("UserName") & " <" & ViewState("UserID") & "@comstar.com.pk>"
+        '    _Mail.To = ddlSendTo.SelectedValue & "@comstar.com.pk"
+        '    _Mail.BodyFormat = MailFormat.Html
+        '    _Mail.Priority = MailPriority.Normal
+        '    _Mail.Subject = "Receipt No. " & txtTransactionID.Text & " Arrived"
+        '    _Mail.Body = "Receipt Form Transaction No." & txtTransactionID.Text & " arrived into your account for necessary action." & "<br> Web site: <a href=http://cdns.comstar.com.pk> cdns.comstar.com.pk</a> <br><br><i>Note: This is a system generated email.</i>"
+        '    SmtpMail.SmtpServer = "192.168.1.7"
+        '    SmtpMail.Send(_Mail)
+
+        'Catch ex As Exception
+        '    lblerror.Text = ex.ToString
+        'End Try
+    End Sub
+
+    Private Sub fillddlSendTo(ByVal _dt As DataTable)
+        ddlSendTo.DataSource = _dt
+        ddlSendTo.DataTextField = "User_Name"
+        ddlSendTo.DataValueField = "User_ID"
+        ddlSendTo.DataBind()
+    End Sub
+
+    Private Sub fillddlWarehouseid(ByVal _dt As DataTable)
+        ddlWarehouseID.DataSource = _dt
+        ddlWarehouseID.DataTextField = "Name"
+        ddlWarehouseID.DataValueField = "id"
+        ddlWarehouseID.DataBind()
+    End Sub
+
+    Function fillddlItemStatus() As DataTable
+        If Session("ItemStatus") Is Nothing Then
+            Dim _ds As New DataSet
+            _ds.ReadXml(Request.PhysicalApplicationPath & "Inventory\xml\ItemStatus.xml")
+            Session("ItemStatus") = _ds
+        End If
+
+        Return CType(Session("ItemStatus"), DataSet).Tables(0)
+
+    End Function
+
+    Function fillddlItemType() As DataTable
+
+        If HttpContext.Current.Session("DSItemType") Is Nothing Then
+            Dim _ds As New DataSet
+            _ds.ReadXml(Request.PhysicalApplicationPath & "Inventory\xml\ItemType.xml")
+            HttpContext.Current.Session("DSItemType") = _ds
+        End If
+
+        'Session("DSDetail") = CType(Application("DSItemType"), DataSet)
+        Return CType(HttpContext.Current.Session("DSItemType"), DataSet).Tables(0)
+
+    End Function
+
+    'Function fillddlItemID() As DataTable
+    '    ' calling in datagrid
+
+    '    If Session("Items") Is Nothing Then
+    '        Dim _myTable As DataTable
+    '        _myTable = _objDataDetail.GetItemAllData().Tables(0)
+    '        '_myTable = _cls.QueryTable("select Item_ID ,Name from inventory_setup_Item_master Where Is_Active=1 order by 2")
+    '        Session("Items") = _myTable
+    '    End If
+
+    '    Return Session("Items")
+
+    'End Function
+
+    Function fillddlSite() As DataTable
+        If Session("DSSite") Is Nothing Then
+            Dim _myTable As DataTable
+            _myTable = _cls.QueryTable("select S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Main_Type='" & ddlOriginTypeID.SelectedValue & "' and S.Main_ID='" & ddlOriginID.SelectedValue & "' and S.IsActive=1 order by Site_Name ")
+            Session("DSSite") = _myTable
+        End If
+
+        Return CType(Session("DSSite"), DataTable)
+
+    End Function
+
+    Function fillddlPOSite(Optional ByVal Supplier_ID As String = "") As DataTable
+
+        If Session("DSPOSite") Is Nothing Then
+            Dim _myTable As DataTable
+            If String.IsNullOrEmpty(Supplier_ID) Then
+                _myTable = _cls.QueryTable("select S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Main_Type='" & ddlOriginTypeID.SelectedValue & "' and S.Main_ID='" & ddlOriginID.SelectedValue & "' and S.IsActive=1 order by Site_Name ")
+            Else
+                _myTable = _cls.QueryTable("select S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Main_Type='" & ddlOriginTypeID.SelectedValue & "' and S.Main_ID='" & Supplier_ID.ToString & "' and S.IsActive=1 order by Site_Name ")
+            End If
+            Session("DSPOSite") = _myTable
+        End If
+        'Dim _myTable As DataTable
+        'If String.IsNullOrEmpty(Supplier_ID) Then
+        '    _myTable = _cls.QueryTable("select S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Main_Type='" & ddlOriginTypeID.SelectedValue & "' and S.Main_ID='" & ddlOriginID.SelectedValue & "' and S.IsActive=1 order by Site_Name ")
+        'Else
+        '    _myTable = _cls.QueryTable("select S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Main_Type='" & ddlOriginTypeID.SelectedValue & "' and S.Main_ID='" & Supplier_ID.ToString & "' and S.IsActive=1 order by Site_Name ")
+        'End If
+        Return CType(Session("DSPOSite"), DataTable)
+
+    End Function
+
+    Function fillddlNatureID() As DataTable
+        ' calling in datagrid
+        Dim _myTable As DataTable
+        If Session("DSNature") Is Nothing Then
+            _myTable = _cls.QueryTable("select D.Nature_ID,N.Nature from setup_form_detail D,setup_Nature_master N where D.Nature_ID = N.Nature_ID and D.Form_ID='" & ddlDocumentID.SelectedValue & "' order by 2")
+            Session("DSNature") = _myTable
+        End If
+
+        Return CType(Session("DSNature"), DataTable)
+
+    End Function
+
+    Private Sub AutoFillItem()
+        Dim _ReturnValue(), _RetVal As String
+
+        If Me.txtIssueRef.Text.Trim.Length > 0 And Me.txtIssueRef.Text <> "0" Then
+            _RetVal = _cls.Insert("INSERT INTO Receipt_Detail (Transaction_ID,Item_ID,Serial_No,Quantity,From_Site_ID,To_Site_ID,Nature_ID,Status,Type) Select '" & Me.txtTransactionID.Text.Trim & "', Item_ID, Serial_No, Quantity, From_Site_ID,To_Site_ID,Nature_ID,'R','L' from Issue_Detail where Transaction_ID='" & Me.txtIssueRef.Text & "'")
+            _ReturnValue = _RetVal.Split(";")
+
+            If _ReturnValue(0) = "0" Then
+                lblerror.Text = _ReturnValue(1)
+                Exit Sub
+            Else
+                lblerror.Text = ""
+            End If
+        End If
+
+    End Sub
+
+    Private Sub fillReceiptFinancialSummary()
+        Dim _myTable As DataTable = CType(_objDataDetail.ReceiptFinancialSummary(Me.txtTransactionID.Text.Trim), DataTable)
+        If Not _myTable Is Nothing Then
+            Me.lvFinancialSummary.DataSource = _myTable
+            Me.lvFinancialSummary.DataBind()
+        End If
+    End Sub
+
+    Private Sub fillDGReceiptDetail()
+        Dim _myTable As DataTable = CType(_objDataDetail.GetDetailData(Me.txtTransactionID.Text.Trim), DataSet).Tables(0)
+
+        '_myTable = _cls.QueryTable("Select r.ID 'UniqueID' , r.Item_ID ,i.Name 'Item Name' ,r.Serial_No,r.Quantity,i.Measurement_Type,r.Cost,r.Nature_ID,N.Nature 'Nature',r.Type 'Type',r.Type 'Type_ID',r.Status 'Status',r.Status 'Status_ID',From_Site_ID,To_Site_ID,(s1.Site_Name+' '+c1.City_Name) 'From_Site',(s2.Site_Name+' '+c2.City_Name) 'To_Site' from receipt_Detail r,setup_item_master i,setup_Nature_Master N,setup_site_master s1,setup_site_master s2 , setup_City_Master C1,setup_City_Master C2 where s1.City_ID=c1.City_ID and s2.City_ID=c2.City_ID and (r.From_Site_ID=s1.Site_ID and r.To_Site_ID=s2.Site_ID) and r.Nature_ID=N.Nature_ID and r.Item_ID = i.Item_ID and r.Transaction_ID ='" & txtTransactionID.Text & "'  order by i.Name,r.Serial_No")
+
+        dgReceiptDetail.Visible = True
+        If ddlDocumentID.SelectedItem.ToString = "Purchase" Then
+            'dgReceiptDetail.Columns(11).Visible = True
+            dgReceiptDetail.Columns(10).Visible = False
+        Else
+            'dgReceiptDetail.Columns(11).Visible = True
+            dgReceiptDetail.Columns(10).Visible = True
+        End If
+
+        If _myTable.Rows.Count > 0 Then
+            ddlOriginTypeID.Enabled = False
+            ddlOriginID.Enabled = False
+            btnAddItem.Visible = False
+            Me.txtIssueRef.ReadOnly = True
+            'to generate Serial No to view in grid 
+            '_myTable.Columns.Add("SNo")
+            'For a As Integer = 0 To _myTable.Rows.Count - 1
+            '    _myTable.Rows(a)("SNo") = a + 1
+            'Next
+        Else
+            btnAddItem.Visible = True
+            ddlOriginTypeID.Enabled = True
+            ddlOriginID.Enabled = True
+            Me.txtIssueRef.ReadOnly = False
+        End If
+
+        dgReceiptDetail.DataSource = _myTable
+
+        'If (Me.txtIssueRef.Text.Trim.Length > 0 And Me.txtIssueRef.Text <> "0") Or Me.chkCheckedByApproved.Checked = True Then
+        'If Me.chkCheckedByApproved.Checked = True Then
+        '    Me.dgReceiptDetail.ShowFooter = False
+        '    'Else
+        '    '    Me.dgReceiptDetail.ShowFooter = True
+        'End If
+        If _myTable.Rows.Count > 0 Then
+            Dim NetAmount As Double = _myTable.Compute("sum(Net_Amount)", "")
+            Me.txtTotalAmount.Text = String.Format("{0:N2}", NetAmount)
+            Me.txtAdvance.Text = String.Format("{0:F2}", (CDbl(Me.txtAdvanceRate.Text.Trim) / 100) * CDbl(NetAmount))
+            Me.txtNetAmount.Text = String.Format("{0:N2}", (NetAmount - CDbl(Me.txtAdvance.Text.Trim)) + CDbl(Me.txtExpense.Text.Replace(",", "")))
+            Me.txtPORef.ReadOnly = True
+        Else
+            Me.txtPORef.ReadOnly = False
+        End If
+        dgReceiptDetail.DataBind()
+
+        ' Session(Me.txtTransactionID.Text.Trim & "RecDetail") = _myTable
+    End Sub
+
+    Private Sub FillPO()
+
+        Dim rst As Result = _objDataDetail.ReceiptTemplateByPO(Me.txtPORef.Text)
+        If rst.IsSuccessful = False Then
+            Me.lblerror.Text = rst.Message
+            Exit Sub
+        Else
+            Me.lblerror.Text = ""
+            Me.lvReceiptTemplate.DataSource = rst.ResultSet.Tables(0)
+            Me.lvReceiptTemplate.DataBind()
+        End If
+    End Sub
+
+    Private Sub FillMPR()
+
+        Dim rst As Result = _objDataDetail.ReceiptTemplateByMPR(Me.txtMPRNo.Text.Trim)
+        If rst.IsSuccessful = False Then
+            Me.lblerror.Text = rst.Message
+            Exit Sub
+        Else
+            Me.lblerror.Text = ""
+            Me.lvReceiptTemplate.DataSource = rst.ResultSet.Tables(0)
+            Me.lvReceiptTemplate.DataBind()
+        End If
+    End Sub
+
+    Private Sub FillInspection()
+
+        Dim rst As Result = _objDataDetail.ReceiptTemplateByInspection(Me.txtInspectionNo.Text.Trim)
+        If rst.IsSuccessful = False Then
+            Me.lblerror.Text = rst.Message
+            Exit Sub
+        Else
+            Me.lblerror.Text = ""
+            Me.lvReceiptTemplate.DataSource = rst.ResultSet.Tables(0)
+            Me.lvReceiptTemplate.DataBind()
+        End If
+    End Sub
+
+    Private Sub txtClear()
+        txtTransactionID.ReadOnly = False
+        txtTransactionID.Text = ""
+        ddlDocumentID.SelectedIndex = 0
+        txtPORef.Text = ""
+        Me.txtIssueRef.Text = ""
+        txtPHFRef.Text = ""
+        ddlOriginID.SelectedIndex = 0
+        ddlOriginTypeID.SelectedIndex = 0
+        ddlWarehouseID.SelectedIndex = 0
+        ddlSendTo.SelectedIndex = 0
+        txtSendingReason.Text = ""
+        Me.txtBillingDate.Text = ""
+        Me.txtAdvanceRate.Text = 0
+        Me.txtInspectionNo.Text = ""
+        Me.txtInvoiceNo.Text = ""
+        Me.ddlPurchasedBy.SelectedIndex = 0
+        Me.ddlPurchaseType.SelectedIndex = 0
+        Me.txtMPRNo.Text = ""
+        '  ViewState("RecFound") <>  "1"
+        lblerror.Text = ""
+        rfvIssueRef.Enabled = False
+        rfvPORef.Enabled = False
+        Me.revBillingDate.Enabled = False
+        setDefaults()
+
+        'dgReceiptDetail.ShowFooter = True
+        'dgReceiptDetail.EditItemIndex = -1
+        dgReceiptDetail.DataSource = Nothing
+        dgReceiptDetail.DataBind()
+    End Sub
+
+    Protected Function GetMDYDate(ByVal dt As String) As DateTime
+        Dim sp() As String = dt.Split("/")
+        Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
+    End Function
+#End Region
+
+#Region " Events "
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+
+    Private Sub Page_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
+        If _cls Is Nothing Then
+            _cls = New clsSetup
+        End If
+        _objDataDetail = New Receipt_Detail
+        'Dim i As Integer
+        Dim _myTable As DataTable = Nothing
+        'Me.btnBack.Attributes.Add("onClick", "NavigatePage()")
+
+        Try
+            ViewState("QueryString") = Convert.ToString(Request.QueryString("TransactionId"))
+
+            If Not Page.IsPostBack Then
+                Session("DSPOSite") = Nothing
+                Session("DTExpense") = Nothing
+                Session("Items") = Nothing
+                'ViewState("UserID") = User.Identity.Name
+                Session("UserName") = User.Identity.Name
+                Dim blnLogin As Boolean = False
+                If Session("InventoryUserRights") Is Nothing Then
+                    'FROM MASTER SETUP
+                    Dim userBO As New LoginBusinessObject()
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
+                    If rst.IsSuccessful Then
+                        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                            Session("InventoryUserRights") = rst.ResultSet.Tables(0)
+                            _myTable = CType(Session("InventoryUserRights"), DataTable)
+                            blnLogin = True
+                        Else
+                            blnLogin = False
+                        End If
+                    End If
+                Else
+                    blnLogin = True
+                    _myTable = CType(Session("InventoryUserRights"), DataTable)
+                End If
+
+                If Not blnLogin Then
+                    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+                    Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    Exit Sub
+                End If
+
+
+                setInputEnabled(False)
+
+                If ViewState("QueryString") = "" Then
+                    Me.TabReceipt.Visible = False
+                    AppUtility.setConfig()
+                    If HttpContext.Current.Session("DSFinancialDate") Is Nothing = False Then
+                        Dim _dtTemp As DataTable = CType(HttpContext.Current.Session("DSFinancialDate"), DataTable)
+
+                        If System.DateTime.Today.ToShortDateString() > CDate(_dtTemp.Rows(0)("End_Date")) Then
+                            Response.Write("<Script Language=JavaScript>alert('New transaction is not allowed, because financial year has already end! Please start new financial year balance process.')</Script>")
+                            Response.Write("<Script Language=JavaScript>window.location.href='../default.aspx'</Script>")
+                            Exit Sub
+                        End If
+                    Else
+                        Response.Write("<Script Language=JavaScript>window.location.href='../default.aspx'</Script>")
+                        Exit Sub
+                    End If
+
+                    'btnReset.Visible = True
+                    txtClear()
+                    ViewState("RecFound") = "0"
+                    If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), ReceiptFormID, "CanPrepare") Then
+                        setDefaults()
+                        fillDDL()
+                        setInputEnabled(True)
+                        Me.ddlSendTo.SelectedValue = User.Identity.Name
+                    End If
+                Else
+                    txtTransactionID.Text = ViewState("QueryString")
+                    txtTransactionID.ReadOnly = True
+                    ddlSendTo.Enabled = True
+                    btnSave.Visible = True
+                    'btnReset.Visible = False
+                    If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), ReceiptFormID) Then
+                        Dim rows() As DataRow
+                        rows = CType(Session("InventoryUserRights"), DataTable).Select("Form_ID=" + ReceiptFormID.ToString())
+                        fillDDL()
+                        Me.ddlSendTo.SelectedValue = User.Identity.Name
+                        fillData()
+
+                        If ViewState("SentTo") <> User.Identity.Name Then
+                            setInputEnabled(False)
+                            Exit Sub
+                        End If
+                        If (UtilityMethods.IsRightAllowed(rows(0), "CanPrepare") And txtPreparedBy.ToolTip = Session("UserName")) Or UtilityMethods.IsRightAllowed(rows(0), "CanEdit") Then    '' 1=Prepared By
+
+                            If Me.txtCheckedBy.Text.Trim = "" Then   '' 1=Prepared By
+                                setInputEnabled(True)
+                                SetCostingEnabled(False)
+                                'Else
+                                '    ddlSendTo.Enabled = False
+                                '    btnSave.Visible = False
+                            End If
+                        End If
+                        If UtilityMethods.IsRightAllowed(rows(0), "CanCheck") Then                           '' 2=Checked By
+                            If txtCheckedBy.Text = "" Then
+                                txtCheckedBy.Text = Session("UserName")
+                                txtCheckedBy.ToolTip = Session("UserName")
+                                txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+                                setInputEnabled(True)
+                                chkCheckedByApproved.Enabled = True
+                                'SetCostingEnabled(True)
+                                'Else
+                                '    ddlSendTo.Enabled = False
+                                '    btnSave.Visible = False
+                            End If
+                        End If
+                        If UtilityMethods.IsRightAllowed(rows(0), "CanApprove1") Then '' 3=Approved By (Given By)
+                            If txtGivenBy.Text = "" Then
+                                txtGivenBy.Text = Session("UserName")
+                                txtGivenBy.ToolTip = Session("UserName")
+                                txtGivenDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+                                chkGivenByApproved.Enabled = True
+                            End If
+                        End If
+                        If UtilityMethods.IsRightAllowed(rows(0), "CanApprove2") Then '' 2=Approved By (Approve2By)
+                            If txtApprove2By.Text = "" Then
+                                txtApprove2By.Text = Session("UserName")
+                                txtApprove2By.ToolTip = Session("UserName")
+                                txtApprove2Date.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+                                chkApprove2ByApproved.Enabled = True
+                                SetCostingEnabled(True)
+                            End If
+                        End If
+                        'If UtilityMethods.IsRightAllowed(rows(0), "CanView") Then '' 5=View
+                        '    'ddlSendTo.Enabled = True
+                        '    'btnSave.Visible = True
+                        '    'Exit For
+                        'End If
+                    End If
+
+
+                    'If txtCheckedBy.Text.Trim.Length > 0 And chkCheckedByApproved.Checked Then
+                    '    ddlSendTo.Enabled = False
+                    '    btnSave.Visible = False
+                    'End If
+                End If
+
+                'If i = _myTable.Rows.Count Then
+                '    'for Rights= (Checkedby & Approvedby & nothing)
+                '    Response.Write("<Script Language=JavaScript>window.location.href='../default.aspx'</Script>")
+                'End If
+                ' If ddlDocumentID.SelectedItem.ToString.ToLower.Contains("purchase") Then
+                If Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" Then
+                    Me.dgReceiptDetail.ShowFooter = False
+                End If
+
+                If Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" Then
+                    Me.dgReceiptDetail.ShowFooter = False
+                End If
+
+                If Not String.IsNullOrEmpty(Me.txtInspectionNo.Text) And Me.txtInspectionNo.Text <> "0" Then
+                    Me.dgReceiptDetail.ShowFooter = False
+                End If
+
+                'End If
+
+                'fillddlItemID()
+            End If
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub btnAddItem_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnAddItem.Click
+
+        Dim _ReturnValue(), _recDate(), _RetVal, _ActivityType, _SendingReasons As String, SourceRef As String = ""
+        Dim _myTable As DataTable
+        Try
+            revTransactionID.Enabled = False
+            rfvTransactionID.Enabled = False
+
+            rfvDocumentID.Enabled = True
+            rfvReceiveDate.Enabled = True
+            revReceiveDate.Enabled = True
+            rfvWarehouseID.Enabled = True
+            rfvOriginTypeID.Enabled = True
+            rfvOriginID.Enabled = True
+            rfvPreparedBy.Enabled = True
+            rfvPreparedDate.Enabled = True
+            revPreparedDate.Enabled = True
+            rfvSendTo.Enabled = True
+
+            Page.Validate()
+            If Page.IsValid = True Then
+                _recDate = txtReceivingDate.Text.Split("/")
+                _recDate(0) = _recDate(2) & "-" & _recDate(1) & "-" & _recDate(0)
+
+                If ddlDocumentID.SelectedItem.ToString = "Purchase" Then  '' DocumentID Purchases
+                    Session("DSPOSite") = Nothing
+                    'BLOCK ADD ITEM IF Items in PO NOT FOUND
+                    If Me.txtInspectionNo.Text.Trim.Length > 0 And Me.txtInspectionNo.Text.Trim <> "0" Then
+                        'SourceRef = Me.txtInspectionNo.Text.Trim
+                        Dim return_val As String = Nothing
+                        If _objDataDetail.ValidateInspection(Me.txtInspectionNo.Text.Trim, return_val) Then
+                            fillddlPOSite()
+                            Me.lblerror.Text = ""
+                        Else
+                            Me.lblerror.Text = "Invalid Inspection No. Or No items in the Inspection!"
+                            Exit Sub
+                        End If
+                    ElseIf Me.txtPORef.Text.Trim.Length > 0 And Me.txtPORef.Text.Trim <> "0" Then
+                        'IF PO IS PROVIDED THEN VALIDATE PO
+                        'IF VALID PO THEN FILL PO SITES FOR TEMPLATES
+                        Dim Supplier_ID As String = Nothing
+
+                        If _objDataDetail.ValidatePO(SourceRef, Supplier_ID) Then
+                            fillddlPOSite(Supplier_ID)
+
+                            Me.lblerror.Text = ""
+                        Else
+                            Me.lblerror.Text = "Invalid PO No. Or No items in the PO!"
+                            Exit Sub
+                        End If
+
+                        'ElseIf Me.txtPORef.Text.Trim <> "0" Then
+                        '    Me.lblerror.Text = "PO is required!"
+                        '    Exit Sub
+                    ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" And (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                        Dim Customer_ID As String = Nothing
+                        If _objDataDetail.ValidateMPR(Me.txtMPRNo.Text.Trim.ToUpper, Customer_ID) Then
+                            fillddlPOSite()
+                            Me.lblerror.Text = ""
+                        Else
+                            Me.lblerror.Text = "Invalid MPR Ref or No items in the MPR!"
+                            Exit Sub
+                        End If
+                    End If
+
+                Else
+                    If txtIssueRef.Text.Length > 0 Then
+                        SourceRef = txtIssueRef.Text.Trim.ToUpper
+                        'Else
+                        '    SourceRef = ddlIssueRef.SelectedValue
+                    End If
+                End If
+
+                If ViewState("RecFound") = "0" Then
+                    Me.txtSendingReasonEdit.Text = Me.txtSendingReasonEdit.Text.Replace("'", "''")
+                    Me.txtSendingReason.Text = Me.txtSendingReason.Text.Replace("'", "''")
+
+                    _myTable = _cls.QueryTable("Select (Max(Right(Year(Start_Date), 2))+ Right(Year(Max(End_Date)), 2)) Year From SETUP_FINANCIAL_YEAR_MASTER")
+                    Dim strYear As String = _myTable.Rows(0)(0)
+
+                    ' _myTable = _cls.QueryTable("Select SUBSTRING(CONVERT(VARCHAR,10001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,5,4)) END)),2,4) Transaction_ID From receipt_master where left(Transaction_ID, 4) = '" & strYear & "'")
+                    _myTable = _cls.QueryTable("Select SUBSTRING(CONVERT(VARCHAR,100001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,8,5)) END)),2,5) Transaction_ID From receipt_master where SUBSTRING(Transaction_ID, 4, 4) = '" & strYear & "'")
+
+                    If _myTable.Rows.Count > 0 Then
+                        txtTransactionID.Text = "REC" & strYear & _myTable.Rows(0)("Transaction_ID")
+                        txtTransactionID.ReadOnly = True
+                    End If
+
+                    _SendingReasons = Me.txtSendingReason.Text & Chr(13) & Me.txtSendingReasonEdit.Text & " " & Session("UserName") & " " & String.Format("{0:dd/MM/yyyy HH:mm}", Date.Now)
+
+                    Dim BillingDate As String
+                    If Me.txtBillingDate.Text.Trim <> "" Then
+                        BillingDate = "'" & GetMDYDate(Me.txtBillingDate.Text.Trim) & "'"
+                    Else
+                        BillingDate = "NULL"
+                    End If
+
+                    _RetVal = _cls.Insert("Insert Into receipt_master (Transaction_ID,Source_Ref_No,External_Ref_No1,Receipt_Date,Document_ID,Origin_Type,Origin_ID,Warehouse_ID, Make_ID, Make_Date,Sent_To,Sent_By,Sending_Reason,PH_Link_Detail_ID,MPR_Transaction_ID,Inspection_Report_No,Supplier_Invoice_No,Purchase_Type_ID,Advance_Rate,Employee_ID,Billing_Date) Values ('" & txtTransactionID.Text.Trim.ToUpper & "', '" & SourceRef.Trim.ToUpper & "', '" & txtPHFRef.Text.Trim.ToUpper & "', '" & _recDate(0) & "', '" & ddlDocumentID.SelectedValue & "', '" & ddlOriginTypeID.SelectedValue & "', '" & ddlOriginID.SelectedValue & "', '" & ddlWarehouseID.SelectedValue & "', '" & User.Identity.Name & "', getdate(), '" & ddlSendTo.SelectedValue & "','" & User.Identity.Name & "','" & _SendingReasons & "','" & Me.txtPHLinkDetailID.Text & "','" & Me.txtMPRNo.Text.Trim & "','" & Me.txtInspectionNo.Text.Trim & "','" & Me.txtInvoiceNo.Text.Trim & "','" & Me.ddlPurchaseType.SelectedValue & "','" & Me.txtAdvanceRate.Text.Trim & "','" & Me.ddlPurchasedBy.SelectedValue & "'," & BillingDate & ")")
+                    hdnReceiptDate.Value = String.Format("{0:dd/MM/yyyy}", CDate(_recDate(0)))
+
+                    _ReturnValue = _RetVal.Split(";")
+                    If _ReturnValue(0) = "0" Then
+                        lblerror.Text = _ReturnValue(1)
+                        Exit Sub
+                    Else
+                        _ActivityType = "Insert"
+                        'saving User Activity Log
+                        _RetVal = _cls.Insert("Insert Into inventory_Setup_user_Activity_Detail (User_ID,Form_ID,Activity_Type,Activity_Date,Transaction_ID) values ('" & User.Identity.Name & "', '" & ddlDocumentID.SelectedValue & "','" & _ActivityType & "', getdate(), '" & txtTransactionID.Text.Trim.ToUpper & "')")
+                        _ReturnValue = _RetVal.Split(";")
+
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                        Else
+                            lblerror.Text = ""
+                        End If
+                        ViewState("RecFound") = "1"
+                    End If
+                End If
+
+                Me.AutoFillItem()
+                Me.fillDGReceiptDetail()
+                fillExpenseType()
+                'Populate Receipt Template base on PO OR MPR
+                Me.TabReceipt.Visible = True
+                Me.TabReceipt.Enabled = True
+
+                If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text.Trim = "0") And (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text.Trim = "0") And (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text.Trim = "0") Then
+                    'IF PO/MPR/IR ALL ARE EMPTY OR 0
+                    tabPanelPO.Enabled = False
+                    Me.dgReceiptDetail.ShowFooter = True
+                ElseIf Not String.IsNullOrEmpty(Me.txtInspectionNo.Text) And Me.txtInspectionNo.Text <> "0" Then
+                    'IF INSPECTION NO. FOUND
+                    If (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") And _
+                    (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                        tabPanelPO.Enabled = True
+                        Me.FillInspection()
+                        Me.fillReceiptFinancialSummary()
+                        Me.dgReceiptDetail.ShowFooter = False
+                    End If
+                ElseIf Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" Then
+                    'IF PO NO. FOUND
+                    If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                    (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") Then
+                        tabPanelPO.Enabled = True
+                        Me.FillPO()
+                        Me.fillReceiptFinancialSummary()
+                        Me.dgReceiptDetail.ShowFooter = False
+                    End If
+                ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" Then
+                    'IF MPR NO. FOUND
+                    If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                   (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                        tabPanelPO.Enabled = True
+                        Me.FillMPR()
+                        Me.fillReceiptFinancialSummary()
+                        Me.dgReceiptDetail.ShowFooter = False
+                    End If
+                End If
+
+            End If
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub btnSave_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSave.Click
+        Dim _ds As New DataSet
+        Dim _insert As Boolean = False
+
+        'Dim i, _CurrentBalance As Integer
+        Dim _ReturnValue(), _recDate(), _RetVal, _ActivityType, _SendingReasons As String, SourceRef As String = ""
+        Dim LTDate As Nullable(Of Date)
+        Dim ReceiptDate As Date = DateTime.ParseExact(Me.txtReceivingDate.Text.Trim, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        Dim Original_ReceiptDate As Date = DateTime.ParseExact(Me.hdnReceiptDate.Value, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+
+        If ViewState("RecFound") = 0 Then
+            LTDate = _objDataDetail.GetLastTransactionDate(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue)
+            If LTDate.HasValue Then
+                If Not (CDate(ReceiptDate) >= LTDate.Value And ReceiptDate <= Now) Then
+                    Me.lblerror.Text = "Receipt Date must be greater than or equal to the last Transaction Date of all listed items in the selected warehouse i.e (" & LTDate.Value.ToString("dd/MM/yyyy") & ") and less than or equal to current date!"
+                    Exit Sub
+                End If
+            End If
+        Else
+            If Not (CDate(ReceiptDate) >= CDate(Original_ReceiptDate) And ReceiptDate <= Now) Then
+                Me.lblerror.Text = "Receipt Date must be greater than or equal to Transcation date last updated i.e (" & Original_ReceiptDate.ToString("dd/MM/yyyy") & ") and less than or equal to current date!"
+                Exit Sub
+            End If
+        End If
+        _myCnn = New SqlConnection(UserProfileInfo.GetProfile.ConnectionString)
+        'System.Configuration.ConfigurationManager.ConnectionStrings("SQLConnectionStringInventory").ConnectionString
+        Try
+            'revTransactionID.Enabled = True
+            rfvTransactionID.Enabled = True
+            rfvDocumentID.Enabled = True
+            rfvReceiveDate.Enabled = True
+            revReceiveDate.Enabled = True
+            rfvWarehouseID.Enabled = True
+            rfvOriginTypeID.Enabled = True
+            rfvOriginID.Enabled = True
+            rfvPreparedBy.Enabled = True
+            rfvPreparedDate.Enabled = True
+            revPreparedDate.Enabled = True
+            rfvSendTo.Enabled = True
+
+            Page.Validate()
+            If Page.IsValid = True Then
+
+                _recDate = txtReceivingDate.Text.Split("/")
+                _recDate(0) = _recDate(2) & "-" & _recDate(1) & "-" & _recDate(0)
+
+                If ddlDocumentID.SelectedItem.ToString = "Purchase" Then  '' DocumentID Purchases
+                    SourceRef = txtPORef.Text.Trim.ToUpper
+                Else
+                    If txtIssueRef.Text.Length > 0 Then
+                        SourceRef = txtIssueRef.Text.Trim.ToUpper
+                    End If
+                End If
+
+                If ViewState("RecFound") = "1" Then
+                    'Validate UNCheck Transactions and Checked date for fiscal year
+                    If chkCheckedByApproved.Checked = True And txtCheckedBy.ToolTip = Session("UserName") Then
+
+                        AppUtility.setConfig()
+                        Dim dt As DataTable
+                        dt = HttpContext.Current.Session("DSFinancialDate")
+                        If dt.Rows.Count > 0 Then
+                            'Allow checked in IF Receipt Date is within same fiscal year 
+                            If Not (ReceiptDate >= CDate(dt.Rows(0)("Start_Date")) _
+                            And ReceiptDate <= CDate(dt.Rows(0)("End_Date"))) Then
+                                Me.lblerror.Text = "Receipt date is out of current financial year!"
+                                Exit Sub
+                            End If
+                            'Allow checked in IF Current/Check-in Date is within same fiscal year 
+                            If Not (Now >= CDate(dt.Rows(0)("Start_Date")) _
+                            And CDate(Now.ToString("yyyy/MM/dd")) <= CDate(dt.Rows(0)("End_Date"))) Then
+                                Me.lblerror.Text = "Checked-By date is out of current financial year!"
+                                Exit Sub
+                            End If
+                        End If
+
+                        'strTransactions = _objDataDetail.GetUnCheckedTransaction(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue)
+                        'If strTransactions <> String.Empty Then
+                        '    Me.lblerror.Text = String.Concat("The earlier transaction(s) ", strTransactions, IIf(strTransactions.IndexOf(",") >= 0, " are ", " is "), "pending; please check-by it first!")
+                        '    Exit Sub
+                        'End If
+                    End If
+
+                    _myCnn.Open()
+                    _myTrans = _myCnn.BeginTransaction
+
+                    Me.txtSendingReasonEdit.Text = Me.txtSendingReasonEdit.Text.Replace("'", "''")
+                    Me.txtSendingReason.Text = Me.txtSendingReason.Text.Replace("'", "''")
+                    _SendingReasons = Me.txtSendingReason.Text & Chr(13) & Me.txtSendingReasonEdit.Text & " " & Session("UserName") & " " & String.Format("{0:dd/MM/yyyy HH:mm}", Date.Now)
+
+                    Dim rows() As DataRow
+                    rows = CType(Session("InventoryUserRights"), DataTable).Select("Form_ID=" + ReceiptFormID.ToString())
+
+                    Dim BillingDate As String = "Billing_Date="
+                    If Me.txtBillingDate.Text.Trim <> "" Then
+                        BillingDate = BillingDate & "'" & GetMDYDate(Me.txtBillingDate.Text.Trim) & "'"
+                    Else
+                        BillingDate = BillingDate & "NULL"
+                    End If
+
+                    If txtPreparedBy.ToolTip = Session("UserName") Or UtilityMethods.IsRightAllowed(rows(0), "CanEdit") Then
+                        _RetVal = _cls.Insert(_myCnn, _myTrans, "update receipt_master set  MPR_Transaction_ID='" & Me.txtMPRNo.Text.Trim & "',Inspection_Report_No='" & Me.txtInspectionNo.Text.Trim & "',Supplier_Invoice_No='" & Me.txtInvoiceNo.Text.Trim & "',Purchase_Type_ID='" & Me.ddlPurchaseType.SelectedValue & "',Advance_Rate='" & Me.txtAdvanceRate.Text.Trim & "',Employee_ID='" & Me.ddlPurchasedBy.SelectedValue & "', Source_Ref_No='" & SourceRef.Trim.ToUpper & "',External_Ref_No1='" & txtPHFRef.Text.Trim.ToUpper & "',Receipt_Date='" & _recDate(0) & "',Document_ID='" & ddlDocumentID.SelectedValue & "',Origin_Type='" & ddlOriginTypeID.SelectedValue & "',Origin_ID='" & ddlOriginID.SelectedValue & "',Warehouse_ID='" & ddlWarehouseID.SelectedValue & "', Edit_By='" & User.Identity.Name & "', Edit_Date= getdate(),Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "',PH_Link_Detail_ID=" & Me.txtPHLinkDetailID.Text.Trim & "," & BillingDate & " where Transaction_ID='" & txtTransactionID.Text.Trim & "'")
+                        _insert = True
+                        _ActivityType = "Edit"
+                    End If
+
+                    If chkGivenByApproved.Checked = True And txtGivenBy.ToolTip = Session("UserName") Then
+                        _RetVal = _cls.Insert(_myCnn, _myTrans, "update receipt_master set Given_By='" & User.Identity.Name & "',Given_Date= getdate(),Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "' where Transaction_ID='" & txtTransactionID.Text.Trim & "'")
+                        _insert = True
+                        _ActivityType = "GivenBy"
+
+                    ElseIf chkCheckedByApproved.Checked = True And txtCheckedBy.ToolTip = Session("UserName") And Me.chkCheckedByApproved.Enabled = True Then
+
+                        Dim rst As Result = _objDataDetail.ProcessReceipt(_myCnn, _myTrans, Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue)
+                        If rst.IsSuccessful = False Then
+                            Me.lblerror.Text = rst.Message
+                            _myTrans.Rollback()
+                            _insert = False
+                            Exit Sub
+                        Else
+                            Me.lblerror.Text = ""
+                            _insert = True
+                        End If
+
+                        If _insert = True Then
+                            _RetVal = _cls.Insert(_myCnn, _myTrans, "update receipt_master set MPR_Transaction_ID='" & Me.txtMPRNo.Text.Trim & "',Inspection_Report_No='" & Me.txtInspectionNo.Text.Trim & "',Supplier_Invoice_No='" & Me.txtInvoiceNo.Text.Trim & "',Purchase_Type_ID='" & Me.ddlPurchaseType.SelectedValue & "',Advance_Rate='" & Me.txtAdvanceRate.Text.Trim & "',Employee_ID='" & Me.ddlPurchasedBy.SelectedValue & "', Source_Ref_No='" & SourceRef.Trim.ToUpper & "',External_Ref_No1='" & txtPHFRef.Text.Trim.ToUpper & "',Receipt_Date='" & _recDate(0) & "',Document_ID='" & ddlDocumentID.SelectedValue & "',Origin_Type='" & ddlOriginTypeID.SelectedValue & "',Origin_ID='" & ddlOriginID.SelectedValue & "',Warehouse_ID='" & ddlWarehouseID.SelectedValue & "', Edit_By='" & User.Identity.Name & "', Edit_Date= getdate(),Checked_By='" & User.Identity.Name & "',Checked_Date=getdate(),Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "',PH_Link_Detail_ID=" & Me.txtPHLinkDetailID.Text & " ," & BillingDate & " where Transaction_ID='" & txtTransactionID.Text.Trim & "'")
+                            _ActivityType = "CheckedBy"
+
+                        ElseIf _insert = False Then
+                            _myTrans.Rollback()
+                            Exit Sub
+                        End If
+
+                    End If
+
+                    If chkApprove2ByApproved.Checked = True And txtApprove2By.ToolTip = User.Identity.Name Then
+                        _RetVal = _cls.Insert(_myCnn, _myTrans, "update receipt_master set Approved2_By='" & User.Identity.Name & "',Approved2_Date= getdate(),Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "' where Transaction_ID='" & txtTransactionID.Text.Trim & "'")
+                        _insert = True
+                        _ActivityType = "Approve2By"
+                    End If
+
+                    If _insert = True Then
+                        _ReturnValue = _RetVal.Split(";")
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                            _myTrans.Rollback()
+                            Exit Sub
+                        Else
+                            _myTrans.Commit()
+                            Session("DSPOSite") = Nothing
+                            Session("DTExpense") = Nothing
+                            Session("Items") = Nothing
+
+                        End If
+
+                    ElseIf _insert = False Then
+                        'it will run if a user has viewonly rights 
+                        _RetVal = _cls.Insert("update receipt_master set Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "' where Transaction_ID='" & txtTransactionID.Text.Trim & "'")
+
+                        _ReturnValue = _RetVal.Split(";")
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                            Exit Sub
+                        Else
+                            Me.lblerror.Text = ""
+                        End If
+                    End If
+
+                    'ClientScript.RegisterStartupScript(Me.GetType, "alert7", "alert('" & _ReturnValue(1) & "')", True)
+                    Alert.Show(_ReturnValue(1))
+                    'sendMail()
+
+                    If _insert = True Then
+                        'saving User Activity Log
+                        _RetVal = _cls.Insert("Insert Into inventory_Setup_user_Activity_Detail (User_ID,Form_ID,Activity_Type,Activity_Date,Transaction_ID) values ('" & User.Identity.Name & "', '" & ddlDocumentID.SelectedValue & "','" & _ActivityType & "', getdate(), '" & txtTransactionID.Text.Trim.ToUpper & "')")
+                        _ReturnValue = _RetVal.Split(";")
+
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                        Else
+                            lblerror.Text = ""
+                        End If
+                    End If
+
+                    '' if prepared by then blank form otherwise go back to transaction status
+                    If ViewState("QueryString") = "" Then
+                        'txtClear()
+                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href='receiptlist.aspx'", True)
+                        ' Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "click", "window.location.href='default.aspx'", True)
+                        'sendMail()
+                    Else
+                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href ='receiptlist.aspx'", True)
+                        'sendMail()
+                    End If
+                End If
+            End If
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        Finally
+            _myCnn.Close()
+            _myCnn.Dispose()
+        End Try
+    End Sub
+
+    'Private Sub btnSearch_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSearch.Click
+    '    fillData()
+    'End Sub
+
+    Private Sub fillData()
+
+        Dim _myTable As DataTable
+        rfvTransactionID.Enabled = True
+        rfvPORef.Enabled = False
+        rfvIssueRef.Enabled = False
+
+        Page.Validate()
+        If Page.IsValid = True Then
+
+            '_myTable = _cls.QueryTable("select r.Source_Ref_No,r.external_ref_No1 ,convert(varchar,r.Receipt_Date,103) 'Receipt_Date' ,r.Document_ID,r.Origin_Type,r.Origin_ID,r.Warehouse_ID,r.PH_Link_Detail_ID,(SEPM1.First_Name + ' ' + ISNULL(NULLIF(SEPM1.Middle_Name, '') + ' ', '') + '' + SEPM1.Last_Name) 'Make_Name',r.Make_ID,convert(varchar,r.Make_Date,103) 'Make_Date' ,r.Sending_Reason,(SEPM2.First_Name + ' ' + ISNULL(NULLIF(SEPM2.Middle_Name, '') + ' ', '') + '' + SEPM2.Last_Name) 'Given_Name',r.Given_By,convert(varchar,r.Given_Date,103) Given_Date,(SEPM3.First_Name + ' ' + ISNULL(NULLIF(SEPM3.Middle_Name, '') + ' ', '') + '' + SEPM3.Last_Name) 'Checked_Name',r.Checked_By,convert(varchar,r.Checked_Date,103) Checked_Date,r.Sent_To from receipt_master r Left Outer Join mastersetup.dbo.setup_employee_personal_master SEPM1 On SEPM1.User_ID=r.Make_ID Left Outer Join mastersetup.dbo.setup_employee_personal_master SEPM2 On SEPM2.User_ID=r.Given_By Left outer Join mastersetup.dbo.setup_employee_personal_master SEPM3 On SEPM3.User_ID=r.Checked_By Where r.Transaction_id='" & txtTransactionID.Text & "'")
+            _myTable = CType(_objDataDetail.GetMasterData(Me.txtTransactionID.Text.Trim), DataSet).Tables(0)
+
+            If _myTable.Rows.Count > 0 Then
+                ddlDocumentID.SelectedValue = IIf(_myTable.Rows(0).IsNull("document_ID"), 2, _myTable.Rows(0)("document_ID"))
+
+                If ddlDocumentID.SelectedItem.ToString = "Purchase" Then
+                    txtPORef.Text = IIf(_myTable.Rows(0).IsNull("Source_Ref_No"), "", _myTable.Rows(0)("Source_Ref_No"))
+                Else
+                    ViewState("IssueRef") = IIf(_myTable.Rows(0).IsNull("Source_Ref_No"), "", _myTable.Rows(0)("Source_Ref_No"))
+                    txtIssueRef.Text = ViewState("IssueRef")
+                End If
+
+                txtReceivingDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Receipt_Date"))
+                hdnReceiptDate.Value = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Receipt_Date"))
+                If _myTable.Rows(0)("Make_ID") <> "" Then
+                    txtPreparedBy.Text = IIf(_myTable.Rows(0).IsNull("Make_Name"), _myTable.Rows(0)("Make_ID"), _myTable.Rows(0)("Make_Name"))
+                    txtPreparedBy.ToolTip = _myTable.Rows(0)("Make_ID").ToString.ToLower()
+                    txtPreparedDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Make_Date"))
+                End If
+
+                If _myTable.Rows(0)("Given_By") <> "" Then
+                    txtGivenBy.Text = IIf(_myTable.Rows(0).IsNull("Given_Name"), _myTable.Rows(0)("Given_By"), _myTable.Rows(0)("Given_Name"))
+                    txtGivenBy.ToolTip = _myTable.Rows(0)("Given_By").ToString.ToLower()
+                    txtGivenDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Given_Date"))
+                    chkGivenByApproved.Checked = True
+                End If
+
+                If _myTable.Rows(0)("Checked_By") <> "" Then
+                    txtCheckedBy.Text = IIf(_myTable.Rows(0).IsNull("Checked_Name"), _myTable.Rows(0)("Checked_By"), _myTable.Rows(0)("Checked_Name"))
+                    txtCheckedBy.ToolTip = _myTable.Rows(0)("Checked_By").ToString.ToLower()
+                    txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Checked_Date"))
+                    chkCheckedByApproved.Checked = True
+                    'disable ReceiveTemple
+                    'Me.tabPanelPO.Enabled = False
+
+                    ''disable expense
+                    'lv = CType(Me.tabExpenseDetail.FindControl("lvExpenseType"), ListView)
+                    'lv.InsertItemPosition = InsertItemPosition.None
+                    'lv.Enabled = False
+                End If
+
+                If _myTable.Rows(0)("Approved2_By") <> "" Then
+                    txtApprove2By.Text = IIf(_myTable.Rows(0).IsNull("Approved2_Name"), _myTable.Rows(0)("Approved2_By"), _myTable.Rows(0)("Approved2_Name"))
+                    txtApprove2By.ToolTip = _myTable.Rows(0)("Approved2_By").ToString.ToLower()
+                    txtApprove2Date.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Approved2_Date"))
+                    chkApprove2ByApproved.Checked = True
+                    'lv = CType(Me.tabPanelFinancialSummary.FindControl("lvFinancialSummary"), ListView)
+                    'lv.Enabled = False
+                End If
+
+
+                txtSendingReason.Text = IIf(_myTable.Rows(0).IsNull("Sending_Reason"), "", _myTable.Rows(0)("Sending_Reason"))
+                ddlWarehouseID.SelectedValue = IIf(_myTable.Rows(0).IsNull("warehouse_id"), "", _myTable.Rows(0)("warehouse_id"))
+                txtPHFRef.Text = IIf(_myTable.Rows(0).IsNull("External_Ref_No1"), 0, _myTable.Rows(0)("External_Ref_No1"))
+                ddlOriginTypeID.SelectedValue = IIf(_myTable.Rows(0).IsNull("Origin_Type"), "C", _myTable.Rows(0)("Origin_Type"))
+                ViewState("SentTo") = IIf(_myTable.Rows(0).IsNull("Sent_To"), "", _myTable.Rows(0)("Sent_To"))
+                Me.txtPHLinkDetailID.Text = IIf(_myTable.Rows(0).IsNull("PH_Link_Detail_ID"), 0, _myTable.Rows(0)("PH_Link_Detail_ID"))
+
+
+                Me.txtMPRNo.Text = IIf(_myTable.Rows(0).IsNull("MPR_Transaction_ID"), "", _myTable.Rows(0)("MPR_Transaction_ID"))
+                Me.txtInspectionNo.Text = IIf(_myTable.Rows(0).IsNull("Inspection_Report_No"), "", _myTable.Rows(0)("Inspection_Report_No"))
+                Me.txtInvoiceNo.Text = IIf(_myTable.Rows(0).IsNull("Supplier_Invoice_No"), "", _myTable.Rows(0)("Supplier_Invoice_No"))
+                Me.txtAdvanceRate.Text = String.Format("{0:N2}", IIf(_myTable.Rows(0).IsNull("Advance_Rate"), 0, _myTable.Rows(0)("Advance_Rate")))
+                Me.ddlPurchasedBy.SelectedValue = IIf(_myTable.Rows(0).IsNull("Employee_ID"), "", _myTable.Rows(0)("Employee_ID"))
+                Me.ddlPurchaseType.SelectedValue = IIf(_myTable.Rows(0).IsNull("Purchase_Type_ID"), "", _myTable.Rows(0)("Purchase_Type_ID"))
+
+                If Not IsDBNull(_myTable.Rows(0)("Billing_Date")) And Not _myTable.Rows(0)("Billing_Date") Is Nothing Then
+                    Me.txtBillingDate.Text = Format(_myTable.Rows(0)("Billing_Date"), "dd/MM/yyyy")
+                End If
+
+                'If ddlPHFRef.SelectedValue = 0 Then
+                '    ' it's required when external ref no not exist in DDLPHFREF 
+                '    ddlPHFRef.Items.Add(_myDs.Tables(0).Rows(0)("External_Ref_No1"))
+                '    ddlPHFRef.SelectedValue = _myDs.Tables(0).Rows(0)("External_Ref_No1")
+                'End If
+
+                Dim _myOriginID As Integer ' used due to _myDs value changed
+                _myOriginID = IIf(_myTable.Rows(0).IsNull("Origin_ID"), "", _myTable.Rows(0)("Origin_ID"))
+
+                fillddlOriginID(ddlOriginTypeID.SelectedValue, _myOriginID)
+                '   ddlOriginID.SelectedValue = _myOriginID
+                OriginIDChanged()
+                'DocumentIDChanged()
+
+                ViewState("RecFound") = "1"
+                txtTransactionID.ReadOnly = True
+
+
+                'Populate Receipt Template and Hide Receipt Detail footer
+                'If ddlDocumentID.SelectedItem.ToString.ToLower.Contains("purchase") Then
+                'Show Tab when purcahse
+
+                'End If
+
+
+                ''If Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" Then
+                ''    Me.FillPO()
+                ''    Me.dgReceiptDetail.ShowFooter = False
+                ''ElseIf String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text.Trim = "0" Then
+                ''    'Purcahse but POF is 0
+                ''    tabPanelPO.Enabled = False
+                ''End If
+                'REPLACE ABOVE BY MUSHTAQ TO ACCOMODATE MPR
+
+
+
+                If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text.Trim = "0") And (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text.Trim = "0") And (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text.Trim = "0") Then
+                    'IF PO/MPR/IR ALL ARE EMPTY OR 0
+                    tabPanelPO.Enabled = False
+                ElseIf Not String.IsNullOrEmpty(Me.txtInspectionNo.Text) And Me.txtInspectionNo.Text <> "0" Then
+                    'IF INSPECTION NO. FOUND
+                    If (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") And _
+                    (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                        tabPanelPO.Enabled = True
+                        Me.FillInspection()
+                    End If
+                ElseIf Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" Then
+                    'IF PO NO. FOUND
+                    If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                    (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") Then
+                        tabPanelPO.Enabled = True
+                        Me.FillPO()
+                    End If
+                ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" Then
+                    'IF MPR NO. FOUND
+                    If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                   (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                        tabPanelPO.Enabled = True
+                        Me.FillMPR()
+                    End If
+                End If
+
+
+
+                'If Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" And (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") Then
+                '    Me.FillPO()
+                '    Me.dgReceiptDetail.ShowFooter = False
+                'ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" And (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                '    Me.FillMPR()
+                '    Me.dgReceiptDetail.ShowFooter = False
+                'ElseIf (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text.Trim = "0") And (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text.Trim = "0") Then
+                '    tabPanelPO.Enabled = False
+                'End If
+
+                fillDGReceiptDetail()
+                fillReceiptFinancialSummary()
+                fillExpenseType()
+
+            Else
+                'Response.Write("<Script Language=JavaScript>alert('The record does not exist!')</Script>")
+                'ClientScript.RegisterStartupScript(Me.GetType, "alert6", "alert('The record does not exist!')", True)
+                Alert.Show("The record does not exist!")
+                ' txtClear()
+            End If
+        End If
+
+    End Sub
+
+    'Private Sub btnReset_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnReset.Click
+    '    txtClear()
+    'End Sub
+
+    Private Sub ddlOriginTypeID_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ddlOriginTypeID.SelectedIndexChanged
+        If Not ddlOriginTypeID.SelectedValue = "" Then fillddlOriginID(ddlOriginTypeID.SelectedValue, "")
+        'IF PO REF is already entered then get the PO supplier selected in list of All supplier in Origin
+        'Try
+        '    If Me.txtPORef.Text.Trim.Length > 0 And Me.txtPORef.Text.Trim <> "0" And ddlOriginTypeID.SelectedValue = "S" Then
+        '        'Me.ddlOriginID.SelectedValue = Me.txtPORef.ToolTip
+        '    End If
+        'Catch ex As Exception
+
+        'End Try
+    End Sub
+
+    Private Sub dgReceiptDetail_ItemCommand(ByVal source As Object, ByVal e As System.Web.UI.WebControls.DataGridCommandEventArgs) Handles dgReceiptDetail.ItemCommand
+        Dim _RetVal, _ReturnValue() As String
+        Dim ddlNature, ddlStatus, ddlType, ddlFromSite, ddlToSite As DropDownList
+
+        Dim hdnItem As HiddenField
+        Dim txtSerialNo, txtQuantity, txtCost, txtItem As TextBox
+        Dim txtTaxRate, txtFEDRate As TextBox
+        Dim rfvItem, rfvQuantity, rfvFromSite As RequiredFieldValidator
+        'Dim revQuantity, revCost As RegularExpressionValidator
+        ' Dim _myTable As DataTable
+
+        Try
+            Select Case e.CommandName
+                Case "Insert"
+                    'Read in the values of the TextBoxes
+                    'ddlItem = e.Item.FindControl("Add_Item")
+                    txtItem = e.Item.FindControl("txtitem")
+                    hdnItem = e.Item.FindControl("hdnItemCode")
+                    ddlNature = e.Item.FindControl("Add_Nature")
+                    ddlStatus = e.Item.FindControl("Add_Status")
+                    ddlType = e.Item.FindControl("Add_Type")
+                    ddlFromSite = e.Item.FindControl("Add_FromSite")
+                    ddlToSite = e.Item.FindControl("Add_ToSite")
+                    txtSerialNo = e.Item.FindControl("Add_SerialNo")
+                    txtQuantity = e.Item.FindControl("Add_Quantity")
+                    txtCost = e.Item.FindControl("Add_Cost")
+                    txtTaxRate = e.Item.FindControl("Add_TaxRate")
+                    txtFEDRate = e.Item.FindControl("Add_FEDRate")
+                    rfvItem = e.Item.FindControl("rfvItem")
+                    rfvItem.Enabled = True
+                    rfvQuantity = e.Item.FindControl("rfvQuantity")
+                    rfvQuantity.Enabled = True
+                    rfvFromSite = e.Item.FindControl("rfvFromSite")
+                    rfvFromSite.Enabled = True
+                    'revQuantity = e.Item.FindControl("revQuantity")
+                    'revQuantity.Enabled = True
+                    'revCost = e.Item.FindControl("revCost")
+                    'revCost.Enabled = True
+
+                    If IsItemValid(hdnItem.Value) = False Then
+                        Me.lblerror.Text = "The item does not exist in the inventory!"
+                        Exit Sub
+                    End If
+
+                    Page.Validate()
+                    If Page.IsValid = True Then
+                        If txtQuantity.Text > 0 Then
+                            lblerror.Text = ""
+                        Else
+                            lblerror.Text = "Quantity must be greater than 0."
+                            Exit Sub
+                        End If
+
+                        Dim rst As Result = _objDataDetail.ValidateReceipt(Me.txtTransactionID.Text.Trim, hdnItem.Value, txtSerialNo.Text.Trim, ddlNature.SelectedValue, ddlStatus.SelectedValue, CType(txtQuantity.Text.Trim, Int64), CType(Me.ddlWarehouseID.SelectedValue, Int64))
+                        If rst.IsSuccessful = False Then
+                            Me.lblerror.Text = rst.Message
+                            Exit Sub
+                        End If
+                        'If txtSerialNo.Text.Trim.Length > 0 Then
+                        '    txtQuantity.Text = 1 ' it's because Serial No. item must have 1 quantity
+
+                        '    ' to check already exist same Serial No. in same Receipt Transaction 
+                        '    _myTable = _objDataDetail.SelectCountRecord(Me.txtTransactionID.Text.Trim, ddlItem.SelectedValue, txtSerialNo.Text.Trim, 0)
+
+                        '    If _myTable.Rows(0)(0) > 0 Then
+                        '        'ClientScript.RegisterStartupScript(Me.GetType, "alert1", "alert('Error: The item already exists in this transaction!')", True)
+                        '        Me.lblerror.Text = "Error: The item already exists in this transaction!"
+                        '        Exit Sub
+                        '    End If
+
+                        '    ' to check the item already exists in Current Balance or not
+                        '_myTable = _objDataDetail.SelectCurrentBalanceRecord(ddlItem.SelectedValue, txtSerialNo.Text.Trim)
+
+                        '    If ddlDocumentID.SelectedValue = "43" And ddlOriginTypeID.SelectedValue = "W" Then
+                        '        '43=Warehouse Movement Receipt 
+
+                        '        ' to check already exist Serial No. with Origin Warehouse  & Receiving WarehouseID in Current Balance
+                        '        If _myTable.Rows.Count = 1 Then
+                        '            '' Origin Warehouse is checked due to Warehouse Movement, & NatureID is checked due to Customer/Supplier Property Movement form (Warehouse movement of Customer/Supplier Property)
+                        '            If _myTable.Rows(0)("Warehouse_ID") <> ddlOriginID.SelectedValue Or _myTable.Rows(0)("Nature_ID") <> ddlNature.SelectedValue Or _myTable.Rows(0)("Status_ID") <> ddlStatus.SelectedValue Then
+                        '                Me.lblerror.Text = "Error: The item is not available in selected Origin Warehouse or invalid Nature or Status selected!"
+                        '                'ClientScript.RegisterStartupScript(Me.GetType, "alert2", "alert('Error: The item is not available in selected Origin Warehouse or invalid Nature or Status selected!')", True)
+                        '                'Response.Write("<Script Language=JavaScript>alert('Error: Item is not available in selected Origin Warehouse!')</Script>")
+                        '                Exit Sub
+                        '            End If
+                        '        Else  '' count =0 OR count=2
+                        '            Me.lblerror.Text = "Error: The item is not available in selected Origin Warehouse!"
+                        '            'ClientScript.RegisterStartupScript(Me.GetType, "alert3", "alert('Error: The item is not available in selected Origin Warehouse!')", True)
+                        '            Exit Sub
+                        '        End If
+                        '    Else ' except Warehouse Movement'' check already exist Item in Current balance
+                        '        If _myTable.Rows.Count > 0 Then
+                        '            Me.lblerror.Text = "Error: The item already exists in current balance!"
+                        '            'ClientScript.RegisterStartupScript(Me.GetType, "alert4", "alert('Error: The item already exists in current balance!')", True)
+                        '            Exit Sub
+                        '        End If
+                        '    End If
+
+                        'Else ' Non Serial No.
+                        '    If ddlDocumentID.SelectedValue = "43" And ddlOriginTypeID.SelectedValue = "W" Then
+                        '        '43=Warehouse Movement Receipt 
+                        '        ' to check already exist Quantity with Origin Warehouse in Current Balance
+
+                        '        _myTable = _objDataDetail.SelectCurrentBalanceNonSerialNoRecord(ddlItem.SelectedValue, txtQuantity.Text.Trim, ddlNature.SelectedValue, Me.ddlOriginID.SelectedValue, ddlStatus.SelectedValue)
+
+                        '        If _myTable.Rows(0)(0) = 0 Then
+                        '            ' Response.Write("<Script Language=JavaScript>alert('Error: Item is not available in selected Origin Warehouse!')</Script>")
+                        '            'ClientScript.RegisterStartupScript(Me.GetType, "alert5", "alert('Error: The item is not available in selected Origin Warehouse or invalid Nature or Status selected!')", True)
+                        '            Me.lblerror.Text = "Error: The item is not available in selected Origin Warehouse or invalid Nature or Status selected!"
+                        '            Exit Sub
+                        '        End If
+                        '    End If
+                        'End If
+
+                        _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim.ToUpper
+                        _objDataDetail.ItemID = hdnItem.Value
+                        _objDataDetail.SerialNo = txtSerialNo.Text.Trim
+                        _objDataDetail.Quantity = txtQuantity.Text.Trim
+                        'Incase of warehouse movement no price should be entered
+                        'If Me.ddlDocumentID.SelectedItem.Text.ToUpper.Trim = "WAREHOUSE MOVEMENT" Then
+                        '    _objDataDetail.Cost = 0
+                        'Else
+                        '    _objDataDetail.Cost = txtCost.Text.Trim
+                        'End If
+                        _objDataDetail.Cost = txtCost.Text.Trim
+                        _objDataDetail.FromSiteID = ddlFromSite.SelectedValue
+                        _objDataDetail.ToSiteID = ddlToSite.SelectedValue
+                        _objDataDetail.NatureID = ddlNature.SelectedValue
+                        _objDataDetail.Status = ddlStatus.SelectedValue
+                        _objDataDetail.Type = ddlType.SelectedValue
+                        _objDataDetail.TAXRate = IIf(String.IsNullOrEmpty(txtTaxRate.Text) Or Not IsNumeric(txtTaxRate.Text), 0, CDbl(txtTaxRate.Text.Trim))
+                        _objDataDetail.FEDRate = IIf(String.IsNullOrEmpty(txtFEDRate.Text) Or Not IsNumeric(txtFEDRate.Text), 0, CDbl(txtFEDRate.Text.Trim))
+                        _RetVal = _objDataDetail.InsertRecord()
+
+                        _ReturnValue = _RetVal.Split(";")
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                            Exit Sub
+                        Else
+                            Me.lblerror.Text = ""
+                            ' dgReceiptDetail.EditItemIndex = -1
+                            fillDGReceiptDetail() 'BindData()
+                            fillReceiptFinancialSummary()
+
+                        End If
+                    End If
+
+                    'Case "Update"
+                    '    ddlItem = e.Item.FindControl("Edit_Item")
+                    '    ddlNature = e.Item.FindControl("Edit_Nature")
+                    '    ddlStatus = e.Item.FindControl("Edit_Status")
+                    '    ddlType = e.Item.FindControl("Edit_Type")
+                    '    ddlFromSite = e.Item.FindControl("Edit_FromSite")
+                    '    ddlToSite = e.Item.FindControl("Edit_ToSite")
+                    '    txtSerialNo = e.Item.FindControl("Edit_SerialNo")
+                    '    txtQuantity = e.Item.FindControl("Edit_Quantity")
+                    '    txtCost = e.Item.FindControl("Edit_Cost")
+
+                    '    rfvItem = e.Item.FindControl("rfvItemEdit")
+                    '    rfvItem.Enabled = True
+                    '    rfvQuantity = e.Item.FindControl("rfvQuantityEdit")
+                    '    rfvQuantity.Enabled = True
+                    '    revQuantity = e.Item.FindControl("revQuantityEdit")
+                    '    revQuantity.Enabled = True
+                    '    rfvFromSite = e.Item.FindControl("rfvFromSiteEdit")
+                    '    rfvFromSite.Enabled = True
+                    '    revCost = e.Item.FindControl("revCostEdit")
+                    '    revCost.Enabled = True
+
+                    '    Page.Validate()
+                    '    If Page.IsValid = True Then
+                    '        If txtQuantity.Text > 0 Then
+                    '            lblerror.Text = ""
+                    '        Else
+                    '            lblerror.Text = "Quantity must be greater than 0."
+                    '            Exit Sub
+                    '        End If
+
+
+                    '        Dim rst As Result = _objDataDetail.ValidateReceipt(Me.txtTransactionID.Text.Trim, ddlItem.SelectedValue, txtSerialNo.Text.Trim, ddlNature.SelectedValue, ddlStatus.SelectedValue, CType(txtQuantity.Text.Trim, Int64))
+                    '        If rst.IsSuccessful = False Then
+                    '            Me.lblerror.Text = rst.Message
+                    '            Exit Sub
+                    '        End If
+                    '        '  ''_cls = New clsSetup
+                    '        'If txtSerialNo.Text.Trim.Length > 0 Then
+                    '        '    txtQuantity.Text = 1 ' it's because Serial No. item must have 1 quantity
+
+                    '        '    ' to check already exist same Serial No. in same Receipt Transaction & in Current Balance
+                    '        '    _myTable = _objDataDetail.SelectCountRecord(Me.txtTransactionID.Text.Trim, ddlItem.SelectedValue, txtSerialNo.Text.Trim, CType(ViewState("ItemUniqueID"), Long))
+
+                    '        '    If _myTable.Rows(0)(0) > 0 Then
+                    '        '        'ClientScript.RegisterStartupScript(Me.GetType, "alert6", "alert('Error: The item already exists in this transaction!')", True)
+                    '        '        Me.lblerror.Text = "Error: The item already exists in this transaction!"
+                    '        '        Exit Sub
+                    '        '    End If
+
+                    '        '    ' to check the item already exists in Current Balance or not
+                    '        '    _myTable = _objDataDetail.SelectCurrentBalanceRecord(ddlItem.SelectedValue, txtSerialNo.Text.Trim)
+
+                    '        '    If ddlDocumentID.SelectedValue = "43" And ddlOriginTypeID.SelectedValue = "W" Then
+                    '        '        '43=Warehouse Movement Receipt 
+
+                    '        '        ' to check already exist Serial No. with Origin Warehouse  & Receiving WarehouseID in Current Balance
+                    '        '        If _myTable.Rows.Count = 1 Then
+
+                    '        '            '' Origin Warehouse is checked due to Warehouse Movement, & NatureID is checked due to Customer/Supplier Property Movement form (Warehouse movement of Customer/Supplier Property)
+                    '        '            If _myTable.Rows(0)("Warehouse_ID") <> ddlOriginID.SelectedValue Or _myTable.Rows(0)("Nature_ID") <> ddlNature.SelectedValue Or _myTable.Rows(0)("Status_ID") <> ddlStatus.SelectedValue Then
+                    '        '                'ClientScript.RegisterStartupScript(Me.GetType, "alert6", "alert('Error: The item is not available in selected Origin Warehouse or invalid Nature or Status selected!')", True)
+                    '        '                Me.lblerror.Text = "Error: The item is not available in selected Origin Warehouse or invalid Nature or Status selected!"
+                    '        '                Exit Sub
+                    '        '            End If
+                    '        '        Else  '' count =0 OR count=2
+                    '        '            'ClientScript.RegisterStartupScript(Me.GetType, "alert6", "alert('Error: The item is not available in selected Origin Warehouse!')", True)
+                    '        '            Me.lblerror.Text = "Error: The item is not available in selected Origin Warehouse!"
+                    '        '            Exit Sub
+                    '        '        End If
+
+                    '        '    Else ' except Warehouse Movement'' check already exist Item in Current balance
+                    '        '        If _myTable.Rows.Count > 0 Then
+                    '        '            Me.lblerror.Text = "Error: The item already exists in current balance!"
+                    '        '            'Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "alert", "alert('Error: The item already exists in current balance!')", True)
+                    '        '            Exit Sub
+                    '        '        End If
+                    '        '    End If
+
+                    '        'Else ' No Serial No.
+                    '        '    If ddlDocumentID.SelectedValue = "43" And ddlOriginTypeID.SelectedValue = "W" Then
+                    '        '        '43=Warehouse Movement Receipt 
+                    '        '        ' to check exist Quantity with Origin Warehouse in Current Balance
+                    '        '        _myTable = _objDataDetail.SelectCurrentBalanceNonSerialNoRecord(ddlItem.SelectedValue, txtQuantity.Text.Trim, ddlNature.SelectedValue, Me.ddlOriginID.SelectedValue, ddlStatus.SelectedValue)
+
+                    '        '        If _myTable.Rows(0)(0) = 0 Then
+                    '        '            'ClientScript.RegisterStartupScript(Me.GetType, "alert6", "alert('Error: The item is not available in selected Origin Warehouse!')", True)
+                    '        '            Me.lblerror.Text = "Error: The item is not available in selected Origin Warehouse!"
+                    '        '            Exit Sub
+                    '        '        End If
+                    '        '    End If
+                    '        'End If
+
+                    '        _objDataDetail.ID = CType(ViewState("ItemUniqueID"), Long)
+                    '        _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim.ToUpper
+                    '        _objDataDetail.ItemID = ddlItem.SelectedValue
+                    '        _objDataDetail.SerialNo = txtSerialNo.Text.Trim
+                    '        _objDataDetail.Quantity = txtQuantity.Text.Trim
+                    '        _objDataDetail.Cost = 0
+                    '        _objDataDetail.FromSiteID = ddlFromSite.SelectedValue
+                    '        _objDataDetail.ToSiteID = ddlToSite.SelectedValue
+                    '        _objDataDetail.NatureID = ddlNature.SelectedValue
+                    '        _objDataDetail.Status = ddlStatus.SelectedValue
+                    '        _objDataDetail.Type = ddlType.SelectedValue
+                    '        _RetVal = _objDataDetail.UpdateRecord()
+
+                    '        _ReturnValue = _RetVal.Split(";")
+                    '        If _ReturnValue(0) = "0" Then
+                    '            lblerror.Text = _ReturnValue(1)
+                    '            Exit Sub
+                    '        Else
+                    '            Me.lblerror.Text = ""
+                    '            dgReceiptDetail.ShowFooter = True
+                    '            dgReceiptDetail.EditItemIndex = -1
+                    '            fillDGReceiptDetail()
+                    '        End If
+                    '    End If
+
+                    'Case "Cancel"
+                    '    Me.lblerror.Text = ""
+                    '    dgReceiptDetail.ShowFooter = True
+                    '    dgReceiptDetail.EditItemIndex = -1
+                    '    fillDGReceiptDetail()
+
+                    'Case "Edit"
+                    '    ViewState("ItemUniqueID") = CType(dgReceiptDetail.DataKeys(e.Item.ItemIndex), String)
+                    '    dgReceiptDetail.ShowFooter = False
+                    '    dgReceiptDetail.EditItemIndex = e.Item.ItemIndex
+                    '    fillDGReceiptDetail()
+
+                Case "Delete"
+                    ViewState("ItemUniqueID") = CType(dgReceiptDetail.DataKeys(e.Item.ItemIndex), String)
+
+                    _objDataDetail.ID = CType(ViewState("ItemUniqueID"), Long)
+                    _RetVal = _objDataDetail.DeleteRecord()
+
+                    _ReturnValue = _RetVal.Split(";")
+                    If _ReturnValue(0) = "0" Then
+                        lblerror.Text = _ReturnValue(1)
+                    Else
+                        Me.lblerror.Text = ""
+                        'ClientScript.RegisterStartupScript(Me.GetType, "alert6", "alert('The record has been deleted!')", True)
+                    End If
+
+
+
+                    'dgReceiptDetail.ShowFooter = True
+                    'dgReceiptDetail.EditItemIndex = -1
+
+                    fillDGReceiptDetail()
+                    fillReceiptFinancialSummary()
+                    ' If ddlDocumentID.SelectedItem.ToString.ToLower.Contains("purchase") Then
+                    'End If
+
+                    ''If Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" Then
+                    ''    FillPO()
+                    ''    Me.dgReceiptDetail.ShowFooter = False
+                    ''End If
+                    'REPLACE ABOVE BY MUSHTAQ TO ACCOMODATE MPR
+
+                    If Not String.IsNullOrEmpty(Me.txtInspectionNo.Text) And Me.txtInspectionNo.Text <> "0" Then
+                        'IF INSPECTION NO. FOUND
+                        If (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") And _
+                        (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                            FillInspection()
+                            Me.dgReceiptDetail.ShowFooter = False
+                        End If
+                    ElseIf Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" Then
+                        'IF PO NO. FOUND
+                        If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                        (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") Then
+                            FillPO()
+                            Me.dgReceiptDetail.ShowFooter = False
+                        End If
+                    ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" Then
+                        'IF MPR NO. FOUND
+                        If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                       (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                            FillMPR()
+                            Me.dgReceiptDetail.ShowFooter = False
+                        End If
+                    End If
+
+                    'If Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" And (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") Then
+                    '    FillPO()
+                    '    Me.dgReceiptDetail.ShowFooter = False
+                    'ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" And (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                    '    FillMPR()
+                    '    Me.dgReceiptDetail.ShowFooter = False
+                    'End If
+            End Select
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub ddlDocumentID_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ddlDocumentID.SelectedIndexChanged
+        '   fillddlSendTo() '' send to list will have concerned users of selected document only 
+        DocumentIDChanged()
+    End Sub
+
+    Private Sub DocumentIDChanged()
+        Session("DSNature") = Nothing
+        If ddlDocumentID.SelectedItem.ToString = "Purchase" Or ddlDocumentID.SelectedItem.ToString = "Customer Property" Or ddlDocumentID.SelectedItem.ToString = "Supplier Property" Or ddlDocumentID.SelectedItem.ToString = "Warehouse Movement" Then  '' DocumentID Purchases
+            txtPORef.ReadOnly = False
+            rfvPORef.Enabled = True
+            Me.txtIssueRef.Enabled = False
+            rfvIssueRef.Enabled = False
+
+        Else 'If ddlDocumentID.SelectedValue > 1 Then  '' other docs
+            txtPORef.ReadOnly = True
+            rfvPORef.Enabled = False
+            Me.txtIssueRef.Enabled = True
+            rfvIssueRef.Enabled = True
+        End If
+    End Sub
+
+    Private Sub ddlOriginID_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles ddlOriginID.SelectedIndexChanged
+        OriginIDChanged()
+    End Sub
+
+    Private Sub OriginIDChanged()
+        Try
+            Session("DSSite") = Nothing
+            If ddlDocumentID.SelectedItem.ToString <> "Purchase" Then '' greaterthan DocumentID Purchases
+                Me.txtIssueRef.Text = ViewState("IssueRef")
+            Else
+                Me.txtIssueRef.Text = ""
+            End If
+
+            If ViewState("RecFound") = "1" Then
+                dgReceiptDetail.Visible = False
+            End If
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    'Private Sub btnBack_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnBack.Click
+    '    ' Response.Write("<Script Language=JavaScript>window.location.href ='javascript:history.go(-1)' </Script>")
+    '    'Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "click", "window.location.href ='javascript:history.go(-1)'", True)
+    'End Sub
+
+    Private Sub lbtnPHFRef_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles lbtnPHFRef.Click
+        'ViewState("click") = ViewState("click") + 1
+
+        If Me.txtPHFRef.Text.Trim.Length > 11 Then 'if new PHF
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), "window.open('../../PMS/Transactions/ProjectHandover.aspx?OperationMode=Edit&PHTransactionID=" & Me.txtPHFRef.Text & "&UserID=" & User.Identity.Name & "')", True)
+            'Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel20, Me.GetType(), "click", "window.open('ProjectHandover.aspx?OperationMode=Edit&ProjectHandoverID=" & ViewState("PHID") & "')", True)
+        Else ' if Old PHF
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), "window.open('https://" & Request.Url.Host & "/phforminprocess.jsp?PHFRef=" & txtPHFRef.Text & "')", True)
+        End If
+    End Sub
+
+    Private Sub lbtnPHLinkDetailID_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles lbtnPHLinkDetailID.Click
+        'ViewState("click") = ViewState("click") + 1
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), "window.open('../../PMS/Transactions/ProjectHandoverLinkDetail.aspx?OperationMode=Edit&PHLinkDetailID=" & Me.txtPHLinkDetailID.Text & "&PHTransactionID=" & Me.txtPHFRef.Text & "&UserID=" & User.Identity.Name & "')", True)
+        'Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel454, Me.GetType(), "click1", "window.open('ProjectHandoverLinkDetail.aspx?OperationMode=Edit&PHLinkDetailID=" & Me.ddlLinkDetailID.SelectedValue & "&PHTransactionID=" & Me.txtPHTransactionID.Text & "')", True)
+    End Sub
+
+    Protected Sub lbtnIssueRef_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles lbtnIssueRef.Click
+        'ViewState("click") = ViewState("click") + 1
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), "window.open('issue.aspx?TransactionID=" & Me.txtIssueRef.Text.Trim & "&FormID=0')", True)
+    End Sub
+
+    Protected Sub lbtnPORef_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles lbtnPORef.Click
+        'ViewState("click") = ViewState("click") + 1
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), "window.open('../../Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Edit&POTransactionID=" & Me.txtPORef.Text.Trim & "')", True)
+    End Sub
+
+    Protected Sub LinkMPRNo_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles LinkMPRNo.Click
+        'ViewState("click") = ViewState("click") + 1
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), "window.open('../../Procurement/Transaction/MaterialProcurementRequest.aspx?OperationMode=Edit&MPRTransactionID=" & Me.txtMPRNo.Text.Trim & "')", True)
+    End Sub
+
+    Protected Sub LinkInspection_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles LinkInspection.Click
+        'ViewState("click") = ViewState("click") + 1
+        If Not Me.txtInspectionNo.Text = String.Empty Then
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), "window.open('Inspectionreport.aspx?TransactionId=" & Me.txtInspectionNo.Text.Trim & "')", True)
+        End If
+
+
+    End Sub
+
+    Protected Sub txtPORef_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles txtPORef.TextChanged
+        If Me.txtPORef.Text.Trim.Length > 0 And Me.txtPORef.Text.Trim <> "0" Then
+            'IF PO IS PROVIDED THEN VALIDATE PO
+            'IF VALID PO THEN FILL PO SITES FOR TEMPLATES
+            Dim Supplier_ID As String = Nothing
+
+            If _objDataDetail.ValidatePO(Me.txtPORef.Text, Supplier_ID) Then
+                fillddlPOSite(Supplier_ID)
+                'Me.txtPORef.ToolTip = Supplier_ID
+                ddlOriginTypeID.SelectedValue = "S"
+                fillddlOriginID("S", Supplier_ID)
+                Me.ddlOriginID.SelectedValue = Supplier_ID
+                ddlOriginTypeID.Enabled = False
+                Me.txtMPRNo.Text = "0"
+                Me.txtInspectionNo.Text = "0"
+                Me.lblerror.Text = ""
+            Else
+                'Me.txtPORef.ToolTip = ""
+                Me.lblerror.Text = "Invalid PO Ref or No items in the PO!"
+            End If
+        Else
+            ddlOriginTypeID.Enabled = True
+            'Me.txtPORef.ToolTip = ""
+            Me.lblerror.Text = ""
+        End If
+        'Me.TabReceipt.Enabled = False
+    End Sub
+
+    Protected Sub txtMPRNo_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles txtMPRNo.TextChanged
+        If Me.txtMPRNo.Text.Trim.Length > 0 And Me.txtMPRNo.Text.Trim <> "0" And (Me.txtPORef.Text = "0" Or Me.txtPORef.Text.Trim = String.Empty) Then
+            Dim Customer_ID As String = Nothing
+            If _objDataDetail.ValidateMPR(Me.txtMPRNo.Text, Customer_ID) Then
+
+                fillddlPOSite()
+                'ddlOriginTypeID.SelectedValue = "C"
+                'fillddlOriginID("C", Customer_ID)
+                'Me.ddlOriginID.SelectedValue = Customer_ID
+                'ddlOriginTypeID.Enabled = False
+                Me.txtPORef.Text = "0"
+                Me.txtInspectionNo.Text = "0"
+                Me.lblerror.Text = ""
+
+            Else
+                'Me.txtPORef.ToolTip = ""
+                Me.lblerror.Text = "Invalid MPR Ref or No items in the MPR!"
+            End If
+        Else
+            ddlOriginTypeID.Enabled = True
+            Me.lblerror.Text = ""
+        End If
+    End Sub
+    Protected Sub txtInspectionNo_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles txtInspectionNo.TextChanged
+        If Me.txtInspectionNo.Text.Trim.Length > 0 And Me.txtInspectionNo.Text.Trim <> "0" Then
+            Dim return_val As String = Nothing
+            If _objDataDetail.ValidateInspection(Me.txtInspectionNo.Text, return_val) Then
+                fillddlPOSite()
+                Me.txtPORef.Text = "0"
+                Me.txtMPRNo.Text = "0"
+                Me.lblerror.Text = ""
+            Else
+                Me.lblerror.Text = "Invalid Inspection No or No items in the Inspection !"
+            End If
+        Else
+            ddlOriginTypeID.Enabled = True
+            Me.lblerror.Text = ""
+        End If
+    End Sub
+
+
+    Protected Sub txtIssueRef_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles txtIssueRef.TextChanged
+        Dim _dt As DataTable
+        '--Me.txtPORef.Text.Trim.Length > 0 And Me.txtPORef.Text <> "0"
+        If Me.txtIssueRef.Text.Trim.Length > 0 And Me.txtIssueRef.Text.Trim <> "0" Then
+            Me.ddlOriginID.Items.Clear()
+            Me.ddlOriginTypeID.Enabled = False
+            Me.ddlOriginID.Enabled = False
+
+            '_dt = _cls.QueryTable("select Issue_Type,Issue_ID from Issue_master m where m.Transaction_ID='" & Me.txtIssueRef.Text.Trim & "' And m.Is_Active =1 AND (m.Checked_By <> '' And m.Checked_By Is Not NULL)")
+            _dt = CType(_objDataDetail.GetIssueData(Me.txtIssueRef.Text.Trim), DataSet).Tables(0)
+
+            If _dt.Rows.Count > 0 Then
+                Me.ddlOriginTypeID.SelectedValue = _dt.Rows(0)("Issue_Type")
+                Me.fillddlOriginID(Me.ddlOriginTypeID.SelectedValue, _dt.Rows(0)("Issue_ID"))
+                Session("DSSite") = Nothing
+                Me.lblerror.Text = ""
+            Else
+                lblerror.Text = "The " & Me.txtIssueRef.Text & " must be active and Checked by Inventory!"
+                Me.txtIssueRef.Text = ""
+                Exit Sub
+            End If
+        Else
+            Me.ddlOriginTypeID.Enabled = True
+            Me.ddlOriginID.Enabled = True
+        End If
+
+    End Sub
+
+    'Private Function getDSFinancialDate() As DataTable
+    '    Dim _myTable As DataTable
+    '    Try
+    '        _myTable = _cls.QueryTable("select top 1 convert(varchar,Start_Date,101) 'Start_Date', convert(varchar,End_Date,101) 'End_Date'  from SETUP_FINANCIAL_YEAR_MASTER order by start_date desc")
+    '        Return _myTable
+
+    '    Catch ex As Exception
+    '        Response.Write(ex.ToString)
+    '        Return Nothing
+    '    End Try
+    'End Function
+    'Private Function getDSOriginType() As DataSet
+    '    Dim _ds As New DataSet
+    '    Try
+    '        _ds.ReadXml(Request.PhysicalApplicationPath & "inventory\xml\OriginType.xml")
+    '        Return _ds
+
+    '    Catch ex As Exception
+    '        Response.Write(ex.ToString)
+    '        Return Nothing
+    '    End Try
+    'End Function
+
+    Protected Sub lvReceiptTemplate_ItemCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewCommandEventArgs) Handles lvReceiptTemplate.ItemCommand
+        Dim _RetVal, _ReturnValue() As String
+        Dim ddlNature, ddlStatus, ddlType, ddlSite As DropDownList
+        Dim txtSerialNo, txtReceiveQuantity As TextBox
+        Dim hdnTaxRate, hdnFEDRate, hdnUnitPrice As HiddenField
+        Dim price As Double = 0
+        Dim lblOrderedQuantity, lblReceiveCount As Label
+        Select Case e.CommandName
+            Case "AddItem"
+
+                'Read in the values of the TextBoxes
+
+                ddlNature = e.Item.FindControl("ddlNature")
+                ddlStatus = e.Item.FindControl("ddlStatus")
+                ddlType = e.Item.FindControl("ddlType")
+                ddlSite = e.Item.FindControl("ddlSite")
+
+                txtSerialNo = e.Item.FindControl("txtSerialNo")
+                txtReceiveQuantity = e.Item.FindControl("txtReceiveQuantity")
+
+                hdnUnitPrice = e.Item.FindControl("hdnUnitPrice")
+                hdnTaxRate = e.Item.FindControl("hdnTaxRate")
+                hdnFEDRate = e.Item.FindControl("hdnFEDRate")
+                lblOrderedQuantity = e.Item.FindControl("lblOrderedQuantity")
+                lblReceiveCount = e.Item.FindControl("lblReceiveCount")
+
+                'COPY ITEM PRICE FROM THE ISSUE TRANSACTION IF ISSUE REFERENCE IS MENTION
+                If txtIssueRef.Text.Trim.ToUpper.StartsWith("ISS") Then
+                    _objDataDetail.ItemPriceByIssueRef(Me.txtIssueRef.Text.Trim.ToUpper, e.CommandArgument, price)
+                    If price > 0 Then
+                        hdnUnitPrice.Value = price
+                    End If
+                End If
+
+                If txtReceiveQuantity.Text > 0 Then
+                    lblerror.Text = ""
+                Else
+                    lblerror.Text = "Quantity must be greater than 0."
+                    Exit Sub
+                End If
+
+                ''DISABLED FOR SHAHTAJ
+                'If CDbl(lblReceiveCount.Text) + CDbl(txtReceiveQuantity.Text.Trim) > CDbl(lblOrderedQuantity.Text.Trim) Then
+                '    lblerror.Text = String.Concat("Receive quantity must be less than ", CDbl(lblOrderedQuantity.Text.Trim) - CDbl(lblReceiveCount.Text.Trim))
+                '    Exit Sub
+                'End If
+
+                Dim rst As Result = _objDataDetail.ValidateReceipt(Me.txtTransactionID.Text.Trim, e.CommandArgument.ToString, txtSerialNo.Text.Trim, ddlNature.SelectedValue, ddlStatus.SelectedValue, CType(txtReceiveQuantity.Text.Trim, Int64), Me.ddlWarehouseID.SelectedValue)
+                If rst.IsSuccessful = False Then
+                    Me.lblerror.Text = rst.Message
+                    Exit Sub
+                End If
+                If ddlSite.SelectedValue = "" Then
+                    Me.lblerror.Text = "Error:No site present for the selected origin!"
+                    Session("DSPOSite") = Nothing
+                    Exit Sub
+                End If
+                ''Incase of warehouse movement no price should be entered
+                'If Me.ddlDocumentID.SelectedItem.Text.ToUpper.Trim = "WAREHOUSE MOVEMENT" Then
+                '    hdnUnitPrice.Value = 0
+                'End If
+                _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim.ToUpper
+                _objDataDetail.ItemID = e.CommandArgument
+                _objDataDetail.SerialNo = txtSerialNo.Text.Trim
+                _objDataDetail.Quantity = txtReceiveQuantity.Text.Trim
+                _objDataDetail.Cost = CDbl(hdnUnitPrice.Value)
+                _objDataDetail.FromSiteID = ddlSite.SelectedValue
+                _objDataDetail.ToSiteID = ddlSite.SelectedValue
+                _objDataDetail.NatureID = ddlNature.SelectedValue
+                _objDataDetail.Status = ddlStatus.SelectedValue
+                _objDataDetail.Type = ddlType.SelectedValue
+                _objDataDetail.TAXRate = IIf(String.IsNullOrEmpty(hdnTaxRate.Value) Or Not IsNumeric(hdnTaxRate.Value), 0, CDbl(hdnTaxRate.Value.Trim))
+                _objDataDetail.FEDRate = IIf(String.IsNullOrEmpty(hdnFEDRate.Value) Or Not IsNumeric(hdnFEDRate.Value), 0, CDbl(hdnFEDRate.Value.Trim))
+                _RetVal = _objDataDetail.InsertRecord()
+
+                _ReturnValue = _RetVal.Split(";")
+                If _ReturnValue(0) = "0" Then
+                    lblerror.Text = _ReturnValue(1)
+                    Exit Sub
+                Else
+                    Me.lblerror.Text = ""
+                    dgReceiptDetail.EditItemIndex = -1
+                    fillDGReceiptDetail() 'BindData()
+
+                    If Not String.IsNullOrEmpty(Me.txtInspectionNo.Text) And Me.txtInspectionNo.Text <> "0" Then
+                        'IF INSPECTION NO. FOUND
+                        If (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") And _
+                        (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                            FillInspection()
+                        End If
+                    ElseIf Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" Then
+                        'IF PO NO. FOUND
+                        If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                        (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") Then
+                            FillPO()
+                        End If
+                    ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" Then
+                        'IF MPR NO. FOUND
+                        If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                       (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                            FillMPR()
+                        End If
+                    End If
+
+
+
+
+                    'If Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" And (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") Then
+                    '    FillPO()
+                    'ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" And (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                    '    FillMPR()
+                    'End If
+                    Me.fillReceiptFinancialSummary()
+                End If
+
+
+                Exit Select
+        End Select
+    End Sub
+
+    Protected Sub lvReceiptTemplate_ItemDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewItemEventArgs) Handles lvReceiptTemplate.ItemDataBound
+        Dim lblOrderedQuantity, lblReceiveCount As Label
+        Dim txtSerialNo, txtReceiveQuantity As TextBox
+        Dim btnAdd As Button
+        If e.Item.ItemType = ListViewItemType.DataItem Then
+            btnAdd = e.Item.FindControl("btnAdd")
+            lblOrderedQuantity = e.Item.FindControl("lblOrderedQuantity")
+            lblReceiveCount = e.Item.FindControl("lblReceiveCount")
+            txtSerialNo = e.Item.FindControl("txtSerialNo")
+            txtReceiveQuantity = e.Item.FindControl("txtReceiveQuantity")
+            If lblOrderedQuantity.Text.Trim = lblReceiveCount.Text.Trim Then
+                txtSerialNo.Enabled = False
+                txtReceiveQuantity.Enabled = False
+                btnAdd.Enabled = False
+            End If
+        End If
+    End Sub
+
+    Protected Sub lvFinancialSummary_ItemCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewCommandEventArgs) Handles lvFinancialSummary.ItemCommand
+        Dim _ReturnValue(), _RetVal As String
+        Dim txtTaxRate, txtFEDRate, txtUnitPrice As TextBox
+        Select Case e.CommandName
+            Case "AddItem"
+
+                txtUnitPrice = e.Item.FindControl("txtUnitPrice")
+                txtTaxRate = e.Item.FindControl("txtTaxRate")
+                txtFEDRate = e.Item.FindControl("txtFEDRate")
+
+                If txtUnitPrice.Text.Trim <> 0 And IsNumeric(txtUnitPrice.Text.Trim) Then
+                    lblerror.Text = ""
+                Else
+                    lblerror.Text = "Quantity must be greater than 0."
+                    Exit Sub
+                End If
+
+
+                _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim.ToUpper
+                _objDataDetail.ItemID = e.CommandArgument
+                _objDataDetail.Cost = txtUnitPrice.Text
+                _objDataDetail.TAXRate = IIf(String.IsNullOrEmpty(txtTaxRate.Text) Or Not IsNumeric(txtTaxRate.Text), 0, CDbl(txtTaxRate.Text.Trim))
+                _objDataDetail.FEDRate = IIf(String.IsNullOrEmpty(txtFEDRate.Text) Or Not IsNumeric(txtFEDRate.Text), 0, CDbl(txtFEDRate.Text.Trim))
+                _RetVal = _objDataDetail.UpdateReceiptFinancialSummary(Me.txtTransactionID.Text.Trim, e.CommandArgument.ToString, txtUnitPrice.Text.Trim, txtTaxRate.Text.Trim, txtFEDRate.Text.Trim)
+                _ReturnValue = _RetVal.Split(";")
+                If _ReturnValue(0) = "0" Then
+                    lblerror.Text = _ReturnValue(1)
+                    Exit Sub
+                Else
+                    Me.lblerror.Text = ""
+                    dgReceiptDetail.EditItemIndex = -1
+                    fillDGReceiptDetail() 'BindData()
+                    'FillPO()
+
+
+                    If Not String.IsNullOrEmpty(Me.txtInspectionNo.Text) And Me.txtInspectionNo.Text <> "0" Then
+                        'IF INSPECTION NO. FOUND
+                        If (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") And _
+                        (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                            FillInspection()
+                        End If
+                    ElseIf Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" Then
+                        'IF PO NO. FOUND
+                        If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                        (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") Then
+                            FillPO()
+                        End If
+                    ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" Then
+                        'IF MPR NO. FOUND
+                        If (String.IsNullOrEmpty(Me.txtInspectionNo.Text) Or Me.txtInspectionNo.Text = "0") And _
+                       (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                            FillMPR()
+                        End If
+                    End If
+
+
+                    'If Not String.IsNullOrEmpty(Me.txtPORef.Text) And Me.txtPORef.Text <> "0" And (String.IsNullOrEmpty(Me.txtMPRNo.Text) Or Me.txtMPRNo.Text = "0") Then
+                    '    FillPO()
+                    'ElseIf Not String.IsNullOrEmpty(Me.txtMPRNo.Text) And Me.txtMPRNo.Text <> "0" And (String.IsNullOrEmpty(Me.txtPORef.Text) Or Me.txtPORef.Text = "0") Then
+                    '    FillMPR()
+                    'End If
+
+
+                    fillReceiptFinancialSummary()
+                End If
+                'Alert.Show("financial details for items are successfully Updated!")
+                Exit Select
+        End Select
+    End Sub
+
+    Protected Sub lvFinancialSummary_ItemDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewItemEventArgs) Handles lvFinancialSummary.ItemDataBound
+        Dim txtTaxRate, txtFEDRate, txtUnitPrice As TextBox
+        If e.Item.ItemType = ListViewItemType.DataItem Then
+            txtUnitPrice = e.Item.FindControl("txtUnitPrice")
+            txtTaxRate = e.Item.FindControl("txtTaxRate")
+            txtFEDRate = e.Item.FindControl("txtFEDRate")
+            txtUnitPrice.Text = "0.00"
+            txtTaxRate.Text = "0.00"
+            txtFEDRate.Text = "0.00"
+        End If
+    End Sub
+
+    Protected Sub lvExpenseType_ItemCanceling(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewCancelEventArgs) Handles lvExpenseType.ItemCanceling
+        Me.lvExpenseType.EditIndex = -1
+        fillExpenseType()
+    End Sub
+
+    Protected Sub lvExpenseType_ItemCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewCommandEventArgs) Handles lvExpenseType.ItemCommand
+        Select Case e.CommandName
+            Case "Update"
+                UpdateExpenseType(e.CommandArgument, e.Item)
+                Exit Select
+            Case "Insert"
+                InsertExpenseType(e.Item)
+                Exit Select
+            Case "Delete"
+                DeleteExpenseType(e.CommandArgument)
+                Me.lvExpenseType.DataBind()
+                Exit Select
+        End Select
+    End Sub
+
+    Sub InsertExpenseType(ByVal InsertItem As ListViewItem)
+
+        Dim _ReturnValue(), _RetVal As String
+        Dim ddl As DropDownList
+        Dim txtExpenseAmount As TextBox
+
+        ddl = InsertItem.FindControl("ddlExpenseType")
+        If ddl.SelectedValue = "" Then
+            lblerror.Text = "Error: Expense Type is required!"
+            Exit Sub
+        End If
+        txtExpenseAmount = InsertItem.FindControl("txtExpenseAmount")
+        _RetVal = _cls.Insert("INSERT INTO RECEIPT_DETAIL_EXPENSE(Transaction_ID,Expense_Type_ID,Expense_Amount) Values('" & Me.txtTransactionID.Text.Trim & "','" & ddl.SelectedValue & "','" & txtExpenseAmount.Text.Trim & "')")
+        _ReturnValue = _RetVal.Split(";")
+        If _ReturnValue(0) = "0" Then
+            lblerror.Text = _ReturnValue(1)
+            Exit Sub
+        Else
+            lblerror.Text = ""
+            Me.lvExpenseType.EditIndex = -1
+            fillExpenseType()
+        End If
+    End Sub
+
+    Sub UpdateExpenseType(ByVal Receipt_Expense_Type_ID As Int64, ByVal editItem As ListViewItem)
+        Dim _ReturnValue(), _RetVal As String
+        Dim ddl As DropDownList
+        Dim txtExpenseAmount As TextBox
+
+        ddl = editItem.FindControl("ddlExpenseType")
+        txtExpenseAmount = editItem.FindControl("txtExpenseAmount")
+        _RetVal = _cls.Insert("UPDATE RECEIPT_DETAIL_EXPENSE SET Expense_Type_ID='" & ddl.SelectedValue & "',Expense_Amount='" & txtExpenseAmount.Text.Trim & "' WHERE Receipt_Expense_Detail_ID='" & Receipt_Expense_Type_ID.ToString & "'")
+        _ReturnValue = _RetVal.Split(";")
+        If _ReturnValue(0) = "0" Then
+            lblerror.Text = _ReturnValue(1)
+            Exit Sub
+        Else
+            lblerror.Text = ""
+            Me.lvExpenseType.EditIndex = -1
+            fillExpenseType()
+        End If
+
+    End Sub
+
+    Sub DeleteExpenseType(ByVal Receipt_Expense_Type_ID As Int64)
+        Dim _ReturnValue(), _RetVal As String
+        _RetVal = _cls.Insert("DELETE FROM RECEIPT_DETAIL_EXPENSE WHERE Receipt_Expense_Detail_ID='" & Receipt_Expense_Type_ID.ToString & "'")
+        _ReturnValue = _RetVal.Split(";")
+        If _ReturnValue(0) = "0" Then
+            lblerror.Text = _ReturnValue(1)
+            Exit Sub
+        Else
+            lblerror.Text = ""
+            Me.lvExpenseType.EditIndex = -1
+            fillExpenseType()
+        End If
+    End Sub
+
+    Protected Sub lvExpenseType_ItemDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewDeleteEventArgs) Handles lvExpenseType.ItemDeleting
+        e.Cancel = True
+    End Sub
+
+    Protected Sub lvExpenseType_ItemInserting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewInsertEventArgs) Handles lvExpenseType.ItemInserting
+        e.Cancel = True
+    End Sub
+
+    Protected Sub lvExpenseType_ItemUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewUpdateEventArgs) Handles lvExpenseType.ItemUpdating
+        e.Cancel = True
+    End Sub
+
+    Protected Sub lvExpenseType_ItemEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewEditEventArgs) Handles lvExpenseType.ItemEditing
+        Me.lvExpenseType.EditIndex = e.NewEditIndex
+        fillExpenseType()
+    End Sub
+
+    Sub ddlExpenseType_Init(ByVal sender As Object, ByVal e As System.EventArgs)
+        Dim list As DropDownList = DirectCast(sender, DropDownList)
+        list.DataSource = fillddlExpenseType()
+        list.DataTextField = "Expense_Type_Name"
+        list.DataValueField = "Expense_Type_ID"
+        list.DataBind()
+    End Sub
+
+    Function IsItemValid(ByVal ItemID As String) As Boolean
+        Dim dt As DataTable
+        dt = HttpContext.Current.Session("Items")
+
+        'If dt Is Nothing Then
+        '    dt = CType(_objDataDetail.GetItemMasterData(), DataSet).Tables(0)
+        '    Session("Items") = dt
+        'End If
+        Dim foundRows As DataRow() = dt.Select("Item_ID='" & ItemID & "'", "", DataViewRowState.OriginalRows)
+
+        If foundRows.Length <= 0 Then
+            Return False
+        Else
+            Return True
+        End If
+    End Function
+
+    Public Sub txtitem_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs)
+        Try
+            Dim footerIndex As Integer = Me.dgReceiptDetail.Controls(0).Controls.Count - 1
+            Dim hdnItemCode As HiddenField
+            Dim txtUnitPrice As TextBox
+
+            hdnItemCode = CType(Me.dgReceiptDetail.Controls(0).Controls(footerIndex).FindControl("hdnItemCode"), HiddenField)
+            Dim ItemID As String = CType(sender, TextBox).Text.Substring(CType(sender, TextBox).Text.IndexOf("-- ") + 2).Trim
+
+            txtUnitPrice = CType(Me.dgReceiptDetail.Controls(0).Controls(footerIndex).FindControl("Add_Cost"), TextBox)
+            Dim price As Double = 0
+            'Dim Item As String = CType(sender, TextBox).Text
+            'Dim ItemID As String = ""
+
+            If ItemID <> "" Then
+                If IsItemValid(ItemID) Then
+                    If txtIssueRef.Text.Trim.ToUpper.StartsWith("ISS") Then
+                        _objDataDetail.ItemPriceByIssueRef(Me.txtIssueRef.Text.Trim.ToUpper, ItemID, price)
+                    End If
+                    hdnItemCode.Value = ItemID.Trim.ToUpper
+                    txtUnitPrice.Text = String.Format("{0:F2}", price)
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Text = "The item does not exist in the inventory!"
+                    hdnItemCode.Value = "000"
+                    Exit Sub
+                End If
+            End If
+        Catch ex As Exception
+            Me.lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    <WebMethod()> _
+ <Script.Services.ScriptMethod()> _
+Public Shared Function GetItemList( _
+ByVal prefixText As String, _
+ByVal count As Integer) As String()
+        Dim dt As DataTable
+        Dim dv As DataView
+
+        Dim suggestions As List(Of String) = New List(Of String)
+        dt = HttpContext.Current.Session("Items")
+
+        If dt Is Nothing Then
+            Dim _objDetail As New Receipt_Detail()
+            dt = _objDetail.GetItemMasterData("").Tables(0)
+            HttpContext.Current.Session("Items") = dt
+        End If
+
+        If Not dt Is Nothing Then
+            dv = dt.Copy.DefaultView
+            dv.RowFilter = "Name like  '%" & prefixText & "%' OR Item_ID Like '%" & prefixText & "%'"
+            dv.Sort = "Name Asc"
+
+            Dim c As String = prefixText.First()
+            Dim Num As Double
+            Dim isNum As Boolean = Double.TryParse(c, Num)
+            Dim indx As Integer = 0
+            For Each dvr As DataRowView In dv
+
+                If indx <= count Then
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + " ---  " + dvr.Item("Item_ID"), dvr.Item("Item_ID")))
+                    indx += 1
+                End If
+
+            Next
+        End If
+        Return suggestions.ToArray()
+    End Function
+
+#End Region
+
+End Class

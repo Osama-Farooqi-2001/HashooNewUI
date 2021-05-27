@@ -1,0 +1,131 @@
+<%@ Page Language="vb" AutoEventWireup="false" Codefile="SetupDocument.aspx.vb" Inherits="WebInventory.SetupDocument"%>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+	<HEAD>
+		<title>Master Document Setup</title>
+		<meta content="Microsoft Visual Studio .NET 7.1" name="GENERATOR">
+		<meta content="Visual Basic .NET 7.1" name="CODE_LANGUAGE">
+		<meta content="JavaScript" name="vs_defaultClientScript">
+		<meta content="http://schemas.microsoft.com/intellisense/ie5" name="vs_targetSchema">
+		<LINK href="JVCSS/globCss.css" type="text/css" rel="stylesheet">
+		<!--Menu-->
+		<script language="JavaScript" src="JVCSS/cv.js"></script>
+		<script language="JavaScript" src="JVCSS/mm_menu.js"></script>
+		<!--/Menu-->
+	</HEAD>
+	<body bottomMargin="0" leftMargin="0" topMargin="0" rightMargin="0" class="body">
+		<!--Menu-->
+		<script language="JavaScript">mmLoadMenus('<%=Session("AuthorizedForms")%>') </script>
+		<table cellSpacing="0" cellPadding="0" width="100%" border="0">
+			<!--DWLayoutTable-->
+			<tr class="TRMenu">
+				<td class="tdCenter"><a href='/CDNS/default.aspx' target="_parent"><IMG id="imgHome" height="21" src="Images/home.gif" width="92" border="0" name="imgHome"></a> <IMG id="imgSetup" height="21" src="Images/setup.gif" width="92" useMap="#mapSetup" border="0"
+						name="imgSetup"> <IMG id="imgTransaction" height="21" src="Images/Transaction.gif" width="92" useMap="#mapTransaction"
+						border="0" name="imgTransaction"> <IMG id="imgReport" height="21" src="Images/Reports.gif" width="92" useMap="#mapReport"
+						border="0" name="imgReport"> <a href='logout.aspx' target="_parent"><IMG id="imgLogout" height="21" src="Images/Logout.gif" width="92" border="0" name="imgLogout"></a>
+				</td>
+			</tr>
+		</table>
+		<map id="mapSetup" name="mapSetup">
+			<area onmouseover="MM_showMenu(window.mm_menu_1112075850_0,0,21,null,'imgSetup')" onmouseout="MM_startTimeout();"
+				shape="RECT" coords="5,5,90,24" href="#">
+		</map><map id="mapTransaction" name="mapTransaction">
+			<area onmouseover="MM_showMenu(window.mm_menu_1112075851_0,0,21,null,'imgTransaction')"
+				onmouseout="MM_startTimeout();" shape="RECT" coords="5,5,90,24" href="#">
+		</map><map id="mapReport" name="mapReport">
+			<area onmouseover="MM_showMenu(window.mm_menu_1112075852_0,0,21,null,'imgReport')" onmouseout="MM_startTimeout();"
+				shape="RECT" coords="5,5,90,24" href="#">
+		</map>
+		<!--/Menu-->
+		<FORM id="frmSetupCategory" method="post" runat="server">
+			<TABLE id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<TR>
+					<TD class="tdCenter"><asp:label id="lblerror" runat="server" CssClass="error"></asp:label></TD>
+				</TR>
+				<TR>
+					<TD><br>
+						<TABLE class="Table" id="tblSetupCategory" cellSpacing="1" cellPadding="1" width="50%"
+							align="center" border="0">
+							<TR>
+								<TD class="tdHeader" colSpan="2">Master Document Setup</TD>
+							</TR>
+							<TR>
+								<TD class="tdRight">Document ID</TD>
+								<TD class="tdLeft"><asp:textbox id="txtDocumentID" runat="server" CssClass="textBoxRight" MaxLength="5" Width="80px"></asp:textbox><asp:regularexpressionvalidator id="revDocumentID" runat="server" CssClass="error" ValidationExpression="\d+" ErrorMessage="Only Numeric values allowed."
+										 ControlToValidate="txtDocumentID" EnableClientScript="False">*</asp:regularexpressionvalidator><asp:requiredfieldvalidator id="rfvDocumentID" runat="server" CssClass="error" ErrorMessage="Document ID is required"
+										 ControlToValidate="txtDocumentID" EnableClientScript="False">*</asp:requiredfieldvalidator></TD>
+							</TR>
+							<TR>
+								<TD class="tdRight">Document Name</TD>
+								<TD class="tdleft"><asp:textbox id="txtDocumentName" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="280px"></asp:textbox><asp:requiredfieldvalidator id="rfvDocumentName" runat="server" CssClass="error" ErrorMessage="Docuemnt Name is required"
+										 ControlToValidate="txtDocumentName" EnableClientScript="False">*</asp:requiredfieldvalidator></TD>
+							</TR>
+							<TR>
+								<TD class="tdRight">Document Type</TD>
+								<TD class="tdleft"><asp:radiobutton id="rbReceipt" runat="server" CssClass="radio" Checked="True" GroupName="rbType"
+										Text="Receipt"></asp:radiobutton><asp:radiobutton id="rbIssue" runat="server" CssClass="radio" GroupName="rbType" Text="Issue"></asp:radiobutton></TD>
+							</TR>
+							<TR>
+								<TD class="tdCenter" colSpan="2"><asp:validationsummary id="vsSetupDocument" runat="server" CssClass="error" ShowMessageBox="True"></asp:validationsummary></TD>
+							</TR>
+							<TR>
+								<TD class="tdCenter" colSpan="2"><br>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button><asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button><asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button></TD>
+							</TR>
+						</TABLE>
+					</TD>
+				</TR>
+				<TR>
+					<TD class="tdCenter"><br>
+						<asp:datagrid id="dgDocument" runat="server" CssClass="tdleft" Width="50%" DataKeyField="Nature_ID"
+							AutoGenerateColumns="False" ShowFooter="True" HorizontalAlign="Center" PageSize="25" GridLines="Horizontal"
+							CellPadding="3" BackColor="White" BorderWidth="2px" BorderStyle="Ridge" BorderColor="White"
+							AllowSorting="True">
+							<SelectedItemStyle Font-Bold="True" ForeColor="White" BackColor="#9471DE"></SelectedItemStyle>
+							<ItemStyle ForeColor="Black" BackColor="#DEDFDE"></ItemStyle>
+							<HeaderStyle Font-Bold="True" ForeColor="#E7E7FF" BackColor="#4A3C8C"></HeaderStyle>
+							<FooterStyle ForeColor="Black" BackColor="#C6C3C6"></FooterStyle>
+							<Columns>
+								<asp:EditCommandColumn ButtonType="LinkButton" UpdateText="Update" CancelText="Cancel" EditText="Edit">
+									<ItemStyle Width="30px"></ItemStyle>
+								</asp:EditCommandColumn>
+								<asp:TemplateColumn>
+									<ItemTemplate>
+										<asp:LinkButton Width="5" id="btnDel" Text="Delete" Runat="server" CommandName="Delete"></asp:LinkButton>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:LinkButton Width="5" id="btnAdd" Text="Add" Runat="server" CommandName="Insert"></asp:LinkButton>
+									</FooterTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="Nature">
+									<ItemTemplate>
+										<%#  Container.DataItem("Nature") %>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:DropDownList CssClass="select" runat="server" id="Add_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>'/>
+									</FooterTemplate>
+									<EditItemTemplate>
+										<asp:DropDownList CssClass="select" runat="server" id="Edit_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>' />
+									</EditItemTemplate>
+								</asp:TemplateColumn>
+							</Columns>
+							<PagerStyle HorizontalAlign="Right" ForeColor="Black" BackColor="#C6C3C6"></PagerStyle>
+						</asp:datagrid></TD>
+				</TR>
+				<TR>
+					<TD class="tdCenter"><br>
+						<br>
+						<asp:datagrid id="dgDocumentMaster" runat="server" CssClass="tdleft" Width="50%" ShowFooter="True"
+							HorizontalAlign="Center" PageSize="25" GridLines="Horizontal" CellPadding="3" BackColor="White"
+							BorderWidth="2px" BorderStyle="Ridge" BorderColor="White" AllowSorting="True">
+							<SelectedItemStyle Font-Bold="True" ForeColor="White" BackColor="#9471DE"></SelectedItemStyle>
+							<ItemStyle ForeColor="Black" BackColor="#DEDFDE"></ItemStyle>
+							<HeaderStyle Font-Bold="True" ForeColor="#E7E7FF" BackColor="#4A3C8C"></HeaderStyle>
+							<FooterStyle ForeColor="Black" BackColor="#C6C3C6"></FooterStyle>
+							<PagerStyle HorizontalAlign="Right" ForeColor="Black" BackColor="#C6C3C6"></PagerStyle>
+						</asp:datagrid></TD>
+				</TR>
+			</TABLE>
+		</FORM>
+	</body>
+</HTML>

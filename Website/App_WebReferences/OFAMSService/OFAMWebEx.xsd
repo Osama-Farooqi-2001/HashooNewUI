@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:ibmSchExtn="http://www.ibm.com/schema/extensions" xmlns:tns="soa.ubl.org/ofam" targetNamespace="soa.ubl.org/ofam" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:element ibmSchExtn:docRoot="true" name="FAInquiry" type="tns:FAInquiryReqMsg" />
+  <xsd:element ibmSchExtn:docRoot="true" name="FAInquiryResponse" type="tns:FAInquiryRspMsg" />
+  <xsd:element ibmSchExtn:docRoot="true" name="AssetCategoryView" type="tns:AssetCategoryViewReqMsg" />
+  <xsd:element ibmSchExtn:docRoot="true" name="AssetCategoryViewResponse" type="tns:AssetCategoryList" />
+  <xsd:complexType name="FAAdditionReqMsg">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="Header" type="tns:SOAHeader" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Description" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Major" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Minor" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="SubMinor" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Cost" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="DatePIC" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Branch" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="CRCRegion" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="CRCBusiness" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="CRCDepartment" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="ManufacturerName" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Units" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="SerialNumber" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="InvoiceNumber" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="PONumber" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Comments" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="SupplierName" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="CAPEXRef_No" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="PurchaseDate" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="EmployeeNumber" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="ReferenceNO" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="UserID" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="UserName" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="FAAdditionRspMsg">
+    <xsd:sequence>
+      <xsd:element name="TagNumber" type="xsd:string" />
+      <xsd:element name="ID" type="xsd:string" />
+      <xsd:element name="Status" type="xsd:string" />
+      <xsd:element name="StatusDesc" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="SOAHeader">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="UserID" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Password" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="ChannelCode" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="FAInquiryReqMsg">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="Header" type="tns:SOAHeader" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="TagNumber" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="FAInquiryRspMsg">
+    <xsd:sequence>
+      <xsd:element name="Status" type="xsd:string" />
+      <xsd:element name="StatusDesc" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="BrCode" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="CRCRegion" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="CRCBusiness" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="CRCDepartment" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="InquiryDate" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Major" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Minor" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="SubMinor" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="ItemDescription" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="PurchaseDate" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="Cost" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="AccDEP" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="BookValue" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="SalvageValue" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element ibmSchExtn:docRoot="true" name="FAAddition" type="tns:FAAdditionReqMsg" />
+  <xsd:element ibmSchExtn:docRoot="true" name="FAAdditionResponse" type="tns:FAAdditionRspMsg" />
+  <xsd:complexType name="AssetCategory">
+    <xsd:sequence>
+      <xsd:element name="Major" type="xsd:string" />
+      <xsd:element name="MajorDesc" type="xsd:string" />
+      <xsd:element name="Minor" type="xsd:string" />
+      <xsd:element name="MinorDesc" type="xsd:string" />
+      <xsd:element name="SubMinor" type="xsd:string" />
+      <xsd:element name="SubMinorDesc" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="AssetCategoryList">
+    <xsd:sequence>
+      <xsd:element name="Status" type="xsd:string" />
+      <xsd:element name="StatusDesc" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="AssetCategory" type="tns:AssetCategory" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="AssetCategoryViewReqMsg">
+    <xsd:sequence>
+      <xsd:element name="Header" type="tns:SOAHeader" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element ibmSchExtn:docRoot="true" name="EmployeeBranchView" nillable="true" type="tns:EmployeeBranchViewReqMsg" />
+  <xsd:element ibmSchExtn:docRoot="true" name="EmployeeBranchViewResponse" nillable="true" type="tns:EmployeeBranchList" />
+  <xsd:complexType name="EmployeeBranchViewReqMsg">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="Header" type="tns:SOAHeader" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="EmployeeNumber" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="EmployeeBranchList">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="Status" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="StatusDesc" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="EmployeeBranch" type="tns:EmployeeBranch" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="EmployeeBranch">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="EmployeeNumber" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="BranchCode" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+</xsd:schema>

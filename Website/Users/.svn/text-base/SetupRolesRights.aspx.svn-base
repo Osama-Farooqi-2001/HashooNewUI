@@ -1,0 +1,161 @@
+<%@ Page Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="SetupRolesRights.aspx.vb" Inherits="SetupRolesRights" Theme="blue" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<center>
+      <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+
+    <table width ="100%">
+   <tr><td>                                                             
+            <asp:label ID="lblError" runat="server" CssClass="error" ></asp:label>
+    </td></tr>
+    </table>
+    
+    <table class="TableHeader" width="50%">
+    <tr>
+                    <td style="text-align:center"  class="tdHeader" >
+                        Role Rights Management
+                    </td>                
+    </tr>
+    </table>
+    <table class="Table" width="50%">
+        <tr>
+         <td  class="tdRight" >Module</td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel id="UpdatePanel1" runat="server">
+                        <contenttemplate>
+                            <asp:DropDownList id="ddlModule" runat="server" cssClass="select" AutoPostBack="True">
+                            </asp:DropDownList>            
+                        </contenttemplate>
+                   </asp:UpdatePanel>
+                </td>
+            <td class ="tdRight">Role</td>
+            <td class ="tdLeft" >
+                <asp:UpdatePanel id="UpdatePanel2" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList id="ddlRoles" runat="server" AutoPostBack="True" cssClass="select"></asp:DropDownList> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr><td><br /></td></tr>
+    </table>
+    <br />
+   <div class="bigscrolldata">
+ <table align="center" width="100%" class="Table2">
+ <tr>
+ <td class="tdCenter"> 
+     <asp:UpdatePanel id="UpdatePanel3" runat="server">
+         <contenttemplate>
+<asp:GridView id="gvRoleRights"   runat="server" AutoGenerateColumns="False" GridLines="None" ForeColor="#333333" CellPadding="4" HorizontalAlign="Left">
+<Columns>
+<asp:BoundField DataField="Role_Id" HeaderText="Role ID"></asp:BoundField>
+<asp:BoundField DataField="Form_ID" HeaderText="Form ID"></asp:BoundField>
+<asp:BoundField DataField="Form_Name" HeaderText="Form Name"></asp:BoundField>
+<asp:TemplateField HeaderText="View"><ItemTemplate>
+                    <asp:CheckBox id="chkView" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_View") %>'></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Prepare"><ItemTemplate>
+                    <asp:CheckBox ID="chkPrepareBy" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Prepare_By") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Edit"><ItemTemplate>
+                    <asp:CheckBox ID="chkEdit" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Edit") %>'></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Delete"><ItemTemplate>
+                    <asp:CheckBox ID="chkDelete" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Delete") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Check"><ItemTemplate>
+                    <asp:CheckBox ID="ckhCheckBy" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Check_By") %>'></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Change Status"><ItemTemplate>
+                    <asp:CheckBox id="chkChangeStatusBy" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Change_Status_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve1"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove1By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve1_By") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve2"><ItemTemplate>
+                    <asp:CheckBox ID="chkApprove2By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve2_By") %>' ></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve3"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove3By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve3_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve4"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove4By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve4_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve5"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove5By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve5_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve6"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove6By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve6_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve7"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove7By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve7_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve8"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove8By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve8_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve9"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove9By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve9_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve10"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove10By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve10_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve11"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove11By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve11_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve12"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove12By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve12_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approve13"><ItemTemplate>
+                    <asp:CheckBox id="chkApprove13By" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Approve13_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Receive"><ItemTemplate>
+                    <asp:CheckBox ID="chkReceiveBy" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Can_Receive_By") %>'></asp:CheckBox>
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+
+</asp:GridView> 
+</contenttemplate>
+</asp:UpdatePanel>
+ </td>
+ </tr>
+</table>
+</div>
+ <table align="center" width="100%" class="Table2">
+        <tr>
+			<TD class="tdCenter" ><br />
+             <asp:UpdatePanel id="UpdatePanel53" runat="server">
+                 <contenttemplate>
+                    <asp:Button accessKey="S" id="btnSave" runat="server" CssClass="button" Text="Save" />
+                </contenttemplate>
+            </asp:UpdatePanel>
+           	</TD>
+        </tr>
+    </table>
+</center>    
+</asp:Content>
+

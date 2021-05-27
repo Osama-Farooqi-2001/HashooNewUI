@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<NewDataSet>
+
+  <Table>
+    <ID>E</ID>
+    <name>Employee</name>
+  </Table>
+
+    <Table>
+      <ID>S</ID>
+      <name>Supplier</name>
+    </Table>
+
+  <Table>
+    <ID>D</ID>
+    <name>Department</name>
+  </Table>
+
+  <Table>
+    <!--Change by Owais-->
+    <ID>St</ID>
+    <name>Store</name>
+  </Table>
+  
+  <Table>
+    <ID>B</ID>
+    <name>Property</name>
+  </Table>
+
+</NewDataSet>

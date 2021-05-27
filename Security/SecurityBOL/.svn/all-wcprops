@@ -1,0 +1,119 @@
+K 25
+svn:wc:ra_dav:version-url
+V 59
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL
+END
+LoginBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/LoginBusinessObject.vb
+END
+CityBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 81
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/CityBusinessObject.vb
+END
+OutsourceServiceBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/OutsourceServiceBusinessObject.vb
+END
+LogoutBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/LogoutBusinessObject.vb
+END
+PollingQuestionnaireBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 97
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/PollingQuestionnaireBusinessObject.vb
+END
+VehicleTypeBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 88
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/VehicleTypeBusinessObject.vb
+END
+FiscalYearBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 88
+/svn/CDNS/!svn/ver/21/ERPSolution/trunk/Security/SecurityBOL/FiscalYearBusinessObject.vb
+END
+RegionBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/RegionBusinessObject.vb
+END
+TransactionsApprovalStatusChangeBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 109
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/TransactionsApprovalStatusChangeBusinessObject.vb
+END
+SetupChangeUserPasswordBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 100
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/SetupChangeUserPasswordBusinessObject.vb
+END
+CurrencyBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 85
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/CurrencyBusinessObject.vb
+END
+SecurityBOL.vbproj
+K 25
+svn:wc:ra_dav:version-url
+V 79
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Security/SecurityBOL/SecurityBOL.vbproj
+END
+LaborBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/LaborBusinessObject.vb
+END
+SetupChangeAdministratorPasswordBusinessObject.vb.vb
+K 25
+svn:wc:ra_dav:version-url
+V 112
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/SetupChangeAdministratorPasswordBusinessObject.vb.vb
+END
+CustomerBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 85
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/CustomerBusinessObject.vb
+END
+OtherServiceBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 89
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/OtherServiceBusinessObject.vb
+END
+TravelModeBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 87
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/TravelModeBusinessObject.vb
+END
+SupplierBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 85
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/SupplierBusinessObject.vb
+END
+CountryBusinessObject.vb
+K 25
+svn:wc:ra_dav:version-url
+V 84
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Security/SecurityBOL/CountryBusinessObject.vb
+END

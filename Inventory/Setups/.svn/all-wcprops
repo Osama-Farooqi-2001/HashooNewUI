@@ -1,0 +1,233 @@
+K 25
+svn:wc:ra_dav:version-url
+V 63
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups
+END
+SetupAssignServiceItem.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 91
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupAssignServiceItem.aspx
+END
+SetupMeasurment.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 88
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupMeasurment.aspx.vb
+END
+SetupCurrentBalance.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 88
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupCurrentBalance.aspx
+END
+SetupAssignServiceItem.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 94
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupAssignServiceItem.aspx.vb
+END
+SetupDepartment.aspx.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 92
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupDepartment.aspx.exclude
+END
+SetupNature.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 81
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupNature.aspx
+END
+SetupGroupType.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupGroupType.aspx
+END
+SetupCurrentBalance.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 91
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupCurrentBalance.aspx.vb
+END
+SetupCustomer.aspx.vb.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupCustomer.aspx.vb.exclude
+END
+SetupSupplier.aspx.vb.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupSupplier.aspx.vb.exclude
+END
+SetupFinancialYearBalanceOLD.aspx.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 105
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupFinancialYearBalanceOLD.aspx.exclude
+END
+SetupForm.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 79
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupForm.aspx
+END
+SetupNature.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 84
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupNature.aspx.vb
+END
+SetupGroupType.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 86
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupGroupType.aspx.vb
+END
+SetupFinancialYearProcess.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 95
+/svn/CDNS/!svn/ver/36/ERPSolution/trunk/Website/Inventory/Setups/SetupFinancialYearProcess.aspx
+END
+SetupUser.aspx.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 86
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupUser.aspx.exclude
+END
+SetupFinancialYearBalanceOLD.aspx.vb.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 108
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupFinancialYearBalanceOLD.aspx.vb.exclude
+END
+Default.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 79
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/Default.aspx.vb
+END
+SetupFinancialYearProcess.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 98
+/svn/CDNS/!svn/ver/36/ERPSolution/trunk/Website/Inventory/Setups/SetupFinancialYearProcess.aspx.vb
+END
+SetupUser.aspx.vb.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 89
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupUser.aspx.vb.exclude
+END
+SetupCategory.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 86
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupCategory.aspx.vb
+END
+SetupCustomer.aspx.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupCustomer.aspx.exclude
+END
+SetupSupplier.aspx.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupSupplier.aspx.exclude
+END
+SetupGroup.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 79
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupGroup.aspx
+END
+SetupItem.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 79
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupItem.aspx
+END
+SetupCity.aspx.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 86
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupCity.aspx.exclude
+END
+SetupDepartment.aspx.vb.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 95
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupDepartment.aspx.vb.exclude
+END
+SetupWarehouse.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 84
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupWarehouse.aspx
+END
+SetupGroup.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupGroup.aspx.vb
+END
+Default.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 76
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/Default.aspx
+END
+SetupItem.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupItem.aspx.vb
+END
+SetupCity.aspx.vb.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 89
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupCity.aspx.vb.exclude
+END
+SetupDocument.aspx.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 90
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupDocument.aspx.exclude
+END
+SetupWarehouse.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 87
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupWarehouse.aspx.vb
+END
+SetupForm.aspx.vb
+K 25
+svn:wc:ra_dav:version-url
+V 82
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupForm.aspx.vb
+END
+SetupDocument.aspx.vb.exclude
+K 25
+svn:wc:ra_dav:version-url
+V 93
+/svn/CDNS/!svn/ver/2/ERPSolution/trunk/Website/Inventory/Setups/SetupDocument.aspx.vb.exclude
+END
+SetupCategory.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupCategory.aspx
+END
+SetupMeasurment.aspx
+K 25
+svn:wc:ra_dav:version-url
+V 85
+/svn/CDNS/!svn/ver/75/ERPSolution/trunk/Website/Inventory/Setups/SetupMeasurment.aspx
+END

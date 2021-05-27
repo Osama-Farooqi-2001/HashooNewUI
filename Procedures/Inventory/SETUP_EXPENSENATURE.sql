@@ -1,0 +1,33 @@
+USE [PSL]
+GO
+
+/****** Object:  Table [dbo].[SETUP_EXPENSENATURE]    Script Date: 12/13/2017 10:19:52 AM ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+SET ANSI_PADDING ON
+GO
+
+CREATE TABLE [dbo].[SETUP_EXPENSENATURE](
+	[ExpenseNature_Id] [int] IDENTITY(1,1) NOT NULL,
+	[ExpenseNature] [varchar](100) NOT NULL,
+	[Created_By] [bigint] NOT NULL,
+	[Created_Date] [datetime] NOT NULL,
+	[Modified_By] [bigint] NULL,
+	[Modified_Date] [datetime] NULL,
+	[Is_Active] [bit] NULL,
+ CONSTRAINT [PK_SETUP_EXPENSENATURE] PRIMARY KEY CLUSTERED 
+(
+	[ExpenseNature_Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+
+SET ANSI_PADDING OFF
+GO
+
+

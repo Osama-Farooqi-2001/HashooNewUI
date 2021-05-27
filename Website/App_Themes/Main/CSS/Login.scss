@@ -1,0 +1,333 @@
+﻿/** {
+    font-family: calibri;
+}*/
+
+#AHVerticalBar {
+    position: absolute;
+    left: 20px;
+    top: 30px;
+    height: 123px;
+    background-color: #ccc;
+    width: 1px;
+}
+
+.AHShadowApply {
+    -webkit-box-shadow: 0px 5px 10px -4px rgba(0,0,0,0.75);
+    -moz-box-shadow: 0px 5px 10px -4px rgba(0,0,0,0.75);
+    box-shadow: 0px 5px 10px -4px rgba(0,0,0,0.75);
+}
+
+.AHLightShadowApply {
+    -webkit-box-shadow: 0px 5px 10px -4px rgba(0,0,0,0.35);
+    -moz-box-shadow: 0px 5px 10px -4px rgba(0,0,0,0.35);
+    box-shadow: 0px 5px 10px -4px rgba(0,0,0,0.35);
+}
+
+#caretHelp {
+    cursor: pointer;
+}
+
+.ah-dropdown-help {
+    position: absolute;
+    top: 45px;
+    right: 0;
+    display: none;
+    background: rgba(255,255,255,.99);
+    height: auto;
+    width: auto;
+    border: 1px solid #ccc;
+    margin: 0 56px;
+
+    ul {
+        li {
+            padding: 0 9px;
+            display: block !important;
+        }
+    }
+
+    z-index: 999;
+}
+
+.AHlogoImg {
+    /*width: 163px;
+    height: 98px;*/
+    width: 110px;
+    height: 60px;
+    vertical-align: middle;
+}
+
+#AHHeader::after, .AHVisionWrapper::after, .AHPageFooter::after, .AHDashboardWrapperChild::after {
+    content: '';
+    flex-grow: 1;
+    order: 0;
+}
+
+#hypHelp {
+    color: #007DC5;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 0 50px;
+}
+
+#hyplogo {
+    color: #007DC5;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.AHUCContainer {
+    width: 100%;
+}
+
+.AHLoginControl {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 30%;
+    height: 400px;
+    background: transparent;
+    z-index: 3;
+    margin: 0px 15px;
+    overflow: hidden;
+    padding: 9px 0;
+
+    .AHContent {
+        position: relative;
+        background: white;
+        margin: 0px 30px;
+        height: 100%;
+
+        .AHBar {
+            height: 3px;
+            background: #1488cc; /* fallback for old browsers */
+            background: -webkit-linear-gradient(to right, #1488cc, #2b32b2); /* Chrome 10-25, Safari 5.1-6 */
+            background: linear-gradient(to right, #1488cc, #2b32b2); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+        }
+
+        .AHUsercontrol {
+        }
+    }
+}
+
+.owlItem {
+    position: relative;
+    height: 400px;
+
+    .owlImg {
+        z-index: 1;
+
+        img {
+            position: relative;
+            top: -25px;
+        }
+    }
+
+    .owlContents {
+        position: absolute;
+        z-index: 2;
+        display: table;
+        top: 0;
+        width: 70%;
+        height: 100%;
+
+        #wrapLogo {
+            width: 200px;
+            height: 45px;
+            display: inline-block;
+            border: 1px solid #007dc5;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 22px;
+            background: #007dc5;
+        }
+
+
+        .owlHeading, .owlText {
+            display: table-cell;
+
+            h1, h2, h3, h4, h5, h6 {
+                color: white !important;
+            }
+        }
+
+        .owlHeading {
+            vertical-align: top;
+            width: 30%;
+
+            h1, h2, h3, h4, h5, h6 {
+                padding: 9px 22px;
+                display: inline-block;
+                background-color: rgba(25,106,169,.65);
+                border-radius: 9px;
+                margin: 22px;
+                font-size: 22px;
+            }
+        }
+
+        .owlText {
+            width: 40%;
+            vertical-align: middle;
+        }
+    }
+}
+
+
+
+.AHFancyTextBox {
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid #cfd2d5;
+    outline: none;
+    width: 100%;
+    font-size: 14px !important;
+    padding: 6px 3px;
+    margin: 12px 0;
+    color: #007dc5;
+}
+
+.AHFancyTextBox:focus {
+    border-bottom: 1px solid #cfd2d5;
+}
+
+.AHFancyTextBox::-webkit-input-placeholder { /* Chrome/Opera/Safari */
+    color: #cfd2d5;
+    font-style: normal;
+    font-size: 16px;
+}
+
+.AHFancyTextBox::-moz-placeholder { /* Firefox 19+ */
+    color: #cfd2d5;
+    font-style: normal;
+    font-size: 16px;
+}
+
+.AHFancyTextBox:-ms-input-placeholder { /* IE 10+ */
+    color: #cfd2d5;
+    font-style: normal;
+    font-size: 16px;
+}
+
+.AHFancyTextBox:-moz-placeholder { /* Firefox 18- */
+    color: #cfd2d5;
+    font-style: normal;
+    font-size: 16px;
+}
+
+.AHLoginView {
+    width: 90%;
+    margin: 0 auto;
+}
+
+.AHVisionWrapper {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+
+
+    .AhMission {
+        .AhHeader {
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII='), linear-gradient(to right, #24d195, #008488); /*/Images/texture.png*/
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII='), -webkit-linear-gradient(to right, #24d195, #008488); /*/Images/texture.png*/
+        }
+    }
+
+    .AhVision {
+        .AhHeader {
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII='), linear-gradient(to right, #0190c1, #2e56a6); /*/Images/texture.png*/
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII='), -webkit-linear-gradient(to right, #0190c1, #2e56a6); /*/Images/texture.png*/
+        }
+    }
+
+    .AhValues {
+        .AhHeader {
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII='), linear-gradient(to right, #1488CC, #7d16d5); /*/Images/texture.png*/
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkBAMAAACCzIhnAAAAD1BMVEUAAAAAAAAAAAAAAAAAAABPDueNAAAABXRSTlMJDhMYEkBm58sAAABISURBVHhe7dExEQAwFINQrMRD/Gurhix/6LGwc48AmUKBToGQMZSOgcyhY25eblx+0ldfffXVV1999dVXX3311VdfffXVV/8Btlgq5Eo+mtMAAAAASUVORK5CYII='), -webkit-linear-gradient(to right, #1488CC, #7d16d5); /*/Images/texture.png*/
+        }
+    }
+
+    .AhMission, .AhVision, .AhValues, .AhSpeakOurFacility {
+
+        ul {
+            background: #ffffff;
+            padding: 0 30px;
+            height: 100%;
+            margin: 0;
+
+            li {
+                background: #ffffff;
+                color: #0c3c7d;
+                padding: 6px 0;
+                font-size: 14px;
+                list-style-type: square;
+            }
+        }
+    }
+
+    .AhMission, .AhVision, .AhValues {
+        width: 20%;
+        margin: 0 20px;
+        border-top-left-radius: 9px;
+        border-top-right-radius: 9px;
+        overflow: hidden;
+
+        .AhHeader {
+            position: relative;
+            padding: 0 15px;
+            text-align: center;
+            font-size: 22px;
+            color: #fff;
+            height: 63px;
+            line-height: 63px;
+            -webkit-box-shadow: 0 0px 6px 0px rgba(0,0,0,.75);
+            -moz-box-shadow: 0 0px 6px 0px rgba(0,0,0,.75);
+            box-shadow: 0 0px 6px 0px rgba(0,0,0,.75);
+        }
+    }
+
+    .AhSpeakOurFacility {
+        position: relative;
+        width: 30%;
+        color: #0c3c7d;
+
+        dl {
+            height: 100%;
+
+            dt {
+                padding: 6px 30px;
+                font-size: 14px;
+
+                a {
+                    color: #0c3c7d;
+                    font-size: 14px;
+                    font-weight: 300;
+                    text-decoration: underline;
+                }
+            }
+
+            dt.AHFacilityHeader {
+                font-weight: bold;
+            }
+        }
+    }
+}
+
+.AHForgetWrapper {
+    width: 100%;
+
+    td {
+        padding: 9px;
+    }
+    /*input#txtbxUserID {
+        width: 100%;
+        border-radius: 1rem;
+        border: none;
+        outline: none;
+        background: #eee;
+        padding: 9px;
+    }*/
+}
+
+#caretHelp.fa {
+    vertical-align: middle;
+    padding: 0 6px;
+}

@@ -1,0 +1,316 @@
+Imports System.Data
+
+Namespace WebInventory
+
+    Partial Class SetupDocument
+        Inherits System.Web.UI.Page
+
+#Region " Web Form Designer Generated Code "
+
+        'This call is required by the Web Form Designer.
+        <System.Diagnostics.DebuggerStepThrough()> Private Sub InitializeComponent()
+
+        End Sub
+
+        Private Sub Page_Init(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Init
+            'CODEGEN: This method call is required by the Web Form Designer
+            'Do not modify it using the code editor.
+            InitializeComponent()
+        End Sub
+
+#End Region
+
+#Region " Declaration "
+        Private _cls As New clsSetup()
+        Private _myDs As DataSet
+#End Region
+
+#Region " Procedure "
+
+        Function fillddlNatureID() As DataSet
+            ' calling in datagrid
+            Try
+                ''_cls = New clsSetup
+                _myDs = _cls.Query("select Nature_ID,Nature from setup_Nature_Master where Nature_ID='" & ViewState("NatureID") & "' union select Nature_ID,Nature from setup_Nature_Master where Nature_ID not in (Select Nature_ID from Setup_Document_Detail Where Document_Id = '" & txtDocumentID.Text & "')")
+
+                Return _myDs
+
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            Finally
+
+            End Try
+        End Function
+
+        Private Sub fillDGDocument()
+            Try
+                ''_cls = New clsSetup
+                _myDs = _cls.Query("select D.Nature_ID, N.Nature 'Nature' from setup_Document_Detail D,setup_Nature_Master N Where D.Nature_ID = N.Nature_ID and D.Document_ID = " & txtDocumentID.Text)
+
+                dgDocument.DataSource = _myDs
+                dgDocument.DataMember = _myDs.Tables(0).TableName
+                dgDocument.DataBind()
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            Finally
+
+                '        '_myds = nothing
+            End Try
+        End Sub
+        Private Sub filldgDocumentMaster()
+            Try
+                ''_cls = New clsSetup
+                _myDs = _cls.Query("select Document_ID 'Document ID',Name,Document_Type 'Type' from setup_Document_Master order by 1 ")
+                Session("SetupDocumentMaster") = _myDs
+
+                dgDocumentMaster.DataSource = _myDs
+                dgDocumentMaster.DataMember = _myDs.Tables(0).TableName
+                dgDocumentMaster.DataBind()
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            Finally
+
+                '        '_myds = nothing
+            End Try
+        End Sub
+        Private Sub txtClear()
+            txtDocumentID.ReadOnly = False
+            txtDocumentID.Text = ""
+            txtDocumentName.Text = ""
+            rbIssue.Checked = False
+            rbReceipt.Checked = True
+            lblerror.Text = ""
+            dgDocument.ShowFooter = True
+            dgDocument.EditItemIndex = -1
+            dgDocument.DataSource = Nothing
+            dgDocument.DataBind()
+        End Sub
+
+#End Region
+
+#Region " Events "
+
+        Private Sub Page_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
+            Try
+                rfvDocumentName.Enabled = False
+                rfvDocumentID.Enabled = False
+                revDocumentID.Enabled = False
+
+                If Not Page.IsPostBack Then
+                    If Session("UserID") = "" Or Session("FormAuthorityDetail") Is Nothing Then
+                        Response.Write("<Script Language=JavaScript>parent.location.href='logout.aspx'</Script>")
+
+                    End If
+
+                    fillDGDocument()
+                    filldgDocumentMaster()
+                End If
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            End Try
+
+            ''Response.Write(_myDs.Tables(1).TableName)
+            ''With _myDs.Tables(0).Rows(0)
+            ''    ddlRootDocumentID.SelectedValue = IIf(.IsNull("root_Document_id"), "", .Item("root_Document_id"))
+            ''    txtDocumentName.Text = .Item("Document_name")
+            ''End With
+        End Sub
+
+        Private Sub btnSave_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSave.Click
+            Dim _ReturnValue(), _RetVal As String
+            Try
+                rfvDocumentName.Enabled = True
+                Page.Validate()
+                If Page.IsValid = True Then
+                    ''_cls = New clsSetup
+
+                    If ViewState("RecFound") <> "1" Then
+                        _RetVal = _cls.Insert("Insert Into setup_document_master (name, document_type, Make_ID, Make_Date) Values ('" & txtDocumentName.Text & "', '" & IIf(rbReceipt.Checked = True, "R", "I") & "', '" & Session("UserID") & "', getdate())")
+                    ElseIf ViewState("RecFound") = "1" Then
+                        _RetVal = _cls.Insert("update setup_document_master set name='" & txtDocumentName.Text & "', document_type='" & IIf(rbReceipt.Checked = True, "R", "I") & "', Edit_by='" & Session("UserID") & "', Edit_Date= getdate() where document_ID='" & txtDocumentID.Text & "'")
+                    End If
+
+                    _ReturnValue = _RetVal.Split(";")
+
+                    If _ReturnValue(0) = "0" Then
+                        lblerror.Text = _ReturnValue(1)
+                    Else
+                        Response.Write("<Script Language=JavaScript>alert('" & _ReturnValue(1) & "')</Script>")
+
+                        If ViewState("RecFound") <> "1" Then
+                            _myDs = _cls.Query("select max(Document_ID) Document_ID from setup_Document_master")
+                            If _myDs.Tables(0).Rows.Count > 0 Then
+                                txtDocumentID.Text = _myDs.Tables(0).Rows(0)("Document_ID")
+                                '     _ID = CInt(txtDocumentID.Text)
+                                txtDocumentID.ReadOnly = True
+                                ViewState("RecFound") = "1"
+                            End If
+                        Else
+                            txtClear()
+                        End If
+
+                        fillDGDocument()
+                        filldgDocumentMaster()
+                    End If
+                End If
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            Finally
+
+            End Try
+        End Sub
+
+        Private Sub btnSearch_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSearch.Click
+            Try
+                revDocumentID.Enabled = True
+                rfvDocumentID.Enabled = True
+                Page.Validate()
+                If Page.IsValid = True Then
+                    ''_cls = New clsSetup
+                    _myDs = _cls.Query("select name,Document_type from setup_Document_master where Document_id='" & txtDocumentID.Text & "'")
+
+                    If _myDs.Tables(0).Rows.Count > 0 Then
+                        txtDocumentName.Text = _myDs.Tables(0).Rows(0)("name")
+                        If _myDs.Tables(0).Rows(0)("document_type") = "I" Then
+                            rbIssue.Checked = True
+                        Else
+                            rbReceipt.Checked = True
+                        End If
+                        ViewState("RecFound") = "1"
+                        ' _ID = CInt(txtDocumentID.Text)
+                        txtDocumentID.ReadOnly = True
+                        fillDGDocument()
+                    Else
+                        Response.Write("<Script Language=JavaScript>alert('The record does not exist!')</Script>")
+                        txtClear()
+                    End If
+                    ''''Dim _myDr As DataRow()
+                    ''''_myDr = _myDs.Tables(0).Select("Document_ID = " & txtDocumentID.Text)
+                    ''''If _myDr.Length > 0 Then txtDocumentName.Text = _myDs.Tables(0).Rows(0)(0)
+                End If
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            Finally
+
+                '_myds = nothing
+            End Try
+        End Sub
+
+        Private Sub btnReset_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnReset.Click
+            txtClear()
+        End Sub
+
+        Private Sub dgDocument_ItemCommand(ByVal source As Object, ByVal e As System.Web.UI.WebControls.DataGridCommandEventArgs) Handles dgDocument.ItemCommand
+            Dim Nature, _RetVal, _ReturnValue() As String
+            Dim ddlNature As DropDownList
+
+            Select Case e.CommandName
+
+                Case "Insert"
+                    'Read in the values of the TextBoxes
+                    ddlNature = e.Item.FindControl("Add_Nature")
+                    Nature = ddlNature.SelectedValue
+
+                    Page.Validate()
+                    If Page.IsValid = True Then
+
+                        ''_cls = New clsSetup
+                        '        
+
+                        _RetVal = _cls.Insert("INSERT INTO Setup_Document_Detail (Document_ID, Nature_ID) VALUES (" & CInt(txtDocumentID.Text) & ", '" & Nature & "')")
+                        _ReturnValue = _RetVal.Split(";")
+
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                        Else
+                            '     Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "alert", "alert('" & _ReturnValue(1) & "')", True)
+                        End If
+                        'Rebind the DataGrid
+                        dgDocument.EditItemIndex = -1
+                        fillDGDocument() 'BindData()
+                    End If
+
+                Case "Update"
+                    'Read in the values of the TextBoxes
+                    ddlNature = e.Item.FindControl("Edit_Nature")
+                    Nature = ddlNature.SelectedValue
+                    ViewState("NatureID") = CType(dgDocument.DataKeys(e.Item.ItemIndex), String)
+
+                    Page.Validate()
+                    If Page.IsValid = True Then
+
+                        ''_cls = New clsSetup
+
+                        _RetVal = _cls.Insert("update setup_document_detail set Nature_ID = '" & Nature & "' where document_ID = '" & txtDocumentID.Text & "' and Nature_ID = '" & ViewState("NatureID") & "'")
+
+                        _ReturnValue = _RetVal.Split(";")
+
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                        Else
+                            '    Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "alert", "alert('" & _ReturnValue(1) & "')", True)
+                        End If
+
+                        'Rebind the DataGrid
+                        ViewState("NatureID") = 0
+                        dgDocument.ShowFooter = True
+                        dgDocument.EditItemIndex = -1
+                        fillDGDocument() 'BindData()
+                    End If
+
+                Case "Cancel"
+                    dgDocument.ShowFooter = True
+                    dgDocument.EditItemIndex = -1
+                    fillDGDocument()
+
+                Case "Edit"
+                    ViewState("NatureID") = CType(dgDocument.DataKeys(e.Item.ItemIndex), String)
+                    dgDocument.ShowFooter = False
+                    dgDocument.EditItemIndex = e.Item.ItemIndex
+                    fillDGDocument()
+
+                Case "Delete"
+                    ViewState("NatureID") = CType(dgDocument.DataKeys(e.Item.ItemIndex), String)
+                    ''_cls = New clsSetup
+                    _RetVal = _cls.Insert("Delete From setup_document_detail where document_ID = '" & txtDocumentID.Text & "' and Nature_ID = '" & ViewState("NatureID") & "'")
+                    _ReturnValue = _RetVal.Split(";")
+
+                    If _ReturnValue(0) = "0" Then
+                        lblerror.Text = _ReturnValue(1)
+                    Else
+                        Response.Write("<Script Language=JavaScript>alert('The record has been deleted successfully!')</Script>")
+                    End If
+                    dgDocument.ShowFooter = True
+                    dgDocument.EditItemIndex = -1
+                    fillDGDocument()
+            End Select
+        End Sub
+
+        Private Sub dgDocumentMaster_SortCommand(ByVal source As Object, ByVal e As System.Web.UI.WebControls.DataGridSortCommandEventArgs) Handles dgDocumentMaster.SortCommand
+            Dim _myTable As DataTable
+            Try
+                If Session("SetupDocumentMaster") Is Nothing Then
+                    ''_cls = New clsSetup
+                    _myTable = _cls.QueryTable("select Document_id 'Document ID', Name, document_type 'Type' from setup_Document_master order by 2")
+                    Session("SetupDocumentMaster") = _myTable
+                Else
+                    _myTable = CType(Session("SetupDocumentMaster"), DataTable)
+                End If
+
+                Dim _myDv As DataView = _myTable.DefaultView
+                If _myDv.ApplyDefaultSort = False Then _myDv.Sort = e.SortExpression & " DESC" Else _myDv.Sort = e.SortExpression
+                _myDv.ApplyDefaultSort = Not _myDv.ApplyDefaultSort
+                dgDocumentMaster.DataSource = _myDv
+                dgDocumentMaster.DataBind()
+            Catch ex As Exception
+                lblerror.Text = ex.ToString
+            Finally
+
+                '_myds = nothing
+            End Try
+        End Sub
+
+#End Region
+    End Class
+
+End Namespace

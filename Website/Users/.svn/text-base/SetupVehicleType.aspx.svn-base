@@ -1,0 +1,145 @@
+<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false" CodeFile="SetupVehicleType.aspx.vb" Inherits="SetupVehicleType" Theme="blue" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+  <center> 
+          <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+
+    <table width="100%">
+        <tr>
+			<td class="tdCenter" >
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+			</td>
+		</tr>
+        <tr>
+           <td>
+         
+            <table align="center" width="50%" class="TableHeader" >
+              <tr>
+                    <td style="text-align:center"  class="tdHeader" >
+                        Master Vehicle Type Setup</td>                
+               </tr>
+            </table>       
+               
+         <table align="center" width="50%" class="Table" >
+         <tr>
+            <td class="tdRight" width="40%">Vehicle Type ID</td> 
+            <td class="tdLeft" width="60%">
+                <asp:UpdatePanel id="UpdatePanel12" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtVehicleTypeID" runat="server" Width="50px" CssClass="textBoxRight" ReadOnly="True"></asp:TextBox> 
+                        <asp:RequiredFieldValidator id="rfvVehicleTypeID" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Vehicle Type ID is required!" ControlToValidate="txtVehicleTypeID">*</asp:RequiredFieldValidator> 
+                        <asp:regularexpressionvalidator id="revVehicleTypeID" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Only Numeric values allowed!" ControlToValidate="txtVehicleTypeID" ValidationExpression="\d+">*</asp:regularexpressionvalidator> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+             </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Travel Mode</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel id="UpdatePanel3" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList ID="ddlTravelMode" runat="server" CssClass="select"></asp:DropDownList>
+                        <asp:RequiredFieldValidator id="rfvTravelMode" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Travel Mode is required!" ControlToValidate="ddlTravelMode">*</asp:RequiredFieldValidator> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+         <tr>
+            <td class="tdRight" width="40%" >Vehicle Type Name</td>
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel id="UpdatePanel1" runat="server">
+                    <contenttemplate>
+                          <asp:TextBox ID="txtVehicleTypeName" runat="server"  Width="250px" MaxLength="75" CssClass="textBoxLeft"></asp:TextBox>
+                          <asp:RequiredFieldValidator id="rfvVehicleTypeName" runat="server" ControlToValidate="txtVehicleTypeName" ErrorMessage="Vehicle Type Name is required!" CssClass="error" Display="Dynamic" EnableClientScript="False" >*</asp:RequiredFieldValidator>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+             </td>
+        </tr>
+        <tr>
+            <td class="tdRight" width="40%" >Vehicle Charges</td>
+            <td class="tdLeft" width="60%" >
+                 <asp:UpdatePanel id="UpdatePanel2" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtVehicleCharges" runat="server" Width="100px" CssClass="textBoxRight" ></asp:TextBox> 
+                        <asp:RequiredFieldValidator id="rfvVehicleCharges" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Vehicle Charges are required!" ControlToValidate="txtVehicleCharges">*</asp:RequiredFieldValidator> 
+                        <asp:regularexpressionvalidator id="revVehicleCharges" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Only Numeric values allowed!" ControlToValidate="txtVehicleCharges" ValidationExpression="^[-+]?\d+(\.\d+)?$">*</asp:regularexpressionvalidator> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+       
+        <tr>
+			<td class="tdCenter" colSpan="2">
+						<asp:ValidationSummary id="vs" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+			</td>
+		</tr>
+        <tr>
+            <td class="tdRight" width="40%" >
+                 <asp:UpdatePanel id="UpdatePanel5" runat="server">
+                    <contenttemplate>
+        				<asp:button id="btnSave" accessKey="S" runat="server" Text="Save" CssClass="button"   ></asp:button>
+                    </contenttemplate>
+                </asp:UpdatePanel>				
+            </td>
+            <td class="tdLeft" width="60%" >
+				<asp:UpdatePanel id="UpdatePanel66" runat="server">
+                    <contenttemplate>
+                		<asp:button id="btnReset" accessKey="R" runat="server" CssClass="button" Text="Reset"></asp:button>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+	       </td> 	
+        </tr> 
+        <tr>
+        <td> <br />
+        </td>
+        </tr>
+      </table>
+        <br /> 
+        
+        <table align="center" width="50%" class="Table">
+        <tr>
+            <td class="tdRight" width="40%" >Select Travel Mode</td>
+            <td class="tdLeft" width="20%" >
+                <asp:UpdatePanel id="UpdatePanel33" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList ID="ddlTravelModeView" runat="server" CssClass="select">
+                        </asp:DropDownList>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+            <td class="tdLeft" width="40%">
+                 <asp:UpdatePanel id="UpdatePanel55" runat="server">
+                    <contenttemplate>
+        				<asp:button id="btnView" runat="server" Text="View" CssClass="button"></asp:button>
+                    </contenttemplate>
+                </asp:UpdatePanel>				
+            </td>
+        </tr>
+          <tr>
+            <td class="tdCenter" colspan=3> 
+                <asp:UpdatePanel id="UpdatePanel6" runat="server">
+                    <contenttemplate>
+<asp:GridView id="gv" SkinID="subgrid" runat="server" Width="100%" DataKeyNames="Vehicle_Type_ID" AutoGenerateColumns="False" AutoGenerateSelectbutton="True" EmptyDataText="No Data Found!" >
+<Columns>
+<asp:BoundField DataField="Vehicle_Type_ID" HeaderText=" ID"></asp:BoundField>
+<asp:BoundField DataField="Vehicle_Type_Name" HeaderText="Vehicle Type Name"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataField="Vehicle_Charges" DataFormatString="{0:F}" HeaderText="Vehicle Charges"></asp:BoundField>
+<asp:BoundField DataField="Travel_Mode_ID" HeaderText="Travel Mode ID"></asp:BoundField>
+<asp:BoundField DataField="Travel_Mode_Name" HeaderText="Travel Mode Name"></asp:BoundField>
+</Columns>
+</asp:GridView> 
+                </contenttemplate>
+              </asp:UpdatePanel>
+            <br />
+         </td>
+        </tr>
+    </table>
+  </table>
+</center> 
+</asp:Content>

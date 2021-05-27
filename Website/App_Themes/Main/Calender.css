@@ -1,0 +1,112 @@
+﻿.MyCalendar {
+    z-index: 99!important;
+}
+
+.MyCalendar .ajax__calendar_container
+{
+    cursor: default;
+    width: 205px;
+    font-size: 13px;
+    text-align: center;
+    padding: 2px;
+    background: #0B3772;
+    -moz-box-shadow: 0 0 010px#999;
+    -webkit-box-shadow: 0 0 010px#999;
+    box-shadow: 0 0 010px#999;
+}
+
+.MyCalendar .ajax__calendar_header
+{
+    background: #1766AF;
+    color: #FFF;
+    padding-top: 5px;
+    line-height: 13px;
+}
+
+.MyCalendar .ajax__calendar_footer
+{
+    background: #1766AF;
+    color: #FFF;
+    padding: 2px;
+    font-size: 11px;
+}
+
+.MyCalendar .ajax__calendar_body
+{
+    color: #53539E;
+    height: 134px;
+    width: 205px;
+    position: relative;
+    overflow: hidden;
+    background-color: #FFF;
+}
+
+.MyCalendar .ajax__calendar_days, .calendarui .ajax__calendar_months, .calendarui .ajax__calendar_years
+{
+    top: 0px;
+    left: 0px;
+    height: 139px;
+    width: 195px;
+    padding: 5px;
+    position: absolute;
+    text-align: center;
+}
+
+    .MyCalendar .ajax__calendar_days table
+    {
+        border-spacing: 0;
+        border-collapse: collapse;
+        font: 100% sans-serif;
+        text-align: center;
+    }
+
+.MyCalendar .ajax__calendar_prev
+{
+    background-image: url("img/prev.png") !important;
+    margin-top: -6px;
+    margin-left: -2px;
+    cursor: pointer;
+    float: left;
+    width: 25px;
+    height: 25px;
+}
+
+.MyCalendar .ajax__calendar_next
+{
+    background-image: url("img/next.png") !important;
+    margin-top: -6px;
+    margin-right: -1px;
+    cursor: pointer;
+    float: right;
+    width: 25px;
+    height: 25px;
+}
+
+.MyCalendar .ajax__calendar_title
+{
+    cursor: pointer;
+    font-weight: bold;
+    text-align: center;
+}
+
+.MyCalendar .ajax__calendar_today
+{
+    border: Solid 1px #1766AF;
+    background-color: #1766AF;
+    color: #FFF;
+    position: relative;
+    top: 1px;
+}
+
+.MyCalendar .ajax__calendar_dayname
+{
+    padding-left: 3px;
+    padding-right: 3px;
+    margin-bottom: 5px;
+    margin-left: 2px;
+    margin-right: 2px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 10pt;
+    color: #617289;
+}

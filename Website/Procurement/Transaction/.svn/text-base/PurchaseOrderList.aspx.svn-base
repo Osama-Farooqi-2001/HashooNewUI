@@ -1,0 +1,324 @@
+<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false" CodeFile="PurchaseOrderList.aspx.vb" Inherits="PurchaseOrderList" Theme="blue" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+
+<center> 
+
+      <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+               <div class="bigscroll">
+    <table class="Table" id="Table2" cellSpacing="1" cellPadding="1" width="100%" align="center" border="0">
+        <tr>
+            <td colspan="10" class="tdCenter">
+                <asp:UpdatePanel id="UpdatePanel1" runat="server">
+                    <contenttemplate>
+            			<asp:label id="lblerror" runat="server" CssClass="error" Visible="false"></asp:label>
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+        </tr>
+         <tr>
+             <td colspan="8"  style="text-align:center" class="tdHeader" >
+                 Purchase Order List
+            </td>         
+        </tr>  
+        <tr>
+            <td class ="tdRight">Status</td>
+            <td class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel11" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList ID="ddlStatus" runat ="server" cssClass="select">
+                            <asp:ListItem Text ="All"></asp:ListItem>
+                            <asp:ListItem Text ="Action Item" Selected ="true"></asp:ListItem>
+                            <asp:ListItem Text ="Ongoing"></asp:ListItem>
+                            <asp:ListItem Text ="Completed"></asp:ListItem>
+                            <asp:ListItem Text ="Cancelled"></asp:ListItem>
+                        </asp:DropDownList>
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            <td class="tdRight">AMR/MPR ID</td>
+            <td  class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel12" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtMPRTransactionID" runat="server" Width="100px" CssClass="textBoxLeft"></asp:TextBox> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            <td class="tdRight">Pending</td>
+            <td  class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel129" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtSentTo" runat="server" Width="100px" CssClass="textBoxLeft"></asp:TextBox> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            <td class="tdRight">From Date</td>
+            <td  class ="tdLeft">
+                <asp:TextBox ID="txtFromDate" runat="server" CssClass="textBoxLeft" Width="80px"></asp:TextBox>
+                <asp:Image ID="Image3" runat="server"   ImageUrl="~/images/Calendar_scheduleHS.png" />
+                <ajaxToolkit:CalendarExtender ID="CalendarExtender4" CssClass="MyCalendar" runat="server" TargetControlID ="txtFromDate"  Format ="dd/MM/yyyy" PopupButtonID="Image3" >
+                </ajaxToolkit:CalendarExtender>               
+            </td>
+           
+        </tr>
+        <tr>
+            <td class="tdRight">Trans Status</td>
+            <td  class ="tdLeft" style="width: 174px">
+                <asp:UpdatePanel id="UpdatePanel126" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList ID="ddlTransactionStatus" runat ="server" cssClass="select" Width="100px">
+                        </asp:DropDownList> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            <td class="tdRight">PO ID</td>
+            <td  class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel125" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtPOTransactionID" runat="server" Width="100px" CssClass="textBoxLeft"></asp:TextBox> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            <td class="tdRight">
+                Supplier</td>
+            <td  class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel121" runat="server">
+                    <contenttemplate>
+                    <asp:TextBox id="txtSupplier" runat="server" Width="100px" CssClass="textBoxLeft" ></asp:TextBox>
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            
+            <td class="tdRight">To Date</td>
+            <td  class ="tdLeft">
+                <asp:TextBox ID="txtToDate" runat="server" CssClass="textBoxLeft" Width="80px"></asp:TextBox>
+                <asp:Image ID="Image1" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                <ajaxToolkit:CalendarExtender ID="CalendarExtender1" CssClass="MyCalendar" runat="server" TargetControlID ="txtToDate"  Format ="dd/MM/yyyy" PopupButtonID="Image1" >
+                </ajaxToolkit:CalendarExtender>               
+            </td>
+            
+           
+           
+        </tr>
+        <tr >
+            <td class="tdRight">
+                Payment</td>
+            <td class ="tdLeft" style="width: 174px">
+                <asp:UpdatePanel id="UpdatePanel4" runat="server">
+                <contenttemplate>
+                        <asp:DropDownList id="ddlPayment" runat="server" CssClass="select" Width="100px">
+                        <asp:ListItem Value="0">All</asp:ListItem>
+                        <asp:ListItem Value="1">Paid</asp:ListItem>
+                        <asp:ListItem Value="2">UnPaid(Partial/Full)</asp:ListItem>
+                        </asp:DropDownList> 
+                   </contenttemplate>
+                </asp:UpdatePanel></td>
+            <td class="tdRight">Delivery Date</td>
+            <td  class ="tdLeft">
+                <asp:TextBox ID="txtDeliveryDate" runat="server" CssClass="textBoxLeft" Width="80px"></asp:TextBox>
+                <asp:Image ID="Image2" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                <ajaxToolkit:CalendarExtender ID="CalendarExtender2" CssClass="MyCalendar" runat="server" TargetControlID ="txtDeliveryDate"  Format ="dd/MM/yyyy" PopupButtonID="Image2" >
+                </ajaxToolkit:CalendarExtender>
+            </td>
+            <td class="tdRight">Payment Term </td>
+            <td class="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel31" runat="server">
+                    <contenttemplate>
+                        <asp:DropDownList id="ddlPaymentTerm" runat="server" cssClass="select" Width="100px"></asp:DropDownList> 
+                        </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            <td class="tdRight">Item</td>
+            <td  class ="tdLeft" >
+                <asp:UpdatePanel id="UpdatePanel2" runat="server">
+                    <contenttemplate>
+                    <asp:TextBox ID="txtItem" runat="server" CssClass ="textBoxLeft" Width="100px" ></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="txtItem_AutoCompleteExtender" runat="server" 
+                            TargetControlID="txtItem"
+                             ServiceMethod="GetItemList" 
+                             CompletionListElementID="AutoCompleteMyElement"
+                                                
+                            CompletionInterval="0" EnableCaching="True" 
+                            MinimumPrefixLength="1" FirstRowSelected="true"  
+                            CompletionListHighlightedItemCssClass="AutoCompleteListhighlight"
+                              CompletionListItemCssClass="AutoCompleteListCss"
+                            CompletionSetCount="30"
+                           
+                            UseContextKey="True">
+                            
+                        </asp:AutoCompleteExtender>
+                        
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+                <div id="AutoCompleteMyElement" ></div> 
+                
+            </td>
+        </tr>
+        <tr>
+        <td class="tdRight">
+                Item/Service</td>
+            <td class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel3" runat="server">
+                <contenttemplate>
+                        <asp:DropDownList id="ddlItemService" runat="server" CssClass="select" Width="100px">
+                        <asp:ListItem Value="0">All</asp:ListItem>
+                        <asp:ListItem Value="1">Received(Partial/Full)</asp:ListItem>
+                        <asp:ListItem Value="2">Not Received(Partial/Full)</asp:ListItem>
+                        </asp:DropDownList> 
+                 </contenttemplate>
+                </asp:UpdatePanel></td>
+
+ <td class="tdRight">Outsource Service</td>
+ <td  class ="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel39" runat="server">
+                    <contenttemplate>
+                    <asp:DropDownList id="ddlOutsourceService" runat="server" cssClass="select" Width="100px"></asp:DropDownList> 
+                    </contenttemplate> 
+                    
+                </asp:UpdatePanel></td>
+ <td class="tdleft "></td>
+            <td class="tdright "></td>
+            
+         <td class="tdRight">
+                <asp:UpdatePanel id="UpdatePanel13" runat="server">
+                    <contenttemplate>
+                    <asp:Button id="btnSearch" runat="server" CssClass="button" Text="Search" OnClick="btnSearch_Click"></asp:Button> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            <td class="tdLeft">
+                <asp:UpdatePanel id="UpdatePanel14" runat="server">
+                    <contenttemplate>
+                        <asp:Button id="btnCreate" onclick="btnCreate_Click" runat="server" Width="100px" CssClass="button" Text="Create PO"></asp:Button> 
+                    </contenttemplate> 
+                </asp:UpdatePanel> 
+            </td>
+            
+        </tr>
+        
+  </table>
+  </div>
+   
+  <br />
+ 
+     
+    <table class="Table2" id="Table1" cellSpacing="1" cellPadding="1" width="100%" align="center" border="0">
+       <tr>
+            <td align="left" style="padding-left:30px">
+                <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel" 
+                    ImageUrl="../../Images/excel-logo.jpg" Height="26px" Width="26px" AccessKey="E"  />
+             </td>
+        </tr>
+        <tr>
+                <td align="left" colspan="1" style="text-align: center"> 
+                <div class="bigscroll">
+                <asp:UpdatePanel id="UpdatePanel17" runat="server">
+                    <contenttemplate>
+<asp:GridView id="gvList" runat="server" Width="100%" Font-Size="10px" Font-Names="Verdana" DataKeyNames="Transaction_ID" GridLines="None" ForeColor="#333333" CellPadding="4" AutoGenerateColumns="False" EmptyDataText="No Data Found!" ShowFooter="True">
+<%--<FooterStyle BackColor="LightGray" ForeColor="Black" Font-Bold="True" HorizontalAlign="Left"></FooterStyle>--%>
+<Columns>
+<asp:TemplateField>
+<ItemTemplate>
+                  <asp:HyperLink id="lnkDetail" NavigateUrl='<%# "PurchaseOrder.aspx?OperationMode=Edit&SentTo="&DataBinder.Eval(Container.DataItem,"Sent_To_ID") &"&POID="& DataBinder.Eval(Container.DataItem,"Purchase_Order_ID") %>' Runat="server" target="_blank">
+                	Edit 
+				  </asp:HyperLink>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField>
+<ItemTemplate>
+                  <asp:HyperLink id="lnkPrint" NavigateUrl='<%# "../Reports/PurchaseOrderReport.aspx?POTransID="& DataBinder.Eval(Container.DataItem,"Transaction_ID") %>' Runat="server" target="_blank">
+                	Print 
+				  </asp:HyperLink>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField DataField="SNO" HeaderText="S.No."></asp:BoundField>
+<asp:BoundField DataField="Transaction_ID" HeaderText="PO Trans ID"></asp:BoundField>
+<asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy}" DataField="Delivery_Date" HeaderText="Delivery Date"></asp:BoundField>
+<asp:TemplateField HeaderText="PO Amount">
+<FooterTemplate>
+                      <%#String.Format("{0:N}", ViewState("TotalAmount"))%>
+</FooterTemplate>
+<ItemTemplate>
+                      <%#Container.DataItem("Currency") %>
+        			  <%#String.Format("{0:N}", Container.DataItem("Total_Amount"))%>
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Paid Amount">
+<FooterTemplate>
+                      <%#String.Format("{0:N}", ViewState("Paid_Amount"))%>
+</FooterTemplate>
+<ItemTemplate>
+        			  <%#String.Format("{0:N}", Container.DataItem("PaidAmount"))%>
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Outstanding Amount">
+<FooterTemplate>
+                      <%#String.Format("{0:N}", ViewState("Outstanding_Amount"))%>
+</FooterTemplate>
+<ItemTemplate>
+        			  <%#String.Format("{0:N}", Container.DataItem("Total_Amount") - Container.DataItem("PaidAmount"))%>
+</ItemTemplate>
+</asp:TemplateField>
+<asp:BoundField DataField="Status_Name" HeaderText="Status"></asp:BoundField>
+<asp:BoundField DataField="Prepared_by_ID" HeaderText="Prepared By"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy hh:mm tt}" DataField="Prepared_Date" HeaderText="Prepared Date"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy hh:mm tt}" DataField="Received_Date" HeaderText="Received Date"></asp:BoundField>
+<asp:BoundField DataField="Sent_By" HeaderText="Sent By"></asp:BoundField>
+<asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
+<asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy hh:mm tt}" DataField="Send_Date" HeaderText="Sent Date"></asp:BoundField>
+</Columns>
+<%--<RowStyle BackColor="#F7F6F3" ForeColor="#333333" HorizontalAlign="Left"></RowStyle>
+<EditRowStyle BackColor="#999999"></EditRowStyle>
+<SelectedRowStyle BackColor="#E2DED6" ForeColor="#333333" Font-Bold="True"></SelectedRowStyle>
+<PagerStyle BackColor="#284775" ForeColor="White" HorizontalAlign="Left"></PagerStyle>
+<HeaderStyle BackColor="LightSteelBlue" ForeColor="White" HorizontalAlign="Left" Font-Size="X-Small" Font-Bold="True"></HeaderStyle>
+<AlternatingRowStyle BackColor="White" ForeColor="#284775"></AlternatingRowStyle>--%>
+</asp:GridView> 
+</contenttemplate> 
+             </asp:UpdatePanel> 
+             </div>
+        </td>
+        </tr>
+        <tr>
+            <td align="center" colspan="3" style="text-align: center"><br />
+                <asp:UpdatePanel id="UpdatePanel177" runat="server">
+                    <contenttemplate>
+        		    <asp:button ID="btnFirst" runat="server" Text="First" cssclass="button" CommandName="First" OnCommand="ChangePage" Visible="False"/>
+        		    <asp:button ID="btnPrevious" runat="server" Text="Previous" cssclass="button" CommandName="Previous" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnNext" runat="server" Text="Next" cssclass="button" CommandName="Next" OnCommand="ChangePage" Visible="False"/>
+				    <asp:button ID="btnLast" runat="server" Text="Last" cssclass="button" CommandName="Last" OnCommand="ChangePage" Visible="False"/>
+                 </contenttemplate> 
+             </asp:UpdatePanel> 
+            </td>
+        </tr>
+        <tr>
+            <td align="center" colspan="3" style="text-align: center">
+                <asp:UpdatePanel id="UpdatePanel178" runat="server">
+                    <contenttemplate>
+                        <asp:label ID="lblPageText1" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"> Page </asp:label>
+                        <asp:label ID="lblCurrentPage" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:label>
+                        <asp:label ID="lblPageText2" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"> of </asp:label>
+                        <asp:Label ID="lbltotalPages" runat="server" CssClass="label" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:Label>
+                 </contenttemplate> 
+             </asp:UpdatePanel> 
+            </td>
+        </tr>
+    </table>
+  
+</center>
+<%--<script language ="javascript"  type="text/javascript">
+function IAmSelected(source, eventArgs) 
+{
+document.getElementById('hdnItemCode').value=eventArgs.get_value();
+}
+</script>--%>
+</asp:Content>
+

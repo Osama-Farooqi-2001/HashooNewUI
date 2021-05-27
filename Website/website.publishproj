@@ -1,0 +1,103 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+
+***********************************************************************************************
+website.publishproj
+
+WARNING: DO NOT MODIFY this file, it is used for the web publish process.
+
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+***********************************************************************************************
+-->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>10.0.30319</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{5cae4a2f-18db-4a51-aec0-f3015a7c94ee}</ProjectGuid>
+    <SourceWebPhysicalPath>$(MSBuildThisFileDirectory)</SourceWebPhysicalPath>
+    <SourceWebVirtualPath>/Website</SourceWebVirtualPath>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <SourceWebProject>http://localhost:51344</SourceWebProject>
+    <SourceWebMetabasePath>/IISExpress/7.5/LM/W3SVC/2/ROOT</SourceWebMetabasePath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <!-- for VS2010 we need to use 10.5 but for VS2012+ we should use VisualStudioVersion -->
+    <WebPublishTargetsVersion Condition=" '$(WebPublishTargetsVersion)' =='' and '$(VisualStudioVersion)' == 10.0 ">10.5</WebPublishTargetsVersion>
+    <WebPublishTargetsVersion Condition=" '$(WebPublishTargetsVersion)'=='' ">$(VisualStudioVersion)</WebPublishTargetsVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(WebPublishTargetsVersion)</VSToolsPath>
+    <_WebPublishTargetsPath Condition=" '$(_WebPublishTargetsPath)'=='' ">$(VSToolsPath)</_WebPublishTargetsPath>
+    <AssemblyFileVersion Condition="'$(AssemblyFileVersion)' == ''">1.0.0.0</AssemblyFileVersion>
+    <AssemblyVersion Condition="'$(AssemblyVersion)' == ''">1.0.0.0</AssemblyVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttributes Include="AssemblyFileVersion">
+      <Value>$(AssemblyFileVersion)</Value>
+    </AssemblyAttributes>
+    <AssemblyAttributes Include="AssemblyVersion">
+      <Value>$(AssemblyVersion)</Value>
+    </AssemblyAttributes>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common.vbproj">
+      <Project>{2C3834E3-9A3B-47FD-AE3C-77586C759862}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\HRMS.Data\HRMS.Data.csproj">
+      <Project>{B383E8ED-9FFC-4F31-B9F3-0ECDDAEA0889}</Project>
+      <Name>HRMS.Data</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\HumanResource\HumanResourceBOL\HumanResourceBOL.vbproj">
+      <Project>{A512B5F9-7A13-4844-8AC3-A3336373788D}</Project>
+      <Name>HumanResourceBOL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\HumanResource\HumanResourceDAL\HumanResourceDAL.vbproj">
+      <Project>{AD01F41C-5184-4C78-BFB6-AE70BD23837D}</Project>
+      <Name>HumanResourceDAL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\InventoryData\InventoryData.csproj">
+      <Project>{8B8A2020-3688-4618-A3A2-9D20D702B512}</Project>
+      <Name>InventoryData</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Inventory\InventoryBOL\InventoryBOL.vbproj">
+      <Project>{58F612E1-FE8D-4FA0-AB26-1254E59AC59D}</Project>
+      <Name>InventoryBOL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Invoicing\InvoicingBOL\InvoicingBOL.vbproj">
+      <Project>{FD535670-700B-4692-8E4C-782D0DC5B9C9}</Project>
+      <Name>InvoicingBOL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Invoicing\InvoicingDAL\InvoicingDAL.vbproj">
+      <Project>{D15C23A9-22BE-4475-AB2D-60156F2D04E0}</Project>
+      <Name>InvoicingDAL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Procurement\ProcurementBOL\ProcurementBOL.vbproj">
+      <Project>{0A7DAF32-2E8F-43E7-8261-D894B47A75FE}</Project>
+      <Name>ProcurementBOL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Procurement\ProcurementDAL\ProcurementDAL.vbproj">
+      <Project>{808179DB-75EB-40FF-902C-E6069B585ECB}</Project>
+      <Name>ProcurementDAL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Procurement_Lib\Procurement_Lib.csproj">
+      <Project>{F659627E-F1FD-49FE-9630-5C84B0A241D6}</Project>
+      <Name>Procurement_Lib</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SecurityCS\SecurityCS.csproj">
+      <Project>{DB55E5DD-DF6D-4AC3-89F8-9B25FF7809A2}</Project>
+      <Name>SecurityCS</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Security\SecurityBOL\SecurityBOL.vbproj">
+      <Project>{96CB03D7-D38B-4A32-86F1-25EF677F0C41}</Project>
+      <Name>SecurityBOL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Security\SecurityDAL\SecurityDAL.vbproj">
+      <Project>{637E6B74-D9BE-49B3-A680-D0425B0C1348}</Project>
+      <Name>SecurityDAL</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(_WebPublishTargetsPath)\Web\Microsoft.WebSite.Publishing.targets" />
+</Project>

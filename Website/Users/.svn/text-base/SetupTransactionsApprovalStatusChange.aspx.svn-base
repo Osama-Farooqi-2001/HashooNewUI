@@ -1,0 +1,154 @@
+<%@ Page Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="SetupTransactionsApprovalStatusChange.aspx.vb" Inherits="SetupTransactionsApprovalStatusChange" Theme="blue"%>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<center> 
+      <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+    <table width ="50%">
+        <tr>
+			<td class="tdCenter">
+                   <asp:UpdatePanel id="UpdatePanel91" runat="server">
+                     <contenttemplate>
+					   <asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+                     </contenttemplate>
+                  </asp:UpdatePanel>
+			</td>
+		</tr>
+    </table>
+    <table class="TableHeader" width ="40%">
+    <tr>
+                    <td style="text-align:center"  class="tdHeader">
+                        Transaction Approval Status Change Setup
+                    </td>                
+    </tr>
+    </table>
+    <table class="Table" width ="40%">
+        <tr>
+         <td class="tdRight">Transaction ID</td>
+                <td class="tdLeft">
+                   <asp:UpdatePanel id="UpdatePanel1" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtTransactionID" runat="server" Width="120px" CssClass="textBoxLeft" ToolTip='Enter Prefix "LID" for Link Detail ID.'></asp:TextBox> 
+                    </contenttemplate>
+                  </asp:UpdatePanel>
+          </td>
+        </tr>
+        <tr>
+        <td colspan="2" class="tdCenter">
+                <asp:UpdatePanel id="UpdatePanel85" runat="server">
+                    <contenttemplate>
+                        <asp:button id="btnSearch" runat="server" CssClass="button" Text="Search" OnClick="btnSearch_Click"></asp:button> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td> 
+        </tr>
+    </table>
+    <br /> 
+    <div class="bigscroll">
+    <table align="center" width="98%" class="Table2">
+         <tr>
+            <td class="tdCenter" > 
+                <asp:UpdatePanel id="UpdatePanel3" runat="server">
+                    <contenttemplate>
+<asp:GridView id="gvForms"  runat="server" AutoGenerateColumns="False" GridLines="None" ForeColor="#333333" CellPadding="4">
+<Columns>
+<asp:BoundField DataField="Transaction_ID" HeaderText="Transaction ID"></asp:BoundField>
+<asp:TemplateField HeaderText="Active">
+<ItemTemplate>
+            <asp:CheckBox ID="chkStatus" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Status_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval1">
+<ItemTemplate>
+            <asp:CheckBox ID="chkApproved1ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved1_By_ID") %>'></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval2">
+<ItemTemplate>
+            <asp:CheckBox ID="chkApproved2ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved2_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval3">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved3ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved3_By_ID") %>'></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval4">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved4ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved4_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval5">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved5ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved5_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval6">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved6ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved6_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval7">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved7ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved7_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval8">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved8ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved8_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval9">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved9ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved9_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval10">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved10ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved10_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+
+<asp:TemplateField HeaderText="Approval11">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved11ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved11_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval12">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved12ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved12_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Approval13">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkApproved13ByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Approved13_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Received">
+<ItemTemplate>
+                    <asp:CheckBox ID="chkReceivedByID" runat="server" checked='<%# DataBinder.Eval(Container.DataItem,"Received_By_ID") %>' ></asp:CheckBox> 
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView>
+</contenttemplate>
+  </asp:UpdatePanel>
+		    </td>
+        </tr>
+        <tr> 
+        <td class="tdCenter">
+                <asp:UpdatePanel id="UpdatePanel5" runat="server">
+                    <contenttemplate>
+                        <asp:button id="btnSave" runat="server" CssClass="button" Text="Save" OnClick="btnSave_Click"></asp:button> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+</table>
+</div>
+  </center>
+</asp:Content>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<NewDataSet>
+<Table>
+    <ID>1</ID>
+    <name>Setup</name>
+  </Table>
+
+ <Table>
+    <ID>2</ID>
+    <name>Transaction</name>
+  </Table>
+
+ <Table>
+    <ID>3</ID>
+    <name>Report</name>
+  </Table>
+  
+ <Table>
+    <ID>4</ID>
+    <name>Receipt</name>
+  </Table>
+ 
+ <Table>
+    <ID>5</ID>
+    <name>Issue</name>
+  </Table>
+  
+</NewDataSet>

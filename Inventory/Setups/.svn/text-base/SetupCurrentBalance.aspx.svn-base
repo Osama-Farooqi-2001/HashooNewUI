@@ -1,0 +1,220 @@
+<%@ Page Language="VB" AutoEventWireup="false" CodeFile="SetupCurrentBalance.aspx.vb" Inherits="WebInventory_SetupCurrentBalance" Theme="blue"  MasterPageFile="~/Inventory/MasterPage.master" %>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table id="Table1" cellSpacing="0" cellPadding="0" width="97%" align="center" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					<asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+					<asp:label id="lblerror" runat="server" CssClass="error"></asp:label>
+					</ContentTemplate></asp:UpdatePanel> 
+					</td>
+				</tr>
+				<tr>
+					<td class="tdcenter">
+						<table class="Table" id="Table2" cellSpacing="1" cellPadding="1" width="75%" align="center"
+							border="0">
+							<tbody>
+								<tr>
+									<td class="tdHeader" colSpan="2">Current Balance Setup</td>
+								</tr>
+                        	<tr>
+								<td class="tdRight" >Current Balance ID</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel8" runat="server"><ContentTemplate>
+									<asp:textbox id="txtCurrentBalanceID" runat="server" CssClass="textBoxRight" Width="80px" MaxLength="5" ReadOnly=true ></asp:textbox>
+									<asp:regularexpressionvalidator id="revCurrentBalanceID" runat="server" CssClass="error" ControlToValidate="txtCurrentBalanceID" Display="Dynamic"
+										ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									<asp:requiredfieldvalidator id="rfvCurrentBalanceID" runat="server" CssClass="error" ControlToValidate="txtCurrentBalanceID" Display="Dynamic"
+										ErrorMessage="Current Balance ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Item Category</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel9" runat="server"><ContentTemplate>
+						            <asp:dropdownlist CssClass="select" id="ddlItemCategory" runat="server" AutoPostBack="True"></asp:dropdownlist>
+										<asp:requiredfieldvalidator id="rfvItemCategory" runat="server" ErrorMessage="Item Category is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="ddlItemCategory" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Item</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel10" runat="server"><ContentTemplate>
+						            <asp:dropdownlist CssClass="select" id="ddlItem" runat="server" ></asp:dropdownlist>
+										<asp:requiredfieldvalidator id="rfvItem" runat="server" ErrorMessage="Item is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="ddlItem" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+			    			<tr>
+								<td class="tdRight" >Balance Quantity</td>
+									<td class="tdLeft" >
+									<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+									<asp:textbox id="txtBalanceQuantity" runat="server" CssClass="textBoxRight" Width="88px" MaxLength="10">0</asp:textbox>
+									<asp:regularexpressionvalidator id="revBalanceQuantity" runat="server" CssClass="error" ControlToValidate="txtBalanceQuantity" Display="Dynamic"
+										ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									<asp:requiredfieldvalidator id="rfvBalanceQuantity" runat="server" CssClass="error" ControlToValidate="txtBalanceQuantity" Display="Dynamic"
+										ErrorMessage="Balance Quantity is required." EnableClientScript="False">*</asp:requiredfieldvalidator>
+</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Warehouse</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+						            <asp:dropdownlist CssClass="select" id="ddlWarehouse" runat="server" ></asp:dropdownlist>
+										<asp:requiredfieldvalidator id="rfvWarehouse" runat="server" ErrorMessage="Warehouse is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="ddlWarehouse" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Nature</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+						            <asp:dropdownlist CssClass="select" id="ddlNature" runat="server" ></asp:dropdownlist>
+										<asp:requiredfieldvalidator id="rfvNature" runat="server" ErrorMessage="Nature is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="ddlNature" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdRight" >Status</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel11" runat="server"><ContentTemplate>
+						            <asp:dropdownlist CssClass="select" id="ddlStatus" runat="server" ></asp:dropdownlist>
+										<asp:requiredfieldvalidator id="rfvStatus" runat="server" ErrorMessage="Status is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="ddlStatus" EnableClientScript="False">*</asp:requiredfieldvalidator>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							</tbody>
+						</table>
+					</td>
+				</tr>
+				<tr>
+						<td class="tdCenter" colSpan="4"><br>
+                              <asp:UpdatePanel ID="Ajaxpanel15" runat="server"><ContentTemplate>
+									<asp:button id="btnAddSerialNo" accessKey="A" runat="server" CssClass="button" Text="Add Serial No." Visible="False"></asp:button>&nbsp;
+							 </ContentTemplate> </asp:UpdatePanel> 
+    						</td>
+    			</tr>
+				<tr>
+					<td  align="center" ><br/>
+                    <asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+						<asp:datagrid id="DataGrid1" runat="server" Width="50%" 
+							PageSize="25" ShowFooter="True" AutoGenerateColumns="False" DataKeyField="Current_Balance_Detail1_ID">
+							<Columns>
+								<asp:EditCommandColumn UpdateText="Update" CancelText="Cancel" EditText="Edit">
+									<ItemStyle Width="30px"></ItemStyle>
+								</asp:EditCommandColumn>
+								<asp:TemplateColumn>
+									<FooterTemplate>
+										<asp:LinkButton Width="5" id="btnAdd" Text="Add" Runat="server" CommandName="Insert"></asp:LinkButton>
+									</FooterTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="S. No.">
+									<ItemTemplate>
+										<%#Container.DataItem("SNo")%>
+									</ItemTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="ID">
+									<ItemTemplate>
+                                    	<%#Container.DataItem("Current_Balance_Detail1_ID")%>
+									</ItemTemplate>
+								</asp:TemplateColumn>
+								<asp:TemplateColumn HeaderText="Serial No">
+									<ItemTemplate>
+									<%#Container.DataItem("Serial_No")%>
+									</ItemTemplate>
+									<FooterTemplate>
+										<asp:textbox id="Add_SerialNo" MaxLength="50" Width="110px" runat="server" CssClass="textBoxLeft"></asp:textbox>
+									</FooterTemplate>
+									<EditItemTemplate>
+										<asp:textbox id="Edit_SerialNo" MaxLength="50" Text='<%# Container.DataItem("Serial_No") %>' Width="110px" runat="server" CssClass="textBoxLeft">
+										</asp:textbox>
+									</EditItemTemplate>
+								</asp:TemplateColumn>
+							</Columns>
+                    	</asp:datagrid>
+						</ContentTemplate></asp:UpdatePanel> 
+						</td>
+				</tr>
+				<tr>
+					<td class="tdcenter"><br/>
+						<table id="table4" cellSpacing="1" cellPadding="1" width="100%" align="center" border="0">
+							<tr>
+								<td class="tdCenter" colSpan="4">
+								<asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+								<asp:validationsummary id="vsBalance" runat="server" CssClass="error" Width="473px" ShowMessageBox="True"></asp:validationsummary>
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="4"><br>
+                                <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>&nbsp;
+									<asp:button id="btnReset" runat="server" CssClass="Button" Text="Reset"></asp:button>&nbsp;
+								</ContentTemplate></asp:UpdatePanel> 
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td class="tdCenter"><br>
+					<table class="Table" id="table3" cellSpacing="1" cellPadding="1" width="95%"
+							align="center" border="0">
+			    	<tr>
+			    	    <td class="tdRight" >Category</td>
+						<td class="tdLeft" >
+					    <asp:UpdatePanel ID="Ajaxpanel13" runat="server"><ContentTemplate>
+				            <asp:dropdownlist CssClass="select" id="ddlCategoryFind" runat="server" AutoPostBack=true ></asp:dropdownlist>
+                        </ContentTemplate></asp:UpdatePanel> 
+				        </td>
+			    	    <td class="tdRight" >Item</td>
+						<td class="tdLeft" >
+					    <asp:UpdatePanel ID="Ajaxpanel14" runat="server"><ContentTemplate>
+				            <asp:dropdownlist CssClass="select" id="ddlItemFind" runat="server"></asp:dropdownlist>
+    		        		<asp:button id="btnFind" accessKey="F" runat="server" CssClass="button" Text="Find" OnClick="btnFind_Click"></asp:button>
+                        </ContentTemplate></asp:UpdatePanel> 
+				        </td>
+			    </tr>
+
+                <tr>
+                <td  align="center" colspan=4 > 
+                <br /> 
+                <asp:Panel id="Panel1" runat="server">
+ 			    <asp:UpdatePanel ID="Ajaxpanel12" runat="server"><ContentTemplate>
+                    <asp:GridView SkinID="subgrid"  ID="GridView1" GridLines=None runat="server" 
+                    DataKeyNames="Current_Balance_ID" AutoGenerateColumns="false"
+                     AutoGenerateSelectButton="True" EmptyDataText="No Data Found!"
+                      Width="100%" AllowPaging="False" >
+                      <Columns>
+                            <asp:boundfield HeaderText="ID" DataField="Current_Balance_ID"/>
+                            <asp:BoundField HeaderText="Item ID" datafield="Item_ID"/>
+                            <asp:BoundField HeaderText="Item Name" datafield="Item_Name"/>
+                            <asp:BoundField HeaderText="Balance Quantity" datafield="Balance_Quantity"/>
+                            <asp:BoundField HeaderText="Warehouse ID" datafield="Warehouse_ID"/>
+                            <asp:BoundField HeaderText="Warehouse" datafield="Warehouse_Name"/>
+                            <asp:BoundField HeaderText="Nature ID" datafield="Nature_ID"/>
+                            <asp:BoundField HeaderText="Nature" datafield="Nature"  />
+                            <asp:BoundField HeaderText="Status" datafield="Status_ID"/>
+                    </Columns>
+                </asp:GridView>
+                </ContentTemplate></asp:UpdatePanel> 
+            </asp:Panel>
+            </td>
+           </tr>
+		 </table>
+		 </td></tr></table>
+</asp:Content>

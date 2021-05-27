@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Menus>
+  <Menu name="Home" url="/CDNS/default.aspx">
+  </Menu>
+  <Menu name="Setup" url="~/Default.aspx">
+    <MenuItem name="Master Role Setup" url="~/Setups/SetupRole.aspx" formID="63"/>
+    <MenuItem name="Master Role Rights Setup" url="~/Setups/SetupRolesRights.aspx" formID="64"/>
+    <MenuItem name="Master Employee Role Setup" url="~/Setups/SetupEmployeeRoles.aspx" formID="65"/>
+    <MenuItem name="Master Outsource Service Setup" url="~/Setups/SetupOutsourceService.aspx" formID="81"/>
+  </Menu>
+
+  <Menu name="Transaction" url="~/Default.aspx">
+	  <MenuItem name="Material Procurement Request" url="~/Transaction/MaterialProcurementRequestList.aspx" formID="80"/>
+	  <MenuItem name="Administrative Material/Service Requisition" url="~/Transaction/AdministrativeMaterialRequestList.aspx?OperationMode=Edit" formID="103"/>
+	  <MenuItem name="Purchase Order" url="~/Transaction/PurchaseOrderList.aspx" formID="83"/>
+  </Menu>
+
+  <Menu name="Reports" url="~/Default.aspx>">
+	  <MenuItem name="PO Price History" url="~/Reports/POCostHistoryReport.aspx" formID="99"/>
+	  <MenuItem name="PO Date Comparison" url="~/Reports/PODateComparisonReport.aspx" formID="100"/>
+	  <MenuItem name="Cost Sheet" url="~/Reports/POItemCostDetailReport.aspx" formID="101"/>
+	  <MenuItem name="Purchase Order" url="~/Reports/PurchaseOrderReportParams.aspx" formID="86"/>
+	  <MenuItem name="PO Payment Status" url="~/Reports/POPaymentReport.aspx" formID="146"/>
+	  <MenuItem name="User Activity" url="~/Reports/UserActivityReport.aspx" formID="111"/>
+  </Menu>
+
+  <Menu name="Sign Out" url="~/Logout.aspx">
+  </Menu>
+  
+</Menus>

@@ -1,0 +1,31 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_CHECK_DIRECT_ITEM'), N'IsProcedure') = 1
+DROP PROCEDURE SP_CHECK_DIRECT_ITEM
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_GET_ISSUE_REQUEST_LIST_DATA]    Script Date: 6/11/2018 1:26:19 PM ******/
+ 
+--SP_MRR_GET_DATA 1
+-- =============================================
+
+-- =============================================
+--SP_MRR_GET_DATA 1
+CREATE PROCEDURE [dbo].[SP_CHECK_DIRECT_ITEM]
+   	@p_RECEIPT_DETAIL RECEIPT_DETAIL READONLY
+AS
+BEGIN
+ 
+	SELECT Distinct POM.Transaction_ID
+	FROM PURCHASE_ORDER_MASTER POM
+	INNER JOIN PURCHASE_ORDER_ITEM_DETAIL POID ON POM.Purchase_Order_ID= POID.Purchase_Order_ID
+	INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID=  POID.Item_ID
+	WHERE 1=1
+	AND POM.Purchase_Order_ID IN (SELECT Purchase_Order_ID FROM PURCHASE_ORDER_MASTER WHERE Transaction_ID IN (SELECT DISTINCT PO_Transaction_ID FROM @p_RECEIPT_DETAIL WHERE iReceived_Qty > 0.00))
+	AND poid.Item_ID IN (SELECT Item_ID FROM @p_RECEIPT_DETAIL WHERE iReceived_Qty > 0.00)
+	AND ISNULL(inv.Is_Store_Item,0)= 0
+	AND POM.Status_ID = 1
+
+END

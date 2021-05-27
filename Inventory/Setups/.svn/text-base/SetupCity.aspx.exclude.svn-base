@@ -1,0 +1,106 @@
+<%@ Page Language="vb" AutoEventWireup="false" MasterPageFile="~/Inventory/MasterPage.master" Codefile="SetupCity.aspx.vb" Inherits="WebInventory_SetupCity" Theme="blue"%>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+				<tr>
+					<td class="tdCenter">
+					<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+					    <asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+                        <asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+                       </ContentTemplate> </asp:UpdatePanel> 
+                        </td>
+				</tr>
+				<tr>
+					<td class="tdcenter">
+						<table class="Table" id="tblSetupCity" cellSpacing="1" cellPadding="1" width="40%" align="center"
+							border="0">
+							<tr>
+								<td class="tdHeader" colSpan="2">
+									Master City Setup</td>
+							</tr>
+							<tr>
+								<td class="tdRight" style="WIDTH: 163px">City&nbsp;ID</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
+									<asp:textbox id="txtCityID" runat="server" CssClass="textBoxRight" Width="80px" MaxLength="5"></asp:textbox>
+									<asp:regularexpressionvalidator id="revCityID" runat="server" CssClass="error" ControlToValidate="txtCityID" Display="Dynamic"
+										ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:regularexpressionvalidator>
+									<asp:requiredfieldvalidator id="rfvCityID" runat="server" CssClass="error" ControlToValidate="txtCityID" Display="Dynamic"
+										ErrorMessage="City ID is required" EnableClientScript="False">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" style="WIDTH: 163px">City Name</td>
+								<td class="tdLeft">
+							    <asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
+								<asp:textbox id="txtCityName" runat="server" Width="176px" MaxLength="50" CssClass="textBoxLeft"></asp:textbox><asp:requiredfieldvalidator id="rfvCityName" runat="server" ErrorMessage="City Name is required." CssClass="error"
+										Display="Dynamic" ControlToValidate="txtCityName" EnableClientScript="False">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdRight" style="WIDTH: 163px">Country</td>
+								<td class="tdLeft">
+            					    <asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
+									<asp:textbox id="txtCountry" runat="server" Width="176px" CssClass="textBoxLeft" MaxLength="50"></asp:textbox>
+									<asp:requiredfieldvalidator id="rfvCountry" runat="server" CssClass="error" EnableClientScript="False" ErrorMessage="Country is required."
+										Display="Dynamic" ControlToValidate="txtCountry">*</asp:requiredfieldvalidator>
+									</ContentTemplate>	</asp:UpdatePanel> 
+										</td>
+							</tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+            					    <asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
+									<asp:ValidationSummary id="vsSetupCity" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+							<tr>
+							<tr>
+								<td class="tdCenter" colSpan="2">
+        					    <asp:UpdatePanel ID="Ajaxpanel6" runat="server"><ContentTemplate>
+									<asp:button id="btnSave" accessKey="S" runat="server" CssClass="Button" Text="Save"></asp:button>
+<%--									<asp:button id="btnSearch" accessKey="E" runat="server" CssClass="button" Text="Search"></asp:button>
+--%>									<asp:button id="btnReset" accessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:button>
+								</ContentTemplate>	</asp:UpdatePanel> 
+									</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td class="tdCenter"><br>
+					<table class="Table" id="table2" cellSpacing="1" cellPadding="1" width="40%"
+							align="center" border="0">
+			    	<tr>
+			    	    <td class="tdRight" >City Name</td>
+						<td class="tdLeft" >
+					    <asp:UpdatePanel ID="Ajaxpanel7" runat="server"><ContentTemplate>
+						<asp:textbox id="txtFind" runat="server" CssClass="textBoxLeft" MaxLength="50" Width="200px"></asp:textbox>
+    		        		<asp:button id="btnFind" accessKey="F" runat="server" CssClass="button" Text="Find" OnClick="btnFind_Click"></asp:button>
+                      </ContentTemplate>  </asp:UpdatePanel> 
+				        </td>
+				    </tr>
+                <tr>
+                <td class="tdCenter" colspan="4"> 
+                <br /> 
+                <asp:Panel id="Panel1" runat="server">
+ 			    <asp:UpdatePanel ID="Ajaxpanel8" runat="server"><ContentTemplate>
+                    <asp:GridView SkinID="subgrid"  ID="GridView1" GridLines=None runat="server" DataKeyNames="ID" AutoGenerateColumns="true" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" OnSorting="GridView1_Sorting" Width="100%" AllowPaging="False" AllowSorting=True >
+              
+                </asp:GridView>
+             </ContentTemplate>   </asp:UpdatePanel> 
+            </asp:Panel>
+
+                    </td></tr>
+                	</table> 
+	                </td>
+				</tr>
+			</table>
+</asp:Content>

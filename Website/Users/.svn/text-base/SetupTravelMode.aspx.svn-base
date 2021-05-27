@@ -1,0 +1,103 @@
+<%@ Page Language="VB" AutoEventWireup="false" MasterPageFile="../MasterPage.master" CodeFile="SetupTravelMode.aspx.vb" Inherits="SetupTravelMode" Theme="blue" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+   
+  <center> 
+      <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+
+    <table width="100%">
+        <tr>
+			<td class="tdCenter" >
+					<asp:label id="lblError" runat="server" CssClass="error"></asp:label>
+			</td>
+		</tr>
+        
+        <tr>
+           <td class="tdCenter" >
+         
+            <table align="center" width="50%" class="TableHeader" >
+              <tr>
+                    <td style="text-align:center"  class="tdHeader" >
+                        Master Travel Mode Setup</td>                
+               </tr>
+            </table>       
+               
+         <table align="center" width="50%" class="Table" >
+         <tr>
+            <td class="tdRight" width="40%">Trave Mode ID</td> 
+            <td class="tdLeft" width="60%">
+                <asp:UpdatePanel id="UpdatePanel12" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtTravelModeID" runat="server" Width="50px" CssClass="textBoxRight" ReadOnly="True"></asp:TextBox> 
+                        <asp:RequiredFieldValidator id="rfvTravelModeID" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Travel Mode ID is required!" ControlToValidate="txtTravelModeID">*</asp:RequiredFieldValidator> 
+                        <asp:regularexpressionvalidator id="revTravelModeID" runat="server" CssClass="error" EnableClientScript="False" Display="Dynamic" ErrorMessage="Only Numeric values allowed!" ControlToValidate="txtTravelModeID" ValidationExpression="\d+">*</asp:regularexpressionvalidator> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+             </td>
+        </tr>
+         <tr>
+            <td class="tdRight" width="40%" >Travel Mode Name</td> 
+            <td class="tdLeft" width="60%" >
+                <asp:UpdatePanel id="UpdatePanel1" runat="server">
+                    <contenttemplate>
+                          <asp:TextBox ID="txtTravelModeName" runat="server"  Width="250px" CssClass="textBoxLeft"></asp:TextBox>
+                          <asp:RequiredFieldValidator id="rfvTravelModeName" runat="server" ControlToValidate="txtTravelModeName" ErrorMessage="Travel Mode Name is required!" CssClass="error" Display="Dynamic" EnableClientScript="False" >*</asp:RequiredFieldValidator>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+             </td>
+        </tr>
+        <tr>
+			<td class="tdCenter" colSpan="2">
+						<asp:ValidationSummary id="vs" runat="server" CssClass="error" ShowMessageBox="True"></asp:ValidationSummary>
+			</td>
+		</tr>
+        <tr>
+            <td class="tdRight" width="40%" >
+                 <asp:UpdatePanel id="UpdatePanel5" runat="server">
+                    <contenttemplate>
+                        <asp:button accessKey="S" id="btnSave" runat="server" CssClass="button" Text="Save" ></asp:button> 
+                    </contenttemplate>
+                </asp:UpdatePanel>				
+            </td>
+            <td class="tdLeft" width="60%" >
+				<asp:UpdatePanel id="UpdatePanel66" runat="server">
+                    <contenttemplate>
+                		<asp:button id="btnReset" accessKey="R" runat="server" CssClass="button" Text="Reset"></asp:button>
+                    </contenttemplate>
+                </asp:UpdatePanel>
+	       </td> 	
+        </tr> 
+        <tr>
+        <td> <br />
+        </td>
+        </tr>
+      </table>
+        <br /> 
+        
+        <table align="center" width="50%" class="Table2">
+          <tr>
+            <td class="tdCenter" colspan=2> 
+                <asp:UpdatePanel id="UpdatePanel6" runat="server">
+                    <contenttemplate>
+<asp:GridView id="gv" SkinID="subgrid" runat="server" Width="100%" DataKeyNames="Travel_Mode_ID" AutoGenerateColumns="False" AutoGenerateSelectbutton="True" EmptyDataText="No Data Found!" >
+<Columns>
+<asp:BoundField DataField="Travel_Mode_ID" HeaderText="ID"></asp:BoundField>
+<asp:BoundField DataField="Travel_Mode_Name" HeaderText="Travel Mode Name"></asp:BoundField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+              </asp:UpdatePanel>
+            <br />
+         </td>
+        </tr>
+    </table>
+      </table>
+    <br />
+  </center>
+</asp:Content>

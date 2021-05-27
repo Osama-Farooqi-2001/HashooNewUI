@@ -1,0 +1,579 @@
+﻿.AHCompletionListCssClass {
+    background: #FFF !important;
+    list-style: none !important;
+    border: 1px solid #619FCC;
+    padding: 0px !important;
+    -moz-box-shadow: 0 0 3px #999;
+    -webkit-box-shadow: 0 0 3px #999;
+    box-shadow: 0 0 3px #999;
+    cursor: pointer;
+    font-size: 12px !important;
+    margin-top: -1px !important;
+    width: auto !important;
+    width: 275px !important;
+    height: 205px;
+    float: left;
+    overflow: scroll;
+    text-align: left;
+    z-index: -1000;
+}
+
+.CompletionListItemCssClass {
+    list-style: none !important;
+    padding: 5px;
+    color: #000;
+    border-bottom: 1px solid #1766AF;
+    text-align: left;
+    /*-moz-box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0px 1px 3px rgba(0,0,0,0.1);     -webkit-box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0px 1px 3px rgba(0,0,0,0.1);     box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0px 1px 3px rgba(0,0,0,0.1);*/
+}
+
+.CompletionListHighlightedItemCssClass {
+    background: #1766AF;
+    padding: 5px;
+    color: #fff;
+    -moz-box-shadow: 0 0 2px #666;
+    -webkit-box-shadow: 0 0 2px #666;
+    box-shadow: 0 0 2px #666;
+}
+
+.AHSearchWrapper {
+    width: 90%;
+    margin: 0 0 0 auto;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.AHTextBox {
+    width: 100%;
+    height: 34px !important;
+    font-size: 14px !important;
+    text-indent: 0;
+    padding: 6px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    outline: none;
+    color: #0E3D4F;
+}
+
+.AHBtnSearch {
+    border: none;
+    border-radius: 3px;
+    position: relative;
+    top: 0;
+    right: 0;
+    /*margin: 10px 3px;
+    padding: 5px 30px;*/
+    margin: 9px 5px;
+    padding: 4px 30px;
+    font-size: 14px !important;
+    background: #007dc5;
+    cursor: pointer;
+    color: white;
+    font-weight: 300;
+    text-indent: 0;
+}
+
+.AHTableWrapper {
+    display: table;
+    width: 100%;
+}
+
+    .AHTableWrapper .AHTableCell {
+        display: table-cell;
+    }
+
+.AHDashboardProfileWrapper {
+    width: 390px;
+    margin: 0;
+}
+
+    .AHDashboardProfileWrapper .AHDashboardWrapperChild {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #ddd;
+        margin: 0 12px;
+        padding: 9px 0;
+    }
+
+        .AHDashboardProfileWrapper .AHDashboardWrapperChild .AHHeading {
+            font-weight: 700;
+        }
+
+        .AHDashboardProfileWrapper .AHDashboardWrapperChild span.AHPullRight {
+            width: 70%;
+        }
+
+.AHGridViewWrapper {
+    width: 100%;
+    position: relative;
+}
+
+    .AHGridViewWrapper .AHGridViewPanel {
+        position: relative;
+        overflow: hidden;
+        height: 190px;
+    }
+
+        .AHGridViewWrapper .AHGridViewPanel p {
+            background-color: #007DC5;
+            margin: 0;
+            padding: 0.5em 9px;
+            color: #F5F5F5;
+        }
+
+        .AHGridViewWrapper .AHGridViewPanel table tr {
+            height: 25px;
+            line-height: 25px;
+        }
+
+    .AHGridViewWrapper .AHGridViewCellWrapper {
+        position: relative;
+        width: 50%;
+    }
+
+.AHPanelCollapseButton {
+    display: block;
+    text-align: center;
+    background-color: #007DC5;
+    color: white;
+    position: relative;
+    z-index: 99;
+    font-size: 12px;
+}
+
+    .AHPanelCollapseButton i {
+        cursor: pointer;
+    }
+
+#AHRightSideMenu {
+    position: relative;
+    width: 100%;
+    margin: 0 0 0 auto;
+    padding: 0 3px;
+    top: 0;
+}
+
+    #AHRightSideMenu .fa {
+        vertical-align: middle;
+        margin: 0 6px;
+        color: white;
+    }
+
+    #AHRightSideMenu dd {
+        margin: 3px 0;
+        text-align: left;
+        /*padding: 0 25px;*/
+        line-height: 32px;
+        height: 32px;
+        background: #007DC5;
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #ddd;
+        margin: 0 12px;
+    }
+
+        #AHRightSideMenu dd a {
+            color: white;
+            font-weight: 500;
+            display: block;
+            padding: 0 15px;
+        }
+
+        #AHRightSideMenu dd:hover {
+            background: #fafafd !important;
+        }
+
+            #AHRightSideMenu dd:hover a {
+                color: #007DC5;
+            }
+
+
+#AHRightSideMenuListView dd {
+    margin: 10px 0;
+    text-align: left;
+    line-height: 32px;
+    height: 32px;
+    background: #007DC5;
+    color: white !important;
+    justify-content: space-between;
+    border-bottom: 1px solid #ddd;
+}
+ 
+
+    #AHRightSideMenuListView dd a {
+        font-weight: 500;
+        display: block;
+        padding: 0 15px;
+        color: white !important;
+    }
+
+    #AHRightSideMenuListView dd:hover {
+        /*background: #fafafd !important;*/
+        /*background: white;*/
+    }
+
+        #AHRightSideMenuListView dd:hover a {
+            background: #E1E1E3 !important;
+            color: #007DC5 !important;
+        }
+
+
+.AHDashboardGridWrapper {
+    display: flex;
+    flex-wrap: wrap;
+    background: url(/Images/9.jpg);
+    background-size: cover;
+    position: relative;
+}
+
+    .AHDashboardGridWrapper .AHChildColumn2 {
+        position: relative;
+        flex: 1 0 50%;
+    }
+
+    .AHDashboardGridWrapper .AHChildColumnFull {
+        position: relative;
+        flex: 1 0 100%;
+    }
+
+.AHPanelHeading {
+    padding: 9px;
+    background-color: #007DC5;
+    color: #FFFFFF;
+    margin: 0;
+}
+
+.AHBudgetAvailableGrid {
+    width: 450px;
+}
+
+    .AHBudgetAvailableGrid table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+        .AHBudgetAvailableGrid table th {
+            text-align: left;
+        }
+
+        .AHBudgetAvailableGrid table th, .AHBudgetAvailableGrid table td {
+            width: calc(100% / 3);
+            padding: 0 6px;
+            font-size: 12px;
+            height: 30px;
+        }
+
+        .AHBudgetAvailableGrid table tr {
+            border-bottom: 1px solid #ddd;
+        }
+
+    .AHBudgetAvailableGrid .AHDashboardProfileWrapper {
+        padding: 0;
+        margin: 0;
+    }
+
+.AHGridHeader {
+    background-color: #83807b;
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.AHSpaceBetweenGrid {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #ddd;
+    padding: 9px;
+    margin: 0;
+}
+
+.AHDashboardGridViewWrapper {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0;
+    z-index: 2;
+    height: 270px;
+}
+
+    .AHDashboardGridViewWrapper .AHDashboardGridAsidebar, .AHDashboardGridViewWrapper .AHDashboardGrid {
+        width: 20%;
+    }
+
+        .AHDashboardGridViewWrapper .AHDashboardGridAsidebar .Heading, .AHDashboardGridViewWrapper .AHDashboardGrid .Heading {
+            font-size: 14px !important;
+            margin: 6px 0;
+            display: block;
+            color: #007dc5;
+            font-weight: 700;
+        }
+
+        .AHDashboardGridViewWrapper .AHDashboardGridAsidebar .separator, .AHDashboardGridViewWrapper .AHDashboardGrid .separator {
+            height: 8px;
+            width: 100%;
+        }
+
+            .AHDashboardGridViewWrapper .AHDashboardGridAsidebar .separator .line, .AHDashboardGridViewWrapper .AHDashboardGrid .separator .line {
+                width: 100%;
+                border-top: 1px solid #007dc5;
+            }
+
+            .AHDashboardGridViewWrapper .AHDashboardGridAsidebar .separator .m-siteSprite, .AHDashboardGridViewWrapper .AHDashboardGrid .separator .m-siteSprite {
+                background-image: url(/Images/site-sprite.png) !important;
+                background-repeat: no-repeat;
+                float: left;
+            }
+
+            .AHDashboardGridViewWrapper .AHDashboardGridAsidebar .separator .arrow, .AHDashboardGridViewWrapper .AHDashboardGrid .separator .arrow {
+                margin-left: 20px;
+                margin-top: -1px;
+                border-top: 1px solid #FFF;
+                width: 16px;
+                height: 8px;
+                background-position: -275px -150px;
+            }
+
+        .AHDashboardGridViewWrapper .AHDashboardGridAsidebar ul#something, .AHDashboardGridViewWrapper .AHDashboardGrid ul#something {
+            /*background-color: #fafafd !important;*/
+        }
+
+            .AHDashboardGridViewWrapper .AHDashboardGridAsidebar ul#something li, .AHDashboardGridViewWrapper .AHDashboardGrid ul#something li {
+                /*border-bottom: 1px solid #ddd !important;*/
+                padding: 3px 0 !important;
+                margin: 3px 0 !important;
+                color: #FFF !important;
+                height: 32px;
+                background-color: #007dc5;
+            }
+
+                .AHDashboardGridViewWrapper .AHDashboardGridAsidebar ul#something li input, .AHDashboardGridViewWrapper .AHDashboardGrid ul#something li input {
+                    border: 0 !important;
+                    background: none !important;
+                    color: initial !important;
+                    font-size: 12px;
+                    font-weight: 700;
+                    font-family: Calibri;
+                    outline: none;
+                }
+
+                    .AHDashboardGridViewWrapper .AHDashboardGridAsidebar ul#something li input.button, .AHDashboardGridViewWrapper .AHDashboardGrid ul#something li input.button {
+                        text-align: left;
+                        width: 100%;
+                        color: #FFF !important;
+                    }
+
+            .AHDashboardGridViewWrapper .AHDashboardGridAsidebar ul#something .Active, .AHDashboardGridViewWrapper .AHDashboardGrid ul#something .Active {
+                background-color: #fafafd !important;
+            }
+
+                .AHDashboardGridViewWrapper .AHDashboardGridAsidebar ul#something .Active input.button, .AHDashboardGridViewWrapper .AHDashboardGrid ul#something .Active input.button {
+                    text-align: left;
+                    width: 100%;
+                    color: #007dc5 !important;
+                }
+
+                .AHDashboardGridViewWrapper .AHDashboardGridAsidebar ul#something .Active div, .AHDashboardGridViewWrapper .AHDashboardGrid ul#something .Active div {
+                    color: #FFF !important;
+                }
+
+            .AHDashboardGridViewWrapper .AHDashboardGridAsidebar ul#something li:hover, .AHDashboardGridViewWrapper .AHDashboardGrid ul#something li:hover {
+                background-color: #fafafd !important;
+            }
+
+                .AHDashboardGridViewWrapper .AHDashboardGridAsidebar ul#something li:hover input.button, .AHDashboardGridViewWrapper .AHDashboardGrid ul#something li:hover input.button {
+                    color: #007dc5 !important;
+                }
+
+    .AHDashboardGridViewWrapper .AHDashboardGrid {
+        width: inherit;
+        height: inherit;
+    }
+
+    .AHDashboardGridViewWrapper #upgvMyBucketPendingTransactionsList {
+        width: 100%;
+        margin-left: 3px;
+        height: inherit;
+    }
+
+/*Table Container*/
+.AHFlexContainer {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    /*margin: 15px 0;*/
+    position: relative;
+    display: flex;
+    height: inherit;
+    overflow: hidden;
+    top: 2px;
+}
+
+    .AHFlexContainer .AHFlexItem {
+        position: relative;
+        z-index: 98;
+        border: none;
+    }
+
+    .AHFlexContainer .AHTwoWideColumns {
+        /*width: calc(100% / 2);*/
+        width: 100%;
+    }
+
+    .AHFlexContainer .AHPortionContent {
+        height: inherit;
+        overflow: hidden;
+    }
+
+    .AHFlexContainer #CollapseTargetParent1 {
+        /*margin-right: 6px;*/
+    }
+
+    .AHFlexContainer #CollapseTargetParent2 {
+        /*margin-left: 6px;*/
+    }
+
+    .AHFlexContainer #CollapseTargetParent3 {
+        /*margin-right: 6px;*/
+    }
+
+    .AHFlexContainer #CollapseTargetParent4 {
+        /*margin-left: 6px;*/
+    }
+
+.AHTableOverlay {
+    position: relative;
+    z-index: 99;
+}
+
+/*P2P Dashboard Default CSS override*/
+/*select:not([multiple]), input {
+    height: 28px !important;
+    line-height: normal !important;
+}*/
+input[type=text] {
+    height: 28px !important;
+    color: #007dc5;
+    font-family: Arial,Helvetica,sans-serif !important;
+}
+
+    input[type=text]::-webkit-input-placeholder {
+        /* Chrome/Opera/Safari */
+        font-style: normal;
+    }
+
+    input[type=text]::-moz-placeholder {
+        /* Firefox 19+ */
+        font-style: normal;
+    }
+
+    input[type=text]:-ms-input-placeholder {
+        /* IE 10+ */
+        font-style: normal;
+    }
+
+    input[type=text]:-moz-placeholder {
+        /* Firefox 18- */
+        font-style: normal;
+    }
+
+input.AHBtnSearch, input.AHBtn, input.AHFancyTextBox {
+    height: 28px !important;
+    line-height: normal !important;
+}
+
+input.AHTextBox {
+    height: 34px !important;
+}
+
+select {
+    margin: 3px 0;
+    color: #0E3D4F;
+}
+
+select, input {
+    font-family: Arial,Helvetica,sans-serif !important;
+    font-size: 12px !important;
+}
+
+.AHBudgetAvailableGrid .AHCell select {
+    height: 26px !important;
+}
+
+@media screen and (max-width: 1100px) and (min-width: 900px) {
+    .AHChildColumnFull #AHRightSideMenu dd .fa {
+        margin: 0 auto;
+    }
+
+    .AHChildColumnFull #AHRightSideMenu dd a {
+        font-size: 0.7rem !important;
+    }
+}
+
+.AHDashboardRow {
+    font-size: 0;
+    height: 245px;
+    overflow: hidden;
+}
+
+    .AHDashboardRow * {
+        font-family: Arial,Helvetica,sans-serif !important;
+        font-size: 12px !important;
+    }
+
+    .AHDashboardRow .AHColumnOne {
+        font-size: 12px;
+        display: inline-block;
+        width: 30%;
+        height: inherit;
+        vertical-align: top;
+    }
+
+    .AHDashboardRow .AHColumnTwo {
+        font-size: 12px;
+        display: inline-block;
+        width: 55%;
+        height: inherit;
+        vertical-align: top;
+        position: relative;
+        top: 2px;
+    }
+
+        .AHDashboardRow .AHColumnTwo #imgNews {
+            width: 100%;
+            height: inherit;
+        }
+
+    .AHDashboardRow .AHColumnThree {
+        font-size: 12px;
+        display: inline-block;
+        width: 15%;
+        height: inherit;
+        vertical-align: top;
+    }
+
+.AHSection {
+    height: inherit;
+}
+
+.AHCell .chzn-drop .chzn-results {
+    max-height: 106px !important;
+}
+
+.ah-extra-height {
+    height: 270px !important;
+}
+
+.za-keep-in-center {
+    display: block !important;
+    margin: 0 auto !important;
+}
+
+    .za-keep-in-center a {
+        display: block !important;
+        text-align: center;
+        color: #0c3c7d !important;
+    }
+
+/*# sourceMappingURL=Dashboard.css.map */

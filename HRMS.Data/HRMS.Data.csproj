@@ -1,0 +1,517 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{B383E8ED-9FFC-4F31-B9F3-0ECDDAEA0889}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>HRMS.Data</RootNamespace>
+    <AssemblyName>HRMS.Data</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework">
+      <HintPath>..\Website\Bin\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.Entity" />
+    <Reference Include="System.Data.Entity.Design" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="BLL\AttendanceReportBO.cs" />
+    <Compile Include="BLL\AttendanceStatusBO.cs" />
+    <Compile Include="BLL\AttendanceStatusReportBO.cs" />
+    <Compile Include="BLL\AnnualPAppraisalBO.cs" />
+    <Compile Include="BLL\MasterPersonalSkillRatingBO.cs" />
+    <Compile Include="BLL\MasterPersonalSkillBO.cs" />
+    <Compile Include="BLL\EmployeeTrainingBO.cs" />
+    <Compile Include="BLL\PFLoanListBO.cs" />
+    <Compile Include="BLL\PFLoanRequestFormBO.cs" />
+    <Compile Include="BLL\MarkAttendanceBLL.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="BLL\PolicyReportBO.cs" />
+    <Compile Include="BLL\EmployeePolicyReportBO.cs" />
+    <Compile Include="BLL\HolidayAssignBO.cs" />
+    <Compile Include="BLL\EmployeeShiftReportBO.cs" />
+    <Compile Include="BLL\EmployeeCompanyReportBO.cs" />
+    <Compile Include="BLL\EmployeePersonalReportBO.cs" />
+    <Compile Include="BLL\EmployeeLeaveAssignBO.cs" />
+    <Compile Include="BLL\EmployeeOvertimeAssignBO.cs" />
+    <Compile Include="BLL\EmployeePersonalBO.cs" />
+    <Compile Include="BLL\FunctionalGoalSetupBO.cs" />
+    <Compile Include="BLL\HrSystemActivityBO.cs" />
+    <Compile Include="BLL\LatePenaltyAssignBO.cs" />
+    <Compile Include="BLL\LatePenaltySetupBO.cs" />
+    <Compile Include="BLL\LeaveEncashBO.cs" />
+    <Compile Include="BLL\LeaveSetupBO.cs" />
+    <Compile Include="BLL\ManualAttendanceBO.cs" />
+    <Compile Include="BLL\MasterBusinessUnitBO.cs" />
+    <Compile Include="BLL\MasterCompanyBranchBO.cs" />
+    <Compile Include="BLL\MasterCompanySetupBO.cs" />
+    <Compile Include="BLL\MasterDepartmentBO.cs" />
+    <Compile Include="BLL\MasterDepartmentDetailBO.cs" />
+    <Compile Include="BLL\MasterEmployeeCompanySetupBO.cs" />
+    <Compile Include="BLL\MasterEmployeeJobDescBO.cs" />
+    <Compile Include="BLL\MasterEmployeeStateBO.cs" />
+    <Compile Include="BLL\MasterEmployeeSupervisorBO.cs" />
+    <Compile Include="BLL\MasterHolidaySetupBO.cs" />
+    <Compile Include="BLL\MasterLeaveApplicationBO.cs" />
+    <Compile Include="BLL\MasterLeaveEncashBO.cs" />
+    <Compile Include="BLL\MasterOvertimeBO.cs" />
+    <Compile Include="BLL\MasterShiftSetupBO.cs" />
+    <Compile Include="BLL\MasterSubDivisionBO.cs" />
+    <Compile Include="BLL\MasterWeekOfDaysBO.cs" />
+    <Compile Include="BLL\MasterWorkOnHolidayBO.cs" />
+    <Compile Include="BLL\PersonnalRecuritmentFormBO.cs" />
+    <Compile Include="BLL\SetupLatePaneltyTypeBO.cs" />
+    <Compile Include="BLL\SetupLeaveAdjustmentBO.cs" />
+    <Compile Include="BLL\SetupLeaveTypeBO.cs" />
+    <Compile Include="BLL\ShiftBO.cs" />
+    <Compile Include="BLL\WeekOffDayBO.cs" />
+    <Compile Include="BLL\WorkOnHolidayBO.cs" />
+    <Compile Include="ChartOfAccount.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="CityMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Connection.cs" />
+    <Compile Include="DAL\AttendanceReportDO.cs" />
+    <Compile Include="DAL\AttendanceStatusDO.cs" />
+    <Compile Include="DAL\AttendanceStatusReportDO.cs" />
+    <Compile Include="DAL\AnnualPAppraisalDO.cs" />
+    <Compile Include="DAL\MasterPersonalSkillRatingDO.cs" />
+    <Compile Include="DAL\MasterPersonalSkillDO.cs" />
+    <Compile Include="DAL\EmployeeTrainingDAL.cs" />
+    <Compile Include="DAL\PFLoanListDO.cs" />
+    <Compile Include="DAL\PFLoanRequestFormDO.cs" />
+    <Compile Include="DAL\MarkAttendanceDAL.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DAL\PolicyReportDO.cs" />
+    <Compile Include="DAL\EmployeePolicyReportDO.cs" />
+    <Compile Include="DAL\HolidayAssignDO.cs" />
+    <Compile Include="DAL\EmployeeShiftReportDO.cs" />
+    <Compile Include="DAL\EmployeeCompanyReportDO.cs" />
+    <Compile Include="DAL\EmployeePersonalReportDO.cs" />
+    <Compile Include="DAL\EmployeeLeaveAssignDO.cs" />
+    <Compile Include="DAL\EmployeeOvertimeAssignDO.cs" />
+    <Compile Include="DAL\EmployeePersonalDO.cs" />
+    <Compile Include="DAL\FunctionalGoalSetupDO.cs" />
+    <Compile Include="DAL\HrSystemActivityDO.cs" />
+    <Compile Include="DAL\LatePenaltyAssignDO.cs" />
+    <Compile Include="DAL\LatePenaltySetupDO.cs" />
+    <Compile Include="DAL\LeaveEncashDO.cs" />
+    <Compile Include="DAL\LeaveSetupDO.cs" />
+    <Compile Include="DAL\ManualAttendanceDO.cs" />
+    <Compile Include="DAL\MasterBusinessUnitDO.cs" />
+    <Compile Include="DAL\MasterCompanyBranchDO.cs" />
+    <Compile Include="DAL\MasterCompanySetupDO.cs" />
+    <Compile Include="DAL\MasterDepartmentDetailDO.cs" />
+    <Compile Include="DAL\MasterDepartmentDO.cs" />
+    <Compile Include="DAL\MasterEmployeeCompanySetupDO.cs" />
+    <Compile Include="DAL\MasterEmployeeJobDescDO.cs" />
+    <Compile Include="DAL\MasterEmployeeStateDO.cs" />
+    <Compile Include="DAL\MasterEmployeeSupervisorDO.cs" />
+    <Compile Include="DAL\MasterHolidaySetupDO.cs" />
+    <Compile Include="DAL\MasterLeaveApplicationDO.cs" />
+    <Compile Include="DAL\MasterLeaveEncashDO.cs" />
+    <Compile Include="DAL\MasterOvertimeDO.cs" />
+    <Compile Include="DAL\MasterShiftSetupDO.cs" />
+    <Compile Include="DAL\MasterSubDivisionDO.cs" />
+    <Compile Include="DAL\MasterWeekOfDaysDO.cs" />
+    <Compile Include="DAL\MasterWorkOnHolidayDO.cs" />
+    <Compile Include="DAL\PersonnalRecuritmentFormDO.cs" />
+    <Compile Include="DAL\SetupLatePaneltyTypeDO.cs" />
+    <Compile Include="DAL\SetupLeaveAdjustmentDO.cs" />
+    <Compile Include="DAL\SetupLeaveTypeDO.cs" />
+    <Compile Include="DAL\ShiftDO.cs" />
+    <Compile Include="DAL\WeekOffDayDO.cs" />
+    <Compile Include="DAL\WorkOnHolidayDO.cs" />
+    <Compile Include="EmpJobDescriptionDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="EmpJobDescriptionMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="EmployeeExperienceDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="EmployeePersonalMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="EmployeeQualificationDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="EmploymentStatusMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Entities.cs" />
+    <Compile Include="GetEmployeeWorkingHoursInSpecificDateResult.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRAttendance.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRMSModel.Designer.cs" />
+    <Compile Include="HRMSModel1.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>HRMSModel1.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRMSModel1.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRMSModel1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>HRMSModel.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupEmployeeFunctionalGoalDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupEmployeeFunctionalGoalMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupHolidayDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupHolidayMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupLatePenaltyDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupLeaveEncashEmployeeDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupLeaveEntitleDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupShiftEmployeeDetails.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupShiftMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupShiftTimeDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupWeekOffDayEmployeeDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HRSetupWorkOnHolidayDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Attendance_TimeInOut_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Employee_Training_Request.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Employee_Training_Request_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Leave_Application_Emp_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Performance_Appraisal_Achievements_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Performance_Appraisal_FG_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Performance_Appraisal_Master.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Performance_Appraisal_New_FG_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Performance_Appraisal_PS_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Performance_Appraisal_Qualification_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Performance_Appraisal_Revised_JD_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Performance_Appraisal_Training_Need_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Personnel_Recruitment_FG_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_PF_Loan_Application.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Setup_Holiday_Employee_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Setup_Leave_Employee_Other_Detail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Setup_Personal_Skill_Master.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_Setup_Personal_Skill_Rating_Master.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HR_SYSTEM_ACTIVITIES_MASTER.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="LeaveApplicationDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="LeaveApplicationMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PersonnelRecruitmentMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SECURITY_EMPLOYEE_ROLES.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SECURITY_ROLE_RIGHTS.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupAttendanceStatusMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupBranchMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupBusinessUnitMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupCompanyMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupCountryMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupDaysMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupDepartmentDetails.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupDepartmentMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupEmployeeAdminMaterialMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupEmployeeCompanyMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupEmployeeStateMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupEmployeeSupervisorDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupEmployeeSupervisorMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupEmploymentLevelMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLatePenaltyEmpDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLatePenaltyMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLatePenaltyTypeMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLeaveEmployeeDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLeaveEncashDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLeaveEncashMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLeaveMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLeaveStatusMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLeaveTypeMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupLeavingStateMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupOvertimeEmployeeDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupOvertimeMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupPersonnelRecruitmentDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupSubDivisionMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupWeekOffDayDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupWeekOffDayDetailDate.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupWeekOffDayMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SetupWorkOnHolidayMaster.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SETUP_STATUS_MASTER.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SP_HR_EmployeePolicy_Result.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SP_HR_GET_DATE_AND_TIME_IN_WISE_EMPLOYEE_WORKING_HOURS_Result.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SP_HR_GET_EMPLOYEE_BY_RIGHTS_Result.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vAttendanceDetail.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vAttendancePolicy.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vEmployee.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vEmployeePolicy.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vHoliday.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vLeave.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vLEAVE_ENTITLED.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vWeekOffDay.cs">
+      <DependentUpon>HRMSModel1.tt</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.Config">
+      <SubType>Designer</SubType>
+    </None>
+    <EntityDeploy Include="HRMSModel.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>HRMSModel1.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <None Include="HRMSModel1.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>HRMSModel1.Context.cs</LastGenOutput>
+    </None>
+    <None Include="HRMSModel1.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>HRMSModel1.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common.vbproj">
+      <Project>{2C3834E3-9A3B-47FD-AE3C-77586C759862}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <BootstrapperPackage Include=".NETFramework,Version=v4.0">
+      <Visible>False</Visible>
+      <ProductName>Microsoft .NET Framework 4 %28x86 and x64%29</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Client.3.5">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1 Client Profile</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Windows.Installer.3.1">
+      <Visible>False</Visible>
+      <ProductName>Windows Installer 3.1</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

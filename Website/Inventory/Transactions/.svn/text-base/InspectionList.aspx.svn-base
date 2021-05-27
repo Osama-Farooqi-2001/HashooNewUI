@@ -1,0 +1,178 @@
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Inventory/MasterPage.master" AutoEventWireup="false" Theme="blue" CodeFile="InspectionList.aspx.vb" Inherits="WebInventory_InspectionList" %>
+
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
+    <table id="Table1" cellspacing="0" cellpadding="0" width="100%" border="0">
+        <tr>
+            <td>
+                <asp:UpdateProgress ID="UpdateProgress1" runat="server">
+                    <ProgressTemplate>
+                        <div class="UpdateProgress1" id="Div1">
+                            <asp:Image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />
+                            Processing...
+                        </div>
+                    </ProgressTemplate>
+                </asp:UpdateProgress>
+                <asp:UpdatePanel ID="Ajaxpanel22" runat="server">
+                    <ContentTemplate>
+                        <asp:Label ID="lblerror" runat="server" CssClass="error"></asp:Label>
+                    </ContentTemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td align="center">
+                <div class="bigscroll">
+                    <table class="Table" id="tblTransactionStatus" cellspacing="1" cellpadding="1" width="100%"
+                        align="center" border="0">
+                        <tr>
+                            <td class="tdHeader">
+                                Inspection Report List
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <table border="0" cellspacing="1" cellpadding="1" width="100%">
+                                    <tr>
+                                        <td class="tdRight">
+                                            Status
+                                        </td>
+                                        <td>
+                                            <asp:DropDownList ID="ddlStatus" runat="server" CssClass="select" Width="100px" >
+                                            </asp:DropDownList>
+                                        </td>
+                                        <td class="tdRight">
+                                            IR ID
+                                        </td>
+                                        <td>
+                                            <asp:TextBox ID="txtTransactionID" runat="server" CssClass="textBoxLeft" Width="100px"></asp:TextBox>
+                                        </td>
+                                        <td class="tdRight">
+                                            From Date
+                                        </td>
+                                        <td>
+                                            <asp:TextBox ID="txtFromDate" runat="server" CssClass="textBoxLeft" Width="100px"
+                                                MaxLength="10"></asp:TextBox>
+                                            <asp:Image ID="imgFromDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                                            <asp:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID="txtFromDate"
+                                                Format="dd/MM/yyyy" PopupButtonID="imgFromDate">
+                                            </asp:CalendarExtender>
+                                        </td>
+                                        <td class="tdRight">
+                                            To Date
+                                        </td>
+                                        <td>
+                                            <asp:TextBox ID="txtToDate" runat="server" CssClass="textBoxLeft" Width="100px" MaxLength="10"></asp:TextBox>
+                                            <asp:Image ID="imgToDate" runat="server" ImageUrl="~/Images/Calendar_scheduleHS.png" />
+                                            <asp:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID="txtToDate"
+                                                Format="dd/MM/yyyy" PopupButtonID="imgToDate">
+                                            </asp:CalendarExtender>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="tdRight">
+                                            MPR ID
+                                        </td>
+                                        <td>
+                                            <asp:TextBox ID="txtMPRNo" runat="server" CssClass="textBoxLeft" Width="100px"></asp:TextBox>
+                                        </td>
+                                        <td class="tdRight">
+                                            PO ID
+                                        </td>
+                                        <td>
+                                            <asp:TextBox ID="txtPONo" runat="server" CssClass="textBoxLeft" Width="100px"></asp:TextBox>
+                                        </td>
+                                <td class="tdRight">Item</td>
+                                <td  class ="tdLeft">
+                                    <asp:UpdatePanel id="UpdatePanel31" runat="server">
+                                        <contenttemplate>
+                                            <asp:TextBox id="txtItem" runat="server" CssClass="textBoxLeft" Width="100px" ></asp:TextBox> 
+                                                
+                                            <asp:AutoCompleteExtender ID="txtItem_AutoCompleteExtender" runat="server" 
+                                                ServiceMethod="GetItemList" TargetControlID="txtItem"  
+                                                 CompletionListElementID="AutoCompleteMyElement"
+                                                CompletionInterval="0" EnableCaching="True" 
+                                                MinimumPrefixLength="1" FirstRowSelected="true"  
+                                                CompletionListHighlightedItemCssClass="AutoCompleteListhighlight"
+                                                  CompletionListItemCssClass="AutoCompleteListCss"
+                                                CompletionSetCount="30"
+                                                UseContextKey="True">
+                                            </asp:AutoCompleteExtender>
+                                          </contenttemplate> 
+                                    </asp:UpdatePanel> 
+                                    <div id="AutoCompleteMyElement" ></div>  
+                                   <asp:HiddenField ID="hdnitemCode" runat="server" Value="" />	
+                                </td> 
+                                <td class="tdRight">
+                                            <asp:UpdatePanel ID="Ajaxpanel6" runat="server">
+                                                <ContentTemplate>
+                                                    <asp:Button ID="btnView" AccessKey="V" runat="server" CssClass="button" Text="Search">
+                                                    </asp:Button>
+                                                </ContentTemplate>
+                                            </asp:UpdatePanel>
+                                </td>
+                                <td  class ="tdLeft">
+                                            <asp:UpdatePanel ID="UpdatePanel1" runat="server">
+                                                <ContentTemplate>
+                                                    <asp:Button ID="btnCreate" runat="server" Text="Create" />
+                                                </ContentTemplate>
+                                            </asp:UpdatePanel>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td align="center">
+                <br />
+                <asp:ObjectDataSource ID="ODSInspection" runat="server" EnablePaging="True" SelectCountMethod="GetInspectionTransactionDataCount"
+                    SelectMethod="GetInspectionTransactionData" TypeName="Comstar.Inventory.InventoryBOL.TransactionStatusBusinessObject"
+                    OldValuesParameterFormatString="original_{0}">
+                    <SelectParameters>
+                        <asp:Parameter Name="startRowIndex" Type="Int32" DefaultValue="1" />
+                        <asp:Parameter Name="maximumRows" Type="Int32" DefaultValue="20" />
+                        <asp:ControlParameter ControlID="ddlStatus" Name="Status" PropertyName="SelectedValue" Type="String" DefaultValue="" />
+                        <asp:ControlParameter ControlID="txtTransactionID" Name="Transaction_ID" PropertyName="Text" ConvertEmptyStringToNull="false" Type="String" />
+                        <asp:Parameter Name="UserName" Type="String" />
+                        <asp:ControlParameter ControlID="txtMPRNo" Name="MPRTransactionID" PropertyName="Text" Type="String" ConvertEmptyStringToNull="false" />
+                        <asp:ControlParameter ControlID="txtPONo" Name="POTransactionID" PropertyName="Text" Type="String"  ConvertEmptyStringToNull="false" />
+                        <asp:ControlParameter ControlID="txtFromDate" Name="FromDate" PropertyName="Text"  Type="String" />
+                        <asp:ControlParameter ControlID="txtToDate" Name="ToDate" PropertyName="Text" Type="String" />
+                        <asp:ControlParameter ControlID="hdnitemCode" Name="Item" PropertyName="Value" Type="String"  ConvertEmptyStringToNull="false" />
+                        <asp:Parameter Name="Total" Direction="Output" Type="Int32" DefaultValue="" />
+                        
+                    </SelectParameters>
+                </asp:ObjectDataSource>
+                <div class="bigscroll">
+                    <asp:UpdatePanel ID="AjaxpanelGrid" runat="server">
+                        <ContentTemplate>
+                            <asp:GridView ID="gvInspection" runat="server" AllowPaging="True" AutoGenerateColumns="false"
+                                DataSourceID="ODSInspection" PageSize="30">
+                                <Columns>
+                                    <asp:TemplateField HeaderText="">
+                                        <ItemTemplate>
+                                            <a href="inspectionreport.aspx?TransactionID=<%#eval("Transaction_ID")%>" target="_blank">
+                                                Edit </a>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="SNO" HeaderText="S No." />
+                                    <asp:BoundField DataField="Transaction_ID" HeaderText="Transaction ID" />
+                                    <asp:BoundField DataField="Inspection_Date" HeaderText="Inspection Date" DataFormatString="{0:dd/MM/yyyy}" />
+                                    <asp:BoundField DataField="MPR_Transaction_ID" HeaderText="MPR ID" />
+                                    <asp:BoundField DataField="PO_Transaction_ID" HeaderText="PO ID" />
+                                    <asp:BoundField DataField="Reason_For_Rejection" HeaderText="Rejection Reason" ItemStyle-Width="200px" ItemStyle-Wrap="true" />
+                                    <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By" />
+                                    <asp:BoundField DataField="Sent_By_Name" HeaderText="Sent By" />
+                                    <asp:BoundField DataField="Sent_To_Name" HeaderText="Sent To" />
+                                </Columns>
+                            </asp:GridView>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </div>
+            </td>
+        </tr>
+    </table>
+</asp:Content>

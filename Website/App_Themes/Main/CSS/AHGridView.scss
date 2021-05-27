@@ -1,0 +1,98 @@
+﻿.Ah-Grid-view {
+    font-size: 14px;
+    /*height: 270px;*/
+    tr, th {
+        border-bottom: 1px solid #ddd;
+        background: transparent;
+        text-align: left;
+        height: 30px;
+    }
+
+    /*.Row-Class {
+        td:first-child {
+            text-align: left !important;
+            padding-left: 9px;
+        }
+    }*/
+    tr, th, td {
+        padding: 0 9px;
+            text-align: center;
+    }
+    /*th {
+        padding: 6px;
+    }
+
+    td {
+        padding:  9px;
+    }*/
+    .ah-Header-Class {
+        background-color: #a5a5a5;
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    tr.Row-Class:hover {
+        background-color: transparent;
+        color: #0E3D4F;
+        font-size: 12px !important;
+    }
+
+    tr.Row-Class:hover a {
+        background-color: transparent;
+        color: #0E3D4F;
+    }
+
+    tr.Alternet-Row-Class:hover {
+        background-color: transparent;
+        color: #0E3D4F;
+        font-size: 12px !important;
+    }
+
+    tr.Alternet-Row-Class:hover a {
+        background-color: transparent;
+        color: #0E3D4F;
+    }
+
+    .Row-Class {
+        td {
+            text-align: center;
+            border: none;
+            padding: 5px 1px;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        td:hover {
+            color: #0E3D4F;
+        }
+    }
+
+    .Alternet-Row-Class {
+        td {
+            text-align: center;
+            border: none;
+            padding: 5px 1px;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+    }
+
+    .Footer-Class {
+    }
+
+    .Empty-Class td {
+        background-color:transparent;
+        width: auto;
+        padding: inherit;
+        border: none;
+        font-size: 12px;
+        color: #0E3D4F;
+    }
+
+    .Empty-Class {
+    }
+
+    .Selected-Row-Class {
+    }
+}

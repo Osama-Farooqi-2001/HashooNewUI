@@ -1,0 +1,18 @@
+﻿Partial Class dsPOReport
+    Partial Class SP_PURCHASE_ORDER_MASTER_GET_REPORT0DataTable
+
+    End Class
+
+End Class
+
+Namespace dsPOReportTableAdapters
+    
+    Partial Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTTableAdapter
+    End Class
+End Namespace
+
+Namespace dsPOReportTableAdapters
+    
+    Partial Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORT0TableAdapter0
+    End Class
+End Namespace

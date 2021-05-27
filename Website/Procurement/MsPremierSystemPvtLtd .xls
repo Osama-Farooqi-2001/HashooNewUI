@@ -1,0 +1,25 @@
+<?xml version="1.0" standalone="yes"?>
+<DocumentElement>
+  <Table>
+    <SNO>2</SNO>
+    <Supplier_ID>8</Supplier_ID>
+    <PR_x0020_ID> PRR161700001</PR_x0020_ID>
+    <PO_x0020_ID>POF161700001</PO_x0020_ID>
+    <Recipt_ID>REC161700001</Recipt_ID>
+    <Invoice_x0020_ID>STI161700001</Invoice_x0020_ID>
+    <Invoice_x0020_Date>11/01/2017</Invoice_x0020_Date>
+    <Supplier_x0020_Name>M/s Premier System (Pvt) Ltd.</Supplier_x0020_Name>
+    <Total_x0020_Amount>51843.0000</Total_x0020_Amount>
+    <Prepared_x0020_By>M/s Premier System (Pvt) Ltd.</Prepared_x0020_By>
+    <Prepared_x0020_Date>11/01/2017</Prepared_x0020_Date>
+    <CRC>HOCOM004</CRC>
+    <Order_x0020_For>MEHJABEEN AYUB</Order_x0020_For>
+    <Delivery_x0020_Date>11/01/2017</Delivery_x0020_Date>
+    <Item>Standard Desktop (CPU &amp; LED)</Item>
+    <Description>Desktop PC with LED, OEM &amp; All Accessories</Description>
+    <Quantity>1</Quantity>
+    <Accepted>No</Accepted>
+    <Paid>No</Paid>
+  </Table>
+  <Table />
+</DocumentElement>

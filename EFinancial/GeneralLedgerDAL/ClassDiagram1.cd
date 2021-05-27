@@ -1,0 +1,288 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Font Name="Tahoma" Size="8.25" />
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.AuthorizedSignatoryDataObject" Collapsed="true">
+    <Position X="0.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>AuthorizedSignatoryDataObject.vb</FileName>
+      <HashCode>QAAIAAACAAAgAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.BankBranchDataObject" Collapsed="true">
+    <Position X="2.25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>BankBranchDataObject.vb</FileName>
+      <HashCode>QAAAAAABAAAAAAAAQAAAgAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.BankBranchDetailDataObject" Collapsed="true">
+    <Position X="4" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>BankBranchDetailDataObject.vb</FileName>
+      <HashCode>QAAIAAACAAAAQIAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.BankDataObject" Collapsed="true">
+    <Position X="5.75" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>BankDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.BillsPayableVoucherDataObject" Collapsed="true">
+    <Position X="7.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>BillsPayableVoucherDataObject.vb</FileName>
+      <HashCode>AAAAAgAAAkAAAACAAAAAAAAAAAAgAgCAAQAAABAIAAA=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.BranchDataObject" Collapsed="true">
+    <Position X="9.25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>BranchDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAQAAAQAAAgAAQAAAAAECAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.BusinessUnitDataObject" Collapsed="true">
+    <Position X="11" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>BusinessUnitDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAQAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.ChartOfAccountBalanceDataObject" Collapsed="true">
+    <Position X="0.5" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>ChartOfAccountBalanceDataObject.vb</FileName>
+      <HashCode>AAAAAAAAAAAACCAAAAAAAAAAAAAAAACAEQAAABAAACA=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.ChartOfAccountDataObject" Collapsed="true">
+    <Position X="2.25" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>ChartOfAccountDataObject.vb</FileName>
+      <HashCode>AAAAAAAAABAAAAAAQAAAAAAAAAAAAACAAIAAAAAAACI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.ChequeBookDataObject" Collapsed="true">
+    <Position X="4" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>ChequeBookDataObject.vb</FileName>
+      <HashCode>QAQYAAAAAAAgAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.ChequeBookDetaiDataObject" Collapsed="true">
+    <Position X="5.75" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>ChequeBookDetaiDataObject.vb</FileName>
+      <HashCode>AAAAAAAAAAAEAAgAAAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.CityDataObject" Collapsed="true">
+    <Position X="7.5" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>CityDataObject.vb</FileName>
+      <HashCode>QAAAAAAAIAAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.CompanyDataObject" Collapsed="true">
+    <Position X="9.25" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>CompanyDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAEAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.CountryDataObject" Collapsed="true">
+    <Position X="11" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>CountryDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.CurrencyDataObject" Collapsed="true">
+    <Position X="0.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>CurrencyDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAgAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.CustomerDataObject" Collapsed="true">
+    <Position X="2.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>CustomerDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAgAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.DepartmentDataObject" Collapsed="true">
+    <Position X="4" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>DepartmentDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAIAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.DepartmentDetailDataObject" Collapsed="true">
+    <Position X="5.75" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>DepartmentDetailDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAACAAAAAAAAECAAAAAEAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.EmployeeCompanyDataObject" Collapsed="true">
+    <Position X="7.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>EmployeeCompanyDataObject.vb</FileName>
+      <HashCode>QAAQAAACAAAAAAAAQAAAAAAAAAAAAACAAAQAEAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.EmployeePersonalDataObject" Collapsed="true">
+    <Position X="9.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>EmployeePersonalDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAgAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.EmployeeStateDataObject" Collapsed="true">
+    <Position X="11" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>EmployeeStateDataObject.vb</FileName>
+      <HashCode>QAAAAAACAAAAIAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.EmploymentLevelDataObject" Collapsed="true">
+    <Position X="0.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>EmploymentLevelDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.EmploymentStatusDataObject" Collapsed="true">
+    <Position X="2.25" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>EmploymentStatusDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.ExternalReferencesDataObject" Collapsed="true">
+    <Position X="4" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>ExternalReferencesDataObject.vb</FileName>
+      <HashCode>AAAAIACAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAA=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.FiscalYearDataObject" Collapsed="true">
+    <Position X="5.75" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>FiscalYearDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.GeneralLedgerReportsDataObject" Collapsed="true">
+    <Position X="7.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>GeneralLedgerReportsDataObject.vb</FileName>
+      <HashCode>AAAAAAAAAAAAAAAABAAAAIAAAAAAAACAAAAIABAAAAA=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.ItemDataObject" Collapsed="true">
+    <Position X="9.25" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>ItemDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAQAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.ItemDetailDataObject" Collapsed="true">
+    <Position X="11" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>ItemDetailDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAAQAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.JournalVoucherDataObject" Collapsed="true">
+    <Position X="0.5" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>JournalVoucherDataObject.vb</FileName>
+      <HashCode>AAAAAgAAAkAAAACAAAAAAAAAAAQgAgCAAQAAABAAAAA=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.PaymentVoucherDataObject" Collapsed="true">
+    <Position X="4" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>PaymentVoucherDataObject.vb</FileName>
+      <HashCode>AAAAAgAAAkAAAACAAAAQAAAAAAAgAgCAAQCAABAAAAA=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.ReceiptVoucherDataObject" Collapsed="true">
+    <Position X="5.75" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>ReceiptVoucherDataObject.vb</FileName>
+      <HashCode>AAAAAgAAEkAAAACAAAAAAAAAAAAgAgSAAQAAABAAAAA=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.RegionDataObject" Collapsed="true">
+    <Position X="7.5" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>RegionDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAgAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.SubTaxTypeDataObject" Collapsed="true">
+    <Position X="9.25" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>SubTaxTypeDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.SupplierDataObject" Collapsed="true">
+    <Position X="11" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>SupplierDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAgAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.SystemActivityDataObject" Collapsed="true">
+    <Position X="0.5" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>SystemActivityDataObject.vb</FileName>
+      <HashCode>AAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAA=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.TaxDataObject" Collapsed="true">
+    <Position X="2.25" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>TaxDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.TaxTypeDataObject" Collapsed="true">
+    <Position X="4" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>TaxTypeDataObject.vb</FileName>
+      <HashCode>QAAAAAAAAAAAAAAAQAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.UserDataObject" Collapsed="true">
+    <Position X="5.75" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <FileName>UserDataObject.vb</FileName>
+      <HashCode>QAAAAAACAAAAAAgAAAAAAAAAAAAAAACAAAAAAAAAAAI=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.My.MySettings" Collapsed="true">
+    <Position X="2.25" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAIAAAAAABAAAAAAAAAAAAAAA=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Module Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.My.Resources.Resources" Collapsed="true">
+    <Position X="2.25" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAABEAAAAQAAAAAAAAAAAAAAAIA=</HashCode>
+    </TypeIdentifier>
+  </Module>
+  <Module Name="Comstar.EFinancial.GeneralLedger.GeneralLedgerDAL.My.MySettingsProperty" Collapsed="true">
+    <Position X="0.5" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAA=</HashCode>
+    </TypeIdentifier>
+  </Module>
+</ClassDiagram>

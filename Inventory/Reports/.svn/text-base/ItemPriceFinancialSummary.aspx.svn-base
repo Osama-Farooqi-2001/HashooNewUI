@@ -1,0 +1,108 @@
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Inventory/MasterPage.master" AutoEventWireup="false" CodeFile="ItemPriceFinancialSummary.aspx.vb" Inherits="Inventory_Reports_ItemPriceFinancialSummary" Theme="blue" %>
+<asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+<tr><td align="center"> 
+                <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+                <asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+                 <asp:Label ID="lblerror" runat="server" CssClass="error"></asp:Label>
+                </ContentTemplate></asp:UpdatePanel> 
+                </td></tr>
+<tr>
+    <td align="center">
+    <asp:UpdatePanel ID="upditems" runat="server">
+    <ContentTemplate>
+    
+    <table class="Table" id="tblBalane" cellSpacing="1" cellPadding="1" align="center" border="0">
+							<tr>
+								<td class="tdHeader" colSpan="4">Item Price Summary</td>
+							</tr>
+							<tr>
+<td><asp:DropDownList ID="ddlFinancialYear" runat="server"></asp:DropDownList></td>
+<%--<td><asp:DropDownList CssClass="smallselect" runat="server" AutoPostBack=true id="ddlCategoryAdd" OnSelectedIndexChanged="Add_ItemCategory_SelectedIndexChanged"/> </td>
+--%><td>
+    <asp:TextBox id="txtItem" runat="server" CssClass="textBoxLeft" Width="300px" ></asp:TextBox> 
+                            
+                        <asp:AutoCompleteExtender ID="txtItem_AutoCompleteExtender" runat="server" 
+                            ServiceMethod="GetItemList" TargetControlID="txtItem"  
+                             CompletionListElementID="AutoCompleteMyElement"
+                            CompletionInterval="0" EnableCaching="True" 
+                            MinimumPrefixLength="1" FirstRowSelected="true"  
+                            CompletionListHighlightedItemCssClass="AutoCompleteListhighlight"
+                              CompletionListItemCssClass="AutoCompleteListCss"
+                            CompletionSetCount="30"
+                            UseContextKey="True">
+                        </asp:AutoCompleteExtender> 
+<asp:requiredfieldvalidator id="Requiredfieldvalidator1" runat="server" CssClass="error" EnableClientScript="False" ControlToValidate="txtitem" Display="Dynamic" ErrorMessage="Item is required." EnableViewState="False" Enabled="False">*</asp:requiredfieldvalidator>
+<div id="AutoCompleteMyElement" ></div>
+<asp:HiddenField ID="hdnItemCode" runat="server" Value="" />
+
+</td>
+<td><asp:Button ID="btnSubmit" runat="server" Text="Search" /></td>
+</tr>    
+<td align="left" style="padding-left:30px">
+                <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel" 
+                    ImageUrl="../../Images/excel-logo.jpg" Height="26px" Width="26px" AccessKey="E"  />
+             </td>
+</table>    
+    
+    </ContentTemplate>
+    </asp:UpdatePanel>
+    
+
+    
+    </td>
+</tr>
+<tr><td>&nbsp;</td></tr>                
+<tr><td align="center">
+<asp:UpdatePanel ID="updPriceSummary" runat="server">
+<ContentTemplate>
+<table width="600px">
+<tr><td>
+<asp:GridView ID="gvAveragePrice" runat="server" ShowHeader="True" EmptyDataText="Item not Exists!" AutoGenerateColumns="false"  Width="500px" >
+<Columns>
+<asp:TemplateField  HeaderText="Average Price">
+<ItemTemplate>
+<table width="100%">
+<tr><td>Opening Balance Price:</td><td></td><td><%#String.Format("{0:F2}", Eval("FinancialYearBalance"))%></td></tr>
+<tr><td>Receipt Price:</td><td><%#String.Format("{0:F2}", Eval("ReceiptBalance"))%></td><td></td></tr>
+<tr><td>Issue Price:</td><td><%#String.Format("{0:F2}", Eval("IssueBalance"))%></td><td></td></tr>
+<tr><td>Price (Receipt-Issue):</td><td></td><td><%#String.Format("{0:F2}", Eval("CurrentYearBalance"))%></td></tr>
+<tr><td><b>Total Balance Price(OB+[Rec-Iss]):</b></td><td></td><td style="background:#e7e7e7"><b><%#String.Format("{0:F2}", Eval("FinancialYearBalance") + Eval("CurrentYearBalance"))%></b></td></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td>Current Balance Quantity:</td><td><%#Eval("BalanceQuantity")%></td><td></td></tr>
+<tr><td>Opening Balance Quantity with Zero Price:</td><td><%#Eval("FinancialYearQuantityWithoutPrice")%></td><td></td></tr>
+<tr><td>Current Balance Quantity with Zero Price:</td><td><%#Eval("CurrentBalanceQuantityWithoutPrice")%></td><td></td></tr>
+<tr><td><b>Total Balance Quantity:</b></td><td></td><td style="background:#e7e7e7"><b><%#Eval("BalanceQuantity") - Eval("FinancialYearQuantityWithoutPrice") - Eval("CurrentBalanceQuantityWithoutPrice")%></b></td></tr>
+<tr ><td><b>Average Unit Price:</b></td><td></td><td style="background:#C0C0C0"><b><%#String.Format("{0:F2}", Eval("Avg_Price"))%></b></td></tr>
+</table>
+
+</ItemTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView>
+
+</td></tr>
+</table>
+</ContentTemplate>
+</asp:UpdatePanel>
+</td></tr>                
+                
+</table>
+<script language ="javascript"  type="text/javascript">
+   
+    function IAmSelected(source, eventArgs) {
+
+        //alert(" Key : " + eventArgs.get_text() + "  Value :  " + eventArgs.get_value());
+        document.getElementById('ctl00_BodyContentPlaceHolder_hdnItemCode').value = eventArgs.get_value();
+        //alert(document.getElementById('ctl00_BodyContentPlaceHolder_gvItemDetail_ctl03_hdnItemCode').value);
+        //alert(document.getElementById('ctl00_BodyContentPlaceHolder_TabIssue_tabIssueDetail_dgIssueDetail_ctl02_hdnItemCode').value);
+    }
+	</script>
+</asp:Content>
+

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<NewDataSet>
+<Table>
+    <ID>O</ID>
+    <name>Ok</name>
+  </Table>
+
+<Table>
+    <ID>N</ID>
+    <name>New</name>
+  </Table>
+
+<Table>
+    <ID>R</ID>
+    <name>Retest</name>
+  </Table>
+  
+<Table>
+    <ID>F</ID>
+    <name>Faulty</name>
+  </Table>
+
+  <Table>
+    <ID>I</ID>
+    <name>Irreparable</name>
+  </Table>
+</NewDataSet>

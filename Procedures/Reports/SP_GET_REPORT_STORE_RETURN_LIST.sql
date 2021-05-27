@@ -1,0 +1,337 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_GET_REPORT_STORE_RETURN_LIST'), N'IsProcedure') = 1
+DROP PROCEDURE SP_GET_REPORT_STORE_RETURN_LIST
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[SP_GET_REPORT_STORE_RETURN_LIST]
+		@Property_ID		NVARCHAR(25)
+,		@Receipt_ID			NVARCHAR(25)
+,		@Receipt_Type		NVARCHAR(25)
+,		@Inv_Generated		NVARCHAR(25)
+,		@Store_ID			NVARCHAR(25)
+,		@Origin_Type_ID		NVARCHAR(25)
+,		@Origin				NVARCHAR(100)
+,		@Purchase_Order_ID	NVARCHAR(50)
+,		@Root_Category_ID	NVARCHAR(25)
+,		@Item_ID			NVARCHAR(100)
+,		@Serial_No			NVARCHAR(50)
+,		@Last_Approved_ID	NVARCHAR(50)
+,		@From_Date			DATETIME = NULL
+,		@To_Date			DATETIME = NULL
+,		@Pending_Action		NVARCHAR(25)
+,		@StartRecord		INT
+,		@ShowItems			BIT
+,		@Stock				NVARCHAR(5)
+,		@ExpType			NVARCHAR(5)
+,		@Delivery_Status	NVARCHAR(20)
+,		@Post				NVARCHAR(20)
+,		@Status				NVARCHAR(5)
+,		@IDsPosted			NVARCHAR(5)
+AS 
+
+BEGIN
+
+DECLARE @PageSize   int
+,		@Date_Diff INT
+,		@Time_Diff VARCHAR(10)
+SELECT 
+	@PageSize = Page_Size
+FROM SETUP_PAGING_MASTER
+WHERE 
+1 = 1
+AND Form_Id = 329
+
+					IF @From_Date IS NULL OR @From_Date = ''
+					BEGIN
+						SELECT @From_Date = '1/1/1990'
+					END
+
+					IF @To_Date IS NULL OR @To_Date =''
+					BEGIN
+						SELECT @To_Date = '1/1/2999'
+					END 
+
+					IF @ShowItems = 1
+						BEGIN
+
+								 
+
+								;with DATA AS(
+
+												SELECT
+					 							rm.Receipt_Master_ID 
+										 ,		'' PurchaseReturnIDs
+										 ,		CASE WHEN DocumentTR_ID = 'Purchase' OR DocumentTR_ID = 'Department Transfer' THEN 'Inventory/Transactions/Receipt.aspx?OperationMode=Edit&SentTo='
+													 WHEN DocumentTR_ID = 'Store Return' THEN 'Inventory/Transactions/StoreReturn.aspx?OperationMode=Edit&SentTo='
+												END AS Link
+										 ,      sbm.Branch_Name
+										 ,		rm.Transaction_ID
+										 ,		rm.Receipt_Date
+										 ,      rm.Make_Date AS Prepared_Date
+										 ,      DocumentTR_ID AS Receipt_Type
+										 ,	   CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Name FROM SETUP_DEPARTMENT_MASTER 
+																			   WHERE Department_ID = rm.Origin_ID)
+											   WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_Name FROM setup_supplier_master
+																			   WHERE Supplier_ID = rm.Origin_ID)
+											   WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_Name FROM setup_warehouse_master
+																				WHERE Warehouse_ID = rm.Origin_ID)
+											   WHEN @Origin_Type_ID = 'E'  THEN (SELECT (First_Name + ' ' + Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+																				WHERE Employee_ID = rm.Origin_ID) END
+																				AS Origin
+										 ,      swm.Warehouse_Name
+										 ,      inv.Item_ID
+										 ,      inv.Name
+										 ,      rd.Serial_No
+										 ,		SDM.Name AS Department_Name
+									
+										 ,      CAST(rd.Quantity AS DECIMAL(18,2)) AS Rec_Qty
+										 ,		CAST(rd.Quantity   AS DECIMAL(18,2)) AS Total_Received_Qty
+										 ,      CAST(rd.Tolerance_Quantity AS DECIMAL(18,2)) AS Tolerance_Quantity
+										 ,		CAST(ISNULL(rd.Rejected_Qty, 0) AS DECIMAL(18,2)) AS Rejected_Qty
+										 ,		rd.Remarks AS Remarks
+										 ,      rd.Measurement_type
+										 ,      rd.Source_Transaction_ID AS [PO_ID]
+										 ,      CAST(rd.Unit_Price AS DECIMAL(18,2)) AS Unit_Price
+										 ,      CAST((ISNULL(rd.Tolerance_Quantity,0) + rd.Quantity)*(rd.Unit_Price) AS DECIMAL(18,2)) AS Total_Value
+										 ,		CASE WHEN rd.Expiry_Date = '1900-01-01 00:00:00.000' THEN '' ELSE CONVERT(VARCHAR(10), rd.Expiry_Date, 103) END AS E_Expiry_Date
+										 ,      rd.Warranty_Period
+										 ,      sepm.User_ID as Prepared_BY
+										 ,      CASE WHEN rm.is_CLosed = 1 THEN 'Yes' ELSE 'No' ENd as Last_Aproved
+										 ,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
+										 ,	    (SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
+										 ,	   '' Payment_Advice_ID
+										 ,		IIF(AMRR.Reason_Name = 'Approval 3', 'Receiving', AMRR.Reason_Name) AS Reason_Name
+										 ,		rd.PO_Item_Detail_ID
+										 ,		CASE WHEN inv.Is_Store_Item = 1 THEN 'Stock' ELSE 'Non-Stock' END AS Stock
+										 ,		SETT.Expenditure_Type_Name
+										 ,		'' Delivery_Date
+										 ,		PSAM.System_Activity_ID
+										 ,      '' AS Difference_Time 
+										 ,      '' AS Delivery_Status
+  										 ,      CASE WHEN (rm.posted_in_gl) = 1
+													 THEN 'Posted'
+													 ELSE 'Un-Posted' END AS posted_in_gl
+										 ,      CASE WHEN (rm.Is_IDs_Posted) = 1
+													  THEN 'Posted'
+													  ELSE 'Un-Posted' END AS IDsPost
+										 ,      ISNULL(rm.InvoiceNo,'') AS InvoiceNo
+										 ,      ISNULL(rm.DeliveryChallanNo,'') AS DeliveryChallanNo
+										 ,      rm.InvoiceDate
+										 ,      ISNULL(rd.GstTax,0.00) AS GstTax
+										 ,      CAST((Total_Value * rd.GstTax)/(100) AS DECIMAL(18,2)) AS Gst_Amount
+										 ,		CASE WHEN RM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
+										 , 0 PurchaseReturnQty
+												FROM RECEIPT_MASTER rm
+												LEFT JOIN RECEIPT_DETAIL rd          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
+												LEFT JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = rm.Origin_ID
+												INNER JOIN SETUP_BRANCH_MASTER sbm    ON sbm.Branch_ID = rm.Branch_ID
+												INNER JOIN setup_warehouse_master swm ON swm.Warehouse_ID = rm.Warehouse_ID										
+											
+												LEFT JOIN INVENTORY_setup_item_master inv ON inv.item_id=rd.item_id
+												LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+												INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = rm.Make_ID
+												INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
+												LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
+												
+												
+												WHERE 1=1       
+												AND (CAST(ISNULL(rm.Is_IDs_Posted,0) AS NVARCHAR) = @IDsPosted OR @IDsPosted = '-1')
+												AND (CAST(ISNULL(rm.posted_in_gl,0) AS NVARCHAR) = @Post OR @Post = '-1')
+												AND (CAST(ISNULL(rm.Is_Active,0) AS NVARCHAR) = @Status OR @Status = '-1')
+												AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')
+												AND (rm.Transaction_ID LIKE '%' + @Receipt_ID + '%' OR  @Receipt_ID = '-1')							
+												AND (rm.DocumentTR_ID = CASE WHEN @Receipt_Type = '1' THEN 'Purchase'
+																			 WHEN @Receipt_Type = '4' THEN 'Store Return' 
+																			 WHEN @Receipt_Type = '43' THEN 'Store Transfer'
+																			 WHEN @Receipt_Type = '56' THEN 'Department Transfer' END OR @Receipt_Type = '-1')
+												AND (rm.Warehouse_ID = @Store_ID OR @Store_ID = '-1')
+												AND (rm.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
+												AND (rm.Origin_ID = CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
+																			   WHERE Name = @Origin)
+																		 WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
+																			   WHERE Supplier_Name = @Origin)
+																	   WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_ID FROM setup_warehouse_master
+																			   WHERE Warehouse_Name = @Origin)
+																	   WHEN @Origin_Type_ID = 'E'  THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+																			   WHERE (First_Name + ' ' + Last_Name) = @Origin) END OR @Origin = '-1')
+												
+												AND (inv.Category_ID = @Root_Category_ID OR @Root_Category_ID = '-1')
+												AND (inv.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+												
+												AND (CAST(ISNULL(rm.is_CLosed,0) AS NVARCHAR) = @Last_Approved_ID OR @Last_Approved_ID = '-1')
+												AND (CONVERT(DATE,rm.Receipt_Date) BETWEEN CONVERT(DATE, @From_Date) AND CONVERT(DATE, @To_Date))
+												 
+												AND (AMRR.Reason_ID = @Pending_Action OR AMRR.Reason_ID = IIF(@Pending_Action = 22, 3, @Pending_Action) OR @Pending_Action = '-1')
+												AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
+												AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')										
+
+											 )
+
+										,	RECEIPT AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN so 
+														INNER JOIN RECEIPT_MASTER d
+														ON so.Transaction_ID = d.Receipt_Master_ID 
+														AND Form_ID = 163 
+														GROUP BY Receipt_Master_ID)
+
+											 ,GetData as(
+															select COUNT(*) AS Count
+														,(	SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize 
+														
+														FROM data dt 
+														INNER JOIN	RECEIPT d ON dt.System_Activity_ID = d.System_Activity_ID
+														
+														) 
+											 
+											 SELECT * FROM DATA dd 
+											 INNER JOIN RECEIPT d ON dd.System_Activity_ID = d.System_Activity_ID
+											 CROSS JOIN GetData 
+											 WHERE dd.Delivery_Status = @Delivery_Status OR @Delivery_Status = '-1' 
+											 ORDER BY dd.Transaction_ID OFFSET @StartRecord ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
+						END
+					ELSE
+						BEGIN
+
+
+								 
+
+								; WITH DATA AS(
+
+										SELECT DISTINCT
+					 					rm.Receipt_Master_ID 
+								 ,		'' PurchaseReturnIDs
+								 ,		CASE WHEN DocumentTR_ID = 'Purchase' OR DocumentTR_ID = 'Department Transfer' THEN 'Inventory/Transactions/Receipt.aspx?OperationMode=Edit&SentTo='
+											 WHEN DocumentTR_ID = 'Store Return' THEN 'Inventory/Transactions/StoreReturn.aspx?OperationMode=Edit&SentTo='
+										END AS Link
+								 ,      sbm.Branch_Name
+								 ,		rm.Transaction_ID
+								 ,		rm.Receipt_Date 
+								 ,		SDM.Name AS Department_Name
+								 ,      rm.Make_Date AS Prepared_Date
+								 ,      DocumentTR_ID AS Receipt_Type
+								 ,		CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Name FROM SETUP_DEPARTMENT_MASTER 
+																	   WHERE Department_ID = rm.Origin_ID)
+										WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_Name FROM setup_supplier_master
+																	   WHERE Supplier_ID = rm.Origin_ID)
+										WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_Name FROM setup_warehouse_master
+																		WHERE Warehouse_ID = rm.Origin_ID)
+										WHEN @Origin_Type_ID = 'E'  THEN (SELECT (First_Name + ' ' + Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+																		WHERE Employee_ID = rm.Origin_ID) END
+																		AS Origin
+								 ,      swm.Warehouse_Name
+								 ,      '' AS Item_ID
+								 ,      '' AS Name
+								 ,      '' Serial_No
+								 ,		0 AS PurchaseReturnQty
+								 ,      0 AS Rec_Qty
+								 ,		0 AS Total_Received_Qty
+								 ,      0 AS Tolerance_Quantity
+								 ,		0 AS Rejected_Qty
+								 ,		'' AS Remarks
+								 ,      '' as Measurement_type
+								 ,      0 as Unit_Price								 
+								 ,		0 AS Total_Value
+								 ,		'' as E_Expiry_Date
+								 ,      '' as Warranty_Period
+								 ,      sepm.User_ID as Prepared_BY
+								 ,      CASE WHEN rm.is_CLosed = 1 THEN 'Yes' ELSE 'No' ENd as  Last_Aproved
+								 ,      CASE WHEN rm.Is_Active =  1 THEN 'Yes' Else 'No' End as Status_Name
+								 ,     (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
+								 ,	   '' Payment_Advice_ID
+								 ,	   (SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
+								 ,     stuff((
+															SELECT  ' | ' + scm.Transaction_ID
+															FROM  RECEIPT_SOURCE_DETAIL dd
+															LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.PO_ID
+															WHERE 1=1
+															AND dd.Receipt_Master_ID = rm.Receipt_Master_ID
+															AND Status_ID <> 3
+															Order BY scm.Transaction_ID
+															for xml path('')
+															  ),1,1,'')   as PO_ID
+								 ,		IIF(AMRR.Reason_Name = 'Approval 3', 'Receiving', AMRR.Reason_Name) AS Reason_Name								 
+								 ,		'' AS Stock
+								 ,		'' Expenditure_Type_Name 
+								 ,		'' Delivery_Date
+								 ,		PSAM.System_Activity_ID
+								 ,		'' Difference_Time 
+								 ,		'' Delivery_Status
+  								 ,      CASE WHEN (rm.posted_in_gl) = 1
+											 THEN 'Posted'
+											 ELSE 'Un-Posted' END AS posted_in_gl
+								 ,      CASE WHEN (rm.Is_IDs_Posted) = 1
+											  THEN 'Posted'
+											  ELSE 'Un-Posted' END AS IDsPost
+								 ,      ISNULL(rm.InvoiceNo,'') AS InvoiceNo
+								 ,      ISNULL(rm.DeliveryChallanNo,'') AS DeliveryChallanNo
+								 ,      rm.InvoiceDate
+								 ,      0.00 AS GstTax
+								 ,      0.00 AS Gst_Amount
+								 ,		CASE WHEN RM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
+										FROM RECEIPT_MASTER rm
+										LEFT JOIN RECEIPT_DETAIL rd          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
+										LEFT JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = rm.Origin_ID
+										INNER JOIN SETUP_BRANCH_MASTER sbm    ON sbm.Branch_ID = rm.Branch_ID
+										INNER JOIN setup_warehouse_master swm ON swm.Warehouse_ID = rm.Warehouse_ID										
+										
+										INNER JOIN setup_employee_personal_master sepm ON sepm.Employee_ID = rm.Make_ID
+										INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
+										LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
+										
+									
+										WHERE 1=1   
+										AND (CAST(ISNULL(rm.Is_IDs_Posted,0) AS NVARCHAR) = @IDsPosted OR @IDsPosted = '-1')
+										AND (CAST(ISNULL(rm.posted_in_gl,0) AS NVARCHAR) = @Post OR @Post = '-1')
+										AND RM.DocumentTR_ID= 'Store Return'
+										AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')
+										AND (CAST(ISNULL(rm.Is_Active,0) AS NVARCHAR) = @Status OR @Status = '-1')
+										AND (rm.Transaction_ID LIKE '%' + @Receipt_ID + '%' OR  @Receipt_ID = '-1')							
+										AND (rm.DocumentTR_ID = CASE WHEN @Receipt_Type = '1' THEN 'Purchase'
+																	 WHEN @Receipt_Type = '4' THEN 'Store Return' 
+																	 WHEN @Receipt_Type = '43' THEN 'Store Transfer'
+																	 WHEN @Receipt_Type = '56' THEN 'Department Transfer' END OR @Receipt_Type = '-1')
+										AND (rm.Warehouse_ID = @Store_ID OR @Store_ID = '-1')
+										AND (rm.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
+										AND (rm.Origin_ID = CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
+																	   WHERE Name = @Origin)
+																 WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
+																	   WHERE Supplier_Name = @Origin)
+															   WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_ID FROM setup_warehouse_master
+																	   WHERE Warehouse_Name = @Origin)
+															   WHEN @Origin_Type_ID = 'E'  THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+																	   WHERE (First_Name + ' ' + Last_Name) = @Origin) END OR @Origin = '-1')
+										
+										
+										AND (CAST(ISNULL(rm.is_CLosed,0) AS NVARCHAR) = @Last_Approved_ID OR @Last_Approved_ID = '-1')
+										AND (CONVERT(DATE,rm.Receipt_Date) BETWEEN CONVERT(DATE, @From_Date) AND CONVERT(DATE, @To_Date))
+										 
+										AND (AMRR.Reason_ID = @Pending_Action OR AMRR.Reason_ID = IIF(@Pending_Action = 22, 3, @Pending_Action) OR @Pending_Action = '-1')										
+		 
+
+										)
+										,	RECEIPT AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN so 
+														INNER JOIN RECEIPT_MASTER d
+														ON so.Transaction_ID = d.Receipt_Master_ID 
+														AND Form_ID = 163 
+														GROUP BY Receipt_Master_ID)
+										
+										,GetData as(
+															select COUNT(*) AS Count
+														,(	SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize 
+														
+															FROM data dt 
+															INNER JOIN	RECEIPT d ON dt.System_Activity_ID = d.System_Activity_ID
+														
+														) 
+
+										SELECT distinct * FROM DATA dd 
+										CROSS JOIN GetData 
+										INNER JOIN RECEIPT d ON dd.System_Activity_ID = d.System_Activity_ID
+										WHERE dd.Delivery_Status = @Delivery_Status OR @Delivery_Status = '-1' 
+										ORDER BY dd.Transaction_ID OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
+					END
+END

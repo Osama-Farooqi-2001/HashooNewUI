@@ -1,0 +1,208 @@
+Imports System.Data
+Imports Comstar.Modules.Common
+Imports Comstar.Inventory.InventoryBOL
+Imports Comstar.Security.SecurityBOL
+Imports System.Web.Services
+
+Partial Class WebInventory_FinancialYearBalanceReport
+    Inherits System.Web.UI.Page
+
+#Region " Declaration "
+    Private _cls As clsSetup
+    Private MPRBO As MaterialProcurementRequestBusinessObject
+    'Private _myDs As DataSet
+    Dim FormID As Integer = 176
+#End Region
+
+#Region " Procedure "
+
+    Private Sub setDefaults()
+        'txtStartDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+    End Sub
+
+    Private Sub fillDGBalance()
+        Dim _myTable As DataTable
+        'Dim _dsStatus As New DataSet
+        Try
+            GridView1.Visible = True
+            'If ddlItemID.SelectedValue = "0" Then
+            '    _myTable = _cls.QueryTable("Select r.Item_ID 'Item ID',i.Name 'Name', r.Serial_No 'Serial No.',(convert(varchar,r.Opening_Balance)+' '+i.Measurement_Type) 'Opening Balance',N.Nature 'Nature',r.Status 'Status',w.Warehouse_Name 'Warehouse' from Financial_Year_Balance r,setup_item_master i,setup_Nature_Master N,setup_warehouse_master w where r.Warehouse_ID=w.Warehouse_ID And r.Nature_ID=N.Nature_ID and r.Item_ID = i.Item_ID and convert(varchar,r.Start_Date,103) ='" & txtStartDate.Text & "' order by i.Name ")
+            'Else
+            '    '_myTable = _cls.QueryTable("Select r.Item_ID 'Item ID',i.Name 'Name', r.Serial_No 'Serial No.',(convert(varchar,r.Opening_Balance)+' '+i.Measurement_Type) 'Opening Balance',N.Nature 'Nature',r.Status 'Status',w.Warehouse_Name 'Warehouse' from Financial_Year_Balance r,setup_item_master i,setup_Nature_Master N,setup_warehouse_master w where r.Warehouse_ID=w.Warehouse_ID And r.Nature_ID=N.Nature_ID and r.Item_ID = i.Item_ID and r.Item_ID ='" & ddlItemID.SelectedValue & "' And convert(varchar,r.Start_Date,103) ='" & txtStartDate.Text & "'")
+            If Me.txtItem.Text.Length > 0 Then
+                hdnitemCode.Value = Me.txtItem.Text.Substring(Me.txtItem.Text.IndexOf("-- ") + 2).Trim
+            End If
+
+            _myTable = _cls.QueryTable("SELECT r.Financial_Year_Balance_ID 'ID',r.Item_ID 'Item ID', i.Name, CASE WHEN FD.Serial_No IS NULL THEN '' ELSE FD.Serial_No END 'Serial No.', CONVERT(varchar, CASE WHEN FD.Serial_No IS NULL THEN r.Balance_Quantity ELSE 1 END) + ' ' + i.Measurement_Type 'Balance Quantity', N.Nature,r.Status_ID 'Status', w.Warehouse_Name 'Warehouse' FROM inventory_setup_item_master i, setup_warehouse_master w,setup_nature_master N,Financial_Year_Balance r Left Outer Join Financial_Year_Balance_Detail1 fd on r.Financial_Year_Balance_ID=fd.Financial_Year_Balance_ID Where r.Warehouse_ID = w.Warehouse_ID And r.Nature_ID = N.Nature_ID And r.Item_ID = i.Item_ID and (r.Item_ID = '" & Me.hdnitemCode.Value & "') AND (CONVERT(varchar, r.Balance_Date, 103) = '" & txtStartDate.Text & "')")
+            '   End If
+
+            '_dsStatus = CType(Application("DSItemStatus"), DataSet)
+            'For i As Integer = 0 To _ds.Tables(0).Rows.Count - 1
+            '    For f As Integer = 0 To _dsStatus.Tables(0).Rows.Count - 1
+            '        If _ds.Tables(0).Rows(i)("Status") = _dsStatus.Tables(0).Rows(f)(0) Then
+            '            _ds.Tables(0).Rows(i)("Status") = _dsStatus.Tables(0).Rows(f)(1)
+            '            Exit For
+            '        End If
+            '    Next f
+            'Next i
+
+            ViewState("GVBalance") = _myTable
+            GridView1.DataSource = _myTable
+            GridView1.DataBind()
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        Finally
+
+        End Try
+    End Sub
+
+    Function fillddlItemIDs() As DataTable
+        ' calling in datagrid
+        If Session("Items") Is Nothing Or Session("ItemsByCategory") Is Nothing Then
+            Dim _myTable As DataTable
+            _myTable = CType(MPRBO.GetItemMasterData("ALL"), DataSet).Tables(0)
+            Session("Items") = _myTable
+            Session("ItemsByCategory") = _myTable
+        End If
+        Return Session("Items")
+    End Function
+
+    <WebMethod()> _
+     <Script.Services.ScriptMethod()> _
+  Public Shared Function GetItemList( _
+  ByVal prefixText As String, _
+  ByVal count As Integer) As String()
+
+
+        Dim dt As DataTable
+        Dim dv As DataView
+        Dim suggestions As List(Of String) = New List(Of String)
+        dt = HttpContext.Current.Session("ItemsByCategory")
+        If Not dt Is Nothing Then
+            dv = dt.Copy.DefaultView
+            dv.RowFilter = "Name like  '%" & prefixText & "%' OR Item_ID Like '%" & prefixText & "%'"
+            dv.Sort = "Name Asc"
+
+            Dim c As String = prefixText.First()
+            Dim Num As Double
+            Dim isNum As Boolean = Double.TryParse(c, Num)
+            Dim indx As Integer = 0
+            For Each dvr As DataRowView In dv
+
+
+                If indx <= count Then
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + "    ---    " + dvr.Item("Item_ID"), dvr.Item("Item_ID")))
+                    indx += 1
+                End If
+
+            Next
+        End If
+        Return suggestions.ToArray()
+    End Function
+#End Region
+
+#Region " Events "
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
+        If Not User.Identity.IsAuthenticated Then
+            FormsAuthentication.RedirectToLoginPage()
+            Response.End()
+        End If
+    End Sub
+
+    Private Sub Page_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
+        Dim i As Integer = 0
+        MPRBO = New MaterialProcurementRequestBusinessObject
+        fillddlItemIDs()
+        _cls = New clsSetup
+        Try
+            If Not Page.IsPostBack Then
+                Session("UserName") = User.Identity.Name
+                Dim blnLogin As Boolean = False
+                If Session("InventoryUserRights") Is Nothing Then
+                    'FROM MASTER SETUP
+                    Dim userBO As New LoginBusinessObject()
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
+                    If rst.IsSuccessful Then
+                        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                            Session("InventoryUserRights") = rst.ResultSet.Tables(0)
+                            blnLogin = True
+                        Else
+                            blnLogin = False
+                        End If
+                    End If
+                Else
+                    blnLogin = True
+                End If
+                'If Session("InventoryUserRightsAlternate") Is Nothing Then
+                '    'FROM Sales_Form_Automation
+                '    Dim userBO As New LoginBusinessObject()
+                '    Dim rst As Result = userBO.GetUserRightsAlternate(HttpContext.Current.User.Identity.Name, Modules.Inventory)
+                '    If rst.IsSuccessful Then
+                '        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                '            Session("InventoryUserRightsAlternate") = rst.ResultSet.Tables(0)
+                '            blnLogin = True
+                '        Else
+                '            blnLogin = False
+                '        End If
+                '    End If
+                'Else
+                '    blnLogin = True
+                'End If
+                If blnLogin = False Then
+                    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+                    Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    Exit Sub
+                End If
+                If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), FormID, "CanView") = False Then
+                    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+                    Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    Exit Sub
+                End If
+                'If UtilityMethods.IsRightAllowed(Session("InventoryUserRightsAlternate"), "FinancialYearBalanceReport.aspx", 5) = False Then
+                '    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+                '    Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                '    Exit Sub
+                'End If
+                setDefaults()
+
+
+
+            End If
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub btnSubmit_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSubmit.Click
+        fillDGBalance()
+    End Sub
+
+    Protected Sub GridView1_PageIndexChanging(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewPageEventArgs) Handles GridView1.PageIndexChanging
+        GridView1.PageIndex = e.NewPageIndex
+        GridView1.DataSource = CType(ViewState("GVBalance"), DataTable)
+        GridView1.DataBind()
+    End Sub
+
+    Protected Sub GridView1_Sorting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewSortEventArgs) Handles GridView1.Sorting
+        Try
+            Dim _myDv As DataView = CType(ViewState("GVBalance"), DataTable).DefaultView
+
+            If _myDv.ApplyDefaultSort = True Then _myDv.Sort = e.SortExpression & " ASC" Else _myDv.Sort = e.SortExpression & " DESC"
+            _myDv.ApplyDefaultSort = Not _myDv.ApplyDefaultSort
+            GridView1.DataSource = _myDv
+            GridView1.DataBind()
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        Finally
+
+        End Try
+    End Sub
+
+    Protected Sub ibtnExport_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles ibtnExport.Click
+        GridViewExportUtil.Export("FinancialYearBalanceReport.xls", Me.GridView1)
+    End Sub
+#End Region
+
+End Class

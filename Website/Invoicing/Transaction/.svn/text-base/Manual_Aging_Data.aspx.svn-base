@@ -1,0 +1,54 @@
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Invoicing/MasterPage.master" AutoEventWireup="false" CodeFile="Manual_Aging_Data.aspx.vb" Inherits="Invoicing_Transaction_Manual_Aging_Data"  Theme="blue"%>
+<asp:Content ID="Content2" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
+<table width ="100%">
+    <tr><td align="center">
+    <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+</asp:UpdateProgress>
+        <asp:UpdatePanel ID="ajaxPanel4" runat ="server" UpdateMode="Always" ><ContentTemplate>
+        <asp:label ID="lblError" runat="server" style="color:Red" Visible='True'></asp:label>
+       </ContentTemplate> </asp:UpdatePanel>
+    </td></tr>
+    </table>
+    
+     <table class="Table" id="Table2" cellspacing="1" cellpadding="1" width="500px" align="center" border="0">
+    <tr><td  class="tdHeader">Invoice Aging Report Import</td></tr>
+    <tr><td  align="center">
+   
+    Upload Aging Report from Excel: <asp:FileUpload ID="fuAging" runat="server" />
+    <asp:Button ID="btnImport" runat="server" Text="Import" />
+
+    </td>
+    </tr>
+    </table>
+    <br />
+    
+    <asp:UpdatePanel ID="updpnlaging" runat="server">
+    <ContentTemplate>
+    <div class="scrolldata">
+    <asp:GridView ID="gvManualAging" runat="server" EnableTheming="false" GridLines="Both"  CssClass="tablestyle" ShowFooter="false" AutoGenerateColumns="false" EmptyDataText="Column template must be as follows: Serial No.,COA ID, Invoice No., Invoice Date, Due Date, Amount">
+       <HeaderStyle CssClass="headerstyle" />
+       <RowStyle CssClass="rowstyle" />
+       <FooterStyle CssClass="footerstyle" />
+       <EmptyDataRowStyle CssClass="footerstyle" />
+       <Columns>
+       <asp:BoundField DataField="Invoice_No" HeaderText="Invoice No" />
+       <asp:BoundField DataField="COA_ID" HeaderText="COA ID" />
+       <asp:BoundField DataField="Invoice_Date" HeaderText="Invoice Date" DataFormatString="{0:dd MMM yyyy}" />
+       <%--<asp:BoundField DataField="Payment_Due_Duration" HeaderText="Payment Due Duration" />--%>
+       <asp:BoundField DataField="Due_Date" HeaderText="Due Date"  DataFormatString="{0:dd MMM yyyy}"/>
+       <asp:BoundField DataField="Invoice_Amount" HeaderText="Invoice Amount" DataFormatString="{0:N2}" />
+       
+       </Columns>
+       </asp:GridView>
+         </div>
+    </ContentTemplate>
+    </asp:UpdatePanel>
+
+    
+</asp:Content>
+

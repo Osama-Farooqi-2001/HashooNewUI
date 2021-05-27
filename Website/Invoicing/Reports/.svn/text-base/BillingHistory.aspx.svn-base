@@ -1,0 +1,130 @@
+<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false" CodeFile="BillingHistory.aspx.vb" Inherits="BillingHistory" Theme="blue"  %>
+<asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server"> 
+<center>
+<asp:UpdateProgress ID="UpdateProgress1"  runat="server">
+            <ProgressTemplate >
+               <div class="UpdateProgress1"  id="Div1" >
+                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
+                </div>
+            </ProgressTemplate>
+        </asp:UpdateProgress>
+    <table class="Table" id="Table2" cellSpacing="1" cellPadding="1" width="60%" align="center" border="0">
+        <tr>
+            <td colspan="4" class="tdCenter">
+                
+             			<asp:label id="lblerror" runat="server" CssClass="error" Visible="false"></asp:label>
+                
+            </td>
+        </tr>
+         <tr>
+             <td colspan="4"  style="text-align:center" class="tdHeader" >
+                 <span style="font-size: 10pt">Billing History</span></td>         
+        </tr>  
+        <tr></tr>
+        <tr>
+            <td class="tdRight">IGR Transaction ID</td>
+            <td  class ="tdLeft" style="width: 30%">
+                <asp:UpdatePanel id="UpdatePanel001" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtIGRTransactionID" runat="server" Width="130px" CssClass="textBoxLeft"></asp:TextBox> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+            <td class="tdLeft">
+              <asp:UpdatePanel id="UpdatePanel002" runat="server">
+                    <contenttemplate>
+                        <asp:Button id="btnSearch" runat="server" CssClass="button" Text="View"></asp:Button> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+        <tr>
+            <td class="tdRight">Link</td>
+            <td class ="tdLeft" colspan="2" >
+                <asp:UpdatePanel id="UpdatePanel000001" runat="server">
+                    <contenttemplate>
+                        <asp:TextBox id="txtLinkName" runat="server" Width="400px" CssClass="textBoxLeft" ReadOnly="True"></asp:TextBox> 
+                    </contenttemplate>
+                </asp:UpdatePanel>
+            </td>
+        </tr>
+  </table>
+  <br />
+    <table class="Table2" id="Table1" cellSpacing="1" cellPadding="1" width="98%" align="center" border="0">
+        
+  <tr>
+   <td align="center" style="text-align: center"> 
+    <div class="bigscroll">
+<asp:UpdatePanel id="UpdatePanel008" runat="server">
+                  <contenttemplate>
+<asp:GridView SkinID="subgrid" id="gvEquipmentRentalDetail" runat="server" Width="100%" CssClass="tdCenter" Caption="Equipment Rental Detail"  AutoGenerateColumns="false" AutoGenerateSelectButton="false" CellPadding="4" DataKeyNames="SRI_Invoice_No" ShowFooter="True" >
+<Columns>
+<asp:BoundField DataField="SNO" HeaderText="S.No." ItemStyle-HorizontalAlign="Right"></asp:BoundField>
+<asp:BoundField DataField="SRI_Invoice_No" HeaderText="Invoice No."></asp:BoundField>
+<asp:BoundField DataField="SIS_Invoice_No" HeaderText="Invoice Source No."></asp:BoundField>
+<asp:BoundField DataField="Duration" HeaderText="Duration"></asp:BoundField>
+<asp:BoundField DataField="Rental_Invoice_Start_Date" DataFormatString="{0:dd/MM/yyyy}" HeaderText="Invoice From Date" HtmlEncode="False"></asp:BoundField>
+<asp:BoundField DataField="Rental_Invoice_End_Date" DataFormatString="{0:dd/MM/yyyy}" HeaderText="Invoice To Date" HtmlEncode="False"></asp:BoundField>
+<asp:BoundField DataField="Rent_Amount" DataFormatString="{0:N}" HeaderText="Rent Amount" HtmlEncode="False"></asp:BoundField>
+<asp:TemplateField HeaderText="Total Rent Amount">
+<ItemTemplate>
+                       <%#String.Format("{0:N}", Container.DataItem("Total_Rent_Amount"))%> 
+</ItemTemplate>
+<FooterTemplate>
+                       <%#String.Format("{0:N}", ViewState("Total_Equip_Rental")) %> 
+</FooterTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+</asp:UpdatePanel>
+</div>
+    
+   </td>
+  </tr> 
+ </table>
+ 
+ <br />
+  
+  <table width="98%" align="center">
+   <tr> 
+    <td  align="center" width="100%">
+    <div class="bigscroll">
+        <asp:UpdatePanel id="UpdatePanel16000" runat="server">
+            <contenttemplate>
+<asp:GridView SkinID="subgrid" id="gvServiceRentalDetail" runat="server" Width="100%" CssClass="tdCenter" Caption="Service Detail" AlternatingRowStyle-HorizontalAlign="justify" AutoGenerateColumns="false" AutoGenerateSelectButton="false" CellPadding="4" DataKeyNames="SRI_Invoice_No" ShowFooter="True">
+<Columns>
+<asp:BoundField DataField="SNO" HeaderText="S.No."></asp:BoundField>
+<asp:BoundField DataField="SRI_Invoice_No" HeaderText="Invoice No."></asp:BoundField>
+<asp:BoundField DataField="SIS_Invoice_No" HeaderText="Invoice Soruce No."></asp:BoundField>
+<asp:BoundField DataField="Other_Service_Name" HeaderText="Other Service"></asp:BoundField>
+<asp:BoundField DataField="Duration" HeaderText="Duration"></asp:BoundField>
+<asp:BoundField DataField="Service_Invoice_Start_Date" DataFormatString="{0:dd/MM/yyyy}" HeaderText="Invoice From Date" HtmlEncode="False"></asp:BoundField>
+<asp:BoundField DataField="Service_Invoice_End_Date" DataFormatString="{0:dd/MM/yyyy}" HeaderText="Invoice To Date" HtmlEncode="False"></asp:BoundField>
+<asp:BoundField DataField="Service_Amount" DataFormatString="{0:N}" HeaderText="Service Amount" HtmlEncode="False"></asp:BoundField>
+<asp:TemplateField HeaderText="Total Service Amount">
+<ItemTemplate>
+                       <%#String.Format("{0:N}", Container.DataItem("Total_Service_Amount"))%> 
+</ItemTemplate>
+<FooterTemplate>
+                       <%#String.Format("{0:N}", ViewState("Total_Service_Rental"))%> 
+</FooterTemplate>
+</asp:TemplateField>
+</Columns>
+</asp:GridView> 
+</contenttemplate>
+</asp:UpdatePanel>
+</div>
+   </td>
+  </tr>
+  
+   <tr>
+    <td class="tdRight" style="width: 60%">
+    </td>
+    
+  </tr>
+</table>
+
+</center>
+
+</asp:Content>

@@ -1,0 +1,365 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using Security.SecurityDAL;
+//using Procurement_Lib.BLL;
+using InventoryData.BLL;
+using Security.SecurityBOL;
+using Modules.Common;
+using System.Data;
+using System.IO;
+using Inventory.InventoryBOL;
+
+public partial class ReceiptReport : System.Web.UI.Page
+{
+    #region "Declaration"
+    int SOListID = 329;
+    private Receipt_Detail CBO;
+    #endregion
+
+    #region "Procedure"
+
+    public DataTable UserRights
+    {
+        get
+        {
+            return (DataTable)ViewState["UserRights"];
+        }
+        set
+        {
+            ViewState["UserRights"] = value;
+        }
+    }
+    private void LoadStartUpData()
+    {
+        Result rst = CBO.GetReceiptList();
+
+        ddlProperty.DataSource = rst.ResultSet.Tables[0];
+        ddlProperty.DataValueField = "Branch_ID";
+        ddlProperty.DataTextField = "Branch_Name";
+        ddlProperty.DataBind();
+        ddlProperty.Items.Insert(0, new ListItem("All", "-1"));
+        HttpContext.Current.Session["ReceiptList"] = rst.ResultSet.Tables[1];
+
+
+        ddlReceiptType.DataSource = rst.ResultSet.Tables[2];
+        ddlReceiptType.DataValueField = "Form_ID";
+        ddlReceiptType.DataTextField = "Name";
+        ddlReceiptType.DataBind();
+        ddlReceiptType.Items.Insert(0, new ListItem("All", "-1"));
+
+
+
+        ddlStore.DataSource = rst.ResultSet.Tables[3];
+        ddlStore.DataValueField = "id";
+        ddlStore.DataTextField = "name";
+        ddlStore.DataBind();
+        ddlStore.Items.Insert(0, new ListItem("All", "-1"));
+        fillddlOriginType();
+
+        HttpContext.Current.Session["UserName"] = rst.ResultSet.Tables[4];
+        HttpContext.Current.Session["PurchaseOrder"] = rst.ResultSet.Tables[5];
+        HttpContext.Current.Session["ItemALL"] = rst.ResultSet.Tables[6];
+        fillddlRootCategoryID();
+
+    }
+
+    private void fillddlOriginType()
+    {
+      //  DataTable dt = null;
+        AppUtility.setConfig();
+
+        DataSet dt = (DataSet)HttpContext.Current.Session["DSOriginType"]; 
+        ddlOriginType.DataSource = dt;
+        ddlOriginType.DataTextField = "Name";
+        ddlOriginType.DataValueField = "id";
+        ddlOriginType.DataBind();
+        ddlOriginType.Items.Insert(0, new ListItem("All", "-1"));
+         
+
+    }
+    private void fillGVList()
+    {
+        try
+        {
+            string sDate, eDate = string.Empty;
+
+
+            if ((this.txtFromDate.Text.Trim() != String.Empty))
+            {
+                try
+                {
+
+                    sDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid From Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+            }
+            else
+            {
+                sDate = string.Empty;
+            }
+
+            if ((this.txtToDate.Text.Trim() != String.Empty))
+            {
+                try
+                {
+
+                    eDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid To Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+
+            }
+            else
+            {
+                eDate = string.Empty;
+            }
+
+
+        }
+        catch (Exception ex)
+        {
+
+            this.LblError.Text = ex.Message.ToString();
+            this.LblError.Visible = true;
+            return;
+        }
+
+    }
+
+    #endregion
+
+    #region "Events"
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        CBO = new Receipt_Detail();
+        if (!Page.IsPostBack)
+        {
+
+            if (UserRights == null)
+            {
+                LoginBusinessObject userBO = new LoginBusinessObject();
+                Result rst = userBO.GetUserRightByForm(User.Identity.Name, SOListID);
+                if ((bool)rst.IsSuccessful)
+                {
+                    if (rst.ResultSet.Tables[0].Rows.Count > 0)
+                    {
+                        UserRights = rst.ResultSet.Tables[0];
+                    }
+                    else
+                    {
+                        Alert.Show("You aren't allowed to access the page!");
+                        Response.Redirect("../default.aspx", true);
+                    }
+                }
+            }
+
+            if (UtilityMethods.IsRightAllowed(UserRights, SOListID, "CanView") == false)
+            {
+                Response.Redirect("../default.aspx", true);
+            }
+            LoadStartUpData();
+        }
+    }
+    protected void btnSearch_Click(object sender, EventArgs e)
+    {
+        this.fillGVList();
+    }
+    protected void btnExcel_Click(object sender, ImageClickEventArgs e)
+    {
+        GridViewExportUtil.Export("PurchaseRequestHistoryReport.xls", this.gvReport);
+    }
+    private void fillddlRootCategoryID()
+    {
+        Result rst = CBO.GetCategoryData(0);
+        if ((Convert.ToBoolean(rst.IsSuccessful) == true))
+        {
+            this.ddlRootCategoryID.Items.Clear();
+            this.ddlRootCategoryID.Items.Add(new ListItem("< All >", "0"));
+            foreach (DataRow dr in rst.ResultSet.Tables[0].Rows)
+            {
+                string name = dr["CategoryData"].ToString().Split('|')[1];
+                if ((dr["CategoryData"].ToString().Split('|')[2].Trim() != String.Empty))
+                {
+                    name = string.Concat(name, " [", dr["Category_Code"], "]");
+                }
+                string S = new string('-', (((Convert.ToInt32(dr["Depth"]) - 1) * 6)));
+                ddlRootCategoryID.Items.Add(new ListItem(string.Concat(S, '»', " ", name).ToString(), dr["Category_ID"].ToString()));
+            }
+
+        }
+        else
+        {
+            this.LblError.Text = rst.Message.ToString();
+        }
+
+    }
+
+    #endregion
+
+    #region "WebServices"
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetReceiptIDList(string prefixText, int count)
+    {
+
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["ReceiptList"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Transaction_ID LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Transaction_ID ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Transaction_ID"].ToString(), dvr["Transaction_ID"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetUserList(string prefixText, int count)
+    {
+
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["UserName"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "UserName LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "UserName ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["UserName"].ToString(), dvr["UserName"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetPurchaseOrderList(string prefixText, int count)
+    {
+
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["PurchaseOrder"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Transaction_ID LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Transaction_ID ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Transaction_ID"].ToString(), dvr["Transaction_ID"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetAllItemList(string prefixText, int count)
+    {
+
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["ItemALL"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Name like  '%" + prefixText + "%' OR Item_ID Like '%" + prefixText + "%'";
+            dv.Sort = "Name ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Item_ID"].ToString() + " | " + dvr["Name"].ToString(), dvr["Item_ID"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+    #endregion
+    protected void ddlProperty_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        Result rst = CBO.GetReceiptAutoBind(Convert.ToInt32(ddlProperty.SelectedValue));
+        HttpContext.Current.Session["ReceiptList"] = rst.ResultSet.Tables[0];
+        HttpContext.Current.Session["UserName"] = rst.ResultSet.Tables[1];
+        HttpContext.Current.Session["PurchaseOrder"] = rst.ResultSet.Tables[2];
+        HttpContext.Current.Session["ItemALL"] = rst.ResultSet.Tables[3];
+    }
+}
+
+
+
+   

@@ -1,0 +1,517 @@
+﻿Imports System.Web
+Imports System.Web.Services
+Imports System.Web.Services.Protocols
+
+Imports ProfileManagementTejari
+Imports .Security.SecurityBOL
+Imports System.Data.SqlTypes
+Imports Modules.Common
+Imports System.Data
+
+Imports HRMS.Data.BLL
+Imports HRMS.Data
+Imports .HumanResource.HumanResourceBOL
+
+
+' To allow this Web Service to be called from script, using ASP.NET AJAX, uncomment the following line.
+' <System.Web.Script.Services.ScriptService()> _
+<WebService(Namespace:="http://tempuri.org/")> _
+<WebServiceBinding(ConformsTo:=WsiProfiles.BasicProfile1_1)> _
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
+Public Class WebService
+     Inherits System.Web.Services.WebService
+
+    <WebMethod()> _
+    Public Function HelloWorld() As Boolean
+        ''Return "Hello World"
+
+
+        Dim _ReturnValue(), _RetVal As String
+        Dim client As New ProfileManagementClient
+        Dim ProfileRequest As New ExportProfilesRequest
+        Dim ExportProfilesPagedRequest As New ExportProfilesPagedRequest
+        Dim ExportProfilesRequestA As New ExportProfilesRequest
+        Dim exportprofileresponseA As New ExportProfilesResponse
+        Dim str As String
+        Dim exportprofilepagedresponse As New ExportProfilesPagedResponse
+        Dim componentfilter(1) As ExportProfilesPagedRequestComponentFilter
+        ''componentfilter(0) = ExportProfilesPagedRequestComponentFilter.MASTER
+        componentfilter(1) = ExportProfilesPagedRequestComponentFilter.USER
+        Dim ConditionFilter1, ConditionFilter2, ConditionFilter3 As New ConditionFilter
+        Dim deConditionFilter1 As New DeConditionFilter
+        Dim deConditionFilter(0) As DeConditionFilter
+        ''Dim ConditionFilter(1) As ConditionFilter
+        Dim ConditionFilter(2) As ConditionFilter
+
+
+        'ConditionFilter1.name = "TYPE"
+        'ConditionFilter1.value = "SELLER"
+        ' ''''SELLER(for supplier), BUYER, GURU(for sub-users)
+        'ConditionFilter2.name = "LASTMODTIME"
+        ' ''''ConditionFilter2.value = Now.ToString("yyyy-MM-dd'T'HH:mm:ss")
+        'ConditionFilter2.value = "20140912"
+        ' ''''ConditionFilter2.value = System.DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", System.Globalization.CultureInfo.InvariantCulture)
+        'deConditionFilter1.key = "bravoId"
+        ' ''''deConditionFilter1.key = "userAlias"
+        'Dim strDataFilter(0) As String
+        'strDataFilter(0) = "819"
+        ' ''''strDataFilter(0) = "adminaccount"
+        'deConditionFilter1.operator = "EQUAL"
+        'deConditionFilter1.values = strDataFilter
+        ' ''''deConditionFilter(0) = deConditionFilter1
+        'ConditionFilter(0) = ConditionFilter1
+        ' ''''ConditionFilter(1) = ConditionFilter2
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        deConditionFilter1.key = "bravoId"
+        ''deConditionFilter1.key = "userAlias"
+        Dim strDataFilter(0) As String
+        strDataFilter(0) = "819"
+        ''strDataFilter(0) = "adminaccount"
+        deConditionFilter1.operator = "EQUAL"
+        deConditionFilter1.values = strDataFilter
+        'deConditionFilter(0) = deConditionFilter1
+        ''ConditionFilter(1) = ConditionFilter2
+
+        componentfilter(0) = ExportProfilesPagedRequestComponentFilter.MASTER
+
+        ConditionFilter1.name = "TYPE"
+        ConditionFilter1.value = "SELLER"
+        ''ConditionFilter1.value = "GURU"
+
+        ConditionFilter2.name = "STATUS"
+        ConditionFilter2.value = "ENABLED"
+
+        ConditionFilter3.name = "LASTMODTIME"
+        ConditionFilter3.value = "2014-10-02 00:000:00.000 +0200"
+
+        ConditionFilter(0) = ConditionFilter1
+        ConditionFilter(1) = ConditionFilter2
+        ConditionFilter(2) = ConditionFilter3
+
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+
+        Dim rec As Integer
+        'Dim BranchId As Long
+        'Dim DeptId As Long
+        'Dim DeptDetailID As Long
+
+        'Dim CompBLL As MasterCompanyBranchBO
+        'CompBLL = New MasterCompanyBranchBO()
+
+
+        'Dim _myTableDeptID, _myTableBranchID As DataTable
+        ' '''' Department ID insert in setup Department
+        '_myTableDeptID = _objData.GetDeptID(exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).businessUnit)
+        'If _myTableDeptID.Rows.Count > 0 Then
+        '    DeptId = _myTableDeptID.Rows(0)(0)
+        '    ''Return False
+        'Else
+        '    Dim DeptMaster As New SetupDepartmentMaster()
+        '    DeptMaster.CompanyID = UserProfileInfo.GetProfile.CompanyID
+        '    DeptMaster.Name = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).businessUnit
+        '    ''If Not String.IsNullOrEmpty(ddlBusinessUnit.SelectedValue) Then
+        '    DeptMaster.BusinessUnitID = 1
+        '    ''End If
+        '    DeptMaster.COAID = ""
+        '    DeptMaster.MakeID = AppUtility.GetEmployeeID.ToString()
+        '    DeptMaster.MakeDate = DateTime.Now
+        '    DeptMaster.IsActive = chkIsActive.Checked
+        '    Dim objDept As New MasterDepartmentBO()
+        '    Dim result As Integer = objDept.InsertDepartment(DeptMaster)
+        '    If result = 0 Then
+        '        lblError.Text = "Error while saving department"
+        '        Exit Sub
+        '    Else
+        '        DeptId = DeptMaster.DepartmentID
+        '    End If
+        'End If
+
+
+        ' '''' Branch ID insert in setup Branch
+        '_myTableBranchID = _objData.GetBranchID(exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).division)
+        'If _myTableBranchID.Rows.Count > 0 Then
+        '    ''Return False
+        '    BranchId = _myTableBranchID.Rows(0)(0)
+        'Else
+        '    ''Return True
+        '    Dim BranchMaster As New SetupBranchMaster()
+        '    BranchMaster.BranchID = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).divisionId
+        '    ''If Not String.IsNullOrEmpty(txtBranchName.Text.Trim()) Then
+        '    BranchMaster.Branch_Name = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).division
+        '    ''End If
+        '    BranchMaster.Contact_PersonID1 = 2
+        '    BranchMaster.Contact_PersonID2 = 3
+        '    BranchMaster.Address1 = ""
+        '    BranchMaster.Address2 = ""
+        '    BranchMaster.PhoneNo = ""
+        '    BranchMaster.MobileNo = ""
+        '    BranchMaster.FaxNo = ""
+        '    BranchMaster.PostalCode = ""
+        '    BranchMaster.Email = ""
+        '    BranchMaster.URL = ""
+        '    BranchMaster.COAID = ""
+        '    BranchMaster.RootBranchID = 0
+        '    BranchMaster.CompanyID = UserProfileInfo.GetProfile.CompanyID
+        '    BranchMaster.BranchType = ""
+        '    BranchMaster.CityID = 1
+        '    BranchMaster.IsActive = chkIsActive.Checked
+        '    BranchMaster.CreatedByID = AppUtility.GetEmployeeID.ToString()
+        '    BranchMaster.CreatedDate = DateTime.Now
+        '    Dim result As Long = CompBLL.InsertCompanyBranch(BranchMaster)
+        '    If result = 0 Then
+        '        lblError.Text = "Error while saving branch"
+        '        Exit Sub
+        '    Else
+        '        BranchId = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).divisionId
+        '    End If
+        'End If
+
+
+
+        'Dim rst As Result = _objData.GetDeptDetailID(DeptId, BranchId)
+        'If rst.IsSuccessful Then
+        '    If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+        '        DeptDetailID = rst.ResultSet.Tables(0).Rows(0)(0)
+        '    Else
+        '        Dim objDeptDetail As New SetupDepartmentDetails()
+        '        objDeptDetail.DepartmentID = DeptId
+        '        objDeptDetail.BranchID = BranchId
+        '        objDeptDetail.ContactPersonID1 = "TestContact"
+        '        objDeptDetail.ExtensionNo = ""
+        '        objDeptDetail.PhoneNo = ""
+        '        objDeptDetail.MobileNo = ""
+        '        objDeptDetail.FaxNo = ""
+        '        objDeptDetail.URL = ""
+        '        objDeptDetail.Email = ""
+        '        objDeptDetail.ContactPersonID2 = 1
+        '        objDeptDetail.CreatedByID = AppUtility.GetEmployeeID.ToString()
+        '        objDeptDetail.CreatedDate = DateTime.Now
+        '        objDeptDetail.IsActive = chkIsActive.Checked
+        '        objDeptDetail.Company_ID = UserProfileInfo.GetProfile.CompanyID
+        '        Try
+        '            Dim objDepartmentDetail As New MasterDepartmentDetailBO()
+        '            Dim result As Integer = objDepartmentDetail.InsertDeptDetailRecord(objDeptDetail)
+        '            If result > 0 Then
+        '                DeptDetailID = objDeptDetail.DepartmentDetailID
+        '                '' Dept Detail ID added successfully record
+        '            Else
+        '                lblError.Text = "Error Occured while saving Department detail!"
+        '            End If
+        '        Catch ex As Exception
+
+        '            lblError.Text = ex.Message
+        '        End Try
+        '    End If
+        'Else
+        '    lblError.Text = "Error "
+        '    Exit Sub
+        'End If
+
+
+        client.Open()
+        '''''
+        ExportProfilesPagedRequest.deConditionFilter = deConditionFilter
+        ExportProfilesPagedRequest.componentFilter = componentfilter
+        ExportProfilesPagedRequest.conditionFilter = ConditionFilter
+        ExportProfilesPagedRequest.startAt = 1
+        ''''''
+        exportprofilepagedresponse = client.ExportProfilesPaged(ExportProfilesPagedRequest)
+        '''''''''''''''''''''''''''''''''''''''''''''''''
+
+        Dim lst() As ReturnCompanyDataList
+        lst = exportprofilepagedresponse.returnCompanyData
+
+        'For index As Integer = 0 To exportprofilepagedresponse.returnCompanyData.Length - 1
+
+        '    CreateUserSupplier(exportprofilepagedresponse.returnCompanyData(2).returnCompanyInfo.userName, "Default1", exportprofilepagedresponse.returnCompanyData(2).returnCompanyInfo.companyName, txtEmail.Text, 1, 1)
+
+        '    If (getSupplier(exportprofilepagedresponse.returnCompanyData(0).returnCompanyInfo.companyName) = False) Then
+        '        lblError.Text = "Supplier already exists!"
+        '        Exit Sub
+        '    End If
+
+        '    _objData.SupplierName = exportprofilepagedresponse.returnCompanyData(index).returnCompanyInfo.companyName
+        '    _objData.ContactPerson1 = ""
+        '    _objData.Designation = ""
+        '    _objData.CNICNo = ""
+        '    _objData.ContactPerson2 = ""
+        '    _objData.Address1 = ""
+        '    _objData.Address2 = ""
+        '    _objData.Address3 = ""
+        '    _objData.CityID = 2
+        '    _objData.PhoneNo = ""
+        '    _objData.MobileNo = ""
+        '    _objData.FaxNo = ""
+        '    _objData.PostalCode = ""
+        '    _objData.Email = ""
+        '    _objData.BusinessNature = ""
+        '    _objData.SalesTaxNo = ""
+        '    _objData.NTRNo = ""
+        '    _objData.SupplierType = 1
+        '    _objData.TaxExempt = 0
+        '    _objData.TaxExemptCertificateNo = ""
+
+        '    '_objData.TaxExemptExpiryDate = IIf(Me.txtTEExpiryDate.Text.Trim = "", Nothing, GetDate(Me.txtTEExpiryDate.Text))
+        '    If Me.txtTEExpiryDate.Text = "" Then
+        '        _objData.TaxExemptExpiryDate = SqlDateTime.Null
+        '    Else
+        '        _objData.TaxExemptExpiryDate = GetDate(Me.txtTEExpiryDate.Text)
+        '    End If
+
+        '    _objData.URL = ""
+        '    _objData.COAID = ""
+        '    _objData.IsActive = 1
+
+        '    _objData.CreatedByID = User.Identity.Name
+        '    _objData.CreatedDate = DateTime.Now
+        '    _objData.SupplierCode = ""
+        '    _RetVal = _objData.InsertRecord()
+
+        '    _ReturnValue = _RetVal.Split(";")
+        '    If _ReturnValue(0) = "0" Then
+        '        lblError.Text = _ReturnValue(1)
+        '        Exit Sub
+        '    Else
+
+        '        Alert.Show(_ReturnValue(1))
+
+        '    End If
+        'Next
+
+        ''If CreateUser(txtUserID.Text, "Default1", lblFullName.Text, txtEmail.Text, Me.ddlCompany.SelectedValue, ckbIsActive.Checked) Then
+        '''''''''''''''''''''''''''''''
+
+        Dim BranchId As Long
+        Dim DeptId As Long
+        Dim DeptDetailID As Long
+
+        Dim CompBLL As MasterCompanyBranchBO
+        CompBLL = New MasterCompanyBranchBO()
+
+        Dim _myTableDeptID, _myTableBranchID As DataTable
+        Dim EmpBLL As EmployeePersonalBO
+        EmpBLL = New EmployeePersonalBO()
+        Dim objEmpCompany As New MasterEmployeeCompanySetupBO()
+        Dim EmployeeCompanyMaster As New SetupEmployeeCompanyMaster()
+        Dim empObj As New EmployeePersonalMaster()
+
+        Try
+
+            For indexEmp As Integer = 0 To exportprofilepagedresponse.returnCompanyData(0).returnSubUser.Length - 1
+
+                '''' Department ID insert in setup Department
+                '_myTableDeptID = _objData.GetDeptID(exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).businessUnit)
+                'If _myTableDeptID.Rows.Count > 0 Then
+                '    DeptId = _myTableDeptID.Rows(0)(0)
+                '    ''Return False
+                'Else
+                '    Dim DeptMaster As New SetupDepartmentMaster()
+                '    DeptMaster.CompanyID = UserProfileInfo.GetProfile.CompanyID
+                '    DeptMaster.Name = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).businessUnit
+                '    ''If Not String.IsNullOrEmpty(ddlBusinessUnit.SelectedValue) Then
+                '    DeptMaster.BusinessUnitID = 1
+                '    ''End If
+                '    DeptMaster.COAID = ""
+                '    DeptMaster.MakeID = AppUtility.GetEmployeeID.ToString()
+                '    DeptMaster.MakeDate = DateTime.Now
+                '    DeptMaster.IsActive = chkIsActive.Checked
+                '    Dim objDept As New MasterDepartmentBO()
+                '    Dim result1 As Integer = objDept.InsertDepartment(DeptMaster)
+                '    If result1 = 0 Then
+                '        lblError.Text = "Error while saving department"
+                '        Exit Sub
+                '    Else
+                '        DeptId = DeptMaster.DepartmentID
+                '    End If
+                'End If
+
+
+                ' '''' Branch ID insert in setup Branch
+                '_myTableBranchID = _objData.GetBranchID(exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).division)
+                'If _myTableBranchID.Rows.Count > 0 Then
+                '    ''Return False
+                '    BranchId = _myTableBranchID.Rows(0)(0)
+                'Else
+                '    ''Return True
+                '    Dim BranchMaster As New SetupBranchMaster()
+                '    BranchMaster.BranchID = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).divisionId
+                '    ''If Not String.IsNullOrEmpty(txtBranchName.Text.Trim()) Then
+                '    BranchMaster.Branch_Name = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).division
+                '    ''End If
+                '    BranchMaster.Contact_PersonID1 = 2
+                '    BranchMaster.Contact_PersonID2 = 3
+                '    BranchMaster.Address1 = ""
+                '    BranchMaster.Address2 = ""
+                '    BranchMaster.PhoneNo = ""
+                '    BranchMaster.MobileNo = ""
+                '    BranchMaster.FaxNo = ""
+                '    BranchMaster.PostalCode = ""
+                '    BranchMaster.Email = ""
+                '    BranchMaster.URL = ""
+                '    BranchMaster.COAID = ""
+                '    BranchMaster.RootBranchID = 0
+                '    BranchMaster.CompanyID = UserProfileInfo.GetProfile.CompanyID
+                '    BranchMaster.BranchType = ""
+                '    BranchMaster.CityID = 1
+                '    BranchMaster.IsActive = chkIsActive.Checked
+                '    BranchMaster.CreatedByID = AppUtility.GetEmployeeID.ToString()
+                '    BranchMaster.CreatedDate = DateTime.Now
+                '    Dim result3 As Long = CompBLL.InsertCompanyBranch(BranchMaster)
+                '    If result3 = 0 Then
+                '        lblError.Text = "Error while saving branch"
+                '        Exit Sub
+                '    Else
+                '        BranchId = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).divisionId
+                '    End If
+                'End If
+
+
+
+                'Dim rst As Result = _objData.GetDeptDetailID(DeptId, BranchId)
+                ''If rst.IsSuccessful Then
+                'If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                '    DeptDetailID = rst.ResultSet.Tables(0).Rows(0)(0)
+                'Else
+                '    Dim objDeptDetail As New SetupDepartmentDetails()
+                '    objDeptDetail.DepartmentID = DeptId
+                '    objDeptDetail.BranchID = BranchId
+                '    objDeptDetail.ContactPersonID1 = 2
+                '    objDeptDetail.ExtensionNo = ""
+                '    objDeptDetail.PhoneNo = ""
+                '    objDeptDetail.MobileNo = ""
+                '    objDeptDetail.FaxNo = ""
+                '    objDeptDetail.URL = ""
+                '    objDeptDetail.Email = ""
+                '    objDeptDetail.ContactPersonID2 = 1
+                '    objDeptDetail.CreatedByID = AppUtility.GetEmployeeID.ToString()
+                '    objDeptDetail.CreatedDate = DateTime.Now
+                '    objDeptDetail.IsActive = chkIsActive.Checked
+                '    objDeptDetail.Company_ID = UserProfileInfo.GetProfile.CompanyID
+                '    Try
+                '        Dim objDepartmentDetail As New MasterDepartmentDetailBO()
+                '        Dim result3 As Integer = objDepartmentDetail.InsertDeptDetailRecord(objDeptDetail)
+                '        If result3 > 0 Then
+                '            DeptDetailID = objDeptDetail.DepartmentDetailID
+                '            '' Dept Detail ID added successfully record
+                '        Else
+                '            lblError.Text = "Error Occured while saving Department detail!"
+                '        End If
+                '    Catch ex As Exception
+
+                '        lblError.Text = ex.Message
+                '    End Try
+                'End If
+                ''Else
+                ''    lblError.Text = "Error "
+                ''    Exit Sub
+                ''End If
+
+                ' ''insert in Membership
+                ' ''temp comment CreateUser(exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).login, "Default1", exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).surName, txtEmail.Text, 1, 1)
+
+                ' '' insert in Setup Employee Company Master 
+                'EmployeeCompanyMaster.CompanyID = UserProfileInfo.GetProfile.CompanyID
+                'EmployeeCompanyMaster.EmployeeID = 1
+                'EmployeeCompanyMaster.DepartmentDetailID = DeptDetailID
+                'EmployeeCompanyMaster.Designation = "test" '' rf
+                ' ''EmployeeCompanyMaster.GrossSalaryAmount = Convert.ToDecimal(txtGrossSalary.Text.Trim())
+                'EmployeeCompanyMaster.GrossSalaryAmount = 2000 ''rf
+                'EmployeeCompanyMaster.EffectiveDate = "05/05/2014" '' rf
+                'EmployeeCompanyMaster.EmploymentStatusID = 1 ''rf
+                ' ''If Not String.IsNullOrEmpty(ddlEmploymentLevel.SelectedValue) Then
+                'EmployeeCompanyMaster.GroupLevel = ""
+                ' ''End If
+                ' ''if (!string.IsNullOrEmpty(ddlEmploymentLevel.SelectedValue)) EmployeeCompanyMaster.EmploymentLevelID = Convert.ToInt64(ddlEmploymentLevel.SelectedValue);
+                'EmployeeCompanyMaster.CreatedByID = AppUtility.GetEmployeeID.ToString()
+                'EmployeeCompanyMaster.CreatedDate = DateTime.Now
+                'EmployeeCompanyMaster.IsActive = True
+
+
+                'Dim result2 As Integer = objEmpCompany.InsertEmployeeCompany(EmployeeCompanyMaster)
+                'If result2 = 0 Then
+                '    lblError.Text = "Error Occured while saving Setup Employee Company Master!"
+                '    Exit Sub
+                'End If
+
+                ' '' insert in Setup Employee Personal Master 
+                ' ''Dim splitChar(0) As String
+                ' ''splitChar(0) = " "
+                ' ''Dim words() As String = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(indexEmp).name.Split(splitChar, System.StringSplitOptions.None)
+                'empObj.CompanyID = UserProfileInfo.GetProfile.CompanyID
+                'Dim EmpID As Long = 1 ''dummy
+                'empObj.EmployeeID = 100002 ''dummy
+                'empObj.UserID = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).login
+                'empObj.FirstName = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).name
+                'empObj.LastName = "LastName"
+                'empObj.DOB = "05/05/1982"
+                'empObj.CNICNo = "123586"
+                'empObj.Gender = "M"
+                'empObj.City = "Karachi"
+                'empObj.Natioinality = ""
+                'empObj.Machine_Emp_ID = 2
+                'empObj.MiddleName = ""
+                'empObj.FatherName = ""
+                ' ''If Not String.IsNullOrEmpty(txtAddress1.Text.Trim()) Then
+                'empObj.Address1 = ""
+                ' ''End If
+                'empObj.Address2 = ""
+                'empObj.Country = ""
+                'empObj.PhoneNo = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).phoneNumber
+                'empObj.MobileNo = exportprofilepagedresponse.returnCompanyData(0).returnSubUser(4).mobilePhoneNumber
+                'empObj.PlaceOfBirth = ""
+                'empObj.BloodGroup = ""
+                'empObj.MaritalStatus = ""
+                'empObj.Email = ""
+                'empObj.PostalCode = ""
+                'empObj.RecuritmentID = ""
+                'empObj.PassportNo = ""
+                'empObj.NTNNo = ""
+                'empObj.EOBINo = ""
+                'empObj.IDMark = ""
+                'empObj.Religion = ""
+                'empObj.Disability = ""
+                'empObj.COAID = ""
+                'empObj.Comment = ""
+                'empObj.IsActive = chkIsActive.Checked
+                'empObj.IsExternalLoginAllowed = False
+                'empObj.CreatedByID = AppUtility.GetEmployeeID.ToString()
+                'empObj.CreatedDate = DateTime.Now
+                'empObj.Picture = ""
+                'Dim result As Long = EmpBLL.InsertEmployeePersonal(empObj)
+                'If result > 0 Then
+                '    lblError.Text = "Employee saved sssssss"
+                '    ''Exit Sub
+
+                'ElseIf result = 0 Then
+
+                '    lblError.Text = "Employee not saved"
+                '    Exit Sub
+
+                'End If
+            Next
+
+            Return True
+
+        Catch ex As Exception
+
+            'lblError.Text = ex.Message
+            'lblError.ForeColor = Drawing.Color.Red
+
+            Return False
+
+            Exit Function
+
+        End Try
+
+        rec = exportprofilepagedresponse.returnedRecords()
+        str = exportprofilepagedresponse.returnCode()
+
+        client.Close()
+
+
+    End Function
+
+End Class
