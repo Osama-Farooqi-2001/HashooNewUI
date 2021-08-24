@@ -483,7 +483,7 @@ public partial class PurchaseReturnReport : System.Web.UI.Page
                     dt.Columns.Remove("System_Activity_ID");
                     dt.Columns.Remove("System_Activity_ID1");
 
-                    GridViewExportUtil.Export(dt, "IssueNoteReport.xls");
+                    GridViewExportUtil.Export(dt, "PurchaseReturn.xls");
                 }
             }
         }

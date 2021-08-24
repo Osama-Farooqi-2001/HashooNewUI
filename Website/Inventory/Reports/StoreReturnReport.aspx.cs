@@ -460,7 +460,7 @@ public partial class StoreReturnReport : System.Web.UI.Page
                     rst.ResultSet.Tables[0].Columns.Remove("System_Activity_ID");
                     rst.ResultSet.Tables[0].Columns.Remove("System_Activity_ID1");
 
-                    GridViewExportUtil.Export(rst.ResultSet.Tables[0], "ReceiptReport.xls");
+                    GridViewExportUtil.Export(rst.ResultSet.Tables[0], "StoreReturn.xls");
                 }
             }
         }
