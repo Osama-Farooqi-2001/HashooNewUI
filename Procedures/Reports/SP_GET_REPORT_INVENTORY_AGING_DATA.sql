@@ -35,9 +35,9 @@ BEGIN
 DECLARE @FysStartDate DATETIME, @FysEndDate AS DATETIME, @BalQuantity AS money
 	
 	-- Get Fiscal Year Start And End Dates
-	SELECT @FysEndDate=End_Date,@FysStartDate = Start_Date FROM Setup_Financial_Year_Master
-	WHERE @ToDate BETWEEN Start_Date AND End_Date
 
+	SET @FysStartDate	= DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@FromDate,Getdate())) , 0) 
+SET @FysEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@FromDate,Getdate())), 0)))
 
 
 DECLARE 
@@ -50,11 +50,11 @@ DECLARE
 		1 = 1
 		AND Form_Id = 343
 				
-				;WITH GetFinancialYearQuantityData AS (		SELECT Sum(Balance_Quantity) as Balance_Quantity,fyb.Item_ID,fyb.Warehouse_ID 
-															FROM dbo.Financial_Year_Balance  fyb															
-															WHERE Balance_Date BETWEEN @FysStartDate AND @FysEndDate	
+					;WITH GetFinancialYearQuantityData AS (	SELECT Sum(Balance_Quantity) as Balance_Quantity,fyb.Item_ID,fyb.Warehouse_ID ,Unit_Price
+															FROM dbo.MONTHLY_STOCK_DETAIL_BY_PROPERTY  fyb															
+															WHERE Convert(Date,Balance_Date) BETWEEN @FysStartDate AND @FysEndDate
 															AND (fyb.Property_ID = @Property_ID OR @Property_ID = -1)
-															Group by fyb.Item_ID,fyb.Warehouse_ID
+															Group by fyb.Item_ID,fyb.Warehouse_ID,Unit_Price
 													  )
 
 				,GetCurrentBalanceQuantity AS (		SELECT SUM(Receive_Quantity) as Receive_Quantity   , SUM(Issue_Quantity)  Issue_Quantity,cb.Item_ID,cb.Warehouse_ID -- Get Stock Value
@@ -121,8 +121,8 @@ DECLARE
 										ISIM.Item_ID AS Article_ID,
 										SBM.Branch_Name,
 										ISIM.Name AS Items,
-										(ISNULL(gfy.Balance_Quantity ,0) + ISNULL(dd.Receive_Quantity,0)) - ISNULL(dd.Issue_Quantity,0) AS Closing_Stock,
-										Round(CP.Total_Price / (Case When CP.Total_Quantity = 0 Then 1 Else CP.Total_Quantity  End) ,2) as Stock_Price,
+										CAST((ISNULL(gfy.Balance_Quantity ,0)) AS DECIMAL(18,2))AS Closing_Stock,
+										ISNULL(gfy.Unit_Price,0) AS  Stock_Price,
 										(ISNULL(RD.Quantity, 0) + ISNULL(Tolerance_Quantity, 0) - ISNULL(Rejected_Qty, 0)) AS RecQty,
 										((ISNULL(RD.Quantity, 0) + ISNULL(Tolerance_Quantity, 0) - ISNULL(Rejected_Qty, 0)) * ISNULL(RD.Unit_Price, 0)) AS RecTotal
 										,RM.Transaction_ID AS Receipt_ID

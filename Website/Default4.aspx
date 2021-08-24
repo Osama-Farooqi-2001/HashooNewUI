@@ -111,14 +111,7 @@
                                         </asp:HyperLink>
                                     </ItemTemplate>
                                 </asp:TemplateField>
-                                <%-- <asp:BoundField HeaderText="Pending for Action" DataField="Count" ItemStyle-HorizontalAlign="Center" />--%>
-                                <%--<asp:TemplateField HeaderText="Submitted to Approval">
-                                                    <ItemTemplate>
-                                                <asp:HyperLink ID="hlnkPreparedByTrans" runat="server"  NavigateUrl="#" Text='<%# Eval("Prepared_Count") %>'
-                                                            Target="_blank">
-                                                 </asp:HyperLink>
-                                                            </ItemTemplate>
-                                                </asp:TemplateField>--%>
+                                 
                                 <asp:TemplateField HeaderText="Pending Next Level Action">
                                     <ItemTemplate>
                                         <asp:HyperLink ID="hlnkNextLevelActionTrans" runat="server" NavigateUrl="#" Text='<%# Eval("Pending_Next_Level_Action") %>'

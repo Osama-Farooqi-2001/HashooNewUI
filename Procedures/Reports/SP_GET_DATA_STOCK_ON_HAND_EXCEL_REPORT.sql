@@ -78,15 +78,15 @@ END
 													SELECT
 													SUM(ID.Quantity) AS PurchaseReturnQty
 												,	ID.Item_ID
-												,	IM.Receipt_Transaction_ID
+												--,	IM.Receipt_Transaction_ID
 												,	SUM(ID.Quantity * ID.UnitPrice) AS PurchaseReturnTotal
 													FROM ISSUE_DETAIL ID
 													INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = ID.Transaction_ID
 													INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = ID.Item_ID
 													LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 													INNER JOIN setup_warehouse_master swm ON swm.Warehouse_ID = IM.Warehouse_ID	
-													INNER JOIN RECEIPT_MASTER RM ON RM.Transaction_ID = IM.Receipt_Transaction_ID
-													INNER JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID
+													LEFT JOIN RECEIPT_MASTER RM ON RM.Transaction_ID = IM.Receipt_Transaction_ID
+													LEFT JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID
 													WHERE 1=1
 													AND CONVERT(DATE,IM.Issue_Date) BETWEEN convert(date, @MonthStartDate) AND convert(date, @MOnthendDate)
 													AND (IM.Document_ID = 7)
@@ -94,7 +94,7 @@ END
 													AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 													AND (IM.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
 													AND (IM.Branch_ID = @Property_ID OR @Property_ID = -1)
-													GROUP BY ID.Item_ID, IM.Receipt_Transaction_ID
+													GROUP BY ID.Item_ID--, IM.Receipt_Transaction_ID
 
 												)
 		, StoreReturnQty	 AS
@@ -107,7 +107,7 @@ END
 									INNER JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
 									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID
 									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
-									INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = RM.Issue_Note_Transaction_ID									
+									LEFT JOIN ISSUE_MASTER IM ON IM.Transaction_ID = RM.Issue_Note_Transaction_ID									
 									WHERE 1=1
 									AND (RM.DocumentTR_ID = 'Store Return')									
 									AND (RM.Origin_Type = 'D')

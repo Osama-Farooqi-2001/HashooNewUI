@@ -219,7 +219,7 @@ Partial Class MasterHome
         Try
             If AppUtility.SelectedCompanyID = 1 Then
                 HyperLink1.Visible = True
-                Image1.ImageUrl = "~/Images/newImageAssets/layout_01.jpg"
+                Image1.ImageUrl = "~/Images/newImageAssets/layout_01.png"
 
             Else
                 'HyperLink2.Visible = False

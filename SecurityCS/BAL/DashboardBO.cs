@@ -74,6 +74,11 @@ namespace SecurityCS.BAL
             return DBDO.Get_PO_List_MY_PENDING_PO_FOR_SUPPLIER( _UserID);
         }
 
+        public Result Get_BPO_List_MY_PENDING_BPO_FOR_SUPPLIER(string _UserID)
+        {
+            return DBDO.Get_BPO_List_MY_PENDING_BPO_FOR_SUPPLIER(_UserID);
+        }
+
         public Result SP_DASHBOARD_PENDING_COUNT_GET_DATA_VENDOR(string _UserID)
         {
             return DBDO.SP_DASHBOARD_PENDING_COUNT_GET_DATA_VENDOR(_UserID);

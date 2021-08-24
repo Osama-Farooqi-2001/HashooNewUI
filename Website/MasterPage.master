@@ -46,7 +46,7 @@
                 </div>
             </ProgressTemplate>
         </asp:UpdateProgress>
-        <div id="AHMenuContainer">
+        <div id="AHMenuContainer" style="background:#35465C">
             <div id="AHTopLeftLogo">
                 <asp:HyperLink
                     ID="HyperLink1" 
@@ -74,7 +74,7 @@
                             RenderingMode="List"
                             CssClass="AHMenu"
                             SkipLinkText=""
-                            DisappearAfter="1">
+                            DisappearAfter="1"  >
                             <LevelSubMenuStyles>
                                 <asp:SubMenuStyle CssClass="AHlevel1" />
                                 <asp:SubMenuStyle CssClass="AHlevel2" />
@@ -82,7 +82,7 @@
                                 <asp:SubMenuStyle CssClass="AHlevel4 AHlevel4StyleList" />
                             </LevelSubMenuStyles>
                             <LevelMenuItemStyles>
-                                <asp:MenuItemStyle CssClass="AHlevel1Style" />
+                                <asp:MenuItemStyle  CssClass="AHlevel1Style" />
                                 <asp:MenuItemStyle CssClass="AHlevel2Style AHlevel2Special" />
                                 <asp:MenuItemStyle CssClass="AHlevel3Style" />
                                 <asp:MenuItemStyle CssClass="AHlevel4Style" />

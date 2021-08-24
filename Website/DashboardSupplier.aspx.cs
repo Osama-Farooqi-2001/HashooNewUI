@@ -102,22 +102,12 @@ public partial class DashboardSupplier : System.Web.UI.Page
         this.PendingAction();
 
         HttpContext.Current.Session["Transactions"] = rst1.ResultSet.Tables[2];
-
-        //this.GridView2.DataSource = rst1.ResultSet.Tables[0];
-        //this.GridView2.DataBind();
-
-        //this.GridView3.DataSource = rst1.ResultSet.Tables[0];
-        //this.GridView3.DataBind();
-
-        //this.GridView2.DataSource = rst.ResultSet.Tables[0];
-        //this.GridView2.DataBind();
     }
     #endregion
 
     #region "Events"
     protected void Page_Init(object sender, System.EventArgs e)
     {
-
         try
         {
             if (Request.QueryString["p"] != null & !User.Identity.IsAuthenticated)
@@ -129,8 +119,6 @@ public partial class DashboardSupplier : System.Web.UI.Page
             {
                 Response.Redirect("Login.aspx");
             }
-
-
         }
         catch (Exception ex)
         {
@@ -293,6 +281,25 @@ public partial class DashboardSupplier : System.Web.UI.Page
                     hlnkNextLevelActionTrans.NavigateUrl = "~/Invoicing/Transaction/SalesTaxInvoicelist.aspx?Status=NextLevelAction";
                 }
 
+            }
+
+            if (Session["UserType"] == "S")
+            {
+                if (hlnk.Text == "Blanket Purchase Order")
+                {
+                    Count.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=VendorPending";
+                    hlnkNextLevelActionTrans.Visible = false;
+                    hlnkCompletedOnPreparedByTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=VendorResolved";
+                }
+            }
+            else
+            {
+                if (hlnk.Text == "Blanket Purchase Order")
+                {
+                    Count.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx";
+                    hlnkNextLevelActionTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=NextLevelAction";
+                    hlnkCompletedOnPreparedByTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=Completed";
+                }
             }
 
             var FormID = Convert.ToInt16(DataBinder.Eval(e.Row.DataItem, "Form_ID").ToString());
@@ -471,6 +478,36 @@ public partial class DashboardSupplier : System.Web.UI.Page
         this.Section7.Style["display"] = "block";
     }
 
+    protected void btnBPO_Click(object sender, EventArgs e)
+    {
+        PendingBPOs();
+    }
+
+    private void PendingBPOs()
+    {
+        this.SectionBPO.Visible = true;
+        Result rst4 = this.DBBO.Get_BPO_List_MY_PENDING_BPO_FOR_SUPPLIER(User.Identity.Name);
+
+        if ((bool)rst4.IsSuccessful)
+        {
+            this.MyPendingBPO.DataSource = rst4.ResultSet.Tables[0];
+            this.MyPendingBPO.DataBind();
+        }
+        else
+        {
+            this.MyPendingBPO.DataSource = null;
+            this.MyPendingBPO.DataBind();
+        }
+        this.Section1.Style["display"] = "none";
+        this.Section2.Style["display"] = "none";
+        this.Section3.Style["display"] = "none";
+        this.Section4.Style["display"] = "none";
+        this.Section5.Style["display"] = "none";
+        this.Section6.Style["display"] = "none";
+        this.Section7.Style["display"] = "none";
+        this.SectionBPO.Style["display"] = "block";
+    }
+
     #endregion
 
     #region WebMethods
@@ -531,6 +568,7 @@ public partial class DashboardSupplier : System.Web.UI.Page
     //    return data;
     //}
     #endregion
+
 }
 public class itemsSupplier
 {

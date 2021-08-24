@@ -174,6 +174,7 @@ span.inputWidthIcon {
 	font-style: italic;
 }
  
+
     
 /* STRUCTURE ELEMENTS
 ========================================================================================================================*/
@@ -294,6 +295,8 @@ span.inputWidthIcon {
 .form_answer>a:hover {
 	text-decoration: underline;}
 
+
+
 /*VERIFICARE UTILIZZO 
 .form_answer > div:not(.dijit) {
     display: inline;
@@ -404,7 +407,7 @@ html.dj_ie9 .formResponseBtn a {  background: #f5f8fc; } /* IE9 */
     border: 1px solid #53759a !important;
     color: #fff !important;}
 .btn_Blue img{ display:none;}
-
+.btn_Color Color{ background:#35465C;}
 /* provare a controllare se riusciamo ad eliminare sta classe qui sopra*/
 
 /*TODO: bottone blu important per le tabelle*/

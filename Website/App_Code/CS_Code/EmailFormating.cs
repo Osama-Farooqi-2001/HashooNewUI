@@ -325,6 +325,36 @@ public class EmailFormating
             body = body.Replace("{Statement_16}", statments[16] == string.Empty ? "" : statments[16]);
            
         }
+
+        if (FormIndex == 12) // For BPO
+        {
+            using (StreamReader reader = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailPage/BPO.html")))
+            {
+                body = reader.ReadToEnd();
+            }
+            body = body.Replace("{Statement_0}", statments[0] == string.Empty ? "" : statments[0]);
+            body = body.Replace("{Statement_1}", statments[1] == string.Empty ? "" : statments[1]);
+            body = body.Replace("{Statement_2}", statments[2] == string.Empty ? "" : statments[2]);
+            body = body.Replace("{Statement_3}", statments[3] == string.Empty ? "" : statments[3]);
+            body = body.Replace("{Statement_4}", statments[4] == string.Empty ? "" : statments[4]);
+            body = body.Replace("{Statement_5}", statments[5] == string.Empty ? "" : statments[5]);
+            body = body.Replace("{Statement_6}", statments[6] == string.Empty ? "" : statments[6]);
+            body = body.Replace("{Statement_7}", statments[7] == string.Empty ? "" : statments[7]);
+            body = body.Replace("{Statement_8}", statments[8] == string.Empty ? "" : statments[8]);
+            body = body.Replace("{Statement_9}", statments[9] == string.Empty ? "" : statments[9]);
+            body = body.Replace("{Statement_10}", statments[10] == string.Empty ? "" : statments[10]);
+            body = body.Replace("{Statement_11}", statments[9] == string.Empty ? "" : statments[11]);
+            body = body.Replace("{Statement_12}", statments[12] == string.Empty ? "" : statments[12]);
+            body = body.Replace("{Statement_13}", statments[13] == string.Empty ? "" : statments[13]);
+            body = body.Replace("{Statement_14}", statments[14] == string.Empty ? "" : statments[14]);
+            body = body.Replace("{Statement_15}", statments[15] == string.Empty ? "" : statments[15]);
+            body = body.Replace("{Statement_16}", statments[16] == string.Empty ? "" : statments[16]);
+            body = body.Replace("{Statement_17}", statments[17] == string.Empty ? "" : statments[17]);
+            body = body.Replace("{Statement_18}", statments[18] == string.Empty ? "" : statments[18]);
+            body = body.Replace("{Statement_19}", statments[19] == string.Empty ? "" : statments[19]);
+            body = body.Replace("{Statement_20}", statments[20] == string.Empty ? "" : statments[20]);
+
+        }
          
         return body;
     }

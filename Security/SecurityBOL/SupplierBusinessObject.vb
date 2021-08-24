@@ -411,7 +411,7 @@ Public Class SupplierBusinessObject
 
 #Region "Procedure"
 
-    Public Function InsertRecord(ByVal dtDeliveryLocation As DataTable) As String
+    Public Function InsertRecord(ByVal dtDeliveryLocation As DataTable, ByVal dtDistributor As DataTable) As String
         Dim data As New ArrayList
         Dim _RetVal As String
         Dim objCommand As New SqlCommand
@@ -456,7 +456,7 @@ Public Class SupplierBusinessObject
                 dtDeliveryLocation.Rows.Clear()
                 dtDeliveryLocation.AcceptChanges()
             End If
-            _RetVal = supplierDO.InsertRecord(data, dtDeliveryLocation)
+            _RetVal = supplierDO.InsertRecord(data, dtDeliveryLocation, dtDistributor)
 
             Return _RetVal
 
@@ -468,7 +468,7 @@ Public Class SupplierBusinessObject
 
     End Function
 
-    Public Function UpdateRecord(ByVal dtDeliveryLocation As DataTable) As String
+    Public Function UpdateRecord(ByVal dtDeliveryLocation As DataTable, ByVal dtDistributor As DataTable) As String
         Dim data As New ArrayList
         Dim _RetVal As String
         Dim objCommand As New SqlCommand
@@ -516,7 +516,7 @@ Public Class SupplierBusinessObject
                 dtDeliveryLocation.AcceptChanges()
             End If
 
-            _RetVal = supplierDO.UpdateRecord(data, dtDeliveryLocation)
+            _RetVal = supplierDO.UpdateRecord(data, dtDeliveryLocation, dtDistributor)
 
             Return _RetVal
 
@@ -558,6 +558,14 @@ Public Class SupplierBusinessObject
     End Function
     Public Function GetSupplierDetail(ByVal SupplierID As Long) As Result
         Return supplierDO.GetSupplierDetail(SupplierID)
+    End Function
+
+    Public Function GetDistributorDetail(ByVal Supplier_ID As Long) As Result
+        Return supplierDO.GetDistributorDetail(Supplier_ID)
+    End Function
+
+    Public Function GET_SELECTED_DISTRIBUTOR_LIST(ByVal DistributorsIDs As String, ByVal Supplier_ID As String) As Result
+        Return supplierDO.GET_SELECTED_DISTRIBUTOR_LIST(DistributorsIDs, Supplier_ID)
     End Function
 
     Public Function getSupplier(ByVal StartRowIndex As Integer, ByVal Form_ID As Integer, ByVal _SupplierName As String, ByVal _SupplierGroupID As String) As Result

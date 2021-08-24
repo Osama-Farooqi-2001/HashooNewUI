@@ -38,11 +38,11 @@
                                     <div class="owlImg">
                                         <img src="./App_Themes/Main/SliderImages/mager4.jpg" />
                                     </div>
-                                    <div class="owlContents">
+                                   <%-- <div class="owlContents">
                                          <div class="owlHeading">
                                             <h3>Procure-To-Pay</h3>
                                         </div>
-                                    </div>
+                                    </div>--%>
                                 </div>
                             </div>
                             <div class="AHLoginControl">
@@ -113,7 +113,7 @@
     </div>
     <div class="AHPageFooter">
         <div class="AHCopyright AHPullLeft">
-            <span>&copy; Copyright 2019 All rights reserved.</span>
+            <span>&copy; Copyright 2021 All rights reserved.</span>
         </div>
         <div class="AHPoweredBy AHPullRight">
             <span>Powered by </span>

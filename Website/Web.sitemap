@@ -33,6 +33,13 @@
       </siteMapNode>
 
       <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="BPO" description="" roles="*" >
+          <siteMapNode url="~/Procurement/Transaction/CreateBPO.aspx?OperationMode=Add" title="Create BPO" description="" FormID ="390" ></siteMapNode>    
+        <siteMapNode url="~/Procurement/Transaction/BPOList.aspx" title="Pending BPO List" description="" FormID ="392" ></siteMapNode>
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
         <siteMapNode url="" title="Invoice" description="" roles="*" >
           <siteMapNode url="~/Invoicing/Transaction/SalesTaxInvoiceList.aspx" title="Pending Payment Advice" description="" FormID ="117" ></siteMapNode>
           <!--<siteMapNode url="~/Invoicing/Transaction/CashMemorandumInvoice.aspx?OperationMode=Add" title="Cash Memo Invoice" description="" FormID ="324" ></siteMapNode>-->
@@ -127,6 +134,7 @@
           <siteMapNode url="~/Procurement/Reports/POApprovalHistoryReport.aspx" title="PO Approval History" roles="*" FormID ="328" />
           <siteMapNode url="~/Procurement/Reports/PRKPIReport.aspx" title="PR KPI Report" roles="*" FormID ="351" />
           <siteMapNode url="~/Procurement/Reports/POKPIReport.aspx" title="PO KPI Report" roles="*" FormID ="352" />
+	  <siteMapNode url="~/Procurement/Reports/BPOReport.aspx" title="BPO Report" roles="*" FormID ="393" />
         </siteMapNode>
       </siteMapNode>
 
@@ -227,6 +235,7 @@
           <siteMapNode url="~/Users/SetupTransactionsApprovalStatusChange.aspx" title="Modify Transaction" description="" FormID ="147"></siteMapNode>
           <siteMapNode url="~/Procurement/Setups/PR_ApprovalHierarchy.aspx" title="PR Workflow" description="" FormID ="315"></siteMapNode>
           <siteMapNode url="~/Procurement/Setups/PO_ApprovalHierarchy.aspx" title="PO Workflow" description="" FormID ="314"></siteMapNode>
+	  <siteMapNode url="~/Procurement/Setups/BPOWorkflow.aspx" title="BPO Workflow" description="" FormID ="391"></siteMapNode>
         </siteMapNode>
       </siteMapNode>
 

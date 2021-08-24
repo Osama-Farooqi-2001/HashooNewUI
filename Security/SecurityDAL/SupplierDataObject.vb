@@ -12,7 +12,7 @@ Public Class SupplierDataObject
 
 #Region "Procedure"
 
-    Public Function InsertRecord(ByVal data As ArrayList, ByVal dtDeliveryLocation As DataTable) As String
+    Public Function InsertRecord(ByVal data As ArrayList, ByVal dtDeliveryLocation As DataTable, ByVal dtDistributor As DataTable) As String
         Dim _RetVal As String
         Dim objCommand As New SqlCommand
         Try
@@ -55,6 +55,7 @@ Public Class SupplierDataObject
             objCommand.Parameters.Add("@p_CreditTermID", SqlDbType.Int).Value = data(34)
             objCommand.Parameters.Add("@p_Business_Nature_ID", SqlDbType.Int).Value = data(35)
             objCommand.Parameters.Add("@Supplier_Delivery_Locations", SqlDbType.Structured).Value = dtDeliveryLocation
+            objCommand.Parameters.Add("@Distrubutor", SqlDbType.Structured).Value = dtDistributor
             _RetVal = objDataBase.UpdateBySpParameters("SP_SETUP_Supplier_MASTER_INSERT", objCommand)
 
             Return _RetVal
@@ -98,7 +99,41 @@ Public Class SupplierDataObject
         End Try
     End Function
 
-    Public Function UpdateRecord(ByVal data As ArrayList, ByVal dtDeliveryLocation As DataTable) As String
+    Public Function GetDistributorDetail(ByVal Distributor_ID As Long) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Supplier_ID", SqlDbType.BigInt).Value = Distributor_ID
+            rst = objDataBase.FillDataSet("SP_GET_DISTRIBUTOR_DETAILS_DATA", objCommand, False)
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+    End Function
+
+    Public Function GET_SELECTED_DISTRIBUTOR_LIST(ByVal DistributorsIDs As String, ByVal Supplier_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@p_DistributorsIDs", SqlDbType.NVarChar).Value = DistributorsIDs
+            objCommand.Parameters.Add("@p_Supplier_ID", SqlDbType.NVarChar).Value = Supplier_ID
+            rst = objDataBase.FillDataSet("SP_GET_DETAIL_DISTRIBUTOR_ID", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        End Try
+
+    End Function
+
+    Public Function UpdateRecord(ByVal data As ArrayList, ByVal dtDeliveryLocation As DataTable, ByVal dtDistributor As DataTable) As String
         Dim _RetVal As String
         Dim objCommand As New SqlCommand
         Try
@@ -142,6 +177,7 @@ Public Class SupplierDataObject
             objCommand.Parameters.Add("@p_CreditTermID", SqlDbType.Int).Value = data(35)
             objCommand.Parameters.Add("@p_Business_Nature_ID", SqlDbType.Int).Value = data(36)
             objCommand.Parameters.Add("@Supplier_Delivery_Locations", SqlDbType.Structured).Value = dtDeliveryLocation
+            objCommand.Parameters.Add("@Distrubutor", SqlDbType.Structured).Value = dtDistributor
             _RetVal = objDataBase.UpdateBySpParameters("SP_SETUP_Supplier_MASTER_Update", objCommand)
 
             Return _RetVal

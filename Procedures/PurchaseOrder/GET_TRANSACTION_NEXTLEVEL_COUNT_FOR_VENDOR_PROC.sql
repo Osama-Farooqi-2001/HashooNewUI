@@ -42,6 +42,29 @@ where Form_ID = 82 and sent_to = @User_ID
 		
 END
 
+ELSE IF @Transaction_Name='Blanket Purchase Order'
+BEGIN
+SELECT @cnt = COUNT(*)
+
+FROM dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO SA
+INNER JOIN BLANKET_PURCHASE_ORDER_MASTER BPOM ON BPOM.BPO_ID = SA.Transaction_ID
+WHERE 1=1
+
+	AND SA.Form_ID = 388  
+	AND SA.Sent_To <> @Supplier_ID
+	AND SA.Sent_To_Type = 'S'
+	AND BPOM.Is_Active <> 0 
+	AND SA.System_Activity_ID IN (
+										  SELECT MAX(System_Activity_ID) 
+										  FROM dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO 
+										  WHERE BPOM.BPO_ID = SA.Transaction_ID 
+										  AND Form_ID= 388
+										  AND ActivityType_ID <> 18
+										  GROUP BY Transaction_ID
+								)
+END
+
+
 ELSE IF @Transaction_Name='Payment Advice'
 BEGIN
 SELECT @cnt = COUNT(*)
@@ -75,5 +98,3 @@ END
 Return isnull(@cnt,0)
 
 End
-
-

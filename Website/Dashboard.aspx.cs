@@ -381,7 +381,24 @@ public partial class Dashboard : System.Web.UI.Page
                 hlnkNextLevelActionTrans.NavigateUrl = "~/Inventory/Transactions/ArticleOpeningList.aspx?Status=NextLevelAction";
             }
 
-
+            if (Session["UserType"] == "S")
+            {                
+                if (hlnk.Text == "Blanket Purchase Order")
+                {
+                    hlnkNextLevelActionTrans.Visible = false;
+                    hlnkNextLevelActionTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=VendorPending";
+                    hlnkCompletedOnPreparedByTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=VendorResolved";
+                }
+            }
+            else
+            {                
+                if (hlnk.Text == "Blanket Purchase Order")
+                {
+                    Count.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx";
+                    hlnkNextLevelActionTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=NextLevelAction";
+                    hlnkCompletedOnPreparedByTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=Completed";
+                }
+            }
 
             var FormID = Convert.ToInt16(DataBinder.Eval(e.Row.DataItem, "Form_ID").ToString());
 

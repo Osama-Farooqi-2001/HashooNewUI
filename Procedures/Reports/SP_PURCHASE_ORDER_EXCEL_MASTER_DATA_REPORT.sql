@@ -102,7 +102,7 @@ BEGIN
 	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
 	,	PSAM.System_Activity_ID
-
+	, POM.Import_Ref_No as 'Import Ref No.'
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM
@@ -146,6 +146,7 @@ BEGIN
 			[PO ID] 
 		,	[PR ID]
 		,	[Property]
+		,  [Import Ref No.]
 		,	[Exp Type]
 		,	[PO Type]
 		,	[Supplier]
@@ -167,6 +168,7 @@ BEGIN
 		,	[Final Approval]
 		,	Closed
 		,	Status
+		
 			FROM DATA dd 
 			INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
 			ORDER BY [Prepared Date] DESC
@@ -216,6 +218,7 @@ BEGIN
 	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
 	,	PSAM.System_Activity_ID
+	,  POM.Import_Ref_No as 'Import Ref No.'
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM
@@ -264,6 +267,7 @@ BEGIN
 			[PO ID] 
 		,	[PR ID]
 		,	[Property]
+		,   [Import Ref No.]
 		,	[Exp Type]
 		,	[PO Type]
 		,	[Supplier]		
@@ -279,6 +283,7 @@ BEGIN
 		,	[Final Approval]
 		,	Closed
 		,	Status 
+		
 			FROM DATA dd 
 			INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
 			ORDER BY [Prepared Date] DESC
