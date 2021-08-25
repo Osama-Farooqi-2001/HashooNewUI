@@ -304,12 +304,12 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
-                <td class="tdRight">Import Ref No. <span class="error">*</span>
+                <td class="tdRight">RFQ No. <span class="error">*</span>
                 </td>
                 <td class="tdLeft">
                     <asp:TextBox ID="txtImportRefNo" runat="server"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvImportRefNo" runat="server" ControlToValidate="txtImportRefNo"
-                        CssClass="error" ErrorMessage="Import Ref No. is required." ValidationGroup="valSUpplier" EnableClientScript="true"> </asp:RequiredFieldValidator>
+                        CssClass="error" ErrorMessage="RFQ No. is required." ValidationGroup="valSUpplier" EnableClientScript="true"> </asp:RequiredFieldValidator>
                 </td>
 
             </tr>
@@ -870,7 +870,7 @@
                             <asp:FileUpload ID="fuAttachmentAdd" runat="server" CssClass="textBoxLeftSmall" Width="250px" />
                             <asp:RequiredFieldValidator ID="rfvAttachmentAdd" runat="server" ControlToValidate="fuAttachmentAdd"
                                 CssClass="error" EnableClientScript="False" Enabled="False" EnableViewState="False"
-                                ErrorMessage="Attachment is required!">*</asp:RequiredFieldValidator>
+                                ErrorMessage="Attachment is required.">*</asp:RequiredFieldValidator>
                         </FooterTemplate>
                         <ItemTemplate>
                             <asp:LinkButton ID="hlAttachmentView" runat="server" CommandArgument='<%# IIf(UserProfileInfo.GetProfile.CompanyID.ToString() = "1", System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath") & "PSL/POAttachment/" & DataBinder.Eval(Container.DataItem, "Attachment").ToString(), System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath") & "HHL/POAttachment/" & DataBinder.Eval(Container.DataItem, "Attachment").ToString())%>' OnClick="hlAttachmentView_Click">View</asp:LinkButton>

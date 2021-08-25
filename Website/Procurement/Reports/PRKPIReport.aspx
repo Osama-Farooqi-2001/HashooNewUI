@@ -65,7 +65,7 @@
             <div class="clear">
             </div>
             <div class="gridscroll">
-                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="100%" EmptyDataText="No Data Found!"
+                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="250%" EmptyDataText="No Data Found!"
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
 
@@ -85,6 +85,9 @@
                         <asp:BoundField DataField="Prepared_By_ID" HeaderText="Prepared By"></asp:BoundField>
                         <asp:BoundField DataField="PR_Date" HeaderText="PR Date" DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"></asp:BoundField>
                         
+                        <asp:BoundField DataField="PR Life Cycle Days" HeaderText="PR Life Cycle Days"></asp:BoundField>
+                        <asp:BoundField DataField="PR Till PO Days" HeaderText="PR Till PO Days"></asp:BoundField>
+
                         <asp:BoundField DataField="Approved1_By_ID" HeaderText="Approved1 By"></asp:BoundField>
                         <asp:BoundField DataField="Approved1_Date" HeaderText="Approved1 Date" DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"></asp:BoundField>
                         <asp:BoundField DataField="First_Approval" HeaderText="First Approval" DataFormatString="{0:N0}"></asp:BoundField>

@@ -44,7 +44,9 @@ BEGIN
 	,	CASE WHEN ISM.Is_Store_Item = 1 THEN 'Stock' ELSE 'Non-Stock' END AS [Stock_Item]
 	,	CASE WHEN ISM.IsPerishable = 1 THEN 'Yes' ELSE 'No' END AS [Is_Perishable]
 	,	CASE WHEN ISM.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END AS [Is_Serialized]
+	,	'' AS Quantity
 	,	'' AS Unit_Price
+	,	0.00 AS Total_Price
 	,	'' AS TAT_Days
 	,	'Yes' AS Is_Active
 		
@@ -59,6 +61,7 @@ BEGIN
 
 		WHERE 1=1
 		AND ISM.Name <> ''
+		AND ISM.Is_Active = 1
 		AND OG.Category_ID = @OverGroup_ID
 		
 END

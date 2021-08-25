@@ -854,6 +854,8 @@ Partial Class AdministrativeMaterialRequest
             End If
             If Not IsDBNull(ds.Tables(0).Rows(0)("Material_Required_Date")) Then
                 Me.txtMaterialRequiredDate.Text = Format(ds.Tables(0).Rows(0)("Material_Required_Date"), "dd/MM/yyyy")
+                Me.imgMaterialRequiredDate.Visible = False
+                Me.txtMaterialRequiredDate.Enabled = False
             End If
 
             Me.ddlStatus.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("Status_ID"), 1, ds.Tables(0).Rows(0)("Status_ID"))
@@ -1111,6 +1113,11 @@ Partial Class AdministrativeMaterialRequest
                 Me.SetControlsEnableStatus(False)
                 Me.SetSignatoriesEnableStatus(False)
             End If
+
+            Me.txtMaterialRequiredDate.Enabled = False
+            Me.imgMaterialRequiredDate.Visible = False
+            Me.ddlExpenseType.Enabled = False
+
             If rdbUnListedItems.Checked = True Then
                 gvAttachmentDetail.Visible = True
                 For Each gvr As GridViewRow In gvItemDetail.Rows
@@ -1141,6 +1148,13 @@ Partial Class AdministrativeMaterialRequest
         End If
         Dim rst As Result = AMRBO.GetExistsUserInApprovalWorkflowSetup(lblPropertyID.Text, rdbListedItems.Checked, rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, AppUtility.GetEmployeeID, ViewState("AMRID"), User.Identity.Name)
         If ddlStatus.SelectedValue <> 3 Then
+
+            If (rst.ResultSet.Tables(2).Rows.Count = 0) Then
+                Response.Write("<Script Language=JavaScript>alert('You aren't allowed to approve a Purchase Request.')</Script>")
+                Response.Write("<Script Language=JavaScript>window.location.href='../../default4.aspx'</Script>")
+                Return
+            End If
+
             If Me.ddlApproved1By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), AMRFormID, "CanApprove1") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
                 EnableNDisableApproval_1()
             ElseIf Me.ddlApproved2By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), AMRFormID, "CanApprove2") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(0).Rows(0)("CheckValueinPRSetup") <> 0 And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
@@ -1794,6 +1808,14 @@ Partial Class AdministrativeMaterialRequest
                             Dim Value As Boolean = CheckApprovalHierarchy(txthdnApprovalSequence.Text)
                             If (Value <> False) Then
 
+                                If rdbListedItems.Checked = True Then
+                                    Dim rstSuspensionCheck As Result = AMRBO.GetPRSuspendedName(lblPropertyID.Text.Trim(), txtTransactionID.Text.Trim())
+                                    If rstSuspensionCheck.ResultSet.Tables(0).Rows(0)(0).ToString() <> String.Empty Then
+                                        lblerror.Text = rstSuspensionCheck.ResultSet.Tables(0).Rows(0)(0) + " has been revised in Master Catalogue. Please re-initiate the Purchase Request."
+                                        Return
+                                    End If
+                                End If
+
                                 rst = Me.AMRBO.UpdateRecord(User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, RoutingReason, lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Convert.ToDouble(ViewState("TotalPrice")), AMRBO.ApprovalSequence, LastApproval, Activity_Type_ID, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue), Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"))
                                 txtSendTo.Text = AMRBO.SentToID
                                 Dim rstNextLevelUser As Result '' for Approval Users
@@ -1867,6 +1889,8 @@ Partial Class AdministrativeMaterialRequest
             Dim EffectiveDate As Label = DirectCast(gvr.FindControl("lblEffectiveDate"), Label)
             Dim ValidityDate As Label = DirectCast(gvr.FindControl("lblValidityDate"), Label)
             Dim SupplierID As Label = DirectCast(gvr.FindControl("lblSupplierID"), Label)
+            Dim Catalog_ID As Label = DirectCast(gvr.FindControl("Catalog_ID"), Label)
+            Dim Catalog_Item_Detail_ID As Label = DirectCast(gvr.FindControl("Catalog_Item_Detail_ID"), Label)
 
             If String.IsNullOrWhiteSpace(Category_ID.Text) Then
                 lblerror.Text = "Please select and add Item then click Calculate button."
@@ -1936,6 +1960,8 @@ Partial Class AdministrativeMaterialRequest
                 dr("Supplier_Name") = SupplierName.Text
                 dr("Effective_Date") = EffectiveDate.Text
                 dr("Validity_Date") = ValidityDate.Text
+                dr("Catalog_ID") = Catalog_ID.Text
+                dr("Catalog_Item_Detail_ID") = Catalog_Item_Detail_ID.Text
                 dr("Supplier_ID") = SupplierID.Text
 
                 dt.Rows.Add(dr)
@@ -2786,7 +2812,7 @@ Partial Class AdministrativeMaterialRequest
                 lbltotalPages.Visible = True
                 lblPageText1.Visible = True
                 lblPageText2.Visible = True
-                lblmdynamicChanges.Text = "Most frequently used item"
+                lblmdynamicChanges.Text = "Most frequently used items"
                 chkbx_MostFrequent.Checked = True
                 lblcdynamicChanges.Visible = False
                 lblmdynamicChanges.Visible = False
@@ -3557,6 +3583,105 @@ Partial Class AdministrativeMaterialRequest
 
         End If
     End Sub
+    Protected Sub ddlExpenseType_SelectedIndexChanged(sender As Object, e As EventArgs)
+        If (ddlExpenseType.SelectedValue = 1) Then
+            Dim rst1 As Result = AMRBO.GetPrType(True)
+            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+            Me.ddlPRType.DataValueField = "AMR_Type_ID"
+            Me.ddlPRType.DataTextField = "AMR_Type_Name"
+            Me.ddlPRType.DataBind()
+            ddlPRType.Enabled = False
+            ddlPRType.SelectedValue = 8
+        Else
+            MaterialRequiredDate()
+        End If
+
+    End Sub
+    Private Sub ExpenseType(ByVal exp As Integer)
+        If (ddlExpenseType.SelectedValue = 1) Then
+            Dim rst1 As Result = AMRBO.GetPrType(True)
+            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+            Me.ddlPRType.DataValueField = "AMR_Type_ID"
+            Me.ddlPRType.DataTextField = "AMR_Type_Name"
+            Me.ddlPRType.DataBind()
+            ddlPRType.Enabled = False
+            ddlPRType.SelectedValue = 8
+
+        End If
+    End Sub
+    Private Sub MaterialRequiredDate()
+        If (ddlExpenseType.SelectedItem.Text = "CAPEX" And ddlExpenseType.SelectedItem.Text <> "") Then
+            Dim rst2 As Result = AMRBO.GetPrType(True)
+            Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
+            Me.ddlPRType.DataValueField = "AMR_Type_ID"
+            Me.ddlPRType.DataTextField = "AMR_Type_Name"
+            Me.ddlPRType.DataBind()
+            ddlPRType.Enabled = False
+            ddlPRType.SelectedValue = 8
+            Return
+        End If
+
+        Dim rst1 As Result = AMRBO.Getprtypeselection(GetMDYDate(Me.txtMaterialRequiredDate.Text.Trim))
+
+        If (rst1.ResultSet.Tables(0).Rows(0)("Error") = "-1") Then
+            lblerror.Text = "You cannot select a required date earlier than current date."
+            Return
+        End If
+        lblerror.Text = Nothing
+        If (rst1.ResultSet.Tables(0).Rows.Count() > 1) Then
+            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+            Me.ddlPRType.DataValueField = "AMR_Type_ID"
+            Me.ddlPRType.DataTextField = "AMR_Type_Name"
+            Me.ddlPRType.DataBind()
+            ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
+            ddlPRType.Enabled = True
+        Else
+            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+            Me.ddlPRType.DataValueField = "AMR_Type_ID"
+            Me.ddlPRType.DataTextField = "AMR_Type_Name"
+            Me.ddlPRType.DataBind()
+
+            ddlPRType.Enabled = False
+        End If
+    End Sub
+    Protected Sub txtMaterialRequiredDate_TextChanged(sender As Object, e As EventArgs)
+
+
+        If (ddlExpenseType.SelectedItem.Text = "CAPEX" And ddlExpenseType.SelectedItem.Text <> "") Then
+            Dim rst2 As Result = AMRBO.GetPrType(True)
+            Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
+            Me.ddlPRType.DataValueField = "AMR_Type_ID"
+            Me.ddlPRType.DataTextField = "AMR_Type_Name"
+            Me.ddlPRType.DataBind()
+            ddlPRType.Enabled = False
+            ddlPRType.SelectedValue = 8
+            Return
+        End If
+
+        Dim rst1 As Result = AMRBO.Getprtypeselection(GetMDYDate(Me.txtMaterialRequiredDate.Text.Trim))
+
+        If (rst1.ResultSet.Tables(0).Rows(0)("Error") = "-1") Then
+            lblerror.Text = "You cannot select a required date earlier than current date."
+            Return
+        End If
+        lblerror.Text = Nothing
+        If (rst1.ResultSet.Tables(0).Rows.Count() > 1) Then
+            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+            Me.ddlPRType.DataValueField = "AMR_Type_ID"
+            Me.ddlPRType.DataTextField = "AMR_Type_Name"
+            Me.ddlPRType.DataBind()
+            ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
+            ddlPRType.Enabled = True
+        Else
+            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+            Me.ddlPRType.DataValueField = "AMR_Type_ID"
+            Me.ddlPRType.DataTextField = "AMR_Type_Name"
+            Me.ddlPRType.DataBind()
+
+            ddlPRType.Enabled = False
+        End If
+    End Sub
+
 #End Region
 
 #Region "PR Work Flow Approval Settings"
@@ -5188,105 +5313,5 @@ Partial Class AdministrativeMaterialRequest
 
 #End Region
 
-    Protected Sub ddlExpenseType_SelectedIndexChanged(sender As Object, e As EventArgs)
-        If (ddlExpenseType.SelectedValue = 1) Then
-            Dim rst1 As Result = AMRBO.GetPrType(True)
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Enabled = False
-            ddlPRType.SelectedValue = 8
-        Else
-            MaterialRequiredDate()
-        End If
 
-    End Sub
-
-    Private Sub ExpenseType(ByVal exp As Integer)
-        If (ddlExpenseType.SelectedValue = 1) Then
-            Dim rst1 As Result = AMRBO.GetPrType(True)
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Enabled = False
-            ddlPRType.SelectedValue = 8
-
-        End If
-    End Sub
-
-    Private Sub MaterialRequiredDate()
-        If (ddlExpenseType.SelectedItem.Text = "CAPEX" And ddlExpenseType.SelectedItem.Text <> "") Then
-            Dim rst2 As Result = AMRBO.GetPrType(True)
-            Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Enabled = False
-            ddlPRType.SelectedValue = 8
-            Return
-        End If
-
-        Dim rst1 As Result = AMRBO.Getprtypeselection(GetMDYDate(Me.txtMaterialRequiredDate.Text.Trim))
-
-        If (rst1.ResultSet.Tables(0).Rows(0)("Error") = "-1") Then
-            lblerror.Text = "You cannot select a required date earlier than current date."
-            Return
-        End If
-        lblerror.Text = Nothing
-        If (rst1.ResultSet.Tables(0).Rows.Count() > 1) Then
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
-            ddlPRType.Enabled = True
-        Else
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-
-            ddlPRType.Enabled = False
-        End If
-    End Sub
-
-    Protected Sub txtMaterialRequiredDate_TextChanged(sender As Object, e As EventArgs)
-
-
-        If (ddlExpenseType.SelectedItem.Text = "CAPEX" And ddlExpenseType.SelectedItem.Text <> "") Then
-            Dim rst2 As Result = AMRBO.GetPrType(True)
-            Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Enabled = False
-            ddlPRType.SelectedValue = 8
-            Return
-        End If
-
-        Dim rst1 As Result = AMRBO.Getprtypeselection(GetMDYDate(Me.txtMaterialRequiredDate.Text.Trim))
-
-        If (rst1.ResultSet.Tables(0).Rows(0)("Error") = "-1") Then
-            lblerror.Text = "You cannot select a required date earlier than current date."
-            Return
-        End If
-        lblerror.Text = Nothing
-        If (rst1.ResultSet.Tables(0).Rows.Count() > 1) Then
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
-            ddlPRType.Enabled = True
-        Else
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-
-            ddlPRType.Enabled = False
-        End If
-    End Sub
 End Class

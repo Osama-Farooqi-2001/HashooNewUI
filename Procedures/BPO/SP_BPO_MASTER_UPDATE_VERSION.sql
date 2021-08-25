@@ -29,10 +29,13 @@ CREATE PROCEDURE [dbo].[SP_BPO_MASTER_UPDATE_VERSION]
 	@Effective_Date				DATETIME,
 	@Validity_Date				DATETIME,	
 	
+	@RFQ_Date					DATETIME,
 	@Supplier_ID				BIGINT,
+	@Allow_Distributors			BIT,
 	
 	@SelectedBranches			NVARCHAR(MAX),
-	@RFQ_No						INT, 
+	@AddMoreSelectedBranches	NVARCHAR(MAX),
+	@RFQ_No						NVARCHAR(50), 
 	@Expiry_Alert				INT,
 	
 	@OverGroup_Category_ID		INT,
@@ -43,7 +46,7 @@ CREATE PROCEDURE [dbo].[SP_BPO_MASTER_UPDATE_VERSION]
 	@Delivery_Terms_ID			INT,
 	@Delivery_Terms_Description	NVARCHAR(500),
 	
-	@Parent_BPO_Ref				INT,
+	@Parent_BPO_Ref				NVARCHAR(50),
 	@Reason_BPO_One_Time		NVARCHAR(250),
 	@Competitive_Bidding_ID		INT,
 	
@@ -84,6 +87,7 @@ AS
 					,    iBranchesName		NVARCHAR(MAX)
 					)
 
+
 					INSERT INTO @BranchesList
                     (
 						iBranchesName
@@ -93,9 +97,23 @@ AS
                     WHERE LEN (STRING) > 0
                     OPTION (MAXRECURSION 0) 
 
+					DECLARE @AddMoreBranchesList TABLE
+					(
+						 iSNo               INT IDENTITY(1,1)
+					,    iBranchesName		NVARCHAR(MAX)
+					)
+
+					INSERT INTO @AddMoreBranchesList
+                    (
+						iBranchesName
+                    )
+                    SELECT string 
+                    FROM Value_Split(@AddMoreSelectedBranches, ',')
+                    WHERE LEN (STRING) > 0
+                    OPTION (MAXRECURSION 0) 
+
 					SELECT @Version = ISNULL([Version],0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID
 					SET @Version = @Version + 1
-
 
 		BEGIN TRY
 
@@ -119,6 +137,7 @@ AS
 			  ,	[Validity_Date]
 			  ,	[Payment_Terms_Description]
 			  ,	[Delivery_Terms_Description]
+			  ,	[RFQ_Date]
 			  ,	[RFQ_No]
 			  ,	[Approved1_By]
 			  ,	[Approved1_By_Date]
@@ -134,6 +153,7 @@ AS
 			  ,	[Is_Approved4]
 			  ,	[Supplier_Acceptance]
 			  ,	[Supplier_Acceptance_Date]
+			  ,	[Last_Approved_Date]
 			  ,	[Is_Last_Approved]
 			  ,	[Is_Draft_Saved]
 			  ,	[Is_Final_Saved]
@@ -144,6 +164,7 @@ AS
 			  ,	[Created_Date]
 			  ,	[Modified_By]
 			  ,	[Modified_Date]
+			  ,	[Is_Distributor_Allowed]
 			  ,	[Version]
 			  ,	[Is_Active]
 			)
@@ -163,6 +184,7 @@ AS
 			  ,	[Validity_Date]
 			  ,	[Payment_Terms_Description]
 			  ,	[Delivery_Terms_Description]
+			  ,	[RFQ_Date]
 			  ,	[RFQ_No]
 			  ,	[Approved1_By]
 			  ,	[Approved1_By_Date]
@@ -178,6 +200,7 @@ AS
 			  ,	[Is_Approved4]
 			  ,	[Supplier_Acceptance]
 			  ,	[Supplier_Acceptance_Date]
+			  ,	[Last_Approved_Date]
 			  ,	[Is_Last_Approved]
 			  ,	[Is_Draft_Saved]
 			  ,	[Is_Final_Saved]
@@ -189,6 +212,7 @@ AS
 			  ,	[Modified_By]
 			  ,	[Modified_Date]
 			  ,	[Version]
+			  , [Is_Distributor_Allowed]
 			  ,	[Is_Active]
 				FROM BLANKET_PURCHASE_ORDER_MASTER
 				WHERE 1=1
@@ -200,7 +224,9 @@ AS
 				[BPO_ID]
 			,	[Item_ID]
 			,	[Description]
+			,	[Quantity]
 			,	[Unit_Price]
+			,	[Total_Price]
 			,	[TAT_Days]
 			,	[Deactivation_Reason]
 			,	[Is_Active]
@@ -211,7 +237,9 @@ AS
 				@BPO_ID
 			,	[Item_ID]
 			,	[Description]
+			,	[Quantity]
 			,	[Unit_Price]
+			,	[Total_Price]
 			,	[TAT_Days]
 			,	[Deactivation_Reason]
 			,	[Is_Active]
@@ -277,6 +305,7 @@ AS
 				[Validity_Date]				=			@Validity_Date,
 				[Payment_Terms_Description]	=			@Payment_Terms_Description,
 				[Delivery_Terms_Description]=			@Delivery_Terms_Description,
+				[RFQ_Date]					=			@RFQ_Date,
 				[RFQ_No]					=			@RFQ_No,
 				[Approved1_By]				=			NULL,
 				[Approved1_By_Date]			=			NULL,
@@ -293,11 +322,14 @@ AS
 				[Is_Last_Approved]			=			0,
 				[Is_Draft_Saved]			=			0,
 				[Is_Final_Saved]			=			1,
+				[Supplier_Acceptance]		=			NULL,
+				[Supplier_Acceptance_Date]	=			NULL,
 				[BPO_One_Time]				=			@BPO_One_Time,
 				[Parent_BPO_Ref]			=			@Parent_BPO_Ref,
 				[Reason_BPO_One_Time]		=			@Reason_BPO_One_Time,
 				[Modified_By]				=			@Modified_By,
 				[Modified_Date]				=			GETDATE(),
+				[Is_Distributor_Allowed]	=			@Allow_Distributors,
 				[Version]					=			@Version
 			WHERE 1=1
 			AND	[BPO_ID]			=	@BPO_ID
@@ -312,7 +344,9 @@ AS
 									[BPO_ID],
 									[Item_ID] ,
 									[Description] ,
+									[Quantity],
 									[Unit_Price] ,
+									[Total_Price],
 									[TAT_Days],
 									[Is_Active] 																	
 								)
@@ -322,7 +356,9 @@ AS
 					@BPO_ID,
 					Item_ID ,
 					[Description],
+					Quantity,
 					Unit_Price ,
+					Total_Price,
 					TAT_Days,
 					CASE WHEN Is_Active	= 'Yes' THEN 1 ELSE 0 END
 					FROM @ItemDetails
@@ -362,7 +398,14 @@ AS
 						 ,      1				 
 						 FROM @BranchesList bl
 						 INNER JOIN SETUP_BRANCH_MASTER sbm ON bl.iBranchesName = sbm.Branch_Name
-				
+						 
+						 UNION ALL
+						 
+						 SELECT @BPO_ID
+						 ,      sbm.Branch_ID
+						 ,      1				 
+						 FROM @AddMoreBranchesList bl
+						 INNER JOIN SETUP_BRANCH_MASTER sbm ON bl.iBranchesName = sbm.Branch_Name
 			END
 
 			BEGIN
@@ -394,7 +437,7 @@ AS
 			END
 
 		COMMIT TRANSACTION		
-		    
+		    SELECT @BPO_ID
 		END TRY
 
 BEGIN CATCH

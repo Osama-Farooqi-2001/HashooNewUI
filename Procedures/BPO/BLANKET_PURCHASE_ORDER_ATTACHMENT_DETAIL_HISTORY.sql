@@ -6,10 +6,10 @@ GO
 
 CREATE TABLE [dbo].[BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL_HISTORY](
 	[BPO_Attachment_ID] [int] IDENTITY(1,1) NOT NULL,
-	[BPO_ID] [int] NOT NULL,
-	[BPO_Attachment_Type_ID] [int] NOT NULL,
-	[Attachment] [nvarchar](500) NOT NULL,
-	[Attachment_Ref_No] [nvarchar](500) NOT NULL,
+	[BPO_ID] [int] NULL,
+	[BPO_Attachment_Type_ID] [int] NULL,
+	[Attachment] [nvarchar](500) NULL,
+	[Attachment_Ref_No] [nvarchar](500) NULL,
 	[Is_Supplier_Visible] [bit] NULL,
  CONSTRAINT [PK_BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL_HISTORY] PRIMARY KEY CLUSTERED 
 (

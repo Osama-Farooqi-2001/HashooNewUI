@@ -923,7 +923,12 @@ Partial Class MasterSupplierSetup
         Me.CredittermList.SelectedValue = IIf(row.Cells(34).Text.Trim() <> "0", row.Cells(34).Text.Trim, "") 'row.Cells(34).Text.Trim
         Me.ValidityDate.Text = String.Format("{0:yyyy-MM-dd}", row.Cells(29).Text.Trim)
 
-        User_IDTextBox.Enabled = False
+        If String.IsNullOrWhiteSpace(User_IDTextBox.Text.Trim.ToLower()) Then
+            User_IDTextBox.Enabled = True
+        Else
+            User_IDTextBox.Enabled = False
+        End If
+
         lblPassword.Visible = True
         lblConfirmPassword.Visible = True
         txtPassword.Visible = True

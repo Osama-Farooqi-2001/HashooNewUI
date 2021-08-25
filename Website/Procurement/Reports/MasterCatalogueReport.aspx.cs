@@ -12,7 +12,7 @@ using Modules.Common;
 using System.Data;
 using System.IO;
 
-public partial class BPOReport : System.Web.UI.Page
+public partial class MasterCatalogueReport : System.Web.UI.Page
 {
     #region "Declaration"
     int BPOFormID = 390;
@@ -62,13 +62,33 @@ public partial class BPOReport : System.Web.UI.Page
         ddlSupplier.DataTextField = "Supplier_Name";
         ddlSupplier.DataBind();
         ddlSupplier.Items.Insert(0, new ListItem("All", "-1"));
+
+        Result rstBranchList = BPO_BAL.GetddlBranches(Convert.ToInt32(AppUtility.SelectedCompanyID), Convert.ToInt32(AppUtility.GetEmployeeID), Session["UserType"].ToString());
+
+        cblBranch.DataSource = rstBranchList.ResultSet.Tables[0];
+        cblBranch.DataValueField = "Branch_ID";
+        cblBranch.DataTextField = "Branch_Name";
+        cblBranch.DataBind();
+    }
+
+    protected void cblBranch_TextChanged(object sender, EventArgs e)
+    {
+        List<string> values = new List<string>();
+        foreach (ListItem lst in cblBranch.Items)
+        {
+            if (lst.Selected == true)
+            {
+                values.Add(lst.Text);
+            }
+
+        }
+        txtBranch.Text = String.Join(",", values.ToArray());
     }
 
     private int CalculateTotalPages(double totalrows)
     {
         return (Convert.ToInt32(Math.Ceiling(totalrows / pageSize)));
     }
-
     private void setPages()
     {
         lbltotalPages.Text = "";
@@ -126,7 +146,6 @@ public partial class BPOReport : System.Web.UI.Page
             LblError.Text = ex.ToString();
         }
     }
-
     private void fillGVList()
     {
         try
@@ -208,7 +227,6 @@ public partial class BPOReport : System.Web.UI.Page
                     this.LblError.Visible = true;
                     return;
                 }
-
             }
             else
             {
@@ -227,7 +245,6 @@ public partial class BPOReport : System.Web.UI.Page
                     this.LblError.Visible = true;
                     return;
                 }
-
             }
             else
             {
@@ -246,7 +263,6 @@ public partial class BPOReport : System.Web.UI.Page
                     this.LblError.Visible = true;
                     return;
                 }
-
             }
             else
             {
@@ -265,7 +281,6 @@ public partial class BPOReport : System.Web.UI.Page
                     this.LblError.Visible = true;
                     return;
                 }
-
             }
             else
             {
@@ -274,7 +289,7 @@ public partial class BPOReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = BPO_BAL.GetBPOReport(hdnPreparedBy.Value, sDate, eDate, EffectiveFrom, EffectiveTo, ValidityFrom, ValidityTo, ddlProperty.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, hdnCategory.Value, ddlPendingAction.SelectedValue, ddlStatus.SelectedValue, txtBPOID.Text.Trim(), ddlSupplier.SelectedValue, showItems, BPOFormID, Convert.ToInt32(ViewState["startRowIndex"]));
+            Result rst = BPO_BAL.GetBPOReport(hdnPreparedBy.Value, sDate, eDate, EffectiveFrom, EffectiveTo, ValidityFrom, ValidityTo, ddlProperty.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, hdnCategory.Value, ddlPendingAction.SelectedValue, ddlStatus.SelectedValue, txtBPOID.Text.Trim(), ddlSupplier.SelectedValue, showItems, BPOFormID, Convert.ToInt32(ViewState["startRowIndex"]), txtBranch.Text.Trim());
 
             if ((bool)rst.IsSuccessful)
             {
@@ -310,20 +325,22 @@ public partial class BPOReport : System.Web.UI.Page
                 {
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = true;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = true;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Distributor").Visible = true;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = true;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = true;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = true;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = true;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = true;
                 }
                 else
                 {
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = false;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = false;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Distributor").Visible = false;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = false;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = false;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = false;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = false;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = false;
                 }
                 gvReport.DataSource = rst.ResultSet.Tables[0];
@@ -343,7 +360,6 @@ public partial class BPOReport : System.Web.UI.Page
             return;
         }
     }
-
     protected void ChangePage(object sender, CommandEventArgs e)
     {
         DataTable _dtTemp = ((DataTable)Session["GVTransaction"]);
@@ -382,7 +398,6 @@ public partial class BPOReport : System.Web.UI.Page
             Response.End();
         }
     }
-
     protected void Page_Load(object sender, EventArgs e)
     {
         BPO_BAL = new BPO_BAL();
@@ -502,7 +517,6 @@ public partial class BPOReport : System.Web.UI.Page
                 this.LblError.Visible = true;
                 return;
             }
-
         }
         else
         {
@@ -521,7 +535,6 @@ public partial class BPOReport : System.Web.UI.Page
                 this.LblError.Visible = true;
                 return;
             }
-
         }
         else
         {
@@ -540,7 +553,6 @@ public partial class BPOReport : System.Web.UI.Page
                 this.LblError.Visible = true;
                 return;
             }
-
         }
         else
         {
@@ -568,7 +580,7 @@ public partial class BPOReport : System.Web.UI.Page
 
         showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-        Result rst = BPO_BAL.GetBPOReportExcel(hdnPreparedBy.Value, sDate, eDate, EffectiveFrom, EffectiveTo, ValidityFrom, ValidityTo, ddlProperty.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, hdnCategory.Value, ddlPendingAction.SelectedValue, ddlStatus.SelectedValue, txtBPOID.Text.Trim(), ddlSupplier.SelectedValue, BPOFormID, showItems);
+        Result rst = BPO_BAL.GetBPOReportExcel(hdnPreparedBy.Value, sDate, eDate, EffectiveFrom, EffectiveTo, ValidityFrom, ValidityTo, ddlProperty.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, hdnCategory.Value, ddlPendingAction.SelectedValue, ddlStatus.SelectedValue, txtBPOID.Text.Trim(), ddlSupplier.SelectedValue, showItems, BPOFormID, txtBranch.Text.Trim());
 
         if ((bool)rst.IsSuccessful)
         {
@@ -580,14 +592,16 @@ public partial class BPOReport : System.Web.UI.Page
                     rst.ResultSet.Tables[0].Columns.Remove("Item / Article Name");
                     rst.ResultSet.Tables[0].Columns.Remove("UoM");
                     rst.ResultSet.Tables[0].Columns.Remove("Description");
+                    rst.ResultSet.Tables[0].Columns.Remove("Quantity");
                     rst.ResultSet.Tables[0].Columns.Remove("Unit Price");
+                    rst.ResultSet.Tables[0].Columns.Remove("Total Price");
                     rst.ResultSet.Tables[0].Columns.Remove("Delivery Lead Time (Days)");
-                    
+
                 }
                 rst.ResultSet.Tables[0].Columns.Remove("System_Activity_ID");
                 rst.ResultSet.Tables[0].Columns.Remove("System_Activity_ID1");
 
-                GridViewExportUtil.Export(rst.ResultSet.Tables[0], "BPOReport.xls");
+                GridViewExportUtil.Export(rst.ResultSet.Tables[0], "MasterCatalogueReport-" + User.Identity.Name + "-" + ddlProperty.SelectedItem.Text + ".xls");
             }
 
             this.LblError.Text = "";
@@ -598,7 +612,6 @@ public partial class BPOReport : System.Web.UI.Page
             this.LblError.Text = rst.Message.ToString();
         }
     }
-
     protected void ddlProperty_SelectedIndexChanged(object sender, EventArgs e)
     {
         Result rst = BPO_BAL.GetCrrBranchPerparedBy(Convert.ToInt32(ddlProperty.SelectedValue));

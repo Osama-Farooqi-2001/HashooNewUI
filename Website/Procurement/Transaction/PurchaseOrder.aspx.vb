@@ -248,7 +248,7 @@ Partial Class PurchaseOrder
 
         Dim rst As Result
 
-        rst = POBO.GetPopaymentTermDetailData(ViewState("POID"), hdnSupplierId.Value)
+        rst = POBO.GetPopaymentTermDetailData(ViewState("POID"), hdnSupplierId.Value, chkShowNonCataloguePR.Checked)
 
         If rst.IsSuccessful Then
             Me.gvpaymentTerm.Visible = True
@@ -292,6 +292,30 @@ Partial Class PurchaseOrder
             Me.lblerror.Visible = True
             Me.lblerror.Text = rst.Message
         End If
+
+    End Sub
+    Public Sub fillGVgvpaymentTermOnCatalogue(ByVal dtpaymentTerm As DataTable)
+
+
+        Me.gvpaymentTerm.Visible = True
+
+
+        Me.gvpaymentTerm.DataSource = dtpaymentTerm
+        gvpaymentTerm.ShowFooter = True
+
+        Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = dtpaymentTerm
+        Me.gvpaymentTerm.DataBind()
+
+        Dim index As Integer = 0
+        Do While (index < dtpaymentTerm.Rows.Count)
+            If dtpaymentTerm.Rows(index)("Checked") = "1" Then
+                txtPaymentTerm.Text = txtPaymentTerm.Text + dtpaymentTerm.Rows(index)("PO_Payment_Term_Description").ToString + ","
+            End If
+            index = (index + 1)
+        Loop
+
+
+        Me.lblerror.Text = ""
 
     End Sub
     Protected Function GetMDYDate(ByVal dt As String) As DateTime
@@ -772,7 +796,7 @@ Partial Class PurchaseOrder
                 HttpContext.Current.Session("Supplier") = rst1.ResultSet.Tables(1)
 
                 Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = rst1.ResultSet.Tables(0)
-                Dim rst As Result = POBO.GetPopaymentTermDetailData(ViewState("POID"), hdnSupplierId.Value)
+                Dim rst As Result = POBO.GetPopaymentTermDetailData(ViewState("POID"), hdnSupplierId.Value, chkShowNonCataloguePR.Checked)
 
                 For Each gvrPOSourceDetail As GridViewRow In gvPOSourceDetail.Rows
 
@@ -1370,6 +1394,15 @@ Partial Class PurchaseOrder
                         Dim Value As Boolean = CheckApprovalHierarchy(txthdnApprovalSequence.Text)
                         Dim LastApproval As Boolean
                         If (Value <> False) Then
+
+                            If rdbListedItems1.Checked = True Then
+                                Dim rstSuspensionCheck As Result = AMRBO.GetPRSuspendedName(lblOwn_Branch_ID.Text.Trim(), txtTransactionID.Text.Trim())
+                                If rstSuspensionCheck.ResultSet.Tables(0).Rows(0)(0).ToString() <> String.Empty Then
+                                    lblerror.Text = rstSuspensionCheck.ResultSet.Tables(0).Rows(0)(0) + " has been revised in Master Catalogue. Please re-initiate the Purchase Order."
+                                    Return
+                                End If
+                            End If
+
                             Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
                             Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
                             rst2 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text + 1), spilitedValue(0), TransacSilitedValue(0))
@@ -2038,6 +2071,11 @@ Partial Class PurchaseOrder
                     Session(txtTransactionID.Text.Trim + "POItemDetailTable") = CreatePOSourceItemDetailTable()
                     Session(txtTransactionID.Text.Trim + "POItemDetailTable") = rst.ResultSet.Tables(0)                    
                     fillGVItemDetail(Session(txtTransactionID.Text.Trim + "POItemDetailTable"))
+
+                    If chkShowNonCataloguePR.Checked = False Then
+                        Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = rst.ResultSet.Tables(1)
+                        fillGVgvpaymentTermOnCatalogue(Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"))
+                    End If
 
                     If (chkShowNonCataloguePR.Checked = True) Then
 

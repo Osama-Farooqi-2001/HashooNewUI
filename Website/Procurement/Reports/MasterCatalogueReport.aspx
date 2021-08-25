@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" EnableEventValidation="false" CodeFile="BPOReport.aspx.cs" Inherits="BPOReport" %>
+﻿<%@ Page Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" EnableEventValidation="false" CodeFile="MasterCatalogueReport.aspx.cs" Inherits="MasterCatalogueReport" %>
 
 <asp:Content ID="Content5" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <div class="content-header">
@@ -27,19 +27,11 @@
                         </asp:DropDownList>
                     </td>
 
-                    <td class="tdRight">Prepared By
-                    </td>
 
+                    <td class="tdRight">Master Catalogue ID
+                    </td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtPreparedBy" runat="server"></asp:TextBox>
-                        <asp:AutoCompleteExtender ID="acePreparedBy" runat="server" ServiceMethod="GetEmployeeList"
-                            TargetControlID="txtPreparedBy" CompletionListElementID="Div1" CompletionInterval="0"
-                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
-                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
-                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedEmployeeID">
-                        </asp:AutoCompleteExtender>
-                        <div id="Div1">
-                        </div>
+                        <asp:TextBox ID="txtBPOID" runat="server"></asp:TextBox>
                     </td>
 
                     <td class="tdRight">Final Approval
@@ -63,19 +55,34 @@
                 <tr>
                 </tr>
                 <tr>
-                    <td class="tdRight">Article
+
+                    <td class="tdRight">Prepared For
                     </td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtItem" runat="server"></asp:TextBox>
-                        <asp:AutoCompleteExtender ID="aceItems" runat="server" ServiceMethod="GetItemList"
-                            TargetControlID="txtItem" CompletionListElementID="Div2" CompletionInterval="0"
-                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
-                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
-                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedItemID">
-                        </asp:AutoCompleteExtender>
-                        <div id="Div2">
+                        <div>
+                            <asp:HiddenField ID="hdnAMRAttachment" runat="server"></asp:HiddenField>
+                            <asp:UpdatePanel ID="UpdatePanel1" runat="server">
+                                <ContentTemplate>
+
+                                    <asp:TextBox ID="txtBranch" runat="server" CssClass="txtbox" Height="100px"></asp:TextBox>
+                                    <asp:Panel ID="PnlCust" runat="server" CssClass="PnlDesignBranches">
+                                        <asp:CheckBoxList ID="cblBranch" runat="server" DataTextField="Branch_Name" DataValueField="Branch_ID" AutoPostBack="true" OnTextChanged="cblBranch_TextChanged">
+                                        </asp:CheckBoxList>
+
+                                    </asp:Panel>
+
+                                    <br />
+                                    <asp:PopupControlExtender ID="PceSelectCustomer" runat="server" TargetControlID="txtBranch"
+                                        PopupControlID="PnlCust" Position="Bottom">
+                                    </asp:PopupControlExtender>
+
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
                         </div>
                     </td>
+
+
+
 
                     <td class="tdRight">Last Sent To
                     </td>
@@ -113,15 +120,23 @@
                         <asp:Image ID="FromDateImage" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
                         <ajaxToolkit:CalendarExtender ID="FromDateCalender" CssClass="MyCalendar" runat="server"
                             TargetControlID="txtFromDate" Format="dd/MM/yyyy" PopupButtonID="FromDateImage">
-                        </ajaxToolkit:CalendarExtender>                        
+                        </ajaxToolkit:CalendarExtender>
                     </td>
                 </tr>
                 <tr>
 
-                    <td class="tdRight">BPO ID
+                    <td class="tdRight">Article
                     </td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtBPOID" runat="server"></asp:TextBox>
+                        <asp:TextBox ID="txtItem" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceItems" runat="server" ServiceMethod="GetItemList"
+                            TargetControlID="txtItem" CompletionListElementID="Div2" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedItemID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div2">
+                        </div>
                     </td>
 
                     <td class="tdRight">Status
@@ -130,7 +145,7 @@
                         <asp:DropDownList ID="ddlStatus" runat="server">
                             <asp:ListItem Text="All" Value="-1"></asp:ListItem>
                             <asp:ListItem Text="Active" Value="1" Selected="True"></asp:ListItem>
-                            <asp:ListItem Text="Cancelled" Value="3"></asp:ListItem>
+                            <asp:ListItem Text="Cancelled" Value="0"></asp:ListItem>
                         </asp:DropDownList>
                     </td>
 
@@ -162,9 +177,9 @@
                         <asp:Image ID="imgEffecctiveFrom" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
                         <ajaxToolkit:CalendarExtender ID="ceEffecctiveFrom" CssClass="MyCalendar" runat="server"
                             TargetControlID="txtEffectiveFrom" Format="dd/MM/yyyy" PopupButtonID="imgEffecctiveFrom">
-                        </ajaxToolkit:CalendarExtender>                        
+                        </ajaxToolkit:CalendarExtender>
                     </td>
-                    <td class="tdRight">Validity Date From
+                    <td class="tdRight">Expiry Date From
                     </td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtValidityFrom" runat="server" MaxLength="10" SkinID="small-textbox"
@@ -172,7 +187,22 @@
                         <asp:Image ID="imgValidityFrom" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
                         <ajaxToolkit:CalendarExtender ID="ceValidityFrom" CssClass="MyCalendar" runat="server"
                             TargetControlID="txtValidityFrom" Format="dd/MM/yyyy" PopupButtonID="imgValidityFrom">
-                        </ajaxToolkit:CalendarExtender>                        
+                        </ajaxToolkit:CalendarExtender>
+                    </td>
+
+                    <td class="tdRight">Prepared By
+                    </td>
+
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtPreparedBy" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="acePreparedBy" runat="server" ServiceMethod="GetEmployeeList"
+                            TargetControlID="txtPreparedBy" CompletionListElementID="Div1" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedEmployeeID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div1">
+                        </div>
                     </td>
 
                     <td class="tdRight"></td>
@@ -189,7 +219,7 @@
                         <asp:Image ID="imgEffecctiveTo" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
                         <ajaxToolkit:CalendarExtender ID="CalEffecctiveTo" CssClass="MyCalendar" runat="server"
                             TargetControlID="txtEffectiveTo" Format="dd/MM/yyyy" PopupButtonID="imgEffecctiveTo">
-                        </ajaxToolkit:CalendarExtender>                        
+                        </ajaxToolkit:CalendarExtender>
                     </td>
                     <td class="tdRight">Validity Date To
                     </td>
@@ -200,7 +230,7 @@
                         <ajaxToolkit:CalendarExtender ID="ceValidityTo" CssClass="MyCalendar" runat="server"
                             TargetControlID="txtValidityTo" Format="dd/MM/yyyy" PopupButtonID="imgValidityTo">
                         </ajaxToolkit:CalendarExtender>
-                    </td>                    
+                    </td>
                 </tr>
             </table>
             <table id="tblbutton" cellpadding="0" cellspacing="0" width="100%">
@@ -219,21 +249,25 @@
             <div class="clear">
             </div>
             <div class="gridscroll">
-                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="120%" EmptyDataText="No Data Found."
+                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="180%" EmptyDataText="No Data Found."
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
 
-                        <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="BPO ID">
+                        <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
+
+                        <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="Master Catalogue ID">
                             <ItemTemplate>
-                                <a href='<%# "/Procurement/Transaction/CreateBPO.aspx?OperationMode=Edit&SentTo="+DataBinder.Eval(Container.DataItem,"Sent_To_UserName") +"&BPOID="+ DataBinder.Eval(Container.DataItem,"BPO_ID") %>'
+                                <a href='<%# "/Procurement/Transaction/CreateMasterCatalogue.aspx?OperationMode=Edit&SentTo="+DataBinder.Eval(Container.DataItem,"Sent_To_UserName") +"&BPOID="+ DataBinder.Eval(Container.DataItem,"BPO_ID") %>'
                                     onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "BPO_ID")%>);"
                                     target="_parent"><%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%>
                                 </a>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
+                        <asp:BoundField DataField="Parent BPO Ref No." HeaderText="Parent Ref No."></asp:BoundField>
+
+                        <asp:BoundField DataField="Prepared For" HeaderText="Prepared For"></asp:BoundField>
                         <asp:BoundField DataField="Effective_Date" HeaderText="Effective Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-                        <asp:BoundField DataField="Validity_Date" HeaderText="Validity Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="Validity_Date" HeaderText="Expiry Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
                         <asp:BoundField DataField="Distributor" HeaderText="Distributor"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By"></asp:BoundField>
@@ -242,10 +276,15 @@
                         <asp:BoundField DataField="Article_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Item" HeaderText="Item / Article Name"></asp:BoundField>
                         <asp:BoundField DataField="Description" HeaderText="Description"></asp:BoundField>
+
+                        <asp:BoundField DataField="Quantity" DataFormatString="{0:N2}" HeaderText="Quantity"></asp:BoundField>
                         <asp:BoundField DataField="Unit_Price" DataFormatString="{0:N2}" HeaderText="Unit Price"></asp:BoundField>
+                        <asp:BoundField DataField="Total_Price" DataFormatString="{0:N2}" HeaderText="Total Price"></asp:BoundField>
+
                         <asp:BoundField DataField="Measurement_Type" HeaderText="UoM"></asp:BoundField>
                         <asp:BoundField DataField="TAT_Days" HeaderText="Delivery Lead Time (Days)"></asp:BoundField>
                         <asp:BoundField DataField="Sent_To" HeaderText="Last Sent To"></asp:BoundField>
+                        <asp:BoundField DataField="Comments/Justification" HeaderText="Comments/Justification"></asp:BoundField>
                         <asp:BoundField DataField="Sent_To_Date" HeaderText="Sent To Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Reason_Name" HeaderText="Pending Action"></asp:BoundField>
                         <asp:BoundField DataField="Is_last_Approval" HeaderText="Final Approval"></asp:BoundField>

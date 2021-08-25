@@ -582,6 +582,109 @@
                     </td>
                 </tr>
 
+                <table style="margin-left: 15px;">
+                    <tr>
+
+                        <td class="tdRight">Supplier Name
+                        </td>
+                        <td class="tdLeft">
+                            <asp:TextBox ID="txtFind" runat="server"></asp:TextBox>
+
+                        </td>
+                        <td class="tdRight">Supplier Group
+                        </td>
+
+                        <td class="tdLeft">
+                            <asp:DropDownList SkinID="WithOutJquery" ID="SearchFilterSupplierGroup" runat="server">
+                            </asp:DropDownList>
+                        </td>
+                        <td class="tdLeft">
+                            <asp:Button ID="btnFind" AccessKey="F" runat="server" CssClass="button" Text="View"
+                                OnClick="btnFind_Click" CausesValidation="false"></asp:Button>
+                        </td>
+                    </tr>
+                </table>
+                <br />
+                <asp:SqlDataSource ID="SDSProfile" runat="server" ConnectionString="<%$ ConnectionStrings:MembershipConnectionString %>"
+                    SelectCommand="select * aspnet_CustomProfile ">
+                    <DeleteParameters>
+                        <asp:Parameter Name="username" />
+                    </DeleteParameters>
+                </asp:SqlDataSource>
+
+                <div class="gridscroll">
+                    <asp:GridView ID="GridView1" SkinID="WithOutPaging" runat="server" DataKeyNames="Supplier_ID"
+                        AutoGenerateColumns="False" EmptyDataText="No Data Found!" HtmlEncode="false">
+                        <Columns>
+                            <asp:TemplateField>
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="btnEdit" runat="server" CommandName="Select" Text="Select" CausesValidation="false"></asp:LinkButton>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField HeaderText="ID" DataField="Supplier_ID" />
+                            <asp:BoundField HeaderText="Supplier Code" DataField="Supplier_Code" NullDisplayText=" " HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Supplier Name" DataField="Supplier_Name" HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Contact Person 1" DataField="Contact_Person1" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Contact Person 2" DataField="Contact_Person2" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Designation" DataField="Designation" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="CNIC No." DataField="CNIC_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Address1" DataField="Address1" NullDisplayText=" " HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Address2" DataField="Address2" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Address3" DataField="Address3" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="City" DataField="City_Name" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Phone No." DataField="Phone_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Fax No." DataField="Fax_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Mobile No." DataField="Mobile_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Email" DataField="Email" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Postal Code" DataField="Postal_Code" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="URL" DataField="URL" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="NT No." DataField="NTR_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Sales Tax No." DataField="Sales_Tax_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Supplier Group" DataField="Business_Nature_Name" NullDisplayText=" " HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Supplier Type" DataField="Supplier_Type" />
+                            <asp:BoundField HeaderText="TE Certificate No" DataField="Tax_Exempt_Certificate_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="TE Expiry Date" DataField="Tax_Exempt_Expiry_Date" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Tax Exempt" DataField="Tax_Exempt" />
+                            <asp:BoundField HeaderText="COA Code" DataField="COA_ID" NullDisplayText=" " HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Vendor Category" DataField="Vendor_Category_Name" />
+                            <asp:BoundField HeaderText="Vendor Type" DataField="Vendor_Type_Name" />
+                            <asp:BoundField HeaderText="Registration Status" DataField="Registration_Status_Name" />
+                            <asp:BoundField HeaderText="Validity Date" DataField="Validity_Date" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="User ID" DataField="User_ID" HtmlEncode="false" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Credit Term (Days)" DataField="CreaditDays" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Active" DataField="IsActive" />
+                            <asp:BoundField HeaderText="Supplier Logo" DataField="Supplier_logo" />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="CreditTermID" DataField="CreditTermID" NullDisplayText=" " />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Business_Nature_ID" DataField="Business_Nature_ID" NullDisplayText=" " />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Registration Status ID" DataField="Registration_Status_ID" HtmlEncode="false" NullDisplayText=" " />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="City ID" DataField="City_ID" />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Vendor Type ID" DataField="Vendor_Type_ID" HtmlEncode="false" NullDisplayText=" " />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Vendor Category ID" DataField="Vendor_Category_ID" HtmlEncode="false" NullDisplayText=" " />
+
+                        </Columns>
+                    </asp:GridView>
+                </div>
+                <div style="margin-top: 20px; margin-bottom: 70px;" align="center">
+                    <asp:Button ID="btnFirst" runat="server" Text="First" CommandName="First" OnCommand="ChangePage"
+                        Visible="False" />
+                    <asp:Button ID="btnPrevious" runat="server" Text="Previous" CommandName="Previous"
+                        OnCommand="ChangePage" Visible="False" />
+                    <asp:Button ID="btnNext" runat="server" Text="Next" CommandName="Next" OnCommand="ChangePage"
+                        Visible="False" />
+                    <asp:Button ID="btnLast" runat="server" Text="Last" CommandName="Last" OnCommand="ChangePage"
+                        Visible="False" />
+                    <br />
+                    <br />
+                    <asp:Label ID="lblPageText1" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent" ForeColor="#3495D0"> Page </asp:Label>
+                    <asp:Label ID="lblCurrentPage" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent" ForeColor="#5c5c5c"></asp:Label>
+                    <asp:Label ID="lblPageText2" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent" ForeColor="#3495D0"> of </asp:Label>
+                    <asp:Label ID="lbltotalPages" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent" ForeColor="#5c5c5c"></asp:Label>
+                </div>
+
                 <tr>
                     <td colspan="8">
                         <div id="divDistributor" runat="server">
@@ -697,108 +800,7 @@
                     </td>
                 </tr>
             </table>
-            <table style="margin-left: 15px;">
-                <tr>
 
-                    <td class="tdRight">Supplier Name
-                    </td>
-                    <td class="tdLeft">
-                        <asp:TextBox ID="txtFind" runat="server"></asp:TextBox>
-
-                    </td>
-                    <td class="tdRight">Supplier Group
-                    </td>
-
-                    <td class="tdLeft">
-                        <asp:DropDownList SkinID="WithOutJquery" ID="SearchFilterSupplierGroup" runat="server">
-                        </asp:DropDownList>
-                    </td>
-                    <td class="tdLeft">
-                        <asp:Button ID="btnFind" AccessKey="F" runat="server" CssClass="button" Text="View"
-                            OnClick="btnFind_Click" CausesValidation="false"></asp:Button>
-                    </td>
-                </tr>
-            </table>
-            <br />
-            <asp:SqlDataSource ID="SDSProfile" runat="server" ConnectionString="<%$ ConnectionStrings:MembershipConnectionString %>"
-                SelectCommand="select * aspnet_CustomProfile ">
-                <DeleteParameters>
-                    <asp:Parameter Name="username" />
-                </DeleteParameters>
-            </asp:SqlDataSource>
-
-            <div class="gridscroll">
-                <asp:GridView ID="GridView1" SkinID="WithOutPaging" runat="server" DataKeyNames="Supplier_ID"
-                    AutoGenerateColumns="False" EmptyDataText="No Data Found!" HtmlEncode="false">
-                    <Columns>
-                        <asp:TemplateField>
-                            <ItemTemplate>
-                                <asp:LinkButton ID="btnEdit" runat="server" CommandName="Select" Text="Select" CausesValidation="false"></asp:LinkButton>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-                        <asp:BoundField HeaderText="ID" DataField="Supplier_ID" />
-                        <asp:BoundField HeaderText="Supplier Code" DataField="Supplier_Code" NullDisplayText=" " HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Supplier Name" DataField="Supplier_Name" HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Contact Person 1" DataField="Contact_Person1" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Contact Person 2" DataField="Contact_Person2" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Designation" DataField="Designation" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="CNIC No." DataField="CNIC_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Address1" DataField="Address1" NullDisplayText=" " HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Address2" DataField="Address2" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Address3" DataField="Address3" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="City" DataField="City_Name" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Phone No." DataField="Phone_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Fax No." DataField="Fax_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Mobile No." DataField="Mobile_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Email" DataField="Email" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Postal Code" DataField="Postal_Code" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="URL" DataField="URL" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="NT No." DataField="NTR_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Sales Tax No." DataField="Sales_Tax_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Supplier Group" DataField="Business_Nature_Name" NullDisplayText=" " HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Supplier Type" DataField="Supplier_Type" />
-                        <asp:BoundField HeaderText="TE Certificate No" DataField="Tax_Exempt_Certificate_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="TE Expiry Date" DataField="Tax_Exempt_Expiry_Date" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Tax Exempt" DataField="Tax_Exempt" />
-                        <asp:BoundField HeaderText="COA Code" DataField="COA_ID" NullDisplayText=" " HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Vendor Category" DataField="Vendor_Category_Name" />
-                        <asp:BoundField HeaderText="Vendor Type" DataField="Vendor_Type_Name" />
-                        <asp:BoundField HeaderText="Registration Status" DataField="Registration_Status_Name" />
-                        <asp:BoundField HeaderText="Validity Date" DataField="Validity_Date" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="User ID" DataField="User_ID" HtmlEncode="false" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Credit Term (Days)" DataField="CreaditDays" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Active" DataField="IsActive" />
-                        <asp:BoundField HeaderText="Supplier Logo" DataField="Supplier_logo" />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="CreditTermID" DataField="CreditTermID" NullDisplayText=" " />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Business_Nature_ID" DataField="Business_Nature_ID" NullDisplayText=" " />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Registration Status ID" DataField="Registration_Status_ID" HtmlEncode="false" NullDisplayText=" " />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="City ID" DataField="City_ID" />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Vendor Type ID" DataField="Vendor_Type_ID" HtmlEncode="false" NullDisplayText=" " />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Vendor Category ID" DataField="Vendor_Category_ID" HtmlEncode="false" NullDisplayText=" " />
-
-                    </Columns>
-                </asp:GridView>
-            </div>
-            <div style="margin-top: 20px; margin-bottom: 70px;" align="center">
-                <asp:Button ID="btnFirst" runat="server" Text="First" CommandName="First" OnCommand="ChangePage"
-                    Visible="False" />
-                <asp:Button ID="btnPrevious" runat="server" Text="Previous" CommandName="Previous"
-                    OnCommand="ChangePage" Visible="False" />
-                <asp:Button ID="btnNext" runat="server" Text="Next" CommandName="Next" OnCommand="ChangePage"
-                    Visible="False" />
-                <asp:Button ID="btnLast" runat="server" Text="Last" CommandName="Last" OnCommand="ChangePage"
-                    Visible="False" />
-                <br />
-                <br />
-                <asp:Label ID="lblPageText1" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
-                    BorderColor="Transparent" ForeColor="#3495D0"> Page </asp:Label>
-                <asp:Label ID="lblCurrentPage" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
-                    BorderColor="Transparent" ForeColor="#5c5c5c"></asp:Label>
-                <asp:Label ID="lblPageText2" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
-                    BorderColor="Transparent" ForeColor="#3495D0"> of </asp:Label>
-                <asp:Label ID="lbltotalPages" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
-                    BorderColor="Transparent" ForeColor="#5c5c5c"></asp:Label>
-            </div>
 
             <script type="text/javascript" language="javascript">
 

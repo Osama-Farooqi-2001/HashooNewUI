@@ -1,9 +1,9 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="BPOWorkflow.aspx.cs" MasterPageFile="~/MasterPage.master" Inherits="Procurement_Setups_BPOWorkflow" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="MasterCatalogueWorkflow.aspx.cs" MasterPageFile="~/MasterPage.master" Inherits="Procurement_Setups_MasterCatalogueWorkflow" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <div class="content-header">
         <p>
-            Blanket Purchase Order Workflow Setup       
+            Master Catalogue Workflow Setup       
         </p>
     </div>
     <div class="tbl-content" style="padding: 0px; width: auto;">

@@ -104,6 +104,33 @@ namespace Procurement_Lib.DAL
             }
         }
 
+        public Result UpdateCancelBPO(ArrayList @params)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                foreach (object param in @params)
+                {
+                    objCommand.Parameters.Add(param);
+                }
+
+                objCommand.CommandTimeout = 0;
+                rst = objDataBase.ExecuteScalar("SP_BPO_CANCEL", objCommand, false);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message.ToString();
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+        }
+
         public Result GetBPOTransactionID(int BPO_ID, string Prefix)
         {
             Result rst = new Result();
@@ -224,8 +251,7 @@ namespace Procurement_Lib.DAL
             try
             {
                 objCommand.Parameters.Add("@Send_to", SqlDbType.VarChar).Value = Send_to;
-                objCommand.Parameters.Add("@Prepared_By", SqlDbType.VarChar).Value = Prepared_By;
-                objCommand.Parameters.Add("@User_ID", SqlDbType.VarChar).Value = User_ID;
+                objCommand.Parameters.Add("@Prepared_By", SqlDbType.VarChar).Value = Prepared_By;                
                 objCommand.Parameters.Add("@Type", SqlDbType.VarChar).Value = Type;
                 objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID;
                 rst = objDataBase.FillDataSet("SP_BPO_GET_EMAIL", objCommand);
@@ -335,7 +361,7 @@ namespace Procurement_Lib.DAL
 
         }
 
-        public Result GetMappingData(int BPO_ID, int Company_ID)
+        public Result GetMappingData(int BPO_ID, int Company_ID, int Employee_ID, string User_Type)
         {
             Result rst = new Result();
             ArrayList param = new ArrayList();
@@ -348,6 +374,12 @@ namespace Procurement_Lib.DAL
                 param.Add("@p_CompanyID");
                 paramValues.Add(Company_ID);
 
+                param.Add("@p_Employee_ID");
+                paramValues.Add(Employee_ID);
+
+                param.Add("@p_User_Type");
+                paramValues.Add(User_Type);
+
                 rst = objDataBase.FillDataSet("SP_BPO_GET_DATA_MAPPING", param, paramValues);
                 return rst;
             }
@@ -359,7 +391,7 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetBPORequestData(int BPO_ID, string User_Type)
+        public Result GetBPORequestData(int BPO_ID, string User_Type, string User_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -367,6 +399,7 @@ namespace Procurement_Lib.DAL
             {
                 objCommand.Parameters.Add("@BPO_ID", SqlDbType.BigInt).Value = BPO_ID;
                 objCommand.Parameters.Add("@User_Type", SqlDbType.VarChar).Value = User_Type;
+                objCommand.Parameters.Add("@User_ID", SqlDbType.VarChar).Value = User_ID;
                 rst = objDataBase.FillDataSet("SP_BPO_FILL_DATA", objCommand);
                 return rst;
             }
@@ -385,7 +418,7 @@ namespace Procurement_Lib.DAL
             SqlCommand objCommand = new SqlCommand();
             try
             {
-                objCommand.Parameters.Add("@BPO_List_ID", SqlDbType.Int).Value = BPO_ID;
+                objCommand.Parameters.Add("@BPO_List_ID", SqlDbType.NVarChar).Value = BPO_ID;
                 objCommand.Parameters.Add("@UserName", SqlDbType.NVarChar).Value = UserName;
                 objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = status;
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = startRecord;
@@ -929,7 +962,6 @@ namespace Procurement_Lib.DAL
             }
         }
 
-
         public Result GetItemsByOvergroupID(int Overgroup_ID)
         {
             Result rst = new Result();
@@ -966,13 +998,14 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetRevisionValidations(string BPO_ID)
+        public Result GetRevisionValidations(string BPO_ID, string UserName)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@BPO_ID", SqlDbType.NVarChar).Value = BPO_ID;
+                objCommand.Parameters.Add("@UserName", SqlDbType.NVarChar).Value = UserName;
                 rst = objDataBase.FillDataSet("SP_GET_REVISION_VALIDATIONS", objCommand);
                 return rst;
             }
@@ -1020,14 +1053,34 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetddlBranches(int CompanyId)
+        public Result GetddlBranches(int CompanyId, int Employee_ID, string User_Type)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@CompanyId", SqlDbType.Int).Value = CompanyId;
-                rst = objDataBase.FillDataSet("SP_GET_BRANCHES", objCommand);
+                objCommand.Parameters.Add("@Employee_ID", SqlDbType.Int).Value = Employee_ID;
+                objCommand.Parameters.Add("@User_Type", SqlDbType.NVarChar).Value = User_Type;
+                rst = objDataBase.FillDataSet("SP_BPO_GET_BRANCHES", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetddlAddMoreBranches(string BPO_ID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@BPO_ID", SqlDbType.NVarChar).Value = BPO_ID;
+                rst = objDataBase.FillDataSet("SP_BPO_GET_ADD_MORE_BRANCHES", objCommand);
                 return rst;
             }
             catch (SqlException ex)
@@ -1046,6 +1099,48 @@ namespace Procurement_Lib.DAL
             {
                 objCommand.Parameters.Add("@OverGroup_ID", SqlDbType.Int).Value = OverGroup_ID;
                 rst = objDataBase.FillDataSet("SP_BLANKET_PURCHASE_ORDER_TEMPLATE_DATA", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetBulkUploadStoreValidations(int OverGroup_ID, DataTable dtItems)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                var ItemDetail = new SqlParameter("@ItemDetails", dtItems);
+                ItemDetail.SqlDbType = SqlDbType.Structured;
+
+                objCommand.Parameters.Add("@OverGroup_ID", SqlDbType.Int).Value = OverGroup_ID;                
+                objCommand.Parameters.Add(ItemDetail);
+
+                rst = objDataBase.FillDataSet("SP_BPO_CHECK_ITEM_ID_VALIDATIONS", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetBPOSourceRefData(string BPORefID, int UserEmployee_ID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@BPORefID", SqlDbType.NVarChar).Value = BPORefID;
+                objCommand.Parameters.Add("@UserEmployee_ID", SqlDbType.Int).Value = UserEmployee_ID;
+                rst = objDataBase.FillDataSet("SP_BLANKET_PURCHASE_ORDER_PARENT_REF_DATA", objCommand);
                 return rst;
             }
             catch (Exception ex)
@@ -1113,7 +1208,7 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetBPOReportExcel(string PreparedBy, string FromDate, string ToDate, string EffectiveFrom, string EffectiveTo, string ValidityFrom, string ValidityTo, string Property_ID, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string Status_ID, string BPOID, string Supplier_ID, int ShowItems, int Form_ID)
+        public Result GetBPOReportExcel(string PreparedBy, string FromDate, string ToDate, string EffectiveFrom, string EffectiveTo, string ValidityFrom, string ValidityTo, string Property_ID, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string Status_ID, string BPOID, string Supplier_ID, int ShowItems, int Form_ID, string BranchList)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -1137,6 +1232,7 @@ namespace Procurement_Lib.DAL
                 objCommand.Parameters.Add("@BPO_ID", SqlDbType.NVarChar).Value = (BPOID == "" ? "" : BPOID);
                 objCommand.Parameters.Add("@Show_Articles", SqlDbType.Int).Value = ShowItems;
                 objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = Form_ID;
+                objCommand.Parameters.Add("@Branch_List", SqlDbType.NVarChar).Value = BranchList;
                 rst = objDataBase.FillDataSet("SP_BLANKET_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -1148,7 +1244,7 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetBPOReport(string PreparedBy, string FromDate, string ToDate, string EffectiveFrom, string EffectiveTo, string ValidityFrom, string ValidityTo, string Property_ID, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string Status_ID, string BPOID, string Supplier_ID, int ShowItems, int Form_ID, int startRecord)
+        public Result GetBPOReport(string PreparedBy, string FromDate, string ToDate, string EffectiveFrom, string EffectiveTo, string ValidityFrom, string ValidityTo, string Property_ID, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string Status_ID, string BPOID, string Supplier_ID, int ShowItems, int Form_ID, int startRecord, string BranchList)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -1173,6 +1269,7 @@ namespace Procurement_Lib.DAL
                 objCommand.Parameters.Add("@Show_Articles", SqlDbType.Int).Value = ShowItems;
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = startRecord;
                 objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = Form_ID;
+                objCommand.Parameters.Add("@Branch_List", SqlDbType.NVarChar).Value = BranchList;
                 rst = objDataBase.FillDataSet("SP_BLANKET_PURCHASE_ORDER_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }

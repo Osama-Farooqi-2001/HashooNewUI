@@ -285,20 +285,20 @@ public partial class DashboardSupplier : System.Web.UI.Page
 
             if (Session["UserType"] == "S")
             {
-                if (hlnk.Text == "Blanket Purchase Order")
+                if (hlnk.Text == "Master Catalogue")
                 {
-                    Count.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=VendorPending";
+                    Count.NavigateUrl = "~/Procurement/Transaction/MasterCatalogueList.aspx?Status=VendorPending";
                     hlnkNextLevelActionTrans.Visible = false;
-                    hlnkCompletedOnPreparedByTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=VendorResolved";
+                    hlnkCompletedOnPreparedByTrans.NavigateUrl = "~/Procurement/Transaction/MasterCatalogueList.aspx?Status=VendorResolved";
                 }
             }
             else
             {
-                if (hlnk.Text == "Blanket Purchase Order")
+                if (hlnk.Text == "Master Catalogue")
                 {
-                    Count.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx";
-                    hlnkNextLevelActionTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=NextLevelAction";
-                    hlnkCompletedOnPreparedByTrans.NavigateUrl = "~/Procurement/Transaction/BPOList.aspx?Status=Completed";
+                    Count.NavigateUrl = "~/Procurement/Transaction/MasterCatalogueList.aspx";
+                    hlnkNextLevelActionTrans.NavigateUrl = "~/Procurement/Transaction/MasterCatalogueList.aspx?Status=NextLevelAction";
+                    hlnkCompletedOnPreparedByTrans.NavigateUrl = "~/Procurement/Transaction/MasterCatalogueList.aspx?Status=Completed";
                 }
             }
 

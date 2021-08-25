@@ -29,9 +29,11 @@ CREATE PROCEDURE [dbo].[SP_BPO_INSERT]
 (	
 	@Effective_Date				DATETIME,
 	@Validity_Date				DATETIME,
+	@RFQ_Date					DATETIME,
 	@Supplier_ID				BIGINT,
 	@SelectedBranches			NVARCHAR(MAX),
-	@RFQ_No						INT, 
+	@Allow_Distributors			BIT,
+	@RFQ_No						NVARCHAR(50), 
 	@Expiry_Alert				INT,
 	@OverGroup_Category_ID		INT,
 	@CreditTermID				BIGINT,
@@ -39,7 +41,7 @@ CREATE PROCEDURE [dbo].[SP_BPO_INSERT]
 	@BPO_One_Time				BIT,
 	@Delivery_Terms_ID			INT,
 	@Delivery_Terms_Description	NVARCHAR(500),
-	@Parent_BPO_Ref				INT,
+	@Parent_BPO_Ref				NVARCHAR(50),
 	@Reason_BPO_One_Time		NVARCHAR(250),
 	@Competitive_Bidding_ID		INT,
 	@Subject					NVARCHAR(500),
@@ -95,11 +97,11 @@ BEGIN --1
 				SELECT  @FiscalYear=RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2)  
 				FROM SETUP_FINANCIAL_YEAR_MASTER
 
-                SELECT @GenerateTransactionID =('PSL'+'BP'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
+                SELECT @GenerateTransactionID =('PSL'+'MC'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
 				FROM BLANKET_PURCHASE_ORDER_MASTER 
 				WHERE 1=1
 				AND SUBSTRING(Transaction_ID, 6 ,4) = @FiscalYear
-				AND SUBSTRING(Transaction_ID, 1,5) = 'PSL'+'BP'
+				AND SUBSTRING(Transaction_ID, 1,5) = 'PSL'+'MC'
 
 				BEGIN
 
@@ -133,6 +135,7 @@ BEGIN --1
 						[Validity_Date],
 						[Payment_Terms_Description],
 						[Delivery_Terms_Description],
+						[RFQ_Date],
 						[RFQ_No],
 						[Is_Draft_Saved],
 						[Is_Final_Saved],
@@ -141,6 +144,7 @@ BEGIN --1
 						[Reason_BPO_One_Time],
 						[Created_By],
 						[Created_Date],
+						[Is_Distributor_Allowed],
 						[Is_Active]
 					)
 					VALUES
@@ -158,6 +162,7 @@ BEGIN --1
 					,	@Validity_Date
 					,	@Payment_Terms_Description
 					,	@Delivery_Terms_Description
+					,	@RFQ_Date
 					,	@RFQ_No
 					,	@Is_Draft_Saved
 					,	@Is_Final_Saved
@@ -166,6 +171,7 @@ BEGIN --1
 					,	@Reason_BPO_One_Time
 					,	@Created_By
 					,	GETDATE()
+					,	@Allow_Distributors
 					,	1
 					)
 				END
@@ -206,7 +212,7 @@ BEGIN --1
 						SELECT  
 								@IdentityID
 						,		[BPO_Attachment_Type_ID]							   
-						,		[Attachment]
+						,		@GenerateTransactionID + '-' + [Attachment]
 						,		[Attachment_Ref_No]
 						,		[Is_Supplier_Visible]
 
@@ -235,7 +241,9 @@ BEGIN --1
 								[BPO_ID]
 					,			[Item_ID]
 					,			[Description]
+					,			[Quantity]
 					,			[Unit_Price]
+					,			[Total_Price]
 					,			[TAT_Days]
 					,			[Is_Active]					
 				)
@@ -243,7 +251,9 @@ BEGIN --1
 				SELECT			@IdentityID
 					,			[Item_ID]
 					,			[Description]
+					,			[Quantity]
 					,			[Unit_Price]
+					,			[Total_Price]
 					,			[TAT_Days]
 					,			CASE WHEN [Is_Active] = 'Yes' Then 1 ELSE 0 END				
 								FROM @ItemDetails
@@ -271,7 +281,8 @@ BEGIN --1
 						[Validity_Date],
 						[Payment_Terms_Description],
 						[Delivery_Terms_Description],
-						[RFQ_No],
+						[RFQ_No],		
+						[RFQ_Date],
 						[Is_Draft_Saved],
 						[Is_Final_Saved],
 						[BPO_One_Time],
@@ -279,7 +290,8 @@ BEGIN --1
 						[Reason_BPO_One_Time],
 						[Created_By],
 						[Created_Date],
-						[Version],
+						[Is_Distributor_Allowed],
+						--[Version],
 						[Is_Active]
 					)
 					VALUES
@@ -298,6 +310,7 @@ BEGIN --1
 					,	@Payment_Terms_Description
 					,	@Delivery_Terms_Description
 					,	@RFQ_No
+					,	@RFQ_Date
 					,	@Is_Draft_Saved
 					,	@Is_Final_Saved
 					,	@BPO_One_Time
@@ -305,7 +318,8 @@ BEGIN --1
 					,	@Reason_BPO_One_Time
 					,	@Created_By
 					,	GETDATE()
-					,	1
+					,	@Allow_Distributors
+					--,	1
 					,	1
 					)
 				END
@@ -346,7 +360,7 @@ BEGIN --1
 						SELECT  
 								@IdentityID
 						,		[BPO_Attachment_Type_ID]							   
-						,		[Attachment]
+						,		@GenerateTransactionID + '-' + [Attachment]
 						,		[Attachment_Ref_No]
 						,		[Is_Supplier_Visible]
 
@@ -374,7 +388,9 @@ BEGIN --1
 								[BPO_ID]
 					,			[Item_ID]
 					,			[Description]
+					,			[Quantity]					
 					,			[Unit_Price]
+					,			[Total_Price]
 					,			[TAT_Days]
 					,			[Is_Active]					
 				)
@@ -382,7 +398,9 @@ BEGIN --1
 				SELECT			@IdentityID
 					,			[Item_ID]
 					,			[Description]
+					,			[Quantity]
 					,			[Unit_Price]
+					,			[Total_Price]
 					,			[TAT_Days]
 					,			CASE WHEN [Is_Active] = 'Yes' Then 1 ELSE 0 END				
 								FROM @ItemDetails

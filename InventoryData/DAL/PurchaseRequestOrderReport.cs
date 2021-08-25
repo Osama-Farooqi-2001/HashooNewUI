@@ -81,7 +81,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPRReport(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, int startRecord)
+        public Result GetPRReport(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, int startRecord, string OverGroup, string ItemGroup)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -107,6 +107,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@PO_GENERATED", SqlDbType.NVarChar).Value = (POGenerated == "" ? "-1" : POGenerated);
                 objCommand.Parameters.Add("@Show_Articles", SqlDbType.Int).Value = ShowItems;
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = startRecord;
+                objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
+                objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
                 rst = objDataBase.FillDataSet("SP_PURCHASE_REQUEST_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -118,7 +120,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPRReportExcel(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems)
+        public Result GetPRReportExcel(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, string OverGroup, string ItemGroup)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -143,6 +145,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@PR_ID", SqlDbType.NVarChar).Value = (PRID == "" ? "" : PRID);
                 objCommand.Parameters.Add("@PO_GENERATED", SqlDbType.NVarChar).Value = (POGenerated == "" ? "-1" : POGenerated);
                 objCommand.Parameters.Add("@Show_Articles", SqlDbType.Int).Value = ShowItems;
+                objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
+                objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
                 rst = objDataBase.FillDataSet("SP_PURCHASE_REQUEST_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -155,7 +159,7 @@ namespace InventoryData.DAL
         }
 
 
-        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord)
+        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -179,6 +183,9 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = (Status);
                 objCommand.Parameters.Add("@Show_Articles", SqlDbType.Int).Value = ShowItems;
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = startReceord;
+                objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
+                objCommand.Parameters.Add("@MajorGroup", SqlDbType.NVarChar).Value = MajorGroup;
+                objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -190,7 +197,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems)
+        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -213,6 +220,9 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@POID", SqlDbType.VarChar).Value = (POID);
                 objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = (Status);
                 objCommand.Parameters.Add("@Show_Articles", SqlDbType.Int).Value = ShowItems;
+                objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
+                objCommand.Parameters.Add("@MajorGroup", SqlDbType.NVarChar).Value = MajorGroup;
+                objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -589,7 +599,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetDepartmentStockTransferReport(int Form_ID, string FromDate, string ToDate, int Property_ID, int Closed, int FromCostCentre_ID, int ToCostCentre_ID, int MajorGroupCategory_ID, int _strRecord)
+        public Result GetDepartmentStockTransferReport(int Form_ID, string FromDate, string ToDate, int Property_ID, int Closed, int FromCostCentre_ID, int ToCostCentre_ID, int MajorGroupCategory_ID, int _strRecord, int Store_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -604,7 +614,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@MajorGroupCategory_ID", SqlDbType.Int).Value = MajorGroupCategory_ID;
                 objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(FromDate) ? "" : FromDate);
                 objCommand.Parameters.Add("@To_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(ToDate) ? "" : ToDate);
-
+                objCommand.Parameters.Add("@Store_ID", SqlDbType.Int).Value = Store_ID;
                 rst = objDataBase.FillDataSet("SP_DEPARTMENT_STOCK_TRANSFER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -616,7 +626,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetDepartmentStockTransferReportExcel(int Form_ID, string FromDate, string ToDate, int Property_ID, int Closed, int FromCostCentre_ID, int ToCostCentre_ID, int MajorGroupCategory_ID)
+        public Result GetDepartmentStockTransferReportExcel(int Form_ID, string FromDate, string ToDate, int Property_ID, int Closed, int FromCostCentre_ID, int ToCostCentre_ID, int MajorGroupCategory_ID, int Store_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -630,7 +640,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@MajorGroupCategory_ID", SqlDbType.Int).Value = MajorGroupCategory_ID;
                 objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(FromDate) ? "" : FromDate);
                 objCommand.Parameters.Add("@To_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(ToDate) ? "" : ToDate);
-
+                objCommand.Parameters.Add("@Store_ID", SqlDbType.Int).Value = Store_ID;
                 rst = objDataBase.FillDataSet("SP_DEPARTMENT_STOCK_TRANSFER_DATA_REPORT_EXCEL", objCommand);
                 return rst;
             }
@@ -829,6 +839,50 @@ namespace InventoryData.DAL
             }
         }
 
+
+        #endregion
+
+        #region Articles Using By Properties
+
+        public Result ArticlesUsingByPropertiesStartupData()
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                rst = objDataBase.FillDataSet("SP_ARTICLES_USING_BY_PROPERTIES_STARTUP_DATA", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetArticleUsingByPropertiesReport(int _strRecord, int Warehouse_ID, int Property_ID, int Form_ID, int Is_ExcelDownload)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@startRowIndex", SqlDbType.Int).Value = _strRecord;
+                objCommand.Parameters.Add("@Warehouse_ID", SqlDbType.Int).Value = Warehouse_ID;
+                objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
+                objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = Form_ID;
+                objCommand.Parameters.Add("@Is_Excel_Download", SqlDbType.Int).Value = Is_ExcelDownload;
+
+                rst = objDataBase.FillDataSet("SP_ARTICLES_USING_BY_PROPERTIES_REPORT", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
 
         #endregion
     }

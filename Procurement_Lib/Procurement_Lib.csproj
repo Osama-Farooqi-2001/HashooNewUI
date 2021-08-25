@@ -52,6 +52,7 @@
     <Compile Include="BAL\POKIPIBO.cs" />
     <Compile Include="BAL\PRKIPIBO.cs" />
     <Compile Include="BAL\PRApprovalHierarchyBAL.cs" />
+    <Compile Include="BAL\ProcurementLifecycleBAL.cs" />
     <Compile Include="BAL\TrackingScreenBAL.cs" />
     <Compile Include="DAL\BPO_DAL.cs" />
     <Compile Include="DAL\ContractFormDO.cs" />
@@ -64,6 +65,7 @@
     <Compile Include="DAL\POKIPIDAL.cs" />
     <Compile Include="DAL\PRKIPIDAL.cs" />
     <Compile Include="DAL\PRApprovalHierarchyDAL.cs" />
+    <Compile Include="DAL\ProcurementLifecycleDAL.cs" />
     <Compile Include="DAL\TrackingScreenDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

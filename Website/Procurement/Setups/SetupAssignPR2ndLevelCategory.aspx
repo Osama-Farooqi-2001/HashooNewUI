@@ -221,7 +221,7 @@
                             <td class="tdLeft">
                                 <asp:TextBox ID="txtsrEmployeeCode" runat="server"></asp:TextBox>
                                 <asp:AutoCompleteExtender ID="AutoCompleteExtender1" runat="server" ServiceMethod="GetEmpployeesList"
-                                    TargetControlID="txtsrEmployeeCode" CompletionListElementID="Div2" CompletionInterval="0"
+                                    TargetControlID="txtsrEmployeeCode" CompletionListElementID="Div3" CompletionInterval="0"
                                     EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
                                     CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
                                     CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedEmployeeCode">

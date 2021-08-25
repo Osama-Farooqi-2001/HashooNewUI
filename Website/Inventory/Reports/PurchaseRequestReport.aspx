@@ -16,6 +16,8 @@
                         <asp:HiddenField ID="hdnItems" runat="server" />
                         <asp:HiddenField ID="hdnSentTo" runat="server" />
                         <asp:HiddenField ID="hdnCategory" runat="server" />
+                        <asp:HiddenField ID="hdnOverGroup" runat="server" />
+                        <asp:HiddenField ID="hdnItemGroup" runat="server" />
                     </td>
                 </tr>
                 <tr>
@@ -122,18 +124,14 @@
                         </div>
                     </td>
 
-                    <td class="tdRight">Major Group
+                    <td class="tdRight">Close
                     </td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtGroupCategory" runat="server"></asp:TextBox>
-                        <asp:AutoCompleteExtender ID="aceGroupCategory" runat="server" ServiceMethod="GetCategoryList"
-                            TargetControlID="txtGroupCategory" CompletionListElementID="Div4" CompletionInterval="0"
-                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
-                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
-                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedCategoryID">
-                        </asp:AutoCompleteExtender>
-                        <div id="Div4">
-                        </div>
+                        <asp:DropDownList ID="ddlClosed" runat="server">
+                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Closed" Value="1"></asp:ListItem>
+                            <asp:ListItem Text="Not Closed" Value="0"></asp:ListItem>
+                        </asp:DropDownList>
                     </td>
 
                     <td class="tdRight">From Date
@@ -166,7 +164,7 @@
                         </asp:DropDownList>
                     </td>
 
-                    <td class="tdRight">PO Generated
+                    <td class="tdRight">PO Created
                     </td>
                     <td class="tdLeft">
                         <asp:DropDownList ID="ddlPOGenerated" runat="server">
@@ -196,15 +194,50 @@
                         </asp:DropDownList>
                     </td>
 
-                    <td class="tdRight">Close
+                    <td class="tdRight">Over Group
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlClosed" runat="server">
-                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
-                            <asp:ListItem Text="Closed" Value="1"></asp:ListItem>
-                            <asp:ListItem Text="Not Closed" Value="0"></asp:ListItem>
-                        </asp:DropDownList>
+                        <asp:TextBox ID="txtOverGroup" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceOverGroup" runat="server" ServiceMethod="GetOverGroupCategoryList"
+                            TargetControlID="txtOverGroup" CompletionListElementID="Div4" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedOverGroupCategoryID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div4">
+                        </div>
                     </td>
+
+                    <td class="tdRight">Major Group
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtGroupCategory" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceGroupCategory" runat="server" ServiceMethod="GetMajorGroupCategoryList"
+                            TargetControlID="txtGroupCategory" CompletionListElementID="Div5" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedMajorGroupCategoryID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div5">
+                        </div>
+                    </td>
+
+                    <td class="tdRight">Item Group
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtItemGroup" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceItemGroup" runat="server" ServiceMethod="GetItemGroupCategoryList"
+                            TargetControlID="txtItemGroup" CompletionListElementID="Div6" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedItemGroupCategoryID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div6">
+                        </div>
+                    </td>
+
+                </tr>
+                <tr>
                     <td class="tdRight"></td>
                     <td class="tdLeft">
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" /></td>
@@ -244,7 +277,9 @@
                         <asp:BoundField DataField="Is_Catalogue" HeaderText="Catalogue"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-                        <asp:BoundField DataField="Category_Name" HeaderText="Major Group"></asp:BoundField>
+                        <asp:BoundField DataField="OverGroup" HeaderText="Over Group"></asp:BoundField>
+                        <asp:BoundField DataField="MajorGroup" HeaderText="Major Group"></asp:BoundField>
+                        <asp:BoundField DataField="ItemGroup" HeaderText="Item Group"></asp:BoundField>
                         <asp:BoundField DataField="Article_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Item" HeaderText="Item / Article Name"></asp:BoundField>
                         <asp:BoundField DataField="Quantity" DataFormatString="{0:N2}" HeaderText="Quantity"></asp:BoundField>
@@ -313,11 +348,25 @@
             $("#<%=hdnItems.ClientID%>").val(name[0].trim())
         }
 
-        function SelectedCategoryID(source, eventArgs) {
+        function SelectedMajorGroupCategoryID(source, eventArgs) {
             var name = source._element.value.split(' | ');
             source._element.value = name[0].trim();
             $("#<%=txtGroupCategory.ClientID%>").val(name[1].trim())
             $("#<%=hdnCategory.ClientID%>").val(name[0].trim())
+        }
+
+        function SelectedOverGroupCategoryID(source, eventArgs) {
+            var name = source._element.value.split(' | ');
+            source._element.value = name[0].trim();
+            $("#<%=txtOverGroup.ClientID%>").val(name[1].trim())
+            $("#<%=hdnOverGroup.ClientID%>").val(name[0].trim())
+        }
+
+        function SelectedItemGroupCategoryID(source, eventArgs) {
+            var name = source._element.value.split(' | ');
+            source._element.value = name[0].trim();
+            $("#<%=txtItemGroup.ClientID%>").val(name[1].trim())
+            $("#<%=hdnItemGroup.ClientID%>").val(name[0].trim())
         }
     </script>
 </asp:Content>

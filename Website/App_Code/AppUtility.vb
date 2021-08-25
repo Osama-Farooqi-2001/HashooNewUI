@@ -66,6 +66,19 @@ Public Class AppUtility
         End Get
     End Property
 
+    Public Shared ReadOnly Property GetEmployeeBranchID() As String
+        Get
+            If HttpContext.Current.Session("GetEmployeeBranchID") IsNot Nothing Then
+                Return HttpContext.Current.Session("GetEmployeeBranchID")
+            Else
+                Dim userBO As New LoginBusinessObject()
+                Dim rstID As Result = userBO.GetEmployeeIDbyUserID(HttpContext.Current.User.Identity.Name)
+                HttpContext.Current.Session("GetEmployeeBranchID") = rstID.ResultSet.Tables(0).Rows(0)("Branch_Id")
+                Return rstID.ResultSet.Tables(0).Rows(0)("Branch_Id")
+            End If
+        End Get
+    End Property
+
     Public Shared ReadOnly Property GetEmployeeDesignation() As String
         Get
             If HttpContext.Current.Session("EmployeeDesignation") IsNot Nothing Then

@@ -1,6 +1,3 @@
-
-
-
 SET ANSI_NULLS ON
 GO
 
@@ -23,7 +20,8 @@ CREATE TABLE [dbo].[BLANKET_PURCHASE_ORDER_MASTER_HISTORY](
 	[Validity_Date] [datetime] NOT NULL,
 	[Payment_Terms_Description] [nvarchar](500) NULL,
 	[Delivery_Terms_Description] [nvarchar](500) NULL,
-	[RFQ_No] [int] NOT NULL,
+	[RFQ_Date] [datetime] NULL,
+	[RFQ_No] [nvarchar](50) NOT NULL,
 	[Approved1_By] [nvarchar](50) NULL,
 	[Approved1_By_Date] [datetime] NULL,
 	[Is_Approved1] [bit] NULL,
@@ -38,16 +36,18 @@ CREATE TABLE [dbo].[BLANKET_PURCHASE_ORDER_MASTER_HISTORY](
 	[Is_Approved4] [bit] NULL,
 	[Supplier_Acceptance] [bit] NULL,
 	[Supplier_Acceptance_Date] [datetime] NULL,
+	[Last_Approved_Date] [datetime] NULL,
 	[Is_Last_Approved] [bit] NULL,
 	[Is_Draft_Saved] [bit] NULL,
 	[Is_Final_Saved] [bit] NULL,
 	[BPO_One_Time] [bit] NULL,
-	[Parent_BPO_Ref] [int] NULL,
+	[Parent_BPO_Ref] [nvarchar](50) NULL,
 	[Reason_BPO_One_Time] [nvarchar](250) NULL,
 	[Created_By] [nvarchar](50) NOT NULL,
 	[Created_Date] [datetime] NOT NULL,
 	[Modified_By] [nvarchar](50) NULL,
 	[Modified_Date] [datetime] NULL,
+	[Is_Distributor_Allowed] [bit] NULL,
 	[Version] [int] NULL,
 	[Is_Active] [bit] NOT NULL,
  CONSTRAINT [PK_BLANKET_PURCHASE_ORDER_MASTER_HISTORY] PRIMARY KEY CLUSTERED 

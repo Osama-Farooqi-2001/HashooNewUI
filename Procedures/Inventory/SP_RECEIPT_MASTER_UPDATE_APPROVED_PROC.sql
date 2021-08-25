@@ -67,7 +67,7 @@ AS
 
 										WHERE 1=1
 										AND POM.Status_ID = 1
-										AND POM.Transaction_ID IN (Select po_id from RECEIPT_SOURCE_DETAIL where Receipt_Master_ID = @Receipt_Master_ID)
+										AND POM.Purchase_Order_ID IN (Select po_id from RECEIPT_SOURCE_DETAIL where Receipt_Master_ID = @Receipt_Master_ID)
 																			GROUP BY poid.Purchase_Order_ID )
 
 
@@ -82,7 +82,7 @@ AS
 										INNER JOIN PURCHASE_ORDER_MASTER POM ON POM.Purchase_Order_ID = POID.Purchase_Order_ID
 										WHERE 1=1
 										AND RM.Is_Active = 1
-										AND POM.Transaction_ID IN (Select po_id from RECEIPT_SOURCE_DETAIL  where Receipt_Master_ID = @Receipt_Master_ID)
+										AND POM.Purchase_Order_ID IN (Select po_id from RECEIPT_SOURCE_DETAIL  where Receipt_Master_ID = @Receipt_Master_ID)
 																		GROUP BY POM.Purchase_Order_ID)
 
 									

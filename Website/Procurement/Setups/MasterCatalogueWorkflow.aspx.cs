@@ -9,7 +9,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
-public partial class Procurement_Setups_BPOWorkflow : System.Web.UI.Page
+public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.Page
 {
     #region Declaration
     int FormID = 391;
@@ -73,6 +73,7 @@ public partial class Procurement_Setups_BPOWorkflow : System.Web.UI.Page
         this.chkbx_IsLastApproved.Checked = false;
         this.chkbx_IsActive.Checked = true;
         this.chkbx_IsHoAuthority.Checked = false;
+        this.chkbx_OneTime.Checked = false;
     }
 
     private void setEnableControls(Boolean status)

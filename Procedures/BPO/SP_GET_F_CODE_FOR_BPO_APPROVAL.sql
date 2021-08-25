@@ -51,7 +51,8 @@ AS
 	,		sepm.First_Name + CASE WHEN Middle_Name = '' OR Middle_Name IS NULL THEN ' ' ELSE +' '+ Middle_Name +' ' END + Last_Name as Employee_Name
 	,		srah.Is_Last_Approval
 	,		ftm.Designation
-	,		sepm.Email		  
+	,		sepm.Email
+	,		sepm.User_ID
 			FROM BLANKET_PURCHASE_ORDER_WORKFLOW srah
 			LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = srah.F_Code
 			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID AND sepm.Branch_Id = @p_Property_ID AND sepm.IsActive = 1
@@ -76,6 +77,7 @@ AS
 	,		srah.Is_Last_Approval
 	,		ftm.Designation
 	,		sepm.Email		  
+	,		sepm.User_ID
 			FROM BLANKET_PURCHASE_ORDER_WORKFLOW srah
 			LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = srah.F_Code
 			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID AND sepm.Branch_Id = @p_Property_ID AND sepm.IsActive = 1

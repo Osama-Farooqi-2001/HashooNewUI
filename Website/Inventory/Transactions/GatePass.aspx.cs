@@ -82,6 +82,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         txtGatePassDate.Text = string.Format("{0:dd/MM/yyyy}", DateTime.Today);
         txtTransactionID.ReadOnly = true;
     }
+
+
     private void txtClear()
     {
         txtTransactionID.Text = "";

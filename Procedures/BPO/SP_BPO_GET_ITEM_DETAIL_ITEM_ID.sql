@@ -52,22 +52,6 @@ AS
 				WHERE LEN (STRING) > 0
                 OPTION (MAXRECURSION 0)   
 
-	   --         IF EXISTS
-				--		   (	
-				--				SELECT 1
-				--				FROM Inventory_setup_Item_master D
-				--				WHERE 1=1
-				--				AND D.Item_ID IN (SELECT iItemID FROM @ItemsList)
-				--		   )
-			   
-				--	 BEGIN
-				--	  SET @CheckedValue = 1
-				--	 END
-				--ELSE
-				--	 BEGIN
-				--	  SET @CheckedValue = 0
-				--	 END
-	    
 		  BEGIN
 
 		  		SELECT
@@ -80,8 +64,10 @@ AS
 						,	Expenditure_Type		=	see.Expenditure_Type_Name
 						,	Stock_Item				=	CASE WHEN scm.Is_Store_Item = 1 THEN 'Stock' ELSE 'Direct' END					
 						,	Is_Perishable			=	CASE WHEN scm.IsPerishable = 1 THEN 'Yes' ELSE 'No' END
-						,	Is_Serialized			=	CASE WHEN scm.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END						
+						,	Is_Serialized			=	CASE WHEN scm.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END
+						,	Quantity				=	ISNULL(BPOID.Quantity,0.00)
 						,	Unit_Price				=	ISNULL(BPOID.Unit_Price,0.00)
+						,	Total_Price				=	ISNULL(BPOID.Total_Price,0.00)
 						,	TAT_Days				=	ISNULL(BPOID.TAT_Days,0.00)
 						,	Is_Active				=	'Yes'
 						FROM Inventory_setup_Item_master scm						

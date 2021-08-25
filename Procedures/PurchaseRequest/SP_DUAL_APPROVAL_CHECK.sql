@@ -652,7 +652,7 @@ select @Sent_TO   =  Sent_To
 END
 
 
-IF @Type = 'BP'
+IF @Type = 'MC'
 
 BEGIN
 

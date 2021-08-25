@@ -28,12 +28,16 @@ _________    ___________    _______		_____________________________________
 CREATE PROCEDURE [dbo].[SP_BPO_FILL_DATA]
 
 @BPO_ID INT,
-@User_Type VARCHAR(1)
+@User_Type VARCHAR(1),
+@User_ID NVARCHAR(50)
 
 AS
 
 BEGIN
-
+		  DECLARE	@Branch_ID INT = (SELECT Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID)
+		  ,			@Transaction_ID NVARCHAR(50) = (SELECT Transaction_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE 1=1 AND BPO_ID = @BPO_ID)
+		  ,			@DistributorAllowed INT = (SELECT ISNULL(Is_Distributor_Allowed,0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID)
+		  ,			@Supplier_ID INT = (SELECT Supplier_ID FROM SUPPLIER_DISTRIBUTOR_MAPPING WHERE 1=1 AND Distributor_ID = (SELECT Supplier_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID))
 		  SELECT 
 		  BPO_ID,
 		  Transaction_ID,
@@ -47,12 +51,16 @@ BEGIN
 		  [Subject],
 		  [Effective_Date],
 		  BPO.Validity_Date,
+		  BPO.RFQ_Date,
 		  [Payment_Terms_Description],
 		  [Delivery_Terms_Description],
 		  [RFQ_No],
 		  [BPO_One_Time],
 		  [Parent_BPO_Ref],
 		  [Reason_BPO_One_Time],
+		  Created_By_Employee = (
+									SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = Created_By
+								),
 		  Created_By,
 		  Created_Date,		 
 		  ISNULL([Version],0) AS Version,
@@ -85,6 +93,7 @@ BEGIN
 		  Approved4_By,
 		  Approved4_By_Date,
 		  ISNULL(Is_Approved4,0) AS Is_Approved4,
+		  ISNULL(Is_Distributor_Allowed,0) AS Is_Distributor_Allowed,
 		  [Version],
 		  [Is_Active],
 
@@ -120,7 +129,9 @@ BEGIN
 	CASE WHEN ISIM.Is_Store_Item = 1 THEN 'Stock' ELSE 'Direct' END AS Stock_Item,
 	CASE WHEN ISIM.IsPerishable = 1 THEN 'Yes' ELSE 'No' END AS Is_Perishable,
 	CASE WHEN ISIM.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END AS Is_Serialized,
+	CAST(BPOID.Quantity AS DECIMAL(18,2)) AS Quantity,
 	CAST(BPOID.Unit_Price AS DECIMAL(18,2)) AS Unit_Price,
+	CAST(BPOID.Total_Price AS DECIMAL(18,2)) AS Total_Price,
 	BPOID.TAT_Days,
 	CASE WHEN BPOID.Is_Active = 1 THEN 'Yes' ELSE 'No' END AS Is_Active
 	FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID
@@ -197,9 +208,34 @@ BEGIN
 			AND BPO_ID = @BPO_ID
 
 			SELECT 
-			'Email: ' Email
+			'Email: ' + Email AS Email
 			FROM setup_supplier_master SMM
 			INNER JOIN BLANKET_PURCHASE_ORDER_MASTER BPO ON BPO.Supplier_ID = SMM.Supplier_ID
 			WHERE 1=1
 			AND BPO_ID = @BPO_ID
+
+			SELECT ISNULL(@Branch_ID,0) AS Branch_ID
+
+			IF @DistributorAllowed = 1
+			BEGIN
+				SELECT 
+				SDM.Distributor_ID
+			,	SSM.Supplier_Name
+				FROM setup_supplier_master SSM
+				INNER JOIN SUPPLIER_DISTRIBUTOR_MAPPING SDM ON SSM.Supplier_ID = SDM.Distributor_ID
+				WHERE 1=1
+				AND SDM.Supplier_ID = @Supplier_ID
+			END
+
+
+			SELECT 
+			BPOM.Transaction_ID
+		,	SSM.Supplier_Name
+			FROM BLANKET_PURCHASE_ORDER_MASTER BPOM
+			INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPOM.Supplier_ID
+			WHERE 1=1
+			AND BPOM.Parent_BPO_Ref = @Transaction_ID
+			AND BPOM.Is_Active = 1
+			ORDER BY BPOM.Transaction_ID
+			
 END

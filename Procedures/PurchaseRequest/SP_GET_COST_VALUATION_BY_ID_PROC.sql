@@ -42,6 +42,7 @@ AS
 	WHERE Administrative_Material_Requisition_ID = @AdministrativeMaterialRequestID
 	IF @CancelledPR <> 3
 	BEGIN
+
 ; WITH GetTotalPricebyItems AS 
 			(
 			
@@ -60,6 +61,8 @@ AS
 						--,	CASE WHEN (amrid.Validity_Date = '' OR amrid.Validity_Date IS NULL) THEN '' ELSE amrid.Validity_Date END AS Validity_Date
 						,	amrid.Validity_Date
 						,	amrid.Effective_Date
+						,	amrid.Catalog_ID
+						,	amrid.Catalog_Item_Detail_ID
 						,   see.Expenditure_Type_Name as ItemType
 						,   see.Expenditure_Type_Name
 						,   Cast(amrid.Item_Description as nvarchar(Max)) as Item_Description
@@ -67,6 +70,7 @@ AS
 						,   amrid.Estimated_Unit_Price as Unit_Price  
 						,	amrm.Total_Price
 						,	ISNULL(amrid.Fix_Asset_Code ,'') As Fix_Asset_Code
+						
 						FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm
 						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL amrid ON amrm.Administrative_Material_Requisition_ID = amrid.Administrative_Material_Requisition_ID
 						LEFT JOIN setup_supplier_master SSM ON SSM.Supplier_ID = AMRID.Supplier_ID
@@ -97,6 +101,8 @@ AS
 						,	Supplier_Name
 						,	amrid.Effective_Date
 						,	amrid.Validity_Date
+						,	amrid.Catalog_ID
+						,	amrid.Catalog_Item_Detail_ID
 			)
 
 			
@@ -132,6 +138,8 @@ AS
 				   --,	CASE WHEN (a.Validity_Date = '' OR a.Validity_Date IS NULL) THEN '' ELSE a.Validity_Date END AS Validity_Date
 				   ,	a.Validity_Date
 				   ,	a.Effective_Date
+				   ,	a.Catalog_ID
+				   ,	a.Catalog_Item_Detail_ID
 			FROM GetTotalPricebyItems a
 			INNER JOIN INVENTORY_setup_item_master ivm ON ivm.Item_ID		=		a.Item_ID
 			INNER JOIN SETUP_CATEGORY_MASTER cscm ON cscm.Category_ID		=		ivm.Category_ID
@@ -169,6 +177,8 @@ AS
 						--,	CASE WHEN (amrid.Validity_Date = '' OR amrid.Validity_Date IS NULL) THEN '' ELSE amrid.Validity_Date END AS Validity_Date
 						,	amrid.Validity_Date
 						,	amrid.Effective_Date
+						,	amrid.Catalog_ID
+						,	amrid.Catalog_Item_Detail_ID
 						FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm
 						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL amrid ON amrm.Administrative_Material_Requisition_ID = amrid.Administrative_Material_Requisition_ID
 						LEFT JOIN setup_supplier_master ssm on ssm.Supplier_ID = amrid.Supplier_ID
@@ -199,6 +209,8 @@ AS
 						,	Supplier_Name
 						,	amrid.Effective_Date
 						,	amrid.Validity_Date
+						,	amrid.Catalog_ID
+						,	amrid.Catalog_Item_Detail_ID
 			)
 
 			
@@ -230,10 +242,12 @@ AS
 				   ,	a.Fix_Asset_Code
 				   ,	ISNULL(a.Supplier_ID, '') AS Supplier_ID
 				   ,	ISNULL(a.Supplier_Name,'') AS Supplier_Name
-				   --,	CASE WHEN (a.Effective_Date  = '' OR a.Effective_Date IS NULL) THEN '' ELSE a.Effective_Date END AS EFfective_Date
-				   --,	CASE WHEN (a.Validity_Date = '' OR a.Validity_Date IS NULL) THEN '' ELSE a.Validity_Date END AS Validity_Date
+				   ,	CASE WHEN (a.Effective_Date  = '' OR a.Effective_Date IS NULL) THEN '' ELSE a.Effective_Date END AS EFfective_Date
+				   ,	CASE WHEN (a.Validity_Date = '' OR a.Validity_Date IS NULL) THEN '' ELSE a.Validity_Date END AS Validity_Date
 				   ,	a.Validity_Date
 				   ,	a.Effective_Date
+				   ,	a.Catalog_ID
+				   ,	a.Catalog_Item_Detail_ID
 			FROM GetTotalPricebyItems a
 			INNER JOIN INVENTORY_setup_item_master ivm ON ivm.Item_ID		=		a.Item_ID
 			INNER JOIN SETUP_CATEGORY_MASTER cscm ON cscm.Category_ID		=		ivm.Category_ID

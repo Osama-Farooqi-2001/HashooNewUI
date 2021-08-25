@@ -1530,8 +1530,9 @@ Public Class PurchaseOrderBusinessObject
     Public Function GetAttachmentDetailData(ByVal POID As Integer) As Result
         Return PODO.GetAttachmentDetailData(POID)
     End Function
-    Public Function GetPopaymentTermDetailData(ByVal POID As Integer, ByVal Supplier_ID As Integer) As Result
-        Return PODO.GetPopaymentTermDetailData(POID, Supplier_ID)
+
+    Public Function GetPopaymentTermDetailData(ByVal POID As Integer, ByVal Supplier_ID As Integer, ByVal CatNonCatChecked As Boolean) As Result
+        Return PODO.GetPopaymentTermDetailData(POID, Supplier_ID, CatNonCatChecked)
     End Function
 
 

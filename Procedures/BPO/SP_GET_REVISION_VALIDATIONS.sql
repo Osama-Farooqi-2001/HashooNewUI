@@ -28,6 +28,7 @@ _________    ___________    _______		_____________________________________
 CREATE PROCEDURE [dbo].[SP_GET_REVISION_VALIDATIONS]
 (
 		@BPO_ID			NVARCHAR(30)
+	,	@UserName		NVARCHAR(55)
 )
  
 AS 
@@ -37,6 +38,13 @@ AS
 		FROM BLANKET_PURCHASE_ORDER_MASTER
 		WHERE 1=1
 		AND CONVERT(DATE,GETDATE()) <= CONVERT(DATE,Validity_Date)
-		AND ISNULL(Supplier_Acceptance,0) = 0
+		AND ISNULL(Supplier_Acceptance,0) = 1
 		AND Is_Active = 1
+		AND Is_Last_Approved = 1
 		AND Transaction_ID = @BPO_ID
+
+		SELECT 
+		Branch_Id
+		FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+		WHERE 1=1
+		AND User_ID = @UserName

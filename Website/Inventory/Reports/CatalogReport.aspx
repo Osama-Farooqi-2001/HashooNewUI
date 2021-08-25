@@ -93,7 +93,13 @@
                         <ajaxToolkit:CalendarExtender ID="ceValidityTo" CssClass="MyCalendar" runat="server"
                             TargetControlID="txtValidityTo" Format="dd/MM/yyyy" PopupButtonID="imgValidityTo">
                         </ajaxToolkit:CalendarExtender>
-                        <%--<asp:RequiredFieldValidator ID="rfvFromDate" runat="server" ControlToValidate = "txtFromDate">*</asp:RequiredFieldValidator>--%>
+                    </td>
+                    <%--<asp:RequiredFieldValidator ID="rfvFromDate" runat="server" ControlToValidate = "txtFromDate">*</asp:RequiredFieldValidator>--%>
+                    <td class="tdRight"> Master Catalogue ID
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtBPOID" runat="server"></asp:TextBox>
+                    </td>
                 </tr>
             </table>
             <table id="tblbutton" cellpadding="0" cellspacing="0" width="100%">
@@ -117,6 +123,7 @@
                     <Columns>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property" HeaderStyle-Width="15%"></asp:BoundField>
                         <asp:BoundField DataField="Catalog_Title" HeaderText="Catalogue Title"></asp:BoundField>
+                        <asp:BoundField DataField="BPO ID" HeaderText="Master Catalogue ID"></asp:BoundField>
                         <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
                         <asp:BoundField DataField="Quotation Ref" HeaderText="Quotation Ref"></asp:BoundField>
                         <asp:BoundField DataField="Effective_Date" HeaderText="Effective Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>

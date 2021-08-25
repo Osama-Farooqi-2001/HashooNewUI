@@ -42,8 +42,8 @@ namespace Procurement_Lib.BAL
             set { _BPO_One_Time = value; }
         }
 
-        private int _Parent_BPO_Ref;
-        public int Parent_BPO_Ref
+        private string _Parent_BPO_Ref;
+        public string Parent_BPO_Ref
         {
             get { return _Parent_BPO_Ref; }
             set { _Parent_BPO_Ref = value; }
@@ -140,8 +140,8 @@ namespace Procurement_Lib.BAL
             set { _Delivery_Terms_Description = value; }
         }
 
-        private int _RFQ_No;
-        public int RFQ_No
+        private string _RFQ_No;
+        public string RFQ_No
         {
             get { return _RFQ_No; }
             set { _RFQ_No = value; }
@@ -159,6 +159,13 @@ namespace Procurement_Lib.BAL
         {
             get { return _Approved1_By_Date; }
             set { _Approved1_By_Date = value; }
+        }
+
+        private DateTime? _RFQ_Date;
+        public DateTime? RFQ_Date
+        {
+            get { return _RFQ_Date; }
+            set { _RFQ_Date = value; }
         }
 
         private bool _Is_Approved1;
@@ -315,6 +322,21 @@ namespace Procurement_Lib.BAL
         {
             get { return _SelectedBranches; }
             set { _SelectedBranches = value; }
+        }
+
+        private string _AddMoreSelectedBranches;
+
+        public string AddMoreSelectedBranches
+        {
+            get { return _AddMoreSelectedBranches; }
+            set { _AddMoreSelectedBranches = value; }
+        }
+
+        private bool _Allow_Distributors;
+        public bool Allow_Distributors
+        {
+            get { return _Allow_Distributors; }
+            set { _Allow_Distributors = value; }
         }
 
         #endregion
@@ -496,8 +518,10 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Effective_Date", Effective_Date));
                 Params.Add(new SqlParameter("@Validity_Date", Validity_Date));
                 Params.Add(new SqlParameter("@Supplier_ID", Supplier_ID));
+                Params.Add(new SqlParameter("@Allow_Distributors", Allow_Distributors));
                 Params.Add(new SqlParameter("@SelectedBranches", SelectedBranches));
                 Params.Add(new SqlParameter("@RFQ_No", RFQ_No));
+                Params.Add(new SqlParameter("@RFQ_Date", RFQ_Date));
                 Params.Add(new SqlParameter("@Expiry_Alert", Expiry_Alert));
                 Params.Add(new SqlParameter("@OverGroup_Category_ID", OverGroup_Category_ID));
                 Params.Add(new SqlParameter("@CreditTermID", CreditTermID));
@@ -565,8 +589,11 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Effective_Date", Effective_Date));
                 Params.Add(new SqlParameter("@Validity_Date", Validity_Date));
                 Params.Add(new SqlParameter("@Supplier_ID", Supplier_ID));
+                Params.Add(new SqlParameter("@Allow_Distributors", Allow_Distributors));
                 Params.Add(new SqlParameter("@SelectedBranches", SelectedBranches));
+                Params.Add(new SqlParameter("@AddMoreSelectedBranches", AddMoreSelectedBranches));
                 Params.Add(new SqlParameter("@RFQ_No", RFQ_No));
+                Params.Add(new SqlParameter("@RFQ_Date", RFQ_Date));
                 Params.Add(new SqlParameter("@Expiry_Alert", Expiry_Alert));
                 Params.Add(new SqlParameter("@OverGroup_Category_ID", OverGroup_Category_ID));
                 Params.Add(new SqlParameter("@CreditTermID", CreditTermID));
@@ -635,8 +662,10 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Effective_Date", Effective_Date));
                 Params.Add(new SqlParameter("@Validity_Date", Validity_Date));
                 Params.Add(new SqlParameter("@Supplier_ID", Supplier_ID));
+                Params.Add(new SqlParameter("@Allow_Distributors", Allow_Distributors));
                 Params.Add(new SqlParameter("@SelectedBranches", SelectedBranches));
                 Params.Add(new SqlParameter("@RFQ_No", RFQ_No));
+                Params.Add(new SqlParameter("@RFQ_Date", RFQ_Date));
                 Params.Add(new SqlParameter("@Expiry_Alert", Expiry_Alert));
                 Params.Add(new SqlParameter("@OverGroup_Category_ID", OverGroup_Category_ID));
                 Params.Add(new SqlParameter("@CreditTermID", CreditTermID));
@@ -762,9 +791,9 @@ namespace Procurement_Lib.BAL
             return ACDO.GetSupplierValidations(BPO_ID);
         }
 
-        public Result GetRevisionValidations(string BPO_ID)
+        public Result GetRevisionValidations(string BPO_ID, string UserName)
         {
-            return ACDO.GetRevisionValidations(BPO_ID);
+            return ACDO.GetRevisionValidations(BPO_ID, UserName);
         }
 
         public Result GetBPOSpecialPaymentTermDetailData(int BPOID)
@@ -893,6 +922,45 @@ namespace Procurement_Lib.BAL
             }
         }
 
+
+        public Result UpdateCancelBPO(string BPOID, string Comments)
+        {
+            ArrayList data = new ArrayList();
+            SqlConnection con = ACDO.GetConnection();
+            try
+            {
+                data.Add(new SqlParameter("@BPO_ID", BPOID));
+                data.Add(new SqlParameter("@Comments", Comments));
+
+                con.Open();
+
+                Result rst = ACDO.UpdateCancelBPO(data);
+
+                if (!Convert.ToBoolean(rst.IsSuccessful))
+                {
+                    con.Close();
+                    return rst;
+                }
+                else
+                {
+                    con.Close();
+                    return rst;
+                }
+            }
+            catch (Exception ex)
+            {
+                Result rst = new Result();
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                con.Close();
+                return rst;
+            }
+            finally
+            {
+                con.Close();
+            }
+        }
+
         public Result GetExistsUserInApprovalWorkflowSetup(int Employee_ID, int BPO_ID, string Prepared_By_ID)
         {
             return ACDO.GetExistsUserInApprovalWorkflowSetup(Employee_ID, BPO_ID, Prepared_By_ID);
@@ -923,14 +991,14 @@ namespace Procurement_Lib.BAL
             return ACDO.BPOListData(status, BPO_ID, UserName, startRecord);
         }
 
-        public Result GetBPORequestData(int BPO_ID, string User_Type)
+        public Result GetBPORequestData(int BPO_ID, string User_Type, string User_ID)
         {
-            return ACDO.GetBPORequestData(BPO_ID, User_Type);
+            return ACDO.GetBPORequestData(BPO_ID, User_Type, User_ID);
         }
 
-        public Result GetMappingData(int BPO_ID, int Company_ID)
+        public Result GetMappingData(int BPO_ID, int Company_ID, int Employee_ID, string User_Type)
         {
-            return ACDO.GetMappingData(BPO_ID, Company_ID);
+            return ACDO.GetMappingData(BPO_ID, Company_ID, Employee_ID, User_Type);
         }
 
         #region Workflow
@@ -955,9 +1023,14 @@ namespace Procurement_Lib.BAL
             return ACDO.GetPropertyData(CompanyId);
         }
 
-        public Result GetddlBranches(int CompanyId)
+        public Result GetddlBranches(int CompanyId, int Employee_ID, string User_Type)
         {
-            return ACDO.GetddlBranches(CompanyId);
+            return ACDO.GetddlBranches(CompanyId, Employee_ID, User_Type);
+        }
+
+        public Result GetddlAddMoreBranches(string BPO_ID)
+        {
+            return ACDO.GetddlAddMoreBranches(BPO_ID);
         }
 
         public Result GetData(int Property_ID)
@@ -1116,6 +1189,16 @@ namespace Procurement_Lib.BAL
             return ACDO.GetBPOTemplateData(OverGroup_ID);
         }
 
+        public Result GetBulkUploadStoreValidations(int OverGroup_ID, DataTable dtItems)
+        {
+            return ACDO.GetBulkUploadStoreValidations(OverGroup_ID, dtItems);
+        }
+
+        public Result GetBPOSourceRefData(string BPORefID, int UserEmployee_ID)
+        {
+            return ACDO.GetBPOSourceRefData(BPORefID, UserEmployee_ID);
+        }
+
         public Result GET_BPO_SELECTED_ITEM_LIST(string Itemids, int Form_Id)
         {
             return ACDO.GET_BPO_SELECTED_ITEM_LIST(Itemids, Form_Id);
@@ -1162,14 +1245,14 @@ namespace Procurement_Lib.BAL
             return ACDO.GetStartUpReportData(Employee_ID);
         }
 
-        public Result GetBPOReport(string PreparedBy, string FromDate, string ToDate, string EffectiveFrom, string EffectiveTo, string ValidityFrom, string ValidityTo, string Property_ID, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string Status_ID, string BPOID, string Supplier_ID, int ShowItems, int Form_ID, int startRecord)
+        public Result GetBPOReport(string PreparedBy, string FromDate, string ToDate, string EffectiveFrom, string EffectiveTo, string ValidityFrom, string ValidityTo, string Property_ID, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string Status_ID, string BPOID, string Supplier_ID, int ShowItems, int Form_ID, int startRecord, string BranchList)
         {
-            return ACDO.GetBPOReport(PreparedBy, FromDate, ToDate, EffectiveFrom, EffectiveTo, ValidityFrom, ValidityTo, Property_ID, LastApproved, Item, SentTo, Category, PendingAction, Status_ID, BPOID, Supplier_ID, ShowItems, Form_ID, startRecord);
+            return ACDO.GetBPOReport(PreparedBy, FromDate, ToDate, EffectiveFrom, EffectiveTo, ValidityFrom, ValidityTo, Property_ID, LastApproved, Item, SentTo, Category, PendingAction, Status_ID, BPOID, Supplier_ID, ShowItems, Form_ID, startRecord, BranchList);
         }
 
-        public Result GetBPOReportExcel(string PreparedBy, string FromDate, string ToDate, string EffectiveFrom, string EffectiveTo, string ValidityFrom, string ValidityTo, string Property_ID, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string Status_ID, string BPOID, string Supplier_ID, int ShowItems, int Form_ID)
+        public Result GetBPOReportExcel(string PreparedBy, string FromDate, string ToDate, string EffectiveFrom, string EffectiveTo, string ValidityFrom, string ValidityTo, string Property_ID, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string Status_ID, string BPOID, string Supplier_ID, int ShowItems, int Form_ID, string BranchList)
         {
-            return ACDO.GetBPOReportExcel(PreparedBy, FromDate, ToDate, EffectiveFrom, EffectiveTo, ValidityFrom, ValidityTo, Property_ID, LastApproved, Item, SentTo, Category, PendingAction, Status_ID, BPOID, Supplier_ID, ShowItems, Form_ID);
+            return ACDO.GetBPOReportExcel(PreparedBy, FromDate, ToDate, EffectiveFrom, EffectiveTo, ValidityFrom, ValidityTo, Property_ID, LastApproved, Item, SentTo, Category, PendingAction, Status_ID, BPOID, Supplier_ID, ShowItems, Form_ID, BranchList);
         }
 
         public Result GetCrrBranchPerparedBy(int SelectedBranch)

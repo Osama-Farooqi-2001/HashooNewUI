@@ -45,9 +45,47 @@ CREATE PROCEDURE [dbo].[SP_BLANKET_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT]
 ,	@BPO_ID					NVARCHAR(55)
 ,	@Show_Articles			BIT
 ,	@Form_ID				INT
+,	@Branch_List			NVARCHAR(1000)
 
 AS
 BEGIN
+
+	DECLARE @BranchName TABLE
+				(
+						 iSNo               INT IDENTITY(1,1)
+					,    iBranchesName		NVARCHAR(MAX)
+				)
+	DECLARE @BranchesList TABLE
+				(
+						 iSNo               INT IDENTITY(1,1)
+					,    iBranchID			INT
+				)
+
+	BEGIN
+
+			INSERT INTO @BranchName
+				(
+				iBranchesName
+				)
+			SELECT string 
+			FROM Value_Split(@Branch_List, ',')
+			WHERE LEN (STRING) > 0
+			OPTION (MAXRECURSION 0)    
+
+	END
+
+
+	BEGIN
+
+			INSERT INTO @BranchesList
+			(
+				iBranchID
+			)
+			SELECT 
+			sbm.Branch_ID				 
+			FROM @BranchName bl
+			INNER JOIN SETUP_BRANCH_MASTER sbm ON bl.iBranchesName = sbm.Branch_Name
+	END
 
 	IF @From_Date IS NULL OR @From_Date = ''
 	BEGIN
@@ -79,28 +117,42 @@ BEGIN
 		SELECT @Validity_To = '1/1/2999'
 	END
 
-	IF	@Show_Articles = 1
+	IF @Show_Articles = 1
 	BEGIN
 	
 	;WITH DATA AS
 	(
 		SELECT
-		BPO.Transaction_ID AS [BPO ID]
-	,	SBM.Branch_Name AS [Property]
+		SBM.Branch_Name AS [Property]
+	,	BPO.Transaction_ID AS [Master Catalogue ID]
+	,	ISNULL(BPO.Parent_BPO_Ref,'') AS [Parent Ref No.]	
+	,	SBMAP.Branch_Name AS [Prepared For]
 	,	BPO.Effective_Date AS [Effective Date]
-	,	BPO.Validity_Date AS [Validity Date]
+	,	BPO.Validity_Date AS [Expiry Date]
 	,	SSM.Supplier_Name AS [Supplier]
-	,	'' AS Distributor
+	,	ISNULL(SMDIST.Supplier_Name,'') AS Distributor
 	,	SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name AS [Prepared By]
 	,	BPO.Created_Date AS [Prepared Date]
 	,	SCM.Category_Name AS [Over Group]
 	,	INV.Item_ID AS [Article ID]
 	,	INV.Name AS [Item / Article Name]
 	,	BPOID.Description
+	,	BPOID.Quantity
 	,	BPOID.Unit_Price AS [Unit Price]
+	,	BPOID.Total_Price AS [Total Price]
 	,	INV.Measurement_Type AS [UoM]
 	,	BPOID.TAT_Days AS [Delivery Lead Time (Days)]
-	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Last Sent To]
+	,	ISNULL((
+	
+		SELECT sepm.First_Name + CASE WHEN sepm.Middle_Name IS NULL OR sepm.Middle_Name = '' THEN ' ' ELSE sepm.Middle_Name END + sepm.Last_Name as UserId 
+	
+		FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] sepm
+		INNER JOIN ERPMembership.dbo.aspnet_CustomProfile ss ON ss.UserName = sepm.User_ID AND ss.User_Type = 'E'
+		WHERE [Employee_ID] =PSAM.[Sent_To] AND BPO.Is_Last_Approved <> 1) ,
+		
+		ISNULL(SSM.Supplier_Name,(SELECT First_Name + CASE WHEN Middle_Name IS NULL OR Middle_Name = '' THEN ' ' ELSE Middle_Name END + Last_Name as UserId  FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE [Employee_ID] = PSAM.[Sent_To]) )) AS [Last Sent To]
+	--,	ISNULL((SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To),SSM.Supplier_Name) AS [Last Sent To]
+	,	PSAM.Sent_Comments AS [Comments/Justification]
 	,	PSAM.Send_Date AS [Sent To Date]
 	,	AMRR.Reason_Name AS [Pending Action]
 	,	CASE WHEN BPO.Is_Last_Approved = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval]
@@ -115,10 +167,14 @@ BEGIN
 		LEFT JOIN	SETUP_CATEGORY_MASTER SCM ON SCM.Category_Id = BPO.OverGroup_Category_ID
 		INNER JOIN	INVENTORY_setup_item_master INV ON INV.Item_ID = BPOID.Item_ID
 		INNER JOIN	SETUP_BRANCH_MASTER SBM ON BPO.Branch_ID = SBM.Branch_ID
+		INNER JOIN	BLANKET_PURCHASE_ORDER_BRANCH_MAPPING BBM ON BBM.BPO_ID = BPO.BPO_ID
+		INNER JOIN	SETUP_BRANCH_MASTER SBMAP ON SBMAP.Branch_ID = BBM.Property_ID
 		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON BPO.Created_By = SEPM.User_ID
-		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO PSAM ON BPO.BPO_ID = PSAM.Transaction_ID AND Form_ID = 390
+		LEFT JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO PSAM ON BPO.BPO_ID = PSAM.Transaction_ID AND Form_ID = 390
 		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
 		INNER JOIN	setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
+		LEFT JOIN	SUPPLIER_DISTRIBUTOR_MAPPING SMM ON SMM.Supplier_ID = SSM.Supplier_ID
+		LEFT JOIN	setup_supplier_master SMDIST ON SMDIST.Supplier_ID = SMM.Distributor_ID
 
 		WHERE 1=1
 
@@ -130,11 +186,12 @@ BEGIN
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
 		AND (CAST(BPO.OverGroup_Category_ID AS NVARCHAR) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
-		AND (BPO.Is_Active = @Status_ID OR @Status_ID = '-1')
+		AND (CAST(BPO.Is_Active AS NVARCHAR) = @Status_ID OR @Status_ID = '-1')
 		AND (BPO.Supplier_ID = @Supplier_ID OR @Supplier_ID = '-1')
 		AND (BPO.Transaction_ID LIKE '%'+@BPO_ID+'%' OR @BPO_ID = '' OR @BPO_ID IS NULL)
 		AND (CONVERT(DATE,BPO.Effective_Date) BETWEEN CONVERT(DATE,@Effective_From) AND CONVERT(DATE,@Effective_To))
 		AND (CONVERT(DATE,BPO.Validity_Date) BETWEEN CONVERT(DATE,@Validity_From) AND CONVERT(DATE,@Validity_To))
+		AND (BBM.Property_ID IN (SELECT iBranchID FROM @BranchesList) OR @Branch_List = '' OR @Branch_List IS NULL)
 
 		)
 		,	BPO AS (							
@@ -148,32 +205,46 @@ BEGIN
 						SELECT * 
 						FROM DATA dd 
 						INNER JOIN BPO d ON dd.System_Activity_ID = d.System_Activity_ID
-						ORDER BY dd.[BPO ID] ASC 
+						ORDER BY dd.[Master Catalogue ID] ASC 
 
 	END
 
-	ELSE
+	ELSE 
 	BEGIN
 
 	;WITH DATA AS
 	(
 		SELECT DISTINCT
-		BPO.Transaction_ID AS [BPO ID]
-	,	SBM.Branch_Name AS [Property]
+		SBM.Branch_Name AS [Property]
+	,	BPO.Transaction_ID AS [Master Catalogue ID]
+	,	ISNULL(BPO.Parent_BPO_Ref,'') AS [Parent Ref No.]	
+	,	STRING_AGG(SBMAP.Branch_Name,'|') AS [Prepared For]
 	,	BPO.Effective_Date AS [Effective Date]
-	,	BPO.Validity_Date AS [Validity Date]
+	,	BPO.Validity_Date AS [Expiry Date]
 	,	SSM.Supplier_Name AS [Supplier]
-	,	'' AS Distributor
+	,	STRING_AGG(SMDIST.Supplier_Name,'|') AS Distributor
 	,	SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name AS [Prepared By]
 	,	BPO.Created_Date AS [Prepared Date]
 	,	SCM.Category_Name AS [Over Group]
 	,	'' AS [Article ID]
 	,	'' AS [Item / Article Name]
 	,	'' AS Description
+	,	0.00 AS Quantity
 	,	0.00 AS [Unit Price]
+	,	0.00 AS [Total Price]
 	,	'' AS [UoM]
 	,	0 AS [Delivery Lead Time (Days)]
-	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Last Sent To]
+	,	ISNULL((
+	
+		SELECT sepm.First_Name + CASE WHEN sepm.Middle_Name IS NULL OR sepm.Middle_Name = '' THEN ' ' ELSE sepm.Middle_Name END + sepm.Last_Name as UserId 
+	
+		FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] sepm
+		INNER JOIN ERPMembership.dbo.aspnet_CustomProfile ss ON ss.UserName = sepm.User_ID AND ss.User_Type = 'E'
+		WHERE [Employee_ID] =PSAM.[Sent_To] AND BPO.Is_Last_Approved <> 1) ,
+		
+		ISNULL(SSM.Supplier_Name,(SELECT First_Name + CASE WHEN Middle_Name IS NULL OR Middle_Name = '' THEN ' ' ELSE Middle_Name END + Last_Name as UserId  FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE [Employee_ID] = PSAM.[Sent_To]) )) AS [Last Sent To]
+	,	CAST(PSAM.Sent_Comments AS NVARCHAR) AS [Comments/Justification]
+	--,	ISNULL((SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To),SSM.Supplier_Name) AS [Last Sent To]
 	,	PSAM.Send_Date AS [Sent To Date]
 	,	AMRR.Reason_Name AS [Pending Action]
 	,	CASE WHEN BPO.Is_Last_Approved = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval]
@@ -187,10 +258,14 @@ BEGIN
 		INNER JOIN	BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID ON BPO.BPO_ID = BPOID.BPO_ID
 		LEFT JOIN	SETUP_CATEGORY_MASTER SCM ON SCM.Category_Id = BPO.OverGroup_Category_ID
 		INNER JOIN	SETUP_BRANCH_MASTER SBM ON BPO.Branch_ID = SBM.Branch_ID
+		INNER JOIN	BLANKET_PURCHASE_ORDER_BRANCH_MAPPING BBM ON BBM.BPO_ID = BPO.BPO_ID
+		INNER JOIN	SETUP_BRANCH_MASTER SBMAP ON SBMAP.Branch_ID = BBM.Property_ID
 		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON BPO.Created_By = SEPM.User_ID
-		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO PSAM ON BPO.BPO_ID = PSAM.Transaction_ID AND Form_ID = 390
+		LEFT JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO PSAM ON BPO.BPO_ID = PSAM.Transaction_ID AND Form_ID = 390
 		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
 		INNER JOIN	setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
+		LEFT JOIN	SUPPLIER_DISTRIBUTOR_MAPPING SMM ON SMM.Supplier_ID = SSM.Supplier_ID
+		LEFT JOIN	setup_supplier_master SMDIST ON SMDIST.Supplier_ID = SMM.Distributor_ID
 
 		WHERE 1=1
 
@@ -202,15 +277,37 @@ BEGIN
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
 		AND (CAST(BPO.OverGroup_Category_ID AS NVARCHAR) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
-		AND (BPO.Is_Active = @Status_ID OR @Status_ID = '-1')
+		AND (CAST(BPO.Is_Active AS NVARCHAR) = @Status_ID OR @Status_ID = '-1')
 		AND (BPO.Supplier_ID = @Supplier_ID OR @Supplier_ID = '-1')
 		AND (BPO.Transaction_ID LIKE '%'+@BPO_ID+'%' OR @BPO_ID = '' OR @BPO_ID IS NULL)
 		AND (CONVERT(DATE,BPO.Effective_Date) BETWEEN CONVERT(DATE,@Effective_From) AND CONVERT(DATE,@Effective_To))
 		AND (CONVERT(DATE,BPO.Validity_Date) BETWEEN CONVERT(DATE,@Validity_From) AND CONVERT(DATE,@Validity_To))
+		AND (BBM.Property_ID IN (SELECT iBranchID FROM @BranchesList) OR @Branch_List = '' OR @Branch_List IS NULL)
 
+		GROUP BY
+		BPO.Transaction_ID
+	,	SBM.Branch_Name
+	,	BPO.BPO_ID
+	,	SEPM.First_Name
+	,	SEPM.Last_Name
+	,	SEPM.Middle_Name
+	,	BPO.Created_Date
+	,	BPO.Is_Last_Approved
+	,	PSAM.Sent_To
+	,	AMRR.Reason_Name
+	,	SCM.Category_Name
+	,	PSAM.System_Activity_ID
+	,	BPO.Is_Active
+	,	PSAM.Send_Date
+	,	BPO.Effective_Date
+	,	BPO.Validity_Date
+	,	SSM.Supplier_Name
+	,	BPO.Parent_BPO_Ref
+	,	CAST(PSAM.Sent_Comments AS NVARCHAR)
 		)
 
-		,	BPO AS (			SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+		,	BPO AS		(			
+								SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
 								FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO so 
 								INNER JOIN BLANKET_PURCHASE_ORDER_MASTER d ON so.Transaction_ID = d.BPO_ID 
 								AND Form_ID = 390 
@@ -220,7 +317,7 @@ BEGIN
 						SELECT * 
 						FROM DATA dd 
 						INNER JOIN BPO d ON dd.System_Activity_ID = d.System_Activity_ID
-						ORDER BY dd.[BPO ID] ASC
+						ORDER BY dd.[Master Catalogue ID] ASC 
 
 	END
 END

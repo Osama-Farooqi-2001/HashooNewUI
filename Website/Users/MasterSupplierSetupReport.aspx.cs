@@ -33,12 +33,7 @@ public partial class Users_MasterSupplierSetupReport : System.Web.UI.Page
 
     private void fillGVList()
     {
-        Result rst = MSSR.GETMSSR_Report(
-        Convert.ToInt32(ViewState["startRowIndex"].ToString()),
-        pageSize,
-        txtSupplierName.Text
-            //txtEmployeeID.Text != string.Empty ? Convert.ToInt32(txtEmployeeID.Text) : null
-        );
+        Result rst = MSSR.GETMSSR_Report(Convert.ToInt32(ViewState["startRowIndex"].ToString()),pageSize, txtSupplierName.Text.Trim(), txtSupplierCOACode.Text.Trim(), txtNtNo.Text.Trim(), txtUserID.Text.Trim());
         if ((bool)rst.IsSuccessful)
         {
             if (rst.ResultSet.Tables.Count == 0)
@@ -219,7 +214,7 @@ public partial class Users_MasterSupplierSetupReport : System.Web.UI.Page
     {
         DataTable dt = new DataTable();
 
-        Result rst = MSSR.GetMSSRReportExcel(txtSupplierName.Text);
+        Result rst = MSSR.GetMSSRReportExcel(txtSupplierName.Text.Trim(), txtSupplierCOACode.Text.Trim(), txtNtNo.Text.Trim(), txtUserID.Text.Trim());
 
         if ((bool)rst.IsSuccessful)
         {
@@ -228,44 +223,45 @@ public partial class Users_MasterSupplierSetupReport : System.Web.UI.Page
                 return;
             }
 
-            dt = rst.ResultSet.Tables[0];
-            if (dt.Rows.Count == 0 && dt != null) return;
-            //if (gvList.Rows.Count == 0) return;
-            Response.ClearContent();
-            Response.Buffer = true;
-            Response.AddHeader("content-disposition", string.Format("attachment; filename={0}", "Supplier_Report.xls"));
-            Response.ContentType = "application/ms-excel";
-            StringWriter sw = new StringWriter();
-            HtmlTextWriter htw = new HtmlTextWriter(sw);
-            //Change the Header Row back to white color
-            string tab = "";
-            foreach (DataColumn dc in dt.Columns)
-            {
-                Response.Write(tab + dc.ColumnName);
-                tab = "\t";
-            }
-            Response.Write("\n");
-            int i;
-            foreach (DataRow dr in dt.Rows)
-            {
-                tab = string.Empty;
-                for (i = 0; i < dt.Columns.Count; i++)
-                {
-                    Response.Write(tab + dr[i].ToString());
-                    tab = "\t";
-                }
-                Response.Write("\n");
-            }
-            Response.Write(sw.ToString());
-            Response.End();
 
+            GridViewExportUtil.Export(rst.ResultSet.Tables[0], "SupplierReport.xls");
+
+            //dt = rst.ResultSet.Tables[0];
+            //if (dt.Rows.Count == 0 && dt != null) return;
+            ////if (gvList.Rows.Count == 0) return;
+            //Response.ClearContent();
+            //Response.Buffer = true;
+            //Response.AddHeader("content-disposition", string.Format("attachment; filename={0}", "SupplierReport.xls"));
+            //Response.ContentType = "application/ms-excel";
+            //StringWriter sw = new StringWriter();
+            //HtmlTextWriter htw = new HtmlTextWriter(sw);
+            ////Change the Header Row back to white color
+            //string tab = "";
+            //foreach (DataColumn dc in dt.Columns)
+            //{
+            //    Response.Write(tab + dc.ColumnName);
+            //    tab = "\t";
+            //}
+            //Response.Write("\n");
+            //int i;
+            //foreach (DataRow dr in dt.Rows)
+            //{
+            //    tab = string.Empty;
+            //    for (i = 0; i < dt.Columns.Count; i++)
+            //    {
+            //        Response.Write(tab + dr[i].ToString());
+            //        tab = "\t";
+            //    }
+            //    Response.Write("\n");
+            //}
+            //Response.Write(sw.ToString());
+            //Response.End();
         }
         else
         {
             this.LblError.Visible = true;
             this.LblError.Text = rst.Message.ToString();
         }
-
     }
     public override void VerifyRenderingInServerForm(Control control)
     {

@@ -60,6 +60,8 @@ AS
 					 ,Supplier_Name				nvarchar(max)
 					 ,Effective_Date			nvarchar(max)
 					 ,Validity_Date				nvarchar(max)
+					 ,Catalog_ID				INT
+					 ,Catalog_Item_Detail_ID	INT
 					 ,Supplier_ID				nvarchar(max)
 				)
 
@@ -76,6 +78,8 @@ AS
 					,	 iSupplier_Name			NVARCHAR(MAX)
 					,	 iEffective_Date		NVARCHAR(MAX)
 					,	 iValidity_Date			NVARCHAR(MAX)
+					,	 iCatalog_ID			INT
+					,	 iCatalog_Item_Detail_ID INT
 					,	 iSupplier_ID			NVARCHAR(MAX)
 				)				
            
@@ -91,6 +95,8 @@ AS
 									,	 iSupplier_Name
 									,	 iEffective_Date
 									,	 iValidity_Date
+									,	 iCatalog_ID
+									,	 iCatalog_Item_Detail_ID
 									,	 iSupplier_ID
 				 )
 
@@ -104,12 +110,14 @@ AS
 												   ,d.Supplier_Name
 												   ,CASE WHEN d.Effective_Date = '1900-01-01 00:00:00.000' THEN NULL ELSE d.Effective_Date END AS Effective_Date
 												   ,CASE WHEN d.Validity_Date = '1900-01-01 00:00:00.000' THEN NULL ELSE d.Validity_Date END AS Validity_Date
+												   ,d.Catalog_ID
+												   ,d.Catalog_Item_Detail_ID
 												   ,d.Supplier_ID
 				 from @ItemDetails d
 				 INNER JOIN INVENTORY_setup_item_master isim ON isim.Item_ID = d.Item_ID
 				 LEFT JOIN EXPENSE_BUDGET_MASTER edm ON edm.Category_ID = d.Category_ID  AND edm.Department_ID = @p_Department_ID AND edm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND Approved1_Date IS NOT NULL AND GetDate() Between edm.Start_Date AND edm.End_Date AND edm.Is_Active = 1
 				 LEFT JOIN EXPENSE_BUDGET_DETAIL ebd ON ebd.Expense_Budget_ID = d.Expense_Budget_ID
-				 Group by  d.Item_ID ,d.Category_ID,d.Expense_Budget_ID,d.Quantity,d.Estimated_Unit_Price, d.Supplier_Name, d.Effective_Date, d.Validity_Date, d.Supplier_ID,CAST(d.Item_Description AS NVARCHAR(MAX))
+				 Group by  d.Item_ID ,d.Category_ID,d.Expense_Budget_ID,d.Quantity,d.Estimated_Unit_Price, d.Supplier_Name, d.Effective_Date, d.Validity_Date, d.Supplier_ID,CAST(d.Item_Description AS NVARCHAR(MAX)), d.Catalog_ID, d.Catalog_Item_Detail_ID
 
                       
       ; WITH DeductPreviousValueAsPerCategory AS (	Select amrd.Category_ID,amrd.Expense_Budget_ID,ISNULL(SUM(amrd.Quantity * amrd.Estimated_Unit_Price),0) as TotalPreviousValue --- Get previous Value
@@ -148,6 +156,8 @@ AS
 					 ,Supplier_Name
 					 ,Effective_Date
 					 ,Validity_Date
+					 ,Catalog_ID
+					 ,Catalog_Item_Detail_ID
 					 ,Supplier_ID
 					 )
 
@@ -182,6 +192,8 @@ AS
 						   ,q.Supplier_Name
 							,CASE WHEN q.Effective_Date = '1900-01-01 00:00:00.000' THEN NULL ELSE q.Effective_Date END AS Effective_Date
 							,CASE WHEN q.Validity_Date = '1900-01-01 00:00:00.000' THEN NULL ELSE q.Validity_Date END AS Validity_Date
+							,q.Catalog_ID
+							,q.Catalog_Item_Detail_ID
 						   ,q.Supplier_ID
 		 		FROM @ItemDetails q 
 					
@@ -237,6 +249,8 @@ AS
 			   ,	  ss.Supplier_Name AS Supplier_Name
 			   ,	  CASE WHEN ss.Effective_Date = '1900-01-01 00:00:00.000' THEN NULL ELSE ss.Effective_Date END AS Effective_Date
 			   ,	  CASE WHEN ss.Validity_Date = '1900-01-01 00:00:00.000' THEN NULL ELSE ss.Validity_Date END AS Validity_Date
+			   ,	  ss.Catalog_ID
+			   ,	  ss.Catalog_Item_Detail_ID
 			   ,	  ss.Supplier_ID AS Supplier_ID
 					FROM @GetAllDatabudgetedNNonbudgted ss
 					INNER JOIN INVENTORY_setup_item_master isim ON ss.Item_ID  = isim.Item_ID

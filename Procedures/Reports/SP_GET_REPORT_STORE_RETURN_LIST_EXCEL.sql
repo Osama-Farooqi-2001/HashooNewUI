@@ -241,7 +241,7 @@ BEGIN
 																	   WHERE (First_Name + ' ' + Last_Name) = @Origin) END OR @Origin = '-1')
 										
 										AND (CAST(ISNULL(rm.is_CLosed,0) AS NVARCHAR) = @Last_Approved_ID OR @Last_Approved_ID = '-1')
-										AND (CONVERT(DATE,rm.Receipt_Date) BETWEEN CONVERT(VARCHAR, @From_Date) AND CONVERT(VARCHAR, @To_Date))
+										AND (CONVERT(DATE,rm.Receipt_Date) BETWEEN CONVERT(DATE, @From_Date) AND CONVERT(DATE, @To_Date))
 										
 										AND (AMRR.Reason_ID = @Pending_Action OR AMRR.Reason_ID = IIF(@Pending_Action = 22, 3, @Pending_Action) OR @Pending_Action = '-1')										
 										

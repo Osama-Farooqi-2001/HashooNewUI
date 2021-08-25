@@ -47,7 +47,7 @@
                     <li>
                         <asp:UpdatePanel ID="UpdatePanel1" runat="server">
                             <ContentTemplate>
-                                <asp:Button runat="server" ID="btnBPO" CssClass="btnNew" Text="My Pending BPO(s)" OnClick="btnBPO_Click" />
+                                <asp:Button runat="server" ID="btnBPO" CssClass="btnNew" Text="My Pending MC(s)" OnClick="btnBPO_Click" />
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </li>
@@ -391,9 +391,9 @@
                                         <asp:GridView ID="MyPendingBPO" runat="server" Width="100%" EmptyDataText="No data found!"
                                             ShowFooter="False" AutoGenerateColumns="False" SkinID="WithOutPaging" GridLines="None">
                                             <Columns>
-                                                <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="BPO ID">
+                                                <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="MC ID">
                                                     <ItemTemplate>
-                                                        <a href='<%# "Procurement/Transaction/CreateBPO.aspx?OperationMode=Edit&SentTo="+ User.Identity.Name +"&BPOID=" + DataBinder.Eval(Container.DataItem,"BPO_ID") %>'
+                                                        <a href='<%# "Procurement/Transaction/CreateMasterCatalogue.aspx?OperationMode=Edit&SentTo="+ User.Identity.Name +"&BPOID=" + DataBinder.Eval(Container.DataItem,"BPO_ID") %>'
                                                             onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, " BPO_ID")%>
                                 );"
                                                             target="_blank">

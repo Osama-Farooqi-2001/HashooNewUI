@@ -222,12 +222,12 @@ UNION ALL
 				 
 SELECT 
 	22 AS SNO
-,	388 AS Form_ID
-,	'Blanket Purchase Order' AS 'Transaction_Name'
+,	390 AS Form_ID
+,	'Master Catalogue' AS 'Transaction_Name'
 ,	COUNT(DISTINCT BOM.BPO_ID) AS 'Count'
 ,	'Transactions List' AS Module
-,	'~/Procurement/Transaction/BPOList.aspx' AS URL
-,	dbo.GET_TRANSACTION_NEXTLEVEL_COUNT_FOR_VENDOR('Blanket Purchase Order',@User_ID) AS 'Pending_Next_Level_Action'
+,	'~/Procurement/Transaction/MasterCatalogueList.aspx' AS URL
+,	dbo.GET_TRANSACTION_NEXTLEVEL_COUNT_FOR_VENDOR('Master Catalogue',@User_ID) AS 'Pending_Next_Level_Action'
 ,	'View' AS 'Status'
 
 	From BLANKET_PURCHASE_ORDER_MASTER BOM
@@ -236,15 +236,15 @@ SELECT
 
 	WHERE 1=1
 	AND	(BOM.Is_Active <> 0) 
-	AND SA.Form_ID = 388
+	AND SA.Form_ID = 390
 	AND SA.Sent_To_Type = 'S'
+	AND ISNULL(BOM.Supplier_Acceptance,0) = 0
 	AND SA.Sent_To = @SupplierID
 	AND SA.System_Activity_ID = (			
 											SELECT MAX(System_Activity_ID) 
 											FROM dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO	SAM									
 											WHERE BOM.BPO_ID= Transaction_ID							
-											AND Form_ID=388
-											AND SAM.Reason_ID <> 5
+											AND Form_ID=390											
 											AND SAM.Sent_To_Type = 'S'
 											GROUP BY Transaction_ID
 								) 

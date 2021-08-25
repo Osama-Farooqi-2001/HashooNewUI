@@ -31,11 +31,13 @@ CREATE PROCEDURE [dbo].[SP_BPO_UPDATE]
 	@BPO_ID						INT,
 	@Effective_Date				DATETIME,
 	@Validity_Date				DATETIME,	
-	
+	@RFQ_Date					DATETIME,
+
 	@Supplier_ID				BIGINT,
+	@Allow_Distributors			BIT,
 	
 	@SelectedBranches			NVARCHAR(MAX),
-	@RFQ_No						INT, 
+	@RFQ_No						NVARCHAR(50), 
 	@Expiry_Alert				INT,
 	
 	@OverGroup_Category_ID		INT,
@@ -46,7 +48,7 @@ CREATE PROCEDURE [dbo].[SP_BPO_UPDATE]
 	@Delivery_Terms_ID			INT,
 	@Delivery_Terms_Description	NVARCHAR(500),
 	
-	@Parent_BPO_Ref				INT,
+	@Parent_BPO_Ref				NVARCHAR(50),
 	@Reason_BPO_One_Time		NVARCHAR(250),
 	@Competitive_Bidding_ID		INT,
 	
@@ -136,11 +138,13 @@ AS
 							[Validity_Date]						=		@Validity_Date,
 							[Payment_Terms_Description]			=		@Payment_Terms_Description,
 							[Delivery_Terms_Description]		=		@Delivery_Terms_Description,
-
+							
+							[RFQ_Date]							=		@RFQ_Date,
 							[RFQ_No]							=		@RFQ_No,
 							[Is_Last_Approved]					=		@Is_Last_Approved,
-							[Is_Draft_Saved]					=		@Is_Draft_Saved,
+							[Last_Approved_Date]				=		CASE WHEN @Is_Last_Approved = 1 THEN GETDATE() END,
 
+							[Is_Draft_Saved]					=		@Is_Draft_Saved,
 							[BPO_One_Time]						=		@BPO_One_Time,
 							[Parent_BPO_Ref]					=		@Parent_BPO_Ref,
 							[Reason_BPO_One_Time]				=		@Reason_BPO_One_Time,
@@ -163,8 +167,8 @@ AS
 							
 							[Approved4_By]						=		@Approved4_By_ID,
 							[Approved4_By_Date]					=		@Approved4_Date,							
-							[Is_Approved4]						=		@IsApproved4Approved
-							
+							[Is_Approved4]						=		@IsApproved4Approved,
+							[Is_Distributor_Allowed]			=		@Allow_Distributors
 					
 							WHERE 1=1
 							AND	[BPO_ID] = @BPO_ID
@@ -179,7 +183,9 @@ AS
 									[BPO_ID],
 									[Item_ID] ,
 									[Description] ,
+									[Quantity],
 									[Unit_Price] ,
+									[Total_Price],
 									[TAT_Days],
 									[Is_Active] 																	
 								)
@@ -189,7 +195,9 @@ AS
 									@BPO_ID,
 									Item_ID ,
 									[Description],
+									[Quantity],
 									Unit_Price ,
+									[Total_Price],
 									TAT_Days,
 									CASE WHEN Is_Active	= 'Yes' THEN 1 ELSE 0 END
 									FROM @ItemDetails

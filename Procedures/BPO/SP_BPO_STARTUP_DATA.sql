@@ -39,30 +39,48 @@ BEGIN
 		FROM Setup_Supplier_Master SSM
 		WHERE 1 = 1
 		AND SSM.IsActive = 1
+		AND SSM.User_ID IS NOT NULL
+		AND (SSM.COA_ID IS NOT NULL OR SSM.COA_ID <> '')
 		ORDER BY 2
 
 		IF @Branch_ID = 1
-		BEGIN
-		SELECT 
-		Branch_ID
-	,	Branch_Name 
-		FROM SETUP_BRANCH_MASTER
-		WHERE 1=1
-		AND IsActive = 1
-		ORDER BY 2
-		END
+				BEGIN
+
+				SELECT 
+				BPOM.BPO_ID
+			,	BM.Branch_Name + ' - ' + BPOM.Transaction_ID AS BPORefDetails
+				FROM BLANKET_PURCHASE_ORDER_MASTER BPOM
+				INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = BPOM.Branch_ID
+				INNER JOIN BLANKET_PURCHASE_ORDER_BRANCH_MAPPING BMP ON BMP.BPO_ID = BPOM.BPO_ID
+				WHERE 1=1
+				AND (BPOM.Is_Active = 1)
+				AND ISNULL(BPOM.Is_Last_Approved,0) = 1
+				AND ISNULL(BPOM.Supplier_Acceptance,0) = 1
+				AND (BPOM.BPO_One_Time <> 1)
+				AND (BMP.Property_ID = @Branch_ID)
+				ORDER BY BPOM.Transaction_ID
+
+			 END
 		
 		ELSE
-		BEGIN
-		SELECT 
-		Branch_ID
-	,	Branch_Name 
-		FROM SETUP_BRANCH_MASTER
-		WHERE 1=1
-		AND IsActive = 1
-		AND Branch_ID = @Branch_ID
-		ORDER BY 2
-		END
+
+			BEGIN
+
+			SELECT 
+			BPOM.BPO_ID
+		,	BM.Branch_Name + ' - ' + BPOM.Transaction_ID AS BPORefDetails
+			FROM BLANKET_PURCHASE_ORDER_MASTER BPOM
+			INNER JOIN BLANKET_PURCHASE_ORDER_BRANCH_MAPPING BMP ON BMP.BPO_ID = BPOM.BPO_ID
+			INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = BPOM.Branch_ID
+			WHERE 1=1
+			AND (BPOM.Is_Active = 1)
+			AND (BMP.Property_ID = @Branch_ID)
+			AND ISNULL(BPOM.Is_Last_Approved,0) = 1
+			AND ISNULL(BPOM.Supplier_Acceptance,0) = 1		
+			AND (BPOM.BPO_One_Time <> 1)
+			ORDER BY BPOM.Transaction_ID
+
+			END
 		
 		SELECT
 		Category_ID
@@ -78,7 +96,7 @@ BEGIN
 
 		SELECT 
 		Competitive_Bidding_ID
-	,	Bidding_Process
+	,	Bidding_Code + ' - ' + Bidding_Process AS Bidding_Process
 		FROM BLANKET_PURCHASE_ORDER_COMPETITIVE_BIDDING
 		WHERE 1=1
 		AND Is_Active = 1
@@ -86,7 +104,7 @@ BEGIN
 
 		SELECT 
 		Delivery_Terms_ID
-	,	Delivery_Terms
+	,	Delivery_Code + ' - ' + Delivery_Terms AS Delivery_Terms
 		FROM BLANKET_PURCHASE_ORDER_DELIVERY_TERMS
 		WHERE 1=1
 		AND Is_Active = 1
@@ -94,7 +112,7 @@ BEGIN
 
 		SELECT 
 		Payment_Terms_ID
-	,	Payment_Terms
+	,	Payment_Code + ' - ' + Payment_Terms AS Payment_Terms
 		FROM BLANKET_PURCHASE_ORDER_PAYMENT_TERMS
 		WHERE 1=1
 		AND Is_Active = 1

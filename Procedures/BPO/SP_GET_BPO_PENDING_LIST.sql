@@ -8,7 +8,7 @@ GO
 
 CREATE PROCEDURE [dbo].[SP_GET_BPO_PENDING_LIST]
 		@Status				NVARCHAR(1)= ''
-,		@BPO_List_ID		INT
+,		@BPO_List_ID		NVARCHAR(50)
 ,		@UserName			NVARCHAR(50)
 ,		@StartRecord		INT
 
@@ -71,20 +71,31 @@ AND Form_Id = 390
 											 ,		BOM.Transaction_ID
 											 ,      sbm.Branch_Name
 											 ,      BOM.Created_Date AS Prepared_Date
+											 ,		BOM.Subject
 											 ,		SEPM.User_ID AS Prepared_By											 
 											 ,		SCM.Category_Name AS Over_Group
+											 ,		BOM.Validity_Date
+											 ,		BOM.Effective_Date
+											 ,		CASE WHEN BOM.BPO_One_Time = 1 THEN 'Yes' ELSE 'No' END AS BPO_One_Time
+											 ,		SSM.Supplier_Name											 
+											 ,		BOM.Supplier_Acceptance_Date
+											 ,		BOM.RFQ_No
+											 ,		BOM.Parent_BPO_Ref
+											 ,		BOM.RFQ_Date
 											 ,		ISNULL((SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To), SSD.User_ID) AS Sent_To_UserName
 											 ,      ISNULL((SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To),SSM.Supplier_Name) AS Sent_To
 											 ,      CASE WHEN BOM.Is_Active =  1 THEN 'Yes' Else 'No' End as Status_Name
-					 
+											 ,		CASE WHEN BOM.Is_Distributor_Allowed = 1 THEN 'Yes' ELSE 'No' END AS Is_Distributor_Allowed
+											 ,		AMRR.Reason_Name AS [Pending Action]
 													FROM BLANKET_PURCHASE_ORDER_MASTER BOM
-													INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL BOD			ON BOD.BPO_ID = BOM.BPO_ID
-													INNER JOIN setup_supplier_master SSM						ON SSM.Supplier_ID = BOM.Supplier_ID
-													INNER JOIN SETUP_BRANCH_MASTER SBM							ON SBM.Branch_ID = BOM.Branch_ID
-													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM				ON BOM.Created_By = SEPM.User_ID													
-													INNER JOIN SETUP_CATEGORY_MASTER SCM						ON SCM.Category_ID = BOM.OverGroup_Category_ID
-													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO PSAM	ON PSAM.Transaction_ID = BOM.BPO_ID AND Form_ID = 390
-													LEFT OUTER JOIN [setup_supplier_detail] SSD					ON SSD.[supplier_ID] = PSAM.[Sent_To]
+													INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL BOD						ON BOD.BPO_ID = BOM.BPO_ID
+													INNER JOIN setup_supplier_master SSM									ON SSM.Supplier_ID = BOM.Supplier_ID
+													INNER JOIN SETUP_BRANCH_MASTER SBM										ON SBM.Branch_ID = BOM.Branch_ID
+													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM							ON BOM.Created_By = SEPM.User_ID													
+													INNER JOIN SETUP_CATEGORY_MASTER SCM									ON SCM.Category_ID = BOM.OverGroup_Category_ID
+													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO PSAM				ON PSAM.Transaction_ID = BOM.BPO_ID AND Form_ID = 390
+													LEFT OUTER JOIN [setup_supplier_detail] SSD								ON SSD.[supplier_ID] = PSAM.[Sent_To]
+													INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR		ON AMRR.Reason_ID = PSAM.Reason_ID
 													WHERE 1=1
 													AND PSAM.System_Activity_ID = (
 																						SELECT MAX(System_Activity_ID) 
@@ -101,7 +112,7 @@ AND Form_Id = 390
 														OR 
 														(@Status = '2' AND BOM.Created_By = @UserName AND PSAM.Sent_To <> @Employee_ID  AND BOM.Is_Active = 1 AND PSAM.Transaction_ID = BOM.BPO_ID)
 														OR
-														(@Status = '3' AND BOM.Created_By = @UserName AND BOM.Is_Active = 1)
+														(@Status = '3' AND BOM.Created_By = @UserName AND BOM.Is_Active = 1 AND ISNULL(BOM.Supplier_Acceptance,0) = 1)
 														OR
 														(@Status = '4' AND BOM.Is_Active = 0 AND BOM.Created_By = @UserName)
 														OR

@@ -1,5 +1,5 @@
 ﻿<%@ Page Title="" Language="C#" EnableViewStateMac="true" EnableEventValidation="false" MaintainScrollPositionOnPostback="true" MasterPageFile="~/MasterPage.master" AutoEventWireup="true"
-    CodeFile="CreateBPO.aspx.cs" Inherits="CreateBPO" %>
+    CodeFile="CreateMasterCatalogue.aspx.cs" Inherits="CreateMasterCatalogue" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="bodyContentPlaceHolder" runat="server">
     <asp:UpdatePanel ID="UpdatePanel211" runat="server">
@@ -11,10 +11,9 @@
             </style>
             <div class="content-header">
                 <p>
-                    Create Blanket Purchase Order
+                    Create Master Catalogue
                 </p>
             </div>
-
 
             <table style="width: 100%; position: relative; top: -11px;">
                 <tr>
@@ -58,9 +57,8 @@
                 </tr>--%>
 
                 <tr>
-
-                    <td class="tdRight" style="width: 118px">
-                        <asp:Label ID="lblBPOID" Visible="false" runat="server">BPO ID</asp:Label><span id="spanBPOID" runat="server" visible="false" class="error"> *</span>
+                    <td class="tdRight" style="width: 165px;">
+                        <asp:Label ID="lblBPOID" Visible="false" runat="server">ID </asp:Label><span id="spanBPOID" runat="server" visible="false" class="error"> *</span>
                     </td>
                     <td class="tdLeft" style="width: 301px">
                         <asp:UpdatePanel ID="UpdatePanel2" runat="server">
@@ -69,6 +67,8 @@
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
+                </tr>
+                <tr>
 
                     <td class="tdRight">Effective Date<span class="error"> *</span>
                     </td>
@@ -90,9 +90,9 @@
                             </ContentTemplate>
                         </asp:UpdatePanel>
 
-                        <td class="tdRight">Validity Date<span class="error"> *</span>
+                        <td style="padding-left: 85px; width: 190px;">Expiry Date<span class="error"> *</span>
                         </td>
-                    <td class="tdLeft">
+                    <td style="width: 385px;">
                         <asp:UpdatePanel ID="UpdatePanel6" runat="server">
                             <ContentTemplate>
                                 <asp:TextBox ID="ValidityTextBox" Enabled="false" runat="server" MaxLength="10" SkinID="small-textbox"
@@ -103,7 +103,25 @@
                                 </ajaxToolkit:CalendarExtender>
 
                                 <asp:RequiredFieldValidator ID="rfvValidityDate" runat="server" ControlToValidate="ValidityTextBox"
-                                    ErrorMessage="Validity Date is required." CssClass="error" ValidationGroup="AddItems" Display="Dynamic"></asp:RequiredFieldValidator>
+                                    ErrorMessage="Expiry Date is required." CssClass="error" ValidationGroup="AddItems" Display="Dynamic"></asp:RequiredFieldValidator>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+
+                    <td style="padding-left: 25px;">RFQ/Quotation Date<span class="error"> *</span>
+                    </td>
+                    <td style="width: 385px;">
+                        <asp:UpdatePanel ID="UpdatePanel26" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtRfqDate" Enabled="false" runat="server" MaxLength="10" SkinID="small-textbox"
+                                    ReadOnly="false"></asp:TextBox>
+                                <asp:Image ID="imgRfqDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                                <ajaxToolkit:CalendarExtender ID="CalendarExtender2" CssClass="MyCalendar" runat="server"
+                                    TargetControlID="txtRfqDate" Format="dd/MM/yyyy" PopupButtonID="imgRfqDate">
+                                </ajaxToolkit:CalendarExtender>
+
+                                <asp:RequiredFieldValidator ID="rfvQuotationDate" runat="server" ControlToValidate="txtRfqDate"
+                                    ErrorMessage="RFQ/Quotation Date is required." CssClass="error" ValidationGroup="FinalSave" Display="Dynamic"></asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
@@ -120,6 +138,9 @@
                                 </asp:DropDownList>
                                 <asp:RequiredFieldValidator ID="rfvSupplier" ControlToValidate="ddlSupplier"
                                     ErrorMessage="Supplier is required." Display="Dynamic" ValidationGroup="AddItems" runat="server"></asp:RequiredFieldValidator>
+
+                                <asp:CheckBox ID="chkbx_Distributor" runat="server" Visible="false" Text="Allow Distributors" AutoPostBack="true" OnCheckedChanged="chkbx_Distributor_CheckedChanged" />
+
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
@@ -152,25 +173,24 @@
                         </div>
                     </td>
 
-                    <td class="tdRight">RFQ/Quotation Ref. No. <span class="error">*</span>
+                    <td style="width: 175px; padding-left: 6px;">RFQ/Quotation Ref. No. <span class="error">*</span>
                     </td>
-                    <td class="tdLeft">
+                    <td>
                         <asp:UpdatePanel ID="Ajaxpanel3" runat="server">
                             <ContentTemplate>
-                                <asp:TextBox ID="txtQuotationID" runat="server"></asp:TextBox>
+                                <asp:TextBox ID="txtQuotationID" placeholder="RFQ/Quotation Ref. No." runat="server"></asp:TextBox>
                                 <asp:RequiredFieldValidator ID="rfvQuotationID" ControlToValidate="txtQuotationID"
                                     ErrorMessage="RFQ/Quotation Ref. No. is required." runat="server" ValidationGroup="FinalSave" Display="Dynamic"></asp:RequiredFieldValidator>
-                                <asp:FilteredTextBoxExtender ID="fteQuotationID" runat="server" TargetControlID="txtQuotationID"
-                                    FilterType="Numbers">
-                                </asp:FilteredTextBoxExtender>
+
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
 
                 </tr>
+
                 <tr>
 
-                    <td class="tdRight">Supplier Details
+                    <td class="tdRight">Supplier Details &nbsp;
                     </td>
                     <td class="tdLeft">
                         <asp:Label ID="lblSupplierDetails" runat="server"></asp:Label>
@@ -181,7 +201,7 @@
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel9" runat="server">
                             <ContentTemplate>
-                                <asp:TextBox ID="txtExpiryAlert" SkinID="small-textbox" runat="server"></asp:TextBox>
+                                <asp:TextBox ID="txtExpiryAlert" placeholder="Expiry Alert" SkinID="small-textbox" runat="server"></asp:TextBox>
                                 <asp:RequiredFieldValidator ID="rfvExpiryAlert" ControlToValidate="txtExpiryAlert"
                                     ErrorMessage="Expiry Alert is required." runat="server" Display="Dynamic" ValidationGroup="FinalSave"></asp:RequiredFieldValidator>
                                 <asp:FilteredTextBoxExtender ID="fteExpiryAlert" runat="server" TargetControlID="txtExpiryAlert"
@@ -191,10 +211,10 @@
                         </asp:UpdatePanel>
                     </td>
 
-                    <td class="tdRight">Over Group Category <span class="error">*</span>
+                    <td style="padding-left: 19px;">Over Group Category <span class="error">*</span>
                     </td>
 
-                    <td class="tdLeft">
+                    <td>
                         <asp:UpdatePanel ID="UpdatePanel13" runat="server">
                             <ContentTemplate>
                                 <asp:DropDownList ID="ddlOverGroupCategory" OnSelectedIndexChanged="ddlOverGroupCategory_SelectedIndexChanged" AutoPostBack="true" runat="server">
@@ -209,82 +229,136 @@
 
                 <tr>
 
-                    <td class="tdRight">Payment Terms
+                    <td class="tdRight">Payment Terms <span class="error">*</span>
                     </td>
-                    <td class="tdLeft">
+                    <td class="tdLeft" style="width: 625px;">
                         <asp:UpdatePanel ID="UpdatePanel10" runat="server">
                             <ContentTemplate>
                                 <asp:DropDownList ID="ddlPaymentTerms" runat="server">
                                 </asp:DropDownList>
 
+                                <asp:TextBox ID="txtPaymentTerms" MaxLength="500" placeholder="Payment Terms" runat="server"></asp:TextBox>
+
+                                <asp:RequiredFieldValidator ID="rfvPaymentTerms" runat="server" ControlToValidate="ddlPaymentTerms"
+                                    ErrorMessage="Payment Terms is required." CssClass="error" ValidationGroup="FinalSave" Display="Dynamic"></asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
 
-                    <td class="tdRight"></td>
-                    <td class="tdLeft">
-                        <asp:TextBox ID="txtPaymentTerms" MaxLength="500" runat="server"></asp:TextBox>
-                    </td>
-
-                    <td class="tdRight">One Time
+                    <td class="tdRight">One Time &nbsp;
                     </td>
 
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel15" runat="server">
                             <ContentTemplate>
-                                <asp:CheckBox ID="chkbx_OneTime" runat="server" OnCheckedChanged="chkbx_OneTime_CheckedChanged" Checked="false" AutoPostBack="true" />
+                                <asp:CheckBox ID="chkbx_OneTime" CssClass="CheckBoxChecked" runat="server" OnCheckedChanged="chkbx_OneTime_CheckedChanged" Checked="false" AutoPostBack="true" />
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
 
+                    <td style="padding-left: 100px;">
+                        <asp:UpdatePanel ID="UpdatePanel23" runat="server">
+                            <ContentTemplate>
+                                <asp:Label ID="lblVersion" Text="Version" runat="server" Visible="false"></asp:Label>
+                                &nbsp;
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                    <td>
+                        <asp:Label ID="txtVersion" runat="server" Visible="false"></asp:Label>
+                    </td>
                 </tr>
 
                 <tr>
 
-                    <td class="tdRight">Delivery Terms
+                    <td class="tdRight">Delivery Terms <span class="error">*</span>
                     </td>
-                    <td class="tdLeft">
+                    <td class="tdLeft" style="width: 411px;">
                         <asp:UpdatePanel ID="UpdatePanel11" runat="server">
                             <ContentTemplate>
                                 <asp:DropDownList ID="ddlDeliveryTerms" runat="server">
                                 </asp:DropDownList>
 
+                                <asp:TextBox ID="txtDeliveryTerms" MaxLength="500" placeholder="Delivery Terms" runat="server"></asp:TextBox>
+
+                                <asp:RequiredFieldValidator ID="rfvDeliveryTerms" runat="server" ControlToValidate="ddlDeliveryTerms"
+                                    ErrorMessage="Delivery Terms is required." CssClass="error" ValidationGroup="FinalSave" Display="Dynamic"></asp:RequiredFieldValidator>
+
                             </ContentTemplate>
                         </asp:UpdatePanel>
-                    </td>
-                    <td class="tdRight"></td>
-                    <td class="tdLeft">
-                        <asp:TextBox ID="txtDeliveryTerms" MaxLength="500" runat="server"></asp:TextBox>
                     </td>
 
                     <td class="tdRight">
                         <asp:UpdatePanel ID="UpdatePanel16" runat="server">
                             <ContentTemplate>
-                                <asp:Label ID="lblParentBPO" Visible="false" runat="server" Text="Parent BPO Ref No."></asp:Label><span id="spnParentBPO" runat="server" visible="false" class="error"> *</span>
+                                <asp:Label ID="lblParentBPO" Visible="false" runat="server" Text="Parent Ref No."></asp:Label><span id="spnParentBPO" runat="server" visible="false" class="error"> *</span>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
+
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel17" runat="server">
                             <ContentTemplate>
-                                <asp:TextBox ID="txtParentBPORef" runat="server" Visible="false"></asp:TextBox>
+                                <asp:TextBox ID="txtParentBPORef" runat="server" placeholder="Parent Ref No." Visible="false" AutoPostBack="true" OnTextChanged="txtParentBPORef_TextChanged"></asp:TextBox>
+                                <asp:AutoCompleteExtender ID="acetxtParentBPORef" TargetControlID="txtParentBPORef" ServiceMethod="GetParentBPOWebMethodList"
+                                    CompletionListElementID="DivParentBPO" CompletionInterval="0" EnableCaching="True"
+                                    MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                    CompletionListCssClass="CompletionListCssClass" CompletionListItemCssClass="CompletionListItemCssClass"
+                                    CompletionSetCount="30" OnClientItemSelected="SelectedBPOID" runat="server"
+                                    UseContextKey="True" />
                                 <asp:RequiredFieldValidator ID="rfvParentBPO" runat="server" Visible="false" ControlToValidate="txtParentBPORef"
-                                    ErrorMessage="Parent BPO Ref. No. is required." CssClass="error" ValidationGroup="FinalSave" Display="Dynamic" Enabled="false"></asp:RequiredFieldValidator>
+                                    ErrorMessage="Parent Ref. No. is required." CssClass="error" ValidationGroup="FinalSave" Display="Dynamic" Enabled="false"></asp:RequiredFieldValidator>
+                                <asp:HiddenField ID="hdnParentBPORef" runat="server" />
+                                <div id="DivParentBPO">
+                                </div>
                             </ContentTemplate>
                         </asp:UpdatePanel>
+                    </td>
+
+                    <td class="tdRight">
+                        <asp:Label ID="lblAddMorePropety" runat="server" Text="Property" Visible="false"></asp:Label>
+                        &nbsp;
+                    </td>
+
+                    <td class="tdLeft">
+                        <div>
+                            <asp:UpdatePanel ID="UpdatePanel24" runat="server">
+                                <ContentTemplate>
+
+                                    <asp:TextBox ID="txtAddMoreBranches" Visible="false" runat="server" CssClass="txtbox"
+                                        Height="100px"></asp:TextBox>
+
+                                    <asp:Panel ID="pnlAddMoreBranches" runat="server" Visible="false" CssClass="PnlDesignBranches">
+
+                                        <asp:CheckBoxList ID="cbl_AddMoreBranches" runat="server" DataTextField="Branch_Name" DataValueField="Branch_ID" AutoPostBack="true" OnTextChanged="cblAddMoreBranch_TextChanged">
+                                        </asp:CheckBoxList>
+
+                                    </asp:Panel>
+
+                                    <br />
+
+                                    <asp:PopupControlExtender ID="pceAddMoreBranches" runat="server" TargetControlID="txtAddMoreBranches"
+                                        PopupControlID="pnlAddMoreBranches" Position="Bottom">
+                                    </asp:PopupControlExtender>
+
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                        </div>
                     </td>
 
                 </tr>
 
                 <tr>
 
-                    <td class="tdRight">Competitive Bidding
+                    <td class="tdRight">Competitive Bidding <span class="error">*</span>
                     </td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel12" runat="server">
                             <ContentTemplate>
                                 <asp:DropDownList ID="ddlCompetitiveBidding" runat="server">
                                 </asp:DropDownList>
+                                <asp:RequiredFieldValidator ID="rfvCompetitiveBidding" runat="server" ControlToValidate="ddlCompetitiveBidding"
+                                    ErrorMessage="Competitive Bidding is required." CssClass="error" ValidationGroup="FinalSave" Display="Dynamic"></asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
@@ -305,16 +379,16 @@
                     <td class="tdRight">
                         <asp:UpdatePanel ID="UpdatePanel14" runat="server">
                             <ContentTemplate>
-                                <asp:Label ID="lblReasonBPO" runat="server" Visible="false" Text="Reason for BPO"></asp:Label><span id="spanReasonBPO" runat="server" visible="false" class="error"> *</span>
+                                <asp:Label ID="lblReasonBPO" runat="server" Visible="false" Text="Reason"></asp:Label><span id="spanReasonBPO" runat="server" visible="false" class="error"> *</span>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel18" runat="server">
                             <ContentTemplate>
-                                <asp:TextBox ID="txtReasonBPO" runat="server" Width="285%" MaxLength="250" Visible="false"></asp:TextBox>
+                                <asp:TextBox ID="txtReasonBPO" runat="server" placeholder="Reason" Width="285%" MaxLength="250" Visible="false"></asp:TextBox>
                                 <asp:RequiredFieldValidator ID="rfvtxtReasonPO" runat="server" Visible="false" ControlToValidate="txtReasonBPO"
-                                    ErrorMessage="Reason for BPO is required." CssClass="error" Display="Dynamic" ValidationGroup="FinalSave" Enabled="false"></asp:RequiredFieldValidator>
+                                    ErrorMessage="Reason is required." CssClass="error" Display="Dynamic" ValidationGroup="FinalSave" Enabled="false"></asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
@@ -327,6 +401,7 @@
                         <asp:UpdatePanel ID="UpdatePanel8" runat="server">
                             <ContentTemplate>
                                 <asp:Label ID="lblSubject" Text="Subject" runat="server" Visible="true"></asp:Label>
+                                &nbsp;
                             </ContentTemplate>
                         </asp:UpdatePanel>
 
@@ -334,42 +409,38 @@
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel5" runat="server">
                             <ContentTemplate>
-                                <asp:TextBox ID="txtSubject" runat="server" Width="285%" MaxLength="500" Visible="true"></asp:TextBox>
+                                <asp:TextBox ID="txtSubject" runat="server" placeholder="Subject" Width="289%" MaxLength="500" Visible="true"></asp:TextBox>
                             </ContentTemplate>
                         </asp:UpdatePanel>
 
-                    </td>
-
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="UpdatePanel23" runat="server">
-                            <ContentTemplate>
-                                <asp:Label ID="lblVersion" Text="Version" runat="server" Visible="false"></asp:Label>
-                                <asp:Label ID="txtVersion" runat="server" Visible="false"></asp:Label>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
                     </td>
 
                 </tr>
 
+            </table>
+
+            <table class="tbl-content">
                 <tr>
 
                     <td></td>
-                    <td>
-                        <asp:Button ID="btnAddItemArticle" runat="server" UseSubmitBehavior="false" CausesValidation="true" Text="Add Multiple Item/Articles" ValidationGroup="AddItems" OnClick="btnAddItemArticle_Click1" />
-                    </td>
+                    <td style="width: 115px;"></td>
 
-                    <td></td>
-                    <td>
-                        <asp:Button ID="btnTemplateDownload" runat="server" Text="Download Bulk Uploading Template" OnClick="btnTemplateDownload_Click" />
+                    <td style="margin-top: 1px;">
+                        <asp:Button ID="btnAddItemArticle" runat="server" UseSubmitBehavior="false" CausesValidation="true" Text="Add Multiple Item/Article" ValidationGroup="AddItems" OnClick="btnAddItemArticle_Click1" />
                     </td>
 
                     <td>
-                        <asp:Button ID="btnBulkUploadItems" runat="server" ValidationGroup="BulkAttachment" Text="Upload Bulk Items" OnClick="btnBulkUploadItems_Click" />
+                        <asp:Button ID="btnTemplateDownload" runat="server" Text="Download Item/Article Template" OnClick="btnTemplateDownload_Click" />
+                    </td>
+
+                    <td style="margin-bottom: -1px; margin-left: -43px;">
+                        <asp:Button ID="btnBulkUploadItems" runat="server" ValidationGroup="BulkAttachment" Text="Upload Item/Article Template" OnClick="btnBulkUploadItems_Click" />
                     </td>
                     <td>
-                        <asp:UpdatePanel ID="upd122" runat="server">
+
+                        <asp:UpdatePanel ID="upd122" runat="server" style="margin-top: 20px;">
                             <ContentTemplate>
-                                <asp:FileUpload ID="fupBulkUpload" runat="server" ValidationGroup="BulkAttachment" Width="250px" />
+                                <asp:FileUpload ID="fupBulkUpload" runat="server" ValidationGroup="BulkAttachment" Width="175px" />
                                 <asp:RequiredFieldValidator ID="rfvAttachment" runat="server" EnableViewState="False"
                                     CssClass="error" EnableClientScript="False" ControlToValidate="fupBulkUpload"
                                     Display="Dynamic" ValidationGroup="BulkAttachment" ErrorMessage="Attachment is required.">*</asp:RequiredFieldValidator>
@@ -378,6 +449,7 @@
                                 <asp:PostBackTrigger ControlID="btnBulkUploadItems" />
                             </Triggers>
                         </asp:UpdatePanel>
+
                     </td>
 
                 </tr>
@@ -533,7 +605,7 @@
                                                     </div>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:BoundField HeaderText="Item ID" DataField="Item_ID" />
+                                            <asp:BoundField HeaderText="Article ID" DataField="Item_ID" />
                                             <asp:BoundField HeaderText="Item / Article Name" DataField="Item_Name" />
                                             <asp:BoundField HeaderText="Description" DataField="Description" />
                                             <asp:BoundField HeaderText="UoM" DataField="Measurement_Type" />
@@ -595,12 +667,12 @@
             <div class="clear">
             </div>
             <br />
-            <asp:UpdatePanel ID="UpdatePanel3" runat="server">
+            <asp:UpdatePanel ID="UpdatePanel3" runat="server" style="overflow-x: scroll;">
                 <ContentTemplate>
                     <asp:GridView
                         ID="gvBPOItemDetail"
                         runat="server"
-                        Width="100%"
+                        Width="140%"
                         AutoGenerateSelectButton="false"
                         AutoGenerateColumns="false"
                         DataKeyNames="BPO_Detail_ID"
@@ -614,6 +686,7 @@
                         OnRowUpdating="gvBPOItemDetail_RowUpdating">
                         <Columns>
                             <asp:CommandField ShowEditButton="True" CausesValidation="false"></asp:CommandField>
+
                             <asp:TemplateField>
                                 <FooterTemplate>
                                     <asp:LinkButton ID="btnAdd" Text="Add" runat="server" ValidationGroup="AddItems" CommandName="Add"></asp:LinkButton>
@@ -623,7 +696,7 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Item ID">
+                            <asp:TemplateField HeaderText="Article ID">
                                 <FooterTemplate>
                                     <asp:Label ID="lblitemID" runat="server" ClientIDMode="Static" Text='<%#Eval("Item_ID")%>'></asp:Label>
                                 </FooterTemplate>
@@ -634,7 +707,7 @@
 
                             <asp:TemplateField HeaderText="Item / Article Name">
                                 <FooterTemplate>
-                                    <asp:TextBox ID="txtitem" runat="server" AutoPostBack="true" OnTextChanged="txtitem_TextChanged"></asp:TextBox>
+                                    <asp:TextBox ID="txtitem" runat="server" AutoPostBack="true" placeholder="Item / Article Name" OnTextChanged="txtitem_TextChanged"></asp:TextBox>
                                     <asp:AutoCompleteExtender ID="acetxtitem" TargetControlID="txtitem" ServiceMethod="GetItemList"
                                         CompletionListElementID="AutoCompleteMyElement" CompletionInterval="0" EnableCaching="True"
                                         MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
@@ -665,14 +738,14 @@
 
                             <asp:TemplateField HeaderText="Description">
                                 <FooterTemplate>
-                                    <asp:TextBox ID="txtDescription" ClientIDMode="Static" Text='<%#Eval("Description")%>' MaxLength="2000" TextMode="MultiLine"
+                                    <asp:TextBox ID="txtDescription" ClientIDMode="Static" placeholder="Description" Text='<%#Eval("Description")%>' MaxLength="2000" TextMode="MultiLine"
                                         Rows="1" runat="server"></asp:TextBox>
                                 </FooterTemplate>
                                 <ItemTemplate>
-                                    <asp:Label ID="Description" runat="server" Width="200px" Style="word-wrap: normal; word-break: break-all;" Text='<%#Eval("Description")%>'></asp:Label>
+                                    <asp:Label ID="Description" runat="server" Width="200px" placeholder="Description" Style="word-wrap: normal; word-break: break-all;" Text='<%#Eval("Description")%>'></asp:Label>
                                 </ItemTemplate>
                                 <EditItemTemplate>
-                                    <asp:TextBox ID="txtDescription" ClientIDMode="Static" MaxLength="2000" Text='<%#Eval("Description")%>' TextMode="MultiLine" Rows="1" runat="server"></asp:TextBox>
+                                    <asp:TextBox ID="txtDescription" ClientIDMode="Static" placeholder="Description" MaxLength="2000" Text='<%#Eval("Description")%>' TextMode="MultiLine" Rows="1" runat="server"></asp:TextBox>
                                 </EditItemTemplate>
                             </asp:TemplateField>
 
@@ -685,7 +758,7 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Stock Item">
+                            <asp:TemplateField HeaderText="Stock Article">
                                 <FooterTemplate>
                                     <asp:Label ID="lblStockItem" ClientIDMode="Static" runat="server"></asp:Label>
                                 </FooterTemplate>
@@ -712,9 +785,31 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
 
+                            <asp:TemplateField HeaderText="Quantity">
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtQty" SkinID="small-textbox" onchange="add(this)" runat="server"></asp:TextBox>
+                                    <asp:FilteredTextBoxExtender ID="ftbQty" runat="server" ValidChars="0123456789."
+                                        FilterMode="ValidChars" TargetControlID="txtQty" />
+                                    <asp:RequiredFieldValidator ID="rfvQty" runat="server" CssClass="error" EnableClientScript="False"
+                                        ControlToValidate="txtQty" Display="Dynamic" ErrorMessage="Quantity is required."
+                                        EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
+                                </FooterTemplate>
+                                <EditItemTemplate>
+                                    <asp:TextBox ID="txtQty" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Quantity"))%>' onchange="add(this)" runat="server"></asp:TextBox>
+                                    <asp:FilteredTextBoxExtender ID="ftbQty" runat="server" ValidChars="0123456789."
+                                        FilterMode="ValidChars" TargetControlID="txtQty" />
+                                    <asp:RequiredFieldValidator ID="rfvQty" runat="server" CssClass="error" EnableClientScript="False"
+                                        ControlToValidate="txtQty" Display="Dynamic" ErrorMessage="Quantity is required."
+                                        EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
+                                </EditItemTemplate>
+                                <ItemTemplate>
+                                    <asp:TextBox ID="txtQty" Enabled="false" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Quantity"))%>' runat="server"></asp:TextBox>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
                             <asp:TemplateField HeaderText="Unit Price">
                                 <FooterTemplate>
-                                    <asp:TextBox ID="txtUnitPrice" SkinID="small-textboxNumeric" runat="server"></asp:TextBox>
+                                    <asp:TextBox ID="txtUnitPrice" SkinID="small-textbox" onchange="add(this)" runat="server"></asp:TextBox>
                                     <asp:FilteredTextBoxExtender ID="ftbUnitPrice" runat="server" ValidChars="0123456789."
                                         FilterMode="ValidChars" TargetControlID="txtUnitPrice" />
                                     <asp:RequiredFieldValidator ID="rfvUnitAdd" runat="server" CssClass="error" EnableClientScript="False"
@@ -722,7 +817,7 @@
                                         EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
                                 </FooterTemplate>
                                 <EditItemTemplate>
-                                    <asp:TextBox ID="txtUnitPrice" SkinID="small-textboxNumeric" Text='<%#String.Format("{0:N}", Eval("Unit_Price"))%>' runat="server"></asp:TextBox>
+                                    <asp:TextBox ID="txtUnitPrice" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Unit_Price"))%>' onchange="add(this)" runat="server"></asp:TextBox>
                                     <asp:FilteredTextBoxExtender ID="ftbUnitPrice" runat="server" ValidChars="0123456789."
                                         FilterMode="ValidChars" TargetControlID="txtUnitPrice" />
                                     <asp:RequiredFieldValidator ID="rfvUnitAdd" runat="server" CssClass="error" EnableClientScript="False"
@@ -730,13 +825,22 @@
                                         EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
                                 </EditItemTemplate>
                                 <ItemTemplate>
-                                    <%#String.Format("{0:N}", Eval("Unit_Price"))%>
+                                    <asp:TextBox ID="txtUnitPrice" Enabled="false" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Unit_Price"))%>' runat="server"></asp:TextBox>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Total Price">
+                                <FooterTemplate>
+                                    <asp:TextBox ID="lblTotalPrice" SkinID="small-textbox" Enabled="false" runat="server"></asp:TextBox>
+                                </FooterTemplate>
+                                <ItemTemplate>
+                                    <asp:TextBox ID="lblTotalPrice" SkinID="small-textbox" Enabled="false" Text='<%#String.Format("{0:N}", Eval("Total_Price"))%>' runat="server"></asp:TextBox>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
                             <asp:TemplateField HeaderText="Delivery Lead Time (Days)">
                                 <FooterTemplate>
-                                    <asp:TextBox ID="txtDays" SkinID="small-textboxNumeric" MaxLength="3" runat="server"></asp:TextBox>
+                                    <asp:TextBox ID="txtDays" SkinID="small-textbox" MaxLength="3" runat="server"></asp:TextBox>
                                     <asp:FilteredTextBoxExtender ID="ftbDays" runat="server" ValidChars="0123456789"
                                         FilterMode="ValidChars" TargetControlID="txtDays" />
                                     <asp:RequiredFieldValidator ID="rfvDaysAdd" runat="server" CssClass="error" EnableClientScript="False"
@@ -744,7 +848,7 @@
                                         EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
                                 </FooterTemplate>
                                 <EditItemTemplate>
-                                    <asp:TextBox ID="edittxtDays" SkinID="small-textboxNumeric" MaxLength="3" runat="server" Text='<%#String.Format("{0:###}", Eval("TAT_Days"))%>'></asp:TextBox>
+                                    <asp:TextBox ID="edittxtDays" SkinID="small-textbox" MaxLength="3" runat="server" Text='<%#String.Format("{0:###}", Eval("TAT_Days"))%>'></asp:TextBox>
                                     <asp:FilteredTextBoxExtender ID="ftbDays" runat="server" ValidChars="0123456789"
                                         FilterMode="ValidChars" TargetControlID="edittxtDays" />
                                     <asp:RequiredFieldValidator ID="rfvDaysAdd" runat="server" CssClass="error" EnableClientScript="False"
@@ -752,7 +856,7 @@
                                         EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
                                 </EditItemTemplate>
                                 <ItemTemplate>
-                                    <%#String.Format("{0:###}", Eval("TAT_Days"))%>
+                                    <asp:TextBox ID="txtDays" Enabled="false" SkinID="small-textbox" MaxLength="3" Text='<%#String.Format("{0:###}", Eval("TAT_Days"))%>' runat="server"></asp:TextBox>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
@@ -800,6 +904,7 @@
                             <asp:GridView ID="gvAttachmentDetail" runat="server" Width="100%" ShowFooter="False" SkinID="WithOutPaging" AllowPaging="false" AutoGenerateColumns="False"
                                 DataKeyNames="BPO_Attachment_ID" OnRowDeleting="gvAttachmentDetail_OnRowDeleting" OnRowCommand="gvAttachmentDetail_RowCommand">
                                 <Columns>
+
                                     <asp:TemplateField>
                                         <FooterTemplate>
                                             <asp:LinkButton ID="btnAttachmentAdd" Text="Add" runat="server" CommandName="Add" ValidationGroup="Attachment"></asp:LinkButton>
@@ -814,9 +919,10 @@
                                             <%#Eval("BPO_Attachment_ID")%>
                                         </ItemTemplate>
                                     </asp:TemplateField>
+
                                     <asp:TemplateField HeaderText="Attachment Type">
                                         <FooterTemplate>
-                                            <asp:DropDownList ID="ddlAMRAttachmentTypeAdd" SkinID="WithOutJquery" ValidationGroup="Attachment" DataValueField="BPO_Attachment_Type_ID"
+                                            <asp:DropDownList ID="ddlAMRAttachmentTypeAdd" CssClass="hiddencol" SkinID="WithOutJquery" ValidationGroup="Attachment" DataValueField="BPO_Attachment_Type_ID"
                                                 DataTextField="BPO_Attachment_Type_Name" DataSource='<%#fillddlAMRAttachmentType()%>' runat="server" />
                                             <asp:RequiredFieldValidator ID="rfvAMRAttachmentTypeAdd" runat="server" EnableViewState="False"
                                                 CssClass="error" EnableClientScript="False" ControlToValidate="ddlAMRAttachmentTypeAdd"
@@ -826,6 +932,7 @@
                                             <%# Eval("BPO_Attachment_Type_Name") %>
                                         </ItemTemplate>
                                     </asp:TemplateField>
+
                                     <asp:TemplateField HeaderText="Attachment">
                                         <FooterTemplate>
                                             <asp:FileUpload ID="fuAttachmentAdd" runat="server" ValidationGroup="Attachment" Width="250px" />
@@ -837,13 +944,15 @@
                                             <asp:LinkButton ID="hlAttachmentView" runat="server" CommandArgument='<%# UserProfileInfo.GetProfile.CompanyID.ToString() == "1" ? System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"] + "PSL/BPOAttachment/" + DataBinder.Eval(Container.DataItem, "Attachment").ToString() : System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"] + "HHL/BPOAttachment/" + DataBinder.Eval(Container.DataItem, "Attachment").ToString()%>' OnClick="hlAttachmentView_Click">View</asp:LinkButton>
                                         </ItemTemplate>
                                     </asp:TemplateField>
+
                                     <asp:BoundField DataField="Attachment" HeaderText="File"></asp:BoundField>
+
                                     <asp:TemplateField HeaderText="Description">
                                         <EditItemTemplate>
-                                            <asp:TextBox ID="txtAttachmentRefNoEdit" ValidationGroup="Attachment" runat="server" Text='<%# Eval("Attachment_Ref_No") %>'></asp:TextBox>
+                                            <asp:TextBox ID="txtAttachmentRefNoEdit" ValidationGroup="Attachment" placeholder="Attachment Description" runat="server" Text='<%# Eval("Attachment_Ref_No") %>'></asp:TextBox>
                                         </EditItemTemplate>
                                         <FooterTemplate>
-                                            <asp:TextBox ID="txtAttachmentRefNoAdd" runat="server" ValidationGroup="Attachment"></asp:TextBox>
+                                            <asp:TextBox ID="txtAttachmentRefNoAdd" runat="server" placeholder="Attachment Description" ValidationGroup="Attachment"></asp:TextBox>
                                         </FooterTemplate>
                                         <ItemTemplate>
                                             <%#Eval("Attachment_Ref_No")%>
@@ -878,21 +987,20 @@
             <asp:Panel ID="pnlCollapsible_PayDetail" runat="server" CssClass="collapsible-header">
                 <p class="p" style="cursor: pointer;">
                     <asp:Image ID="imgPayDetail" runat="server" ImageAlign="AbsMiddle" />
-                    Special Terms & Conditions
-                <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
+                    Special Terms & Conditions <span class="error">*</span>
+                    <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
                 </p>
             </asp:Panel>
             <asp:Panel ID="pnlPayDetail" runat="server">
 
-
                 <asp:UpdatePanel ID="UpdatePanel20" runat="server">
                     <ContentTemplate>
-                        <asp:GridView ID="gvSpecialTerms" runat="server" ShowFooter="False" OnRowCommand="gvSpecialTerms_RowCommand" AutoGenerateColumns="false"
+                        <asp:GridView ID="gvSpecialTerms" ShowFooter="true" runat="server" OnRowCommand="gvSpecialTerms_RowCommand" AutoGenerateColumns="false"
                             AutoGenerateSelectButton="false" Width="100%" DataKeyNames="BPO_Special_Terms_Detail_ID"
                             SkinID="WithOutPaging">
                             <Columns>
 
-                                <asp:TemplateField HeaderText="ID" Visible="false">
+                                <asp:TemplateField HeaderText="ID">
                                     <ItemTemplate>
                                         <%#Eval("BPO_Special_Terms_Detail_ID")%>
                                     </ItemTemplate>
@@ -900,19 +1008,19 @@
 
                                 <asp:TemplateField>
                                     <ItemTemplate>
-                                        <asp:CheckBox ID="chkPaymentDetail" runat="server" UseContextKey="True" Checked='<%# Convert.ToBoolean(DataBinder.Eval(Container.DataItem, "Checked")) %>' AutoPostBack="true" OnCheckedChanged="chkPaymentDetail_CheckedChanged" />
+                                        <asp:CheckBox ID="chkPaymentDetail" CssClass="hiddencol" runat="server" Enabled="false" UseContextKey="True" Checked='<%# Convert.ToBoolean(DataBinder.Eval(Container.DataItem, "Checked")) %>' AutoPostBack="true" OnCheckedChanged="chkPaymentDetail_CheckedChanged" />
                                     </ItemTemplate>
                                     <FooterTemplate>
                                         <asp:LinkButton ID="btnPaymentDetailAdd" runat="server" CommandName="Add" CommandArgument="<%# Container.DataItemIndex%>" Text="Add"></asp:LinkButton>
                                     </FooterTemplate>
                                 </asp:TemplateField>
 
-                                <asp:TemplateField HeaderText="Special Terms & Conditions">
+                                <asp:TemplateField HeaderText="Special Terms & Conditions" ItemStyle-Width="2000px">
                                     <ItemTemplate>
-                                        <asp:TextBox ID="txtPayment_Term" Width="900px" TextMode="MultiLine" MaxLength="4000" runat="server" Enabled='<%# Convert.ToBoolean(DataBinder.Eval(Container.DataItem, "tEnabled")) %>' UseContextKey="True" Text='<%# Eval("Special_Payment_Terms")%>'></asp:TextBox>
+                                        <asp:TextBox ID="txtPayment_Term" Width="1230px" placeholder="Special Terms & Conditions" Height="150px" TextMode="MultiLine" MaxLength="4000" runat="server" Enabled="true" UseContextKey="True" Text='<%# Eval("Special_Payment_Terms")%>'></asp:TextBox>
                                     </ItemTemplate>
                                     <FooterTemplate>
-                                        <asp:TextBox ID="txtPayment_Term" Width="900px" TextMode="MultiLine" MaxLength="4000" runat="server"></asp:TextBox>
+                                        <asp:TextBox ID="txtPayment_Term" Width="1230px" placeholder="Special Terms & Conditions" Height="150px" TextMode="MultiLine" MaxLength="4000" runat="server"></asp:TextBox>
                                     </FooterTemplate>
                                 </asp:TemplateField>
 
@@ -1088,12 +1196,13 @@
 
                 <table class="tbl-content-cms">
                     <tr>
-                        <td class="tdRight" style="width: 250px">Comments / Justification
+                        <td class="tdRight" style="width: 250px">Comments / Justifications <span id="spnComments" runat="server" class="error" visible="false">*</span>
                         </td>
                         <td class="tdLeft">
                             <asp:UpdatePanel ID="Ajaxpanel19" runat="server">
                                 <ContentTemplate>
-                                    <asp:TextBox ID="txtSendingReasonEdit" runat="server" Width="588px" TextMode="MultiLine" Rows="1"></asp:TextBox>
+                                    <asp:TextBox ID="txtSendingReasonEdit" placeholder="Comments / Justifications" runat="server" Width="588px" TextMode="MultiLine" Rows="1"></asp:TextBox>
+                                    <asp:Label ID="lblCommentsError" runat="server" Text="Comments / Justifications is required." Visible="false" CssClass="error" Style="color: Red"></asp:Label>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -1112,16 +1221,17 @@
                         <td align="center" colspan="2">
                             <asp:UpdatePanel ID="UpdatePanel19" runat="server">
                                 <ContentTemplate>
-                                    <asp:Button ID="btnSave" AccessKey="S" runat="server" OnClick="btnSave_Click" ValidationGroup="FinalSave" CssClass="button" Text="Save"></asp:Button>
+                                    <asp:Button ID="btnSave" AccessKey="S" runat="server" OnClick="btnSave_Click" ValidationGroup="FinalSave" OnClientClick="return Validate()" CssClass="button" Text="Submit"></asp:Button>
                                     <asp:Button ID="btnSaveDraft" runat="server" OnClick="btnSave_Click" ValidationGroup="FinalSave" CssClass="button" Text="Save as Draft"></asp:Button>
-                                    <asp:Button ID="btnCancel" runat="server" OnClick="btnCancel_Click" CssClass="button" Text="Cancel"></asp:Button>
+                                    <asp:Button ID="btnCancel" runat="server" OnClick="btnCancel_Click" CssClass="button" Text="Close"></asp:Button>
                                     <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" OnClientClick="SelectedApprovalSequence('Approve')" EnableViewState="false" Text="Approve" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
                                     <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" OnClientClick="SelectedApprovalSequence('Disapprove')" EnableViewState="false" Text="Disapprove" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
                                     <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" EnableViewState="false" Text="Send Back To Initiator" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
                                     <asp:Button ID="btnSupplierApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" ValidationGroup="Save" OnClick="btnSupplierApproved_Click"></asp:Button>
-                                    <asp:Button ID="btnSupplierDisapproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" ValidationGroup="Save" OnClick="btnSupplierDisapproved_Click"></asp:Button>
-                                    <asp:Button ID="btnSupplierSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" ValidationGroup="Save" OnClick="btnSupplierSentBack_Click"></asp:Button>
-                                    <asp:Button ID="btnRevision" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Revise BPO" OnClick="btnRevision_Click"></asp:Button>
+                                    <asp:Button ID="btnSupplierDisapproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" ValidationGroup="Save" OnClick="btnSupplierApproved_Click"></asp:Button>
+                                    <asp:Button ID="btnSupplierSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" ValidationGroup="Save" OnClick="btnSupplierApproved_Click"></asp:Button>
+                                    <asp:Button ID="btnRevision" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Revise Master Catalogue" OnClick="btnRevision_Click"></asp:Button>
+                                    <asp:Button ID="btnCancelBPO" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Cancel Master Catalogue" OnClick="btnRevision_Click" />
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -1165,6 +1275,23 @@
                                 <asp:BoundField DataField="Sent_Comments" HeaderText="Comment" ControlStyle-CssClass="Charactor"></asp:BoundField>
                             </Columns>
                         </asp:GridView>
+
+                        </br>
+                        </br>
+                        </br>
+                        <asp:GridView ID="gvBPOParentRefDetail" runat="server" AutoGenerateSelectButton="false"
+                            AutoGenerateColumns="false" ShowFooter="false" SkinID="WithOutPaging">
+                            <Columns>
+                                <asp:TemplateField HeaderText="Parent Ref ID" HeaderStyle-Wrap="false" ItemStyle-Wrap="false">
+                                    <ItemTemplate>
+                                        <a style="font-size: 11px" href='<%# "../../Procurement/Transaction/CreateMasterCatalogue.aspx?OperationMode=Edit&BPOID=" + Eval("Transaction_ID")%>'
+                                            onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%>);"
+                                            target="_blank"><%#Eval("Transaction_ID")%>  </a>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
+                            </Columns>
+                        </asp:GridView>
                     </ContentTemplate>
                 </asp:UpdatePanel>
                 <br />
@@ -1185,6 +1312,15 @@
     <br />
 
     <script language="javascript" type="text/javascript">
+
+        function Validate() {
+            var isValid = false;
+            isValid = Page_ClientValidate('AddItems');
+            if (isValid) {
+                isValid = Page_ClientValidate('FinalSave');
+            }
+            return isValid;
+        }
 
         function OnselectedValueDisplayintextbox(s, e) {
 
@@ -1224,6 +1360,18 @@
         source._element.value = name[1].trim();
     }
 
+
+    function SelectedBPOID(source, eventArgs) {
+
+        var evalue = eventArgs.get_value();
+        var DepCode = document.getElementById('<% = hdnParentBPORef.ClientID%>');
+        DepCode.value = evalue;
+
+        var name = source._element.value.split(' - ');
+        $("#hdnParentBPORef").val(DepCode.value);
+        source._element.value = name[1].trim();
+    }
+
     function OnClick(e) {
 
         var GetHideValue = $("#<%=ClientTxt.ClientID%>").val();
@@ -1232,7 +1380,7 @@
     }
 
     function IAmSelectedItemDetail(source, eventArgs) {
-        debugger;
+
         var evalue = eventArgs.get_value();
         var name = source._element.value.split('  ---  ');
         source._element.value = name[1].trim();
@@ -1251,19 +1399,39 @@
         StockItem.text(name[5].trim());
         IsPerishable.text(name[6].trim());
         IsSerialized.text(name[7].trim());
-        //console.log(exptype);
 
+    }
+
+    function add(ctrl) {
+
+        var OneTime = document.getElementById("<%=chkbx_OneTime.ClientID%>");
+
+        if (OneTime.checked == true) {
+            var requestqty = ctrl.value; //for request qty
+            var row = ctrl.parentNode.parentNode //for gridview row
+            var Qty = row.cells[9].children[0].value; // for unit price
+            var uprice = row.cells[10].children[0].value; // for unit price
+            var totprice = row.cells[11].children[0]; // for total price
+            totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
+        }
+        else {
+            var requestqty = ctrl.value; //for request qty
+            var row = ctrl.parentNode.parentNode //for gridview row
+            var Qty = row.cells[10].children[0].value; // for unit price
+            var uprice = row.cells[11].children[0].value; // for unit price
+            var totprice = row.cells[12].children[0]; // for total price
+            totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
+        }
     }
 
     function SelectedApprovalSequence(selected) {
 
-
         $("#<%=txtApprovals.ClientID%>").val(selected);
-    }
+        }
 
-    function cancelClick() {
-        $find('modalbehavior').hide();
-    }
+        function cancelClick() {
+            $find('modalbehavior').hide();
+        }
 
     </script>
 

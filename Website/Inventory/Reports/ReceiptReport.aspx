@@ -287,17 +287,16 @@
                         <asp:BoundField DataField="Origin" HeaderText="Origin"></asp:BoundField>
                         <asp:BoundField DataField="Delivery_Date" HeaderText="Delivery Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>
                         <asp:BoundField DataField="Receipt_Date" HeaderText="Receipt Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>
+                        <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>
                         <asp:BoundField DataField="Difference_Time" HeaderText="Time Difference"></asp:BoundField>
-                        <asp:BoundField DataField="Delivery_Status" HeaderText="Delivery Status" DataFormatString="{0:hh:mm}"></asp:BoundField>
-                        <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="Delivery_Status" HeaderText="Delivery Status" DataFormatString="{0:hh:mm}"></asp:BoundField>                        
                         <asp:BoundField DataField="Prepared_BY" HeaderText="Prepared By"></asp:BoundField>
                         <asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
                         <asp:BoundField DataField="Warehouse_Name" HeaderText="Store"></asp:BoundField>
                         <asp:BoundField DataField="Item_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Name" HeaderText="Item / Article Name"></asp:BoundField>
-                       
+                        <asp:BoundField DataField="PurchaseReturnQty" HeaderText="Purchase Return Qty"></asp:BoundField>
                         <asp:BoundField DataField="Rec_Qty" HeaderText="Rec Qty"></asp:BoundField>
-                         <asp:BoundField DataField="PurchaseReturnQty" HeaderText="Purchase Return Qty"></asp:BoundField>
                         <asp:BoundField DataField="Total_Received_Qty" HeaderText="Total Rec Qty"></asp:BoundField>
                         <asp:BoundField DataField="Tolerance_Quantity" HeaderText="Tolerance Qty"></asp:BoundField>
                         <asp:BoundField DataField="Rejected_Qty" HeaderText="Rej Qty"></asp:BoundField>

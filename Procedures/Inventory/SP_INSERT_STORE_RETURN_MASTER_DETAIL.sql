@@ -49,10 +49,14 @@ AS
 			,       @FiscalYear as varchar(10)
 			,		@Prefix as varchar(5) 
 			,       @Attachment   Nvarchar(Max)
+			,		@IssueDate DATETIME
+			,		@IssueID NVARCHAR(30)
+			,		@DocumentTRID NVARCHAR(30)
 
 		BEGIN TRY
 		 BEGIN
 		   BEGIN TRANSACTION
+
 				 /* getting 0809 into fiscalyear */
 				 SELECT  @FiscalYear= RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
 				 FROM SETUP_FINANCIAL_YEAR_MASTER
@@ -103,10 +107,34 @@ AS
 										 
 					)
 				    
-					Set @IdentityID = SCOPE_IDENTITY()
+					SET @IdentityID = SCOPE_IDENTITY()
+
+					SELECT @IssueID = Issue_Note_Transaction_ID, @DocumentTRID = DocumentTR_ID
+					FROM RECEIPT_MASTER
+					WHERE 1=1
+					AND Receipt_Master_ID = @IdentityID
+
+					SELECT @IssueDate = Issue_Date
+					FROM ISSUE_MASTER 
+					WHERE 1=1
+					AND Transaction_ID = @IssueID
+
+					IF @DocumentTRID = 'Store Return'
+					BEGIN
+						
+						SET @Receipt_Date = @IssueDate
+						SET @Receipt_Date = DATEADD(MINUTE,2,@IssueDate)
+
+					END
+
+					UPDATE RECEIPT_MASTER
+					SET Receipt_Date = @Receipt_Date
+					WHERE 1=1
+					AND Receipt_Master_ID = @IdentityID
 
 					SELECT @Attachment = Attachment 
 					FROM @p_RECEIPT_ATTACHMENT_DETAIL
+
 				END
 				 BEGIN							
 							BEGIN

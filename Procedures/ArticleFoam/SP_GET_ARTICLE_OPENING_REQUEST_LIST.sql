@@ -26,7 +26,7 @@ DECLARE @PageSize   int
 SELECT @Employee_ID = Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @UserName
 
 SELECT 
-	@PageSize = Page_Size
+@PageSize = Page_Size
 FROM SETUP_PAGING_MASTER
 WHERE 
 1 = 1

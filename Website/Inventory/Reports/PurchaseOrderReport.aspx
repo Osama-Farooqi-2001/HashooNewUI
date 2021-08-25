@@ -16,6 +16,9 @@
                         <asp:HiddenField ID="hdnItems" runat="server" />
                         <asp:HiddenField ID="hdnSentTo" runat="server" />
                         <asp:HiddenField ID="hdnSupplier" runat="server" />
+                        <asp:HiddenField ID="hdnMajorGroup" runat="server" />
+                        <asp:HiddenField ID="hdnOverGroup" runat="server" />
+                        <asp:HiddenField ID="hdnItemGroup" runat="server" />
                     </td>
                 </tr>
                 <tr>
@@ -200,6 +203,49 @@
                     </td>
                 </tr>
                 <tr>
+
+                    <td class="tdRight">Over Group
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtOverGroup" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceOverGroup" runat="server" ServiceMethod="GetOverGroupCategoryList"
+                            TargetControlID="txtOverGroup" CompletionListElementID="Div4" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedOverGroupCategoryID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div4">
+                        </div>
+                    </td>
+
+                    <td class="tdRight">Major Group
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtGroupCategory" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceGroupCategory" runat="server" ServiceMethod="GetMajorGroupCategoryList"
+                            TargetControlID="txtGroupCategory" CompletionListElementID="Div6" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedMajorGroupCategoryID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div6">
+                        </div>
+                    </td>
+
+                    <td class="tdRight">Item Group
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtItemGroup" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceItemGroup" runat="server" ServiceMethod="GetItemGroupCategoryList"
+                            TargetControlID="txtItemGroup" CompletionListElementID="Div7" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedItemGroupCategoryID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div7">
+                        </div>
+                    </td>
+
                     <td class="tdRight"></td>
                     <td class="tdLeft">
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" /></td>
@@ -236,14 +282,19 @@
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="Expenditure_Type_Name" HeaderText="Exp Type"></asp:BoundField>
                         <asp:BoundField DataField="AMR_Type_Name" HeaderText="PO Type"></asp:BoundField>
-                        <asp:BoundField DataField="Import_Ref_No" HeaderText="Import Ref No."></asp:BoundField>
+                        <asp:BoundField DataField="Import_Ref_No" HeaderText="RFQ No."></asp:BoundField>
                         <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
+
+                        <asp:BoundField DataField="OverGroup" HeaderText="Over Group"></asp:BoundField>
+                        <asp:BoundField DataField="MajorGroup" HeaderText="Major Group"></asp:BoundField>
+                        <asp:BoundField DataField="ItemGroup" HeaderText="Item Group"></asp:BoundField>
+
                         <asp:BoundField DataField="Article_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Item" HeaderText="Item / Article Name"></asp:BoundField>
                         <asp:BoundField DataField="Quantity" DataFormatString="{0:N2}" HeaderText="Quantity"></asp:BoundField>
                         <asp:BoundField DataField="Measurement_Type" HeaderText="UoM"></asp:BoundField>
                         <asp:BoundField DataField="Unit_Price" DataFormatString="{0:N2}" HeaderText="Unit Price"></asp:BoundField>
-                        
+
                         <asp:BoundField DataField="GSTPercentage" HeaderText="GST %"></asp:BoundField>
                         <asp:BoundField DataField="GSTAmount" HeaderText="GST Amount"></asp:BoundField>
                         <asp:BoundField DataField="Total_Price" HeaderText="Total Price" DataFormatString="{0:##,##0.##}"></asp:BoundField>
@@ -314,6 +365,27 @@
             source._element.value = name[0].trim();
             $("#<%=txtSupplier.ClientID%>").val(name[1].trim())
             $("#<%=hdnSupplier.ClientID%>").val(name[0].trim())
+        }
+
+        function SelectedMajorGroupCategoryID(source, eventArgs) {
+            var name = source._element.value.split(' | ');
+            source._element.value = name[0].trim();
+            $("#<%=txtGroupCategory.ClientID%>").val(name[1].trim())
+            $("#<%=hdnMajorGroup.ClientID%>").val(name[0].trim())
+        }
+
+        function SelectedOverGroupCategoryID(source, eventArgs) {
+            var name = source._element.value.split(' | ');
+            source._element.value = name[0].trim();
+            $("#<%=txtOverGroup.ClientID%>").val(name[1].trim())
+            $("#<%=hdnOverGroup.ClientID%>").val(name[0].trim())
+        }
+
+        function SelectedItemGroupCategoryID(source, eventArgs) {
+            var name = source._element.value.split(' | ');
+            source._element.value = name[0].trim();
+            $("#<%=txtItemGroup.ClientID%>").val(name[1].trim())
+            $("#<%=hdnItemGroup.ClientID%>").val(name[0].trim())
         }
     </script>
 </asp:Content>

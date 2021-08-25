@@ -14,14 +14,16 @@ using System.IO;
 using System.Web.Security;
 using System.Text.RegularExpressions;
 
-public partial class BPOList : System.Web.UI.Page
+public partial class MasterCatalogueList : System.Web.UI.Page
 {
     #region Declaration
 
     private BPO_BAL BPOBAL;
     int BPOListFormID = 392;
+    int BPOFormID = 390;
     int pageSize;
     int SupplierID;
+    
     #endregion
 
     #region Procedures
@@ -268,6 +270,7 @@ public partial class BPOList : System.Web.UI.Page
     }
     private void Page_Load(object sender, System.EventArgs e)
     {
+        LoginBusinessObject userBO = new LoginBusinessObject();
         BPOBAL = new BPO_BAL();
         var rst1 = new Result();
         try
@@ -279,8 +282,8 @@ public partial class BPOList : System.Web.UI.Page
                 if ((Session["ProcurementUserRights"] == null))
                 {
                     // FROM MASTER SETUP
-                    LoginBusinessObject userBO = new LoginBusinessObject();
-                    Result rst = userBO.GetUserRights(HttpContext.Current.User.Identity.Name.ToString(), Convert.ToInt32(Modules.Common.Modules.Procurement));
+
+                    Result rst = userBO.GetUserRightsNew(User.Identity.Name.ToString());
                     if (Convert.ToBoolean(rst.IsSuccessful))
                     {
                         if ((rst.ResultSet.Tables[0].Rows.Count > 0))
@@ -313,7 +316,7 @@ public partial class BPOList : System.Web.UI.Page
                     return;
                 }
 
-                if (UtilityMethods.IsRightAllowed((DataTable)Session["ProcurementUserRights"], BPOListFormID, "CanPrepare"))
+                if (UtilityMethods.IsRightAllowed((DataTable)Session["ProcurementUserRights"], BPOFormID, "CanPrepare"))
                 {
                     this.btnCreate.Enabled = true;
                 }
@@ -340,11 +343,10 @@ public partial class BPOList : System.Web.UI.Page
         {
             lblerror.Text = (lblerror.Text + ex.ToString());
         }
-
     }
     protected void btnCreate_Click(object sender, EventArgs e)
     {
-        Response.Redirect("CreateBPO.aspx?OperationMode=Add");
+        Response.Redirect("CreateMasterCatalogue.aspx?OperationMode=Add");
     }
 
     protected void btnView_Click(object sender, EventArgs e)
@@ -354,5 +356,4 @@ public partial class BPOList : System.Web.UI.Page
         fillGridView1();
     }
     #endregion
-
 }

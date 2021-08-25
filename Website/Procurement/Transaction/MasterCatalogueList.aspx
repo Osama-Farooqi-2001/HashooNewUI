@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" EnableViewStateMac="true" CodeFile="BPOList.aspx.cs" Inherits="BPOList" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" EnableViewStateMac="true" CodeFile="MasterCatalogueList.aspx.cs" Inherits="MasterCatalogueList" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
 
@@ -6,7 +6,7 @@
         <ContentTemplate>
 
             <div class="content-header">
-                <p>Blanket Purchase Order List</p>
+                <p>Master Catalogue List</p>
             </div>
 
             <table class="tbl-content" style="position: relative; top: -9px;">
@@ -38,7 +38,7 @@
                             </asp:DropDownList>
                         </td>
                         <td class="tdRight">
-                            <asp:Label ID="lblBPOListID" runat="server" Text="BPO ID"></asp:Label>
+                            <asp:Label ID="lblBPOListID" runat="server" Text="Master Catalogue ID"></asp:Label>
                         </td>
                         <td class="tdLeft">
                             <asp:TextBox ID="txtBPOID" runat="server">
@@ -68,25 +68,45 @@
             <br />
             <div class="gridscroll" style="width: 100%">
 
-                <asp:GridView ID="gvBPOList" EmptyDataText="No Data Found." SkinID="WithOutPaging" AutoGenerateColumns="false" Width="100%" runat="server" ShowFooter="false">
+                <asp:GridView ID="gvBPOList" EmptyDataText="No Data Found." SkinID="WithOutPaging" AutoGenerateColumns="false" Width="110%" runat="server" ShowFooter="false">
                     <Columns>
                         <asp:TemplateField HeaderText="S.No.">
                             <ItemTemplate>
                                 <%#((Convert.ToInt32(ViewState["currentPageNumber"]) - 1) * 20) + (Container.DataItemIndex + 1)%>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="BPO ID">
+                        <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="Master Catalogue ID">
                             <ItemTemplate>
-                                <a href='<%# "CreateBPO.aspx?OperationMode=Edit&BPOID=" + DataBinder.Eval(Container.DataItem, "BPO_ID") + "&SentTo=" + DataBinder.Eval(Container.DataItem, "Sent_To_UserName")%>'
+                                <a href='<%# "CreateMasterCatalogue.aspx?OperationMode=Edit&BPOID=" + DataBinder.Eval(Container.DataItem, "BPO_ID") + "&SentTo=" + DataBinder.Eval(Container.DataItem, "Sent_To_UserName")%>'
                                     onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "BPO_ID")%>);"
                                     target="_parent"><%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%></a>
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property" />
-                        <asp:BoundField DataField="Over_Group" HeaderText="Over Group" />
+                        <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier" />
+                        <asp:BoundField DataField="Effective_Date" HeaderText="Effective Date" DataFormatString="{0:dd/MM/yyyy}" />
+                        <asp:BoundField DataField="Validity_Date" HeaderText="Expiry Date" DataFormatString="{0:dd/MM/yyyy}" />
+                        
+                        <asp:BoundField DataField="RFQ_Date" HeaderText="RFQ/Quotation Date" DataFormatString="{0:dd/MM/yyyy}"/>
+                        <asp:BoundField DataField="RFQ_No" HeaderText="RFQ/Quotation Ref. No." />
+
+                        
+                        <asp:BoundField DataField="Is_Distributor_Allowed" HeaderText="Distributor Allowed" />
+
+                        <asp:BoundField DataField="Over_Group" HeaderText="Over Group Category" />
+                                                
+                        <asp:BoundField DataField="BPO_One_Time" HeaderText="One Time" />
+                        <asp:BoundField DataField="Parent_BPO_Ref" HeaderText="Parent Ref No." />
+                        
+
+                        <asp:BoundField DataField="Subject" HeaderText="Subject" />
                         <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By" />
+                        
                         <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}" />
-                        <asp:BoundField DataField="Sent_To" HeaderText="Sent To" />
+                        <asp:BoundField DataField="Sent_To" HeaderText="Last Sent To" />
+                        
+                        <asp:BoundField DataField="Pending Action" HeaderText="Pending Action" />
+                        <asp:BoundField DataField="Supplier_Acceptance_Date" HeaderText="Supplier Acceptance Date" DataFormatString="{0:dd/MM/yyyy}" />
                         <asp:BoundField DataField="Status_Name" HeaderText="Status" />
                     </Columns>
                 </asp:GridView>

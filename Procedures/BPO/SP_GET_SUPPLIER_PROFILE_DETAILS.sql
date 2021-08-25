@@ -55,3 +55,10 @@ DECLARE @ContactPerson	NVARCHAR(200)
 			SELECT @ContactNumber AS Contact_Number
 
 			SELECT @Email AS Email
+
+			SELECT 
+			TOP 1 (SMM.Supplier_ID)
+			FROM setup_supplier_master SMM
+			INNER JOIN SUPPLIER_DISTRIBUTOR_MAPPING SDM ON SDM.Supplier_ID = SMM.Supplier_ID
+			WHERE 1=1
+			AND SMM.Supplier_ID = @Supplier_ID
