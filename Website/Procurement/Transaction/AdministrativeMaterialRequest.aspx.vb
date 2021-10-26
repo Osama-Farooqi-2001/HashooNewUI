@@ -837,7 +837,7 @@ Partial Class AdministrativeMaterialRequest
             Me.Prepare_By_Employee_ID.Text = ds.Tables(0).Rows(0)("Prepare_By_Employee_ID")
             Me.chkIsClosed.Checked = ds.Tables(0).Rows(0)("Is_Closed")
             txtComment.Text = ds.Tables(0).Rows(0)("Comment")
-            If (ddlPRType.SelectedItem.Text = "Steward") Then
+            If (ddlPRType.SelectedItem.Text = "Market List") Then
                 chkbx_IsPerishable.Visible = True
                 chkbx_IsPerishable.Enabled = False
                 lblPerishable.Visible = True
@@ -3549,7 +3549,7 @@ Partial Class AdministrativeMaterialRequest
 
     End Sub
     Protected Sub ddlPRType_SelectedIndexChanged(sender As Object, e As EventArgs)
-        If (ddlPRType.SelectedItem.Text = "Steward") Then
+        If (ddlPRType.SelectedItem.Text = "Market List") Then
             lblPerishable.Visible = True
             chkbx_IsPerishable.Visible = True
             AddItems.Enabled = False
@@ -3563,7 +3563,7 @@ Partial Class AdministrativeMaterialRequest
 
             HttpContext.Current.Session("Items") = rst1.ResultSet.Tables(1)
 
-        ElseIf ddlPRType.SelectedItem.Text <> "Steward" Then
+        ElseIf ddlPRType.SelectedItem.Text <> "Market List" Then
 
             lblPerishable.Visible = False
             chkbx_IsPerishable.Visible = False

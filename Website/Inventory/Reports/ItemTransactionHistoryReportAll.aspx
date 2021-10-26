@@ -276,10 +276,10 @@
                             </ItemTemplate>
                         </asp:TemplateField>
 
-                        <asp:BoundField ReadOnly="True" DataField="Branch_Name" HeaderText="Property" DataFormatString="{0:dd/MM/yyyy}" HtmlEncode="false" ItemStyle-Wrap="false"
+                        <asp:BoundField ReadOnly="True" DataField="Branch_Name" HeaderText="Property" HtmlEncode="false" ItemStyle-Wrap="false"
                             HeaderStyle-Wrap="false" />
 
-                        <asp:BoundField ReadOnly="True" DataField="Date" HeaderText="Date" DataFormatString="{0:dd/MM/yyyy}" HtmlEncode="false" ItemStyle-Wrap="false"
+                        <asp:BoundField ReadOnly="True" DataField="Date" HeaderText="Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}" HtmlEncode="false" ItemStyle-Wrap="false"
                             HeaderStyle-Wrap="false" />
                         <asp:BoundField ReadOnly="True" DataField="Document" HeaderText="Trans Name" ItemStyle-Wrap="false"
                             HeaderStyle-Wrap="false" />

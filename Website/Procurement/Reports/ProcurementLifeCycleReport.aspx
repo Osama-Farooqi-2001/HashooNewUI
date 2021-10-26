@@ -52,14 +52,7 @@
                         <asp:RequiredFieldValidator ID="rfvFromDate" runat="server" CssClass="error" ErrorMessage="From Date is required."
                             ControlToValidate="txtFromDate" Display="Dynamic"></asp:RequiredFieldValidator>
                     </td>
-                    <td class="tdRight">To Date</td>
-                    <td class="tdLeft">
-                        <asp:TextBox ID="txtToDate" Enabled="false" runat="server" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
-                        <asp:Image ID="imgToDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
-                        <ajaxToolkit:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID="txtToDate" Format="dd/MM/yyyy" PopupButtonID="imgToDate"></ajaxToolkit:CalendarExtender>
-                        <asp:RequiredFieldValidator ID="rfvToDate" runat="server" CssClass="error" ErrorMessage=" To Date is required."
-                            ControlToValidate="txtToDate" Display="Dynamic"></asp:RequiredFieldValidator>
-                    </td>
+
 
 
                 </tr>
@@ -90,6 +83,18 @@
                         </asp:DropDownList>
                     </td>
 
+
+                    <td class="tdRight">To Date</td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtToDate" Enabled="false" runat="server" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
+                        <asp:Image ID="imgToDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
+                        <ajaxToolkit:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID="txtToDate" Format="dd/MM/yyyy" PopupButtonID="imgToDate"></ajaxToolkit:CalendarExtender>
+                        <asp:RequiredFieldValidator ID="rfvToDate" runat="server" CssClass="error" ErrorMessage=" To Date is required."
+                            ControlToValidate="txtToDate" Display="Dynamic"></asp:RequiredFieldValidator>
+                    </td>
+
+                </tr>
+                <tr>
                     <td class="tdRight">Item/Article Name
                     </td>
                     <td class="tdLeft">
@@ -166,7 +171,7 @@
                         <asp:BoundField DataField="PO Close Status" HeaderText="PO Close Status"></asp:BoundField>
                         <asp:BoundField DataField="Receipt ID" HeaderText="Receipt ID"></asp:BoundField>
                         <asp:BoundField DataField="Receipt Date" HeaderText="Receipt Date" DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"></asp:BoundField>
-                        <asp:BoundField DataField="Receipt Created By" HeaderText="Receipt Created By"></asp:BoundField>                        
+                        <asp:BoundField DataField="Receipt Created By" HeaderText="Receipt Created By"></asp:BoundField>
                         <asp:BoundField DataField="Received Qty" HeaderText="Received Qty"></asp:BoundField>
                         <asp:BoundField DataField="PR Sent To" HeaderText="PR Sent To"></asp:BoundField>
                         <asp:BoundField DataField="PO Status" HeaderText="PO Status"></asp:BoundField>
@@ -218,7 +223,7 @@
             source._element.value = name[0].trim();
             $("#<%=txtItemArticleName.ClientID%>").val(name[1].trim())
             $("#<%=hdnItemArticle.ClientID%>").val(name[0].trim())
-                }
+        }
 
     </script>
 </asp:Content>

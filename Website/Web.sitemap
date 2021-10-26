@@ -163,6 +163,7 @@
           <siteMapNode url="~/Inventory/Reports/PendinginvTransaction.aspx" title="Pending Inventory Report"  description="" roles="*" formID="348"/>
           <siteMapNode url="~/Inventory/Reports/SlowMovingReport.aspx" title="Slow Moving Report"  description="" roles="*" formID="346"/>
           <siteMapNode url="~/Inventory/Reports/PriceComparisonReport.aspx" title="Price Comparison Report"  description="" roles="*" formID="347"/>
+          <siteMapNode url="~/Inventory/Reports/ArticlesUsingByProperties.aspx" title="Articles Using By Properties"  description="" roles="*" formID="394"/>
 
 
         </siteMapNode>

@@ -128,11 +128,17 @@
                         <asp:BoundField DataField="Quotation Ref" HeaderText="Quotation Ref"></asp:BoundField>
                         <asp:BoundField DataField="Effective_Date" HeaderText="Effective Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Validity_Date" HeaderText="Validity Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                         <asp:BoundField DataField="ItemID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Name" HeaderText="Item / Article"></asp:BoundField>
                         <asp:BoundField DataField="Description" HeaderText="Description"></asp:BoundField>
+                        <asp:BoundField DataField="Measurement_type" HeaderText="UOM"></asp:BoundField>
                         <asp:BoundField DataField="Unit_Price" HeaderText="Unit Price" DataFormatString="{0:###,###.##}"></asp:BoundField>
                         <asp:BoundField DataField="Is_Active" HeaderText="Catalogue Active"></asp:BoundField>
                         <asp:BoundField DataField="Active" HeaderText="Item Acitve"></asp:BoundField>
+                         <asp:BoundField DataField="Expenditure_type_Name" HeaderText="Expenditure Type"></asp:BoundField>
+                         <asp:BoundField DataField="Is_Store_Item" HeaderText="Stock Item"></asp:BoundField>
+                         <asp:BoundField DataField="Is_Perishable" HeaderText="Is Perishable"></asp:BoundField>
+                         <asp:BoundField DataField="Is_Serialized" HeaderText="Is Serialized"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_By_ID" HeaderText="Prepared by"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Modified_By_ID" HeaderText="Modified by"></asp:BoundField>
