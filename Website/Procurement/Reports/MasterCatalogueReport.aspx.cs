@@ -15,7 +15,7 @@ using System.IO;
 public partial class MasterCatalogueReport : System.Web.UI.Page
 {
     #region "Declaration"
-    int BPOFormID = 390;
+    int BPOFormID = 393;
     private BPO_BAL BPO_BAL;
     int pageSize;
     #endregion
@@ -760,5 +760,4 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
     }
 
     #endregion
-
 }

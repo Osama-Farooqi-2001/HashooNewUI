@@ -317,7 +317,7 @@ AS
 						,	Item_Name
 						,	Description
 						,	Quantity
-						,	CASE WHEN StockQty = '0.00' THEN f.UnitPrice ELSE Unit_Price END AS Unit_Price						
+						,	CASE WHEN StockQty = '0.00' THEN ISNULL(f.UnitPrice,0) ELSE ISNULL(Unit_Price,0) END AS Unit_Price						
 						,	Total_Price
 						,	StockQty
 						,	Measurement_Type

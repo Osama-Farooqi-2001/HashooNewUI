@@ -14,7 +14,9 @@ GO
 -- Create date: <Create Date,12-06-2018>
 -- Description:	<Description,For getting data of issue request>
 -- =============================================
---SP_MRR_GET_DATA 294
+
+--SP_MRR_GET_DATA 95151
+
 CREATE PROCEDURE [dbo].[SP_MRR_GET_DATA]
 @Issue_Request_ID bigint
 AS

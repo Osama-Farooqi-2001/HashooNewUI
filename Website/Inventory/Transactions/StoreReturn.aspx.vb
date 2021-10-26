@@ -3647,7 +3647,7 @@ ByVal count As Integer) As String()
 
         'Dim IssueDate As Date = String.Format("{0:dd/MM/yyyy}", CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")))
 
-        If CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")) > GetMDYDate(hdnReceiptDate.Value) And CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")) <> GetMDYDate(hdnReceiptDate.Value) Then
+        If CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")).Date > GetMDYDate(hdnReceiptDate.Value) And CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")).Date <> GetMDYDate(hdnReceiptDate.Value) Then
             lblerror.Text = "Return date can not be lesser or equal then selected issue note date (" + String.Format("{0:dd/MM/yyyy}", IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")) + ")."
             Return
         Else
@@ -3984,7 +3984,7 @@ ByVal count As Integer) As String()
 
             'Dim IssueDate As Date = String.Format("{0:dd/MM/yyyy}", CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")))
 
-            If CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")) > GetMDYDate(hdnReceiptDate.Value) And CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")) <> GetMDYDate(hdnReceiptDate.Value) Then
+            If CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")).Date > GetMDYDate(hdnReceiptDate.Value) And CDate(IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")).Date <> GetMDYDate(hdnReceiptDate.Value) Then
                 lblerror.Text = "Return date can not be lesser or equal then selected issue note date (" + String.Format("{0:dd/MM/yyyy}", IssueNoteDate.ResultSet.Tables(0).Rows(0)("Issue_Date")) + ")."
                 txtIssueNote.Text = String.Empty
                 Return
@@ -4023,6 +4023,10 @@ ByVal count As Integer) As String()
             rfvtxtIssueNote.Enabled = True
         End If
 
+    End Sub
+    Protected Sub txtReceivingDate_TextChanged(sender As Object, e As EventArgs)
+        Dim _dsIssueNoteList As DataSet = _objDataDetail.GetIssueNoteList(IIf(hdnOriginID.Value = "", 0, hdnOriginID.Value), lblPropertyID.Text, GetMDYDate(txtReceivingDate.Text))
+        HttpContext.Current.Session("IssueNoteData") = _dsIssueNoteList.Tables(0)
     End Sub
 
 #End Region
@@ -4511,8 +4515,5 @@ ByVal count As Integer) As String()
 
 #End Region
 
-    Protected Sub txtReceivingDate_TextChanged(sender As Object, e As EventArgs)
-        Dim _dsIssueNoteList As DataSet = _objDataDetail.GetIssueNoteList(IIf(hdnOriginID.Value = "", 0, hdnOriginID.Value), lblPropertyID.Text, GetMDYDate(txtReceivingDate.Text))
-        HttpContext.Current.Session("IssueNoteData") = _dsIssueNoteList.Tables(0)
-    End Sub
+
 End Class

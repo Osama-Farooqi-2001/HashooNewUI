@@ -37,6 +37,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
     #endregion
 
     #region Procedure
+
     public void LoadStartupData()
     {
         //fillddlRequiredForType();
@@ -61,6 +62,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             }
         }
     }
+
     private void fillDDL()
     {
         try
@@ -72,6 +74,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             this.lblerror.Text = ex.ToString();
         }
     }
+
     private void setDefaults()
     {
         this.ddlPreparedBy.Items.Clear();
@@ -83,6 +86,56 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         txtTransactionID.ReadOnly = true;
     }
 
+    private void sendMail(string Transaction_ID, string EmailTo, string ActionText)
+    {
+        try
+        {
+            string Subject = string.Empty;
+            string Prefix = AppUtility.SelectedCompanyID;
+            if ((Prefix == "1"))
+                CompanyName = "Pakistan Services Limited";
+            else
+                CompanyName = "Hashwani Hotels Limited";
+
+            string[] MailBody = new string[17];
+
+            EmailFormating EmailFormating = new EmailFormating();
+
+            Subject = "P2P-Gate Pass ID:" + Transaction_ID;
+            MailBody[0] = "Respected User,";
+            MailBody[1] = ActionText.ToString().Trim();
+
+            MailBody[2] = "HO / Property,";
+            MailBody[3] = lblProperty.Text;
+
+            MailBody[4] = "Department,";
+            MailBody[5] = lblDepartment.Text;
+
+            MailBody[6] = "Gate Pass ID: ";
+            MailBody[7] = Transaction_ID;
+
+            MailBody[8] = "Issue To: ";
+            MailBody[9] = txtIssueTo.Text;
+
+            MailBody[10] = "Reason: ";
+            MailBody[11] = ddlReason.SelectedItem.Text;
+
+            MailBody[12] = "Expected Return Date: ";
+            MailBody[13] = txtExpectedReturndate.Text;
+
+            MailBody[14] = "Actual Return Date: ";
+            MailBody[15] = txtActualReturnDate.Text;
+
+            MailBody[16] = "Please click following link to view details of Gate Pass:" + "<br>" + "<a href= " + System.Configuration.ConfigurationManager.AppSettings["DashboardLink"] + " > " + System.Configuration.ConfigurationManager.AppSettings["DashboardLink"] + "</a>";
+
+            EmailFormating.SendEmail(EmailTo, Subject, MailBody, 11, string.Empty, Transaction_ID.ToString().Trim());
+            //AOBO.InsertEmailLogs(FormID, Transaction_ID, Convert.ToInt32(AppUtility.GetEmployeeID), EmailTo, 'E', 'E');
+        }
+        catch (Exception ex)
+        {
+            lblerror.Text = "SMTP problem , email is not sent!";
+        }
+    }
 
     private void txtClear()
     {
@@ -1661,59 +1714,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
     }
 
     #endregion
-
-    private void sendMail(string Transaction_ID, string EmailTo, string ActionText)
-    {
-        try
-        {
-            string Subject = string.Empty;
-            string Prefix = AppUtility.SelectedCompanyID;
-            if ((Prefix == "1"))
-                CompanyName = "Pakistan Services Limited";
-            else
-                CompanyName = "Hashwani Hotels Limited";
-
-            string[] MailBody = new string[17];
-
-            EmailFormating EmailFormating = new EmailFormating();
-
-            Subject = "P2P-Gate Pass ID:" + Transaction_ID;
-            MailBody[0] = "Respected User,";
-            MailBody[1] = ActionText.ToString().Trim();
-
-            MailBody[2] = "HO / Property,";
-            MailBody[3] = lblProperty.Text;
-
-            MailBody[4] = "Department,";
-            MailBody[5] = lblDepartment.Text;
-
-            MailBody[6] = "Gate Pass ID: ";
-            MailBody[7] = Transaction_ID;
-
-            MailBody[8] = "Issue To: ";
-            MailBody[9] = txtIssueTo.Text;
-
-            MailBody[10] = "Reason: ";
-            MailBody[11] = ddlReason.SelectedItem.Text;
-
-            MailBody[12] = "Expected Return Date: ";
-            MailBody[13] = txtExpectedReturndate.Text;
-
-            MailBody[14] = "Actual Return Date: ";
-            MailBody[15] = txtActualReturnDate.Text;
-
-            MailBody[16] = "Please click following link to view details of Gate Pass:" + "<br>" + "<a href= " + System.Configuration.ConfigurationManager.AppSettings["DashboardLink"] + " > " + System.Configuration.ConfigurationManager.AppSettings["DashboardLink"] + "</a>";
-
-
-
-            EmailFormating.SendEmail(EmailTo, Subject, MailBody, 11, string.Empty, Transaction_ID.ToString().Trim());
-            //AOBO.InsertEmailLogs(FormID, Transaction_ID, Convert.ToInt32(AppUtility.GetEmployeeID), EmailTo, 'E', 'E');
-        }
-        catch (Exception ex)
-        {
-            lblerror.Text = "SMTP problem , email is not sent!";
-        }
-    }
 
     #region Web Methods
 

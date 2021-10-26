@@ -56,6 +56,7 @@ CREATE PROCEDURE [dbo].[SP_BPO_MASTER_UPDATE_VERSION]
 
 	@Is_Final_Saved				BIT,
 	@Is_Last_Approved			BIT,
+	@RFQType_ID					INT,
 
 	@AttachmentDetail			BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL	READONLY,
 	@ItemDetails				BLANKET_PURCHASE_ORDER_ITEM_DETAIL			READONLY,
@@ -130,6 +131,7 @@ AS
 			  ,	[CreditTermID]
 			  ,	[Delivery_Terms_ID]
 			  ,	[Competitive_Bidding_ID]
+			  , [RFQType_ID]
 			  ,	[Supplier_ID]
 			  ,	[Expiry_Alert]
 			  ,	[Subject]
@@ -177,6 +179,7 @@ AS
 			  ,	[CreditTermID]
 			  ,	[Delivery_Terms_ID]
 			  ,	[Competitive_Bidding_ID]
+			  , [RFQType_ID]
 			  ,	[Supplier_ID]
 			  ,	[Expiry_Alert]
 			  ,	[Subject]
@@ -298,6 +301,7 @@ AS
 				[CreditTermID]				=			@CreditTermID,
 				[Delivery_Terms_ID]			=			@Delivery_Terms_ID,
 				[Competitive_Bidding_ID]	=			@Competitive_Bidding_ID, 
+				[RFQType_ID]				=			@RFQType_ID,
 				[Supplier_ID]				=			@Supplier_ID,
 				[Expiry_Alert]				=			@Expiry_Alert,
 				[Subject]					=			@Subject,

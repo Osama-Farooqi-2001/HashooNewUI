@@ -41,6 +41,10 @@ public partial class Inventory_Reports_ArticleUsingByProperties : System.Web.UI.
     {
         Result rst = CBO.ArticlesUsingByPropertiesStartupData();
 
+        ddlWarehouse.DataSource = rst.ResultSet.Tables[0];
+        ddlWarehouse.DataValueField = "Warehouse_ID";
+        ddlWarehouse.DataTextField = "Warehouse_Name";
+        ddlWarehouse.DataBind();
         this.ddlWarehouse.Items.Insert(0, new ListItem(" All ", "-1"));
 
         ddlProperty.DataSource = rst.ResultSet.Tables[1];

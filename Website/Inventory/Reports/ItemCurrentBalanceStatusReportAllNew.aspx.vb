@@ -387,10 +387,64 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
         ''Page.Validate()
         ''If Page.IsValid Then
         'ViewState("Click") = IIf(ViewState("Click") = "", "0", ViewState("Click") + 1)
-        Dim temp = "window.open('ItemCurrentBalanceStatusReportAllPrintNew.aspx" & querystring & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')"
+        'Dim temp = "window.open('ItemCurrentBalanceStatusReportAllPrintNew.aspx" & querystring & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')"
 
         'Response.Redirect("ItemCurrentBalanceStatusReportAllPrint.aspx" & querystring)
+
+        '' Old Script to load new popup page
         ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString, "window.open('ItemCurrentBalanceStatusReportAllPrintNew.aspx" & querystring & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')", True)
+
+        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('\'../Reports/StockinHandPrintReport.aspx" & querystring & "')", True)
+
+        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('../Reports/StockinHandPrintReport.aspx" & querystring & "')", True)
+
+        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), ("window.open(StockinHandPrintReport.aspx" + (querystring + "')")), True)
+
+        'ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString(), "window.open('StockinHandPrintReport.aspx" & querystring & "', null,'left=0,top=0,status=no,height=800,width=910,menubar=no,scrollbars=yes,toolbar=no')", True)
+
+        ''ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString, "window.open('deliveryNote.aspx?IssueType=" & ViewState("IssueType") & "&IssueID=" & ViewState("IssueID") & "&IssueDate=" & ViewState("IssueDate") & "&IssueRefNo=" & _IssueRef & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')", True)
+        ''End If
+        'fillGridView1()
+    End Sub
+
+    Private Sub btnPrintView_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnPrintView.Click
+        '' ViewState("startRowIndex") = 0
+
+        Dim item As String
+        Dim itemtext As String
+        If Me.txtItem.Text.Length > 0 Then
+            item = Me.txtItem.Text.Substring(Me.txtItem.Text.IndexOf("-- ") + 2).Trim
+            itemtext = Me.txtItem.Text.Substring(0, Me.txtItem.Text.IndexOf("-- ") - 3).Trim
+        Else
+            item = String.Empty
+            itemtext = String.Empty
+        End If
+
+        Dim querystring As String
+        'querystring = String.Format("?status={0}&statustext={1}&nature={2}&naturetext={3}&warehouse={4}&warehousetext={5}&balancedate={6}&item={7}&itemtext={8}&category={9}&categorytext={10}&summary={11}&nonzero={12}&showserialno={13}&priority={14}&unitpriceexp={15}&unitprice={16}",
+        '                            ddlStatus.SelectedValue, ddlStatus.SelectedItem.Text, ddlNature.SelectedValue, ddlNature.SelectedItem.Text, ddlWarehouse.SelectedValue, ddlWarehouse.SelectedItem.Text, txtBalanceDate.Text, item, itemtext, ddlRootCategoryID.SelectedValue, ddlRootCategoryID.SelectedItem.Text, chkSummaryOnly.Checked, chkNonZeroQuantity.Checked, chkShowSerialNo.Checked, ddlUnitPriceExpression.SelectedValue, txtUnitPrice.Text.Trim)
+
+        querystring = String.Format("?status={0}&statustext={1}&nature={2}&naturetext={3}&warehouse={4}&warehousetext={5}&balancedate={6}&item={7}&itemtext={8}&category={9}&categorytext={10}&summary={11}&nonzero={12}&showserialno={13}&unitpriceexp={14}&unitprice={15}&stock={16}&exptype={17}&stocktext={18}&exptypetext={19}&PropertyID={20}&Property={21}",
+                                    ddlStatus.SelectedValue, ddlStatus.SelectedItem.Text, ddlNature.SelectedValue, ddlNature.SelectedItem.Text, ddlWarehouse.SelectedValue, ddlWarehouse.SelectedItem.Text, txtBalanceDate.Text, item, itemtext, ddlRootCategoryID.SelectedValue, ddlRootCategoryID.SelectedItem.Text, chkSummaryOnly.Checked, chkNonZeroQuantity.Checked, chkShowSerialNo.Checked, ddlUnitPriceExpression.SelectedValue, txtUnitPrice.Text.Trim, ddlStoreItems.SelectedValue.Trim(), ddlExpType.SelectedValue, ddlStoreItems.SelectedItem.ToString().Trim(), ddlExpType.SelectedItem.ToString().Trim(), ddlProperty.SelectedValue, ddlProperty.SelectedItem.Text)
+
+        ''Page.Validate()
+        ''If Page.IsValid Then
+        'ViewState("Click") = IIf(ViewState("Click") = "", "0", ViewState("Click") + 1)
+        'Dim temp = "window.open('ItemCurrentBalanceStatusReportAllPrintNew.aspx" & querystring & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')"
+
+        'Response.Redirect("ItemCurrentBalanceStatusReportAllPrint.aspx" & querystring)
+
+        '' Old Script to load new popup page
+        'ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString, "window.open('ItemCurrentBalanceStatusReportAllPrintNew.aspx" & querystring & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')", True)
+
+        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('\'../Reports/StockinHandPrintReport.aspx" & querystring & "')", True)
+
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('../Reports/StockinHandPrintReport.aspx" & querystring & "')", True)
+
+        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), ("window.open(StockinHandPrintReport.aspx" + (querystring + "')")), True)
+
+        'ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString(), "window.open('StockinHandPrintReport.aspx" & querystring & "', null,'left=0,top=0,status=no,height=800,width=910,menubar=no,scrollbars=yes,toolbar=no')", True)
+
         ''ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString, "window.open('deliveryNote.aspx?IssueType=" & ViewState("IssueType") & "&IssueID=" & ViewState("IssueID") & "&IssueDate=" & ViewState("IssueDate") & "&IssueRefNo=" & _IssueRef & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')", True)
         ''End If
         'fillGridView1()

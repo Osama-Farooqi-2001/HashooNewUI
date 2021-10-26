@@ -142,6 +142,7 @@
       <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
         <!--Changes by Owais-->
         <siteMapNode url="" title="Inventory Report" description="" roles="*" >
+          
           <siteMapNode url="~/Inventory/Reports/ItemCurrentBalanceStatusReportAllNew.aspx" title="Stock in Hand Report" roles="*" FormID ="179" />
           <siteMapNode url="~/Inventory/Reports/StockOnHandReport.aspx" title="Stock Detail Report"  description="" roles="*" formID="338"/>
           <siteMapNode url="~/Inventory/Reports/ItemledgerReport.aspx" title="Item Ledger Report" roles="*" FormID ="247" />
@@ -153,7 +154,15 @@
           <siteMapNode url="~/Inventory/Reports/ItemTransactionHistoryReportAll.aspx" title="Transaction History Report" roles="*" FormID ="178" />
           <siteMapNode url="~/Inventory/Reports/FinancialYearBalanceReport.aspx" title="Financial Year Balance Report" roles="*" FormID ="177" />
           <siteMapNode url="~/Inventory/Reports/ConsumptionReport.aspx" title="Consumption Report by Item Group" roles="*" FormID ="333" />
-          <siteMapNode url="~/Inventory/Reports/ArticleConsumptionReport.aspx" title="Consumption Report by Article" roles="*" FormID ="334" />
+          <siteMapNode url="~/Inventory/Reports/ArticleConsumptionReport.aspx" title="Consumption Report by Article" roles="*" FormID ="334" />         
+
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
+        <!--Changes by Owais-->
+        <siteMapNode url="" title="Inventory Report" description="" roles="*" >
+
           <siteMapNode url="~/Inventory/Reports/ArticleRequestReport.aspx" title="Article Request Report"  description="" roles="*" formID="337"/>
           <siteMapNode url="~/Inventory/Reports/ReOrderStockReport.aspx" title="Reorder Stock Report"  description="" roles="*" formID="340"/>
           <siteMapNode url="~/Inventory/Reports/DepartmentStockTransferReport.aspx" title="Department Stock Transfer Report"  description="" roles="*" formID="349"/>
@@ -163,12 +172,10 @@
           <siteMapNode url="~/Inventory/Reports/PendinginvTransaction.aspx" title="Pending Inventory Report"  description="" roles="*" formID="348"/>
           <siteMapNode url="~/Inventory/Reports/SlowMovingReport.aspx" title="Slow Moving Report"  description="" roles="*" formID="346"/>
           <siteMapNode url="~/Inventory/Reports/PriceComparisonReport.aspx" title="Price Comparison Report"  description="" roles="*" formID="347"/>
-
+          <siteMapNode url="~/Inventory/Reports/ArticlesUsingByProperties.aspx" title="Articles Using By Properties"  description="" roles="*" formID="394"/>
 
         </siteMapNode>
       </siteMapNode>
-
-
 
       <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
         <siteMapNode url="" title="Payment Advice Report" description="" roles="*" >

@@ -37,7 +37,7 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_REQUEST_MASTER_DATA_REPORT]
 ,	@ExpenditureType_ID		NVARCHAR(25)
 ,	@AMR_Type_ID			NVARCHAR(25)
 ,	@LastApproval			NVARCHAR(25)
-,	@Item_ID				NVARCHAR(25)
+,	@Item_ID				NVARCHAR(MAX)
 ,	@Last_Sent_To			NVARCHAR(25)
 ,	@Pending_Action			NVARCHAR(25)
 ,	@Category_ID			NVARCHAR(25)
@@ -71,6 +71,25 @@ AND Form_Id = 330
 	BEGIN
 		SELECT @To_Date = '1/1/2999'
 	END 
+
+		DECLARE @ItemsList Table
+				(
+						 iSNo               INT IDENTITY(1,1)
+					,    iItemID            NVARCHAR(250)
+				)
+
+		BEGIN
+
+		INSERT INTO @ItemsList
+        (
+            iItemID
+        )
+        SELECT string 
+        FROM Value_Split(@Item_ID, ',')
+        WHERE LEN (STRING) > 0
+        OPTION (MAXRECURSION 0)    
+		
+		END
 
 	IF	@Show_Articles = 1
 	BEGIN
@@ -138,7 +157,7 @@ AND Form_Id = 330
 		WHERE 1=1
 
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
-		AND (AMR.Prepared_Date BETWEEN CONVERT(VARCHAR,@From_Date) AND DATEADD(DAY,1,CONVERT(VARCHAR,@To_Date)))
+		AND (AMR.Prepared_Date BETWEEN CONVERT(DATE,@From_Date) AND DATEADD(DAY,1,CONVERT(DATE,@To_Date)))
 		AND (AMR.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
 		AND (AMR.BranchID = @Branch_ID OR @Branch_ID = '-1')
 		AND (CAST(AMR.Is_Budgeted AS NVARCHAR) = @Budgeted OR @Budgeted = '-1')
@@ -146,7 +165,7 @@ AND Form_Id = 330
 		AND (AMR.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (AMR.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CAST(AMR.Is_last_Approval AS NVARCHAR) = @LastApproval OR @LastApproval = '-1')
-		AND (AMRID.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+		AND (AMRID.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
 		AND (CAST(AMR.Category_Id AS NVARCHAR) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
 		AND (CAST(OG.Category_ID AS NVARCHAR) = @OverGroup OR @OverGroup = '' OR @OverGroup IS NULL)
@@ -246,7 +265,7 @@ AND Form_Id = 330
 		WHERE 1=1
 
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
-		AND (AMR.Prepared_Date BETWEEN CONVERT(VARCHAR,@From_Date) AND DATEADD(DAY,1,CONVERT(VARCHAR,@To_Date)))
+		AND (AMR.Prepared_Date BETWEEN CONVERT(DATE,@From_Date) AND DATEADD(DAY,1,CONVERT(DATE,@To_Date)))
 		AND (AMR.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
 		AND (AMR.BranchID = @Branch_ID OR @Branch_ID = '-1')
 		AND (CAST(AMR.Is_Budgeted AS NVARCHAR) = @Budgeted OR @Budgeted = '-1')
@@ -254,7 +273,7 @@ AND Form_Id = 330
 		AND (AMR.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (AMR.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CAST(AMR.Is_last_Approval AS NVARCHAR) = @LastApproval OR @LastApproval = '-1')
-		AND (AMRID.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+		AND (AMRID.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
 		AND (CAST(AMR.Category_Id AS NVARCHAR) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')

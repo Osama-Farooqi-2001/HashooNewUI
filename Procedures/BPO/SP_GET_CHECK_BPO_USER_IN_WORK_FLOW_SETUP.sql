@@ -57,6 +57,7 @@ DECLARE @Count	INT
 					  )
 
                    BEGIN
+
 					SET @Count2  = 1
 					SELECT @Count2 AS forupdate
 					END 
@@ -64,8 +65,10 @@ DECLARE @Count	INT
 				   ELSE
 
 					BEGIN
+
 					SET   @Count2 = 0
 					SELECT @Count2 AS forupdate 
+					
 					END
 
 END

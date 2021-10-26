@@ -24,9 +24,11 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Data.OleDb;
 using ClosedXML.Excel;
+using System.Collections;
 
 public partial class CreateMasterCatalogue : System.Web.UI.Page
 {
+
     #region Declaration
 
     int FormID = 390;
@@ -331,6 +333,12 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 txtParentBPORef.Visible = true;
             }
         }
+
+        ddlRFQType.DataSource = rst.ResultSet.Tables[7];
+        ddlRFQType.DataValueField = "RFQType_ID";
+        ddlRFQType.DataTextField = "RFQType_Name";
+        ddlRFQType.DataBind();
+        ddlRFQType.Items.Insert(0, new ListItem("--Select--", "-1"));
     }
     protected bool CheckApprovalHierarchy(string Approval_Req_Type)
     {
@@ -413,6 +421,23 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
         return true;
     }
+    public void LoadBranches()
+    {
+        Result rst = CBO.LoadBranches();
+
+        cblBranch.DataSource = rst.ResultSet.Tables[0];
+        cblBranch.DataValueField = "Branch_ID";
+        cblBranch.DataTextField = "Branch_Name";
+        cblBranch.DataBind();
+
+        if (Session["UserType"].ToString() == "E")
+        {
+            if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) == 1)
+            {
+                chkAll.Visible = true;
+            }
+        }
+    }
     public void ddlBranches()
     {
         Result rst = CBO.GetddlBranches(Convert.ToInt32(AppUtility.SelectedCompanyID), Convert.ToInt32(AppUtility.GetEmployeeID), Session["UserType"].ToString());
@@ -421,6 +446,14 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         cblBranch.DataValueField = "Branch_ID";
         cblBranch.DataTextField = "Branch_Name";
         cblBranch.DataBind();
+
+        if (Session["UserType"].ToString() == "E")
+        {
+            if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) == 1)
+            {
+                chkAll.Visible = true;
+            }
+        }
 
         if (Session["UserType"].ToString() == "E")
         {
@@ -506,7 +539,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
         this.gvAttachmentDetail.Columns[0].Visible = _value;
         this.gvAttachmentDetail.ShowFooter = _value;
-        this.gvAttachmentDetail.Enabled = _value;
+        this.gvAttachmentDetail.FooterRow.Visible = _value;
+        //this.gvAttachmentDetail.Enabled = _value;
 
         this.gvSpecialTerms.Columns[0].Visible = _value;
         this.gvSpecialTerms.Enabled = _value;
@@ -518,6 +552,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         this.txtExpiryAlert.Enabled = _value;
         //this.ddlOverGroupCategory.Enabled = _value;
         this.ddlPaymentTerms.Enabled = _value;
+        this.ddlRFQType.Enabled = _value;
         this.txtPaymentTerms.Enabled = _value;
         this.chkbx_OneTime.Enabled = _value;
         this.ddlDeliveryTerms.Enabled = _value;
@@ -567,7 +602,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 this.LoadStartupData();
                 ddlSupplier.SelectedValue = rst.ResultSet.Tables[0].Rows[0]["Supplier_ID"].ToString();
 
-                ddlBranches();
+                //ddlBranches();
+                LoadBranches();
 
                 Result rst1 = CBO.GetMappingData(Convert.ToInt32(ViewState["QueryString"]), Convert.ToInt32(AppUtility.SelectedCompanyID), Convert.ToInt32(AppUtility.GetEmployeeID), Session["UserType"].ToString());
 
@@ -599,6 +635,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 Prepare_By_Employee_ID.Text = rst.ResultSet.Tables[0].Rows[0]["Created_By"].ToString();
                 PreparedByEmployeeID = Convert.ToInt32(rst.ResultSet.Tables[0].Rows[0]["Created_By_Employee"]);
                 chkbx_Distributor.Checked = Convert.ToBoolean(rst.ResultSet.Tables[0].Rows[0]["Is_Distributor_Allowed"]);
+                ddlRFQType.SelectedValue = rst.ResultSet.Tables[0].Rows[0]["RFQType_ID"].ToString();
 
                 if (chkbx_Distributor.Checked)
                 {
@@ -626,8 +663,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         lblParentBPO.Visible = true;
                         spnParentBPO.Visible = false;
                         txtParentBPORef.Visible = true;
-                        rfvParentBPO.Enabled = true;
-                        rfvParentBPO.Visible = true;
+                        txtBranch.Enabled = false;
+                        //rfvParentBPO.Enabled = true;
+                        //rfvParentBPO.Visible = true;
                         txtParentBPORef.Text = rst.ResultSet.Tables[0].Rows[0]["Parent_BPO_Ref"].ToString();
                     }
                 }
@@ -750,6 +788,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     this.gvBPOParentRefDetail.DataSource = rst.ResultSet.Tables[9];
                     this.gvBPOParentRefDetail.DataBind();
                 }
+
+                bltotalprice.Text = rst.ResultSet.Tables[1].Rows[0]["GrandTotal"].ToString();
             }
             else
             {
@@ -982,7 +1022,23 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 btnDisApproved.Visible = false;
                 btnSentBack.Visible = false;
                 chkbx_OneTime.Enabled = false;
-                chkbx_Distributor.Enabled = false;
+                if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) != 1)
+                {
+                    txtBranch.Enabled = false;
+                }
+
+                if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) == 1) //on Revision Sent Back Branch Option Disabled.
+                {
+                    if (txtVersion.Text != "0" && txtVersion.Text.Trim() != string.Empty)
+                    {
+                        txtBranch.Enabled = false;
+                    }
+                    else
+                    {
+                        txtBranch.Enabled = true;
+                    }
+                }
+                //chkbx_Distributor.Enabled = false;//To Be Comment
 
                 if (chkbx_OneTime.Checked)
                 {
@@ -1012,7 +1068,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     gvSpecialTerms.Enabled = true;
                     gvAttachmentDetail.Enabled = true;
                     gvAttachmentDetail.Columns[0].Visible = true;
-
+                    txtBranch.Enabled = false;
                 }
                 //else if (chkbx_Distributor.Checked && Convert.ToInt32(AppUtility.GetEmployeeBranchID) == 1)
                 //{
@@ -1230,6 +1286,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                     btnSaveDraft.Visible = true;
                                     btnCancel.Visible = true;
                                     gvSpecialTerms.ShowFooter = true;
+                                    if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) != 1)
+                                    {
+                                        txtBranch.Enabled = false;
+                                    }
                                 }
                             }
                             else if (!UtilityMethods.IsRightAllowed(UserRights, FormID, "CanPrepare"))
@@ -1254,15 +1314,14 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                             {
                                 if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name == Request.QueryString["SentTo"])
                                 {
+                                    lbtnRef.Visible = true;
                                     fillData();
                                     LoadSignatories();
 
                                     if (chkbx_OneTime.Checked)
                                     {
-
                                         gvBPOItemDetail.ShowFooter = false;
                                     }
-
 
                                     if (!(bool)chkIsActive.Checked)
                                     {
@@ -1280,6 +1339,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 {
                                     gvBPOItemDetail.Columns[10].Visible = false;
                                     gvBPOItemDetail.Columns[12].Visible = false;
+                                    lbtnRef.Visible = true;
+                                    lblGrandTotal.Visible = false;
+                                    bltotalprice.Visible = false;
                                     fillData();
                                     LoadSignatories();
                                     Result rstSupplierValidation = CBO.GetSupplierValidations(txtBPOID.Text.Trim());
@@ -1307,6 +1369,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 }
                                 else if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name != Request.QueryString["SentTo"])
                                 {
+                                    lbtnRef.Visible = true;
                                     fillData();
                                     LoadSignatories();
                                     if (ddlPreparedBy.SelectedValue == User.Identity.Name)
@@ -1391,6 +1454,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         }
         if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name != Request.QueryString["SentTo"])
         {
+            lbtnRef.Visible = true;
             if (ddlPreparedBy.SelectedValue == User.Identity.Name)
             {
                 if (chkbx_OneTime.Checked)
@@ -1438,8 +1502,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     private void EnableDisableRevision()
     {
         btnRevision.Visible = false;
-        gvAttachmentDetail.Enabled = false;
-        gvBPOItemDetail.Enabled = false;
+        gvAttachmentDetail.Columns[0].Visible = false;
+        gvAttachmentDetail.FooterRow.Visible = false;
+        gvBPOItemDetail.Columns[0].Visible = false;
+        gvBPOItemDetail.Columns[1].Visible = false;
+        gvBPOItemDetail.FooterRow.Visible = false;
         ddlPaymentTerms.Enabled = false;
         txtPaymentTerms.Enabled = false;
         ddlDeliveryTerms.Enabled = false;
@@ -1462,8 +1529,44 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         gvAttachmentDetail.Columns[0].Visible = false;
     }
 
+    protected void chkAll_CheckedChanged(object sender, EventArgs e)
+    {
+        bool isAllChecked = true;
+
+        foreach (ListItem item in cblBranch.Items)
+        {
+            if (chkAll.Checked == false)
+            {
+                isAllChecked = false;
+                txtBranch.Text = string.Empty;
+                List<string> values = new List<string>();
+                foreach (ListItem cbitem in cblBranch.Items)
+                {
+                    cbitem.Selected = chkAll.Checked;
+                    values.Add(cbitem.Text);
+                }
+                break;
+            }
+            else if (chkAll.Checked == true)
+            {
+                List<string> values = new List<string>();
+                foreach (ListItem cbitem in cblBranch.Items)
+                {
+                    cbitem.Selected = chkAll.Checked;
+                    values.Add(cbitem.Text);
+                }
+                isAllChecked = true;
+                txtBranch.Text = String.Join(",", values.ToArray());
+                break;
+            }
+        }
+
+        chkAll.Checked = isAllChecked;
+    }
+
     protected void cblBranch_TextChanged(object sender, EventArgs e)
     {
+        bool isAllChecked = true;
         List<string> values = new List<string>();
         foreach (ListItem lst in cblBranch.Items)
         {
@@ -1471,9 +1574,13 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             {
                 values.Add(lst.Text);
             }
-
+            if (lst.Selected == false)
+            {
+                isAllChecked = false;
+            }
         }
         txtBranch.Text = String.Join(",", values.ToArray());
+        chkAll.Checked = isAllChecked;
     }
 
     protected void cblAddMoreBranch_TextChanged(object sender, EventArgs e)
@@ -1505,12 +1612,16 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
             foreach (GridViewRow fdr in gvBPOItemDetail.Rows)
             {
+
+                Label lblitemID = ((Label)(fdr.FindControl("lblitemID")));
+                TextBox txtitem = ((TextBox)(fdr.FindControl("txtitem")));
                 TextBox txtQty = ((TextBox)(fdr.FindControl("txtQty")));
                 TextBox txtUnitPrice = ((TextBox)(fdr.FindControl("txtUnitPrice")));
                 TextBox txtDays = ((TextBox)(fdr.FindControl("txtDays")));
                 if ((txtDays.Text == string.Empty || txtDays.Text == "0.00") || (txtUnitPrice.Text == "0.00" || txtUnitPrice.Text == string.Empty) || (txtQty.Text == "0.00" || txtQty.Text == string.Empty))
                 {
-                    lblError.Text = "Please enter Quantity, Unit Price & Delivery Lead Time (Days) is required.";
+                    lblError.Text = "Please enter Quantity, Unit Price & Delivery Lead Time (Days) of item " + lblitemID.Text.Trim() + ".";
+                    lblitemID.ForeColor = System.Drawing.Color.Red;
                     return;
                 }
             }
@@ -1582,7 +1693,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     DateTime RFQDate = DateTime.ParseExact(this.txtRfqDate.Text.Trim(), "dd/MM/yyyy", null);
                     if (EffectiveDate > ValidityTextBox)
                     {
-                        lblError.Text = "Effective date must be greater than Validity date.";
+                        lblError.Text = "Effective date must be greater than Expiry date.";
                         return;
                     }
 
@@ -1607,6 +1718,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     CBO.Parent_BPO_Ref = txtParentBPORef.Text.Trim();
                     CBO.Reason_BPO_One_Time = txtReasonBPO.Text.Trim();
                     CBO.Competitive_Bidding_ID = Convert.ToInt32(CompetitiveBidding);
+                    CBO.RFQType_ID = Convert.ToInt32(ddlRFQType.SelectedValue);
                     CBO.Subject = txtSubject.Text.Trim();
                     CBO.Created_By = User.Identity.Name;
                     CBO.Is_Active = this.chkIsActive.Checked;
@@ -1645,7 +1757,14 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         return;
                     }
 
-                    rst = CBO.InsertRecord((DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
+                    DataTable dtInsertRecord = (DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")];
+
+                    if (chkbx_OneTime.Checked || txtParentBPORef.Text.Trim() != string.Empty)
+                    {
+                        dtInsertRecord.Columns.Remove("GrandTotal");
+                    }
+
+                    rst = CBO.InsertRecord(dtInsertRecord, (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
 
                     Result rst3 = CBO.GetBPOTransactionID(Convert.ToInt32(rst.Identity), "MC");
                     string strTransactionID;
@@ -1703,6 +1822,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 Page.Validate("AddItems");
                 Page.Validate("FinalSave");
 
+                rfvRFQType.Enabled = false;
+                rfvRFQType.Visible = false;
+
                 if (Page.IsValid == true)
                 {
                     lblError.Text = "";
@@ -1759,7 +1881,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     DateTime RFQDate = DateTime.ParseExact(this.txtRfqDate.Text.Trim(), "dd/MM/yyyy", null);
                     if (EffectiveDate > ValidityTextBox)
                     {
-                        lblError.Text = "Effective date must be greater than Validity date.";
+                        lblError.Text = "Effective date must be greater than Expiry date.";
                         return;
                     }
 
@@ -1785,6 +1907,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     CBO.Parent_BPO_Ref = txtParentBPORef.Text.Trim();
                     CBO.Reason_BPO_One_Time = txtReasonBPO.Text.Trim();
                     CBO.Competitive_Bidding_ID = Convert.ToInt32(CompetitiveBidding);
+                    CBO.RFQType_ID = Convert.ToInt32(ddlRFQType.SelectedValue == "" ? "0" : ddlRFQType.SelectedValue);
                     CBO.Subject = txtSubject.Text.Trim();
                     CBO.Modified_By = User.Identity.Name;
                     CBO.Is_Active = this.chkIsActive.Checked;
@@ -1864,7 +1987,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                             }
                         }
 
-                        Result rstUpdate = CBO.UpdateRecord((DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
+                        DataTable dtItems = (DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")];
+
+                        dtItems.Columns.Remove("GrandTotal");
+
+                        Result rstUpdate = CBO.UpdateRecord(dtItems, (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
 
                         if ((bool)rstUpdate.IsSuccessful)
                         {
@@ -1924,12 +2051,17 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                             bool Value = CheckApprovalHierarchy(txthdnApprovalSequence.Text);
                             if ((Value != false))
                             {
-                                Result rstUpdate = CBO.UpdateRecord((DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
+                                DataTable dtItems = (DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")];
+
+                                dtItems.Columns.Remove("GrandTotal");
+
+                                Result rstUpdate = CBO.UpdateRecord(dtItems, (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
 
                                 Result islastApproval = CBO.GetLastApproval(Convert.ToInt32(ViewState["QueryString"]));
 
                                 Result rstNextLevelSupplier = CBO.GetApprovalSequence(User.Identity.Name, Convert.ToInt32(CBO.Approval_Sequence), txtBPOID.Text.Trim(), Convert.ToInt32(ddlOverGroupCategory.SelectedValue), chkbx_OneTime.Checked, Convert.ToBoolean(islastApproval.ResultSet.Tables[0].Rows[0][0]));
                                 Result rstNextLevelUser = CBO.GetApprovalSequence(User.Identity.Name, Convert.ToInt32(CBO.Approval_Sequence + 1), txtBPOID.Text.Trim(), Convert.ToInt32(ddlOverGroupCategory.SelectedValue), chkbx_OneTime.Checked, Convert.ToBoolean(islastApproval.ResultSet.Tables[0].Rows[0][0]));
+
                                 if (Convert.ToBoolean(islastApproval.ResultSet.Tables[0].Rows[0][0]))
                                 {
                                     Supplier_Name = rstNextLevelSupplier.ResultSet.Tables[0].Rows[0][1].ToString();
@@ -2051,12 +2183,14 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 DateTime EffectiveDate = DateTime.ParseExact(this.EffectiveDate.Text.Trim(), "dd/MM/yyyy", null);
 
                 DateTime ValidityDate = DateTime.ParseExact(this.ValidityTextBox.Text.Trim(), "dd/MM/yyyy", null);
-                Result aa = this.CBO.GetValidDateValue(EffectiveDate, lblitemID.Text.Trim(), ValidityDate, txtBranch.Text.Trim(), Convert.ToInt32(ddlSupplier.SelectedValue));
-                if (aa.ResultSet.Tables[0].Rows.Count > 0)
+
+                Result CheckCatalogue = this.CBO.GetValidDateValueWithMultipleItems(EffectiveDate, ViewState["ITEMID"].ToString(), ValidityDate, txtBranch.Text.Trim(), Convert.ToInt32(ddlSupplier.SelectedValue), txtBPOID.Text.Trim(), chkbx_OneTime.Checked);
+                if ((CheckCatalogue.ResultSet.Tables[0].Rows.Count) > 0 && (CheckCatalogue.ResultSet.Tables[0].Rows[0]["Details"].ToString() != string.Empty && CheckCatalogue.ResultSet.Tables[0].Rows[0]["Details"] != null))
                 {
-                    lblError.Text = "The same item is already available with same supplier, same effective date or in same property.";
+                    lblError.Text = "The selected items are already available with same supplier, same effective date or in same property.";
                     return;
                 }
+
                 string CheckedStatus = "";
                 if (chkIsActive.Checked)
                 {
@@ -2096,15 +2230,32 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 chkbx_OneTime.Enabled = false;
 
                 ViewState["ITEMID"] = (ViewState["ITEMID"] + string.Concat(",", lblitemID.Text));
+
+                lblCalculate.Text = Convert.ToString((Convert.ToDouble(txtQty.Text.Trim()) * Convert.ToDouble(txtUnitPrice.Text.Trim())));
+                var PendingPrice = bltotalprice.Text == "" ? "0" : bltotalprice.Text;
+                var totalvalue = Convert.ToDecimal(PendingPrice) + Convert.ToDecimal(lblCalculate.Text);
+                bltotalprice.Text = totalvalue.ToString();
             }
         }
     }
 
     protected void gvBPOItemDetail_RowDeleting(object sender, GridViewDeleteEventArgs e)
     {
+        int index = e.RowIndex;
         DataTable dt = (DataTable)Session[txtBPOID.Text.Trim() + "BPOItemDetailGrid"];
         dt.Rows[e.RowIndex].Delete();
         dt.AcceptChanges();
+
+        var txtUnitPrice = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtUnitPrice"));
+        var txtQty = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtQty"));
+        hdnPreviousTotalVal.Value = (Convert.ToDecimal(txtUnitPrice.Text.Trim()) * Convert.ToDecimal(txtQty.Text.Trim())).ToString();
+
+        lblCalculate.Text = Convert.ToString((Convert.ToDouble(txtQty.Text.Trim()) * Convert.ToDouble(txtUnitPrice.Text.Trim())));
+        var PendingPrice = bltotalprice.Text == "" ? "0" : bltotalprice.Text;
+        var DeletedTotal = hdnPreviousTotalVal.Value == string.Empty ? "0" : hdnPreviousTotalVal.Value;
+        var totalvalue = Convert.ToDecimal(PendingPrice) - Convert.ToDecimal(DeletedTotal);
+        bltotalprice.Text = totalvalue.ToString();
+
         Session[txtBPOID.Text.Trim() + "BPOItemDetailGrid"] = dt;
         this.LoadCatalogItemDetail(dt);
 
@@ -2147,54 +2298,81 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
     protected void gvBPOItemDetail_RowUpdating(object sender, GridViewUpdateEventArgs e)
     {
-        int index = e.RowIndex;
-        Label lblitemID = (Label)this.gvBPOItemDetail.Rows[index].FindControl("lblitemID");
-        TextBox txtitem = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("txtitem");
-        TextBox txtDescription = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("txtDescription");
-        TextBox txtUnitPrice = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("txtUnitPrice");
-        TextBox txtQty = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("txtQty");
-        TextBox txtDays = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("edittxtDays");
-        CheckBox ItemIsActive = (CheckBox)this.gvBPOItemDetail.Rows[index].FindControl("chkItemIsActive");
+        int index = (e.RowIndex);
 
-        if (txtUnitPrice.Text == "" || txtDays.Text == "" || (txtQty.Text == "" || txtQty.Text == "0.00" || txtQty.Text == "0"))
+        if (index >= 0)
         {
-            lblError.Text = "Quantity, Unit Price & Delivery Lead Time (Days) is required.";
-            return;
+            GridViewRow row = gvBPOItemDetail.Rows[e.RowIndex];
+            if (row.RowType == DataControlRowType.DataRow)
+            {
+                Label lblitemID = (Label)this.gvBPOItemDetail.Rows[index].FindControl("lblitemID");
+                TextBox txtitem = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("txtitem");
+                TextBox txtDescription = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("txtDescription");
+                TextBox txtUnitPrice = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("txtUnitPrice");
+                TextBox txtQty = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("txtQty");
+                TextBox txtDays = (TextBox)this.gvBPOItemDetail.Rows[index].FindControl("edittxtDays");
+                CheckBox ItemIsActive = (CheckBox)this.gvBPOItemDetail.Rows[index].FindControl("chkItemIsActive");
+
+                if (txtUnitPrice.Text == "" || txtDays.Text == "" || (txtQty.Text == "" || txtQty.Text == "0.00" || txtQty.Text == "0"))
+                {
+                    lblError.Text = "Quantity, Unit Price & Delivery Lead Time (Days) is required.";
+                    return;
+                }
+
+                ViewState["BPO_Detail_ID"] = this.gvBPOItemDetail.DataKeys[e.RowIndex].Values[0].ToString();
+                DataTable dt = (DataTable)Session[txtBPOID.Text.Trim() + "BPOItemDetailGrid"];
+
+                //if (dt.Rows.Count > 0)
+                //{
+                //    for (int i = 0; i < dt.Rows.Count; i++)
+                //    {
+                //        string dtItems = dt.Rows[i]["Item_ID"].ToString();
+                //        if (dt.Rows[i]["Item_ID"].ToString() == lblitemID.Text.Trim())
+                //        {
+                //            lblError.Text = "Item already exist.";
+                //            lblError.Focus();
+                //            return;
+                //        }
+                //    }
+                //}
+
+                lblError.Text = string.Empty;
+
+                DataRow[] dr = dt.Select("BPO_Detail_ID=" + ViewState["BPO_Detail_ID"]);
+
+                if (!string.IsNullOrWhiteSpace(txtBPOID.Text.Trim()))
+                {
+                    dr[0]["TAT_Days"] = txtDays.Text.Trim();
+                    dr[0]["Description"] = HttpUtility.HtmlEncode(txtDescription.Text.Trim());
+                    dr[0]["Quantity"] = txtQty.Text.Trim();
+                    dr[0]["Unit_Price"] = txtUnitPrice.Text.Trim();
+                    dr[0]["Total_Price"] = (Convert.ToDouble(txtQty.Text.Trim()) * Convert.ToDouble(txtUnitPrice.Text.Trim()));
+                    dr[0]["Is_Active"] = ItemIsActive.Checked == false ? "No" : "Yes";
+                    dt.AcceptChanges();
+                }
+                else
+                {
+                    dr[index]["TAT_Days"] = txtDays.Text.Trim();
+                    dr[index]["Description"] = HttpUtility.HtmlEncode(txtDescription.Text.Trim());
+                    dr[index]["Quantity"] = txtQty.Text.Trim();
+                    dr[index]["Unit_Price"] = txtUnitPrice.Text.Trim();
+                    dr[index]["Total_Price"] = (Convert.ToDouble(txtQty.Text.Trim()) * Convert.ToDouble(txtUnitPrice.Text.Trim()));
+                    dr[index]["Is_Active"] = ItemIsActive.Checked == false ? "No" : "Yes";
+                    dt.AcceptChanges();
+                }
+
+                lblCalculate.Text = Convert.ToString((Convert.ToDouble(txtQty.Text.Trim()) * Convert.ToDouble(txtUnitPrice.Text.Trim())));
+                var PendingPrice = bltotalprice.Text == "" ? "0" : bltotalprice.Text;
+                var PreviousTotal = hdnPreviousTotalVal.Value == "" ? "0" : hdnPreviousTotalVal.Value;
+                var totalvalue = Convert.ToDecimal(PendingPrice) + Convert.ToDecimal(lblCalculate.Text) - Convert.ToDecimal(PreviousTotal);
+                bltotalprice.Text = totalvalue.ToString();
+
+                this.gvBPOItemDetail.ShowFooter = true;
+                this.gvBPOItemDetail.EditIndex = -1;
+                this.gvBPOItemDetail.DataSource = dt;
+                this.gvBPOItemDetail.DataBind();
+            }
         }
-
-        ViewState["BPO_Detail_ID"] = this.gvBPOItemDetail.DataKeys[e.RowIndex].Values[0].ToString();
-        DataTable dt = (DataTable)Session[txtBPOID.Text.Trim() + "BPOItemDetailGrid"];
-
-        //if (dt.Rows.Count > 0)
-        //{
-        //    for (int i = 0; i < dt.Rows.Count; i++)
-        //    {
-        //        string dtItems = dt.Rows[i]["Item_ID"].ToString();
-        //        if (dt.Rows[i]["Item_ID"].ToString() == lblitemID.Text.Trim())
-        //        {
-        //            lblError.Text = "Item already exist.";
-        //            lblError.Focus();
-        //            return;
-        //        }
-        //    }
-        //}
-
-        lblError.Text = string.Empty;
-
-        DataRow[] dr = dt.Select("BPO_Detail_ID=" + ViewState["BPO_Detail_ID"]);
-
-        dr[index]["TAT_Days"] = txtDays.Text.Trim();
-        dr[index]["Description"] = HttpUtility.HtmlEncode(txtDescription.Text.Trim());
-        dr[index]["Quantity"] = txtQty.Text.Trim();
-        dr[index]["Unit_Price"] = txtUnitPrice.Text.Trim();
-        dr[index]["Total_Price"] = (Convert.ToDouble(txtQty.Text.Trim()) * Convert.ToDouble(txtUnitPrice.Text.Trim()));
-        dr[index]["Is_Active"] = ItemIsActive.Checked == false ? "No" : "Yes";
-        dt.AcceptChanges();
-
-        this.gvBPOItemDetail.ShowFooter = true;
-        this.gvBPOItemDetail.EditIndex = -1;
-        this.gvBPOItemDetail.DataSource = dt;
-        this.gvBPOItemDetail.DataBind();
     }
 
     protected void gvBPOItemDetail_RowEditing(object sender, GridViewEditEventArgs e)
@@ -2205,13 +2383,13 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         this.gvBPOItemDetail.EditIndex = e.NewEditIndex;
         LoadCatalogItemDetail(dt);
         var chk = (CheckBox)(this.gvBPOItemDetail.Rows[index].FindControl("chkItemIsActive"));
-
+        var txtDescription = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtDescription"));
+        var txtUnitPrice = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtUnitPrice"));
+        var txtDays = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("edittxtDays"));
+        var txtQty = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtQty"));
+        hdnPreviousTotalVal.Value = (Convert.ToDouble(txtQty.Text.Trim()) * Convert.ToDouble(txtUnitPrice.Text.Trim())).ToString();
         if (Convert.ToBoolean(chk.Checked) == true)
         {
-            var txtDescription = (TextBox)(this.gvBPOItemDetail.FooterRow.FindControl("txtDescription"));
-            var txtUnitPrice = (TextBox)(this.gvBPOItemDetail.FooterRow.FindControl("txtUnitPrice"));
-            var txtDays = (TextBox)(this.gvBPOItemDetail.FooterRow.FindControl("txtDays"));
-            var txtQty = (TextBox)(this.gvBPOItemDetail.FooterRow.FindControl("txtQty"));
             txtDescription.Enabled = true;
             txtUnitPrice.Enabled = true;
             txtDays.Enabled = true;
@@ -2219,13 +2397,13 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         }
         else
         {
-            var txtDescription = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtDescription"));
-            var txtUnitPrice = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtUnitPrice"));
-            var edittxtDays = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtDays"));
-            var txtQty = (TextBox)(this.gvBPOItemDetail.FooterRow.FindControl("txtQty"));
+            //var txtDescription = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtDescription"));
+            //var txtUnitPrice = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtUnitPrice"));
+            //var edittxtDays = (TextBox)(this.gvBPOItemDetail.Rows[index].FindControl("txtDays"));
+            //var txtQty = (TextBox)(this.gvBPOItemDetail.FooterRow.FindControl("txtQty"));
             txtDescription.Enabled = false;
             txtUnitPrice.Enabled = false;
-            edittxtDays.Enabled = false;
+            txtDays.Enabled = false;
             txtQty.Enabled = false;
         }
     }
@@ -2236,6 +2414,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         this.gvBPOItemDetail.EditIndex = -1;
         this.gvBPOItemDetail.DataSource = ((DataTable)Session[txtBPOID.Text.Trim() + "BPOItemDetailGrid"]);
         this.gvBPOItemDetail.DataBind();
+        this.hdnPreviousTotalVal.Value = string.Empty;
     }
 
     protected void chkbx_OneTime_CheckedChanged(object sender, EventArgs e)
@@ -2600,7 +2779,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     DateTime RFQDate = DateTime.ParseExact(this.txtRfqDate.Text.Trim(), "dd/MM/yyyy", null);
                     if (EffectiveDate > ValidityTextBox)
                     {
-                        lblError.Text = "Effective date must be greater than Validity date.";
+                        lblError.Text = "Effective date must be greater than Expiry date.";
                         return;
                     }
 
@@ -2612,6 +2791,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     CBO.Effective_Date = EffectiveDate;
                     CBO.Validity_Date = ValidityTextBox;
                     CBO.RFQ_Date = RFQDate;
+                    CBO.RFQType_ID = Convert.ToInt64(ddlRFQType.SelectedValue);
                     CBO.Supplier_ID = Convert.ToInt64(ddlSupplier.SelectedValue);
                     CBO.SelectedBranches = txtBranch.Text.Trim();
                     CBO.AddMoreSelectedBranches = txtAddMoreBranches.Text.Trim();
@@ -2684,7 +2864,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         }
                     }
 
-                    Result rstUpdateVersion = CBO.UpdateRecordVersion((DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
+                    DataTable dtRemoveGrandTotal = (DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")];
+
+                    dtRemoveGrandTotal.Columns.Remove("GrandTotal");
+
+                    Result rstUpdateVersion = CBO.UpdateRecordVersion(dtRemoveGrandTotal, (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
 
                     if ((bool)rstUpdateVersion.IsSuccessful)
                     {
@@ -2749,7 +2933,6 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
     protected void btnBulkUploadItems_Click(object sender, EventArgs e)
     {
-
         if (!fupBulkUpload.HasFile)
         {
             lblError.Text = "Please select file to upload.";
@@ -2767,134 +2950,6 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             lblError.Text = "Please select .xlsx extension file.";
             return;
         }
-
-        //string path = ConfigurationManager.AppSettings["BulkUploadAttachPath"].ToString();
-        //string fileName = Path.GetFileName(fupBulkUpload.PostedFile.FileName.ToString());
-
-        //if (!Directory.Exists(path))
-        //{
-        //    Directory.CreateDirectory(path);
-        //}
-
-        //string SaveLocation = (path + ("//" + fileName));
-
-        //using (SpreadsheetDocument spreadSheet = SpreadsheetDocument.Open(path + fileName, true))
-        //{
-        //    // Add a blank WorksheetPart.
-        //    WorksheetPart newWorksheetPart = spreadSheet.WorkbookPart.AddNewPart<WorksheetPart>();
-        //    newWorksheetPart.Worksheet = new Microsoft.Office.Interop.Excel.Worksheet(new SheetData());
-
-        //    Microsoft.Office.Interop.Excel.Sheets sheets = spreadSheet.WorkbookPart.Workbook.GetFirstChild<Microsoft.Office.Interop.Excel.Sheets>();
-        //    string relationshipId = spreadSheet.WorkbookPart.GetIdOfPart(newWorksheetPart);
-
-        //    // Get a unique ID for the new worksheet.
-        //    uint sheetId = 1;
-        //    if (sheets.Elements<Sheet>().Count() > 0)
-        //    {
-        //        sheetId = sheets.Elements<Sheet>().Select(s => s.SheetId.Value).Max() + 1;
-        //    }
-
-        //    // Give the new worksheet a name.
-        //    string sheetName = "Sheet" + sheetId;
-
-        //    // Append the new worksheet and associate it with the workbook.
-        //    Sheet sheet = new Sheet() { Id = relationshipId, SheetId = sheetId, Name = sheetName };
-        //    sheets.Append(sheet);
-        //}
-
-        //Microsoft.Office.Interop.Excel.Application excelApp = new Microsoft.Office.Interop.Excel.Application();
-        //object missing = Type.Missing;
-        //Microsoft.Office.Interop.Excel.Range xlRange;
-        //Microsoft.Office.Interop.Excel.Range UnitPriceValue;
-        //Microsoft.Office.Interop.Excel.Range TAT_Days;
-        //Microsoft.Office.Interop.Excel.Sheets xlSheets = null;
-        //Microsoft.Office.Interop.Excel.Worksheet xlSheet = null;
-        //Microsoft.Office.Interop.Excel.Workbook xlWorkbook = null;
-
-        //string path = ConfigurationManager.AppSettings["BulkUploadAttachPath"].ToString();
-        //string fileName = Path.GetFileName(fupBulkUpload.PostedFile.FileName.ToString());
-
-        //if (!Directory.Exists(path))
-        //{
-        //    Directory.CreateDirectory(path);
-        //}
-
-        ////string SaveLocation = (path + ("//" + fileName));
-        //fupBulkUpload.PostedFile.SaveAs(path + fileName);
-
-        //string FullPath = Path.GetFullPath(path + fileName);
-
-        //xlWorkbook = excelApp.Workbooks.Open(path + fileName, missing, missing, missing,
-        //                                missing, missing, missing, missing, missing, missing, missing,
-        //                                missing, missing, missing, missing);
-
-
-        //xlSheets = (Microsoft.Office.Interop.Excel.Sheets)xlWorkbook.Sheets;
-        //xlSheet = (Microsoft.Office.Interop.Excel.Worksheet)xlSheets[1];
-        //xlRange = xlSheet.UsedRange;
-        //UnitPriceValue = xlSheet.UsedRange;
-        //TAT_Days = xlSheet.UsedRange;
-
-        //DataTable dt = new DataTable();
-
-        //dt.Columns.Add("SNO");
-        //dt.Columns.Add("BPO_Detail_ID");
-        //dt.Columns.Add("Item_ID");
-        //dt.Columns.Add("Item_Name");
-        //dt.Columns.Add("Measurement_Type");
-        //dt.Columns.Add("Description");
-        //dt.Columns.Add("Expenditure_Type");
-        //dt.Columns.Add("Stock_Item");
-        //dt.Columns.Add("Is_Perishable");
-        //dt.Columns.Add("Is_Serialized");
-        //dt.Columns.Add("Unit_Price");
-        //dt.Columns.Add("TAT_Days");
-        //dt.Columns.Add("Is_Active");
-
-        //if (xlRange != null)
-        //{
-        //    int nRows = xlRange.Rows.Count;
-        //    int nCols = xlRange.Columns.Count;
-
-        //    for (int iRow = 2; iRow <= nRows; iRow++)
-        //    {
-        //        UnitPriceValue = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 11];
-        //        TAT_Days = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 12];
-        //        DataRow dr = dt.NewRow();
-        //        if ((UnitPriceValue.Text != "" && UnitPriceValue.Text != "0") && (TAT_Days.Text != "" && TAT_Days.Text != "0"))
-        //        {
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 1];
-        //            dr["SNO"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 2];
-        //            dr["BPO_Detail_ID"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 3];
-        //            dr["Item_ID"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 4];
-        //            dr["Item_Name"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 5];
-        //            dr["Measurement_Type"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 6];
-        //            dr["Description"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 7];
-        //            dr["Expenditure_Type"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 8];
-        //            dr["Stock_Item"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 9];
-        //            dr["Is_Perishable"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 10];
-        //            dr["Is_Serialized"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 11];
-        //            dr["Unit_Price"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 12];
-        //            dr["TAT_Days"] = xlRange.Text;
-        //            xlRange = (Microsoft.Office.Interop.Excel.Range)xlSheet.Cells[iRow, 13];
-        //            dr["Is_Active"] = xlRange.Text;
-
-        //            dt.Rows.Add(dr);
-        //            dt.AcceptChanges();
-        //        }
-        //    }
-        //}
 
         lblError.Text = string.Empty;
         string path = ConfigurationManager.AppSettings["BulkUploadAttachPath"].ToString();
@@ -2941,33 +2996,130 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     foreach (IXLCell cell in row.Cells())
                     {
                         dt.Rows[dt.Rows.Count - 1][i] = cell.Value.ToString();
-
                         i++;
                     }
                 }
 
-                for (int dtCount = 0; dtCount < dt.Rows.Count; dtCount++)
+                dt = (DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")];
+
+                if (dt == null || dt.Rows.Count == 0)
                 {
-                    if ((dt.Rows[dtCount][10].ToString() != "0" && dt.Rows[dtCount][11].ToString() != "0" && dt.Rows[dtCount][12].ToString() != "0" && dt.Rows[dtCount][13].ToString() != "0") && (dt.Rows[dtCount][10].ToString() != string.Empty && dt.Rows[dtCount][11].ToString() != string.Empty && dt.Rows[dtCount][12].ToString() != string.Empty && dt.Rows[dtCount][13].ToString() != string.Empty))
-                    {
-                        dt.Rows[dtCount][12] = Convert.ToDecimal(dt.Rows[dtCount][10]) * Convert.ToDecimal(dt.Rows[dtCount][11]);
-                    }
-
-                    if (dt.Rows[dtCount][10].ToString().Trim() != "0" && dt.Rows[dtCount][10].ToString().Trim() != string.Empty)
-                    {
-                        ViewState["ITEMID"] = (ViewState["ITEMID"] + string.Concat(",", dt.Rows[dtCount][2]));
-                    }
-
-                    if ((dt.Rows[dtCount][11].ToString() == "0" && dt.Rows[dtCount][13].ToString() == "0") || (dt.Rows[dtCount][11].ToString() == string.Empty && dt.Rows[dtCount][13].ToString() == string.Empty))
-                    {
-                        dt.Rows.RemoveAt(dtCount);
-                    }
+                    Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")] = CreateBPOItemDetailGrid();
+                    LoadItemDetailGrid(Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")] as DataTable);
+                }
+                else
+                {
+                    Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")] = dt;
+                    gvBPOItemDetail.DataSource = dt;
+                    gvBPOItemDetail.DataBind();
                 }
 
-                Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")] = dt;
-                gvBPOItemDetail.DataSource = dt;
-                gvBPOItemDetail.DataBind();
             }
+
+            for (int i = dt.Rows.Count - 1; i >= 0; i--)
+            {
+                DataRow dr = dt.Rows[i];
+                if (dr["Total_Price"].ToString() != "0.00" || dr["Total_Price"].ToString() != "0" || dr["Total_Price"].ToString() != string.Empty)
+                    dr["Total_Price"] = "0.00";
+                bltotalprice.Text = "0.00";
+            }
+            dt.AcceptChanges();
+        }
+
+        DataTable dtItemDetails = (DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")];
+
+        for (int dtCount = 0; dtCount < dtItemDetails.Rows.Count; dtCount++)
+        {
+            if (((dtItemDetails.Rows[dtCount][10].ToString() == "0" || dtItemDetails.Rows[dtCount][10].ToString() == string.Empty) || (dtItemDetails.Rows[dtCount][11].ToString() == "0" || dtItemDetails.Rows[dtCount][11].ToString() == string.Empty) || (dtItemDetails.Rows[dtCount][13].ToString() == "0" || dtItemDetails.Rows[dtCount][13].ToString() == string.Empty)))
+            {
+                dtItemDetails.Rows.RemoveAt(dtCount);
+            }
+        }
+
+        for (int dtCount = 0; dtCount < dtItemDetails.Rows.Count; dtCount++)
+        {
+            if ((dtItemDetails.Rows[dtCount][10].ToString() != "0" && dtItemDetails.Rows[dtCount][11].ToString() != "0" && dtItemDetails.Rows[dtCount][13].ToString() != "0") && (dtItemDetails.Rows[dtCount][10].ToString() != string.Empty && dtItemDetails.Rows[dtCount][11].ToString() != string.Empty && dtItemDetails.Rows[dtCount][13].ToString() != string.Empty))
+            {
+                dtItemDetails.Rows[dtCount][12] = Convert.ToDecimal(dtItemDetails.Rows[dtCount][10]) * Convert.ToDecimal(dtItemDetails.Rows[dtCount][11]);
+
+                lblCalculate.Text = (Convert.ToDecimal(dtItemDetails.Rows[dtCount][10]) * Convert.ToDecimal(dtItemDetails.Rows[dtCount][11])).ToString();
+                var PendingPrice = bltotalprice.Text == "" ? "0" : bltotalprice.Text;
+                var totalvalue = Convert.ToDecimal(PendingPrice) + Convert.ToDecimal(lblCalculate.Text);
+                bltotalprice.Text = totalvalue.ToString();
+            }
+
+            if (dtItemDetails.Rows[dtCount][10].ToString().Trim() != "0" && dtItemDetails.Rows[dtCount][10].ToString().Trim() != string.Empty)
+            {
+                //var duplicates = dtItemDetails.AsEnumerable().GroupBy(r => r[dtCount]).Where(gr => gr.Count() > 1).ToList();
+
+                //if (duplicates.Count == 1)
+                //{
+                //    RemoveDuplicateRows(dtItemDetails, "Item_ID");
+                //}
+
+                if (!Convert.ToString(ViewState["ITEMID"].ToString().Trim()).Trim().Contains(Convert.ToString(dtItemDetails.Rows[dtCount][2]).Trim()))
+                {
+                    ViewState["ITEMID"] = (ViewState["ITEMID"] + string.Concat(",", dtItemDetails.Rows[dtCount][2]));
+                }
+
+                //else
+                //{
+                //    if (!string.IsNullOrWhiteSpace(txtBPOID.Text.Trim()))
+                //    {
+                //        DataRow dr = dtItemDetails.Rows[dtCount];
+                //        if (ViewState["ITEMID"].ToString().Trim().Contains(Convert.ToString(dtItemDetails.Rows[dtCount][2]).Trim()))
+                //        {
+                //            //if (dtItemDetails.Rows[dtCount][1].ToString().Trim() != "0")
+                //            //{
+                //                dr.Delete();
+                //            //}
+
+                //            dtItemDetails.AcceptChanges();
+                //        }
+                //    }
+                //}
+            }
+        }
+
+        for (int i = dtItemDetails.Rows.Count - 1; i >= 0; i--)
+        {
+            DataRow dr = dtItemDetails.Rows[i];
+            if (dr["Item_ID"].ToString() == string.Empty)
+            {
+                dr.Delete();
+            }
+
+            if (string.IsNullOrWhiteSpace(txtBPOID.Text.Trim()))
+            {
+                if (Convert.ToString(ViewState["ITEMID"].ToString().Trim()).Trim().Contains(Convert.ToString(dtItemDetails.Rows[i][2]).Trim()))
+                {
+                    if (dr["Item_ID"].ToString().Trim().Contains(Convert.ToString(dtItemDetails.Rows[i][2]).Trim()))
+                    {
+                        if (dtItemDetails.Rows[i][1].ToString().Trim() != "0")
+                        {
+                            bltotalprice.Text = Convert.ToString(Convert.ToDouble(bltotalprice.Text) - Convert.ToDouble(Convert.ToString(dtItemDetails.Rows[i][12])));
+                            dr.Delete();                            
+                        }
+
+                        dtItemDetails.AcceptChanges();
+
+                    }
+                }
+            }
+        }
+
+        dtItemDetails.AcceptChanges();
+
+        if (dtItemDetails == null || dtItemDetails.Rows.Count == 0)
+        {
+            Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")] = CreateBPOItemDetailGrid();
+            LoadItemDetailGrid(Session["BPOItemDetailGrid"] as DataTable);
+        }
+        else
+        {
+            Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")] = dtItemDetails;
+            gvBPOItemDetail.DataSource = dtItemDetails;
+            gvBPOItemDetail.DataBind();
         }
 
         Result CheckItemsStoreValidation = CBO.GetBulkUploadStoreValidations(Convert.ToInt32(ddlOverGroupCategory.SelectedValue), (DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")]);
@@ -2978,6 +3130,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 lblError.Text = "" + CheckItemsStoreValidation.ResultSet.Tables[0].Rows[0]["Item_Details"] + " articles selected in template doesn't belong to the selected Over Group Category.";
                 Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")] = CreateBPOItemDetailGrid();
                 LoadItemDetailGrid(Session["BPOItemDetailGrid"] as DataTable);
+                bltotalprice.Text = "0.00";
                 return;
             }
         }
@@ -2990,6 +3143,29 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         //xlWorkbook.Close();
         System.IO.File.Delete(path + filePath);
     }
+
+    //public DataTable RemoveDuplicateRows(DataTable dTable, string colName)
+    //{
+    //    Hashtable hTable = new Hashtable();
+    //    ArrayList duplicateList = new ArrayList();
+
+    //    //Add list of all the unique item value to hashtable, which stores combination of key, value pair.
+    //    //And add duplicate item value in arraylist.
+    //    foreach (DataRow drow in dTable.Rows)
+    //    {
+    //        if (hTable.Contains(drow[colName]))
+    //            duplicateList.Add(drow);
+    //        else
+    //            hTable.Add(drow[colName], string.Empty);
+    //    }
+
+    //    //Removing a list of duplicate items from datatable.
+    //    foreach (DataRow dRow in duplicateList)
+    //        dTable.Rows.Remove(dRow);
+
+    //    //Datatable which contains unique records will be return as output.
+    //    return dTable;
+    //}
 
     protected void txtParentBPORef_TextChanged(object sender, EventArgs e)
     {
@@ -3025,6 +3201,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             ddlCompetitiveBidding.SelectedValue = rstParentBPO.ResultSet.Tables[5].Rows[0]["Competitive_Bidding_ID"].ToString();
             ddlDeliveryTerms.SelectedValue = rstParentBPO.ResultSet.Tables[5].Rows[0]["Delivery_Terms_ID"].ToString();
             ddlPaymentTerms.SelectedValue = rstParentBPO.ResultSet.Tables[5].Rows[0]["CreditTermID"].ToString();
+            ddlRFQType.SelectedValue = Convert.ToString(rstParentBPO.ResultSet.Tables[5].Rows[0]["RFQType_ID"]);
             txtDeliveryTerms.Text = rstParentBPO.ResultSet.Tables[5].Rows[0]["Delivery_Terms_Description"].ToString();
             txtPaymentTerms.Text = rstParentBPO.ResultSet.Tables[5].Rows[0]["Payment_Terms_Description"].ToString();
             txtExpiryAlert.Text = rstParentBPO.ResultSet.Tables[5].Rows[0]["Expiry_Alert"].ToString();
@@ -3032,6 +3209,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             EffectiveDate.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["Effective_Date"]);
             ValidityTextBox.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["Validity_Date"]);
             txtRfqDate.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["RFQ_Date"]);
+            bltotalprice.Text = rstParentBPO.ResultSet.Tables[0].Rows[0]["GrandTotal"].ToString();
 
             for (int i = 0; i < rstParentBPO.ResultSet.Tables[7].Rows.Count; i++)
             {
@@ -3076,8 +3254,6 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
                 Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")] = rstParentBPO.ResultSet.Tables[6];
                 gvSpecialTerms.ShowFooter = false;
-
-
 
                 if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) != 1)
                 {
@@ -3175,9 +3351,35 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         }
         else if (chkbx_OneTime.Checked == false)
         {
-            chkbx_OneTime.Checked = false;
-            chkbx_OneTime.Enabled = true;
+            if (!string.IsNullOrWhiteSpace(txtBPOID.Text.Trim()) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit")
+            {
+                chkbx_OneTime.Checked = false;
+                chkbx_OneTime.Enabled = false;
+            }
+            else
+            {
+                chkbx_OneTime.Checked = false;
+                chkbx_OneTime.Enabled = true;
+            }
         }
+    }
+
+    protected void lbtnRef_Click(object sender, EventArgs e)
+    {
+        if (((Session["UserType"] == "E") && ((Request.QueryString["SentTo"] == User.Identity.Name) && (ViewState["PreparedByID"] != User.Identity.Name))))
+        {
+            btnApproved.Visible = true;
+            btnDisApproved.Visible = true;
+            btnSentBack.Visible = true;
+            btnSave.Visible = false;
+            //gvpaymentTerm.Enabled = false;
+        }
+        else if (((Session["UserType"] == "S") && (Request.QueryString["SentTo"] == User.Identity.Name)))
+        {
+            lbtnRef.Visible = true;
+        }
+
+        ScriptManager.RegisterStartupScript(this.Page, this.GetType(), (new Guid().ToString()), ("window.open(\'../Reports/MasterCataloguePrint.aspx?BPOID=" + (this.txtBPOID.Text.Trim() + "\')")), true);
     }
 
     #endregion
@@ -3552,14 +3754,14 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             btnSave.Visible = false;
             btnApproved.Visible = true;
             btnDisApproved.Visible = true;
-            if (txtVersion.Text == "0" || string.IsNullOrWhiteSpace(txtVersion.Text.Trim()))
-            {
-                btnSentBack.Visible = true;
-            }
-            else
-            {
-                btnSentBack.Visible = false;
-            }
+            //if (txtVersion.Text == "0" || string.IsNullOrWhiteSpace(txtVersion.Text.Trim()))
+            //{
+            btnSentBack.Visible = true;
+            //}
+            //else
+            //{
+            //    btnSentBack.Visible = false;
+            //}
         }
 
         this.ApprovalSequence_1.Text = "1";
@@ -3578,14 +3780,14 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             btnSave.Visible = false;
             btnApproved.Visible = true;
             btnDisApproved.Visible = true;
-            if (txtVersion.Text == "0" || string.IsNullOrWhiteSpace(txtVersion.Text.Trim()))
-            {
-                btnSentBack.Visible = true;
-            }
-            else
-            {
-                btnSentBack.Visible = false;
-            }
+            //if (txtVersion.Text == "0" || string.IsNullOrWhiteSpace(txtVersion.Text.Trim()))
+            //{
+            btnSentBack.Visible = true;
+            //}
+            //else
+            //{
+            //    btnSentBack.Visible = false;
+            //}
         }
 
         this.ddlApprovedBy.Visible = true;
@@ -3614,14 +3816,14 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             btnSave.Visible = false;
             btnApproved.Visible = true;
             btnDisApproved.Visible = true;
-            if (txtVersion.Text == "0" || string.IsNullOrWhiteSpace(txtVersion.Text.Trim()))
-            {
-                btnSentBack.Visible = true;
-            }
-            else
-            {
-                btnSentBack.Visible = false;
-            }
+            //if (txtVersion.Text == "0" || string.IsNullOrWhiteSpace(txtVersion.Text.Trim()))
+            //{
+            btnSentBack.Visible = true;
+            //}
+            //else
+            //{
+            //    btnSentBack.Visible = false;
+            //}
         }
 
         this.ddlApprovedBy3.Visible = true;
@@ -3650,14 +3852,14 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             btnSave.Visible = false;
             btnApproved.Visible = true;
             btnDisApproved.Visible = true;
-            if (txtVersion.Text == "0" || string.IsNullOrWhiteSpace(txtVersion.Text.Trim()))
-            {
-                btnSentBack.Visible = true;
-            }
-            else
-            {
-                btnSentBack.Visible = false;
-            }
+            //if (txtVersion.Text == "0" || string.IsNullOrWhiteSpace(txtVersion.Text.Trim()))
+            //{
+            btnSentBack.Visible = true;
+            //}
+            //else
+            //{
+            //    btnSentBack.Visible = false;
+            //}
         }
 
         this.ddlApprovedBy3.Visible = true;
@@ -3900,7 +4102,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         Response.ContentType = "application\\octet-stream";
         System.IO.FileInfo file = new System.IO.FileInfo(filename);
         Response.AddHeader("Content-Disposition", ("attachment; filename=" + file.Name));
+        //Response.AddHeader("Content-Length", file.Length.ToString());
         Response.ContentType = "application/octet-stream";
+        //Response.Write("<script>window.open('" + file.Name + "','_blank').focus();</script>");
+        ScriptManager.RegisterStartupScript(this, this.GetType(), "show window", "shwwindow('" + file.Name + "');", true);
         Response.WriteFile(file.FullName);
         Response.End();
         Response.Flush();
@@ -4282,8 +4487,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             PendingActionEmail = "Approval 5";
         }
 
+        RoutingReason = 28;
         EmailRole = "Master Catalogue";
-        RoutingReason = 5;
         Activity_Type_ID = 4;
         ddlIsddlApproval4.SelectedValue = "1";
         if ((Request.QueryString["SentTo"] == User.Identity.Name))
@@ -4382,4 +4587,5 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     }
 
     #endregion
+
 }

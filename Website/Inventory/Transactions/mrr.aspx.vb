@@ -108,7 +108,7 @@ Partial Class WebInventory_mrr
         'Me.gvItemDetail.Columns(0).Visible = _value
         Me.gvItemDetail.ShowFooter = _value
         Me.gvItemDetail.Enabled = _value
-        Me.ddlRFTypeID.Enabled = _value
+        'Me.ddlRFTypeID.Enabled = _value
         txtRemarks.ReadOnly = Not _value
         txtMRRDate.ReadOnly = True
         txtMRDate.Enabled = _value
@@ -581,7 +581,7 @@ Partial Class WebInventory_mrr
                             Exit Sub
 
                         ElseIf User.Identity.Name = ViewState("SentTo") And rstValidateStore.ResultSet.Tables(0).Rows.Count = 0 And rstValidateStore.ResultSet.Tables(1).Rows.Count = 1 And rstValidateStore.ResultSet.Tables(4).Rows.Count = 0 And _IsLastApproval = True Then '' for purpose of store user editable
-                            ddlRFTypeID.Enabled = True
+                            'ddlRFTypeID.Enabled = True
                             txtRequiredID.Enabled = True
                             ddlMealType.Enabled = True
                             ddlMealPeriod.Enabled = True
@@ -2056,7 +2056,7 @@ Partial Class WebInventory_mrr
         Me.ddlCheckedBy.Enabled = False
         Me.txtCheckedDate.Visible = True
         Me.lblApprovedBy1.Visible = True
-        ddlRFTypeID.Enabled = True
+        'ddlRFTypeID.Enabled = True
         txtRequiredID.Enabled = True
         Me.ddlMealPeriod.Enabled = True
         Me.ddlMealType.Enabled = True

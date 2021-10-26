@@ -4,11 +4,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="bodyContentPlaceHolder" runat="server">
     <asp:UpdatePanel ID="UpdatePanel211" runat="server">
         <ContentTemplate>
-            <style type="text/css">
-                .hideGridColumn {
-                    display: none;
-                }
-            </style>
+
             <div class="content-header">
                 <p>
                     Create Master Catalogue
@@ -26,6 +22,13 @@
             <table class="tbl-content">
                 <tr>
                     <td colspan="4">
+
+                        <asp:UpdatePanel ID="updpnl_PrintMC" runat="server">
+                            <ContentTemplate>
+                                <asp:LinkButton ID="lbtnRef" runat="server" Visible="false" OnClick="lbtnRef_Click">Print MC </asp:LinkButton>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+
                         <asp:UpdatePanel ID="Ajaxpanel1" runat="server">
                             <ContentTemplate>
                                 <asp:Label ID="lblError" runat="server" CssClass="error" Style="color: Red"> </asp:Label>
@@ -158,6 +161,8 @@
                                     <asp:RequiredFieldValidator ID="rfvProperty" runat="server" ControlToValidate="txtBranch"
                                         ErrorMessage="Property is required." CssClass="error" Display="Dynamic" ValidationGroup="AddItems"></asp:RequiredFieldValidator>
                                     <asp:Panel ID="PnlCust" runat="server" CssClass="PnlDesignBranches">
+                                        &nbsp;<asp:CheckBox ID="chkAll" Visible="false" Text="Select All" OnCheckedChanged="chkAll_CheckedChanged" runat="server" AutoPostBack="true" />
+
                                         <asp:CheckBoxList ID="cblBranch" runat="server" DataTextField="Branch_Name" DataValueField="Branch_ID" AutoPostBack="true" OnTextChanged="cblBranch_TextChanged">
                                         </asp:CheckBoxList>
 
@@ -372,6 +377,23 @@
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
+                </tr>
+
+                <tr>
+
+                    <td class="tdRight">RFQ Type <span class="error">*</span>
+                    </td>
+                    <td class="tdLeft">
+                        <asp:UpdatePanel ID="UpdatePanel27" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlRFQType" runat="server">
+                                </asp:DropDownList>
+                                <asp:RequiredFieldValidator ID="rfvRFQType" runat="server" ControlToValidate="ddlRFQType"
+                                    ErrorMessage="RFQ Type is required." CssClass="error" ValidationGroup="FinalSave" Display="Dynamic"></asp:RequiredFieldValidator>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+
                 </tr>
 
                 <tr>
@@ -611,8 +633,8 @@
                                             <asp:BoundField HeaderText="UoM" DataField="Measurement_Type" />
                                             <asp:BoundField HeaderText="Expenditure Type" DataField="ExpenseType" />
                                             <asp:BoundField HeaderText="Stock/Direct" DataField="Stock_Item" />
-                                            <asp:BoundField HeaderText="Serialized" DataField="Serialized" />
-                                            <asp:BoundField HeaderText="Perishable" DataField="Perishable" />
+                                            <asp:BoundField HeaderText="Serialized" DataField="Serialized"/>
+                                            <asp:BoundField HeaderText="Perishable" DataField="Perishable"/>
 
                                         </Columns>
                                         <EmptyDataRowStyle CssClass="emptyrow" />
@@ -667,12 +689,12 @@
             <div class="clear">
             </div>
             <br />
-            <asp:UpdatePanel ID="UpdatePanel3" runat="server" style="overflow-x: scroll;">
+            <asp:UpdatePanel ID="UpdatePanel3" runat="server" style="overflow-x: scroll; overflow-y: scroll; height: 620px;">
                 <ContentTemplate>
                     <asp:GridView
                         ID="gvBPOItemDetail"
                         runat="server"
-                        Width="140%"
+                        Width="115%"
                         AutoGenerateSelectButton="false"
                         AutoGenerateColumns="false"
                         DataKeyNames="BPO_Detail_ID"
@@ -716,7 +738,7 @@
                                         UseContextKey="True" />
                                     <asp:RequiredFieldValidator ID="rfvItemAdd" runat="server" CssClass="error" EnableClientScript="True"
                                         ControlToValidate="txtitem" Display="Dynamic" ErrorMessage="Item/Article Name is required."
-                                        EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
+                                        EnableViewState="True" Enabled="False">*</asp:RequiredFieldValidator>
                                     <asp:HiddenField ID="hdnitemCode" ClientIDMode="Static" runat="server" />
                                     <div id="AutoCompleteMyElement">
                                     </div>
@@ -758,27 +780,27 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Stock Article">
+                            <asp:TemplateField HeaderText="Stock Article" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
                                 <FooterTemplate>
-                                    <asp:Label ID="lblStockItem" ClientIDMode="Static" runat="server"></asp:Label>
+                                    <asp:Label ID="lblStockItem" CssClass="hiddencol" ClientIDMode="Static" runat="server"></asp:Label>
                                 </FooterTemplate>
                                 <ItemTemplate>
                                     <%#Eval("Stock_Item")%>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Perishable">
+                            <asp:TemplateField HeaderText="Perishable" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
                                 <FooterTemplate>
-                                    <asp:Label ID="lblIsPerishable" ClientIDMode="Static" runat="server"></asp:Label>
+                                    <asp:Label ID="lblIsPerishable" CssClass="hiddencol" ClientIDMode="Static" runat="server"></asp:Label>
                                 </FooterTemplate>
                                 <ItemTemplate>
                                     <%#Eval("Is_Perishable")%>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Serialized">
+                            <asp:TemplateField HeaderText="Serialized" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
                                 <FooterTemplate>
-                                    <asp:Label ID="lblIsSerialized" ClientIDMode="Static" runat="server"></asp:Label>
+                                    <asp:Label ID="lblIsSerialized" CssClass="hiddencol" ClientIDMode="Static" runat="server"></asp:Label>
                                 </FooterTemplate>
                                 <ItemTemplate>
                                     <%#Eval("Is_Serialized")%>
@@ -792,7 +814,7 @@
                                         FilterMode="ValidChars" TargetControlID="txtQty" />
                                     <asp:RequiredFieldValidator ID="rfvQty" runat="server" CssClass="error" EnableClientScript="False"
                                         ControlToValidate="txtQty" Display="Dynamic" ErrorMessage="Quantity is required."
-                                        EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
+                                        EnableViewState="True" Enabled="False">*</asp:RequiredFieldValidator>
                                 </FooterTemplate>
                                 <EditItemTemplate>
                                     <asp:TextBox ID="txtQty" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Quantity"))%>' onchange="add(this)" runat="server"></asp:TextBox>
@@ -800,7 +822,7 @@
                                         FilterMode="ValidChars" TargetControlID="txtQty" />
                                     <asp:RequiredFieldValidator ID="rfvQty" runat="server" CssClass="error" EnableClientScript="False"
                                         ControlToValidate="txtQty" Display="Dynamic" ErrorMessage="Quantity is required."
-                                        EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
+                                        EnableViewState="True" Enabled="False">*</asp:RequiredFieldValidator>
                                 </EditItemTemplate>
                                 <ItemTemplate>
                                     <asp:TextBox ID="txtQty" Enabled="false" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Quantity"))%>' runat="server"></asp:TextBox>
@@ -814,7 +836,7 @@
                                         FilterMode="ValidChars" TargetControlID="txtUnitPrice" />
                                     <asp:RequiredFieldValidator ID="rfvUnitAdd" runat="server" CssClass="error" EnableClientScript="False"
                                         ControlToValidate="txtUnitPrice" Display="Dynamic" ErrorMessage="Unit Price is required."
-                                        EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
+                                        EnableViewState="True" Enabled="False">*</asp:RequiredFieldValidator>
                                 </FooterTemplate>
                                 <EditItemTemplate>
                                     <asp:TextBox ID="txtUnitPrice" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Unit_Price"))%>' onchange="add(this)" runat="server"></asp:TextBox>
@@ -822,7 +844,7 @@
                                         FilterMode="ValidChars" TargetControlID="txtUnitPrice" />
                                     <asp:RequiredFieldValidator ID="rfvUnitAdd" runat="server" CssClass="error" EnableClientScript="False"
                                         ControlToValidate="txtUnitPrice" Display="Dynamic" ErrorMessage="Unit Price is required."
-                                        EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
+                                        EnableViewState="True" Enabled="False">*</asp:RequiredFieldValidator>
                                 </EditItemTemplate>
                                 <ItemTemplate>
                                     <asp:TextBox ID="txtUnitPrice" Enabled="false" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Unit_Price"))%>' runat="server"></asp:TextBox>
@@ -845,7 +867,7 @@
                                         FilterMode="ValidChars" TargetControlID="txtDays" />
                                     <asp:RequiredFieldValidator ID="rfvDaysAdd" runat="server" CssClass="error" EnableClientScript="False"
                                         ControlToValidate="txtDays" Display="Dynamic" ErrorMessage="Delivery Lead Time (Days) are required."
-                                        EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
+                                        EnableViewState="True" Enabled="False">*</asp:RequiredFieldValidator>
                                 </FooterTemplate>
                                 <EditItemTemplate>
                                     <asp:TextBox ID="edittxtDays" SkinID="small-textbox" MaxLength="3" runat="server" Text='<%#String.Format("{0:###}", Eval("TAT_Days"))%>'></asp:TextBox>
@@ -853,7 +875,7 @@
                                         FilterMode="ValidChars" TargetControlID="edittxtDays" />
                                     <asp:RequiredFieldValidator ID="rfvDaysAdd" runat="server" CssClass="error" EnableClientScript="False"
                                         ControlToValidate="edittxtDays" Display="Dynamic" ErrorMessage="Delivery Lead Time (Days) are required."
-                                        EnableViewState="False" Enabled="False">*</asp:RequiredFieldValidator>
+                                        EnableViewState="True" Enabled="False">*</asp:RequiredFieldValidator>
                                 </EditItemTemplate>
                                 <ItemTemplate>
                                     <asp:TextBox ID="txtDays" Enabled="false" SkinID="small-textbox" MaxLength="3" Text='<%#String.Format("{0:###}", Eval("TAT_Days"))%>' runat="server"></asp:TextBox>
@@ -876,8 +898,25 @@
 
                         </Columns>
                     </asp:GridView>
+
+                    <table>
+                        <tr>
+                            <td>
+                                <asp:Label ID="lblCalculate" runat="server" Visible="false"></asp:Label>
+                                <asp:HiddenField ID="hdnPreviousTotalVal" runat="server" />
+                            </td>
+                            <td style="margin-left: 1230px; width: 64px; float: left;">
+                                <asp:Label ID="lblGrandTotal" runat="server" Visible="true" Text="Grand Total"></asp:Label>
+                            </td>
+                            <td style="margin-right: -80px; float: right;">
+                                <asp:Label ID="bltotalprice" runat="server" Visible="true"></asp:Label>
+                            </td>
+                        </tr>
+                    </table>
+
                 </ContentTemplate>
             </asp:UpdatePanel>
+
             <div class="clear">
             </div>
             <br />
@@ -899,7 +938,7 @@
                     </p>
                 </asp:Panel>
                 <asp:Panel ID="pnlCollapsible_AttachmentDetails" runat="server" CssClass="tbl-content-cms">
-                    <asp:UpdatePanel ID="asdf" runat="server">
+                    <asp:UpdatePanel ID="AttachmentMasterCatalogue" runat="server">
                         <ContentTemplate>
                             <asp:GridView ID="gvAttachmentDetail" runat="server" Width="100%" ShowFooter="False" SkinID="WithOutPaging" AllowPaging="false" AutoGenerateColumns="False"
                                 DataKeyNames="BPO_Attachment_ID" OnRowDeleting="gvAttachmentDetail_OnRowDeleting" OnRowCommand="gvAttachmentDetail_RowCommand">
@@ -922,7 +961,7 @@
 
                                     <asp:TemplateField HeaderText="Attachment Type">
                                         <FooterTemplate>
-                                            <asp:DropDownList ID="ddlAMRAttachmentTypeAdd" CssClass="hiddencol" SkinID="WithOutJquery" ValidationGroup="Attachment" DataValueField="BPO_Attachment_Type_ID"
+                                            <asp:DropDownList ID="ddlAMRAttachmentTypeAdd" SkinID="WithOutJquery" ValidationGroup="Attachment" DataValueField="BPO_Attachment_Type_ID"
                                                 DataTextField="BPO_Attachment_Type_Name" DataSource='<%#fillddlAMRAttachmentType()%>' runat="server" />
                                             <asp:RequiredFieldValidator ID="rfvAMRAttachmentTypeAdd" runat="server" EnableViewState="False"
                                                 CssClass="error" EnableClientScript="False" ControlToValidate="ddlAMRAttachmentTypeAdd"
@@ -941,7 +980,7 @@
                                                 Display="Dynamic" ErrorMessage="Attachment is required!" Enabled="False">*</asp:RequiredFieldValidator>
                                         </FooterTemplate>
                                         <ItemTemplate>
-                                            <asp:LinkButton ID="hlAttachmentView" runat="server" CommandArgument='<%# UserProfileInfo.GetProfile.CompanyID.ToString() == "1" ? System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"] + "PSL/BPOAttachment/" + DataBinder.Eval(Container.DataItem, "Attachment").ToString() : System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"] + "HHL/BPOAttachment/" + DataBinder.Eval(Container.DataItem, "Attachment").ToString()%>' OnClick="hlAttachmentView_Click">View</asp:LinkButton>
+                                            <asp:LinkButton ID="hlAttachmentView" runat="server" CommandArgument='<%# (UserProfileInfo.GetProfile.CompanyID.ToString() == "1" ? System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"].ToString() + "PSL/BPOAttachment/" + DataBinder.Eval(Container.DataItem, "Attachment").ToString() : System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"].ToString() + "HHL/BPOAttachment/" + DataBinder.Eval(Container.DataItem, "Attachment").ToString())%>' OnClick="hlAttachmentView_Click">View</asp:LinkButton>
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
@@ -975,7 +1014,9 @@
                             <asp:PostBackTrigger ControlID="gvAttachmentDetail" />
                         </Triggers>
                     </asp:UpdatePanel>
+
                 </asp:Panel>
+
             </div>
 
             <ajaxToolkit:CollapsiblePanelExtender ID="PaymentDetail" runat="server" CollapseControlID="pnlCollapsible_PayDetail"
@@ -1402,35 +1443,92 @@
 
     }
 
-    function add(ctrl) {
+    <%--function add(ctrl) {
+        debugger;
+        var qty = 0;
+        var TotalPrice = 0;
+        var unitprice = 0;
+        var grid = document.getElementById("<%= gvBPOItemDetail.ClientID%>");
 
-        var OneTime = document.getElementById("<%=chkbx_OneTime.ClientID%>");
+        if (grid.rows.length - 2 == 0) {
 
-        if (OneTime.checked == true) {
-            var requestqty = ctrl.value; //for request qty
-            var row = ctrl.parentNode.parentNode //for gridview row
-            var Qty = row.cells[9].children[0].value; // for unit price
-            var uprice = row.cells[10].children[0].value; // for unit price
-            var totprice = row.cells[11].children[0]; // for total price
-            totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
+            var OneTime = document.getElementById("<%=chkbx_OneTime.ClientID%>");
+
+            if (OneTime.checked == true) {
+                var requestqty = ctrl.value; //for request qty
+                var row = ctrl.parentNode.parentNode //for gridview row
+                var Qty = row.cells[9].children[0].value; // for unit price
+                var uprice = row.cells[10].children[0].value; // for unit price
+                var totprice = row.cells[11].children[0]; // for total price
+                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
+            }
+            else {
+                var requestqty = ctrl.value; //for request qty
+                var row = ctrl.parentNode.parentNode //for gridview row
+                var Qty = row.cells[10].children[0].value; // for unit price
+                var uprice = row.cells[11].children[0].value; // for unit price
+                var totprice = row.cells[12].children[0]; // for total price
+                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
+            }
         }
+
         else {
-            var requestqty = ctrl.value; //for request qty
-            var row = ctrl.parentNode.parentNode //for gridview row
-            var Qty = row.cells[10].children[0].value; // for unit price
-            var uprice = row.cells[11].children[0].value; // for unit price
-            var totprice = row.cells[12].children[0]; // for total price
-            totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
+
+            for (var i = 0; i < grid.rows.length - 2; i++) {
+
+                var txtqty = $("input[id*=txtQty]")
+                var lblUnitPrice = $("input[id*=txtUnitPrice]")
+                var witoutcommaunitprice = lblUnitPrice[i].value.replace(/,/g, '');
+
+                if (txtqty[i].value != "0") {
+                    var gQty = txtqty[i].value
+                    qty = qty + parseFloat(gQty)
+                    unitprice = unitprice + parseFloat(witoutcommaunitprice)
+                    $("input[id*=lblTotalPrice]")[i].value = (parseFloat(gQty) * parseFloat(witoutcommaunitprice)).toFixed(2)
+                    TotalPrice = TotalPrice + parseFloat((parseFloat(gQty) * parseFloat(witoutcommaunitprice)).toFixed(2))
+
+                }
+                else {
+                    $("input[id*=lblTotalPrice]")[i].value = 0;
+                }
+            }
+            $('#<%=bltotalprice.ClientID%>').html(parseFloat(TotalPrice.toFixed(2)));
         }
-    }
+    }--%>
 
-    function SelectedApprovalSequence(selected) {
+        function add(ctrl) {
 
-        $("#<%=txtApprovals.ClientID%>").val(selected);
+            var OneTime = document.getElementById("<%=chkbx_OneTime.ClientID%>");
+
+            if (OneTime.checked == true) {
+                var requestqty = ctrl.value; //for request qty
+                var row = ctrl.parentNode.parentNode //for gridview row
+                var Qty = row.cells[9].children[0].value; // for unit price
+                var uprice = row.cells[10].children[0].value; // for unit price
+                var totprice = row.cells[11].children[0]; // for total price
+                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
+            }
+            else {
+                var requestqty = ctrl.value; //for request qty
+                var row = ctrl.parentNode.parentNode //for gridview row
+                var Qty = row.cells[10].children[0].value; // for unit price
+                var uprice = row.cells[11].children[0].value; // for unit price
+                var totprice = row.cells[12].children[0]; // for total price
+                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
+            }
+        }
+
+        function SelectedApprovalSequence(selected) {
+
+            $("#<%=txtApprovals.ClientID%>").val(selected);
         }
 
         function cancelClick() {
             $find('modalbehavior').hide();
+        }
+
+        function shwwindow(myurl) {
+            window.open(myurl, '_blank');
         }
 
     </script>

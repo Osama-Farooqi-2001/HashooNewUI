@@ -35,7 +35,8 @@ AS
 
 		BEGIN TRY
 		 BEGIN
-		   BEGIN Transaction
+		   
+		   BEGIN TRANSACTION
 				
 			BEGIN 			
 
@@ -43,11 +44,13 @@ AS
 			  SET Is_Closed = @p_IsClosed
 			  ,   Is_Closed_By = @p_LoginUser_ID
 			  ,   Is_Closed_Date = getdate()
+			  ,	  Is_Manual_Closed = 1
 			  WHERE 1=1
 			  AND Purchase_Order_ID = @Purchase_Order_ID
 	
 			END	 
-		COMMIT TRANSACTION		
+			
+		   COMMIT TRANSACTION		
 
 		 END
 		END TRY

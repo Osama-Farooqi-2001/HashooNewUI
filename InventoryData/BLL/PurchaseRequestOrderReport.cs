@@ -39,6 +39,16 @@ namespace InventoryData.BLL
             return ACDO.GetCrrBranchPerparedBy(SelectedBranch, mode);
         }
 
+        public Result ItemPopup(string Item_ID, int Form_ID, int Row_Index, int Property_ID)
+        {
+            return ACDO.ItemPopup(Item_ID, Form_ID, Row_Index, Property_ID);
+        }
+
+        public Result ItemPopupSearch(string Item_ID)
+        {
+            return ACDO.ItemPopupSearch(Item_ID);
+        }
+
         public Result GetPRReport(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, int startReceord, string OverGroup, string ItemGroup)
         {
             return ACDO.GetPRReport(PreparedBy, FromDate, ToDate, Department_ID, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, Category, PendingAction, IsClosed, Status_ID, PRID, POGenerated, ShowItems, startReceord, OverGroup, ItemGroup);

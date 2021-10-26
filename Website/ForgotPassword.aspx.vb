@@ -36,11 +36,14 @@ Partial Class ForgotPassword
                     'SendEmail()
                     'Ahmer Edit
                     Dim Dayslimit As Integer = ConfigurationManager.AppSettings("ForgetPasswordDaysLimit")
-                    'SCUPBO = New SetupChangeUserPasswordBusinessObject(UtilityMethods.GetConnectionStringByUserID(txtbxUserID.Text.Trim.ToLower))
-                    SCUPBO = New SetupChangeUserPasswordBusinessObject(System.Configuration.ConfigurationManager.AppSettings("ConnectionString"))
+                    SCUPBO = New SetupChangeUserPasswordBusinessObject(UtilityMethods.GetConnectionStringByUserID(txtbxUserID.Text.Trim.ToLower))
+                    'SCUPBO = New SetupChangeUserPasswordBusinessObject(System.Configuration.ConfigurationManager.AppSettings("ConnectionString"))
                     'SCUPBO = New SetupChangeUserPasswordBusinessObject()
                     Dim CheckCount As Integer = CheckCounts(txtbxUserID.Text)
                     If CheckCount < Dayslimit Then
+
+                        SCUPBO.UnlockAccount(txtbxUserID.Text)
+
                         Dim OldPassword As String = objUser.GetPassword()
                         Dim TempPassword As String
                         TempPassword = System.Guid.NewGuid.ToString("N").Substring(0, 8)
@@ -55,7 +58,7 @@ Partial Class ForgotPassword
                             'objUser = Membership.GetUser(User.Identity.Name, True)
                             'Me.lblModifiedDate.Text = MU.LastPasswordChangedDate.ToString("dd/MM/yyyy hh:mm ttt")
                             SendEmail()
-                            Alert.Show("Your new temporary password has been sent on your email! ")
+                            Alert.Show("Your new password has been sent on your email.")
                         End If
                     Else
                         lblError.Text = "Your per day limit for Forgot Password has exceeded! Please contact IT Help Desk."
@@ -63,7 +66,7 @@ Partial Class ForgotPassword
                     End If
                     ''send this gui in email ----sguid   
                 Else
-                    lblError.Text = "Failed sending email, User does not have any email address associated with the account!"
+                    lblError.Text = "Failed sending email, User does not have any email address associated with the account."
                     Exit Sub
                 End If
             End If
@@ -79,7 +82,7 @@ Partial Class ForgotPassword
             Dim objProfile As UserProfileProperties
             objProfile = UserProfileInfo.ProfileObject(txtbxUserID.Text)
 
-            Dim Subject As String = "HHL-P2P-Forgot Password"
+            Dim Subject As String = "P2P-Forgot Password"
 
             statements(0) = "Respected User,"
             statements(1) = "Please note your login credential for P2P Portal:"

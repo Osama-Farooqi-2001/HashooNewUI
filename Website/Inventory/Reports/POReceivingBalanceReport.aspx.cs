@@ -158,7 +158,7 @@ public partial class Inventory_Reports_POReceivingBalanceReport : System.Web.UI.
 
             Item = string.IsNullOrEmpty(txtItemID.Text) ? "-1" : hdnItemID.Value.Trim();
             
-            Result rst = objPORB.GetPOBlncRptData(POID, sDate, eDate ,Convert.ToInt32(ViewState["startRowIndex"].ToString()),Convert.ToInt32( ddlProperty.SelectedValue), Item);
+            Result rst = objPORB.GetPOBlncRptData(POID, sDate, eDate ,Convert.ToInt32(ViewState["startRowIndex"].ToString()),Convert.ToInt32(ddlProperty.SelectedValue), Item);
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -300,7 +300,7 @@ public partial class Inventory_Reports_POReceivingBalanceReport : System.Web.UI.
 
             Item = string.IsNullOrEmpty(txtItemID.Text) ? "-1" : hdnItemID.Value.Trim();
 
-            rst = objPORB.GetPOBlncRptExcelData(POID, sDate, eDate,Convert.ToInt32( ddlProperty.SelectedValue), Item);
+            rst = objPORB.GetPOBlncRptExcelData(POID, sDate, eDate,Convert.ToInt32(ddlProperty.SelectedValue), Item);
 
             if ((bool)rst.IsSuccessful)
             {

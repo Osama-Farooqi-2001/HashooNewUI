@@ -53,6 +53,7 @@ AS
 		AND SCM.BPO_ID = @p_BPO_ID
 		AND sbm.Company_ID = @p_CompanyID
 		AND sbm.IsActive = 1
+
 		ORDER BY Branch_Name
 	END
 
