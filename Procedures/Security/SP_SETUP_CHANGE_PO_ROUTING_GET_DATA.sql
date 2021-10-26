@@ -34,7 +34,7 @@ select pom.Transaction_ID as 'PO_ID', pom.Purchase_Order_ID 'POID', pom.Transact
 from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO psam
 inner join PURCHASE_ORDER_MASTER pom on pom.Purchase_Order_ID = psam.Transaction_ID AND psam.Form_ID = 82
 inner join SETUP_EMPLOYEE_PERSONAL_MASTER sepm on psam.Sent_To = sepm.Employee_ID
-INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = psam.Reason_ID
+LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = psam.Reason_ID
 where 1=1
 AND pom.Transaction_ID = CASE WHEN ISNULL(@PR_ID, '') = '' then pom.Transaction_ID else @PR_ID end
        

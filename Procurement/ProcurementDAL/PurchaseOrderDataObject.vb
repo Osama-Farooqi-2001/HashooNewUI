@@ -772,7 +772,7 @@ Public Class PurchaseOrderDataObject
 
     End Function
 
-    Public Function GetPopaymentTermDetailData(ByVal POID As Integer, ByVal Supplier_ID As Integer) As Result
+    Public Function GetPopaymentTermDetailData(ByVal POID As Integer, ByVal Supplier_ID As Integer, ByVal CatNonCatChecked As Boolean) As Result
         Dim rst As New Result
         Dim param As New ArrayList
         Dim paramValues As New ArrayList
@@ -781,6 +781,8 @@ Public Class PurchaseOrderDataObject
             paramValues.Add(POID)
             param.Add("@p_Supplier_ID")
             paramValues.Add(Supplier_ID)
+            param.Add("@p_CatalogueNonCatalogueChecked")
+            paramValues.Add(CatNonCatChecked)
             rst = objDataBase.FillDataSet("SP_GET_PAYMENT_TERM_DETAIL", param, paramValues)
 
             Return rst

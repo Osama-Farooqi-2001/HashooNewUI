@@ -393,9 +393,9 @@ namespace InventoryData.BLL
             return ACDO.GetCatalogByBranch(CompanyID);
         }
 
-        public Result GetCBReport(string _Catalog, long _SupplierID, int Employee_ID, int Property_ID, string EffectiveDate_From, string EffectiveDate_To, string Validity_From, string Validity_To, string quoute_ref)
+        public Result GetCBReport(string _Catalog, long _SupplierID, int Employee_ID, int Property_ID, string EffectiveDate_From, string EffectiveDate_To, string Validity_From, string Validity_To, string quoute_ref, string BPO_ID)
         {
-            return ACDO.GetCBReport(_Catalog, _SupplierID, Employee_ID, Property_ID, EffectiveDate_From, EffectiveDate_To, Validity_From, Validity_To, quoute_ref);
+            return ACDO.GetCBReport(_Catalog, _SupplierID, Employee_ID, Property_ID, EffectiveDate_From, EffectiveDate_To, Validity_From, Validity_To, quoute_ref, BPO_ID);
         }
 
         public Result UpdateCatalogItemDetailRecord()

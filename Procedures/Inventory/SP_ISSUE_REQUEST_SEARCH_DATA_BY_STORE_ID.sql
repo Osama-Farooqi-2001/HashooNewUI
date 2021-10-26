@@ -32,11 +32,20 @@ CREATE PROCEDURE [dbo].[SP_ISSUE_REQUEST_SEARCH_DATA_BY_STORE_ID]
 AS
 
 DECLARE 
-		@p_OverGroup_ID INT,@Branch_Id int,@startDate datetime ,@endDate datetime,@warehouse_id int
+		@p_OverGroup_ID		INT
+	,	@Branch_Id			INT
+	,	@startDate			DATETIME 
+	,	@endDate			DATETIME
+	,	@warehouse_id		INT
+	,	@MonthStartDate     DATETIME
+	,	@MonthEndDate       DATETIME
 
 
 BEGIN
 	
+	SET @MonthStartDate	= DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) , 0) 
+	SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()), 0)))
+
 	select @startDate= start_date,@endDate = End_Date
 	from SETUP_FINANCIAL_YEAR_MASTER
 	where GETDATE() between Start_Date and End_Date
@@ -46,27 +55,38 @@ BEGIN
 	inner join setup_warehouse_master swm on swm.Warehouse_ID = swd.Warehouse_ID
 	where swd.Warehouse_ID = @Store_ID
 	
-	
-
-
 	IF @Store_ID <> 0 AND @Store_ID <> ''
 	BEGIN	
-	;With GetPropertyItem as (select distinct amrid.Item_ID from ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm 
-	                         inner join ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL amrid
-							 on amrm.Administrative_Material_Requisition_ID=  amrid.Administrative_Material_Requisition_ID
-								where 1=1
-								and BranchID = @Branch_Id
-								and amrm.Status_ID = 1
+	;With GetPropertyItem as (
+								SELECT DISTINCT 
+								amrid.Item_ID 
+								FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm 
+								INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL amrid ON amrm.Administrative_Material_Requisition_ID=  amrid.Administrative_Material_Requisition_ID
+								WHERE 1=1
+								AND BranchID = @Branch_Id
+								AND amrm.Status_ID = 1
 								
 								UNION ALL
 
 								SELECT Item_ID 
-								FROM FINANCIAL_YEAR_BALANCE 
+								FROM dbo.MONTHLY_STOCK_DETAIL_BY_PROPERTY
 								WHERE 1=1 
-								and Property_ID = @Branch_Id 
-								and Balance_Date BETWEEN @startDate AND @endDate 
+								AND Property_ID = @Branch_Id 
+								AND CONVERt(DATE,Balance_Date) BETWEEN CONVERT(DATE,@MonthStartDate) AND CONVERT(DATE,@MonthEndDate) 
 								AND Balance_Quantity > 0
-								and Warehouse_ID= @warehouse_id
+								AND Warehouse_ID= @warehouse_id
+
+								UNION ALL
+
+								SELECT DISTINCT rd.Item_ID
+								FROM RECEIPT_MASTER rm
+								INNER JOIN RECEIPT_DETAIL rd ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
+								WHERE 1=1
+								AND rm.Branch_ID=  @Branch_Id
+								AND RM.Warehouse_ID= @wareHouse_ID
+								AND rm.Is_Active =1
+								AND (rm.Checked_By IS NOT NULL AND rm.Checked_By <> '')
+
 								)							
 			SELECT 
 			Item_ID

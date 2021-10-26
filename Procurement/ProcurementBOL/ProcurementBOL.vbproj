@@ -105,6 +105,11 @@
     <Compile Include="ApplicationDAL\dsPOReport.vb">
       <DependentUpon>dsPOReport.xsd</DependentUpon>
     </Compile>
+    <Compile Include="ApplicationDAL\MasterCatalogueDataSet.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>MasterCatalogueDataSet.xsd</DependentUpon>
+    </Compile>
     <Compile Include="MaterialProcurementRequestBusinessObject.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
@@ -182,6 +187,17 @@
     </None>
     <None Include="ApplicationDAL\dsPOReport.xss">
       <DependentUpon>dsPOReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\MasterCatalogueDataSet.xsc">
+      <DependentUpon>MasterCatalogueDataSet.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\MasterCatalogueDataSet.xsd">
+      <SubType>Designer</SubType>
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>MasterCatalogueDataSet.Designer.vb</LastGenOutput>
+    </None>
+    <None Include="ApplicationDAL\MasterCatalogueDataSet.xss">
+      <DependentUpon>MasterCatalogueDataSet.xsd</DependentUpon>
     </None>
     <None Include="My Project\Application.myapp">
       <Generator>MyApplicationCodeGenerator</Generator>

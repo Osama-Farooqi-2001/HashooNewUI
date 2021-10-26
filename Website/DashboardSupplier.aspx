@@ -43,6 +43,14 @@
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </li>
+
+                    <li>
+                        <asp:UpdatePanel ID="UpdatePanel1" runat="server">
+                            <ContentTemplate>
+                                <asp:Button runat="server" ID="btnBPO" CssClass="btnNew" Text="My Pending MC(s)" OnClick="btnBPO_Click" />
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </li>
                 </ul>
             </div>
 
@@ -370,6 +378,52 @@
                             </div>
                         </div>
 
+                        <div id="SectionBPO" class="AHSection" runat="server" visible="false">
+                            <asp:Label CssClass="Heading" runat="server" Text="Pending BPO(s)"></asp:Label>
+                            <div class="separator">
+                                <div class="line"></div>
+                            </div>
+                            <div class="AHFlexContainer">
+                                <div id="CollapseTargetParentBPO" class="AHFlexItem AHTwoWideColumns">
+                                    <div class="AHPortionPanel">
+                                    </div>
+                                    <div id="CollapseTargetChildBPO" class="AHPortionContent" style="height: 208px; overflow-y: scroll;">
+                                        <asp:GridView ID="MyPendingBPO" runat="server" Width="100%" EmptyDataText="No data found!"
+                                            ShowFooter="False" AutoGenerateColumns="False" SkinID="WithOutPaging" GridLines="None">
+                                            <Columns>
+                                                <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="MC ID">
+                                                    <ItemTemplate>
+                                                        <a href='<%# "Procurement/Transaction/CreateMasterCatalogue.aspx?OperationMode=Edit&SentTo="+ User.Identity.Name +"&BPOID=" + DataBinder.Eval(Container.DataItem,"BPO_ID") %>'
+                                                            onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, " BPO_ID")%>
+                                );"
+                                                            target="_blank">
+                                                            <%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%>
+                                                        </a><%--target="_blank"--%>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+
+                                                <asp:BoundField DataField="Branch_Name" HeaderText="Corporate Office / Property">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+
+                                                <asp:BoundField DataField="Sent_By" HeaderText="Sent By">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+
+                                                <asp:BoundField DataField="Send_Date" HeaderText="Received On" DataFormatString="{0:dd/MM/yyyy hh:mm tt}">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+
+                                                <asp:BoundField DataField="IsSupplierApproved" HeaderText="Acceptance">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+                                            </Columns>
+                                            <EmptyDataRowStyle CssClass="emptyrow" />
+                                        </asp:GridView>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
                     </div>
                 </ContentTemplate>

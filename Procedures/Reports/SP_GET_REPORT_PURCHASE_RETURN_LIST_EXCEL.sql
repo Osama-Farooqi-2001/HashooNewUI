@@ -46,7 +46,7 @@ BEGIN
 						BEGIN
 
 							 
-							  ;wITH DATA AS(
+							  ;WITH DATA AS(
 													SELECT  
 													IM.Transaction_ID AS [Purchase Return ID]
 											 
@@ -92,8 +92,8 @@ BEGIN
 													INNER JOIN SETUP_BRANCH_MASTER SBM    ON SBM.Branch_ID = IM.Branch_ID
 													INNER JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = IM.Warehouse_ID
 													LEFT OUTER JOIN INVENTORY_setup_item_master INV ON INV.item_id= ID.item_id
-													INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = INV.Category_ID
-													INNER JOIN SETUP_CATEGORY_MASTER SCMM										ON			SCMM.Category_ID				=			SCM.Root_Category_ID
+													LEFT JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = INV.Category_ID
+													LEFT JOIN SETUP_CATEGORY_MASTER SCMM ON	SCMM.Category_ID =	SCM.Root_Category_ID
 													LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON IM.Make_ID = SEPM.User_ID
 													INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2 ON SECM2.Employee_ID = SEPM.Employee_ID
@@ -112,7 +112,7 @@ BEGIN
 													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')													
 													AND (IM.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
 													AND (IM.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
-													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(VARCHAR,@From_Date) AND CONVERT(VARCHAR,@To_Date))
+													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 													AND ((IM.Issue_ID = 
 																		CASE 
 													
@@ -211,7 +211,7 @@ BEGIN
 													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
 													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')																																
 													AND (IM.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
-													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(VARCHAR,@From_Date) AND CONVERT(VARCHAR,@To_Date))
+													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 													AND (IM.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
 													AND ((IM.Issue_ID = 
 																		CASE 

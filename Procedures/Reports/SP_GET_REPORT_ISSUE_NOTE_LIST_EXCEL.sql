@@ -102,7 +102,7 @@ BEGIN
 											 ,		FORMAT(ID.UnitPrice, 'N2') AS [Unit Price]
 											 ,		ID.UnitPrice AS [UP]
 											 ,		FORMAT((ISNULL(ID.UnitPrice,0) * ID.Quantity) - (ISNULL(S.TotalStoreReturn,0.00)), 'N2') AS [Total Price]
-											 ,		(ISNULL(ID.UnitPrice,0) * ID.Quantity) AS [TP]
+											 ,		(ISNULL(ID.UnitPrice,0) * ID.Quantity) - (ISNULL(S.TotalStoreReturn,0.00)) AS [TP]
 											 ,		CASE WHEN inv.Is_Store_Item = 1 THEN 'Stock' ELSE 'Non-Stock' END AS Stock
 											 ,		SETT.Expenditure_Type_Name AS [Exp Type]
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Sent To]
@@ -266,7 +266,6 @@ BEGIN
 													LEFT JOIN receipt_Master rm ON rm.receipt_master_id = IM.receipt_master_id
 													LEFT JOIN SR S ON S.Issue_Note_Transaction_ID = IM.Transaction_ID AND ID.Item_ID = S.Item_ID
 													WHERE 1=1
-													and im.document_id <> 7
 													AND (CAST(ISNULL(IM.posted_in_gl, 0) AS NVARCHAR) = @Post OR @Post = '-1')
 													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
 													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')																																

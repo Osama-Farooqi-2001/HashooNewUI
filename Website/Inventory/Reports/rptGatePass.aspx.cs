@@ -69,7 +69,7 @@ public partial class GatePass_GatePassReport : System.Web.UI.Page
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
                 {
                     this.lblerror.Visible = true;
-                    this.lblerror.Text = "Error: The selected Recipe is invalid or cancelled!";
+                    this.lblerror.Text = "Error: The selected Gate Pass is invalid or cancelled.";
                     return;
                 }
                 else

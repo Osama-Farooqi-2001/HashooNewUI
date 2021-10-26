@@ -37,13 +37,17 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT]
 ,	@AMR_Type_ID			varchar(25)
 ,	@LastApproval			varchar(25)
 ,	@Item_ID				varchar(25)
-,	@Last_Sent_To			varchar(25)
-,	@Pending_Action			varchar(25)
-,	@Supplier_ID			varchar(25)
-,	@Is_Closed				varchar(10)
-,	@POID					varchar(50)
-,	@Status					varchar(10)
+,	@Last_Sent_To			VARCHAR(25)
+,	@Pending_Action			VARCHAR(25)
+,	@Supplier_ID			VARCHAR(25)
+,	@Is_Closed				VARCHAR(10)
+,	@POID					VARCHAR(50)
+,	@Status					VARCHAR(10)
 ,	@Show_Articles			BIT
+,	@OverGroup				NVARCHAR(50)
+,	@MajorGroup				NVARCHAR(50)
+,	@ItemGroup				NVARCHAR(50)
+
 AS
 BEGIN
 
@@ -75,8 +79,11 @@ BEGIN
 	,	SBM.Branch_Name AS [Property]
 	,	SETY.Expenditure_Type_Name AS [Exp Type]
 	,	AMTM.AMR_Type_Name AS [PO Type]
-	,	POM.Import_Ref_No AS [Import Ref No.]
+	,	POM.Import_Ref_No AS [RFQ No.]
 	,	SSM.Supplier_Name AS [Supplier]
+	,	OG.Category_Name AS [Over Group]
+	,	MG.Category_Name AS [Major Group]
+	,	IG.Category_Name AS [Item Group]
 	,	INV.Item_ID AS [Article ID]
 	,	INV.Name AS [Item / Article Name]
 	,	FORMAT(POID.Quantity, 'N') AS [Quantity]
@@ -106,14 +113,16 @@ BEGIN
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM
-	
+		LEFT JOIN	SETUP_CATEGORY_MASTER OG									ON OG.Category_ID = POM.over_Group_Category_ID
 		INNER JOIN	PURCHASE_ORDER_ITEM_DETAIL POID								ON POM.Purchase_Order_ID = POID.Purchase_Order_ID
 		INNER JOIN  SETUP_EXPENDITURE_TYPE SETY									ON POM.Expenditure_Type_ID = SETY.Expenditure_Type_ID
 		INNER JOIN  SETUP_AMR_TYPE_MASTER AMTM									ON POM.AMR_TYPE_ID = AMTM.AMR_Type_ID
 		INNER JOIN	INVENTORY_setup_item_master INV								ON INV.Item_ID = POID.Item_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER IG									ON IG.Category_ID = INV.Category_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER MG									ON MG.Category_ID = IG.Root_Category_ID
 		INNER JOIN  SETUP_BRANCH_MASTER SBM										ON POM.Branch_ID = SBM.Branch_ID
 		INNER JOIN  SETUP_EMPLOYEE_PERSONAL_MASTER SEPM							ON POM.Prepared_By_ID = SEPM.User_ID		
-		INNER JOIN  PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM					ON POM.Purchase_Order_ID = PSAM.Transaction_ID
+		INNER JOIN  PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM				ON POM.Purchase_Order_ID = PSAM.Transaction_ID
 		LEFT JOIN   ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR	ON PSAM.Reason_ID = AMRR.Reason_ID 
 		LEFT JOIN  setup_supplier_master SSM									ON POM.Supplier_ID = SSM.Supplier_ID 
 		 
@@ -132,6 +141,9 @@ BEGIN
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
 		AND (POM.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
 		AND (CAST(POM.Is_Closed AS VARCHAR) = @Is_Closed OR @Is_Closed = '-1')
+		AND (CAST(POM.over_Group_Category_ID AS NVARCHAR) = @OverGroup OR @OverGroup = '-1' OR @OverGroup = '')
+		AND (CAST(MG.Category_ID AS NVARCHAR) = @MajorGroup OR @MajorGroup = '-1' OR @MajorGroup = '')
+		AND (CAST(IG.Category_ID AS NVARCHAR) = @ItemGroup OR @ItemGroup = '-1' OR @ItemGroup = '')
 		AND (POM.Status_ID = @Status OR @Status = '-1')
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
 		)
@@ -149,6 +161,9 @@ BEGIN
 		,	[Exp Type]
 		,	[PO Type]
 		,	[Supplier]
+		,	[Over Group]
+		,	[Major Group]
+		,	[Item Group]
 		,	[Article ID]
 		,	[Item / Article Name]
 		,	[Quantity]
@@ -191,8 +206,11 @@ BEGIN
 	,	SBM.Branch_Name AS [Property]
 	,	SETY.Expenditure_Type_Name AS [Exp Type]
 	,	AMTM.AMR_Type_Name AS [PO Type]
-	,	POM.Import_Ref_No AS [Import Ref No.]
+	,	POM.Import_Ref_No AS [RFQ No.]
 	,	SSM.Supplier_Name AS [Supplier]
+	,	'' AS [Over Group]
+	,	'' AS [Major Group]
+	,	'' AS [Item Group]
 	,	(
 			SELECT TOP 1 ISIM.Name FROM PURCHASE_ORDER_ITEM_DETAIL POID2
 			INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = POID2.Item_ID

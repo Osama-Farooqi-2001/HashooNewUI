@@ -14,11 +14,14 @@ CREATE PROCEDURE [dbo].[SP_STORE_RETURN_GET_ISSUE_NOTE_WEB_METHOD_LIST]
 AS 
 
 	DECLARE @FirstDateofMonth DATETIME
-	,		@EndDateofMonth DATETIME
 
-	SELECT @FirstDateofMonth = CAST(CONVERT(VARCHAR(6),@Return_Date,112) +'01' AS DATETIME)
-	SELECT @EndDateofMonth = CAST(EOMONTH(@Return_Date) AS DATETIME)
- 
+	SELECT @FirstDateofMonth = CONVERT(DATE,Closing_Month)
+	FROM SETUP_MONTHLY_CLOSING_MASTER
+	WHERE Property_id = @Property_ID
+	AND Month_Closed = 0
+	AND IsActive = 1
+	ORDER BY Closing_ID DESC
+
 	SELECT 
 	Transaction_ID AS ID
 ,	Transaction_ID AS Name

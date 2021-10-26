@@ -126,7 +126,7 @@ Partial Class SetupTransactionsApprovalStatusChange
         Me.gvForms.Visible = True
         Me.gvForms.DataSource = rst.ResultSet.Tables(0)
         Me.gvForms.DataBind()
-        If ViewState("Prefix") = "PR" Then
+        If ViewState("Prefix") = "PR" Or ViewState("Prefix") = "CR" Then
             gvForms.HeaderRow.Cells(2).Text = "Approval 1"
             gvForms.HeaderRow.Cells(3).Text = "Approval 2"
             gvForms.HeaderRow.Cells(4).Text = "Approval 3"

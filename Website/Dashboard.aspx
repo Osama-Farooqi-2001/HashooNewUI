@@ -17,13 +17,13 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <div id="SupplierHide1" runat="server" class="AHDashboardRow">
         <div style="display: block;">
-            <div class="AHSearchWrapper" style="margin: 0 0 auto; width: 30%;">
+            <div   class="AHSearchWrapper" style="margin: 0 0 auto; width: 30%;">
                 <asp:Button
                     ID="BtnSearch"
                     runat="server"
                     SkinID="ah-btn-dashboard"
                     Text="Search"
-                    OnClick="BtnSearch_Click" />
+                    OnClick="BtnSearch_Click"  BackColor="#35465C" />
                 <asp:TextBox
                     ID="txtSearchGlobally"
                     runat="server"
@@ -44,15 +44,15 @@
 
             <div>
                 <dl id="AHRightSideMenu">
-                    <dd>
+                    <dd style="background:#35465C">
                         <asp:HyperLink
                             ID="hypCreatePR"
                             runat="server"
                             NavigateUrl="~/procurement/Transaction/AdministrativeMaterialRequest.aspx?OperationMode=Add"
-                            Text="Create PR">
+                            Text="Create PR" >
                         </asp:HyperLink>
                     </dd>
-                    <dd>
+                    <dd style="background:#35465C">
                         <asp:HyperLink
                             ID="hypApprovePR"
                             runat="server"
@@ -60,7 +60,7 @@
                             Text="Pending PR">
                         </asp:HyperLink>
                     </dd>
-                    <dd>
+                    <dd style="background:#35465C">
                         <asp:HyperLink
                             ID="hypCheckPRStatus"
                             runat="server"
@@ -68,7 +68,7 @@
                             Text="Check PR Status">
                         </asp:HyperLink>
                     </dd>
-                    <dd id="ddlCreatePO" runat="server">
+                    <dd style="background:#35465C" id="ddlCreatePO" runat="server">
                         <asp:HyperLink
                             ID="hypIssuePO"
                             runat="server"
@@ -76,7 +76,7 @@
                             Text="Create PO">
                         </asp:HyperLink>
                     </dd>
-                    <dd id="ddlPendingPO" runat="server">
+                    <dd style="background:#35465C" id="ddlPendingPO" runat="server">
                         <asp:HyperLink
                             ID="hypPendingPO"
                             runat="server"
@@ -84,7 +84,7 @@
                             Text="Pending PO">
                         </asp:HyperLink>
                     </dd>
-                    <dd id="ddlPOStatus" runat="server">
+                    <dd style="background:#35465C" id="ddlPOStatus" runat="server">
                         <asp:HyperLink
                             ID="hypCheckPOStatus"
                             runat="server"
@@ -92,7 +92,7 @@
                             Text="Check PO Status">
                         </asp:HyperLink>
                     </dd>
-                    <dd>
+                    <dd style="background:#35465C">
                         <asp:HyperLink
                             ID="hypArticleRequest"
                             runat="server"
@@ -100,7 +100,7 @@
                             Text="Create Article Request">
                         </asp:HyperLink>
                     </dd>
-                    <dd>
+                    <dd style="background:#35465C">
                         <%--<asp:HyperLink
                             ID="HyperLink1"
                             runat="server"
@@ -115,7 +115,7 @@
                         </asp:HyperLink>
                         <%--Changes by Owais--%>
                     </dd>
-                    <dd>
+                    <dd style="background:#35465C">
                         <%--<asp:HyperLink
                             ID="hyplnkIssueRequest"
                             runat="server"
@@ -130,7 +130,7 @@
                         </asp:HyperLink>
                         <%--Changes by Owais--%>
                     </dd>
-                    <dd>
+                    <dd style="background:#35465C">
                         <asp:HyperLink
                             ID="hyplnkIssueNote"
                             runat="server"
@@ -138,7 +138,7 @@
                             Text="Create Issue Note">
                         </asp:HyperLink>
                     </dd>
-                    <dd style="display: none;">
+                    <dd style="display: none; " >
                         <%--<asp:HyperLink
                             ID="hypApproveInvoice"
                             runat="server"
@@ -149,7 +149,7 @@
                             ID="hypApproveInvoice"
                             runat="server"
                             NavigateUrl="~/Invoicing/Transaction/SalesTaxInvoicelist.aspx"
-                            Text="Pending Payment Advice">
+                            Text="Pending Payment Advice" >
                         </asp:HyperLink>
                         <%--Changes by Owais--%>
                     </dd>
@@ -157,9 +157,18 @@
             </div>
 
         </div>
+
+        <% if (AppUtility.SelectedCompanyID == "1")
+           { %>
         <div class="AHColumnTwo" style="background-image: url('./App_Themes/Main/SliderImages/TejariFinal.jpg'); background-repeat: no-repeat; width: 83%; height: 87%; background-size: cover">
         </div>
+        <% } %>
 
+        <% if (AppUtility.SelectedCompanyID == "2")
+           { %>
+        <div class="AHColumnTwo" style="background-image: url('./App_Themes/Main/SliderImages/Tejarifinal2.jpg'); background-repeat: no-repeat; width: 83%; height: 87%; background-size: cover">
+        </div>
+        <% } %>
     </div>
     <div class="AHDashboardRow" style="height: 329px; margin-top: 0px;">
 
@@ -171,28 +180,28 @@
                     <div class="m-siteSprite arrow"></div>
                 </div>
                 <ul id="something">
-                    <li>
+                    <li style="background:#35465C">
                         <asp:UpdatePanel ID="UP2" runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnPendingAction" CssClass="btnNew" Text="Inbox" OnClick="btnPendingAction_Click" />
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </li>
-                    <li class="Active">
+                    <li class="Active" style="background:#35465C">
                         <asp:UpdatePanel ID="UP1" runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnLastPending" CssClass="btnNew" Text="Pending PR / PO" OnClick="btnLastPending_Click" />
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </li>
-                    <li>
+                    <li style="background:#35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnMyLastPending" CssClass="btnNew" Text="My PR(s)" OnClick="btnMyLastPending_Click" />
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </li>
-                    <li>
+                    <li style="background:#35465C"> 
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnLastApproved" CssClass="btnNew" Text="PR Approval History" OnClick="btnLastApproved_Click" />
@@ -200,7 +209,7 @@
                         </asp:UpdatePanel>
                     </li>
 
-                    <li id="PoApproval" runat="server">
+                    <li id="PoApproval" runat="server" style="background:#35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnPOApproved" CssClass="btnNew" Text="PO Approval History" OnClick="btnPOApproved_Click" />
@@ -208,7 +217,7 @@
                         </asp:UpdatePanel>
                     </li>
 
-                    <li>
+                    <li style="background:#35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <%--<asp:Button runat="server" ID="btnReceipt" CssClass="btnNew" Text="Pending Receipt Note" OnClick="btnReceipt_Click" />--%>
@@ -218,7 +227,7 @@
                         </asp:UpdatePanel>
                     </li>
 
-                    <li>
+                    <li style="background:#35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <%--<asp:Button runat="server" ID="btnIssue" CssClass="btnNew" Text="Pending Issue Request" OnClick="btnIssue_Click" />--%>
@@ -228,7 +237,7 @@
                         </asp:UpdatePanel>
                     </li>
 
-                    <li>
+                    <li style="background:#35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnShowAvailableBudget" CssClass="btnNew" Text="Budget Details" OnClick="btnShowAvailableBudget_Click" />
@@ -277,7 +286,7 @@
                                     </div>
                                     <div id="CollapseTargetChild2" class="AHPortionContent">
                                         <asp:GridView ID="gvTransactionsList" runat="server" Width="100%" EmptyDataText="No data found!"
-                                            ShowFooter="False" AutoGenerateColumns="False" SkinID="WithOutPaging" GridLines="None" OnRowDataBound="gvTransactionsList_RowDataBound">
+                                            ShowFooter="False" AutoGenerateColumns="False" SkinID="WithOutPaging" GridLines="None" BackColor="Red" OnRowDataBound="gvTransactionsList_RowDataBound">
                                             <Columns>
                                                 <asp:TemplateField HeaderText="Transaction Type">
                                                     <ItemTemplate>

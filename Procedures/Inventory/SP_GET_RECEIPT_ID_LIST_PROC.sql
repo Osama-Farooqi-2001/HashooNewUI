@@ -17,17 +17,22 @@ BEGIN
 
 	DECLARE @Branch_ID INT  
 	,		@FirstDateofMonth DATETIME
-	,		@EndDateofMonth DATETIME
 
-	SELECT @FirstDateofMonth = CAST(CONVERT(VARCHAR(6),@Issue_Date,112) +'01' AS DATETIME)
-	SELECT @EndDateofMonth = CAST(EOMONTH(@Issue_Date) AS DATETIME)
 	SELECT @Branch_ID=  Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = @p_Employeeid
  
+ 	SELECT @FirstDateofMonth = CONVERT(DATE,Closing_Month)
+	FROM SETUP_MONTHLY_CLOSING_MASTER
+	WHERE Property_id = @Branch_ID
+	AND Month_Closed = 0
+	AND IsActive = 1
+	ORDER BY Closing_ID DESC
+
 	SELECT DISTINCT Transaction_ID
 	FROM RECEIPT_MASTER RM
 	INNER JOIN RECEIPT_DETAIL RD on RM.Receipt_Master_ID= RD.Receipt_Master_ID
 	WHERE 1=1
-	AND (rm.Checked_By IS NOT NULL AND rm.Checked_By <> '')
+	AND (RM.Checked_By IS NOT NULL AND RM.Checked_By <> '')
+	AND (ISNULL(RM.Is_IDs_Posted,0) = 0)
 	AND (RM.Branch_ID = @Branch_ID)
 	AND (CONVERT(DATE,RM.Receipt_Date) BETWEEN CONVERT(DATE,@FirstDateofMonth) AND CONVERT(DATE,@Issue_Date))
 	AND (RM.Is_Active= 1)

@@ -3,7 +3,6 @@ Imports System.Data.SqlTypes
 Imports Modules.Common
 Imports System.Data
 Imports System.Web
-''Imports ProfileManagementTejari
 Imports System.Linq
 Imports System.Web.Services
 Imports HRMS.Data.BLL
@@ -86,6 +85,8 @@ Partial Class MasterSupplierSetup
         Session("Provinces") = rst.ResultSet.Tables(3)
 
         imgImage.ImageUrl() = ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & "default.png"
+
+        HttpContext.Current.Session("Distrubutors") = rst.ResultSet.Tables(4)
     End Sub
     Private Function UploadPictureInsert() As Boolean
         If FpEmployeePic.HasFile Then
@@ -327,6 +328,10 @@ Partial Class MasterSupplierSetup
         Me.cpeSupplierDetails.ClientState = "true"
         GridView1.DataSource = Nothing
         GridView1.DataBind()
+
+        Session("DistributorDetailTable") = CreateDistributorDetailTable()
+        LoadDistributorDetail(Session("DistributorDetailTable"))
+
         btnSave.Text = "Save"
     End Sub
     Private Sub EnableDisableFields(ByVal Status As Boolean)
@@ -386,6 +391,16 @@ Partial Class MasterSupplierSetup
         dt.Columns.Add("Is_Active")
         Return dt
     End Function
+    Public Function CreateDistributorDetailTable() As DataTable
+        Dim dt As DataTable = New DataTable()
+        dt.Columns.Add("Distributor_ID")
+        dt.Columns.Add("Distributor_Name")
+        dt.Columns.Add("Phone")
+        dt.Columns.Add("Contact_Person")
+        dt.Columns.Add("Address")
+        dt.Columns.Add("Is_Active")
+        Return dt
+    End Function
     Public Sub FillgvDetails(Optional SupplierID As Long = 0)
         If SupplierID = 0 Then
             Session("SupplierDetailTable") = CreateSupplierDetailTable()
@@ -408,6 +423,52 @@ Partial Class MasterSupplierSetup
             End If
         End If
     End Sub
+
+    Public Sub FillDistributorsDetails(Optional Supplier_ID As Long = 0)
+        If Supplier_ID = 0 Then
+            Session("DistributorDetailTable") = CreateDistributorDetailTable()
+            LoadDistributorDetail(CType(Session("DistributorDetailTable"), DataTable))
+
+        Else
+            Dim rst As Result = _objData.GetDistributorDetail(Supplier_ID)
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                    Session("DistributorDetailTable") = CreateDistributorDetailTable()
+                    LoadDistributorDetail(CType(Session("DistributorDetailTable"), DataTable))
+                Else
+                    Me.gvSupplier.Visible = True
+                    Session("DistributorDetailTable") = rst.ResultSet.Tables(0)
+                    Me.gvDistributor.DataSource = CType(Session("DistributorDetailTable"), DataTable)
+                    Me.gvDistributor.DataBind()
+                End If
+                HttpContext.Current.Session("Distrubutors") = rst.ResultSet.Tables(1)
+                ViewState("DISTRIB") = rst.ResultSet.Tables(2).Rows(0)(0)
+            Else
+                lblError.Text = rst.Message
+            End If
+        End If
+    End Sub
+
+    Public Sub LoadDistributorDetail(ByVal dtDistributorDetail As DataTable)
+        Me.gvDistributor.Visible = True
+        If dtDistributorDetail.Rows.Count = 0 Then
+            dtDistributorDetail.Rows.Add(dtDistributorDetail.NewRow())
+            Me.gvDistributor.DataSource = dtDistributorDetail
+            Me.gvDistributor.DataBind()
+            Me.gvDistributor.Rows(0).Visible = False
+            Me.gvDistributor.Rows(0).Controls.Clear()
+            Me.gvDistributor.Rows(0).Cells.Clear()
+        Else
+            Me.gvDistributor.DataSource = dtDistributorDetail
+            Me.gvDistributor.DataBind()
+        End If
+
+        ViewState("DistributorDetailID") = dtDistributorDetail.Rows(dtDistributorDetail.Rows.Count - 1)("Distributor_ID")
+        If String.IsNullOrEmpty(ViewState("DistributorDetailID").ToString()) Then
+            ViewState("DistributorDetailID") = 0
+        End If
+    End Sub
+
     Public Sub LoadSupplierDetail(ByVal dtLoadCatalogItemDetail As DataTable)
         Me.gvSupplier.Visible = True
         If dtLoadCatalogItemDetail.Rows.Count = 0 Then
@@ -447,7 +508,6 @@ Partial Class MasterSupplierSetup
             rfPhoneNo.Enabled = True
             rfvCity.Enabled = False
             rfvContactPerson1.Enabled = True
-            cvalsuppliertype.Enabled = True
             revTEExpiryDate.Enabled = False
             'rfvTEExpirtyDate.Enabled = False
             ' rfvUserID.Enabled = False
@@ -465,7 +525,7 @@ Partial Class MasterSupplierSetup
                             Session("SecurityUserRights") = rst.ResultSet.Tables(0)
                             Session("UserName") = rst.ResultSet.Tables(1).Rows(0)(0)
                         Else
-                            Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+                            Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page.')</Script>")
                             Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
                             Exit Sub
                         End If
@@ -509,6 +569,8 @@ Partial Class MasterSupplierSetup
                 filldllCreditterm()
                 filldllBusinessNature()
                 Me.FillgvDetails()
+                Me.FillDistributorsDetails()
+                ViewState("DISTRIB") = String.Empty
             End If
 
         Catch ex As Exception
@@ -525,7 +587,6 @@ Partial Class MasterSupplierSetup
                 rfPhoneNo.Enabled = True
                 rfvContactPerson1.Enabled = True
                 revTEExpiryDate.Enabled = True
-                cvalsuppliertype.Enabled = True
                 'rfvTEExpirtyDate.Enabled = True
 
                 If (Me.User_IDTextBox.Text = String.Empty) Then
@@ -604,7 +665,7 @@ Partial Class MasterSupplierSetup
                     _objData.CreditTermID = IIf(Me.CredittermList.SelectedValue = "", 0, Me.CredittermList.SelectedValue)
                     If Me.UploadPictureInsert() Then
 
-                        _RetVal = _objData.InsertRecord(CType(Session("SupplierDetailTable"), DataTable))
+                        _RetVal = _objData.InsertRecord(CType(Session("SupplierDetailTable"), DataTable), CType(Session("DistributorDetailTable"), DataTable))
                         _ReturnValue = _RetVal.Split(";")
 
                         If _ReturnValue(0) = "0" Then
@@ -619,7 +680,8 @@ Partial Class MasterSupplierSetup
                             End If
                             ClearFields()
                             LoadData()
-
+                            Session("DistributorDetailTable") = CreateDistributorDetailTable()
+                            LoadDistributorDetail(Session("DistributorDetailTable"))
                             lblError.Text = "Record has been saved successfully."
                         End If
                     End If
@@ -634,7 +696,6 @@ Partial Class MasterSupplierSetup
                 rfPhoneNo.Enabled = False
                 rfvContactPerson1.Enabled = True
                 revTEExpiryDate.Enabled = True
-                cvalsuppliertype.Enabled = True
 
                 If Not txtPassword.Text.Trim = String.Empty Then
                     cvPWD.Enabled = True
@@ -702,7 +763,7 @@ Partial Class MasterSupplierSetup
                     _objData.SupplierCode = txtSupplierCode.Text.Trim()
                     _objData.Companies = txtCompany.Text.Trim
                     If Me.UploadPictureUpdate(imgImage.ImageUrl()) Then
-                        _RetVal = _objData.UpdateRecord(CType(Session("SupplierDetailTable"), DataTable))
+                        _RetVal = _objData.UpdateRecord(CType(Session("SupplierDetailTable"), DataTable), CType(Session("DistributorDetailTable"), DataTable))
                         _ReturnValue = _RetVal.Split(";")
                     Else
                         Exit Sub
@@ -724,12 +785,12 @@ Partial Class MasterSupplierSetup
 
                         ClearFields()
                         LoadData()
+                        Session("DistributorDetailTable") = CreateDistributorDetailTable()
+                        LoadDistributorDetail(Session("DistributorDetailTable"))
                         lblError.Text = "Record has been updated successfully."
                     End If
                 End If
             End If
-
-            'Response.Redirect(HttpContext.Current.Request.Url.AbsoluteUri)
         Catch ex As Exception
             lblError.Text = ex.ToString
         Finally
@@ -758,6 +819,62 @@ Partial Class MasterSupplierSetup
         ViewState("startRowIndex") = 0
         ViewState("currentPageNumber") = 0
         LoadData()
+    End Sub
+    Protected Sub gvDistributor_RowDeleting(sender As Object, e As GridViewDeleteEventArgs)
+        Dim dt As DataTable = CType(Session("DistributorDetailTable"), DataTable)
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+        Session("DistributorDetailTable") = dt
+        Me.LoadDistributorDetail(dt)
+    End Sub
+    Protected Sub btnSearchItem_Click(sender As Object, e As EventArgs)
+
+        If Not String.IsNullOrWhiteSpace(txtDistributorSearch.Text) Then
+
+            lblError.Text = Nothing
+
+            For Each gvr As GridViewRow In gvDistributor.Rows
+
+                Dim lblDistributorID As Label = DirectCast(gvr.FindControl("lblDistributorID"), Label)
+
+                If lblDistributorID.Text <> String.Empty Then
+                    If ViewState("DISTRIB").ToString().Contains(hdnDistributorSearch.Value) Then
+                        lblError.Text = "Distributor already exists."
+                        Return
+                    End If
+                End If
+
+                If Not String.IsNullOrWhiteSpace(lblDistributorID.Text) Then
+
+                    ViewState("DISTRIB") += String.Concat(",", hdnDistributorSearch.Value)
+
+                    Dim rst1 As Result = _objData.GET_SELECTED_DISTRIBUTOR_LIST(ViewState("DISTRIB"), txtSupplierID.Text)
+
+                    txtDistributorSearch.Text = String.Empty
+                    hdnDistributorSearch.Value = String.Empty
+
+                    Session("DistributorDetailTable") = rst1.ResultSet.Tables(0)
+
+                    LoadDistributorDetail(Session("DistributorDetailTable"))
+                    Exit For
+                Else
+
+                    ViewState("DISTRIB") += String.Concat(",", hdnDistributorSearch.Value)
+
+                    Dim rst1 As Result = _objData.GET_SELECTED_DISTRIBUTOR_LIST(ViewState("DISTRIB"), txtSupplierID.Text)
+                    Session("DistributorDetailTable") = rst1.ResultSet.Tables(0)
+                    txtDistributorSearch.Text = String.Empty
+                    hdnDistributorSearch.Value = String.Empty
+
+                    LoadDistributorDetail(Session("DistributorDetailTable"))
+
+                    Exit For
+                End If
+
+            Next
+
+        End If
+
     End Sub
     Protected Sub GridView1_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles GridView1.SelectedIndexChanged
 
@@ -789,7 +906,6 @@ Partial Class MasterSupplierSetup
         Me.txtNTRNo.Text = row.Cells(18).Text.Trim
         Me.txtSalesTaxNo.Text = row.Cells(19).Text.Trim
 
-
         Me.DropDownListBusinessNature.SelectedValue = row.Cells(35).Text.Trim ''end me
         Me.ddlSupplierType.SelectedValue = row.Cells(38).Text
 
@@ -807,7 +923,12 @@ Partial Class MasterSupplierSetup
         Me.CredittermList.SelectedValue = IIf(row.Cells(34).Text.Trim() <> "0", row.Cells(34).Text.Trim, "") 'row.Cells(34).Text.Trim
         Me.ValidityDate.Text = String.Format("{0:yyyy-MM-dd}", row.Cells(29).Text.Trim)
 
-        User_IDTextBox.Enabled = False
+        If String.IsNullOrWhiteSpace(User_IDTextBox.Text.Trim.ToLower()) Then
+            User_IDTextBox.Enabled = True
+        Else
+            User_IDTextBox.Enabled = False
+        End If
+
         lblPassword.Visible = True
         lblConfirmPassword.Visible = True
         txtPassword.Visible = True
@@ -841,6 +962,8 @@ Partial Class MasterSupplierSetup
             imgImage.ImageUrl() = ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & "default.png"
         End If
         Me.FillgvDetails(txtSupplierID.Text)
+        Me.FillDistributorsDetails(txtSupplierID.Text)
+
     End Sub
     Function CreateUser(ByVal UserID As String, ByVal Password As String, ByVal FullName As String, ByVal Email As String, ByVal CompanyID As Integer, ByVal IsActive As Boolean) As Boolean
         Dim newUser As MembershipUser = Nothing
@@ -1113,6 +1236,45 @@ Partial Class MasterSupplierSetup
         ddlProvince.Enabled = False
         Me.gvSupplier.FooterRow.Visible = False
     End Sub
+#End Region
+
+#Region "Web Method"
+
+    <System.Web.Script.Services.ScriptMethod>
+    <System.Web.Services.WebMethod>
+    Public Shared Function GetDistrubutorsName(ByVal prefixText As String, ByVal count As Integer) As String()
+        Dim dt As DataTable
+        dt = Nothing
+
+        Dim dv As DataView
+        dv = Nothing
+        Dim suggestions As List(Of String) = New List(Of String)
+
+        dt = CType(HttpContext.Current.Session("Distrubutors"), DataTable)
+
+        If (Not (dt) Is Nothing) Then
+
+            dv = dt.Copy().DefaultView
+            dv.RowFilter = "Supplier_Name LIKE '%" + prefixText + "%' "
+            dv.Sort = "Supplier_Name ASC"
+
+            Dim c As String = prefixText
+            Dim index As Integer = 0
+
+            For Each dvr As DataRowView In dv
+
+                If (index <= count) Then
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Supplier_ID").ToString + " | " + dvr("Supplier_Name").ToString, dvr("Supplier_ID").ToString()))
+                    index = (index + 1)
+                End If
+
+            Next
+        End If
+
+        Return suggestions.ToArray
+
+    End Function
+
 #End Region
 
 End Class

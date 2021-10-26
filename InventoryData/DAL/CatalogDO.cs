@@ -334,7 +334,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetCBReport(string _Catalog, long _SupplierID, int Employee_ID, int Property_ID, string EffectiveDate_From, string EffectiveDate_To, string Validity_From, string Validity_To, string quoute_ref)
+        public Result GetCBReport(string _Catalog, long _SupplierID, int Employee_ID, int Property_ID, string EffectiveDate_From, string EffectiveDate_To, string Validity_From, string Validity_To, string quoute_ref, string BPO_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -350,6 +350,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@EffectiveDate_To", SqlDbType.VarChar).Value = EffectiveDate_To;
                 objCommand.Parameters.Add("@ValidityDate_From", SqlDbType.VarChar).Value = Validity_From;
                 objCommand.Parameters.Add("@ValidityDate_To", SqlDbType.VarChar).Value = Validity_To;
+                objCommand.Parameters.Add("@BPO_ID", SqlDbType.VarChar).Value = BPO_ID;
                 rst = objDataBase.FillDataSet("SP_CATALOG_REPORT", objCommand);
                 return rst;
             }

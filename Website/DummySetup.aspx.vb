@@ -13,32 +13,32 @@ Partial Class DummySetup
         If Not Page.IsPostBack Then
             _cls = New clsSetup
 
-            If User.Identity.Name <> "" Then
+            'If User.Identity.Name <> "" Then
 
 
-                Dim _myTable As DataTable
-                _myTable = _cls.QueryTable("select USER_ID ,is_Enable from SETUP_USERS_DETAIL WHERE 1=1 and User_ID  ='" + User.Identity.Name + "'")
+            'Dim _myTable As DataTable
+            '_myTable = _cls.QueryTable("select USER_ID ,is_Enable from SETUP_USERS_DETAIL WHERE 1=1 and User_ID  ='" + User.Identity.Name + "'")
 
-                If (_myTable.Rows(0)(1) = "0") Then
-                    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
-                    Response.Write("<Script Language=JavaScript>parent.location.href='../dashboard.aspx'</Script>")
-                Else
-                    Me.txtUser.Text = String.Format("{0:dd/MMM/yyyy}", Me.txtUser.Text)
-                    Response.Write("HTTP_VIA " & HttpContext.Current.Request.ServerVariables("HTTP_VIA") & "</br>")
-                    Response.Write("HTTP_X_FORWARDED_FOR " & HttpContext.Current.Request.ServerVariables("HTTP_X_FORWARDED_FOR") & "</br>")
-                    Response.Write("REMOTE_ADDR " & HttpContext.Current.Request.ServerVariables("REMOTE_ADDR") & "</br>")
-                    Response.Write("X-Real-IP " & HttpContext.Current.Request.ServerVariables("X-Real-IP") & "</br>")
-                    Dim strHostName As String = System.Net.Dns.GetHostName()
-                    Response.Write("HostName" & strHostName & "</br>")
-                    Dim clientIPAddress As String = System.Net.Dns.GetHostAddresses(strHostName).GetValue(1).ToString()
-                    Response.Write("ClientIP " & clientIPAddress & "</br>")
-                End If
-            Else
+            'If (_myTable.Rows(0)(1) = "0") Then
+            '    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+            '    Response.Write("<Script Language=JavaScript>parent.location.href='../dashboard.aspx'</Script>")
+            'Else
+            Me.txtUser.Text = String.Format("{0:dd/MMM/yyyy}", Me.txtUser.Text)
+            Response.Write("HTTP_VIA " & HttpContext.Current.Request.ServerVariables("HTTP_VIA") & "</br>")
+            Response.Write("HTTP_X_FORWARDED_FOR " & HttpContext.Current.Request.ServerVariables("HTTP_X_FORWARDED_FOR") & "</br>")
+            Response.Write("REMOTE_ADDR " & HttpContext.Current.Request.ServerVariables("REMOTE_ADDR") & "</br>")
+            Response.Write("X-Real-IP " & HttpContext.Current.Request.ServerVariables("X-Real-IP") & "</br>")
+            Dim strHostName As String = System.Net.Dns.GetHostName()
+            Response.Write("HostName" & strHostName & "</br>")
+            Dim clientIPAddress As String = System.Net.Dns.GetHostAddresses(strHostName).GetValue(1).ToString()
+            Response.Write("ClientIP " & clientIPAddress & "</br>")
+            'End If
+            'Else
 
-                Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
-                Response.Write("<Script Language=JavaScript>parent.location.href='../login.aspx'</Script>")
+            '    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+            '    Response.Write("<Script Language=JavaScript>parent.location.href='../login.aspx'</Script>")
 
-            End If
+            'End If
         End If
 
     End Sub

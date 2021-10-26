@@ -55,7 +55,7 @@ public partial class CatalogReport : System.Web.UI.Page
     }
     private void fillGVList()
     {
-        string efDate = string.Empty, etDate = string.Empty, vfDate = string.Empty, vtDate = string.Empty, quoteref = string.Empty;
+        string efDate = string.Empty, etDate = string.Empty, vfDate = string.Empty, vtDate = string.Empty, quoteref = string.Empty, BPO_ID = string.Empty;
 
         if (this.txtEffectiveFrom.Text.Trim() != String.Empty)
         {
@@ -111,8 +111,9 @@ public partial class CatalogReport : System.Web.UI.Page
         }
 
         quoteref = txtQuotationRef.Text.Trim() == string.Empty ? "-1" : txtQuotationRef.Text.Trim();
+        BPO_ID = txtBPOID.Text.Trim() == string.Empty ? "-1" : txtBPOID.Text.Trim();
 
-        Result rst = CBO.GetCBReport(txtCatalog.Text, Convert.ToInt64(ddlSupplierID.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlProperty.SelectedValue), efDate, etDate, vfDate, vtDate, quoteref);
+        Result rst = CBO.GetCBReport(txtCatalog.Text, Convert.ToInt64(ddlSupplierID.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlProperty.SelectedValue), efDate, etDate, vfDate, vtDate, quoteref, BPO_ID);
         if ((bool)rst.IsSuccessful)
         {
             this.gvReport.Visible = true;

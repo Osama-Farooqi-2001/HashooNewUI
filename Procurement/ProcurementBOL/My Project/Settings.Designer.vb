@@ -108,6 +108,27 @@ Namespace My
                 Return CType(Me("ConnectionString"),String)
             End Get
         End Property
+        
+        <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-JFU61EO\MSSQL2017;Initial Catalog=PSL;User ID=sa")>  _
+        Public ReadOnly Property PSLConnectionString() As String
+            Get
+                Return CType(Me("PSLConnectionString"),String)
+            End Get
+        End Property
+        
+        <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-37JS8VD\SQLSERVER2017;Initial Catalog=PSL;User ID=sa;Password"& _ 
+            "=123")>  _
+        Public ReadOnly Property ZPC() As String
+            Get
+                Return CType(Me("ZPC"),String)
+            End Get
+        End Property
     End Class
 End Namespace
 

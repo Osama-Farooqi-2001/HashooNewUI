@@ -34,7 +34,7 @@ CREATE PROCEDURE [dbo].[SP_DUAL_APPROVAL_CHECK]
 	@Transaction_ID				VARCHAR(25),
 	@Approval_Sequence			INT,
 	@Branch_ID					INT,
-	@Employee_ID                int
+	@Employee_ID                INT
 	
 AS
 BEGIN
@@ -648,6 +648,119 @@ select @Sent_TO   =  Sent_To
 			END
 			
 		END
+
+END
+
+
+IF @Type = 'MC'
+
+BEGIN
+
+	SELECT @Sent_TO   =  Sent_To
+	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO
+	WHERE System_Activity_ID = (
+								SELECT MAX(System_Activity_ID)
+								FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO
+								WHERE 1=1
+								AND Transaction_ID = (SELECT BPO_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID)
+								AND Form_ID = 390
+							   )
+
+	IF @Sent_TO = @Employee_ID
+	BEGIN
+		SELECT 1 AS VAL
+		return
+	END
+
+	ELSE
+	BEGIN
+		SELECT 0 AS VAL
+		return
+	END
+
+	IF @Approval_Sequence = 1
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM BLANKET_PURCHASE_ORDER_MASTER 
+						WHERE 1=1
+						AND (Approved1_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
+
+	IF @Approval_Sequence = 2
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM BLANKET_PURCHASE_ORDER_MASTER 
+						WHERE 1=1
+						AND (Approved2_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
+
+	IF @Approval_Sequence = 3
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM BLANKET_PURCHASE_ORDER_MASTER 
+						WHERE 1=1
+						AND (Approved3_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
+
+	IF @Approval_Sequence = 4
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM BLANKET_PURCHASE_ORDER_MASTER 
+						WHERE 1=1
+						AND (Approved4_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
 
 END
 

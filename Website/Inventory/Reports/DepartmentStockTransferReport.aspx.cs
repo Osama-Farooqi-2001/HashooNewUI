@@ -114,7 +114,7 @@ public partial class Inventory_Reports_DepartmentStockTransferReport : System.We
                 eDate = string.Empty;
             }
 
-            Result rst = DST.GetDepartmentStockTransferReport(SOListID, sDate, eDate, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(ddlClosed.SelectedValue), Convert.ToInt32(hdnFromCostCentre.Value), Convert.ToInt32(hdnToCostCentre.Value), Convert.ToInt32(ddlSubSegment.SelectedValue), 0);
+            Result rst = DST.GetDepartmentStockTransferReport(SOListID, sDate, eDate, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(ddlClosed.SelectedValue), Convert.ToInt32(hdnFromCostCentre.Value), Convert.ToInt32(hdnToCostCentre.Value), Convert.ToInt32(ddlSubSegment.SelectedValue), 0, Convert.ToInt32(ddlWarehouse.SelectedValue));
 
             if ((bool)rst.IsSuccessful)
             {
@@ -364,7 +364,7 @@ public partial class Inventory_Reports_DepartmentStockTransferReport : System.We
                 eDate = string.Empty;
             }
 
-            Result rst = DST.GetDepartmentStockTransferReportExcel(SOListID, sDate, eDate, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(ddlClosed.SelectedValue), Convert.ToInt32(hdnFromCostCentre.Value), Convert.ToInt32(hdnToCostCentre.Value), Convert.ToInt32(ddlSubSegment.SelectedValue));
+            Result rst = DST.GetDepartmentStockTransferReportExcel(SOListID, sDate, eDate, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(ddlClosed.SelectedValue), Convert.ToInt32(hdnFromCostCentre.Value), Convert.ToInt32(hdnToCostCentre.Value), Convert.ToInt32(ddlSubSegment.SelectedValue), Convert.ToInt32(ddlWarehouse.SelectedValue));
 
             if ((bool)rst.IsSuccessful)
             {

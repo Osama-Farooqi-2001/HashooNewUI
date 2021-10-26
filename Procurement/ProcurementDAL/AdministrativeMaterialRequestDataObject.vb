@@ -52,6 +52,26 @@ Public Class AdministrativeMaterialRequestDataObject
         objDataBase = New SqlDataAccessLayer(connectionString)
     End Sub
 
+    Public Function GetPRSuspendedName(ByVal Property_ID As Integer, ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = Transaction_ID
+
+            rst = objDataBase.FillDataSet("SP_PR_PO_REVISION_UPDATION_VALIDATE", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
     Public Function GetStartUpData(ByVal userid As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand

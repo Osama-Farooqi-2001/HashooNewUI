@@ -50,7 +50,7 @@ AS
 
 
 								INSERT INTO @GetUnitPrice (iUnitPrice,iItem_ID)
-								select Cast(dbo.GET_AVG_UNIT_PRICE(inv.Item_ID,getdate(),swm.Warehouse_ID,getdate()) as decimal(18,2)) as UnitPrice
+								select Cast(dbo.GET_AVG_UNIT_PRICE_RECIPE(inv.Item_ID,getdate(),swm.Warehouse_ID,getdate()) as decimal(18,2)) as UnitPrice
 								,rid.Item_ID
 								from RECIPE_MASTER rm
 								INNER JOIN  RECIPE_ITEM_DETAIL rid ON rm.Recipe_ID = rid.Recipe_ID

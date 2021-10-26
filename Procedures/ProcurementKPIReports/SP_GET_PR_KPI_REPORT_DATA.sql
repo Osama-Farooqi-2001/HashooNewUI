@@ -34,10 +34,9 @@ AS
 
 BEGIN
 
-DECLARE @PageSize   int
+DECLARE @PageSize			INT
 
-SELECT 
-	@PageSize = Page_Size
+SELECT @PageSize = Page_Size
 FROM SETUP_PAGING_MASTER
 WHERE 
 1 = 1
@@ -53,24 +52,39 @@ AND Form_Id = 351
 						SELECT @ToDate = '1/1/2999'
 					END 
 
-			;WITH DATA AS (SELECT DISTINCT
+			;WITH CTELastApprovedDate AS (
+
+					SELECT AMR.Administrative_Material_Requisition_ID,ISNULL(Approved10_Date,ISNULL(Approved9_Date,ISNULL(Approved8_Date,ISNULL(Approved7_Date,ISNULL(Approved6_Date,ISNULL(Approved5_Date,ISNULL(Approved6_Date,ISNULL(Approved5_Date,ISNULL(Approved4_Date,Approved3_Date))))))))) AS LastApprovedDate
+					FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMR
+					WHERE 1=1
+					AND Status_ID <> 3
+					AND (AMR.Is_last_Approval = 1)
+					AND (AMR.BranchID = @Property OR @Property = -1)
+					AND (CONVERT(DATE, AMR.Prepared_Date) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate))
+					AND (AMR.Is_Catalog = @CatNonCat OR @CatNonCat = -1)
+
+					)
+
+			,	DATA AS (SELECT DISTINCT
 					 SBM.Branch_Name
-					,Administrative_Material_Requisition_ID 
+					,SD.Administrative_Material_Requisition_ID 
 					,SD.Transaction_ID as PR_ID					
 					,SM.AMR_Type_Name PR_Type
 					,CASE WHEN SD.Is_Catalog = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END 'Catalogue/NonCatalogue'
-					,Prepared_By_ID
-					,Prepared_Date as PR_Date
-					,Approved1_By_ID
-					,Approved1_Date	
-					,Approved2_By_ID
-					,Approved2_Date	
-					,Approved3_By_ID
-					,Approved3_Date	
-					,Approved4_By_ID
-					,Approved4_Date	
-					,Approved5_By_ID
-					,Approved5_Date	
+					,SD.Prepared_By_ID
+					,SD.Prepared_Date as PR_Date
+					,DATEDIFF(DAY,SD.Prepared_Date, LAPP.LastApprovedDate) AS [PR Life Cycle Days]
+					,DATEDIFF(DAY,LAPP.LastApprovedDate, POM.Prepared_Date) AS [PR Till PO Days]
+					,SD.Approved1_By_ID
+					,SD.Approved1_Date	
+					,SD.Approved2_By_ID
+					,SD.Approved2_Date	
+					,SD.Approved3_By_ID
+					,SD.Approved3_Date	
+					,SD.Approved4_By_ID
+					,SD.Approved4_Date	
+					,SD.Approved5_By_ID
+					,SD.Approved5_Date	
 					,Approved6_By_ID
 					,Approved6_Date	
 					,Approved7_By_ID
@@ -80,13 +94,13 @@ AND Form_Id = 351
 					,Approved9_By_ID
 					,Approved9_Date
 					,Approved10_By_ID
-					,Approved10_Date
-					,DATEDIFF(DAY, Prepared_Date, Approved1_Date) AS First_Approval
-					,DATEDIFF(DAY, Approved1_Date, Approved2_Date) AS Second_Approval
-					,DATEDIFF(DAY, Approved2_Date, Approved3_Date) AS Third_Approval
-					,DATEDIFF(DAY, Approved3_Date, Approved4_Date) AS Fourth_Approval
-					,DATEDIFF(DAY, Approved4_Date, Approved5_Date) AS Fifth_Approval
-					,DATEDIFF(DAY, Approved5_Date, Approved6_Date) AS Six_Approval
+					,Approved10_Date					
+					,DATEDIFF(DAY, SD.Prepared_Date, SD.Approved1_Date) AS First_Approval
+					,DATEDIFF(DAY, SD.Approved1_Date, SD.Approved2_Date) AS Second_Approval
+					,DATEDIFF(DAY, SD.Approved2_Date, SD.Approved3_Date) AS Third_Approval
+					,DATEDIFF(DAY, SD.Approved3_Date, SD.Approved4_Date) AS Fourth_Approval
+					,DATEDIFF(DAY, SD.Approved4_Date, SD.Approved5_Date) AS Fifth_Approval
+					,DATEDIFF(DAY, SD.Approved5_Date, Approved6_Date) AS Six_Approval
 					,DATEDIFF(DAY, Approved6_Date, Approved7_Date) AS Seven_Approval
 					,DATEDIFF(DAY, Approved7_Date, Approved8_Date) AS Eight_Approval
 					,DATEDIFF(DAY, Approved8_Date, Approved9_Date) AS Ninth_Approval
@@ -98,8 +112,13 @@ AND Form_Id = 351
 					INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR PSAM ON SD.Administrative_Material_Requisition_ID = PSAM.Transaction_ID AND Form_ID = 102
 					INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = PSAM.Sent_To
 					INNER JOIN SETUP_BRANCH_MASTER sbm ON sbm.branch_id = sd.branchid
+					LEFT JOIN CTELastApprovedDate LAPP ON LAPP.Administrative_Material_Requisition_ID = SD.Administrative_Material_Requisition_ID
+					LEFT JOIN PURCHASE_ORDER_SOURCE_DETAIL POSD ON POSD.Source_Transaction_ID = SD.Transaction_ID
+					LEFT JOIN PURCHASE_ORDER_MASTER POM ON POM.Purchase_Order_ID = POSD.Purchase_Order_ID
+
 					WHERE 1=1
-						  AND Status_ID <> 3
+						  AND (SD.Status_ID <> 3)
+						  AND (POM.Status_ID <> 3)
 						  AND (SD.BranchID = @Property OR @Property = -1)
 						  AND (CONVERT(DATE, SD.Prepared_Date) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate))
 						  AND (SD.Is_Catalog = @CatNonCat OR @CatNonCat = -1)

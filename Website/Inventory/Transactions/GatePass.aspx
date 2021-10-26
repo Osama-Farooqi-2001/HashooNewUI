@@ -338,7 +338,6 @@
                                             </FooterTemplate>
                                         </asp:TemplateField>
 
-
                                         <asp:TemplateField HeaderText="Description">
                                             <ItemTemplate>
                                                 <asp:Label ID="lblDescription" runat="server" Text='<%#Eval("Description")%>'></asp:Label>

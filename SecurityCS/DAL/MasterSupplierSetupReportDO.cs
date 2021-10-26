@@ -25,7 +25,7 @@ namespace SecurityCS.DAL
             return objDataBase.Connection;
         }
 
-        public Result GETMSSR_Report(int RowIndex, int Pagesize, string supplierName)
+        public Result GETMSSR_Report(int RowIndex, int Pagesize, string supplierName, string Supplier_COA_Code, string NTNo, string User_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -34,6 +34,9 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.AddWithValue("@startRowIndex", RowIndex);
                 objCommand.Parameters.AddWithValue("@pageSize", Pagesize);
                 objCommand.Parameters.AddWithValue("@supplierName", supplierName);
+                objCommand.Parameters.AddWithValue("@Supplier_COA_Code", Supplier_COA_Code);
+                objCommand.Parameters.AddWithValue("@NTNo", NTNo);
+                objCommand.Parameters.AddWithValue("@User_ID", User_ID);
                 rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT", objCommand);
                 return rst;
             }
@@ -45,13 +48,16 @@ namespace SecurityCS.DAL
             }
         }
 
-        public Result GETMSSRReportExcel(string supplierName)
+        public Result GETMSSRReportExcel(string supplierName, string Supplier_COA_Code, string NTNo, string User_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.AddWithValue("@supplierName", supplierName == string.Empty ? null : supplierName);
+                objCommand.Parameters.AddWithValue("@Supplier_COA_Code", Supplier_COA_Code);
+                objCommand.Parameters.AddWithValue("@NTNo", NTNo);
+                objCommand.Parameters.AddWithValue("@User_ID", User_ID);
                 rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT_EXCEL", objCommand);
                 return rst;
             }

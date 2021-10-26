@@ -41,6 +41,8 @@ AS
 DECLARE @IssueRequestInt int
 ,       @IssueRequestID  nvarchar(100)
 ,       @DocumentID  int
+,		@ReceiptDate DATETIME
+,		@ReceiptID NVARCHAR(30)
 
 SELECT @IssueRequestID= External_Ref_No1,@DocumentID = Document_ID
 FROM ISSUE_MASTER
@@ -51,6 +53,24 @@ from mrr_master mm
 iNNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.User_ID = mm.Make_ID
 WHERE 1=1
 and Transaction_ID  = @IssueRequestID
+
+SELECT @ReceiptID = Receipt_Transaction_ID, @DocumentID = Document_ID
+FROM ISSUE_MASTER
+WHERE 1=1
+AND Transaction_ID = @Transaction_ID
+
+SELECT @ReceiptDate = Receipt_Date
+FROM RECEIPT_MASTER 
+WHERE 1=1
+AND Transaction_ID = @ReceiptID
+
+IF @DocumentID = 7
+BEGIN
+
+	SET @Issue_Date = @ReceiptDate
+	SET @Issue_Date = DATEADD(MINUTE,2,@ReceiptDate)
+
+END
 
 	UPDATE ISSUE_MASTER
 SET Source_Ref_No = @Source_Ref_No

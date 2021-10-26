@@ -70,6 +70,11 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_MASTER_UPDATE_VERSION]
 	@Transaction_IDs															NVARCHAR(MAX),
 	@Over_Group_Category_ID														NVARCHAR(MAX),
 	@Department_ID																INT,
+	@RFQDate																	DATETIME = NULL,
+	@RFQType																	INT,
+	@DeliveryTerms																INT,
+	@PaymentTerms																INT,
+	@CompetitiveBidding															INT,
 	@p_PURCHASE_ORDER_ITEM_DETAIL			PURCHASE_ORDER_ITEM_DETAIL			READONLY,
 	@p_PURCHASE_ORDER_ATTACHMENT_DETAIL		PURCHASE_ORDER_ATTACHMENT_DETAIL	READONLY,
 	@Payment_Term_Details					PURCHASE_ORDER_PO_TERMS_DETAIL		READONLY
@@ -220,6 +225,11 @@ AS
 			,	Approved5_Date
 			,	Approved5_Comment
 			,	PR_Department_ID
+			,	RFQ_Date
+			,	RFQType_ID
+			,	Delivery_Terms_ID
+			,	Payment_Terms_ID
+			,	Competitive_Bidding_ID
 			)
 
 			SELECT
@@ -289,6 +299,11 @@ AS
 			,	Approved5_Date
 			,	Approved5_Comment
 			,	@Department_ID
+			,	RFQ_Date
+			,	RFQType_ID
+			,	Delivery_Terms_ID
+			,	Payment_Terms_ID
+			,	Competitive_Bidding_ID
 				FROM PURCHASE_ORDER_MASTER
 				WHERE 1=1
 				AND Purchase_Order_ID = @Purchase_Order_ID
@@ -375,7 +390,12 @@ AS
 				[Deliver_To]				=			@Deliver_To,
 				[Version]					=			@Version,
 				[over_group_Category_ID]	=			(SELECT DISTINCT iOvergroupIDS FROM @OVERGROUPIDS),
-				[PR_Department_ID]			=			@Department_ID
+				[PR_Department_ID]			=			@Department_ID,
+				[RFQ_Date]					=			@RFQDate,
+				[RFQType_ID]				=			@RFQType,
+				[Competitive_Bidding_ID]	=			@CompetitiveBidding,
+				[Delivery_Terms_ID]			=			@DeliveryTerms,
+				[Payment_Terms_ID]			=			@PaymentTerms
 			WHERE 1=1
 			AND	[Purchase_Order_ID]			=	@Purchase_Order_ID
 	

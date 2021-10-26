@@ -37,7 +37,7 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_REQUEST_EXCEL_MASTER_DATA_REPORT]
 ,	@ExpenditureType_ID		NVARCHAR(25)
 ,	@AMR_Type_ID			NVARCHAR(25)
 ,	@LastApproval			NVARCHAR(25)
-,	@Item_ID				NVARCHAR(25)
+,	@Item_ID				NVARCHAR(MAX)
 ,	@Last_Sent_To			NVARCHAR(25)
 ,	@Pending_Action			NVARCHAR(25)
 ,	@Category_ID			NVARCHAR(25)
@@ -46,6 +46,9 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_REQUEST_EXCEL_MASTER_DATA_REPORT]
 ,	@PR_ID					NVARCHAR(55)
 ,	@PO_GENERATED			NVARCHAR(10)
 ,	@Show_Articles			BIT
+,	@OverGroup				NVARCHAR(50)
+,	@ItemGroup				NVARCHAR(50)
+
 AS
 BEGIN
 
@@ -59,6 +62,25 @@ BEGIN
 		SELECT @To_Date = '1/1/2999'
 	END 
 
+	DECLARE @ItemsList Table
+			(
+						iSNo               INT IDENTITY(1,1)
+				,    iItemID            NVARCHAR(250)
+			)
+
+	BEGIN
+
+	INSERT INTO @ItemsList
+    (
+        iItemID
+    )
+    SELECT string 
+    FROM Value_Split(@Item_ID, ',')
+    WHERE LEN (STRING) > 0
+    OPTION (MAXRECURSION 0)    
+		
+	END
+
 	IF	@Show_Articles = 1
 	BEGIN
 	WITH DATA AS(
@@ -70,7 +92,9 @@ BEGIN
 	,	CASE WHEN AMR.Is_Catalog = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Catalogue
 	,	SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name AS [Prepared By]
 	,	FORMAT(AMR.Prepared_Date, 'dd/MM/yyyy') AS [Prepared Date]
+	,	OG.Category_Name AS [Over Group]
 	,	SCM.Category_Name AS [Major Group]
+	,	IG.Category_Name AS [Item Group]
 	,	INV.Item_ID AS [Article ID]
 	,	INV.Name AS [Item / Article Name]
 	,	FORMAT(AMRID.Quantity, 'N') AS [Quantity]
@@ -108,6 +132,8 @@ BEGIN
 		INNER JOIN	SETUP_EXPENDITURE_TYPE SETY ON AMR.Expenditure_Type_ID = SETY.Expenditure_Type_ID
 		LEFT JOIN	SETUP_CATEGORY_MASTER SCM ON AMR.Category_Id = SCM.Category_Id
 		INNER JOIN	INVENTORY_setup_item_master INV ON INV.Item_ID = AMRID.Item_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER IG ON IG.Category_ID = INV.Category_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER OG ON OG.Category_ID = SCM.Root_Category_ID
 		INNER JOIN	SETUP_DEPARTMENT_MASTER SDM ON AMR.Request_For_Department_ID = SDM.Department_ID
 		INNER JOIN	SETUP_AMR_TYPE_MASTER AMTM ON AMR.AMR_TYPE_ID = AMTM.AMR_Type_ID
 		INNER JOIN	SETUP_BRANCH_MASTER SBM ON AMR.BranchID = SBM.Branch_ID
@@ -118,7 +144,7 @@ BEGIN
 		WHERE 1=1
 
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
-		AND (AMR.Prepared_Date BETWEEN CONVERT(VARCHAR,@From_Date) AND DATEADD(DAY,1,CONVERT(VARCHAR,@To_Date)))
+		AND (AMR.Prepared_Date BETWEEN CONVERT(DATE,@From_Date) AND DATEADD(DAY,1,CONVERT(DATE,@To_Date)))
 		AND (AMR.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
 		AND (AMR.BranchID = @Branch_ID OR @Branch_ID = '-1')
 		AND (CAST(AMR.Is_Budgeted AS NVARCHAR) = @Budgeted OR @Budgeted = '-1')
@@ -126,9 +152,11 @@ BEGIN
 		AND (AMR.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (AMR.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CAST(AMR.Is_last_Approval AS NVARCHAR) = @LastApproval OR @LastApproval = '-1')
-		AND (AMRID.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+		AND (AMRID.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
 		AND (CAST(AMR.Category_Id AS NVARCHAR) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
+		AND (CAST(OG.Category_ID AS NVARCHAR) = @OverGroup OR @OverGroup = '' OR @OverGroup IS NULL)
+		AND (CAST(IG.Category_ID AS NVARCHAR) = @ItemGroup OR @ItemGroup = '' OR @ItemGroup IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
 		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')
@@ -149,7 +177,9 @@ BEGIN
 		,	Catalogue
 		,	[Prepared By]
 		,	[Prepared Date]
+		,	[Over Group]
 		,	[Major Group]
+		,	[Item Group]
 		,	[Article ID]
 		,	[Item / Article Name]
 		,	[Quantity]
@@ -185,7 +215,9 @@ BEGIN
 	,	CASE WHEN AMR.Is_Catalog = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Catalogue
 	,	SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name AS [Prepared By]
 	,	FORMAT(AMR.Prepared_Date, 'dd/MM/yyyy') AS [Prepared Date]
+	,	'' AS [Over Group]
 	,	SCM.Category_Name AS [Major Group]
+	,	'' AS [Item Group]
 	,	(
 			SELECT TOP 1 ISIM.Name FROM ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL AMRID2
 			INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = AMRID2.Item_ID
@@ -194,7 +226,7 @@ BEGIN
 		) AS [Item / Article Name]
 	,	FORMAT(AMR.Total_Price, 'N') AS [Total Price]
 	,	CASE WHEN AMR.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budgeted Status]
-	,	SETY.Expenditure_Type_Name AS [Expenditure Type] 
+	,	SETY.Expenditure_Type_Name AS [Expenditure Type]			
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Last Sent To]
 	, FORMAT( PSAM.Send_Date, 'dd/MM/yyyy') as [Sent To Date]
 	,	AMRR.Reason_Name AS [Pending Action]
@@ -234,7 +266,7 @@ BEGIN
 		WHERE 1=1
 
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
-		AND (AMR.Prepared_Date BETWEEN CONVERT(VARCHAR,@From_Date) AND DATEADD(DAY,1,CONVERT(VARCHAR,@To_Date)))
+		AND (AMR.Prepared_Date BETWEEN CONVERT(DATE,@From_Date) AND DATEADD(DAY,1,CONVERT(DATE,@To_Date)))
 		AND (AMR.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
 		AND (AMR.BranchID = @Branch_ID OR @Branch_ID = '-1')
 		AND (CAST(AMR.Is_Budgeted AS NVARCHAR) = @Budgeted OR @Budgeted = '-1')
@@ -242,7 +274,7 @@ BEGIN
 		AND (AMR.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (AMR.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CAST(AMR.Is_last_Approval AS NVARCHAR) = @LastApproval OR @LastApproval = '-1')
-		AND (AMRID.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+		AND (AMRID.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
 		AND (CAST(AMR.Category_Id AS NVARCHAR) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')

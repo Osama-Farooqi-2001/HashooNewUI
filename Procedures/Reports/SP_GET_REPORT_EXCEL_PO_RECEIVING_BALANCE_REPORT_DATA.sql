@@ -49,13 +49,13 @@ IF @FromDate IS NULL OR @FromDate = ''
 															,	PO_Item_Detail_ID
 																FROM RECEIPT_MASTER RM 
 																INNER JOIN RECEIPT_DETAIL rd ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
-																INNER jOIN RECEIPT_SOURCE_DETAIL rsd on rsd.Receipt_Master_ID=  rm.Receipt_Master_ID
-															inner join PURCHASE_ORDER_MASTER pom on pom.Purchase_Order_ID = rsd.PO_ID
+																INNER JOIN RECEIPT_SOURCE_DETAIL rsd on rsd.Receipt_Master_ID=  rm.Receipt_Master_ID
+																INNER JOIN PURCHASE_ORDER_MASTER pom on pom.Purchase_Order_ID = rsd.PO_ID
 																WHERE 1=1										   
 																AND RM.Is_Active = 1
 																AND CONVERT(DATE, rm.Make_Date) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate)
 																AND RM.Branch_ID = @Property 
-																AND (POM.Transaction_ID LIKE '%' + @POID + '%')
+																AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = -1)
 																GROUP BY 
 																Item_ID
 															,	PO_Item_Detail_ID
@@ -71,20 +71,21 @@ IF @FromDate IS NULL OR @FromDate = ''
 									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = ID.Item_ID
 									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID									
 									INNER JOIN RECEIPT_MASTER RM ON RM.Transaction_ID = IM.Receipt_Transaction_ID
-									INNER jOIN RECEIPT_SOURCE_DETAIL rsd on rsd.Receipt_Master_ID=  rm.Receipt_Master_ID
-											inner join PURCHASE_ORDER_MASTER pom on pom.Purchase_Order_ID = rsd.PO_ID
+									INNER JOIN RECEIPT_SOURCE_DETAIL rsd on rsd.Receipt_Master_ID=  rm.Receipt_Master_ID
+									INNER JOIN PURCHASE_ORDER_MASTER pom on pom.Purchase_Order_ID = rsd.PO_ID
 									WHERE 1=1
 									AND (IM.Document_ID = 7)
 									AND (IM.Is_Active = 1)
 									AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
-									AND (IM.Branch_ID = @Property)		
-									AND (POM.Transaction_ID LIKE '%' + @POID + '%')
+									AND (IM.Branch_ID = @Property OR @Property = -1)		
+									AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = -1)
 									AND (CONVERT(DATE,IM.Issue_Date) BETWEEN CONVERT(DATE, @FromDate) AND CONVERT(DATE, @ToDate))									
 									GROUP BY ID.Item_ID, IM.Receipt_Transaction_ID
 								)
 
 				, DATA AS (
 								 SELECT
+								 BM.Branch_Name AS [Property],
 								 POM.Transaction_ID AS [PO ID],
 								 CONVERT(VARCHAR ,POM.Prepared_Date, 103) AS [PO Date],
 								 ISIM.Item_ID AS [Article ID],
@@ -100,16 +101,18 @@ IF @FromDate IS NULL OR @FromDate = ''
 								 INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = POID.Item_ID							 
 								 LEFT JOIN GetReceivingData grd ON grd.Item_ID=  poid.Item_ID and poid.PO_Item_Detail_ID = grd.PO_Item_Detail_ID
 								 LEFT JOIN GETPRDATA PRD ON PRD.Item_ID = ISIM.Item_ID
+								 INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = POM.Branch_ID
 								 WHERE 1 = 1
 									   AND POM.Status_ID <> 3
 									   AND CONVERT(DATE, POM.Prepared_Date) BETWEEN @FromDate AND @ToDate
-									   AND (POM.Transaction_ID LIKE '%' + @POID + '%')
+									   AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = -1)
 									   AND (POM.Branch_ID = @Property OR @Property = -1)
 									   AND (ISIM.Item_ID = @Item OR @Item = '-1')
 								 --GROUP BY POM.Transaction_ID, POM.Prepared_Date, ISIM.Item_ID, ISIM.Name, POID.Quantity, ISIM.Measurement_Type,grd.PO_Quantity,
 								 --grd.Rejected_Qty
 				)
 				SELECT 
+				[Property],
 				[PO ID],
 				[PO Date],
 				[Article ID],
@@ -119,5 +122,5 @@ IF @FromDate IS NULL OR @FromDate = ''
 				[PO Balance Quantity],
 				UoM
 				FROM DATA
-				ORDER BY [PO ID], [Item / Article Name]
+				ORDER BY [Property],[PO ID] DESC
 END

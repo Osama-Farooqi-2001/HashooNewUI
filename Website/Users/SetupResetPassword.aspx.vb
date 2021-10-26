@@ -30,6 +30,7 @@ Partial Class SetupResetPassword
         End If
     End Sub
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+
         SRPB = New SetupResetPasswordBO
         ChangeUserPasswordBO = New SetupChangeUserPasswordBusinessObject
         If Not Page.IsPostBack Then
@@ -61,23 +62,71 @@ Partial Class SetupResetPassword
                 LoadStartupData()
             End If
         End If
+
     End Sub
     Protected Sub btnSave_Click(ByVal sender As Object, ByVal e As System.EventArgs)
         Try
             Dim blnValid As Boolean = True
             Dim objUser As MembershipUser = Nothing
             objUser = Membership.GetUser(txtUserID.Text)
+
+            ChangeUserPasswordBO.UnlockAccount(txtUserID.Text)
+
             Dim str As String = objUser.GetPassword()
             MU = Membership.GetUser(txtUserID.Text)
-            MU.ChangePassword(str, "default1")
+
+            Dim TempPassword As String
+            TempPassword = System.Guid.NewGuid.ToString("N").Substring(0, 8)
+
+            MU.ChangePassword(str, TempPassword)
             Membership.UpdateUser(MU)
             ChangeUserPasswordBO.UpdatePassword(txtUserID.Text)
-            Alert.Show("User password had been reset!")
+            SendEmail()
+            Alert.Show(txtUserID.Text + " password had been reset.")
             'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert(' Password changed successfully!'); window.location.href='../../default4.aspx'", True)
         Catch ex As Exception
             Alert.Show(ex.Message)
         End Try
     End Sub
+
+    Protected Sub SendEmail()
+        Try
+            Dim statements(12) As String
+            Dim objProfile As UserProfileProperties
+            objProfile = UserProfileInfo.ProfileObject(txtUserID.Text)
+
+            Dim objUser As MembershipUser = Nothing
+            objUser = Membership.GetUser(txtUserID.Text)
+
+            Dim Subject As String = "P2P-Reset Password"
+
+            statements(0) = "Respected User,"
+            statements(1) = "Please note your login credential for P2P Portal:"
+            statements(2) = "Username: "
+            statements(3) = objProfile.UserName
+            statements(4) = "Password: "
+            statements(5) = objUser.GetPassword()
+            statements(6) = "URL: "
+            statements(7) = System.Configuration.ConfigurationManager.AppSettings("DashboardLink")
+            statements(8) = "This is a system generated password, you must change your password after login."
+            Try
+                Dim EmailFormating As EmailFormating = New EmailFormating
+                EmailFormating.SendEmail(objProfile.Email, Subject, statements, 0)
+                'SCUPBO.InsertEmailLogs(0, "ForgotPassword", 1, objProfile.Email, "E", "E", "Forgot Password")
+                'lblStatus.ForeColor = Drawing.Color.Blue
+                'Alert.Show("Your password has been emailed to you.")
+            Catch ex As Exception
+                'Me.lblError.Text = " error while sending an email : " & ex.Message
+                Exit Sub
+            End Try
+
+        Catch ex As Exception
+            'Me.lblError.Text = " error while making email construction  : " & ex.Message
+            Exit Sub
+        End Try
+
+    End Sub
+
 #End Region
 
 #Region "Web Methods"

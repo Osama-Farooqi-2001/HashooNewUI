@@ -39,24 +39,34 @@ namespace InventoryData.BLL
             return ACDO.GetCrrBranchPerparedBy(SelectedBranch, mode);
         }
 
-        public Result GetPRReport(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, int startReceord)
+        public Result ItemPopup(string Item_ID, int Form_ID, int Row_Index, int Property_ID)
         {
-            return ACDO.GetPRReport(PreparedBy, FromDate, ToDate, Department_ID, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, Category, PendingAction, IsClosed, Status_ID, PRID, POGenerated, ShowItems, startReceord);
+            return ACDO.ItemPopup(Item_ID, Form_ID, Row_Index, Property_ID);
         }
 
-        public Result GetPRReportExcel(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems)
+        public Result ItemPopupSearch(string Item_ID)
         {
-            return ACDO.GetPRReportExcel(PreparedBy, FromDate, ToDate, Department_ID, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, Category, PendingAction, IsClosed, Status_ID, PRID, POGenerated, ShowItems);
+            return ACDO.ItemPopupSearch(Item_ID);
         }
 
-        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord)
+        public Result GetPRReport(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, int startReceord, string OverGroup, string ItemGroup)
         {
-            return ACDO.GetPOReport(PreparedBy, FromDate, ToDate, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, PendingAction, Supplier, IsClosed, POID, Status, ShowItems, startReceord);
+            return ACDO.GetPRReport(PreparedBy, FromDate, ToDate, Department_ID, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, Category, PendingAction, IsClosed, Status_ID, PRID, POGenerated, ShowItems, startReceord, OverGroup, ItemGroup);
         }
 
-        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems)
+        public Result GetPRReportExcel(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, string OverGroup, string ItemGroup)
         {
-            return ACDO.GetPOReportExcel(PreparedBy, FromDate, ToDate, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, PendingAction, Supplier, IsClosed, POID, Status, ShowItems);
+            return ACDO.GetPRReportExcel(PreparedBy, FromDate, ToDate, Department_ID, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, Category, PendingAction, IsClosed, Status_ID, PRID, POGenerated, ShowItems, OverGroup, ItemGroup);
+        }
+
+        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup)
+        {
+            return ACDO.GetPOReport(PreparedBy, FromDate, ToDate, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, PendingAction, Supplier, IsClosed, POID, Status, ShowItems, startReceord, OverGroup, MajorGroup, ItemGroup);
+        }
+
+        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup)
+        {
+            return ACDO.GetPOReportExcel(PreparedBy, FromDate, ToDate, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, PendingAction, Supplier, IsClosed, POID, Status, ShowItems, OverGroup, MajorGroup, ItemGroup);
         }
 
         #endregion
@@ -165,18 +175,17 @@ namespace InventoryData.BLL
             return ACDO.GetStartUpDepartmentStockReportData(username);
         }
 
-        public Result GetDepartmentStockTransferReport(int Form_ID, string FromDate, string ToDate, int Property_ID, int Closed, int FromCostCentre_ID, int ToCostCentre_ID, int MajorGroupCategory_ID, int _strRecord)
+        public Result GetDepartmentStockTransferReport(int Form_ID, string FromDate, string ToDate, int Property_ID, int Closed, int FromCostCentre_ID, int ToCostCentre_ID, int MajorGroupCategory_ID, int _strRecord, int Store_ID)
         {
-            return ACDO.GetDepartmentStockTransferReport(Form_ID, FromDate, ToDate, Property_ID, Closed, FromCostCentre_ID, ToCostCentre_ID, MajorGroupCategory_ID, _strRecord);
+            return ACDO.GetDepartmentStockTransferReport(Form_ID, FromDate, ToDate, Property_ID, Closed, FromCostCentre_ID, ToCostCentre_ID, MajorGroupCategory_ID, _strRecord, Store_ID);
         }
 
-        public Result GetDepartmentStockTransferReportExcel(int Form_ID, string FromDate, string ToDate, int Property_ID, int Closed, int FromCostCentre_ID, int ToCostCentre_ID, int MajorGroupCategory_ID)
+        public Result GetDepartmentStockTransferReportExcel(int Form_ID, string FromDate, string ToDate, int Property_ID, int Closed, int FromCostCentre_ID, int ToCostCentre_ID, int MajorGroupCategory_ID, int Store_ID)
         {
-            return ACDO.GetDepartmentStockTransferReportExcel(Form_ID, FromDate, ToDate, Property_ID, Closed, FromCostCentre_ID, ToCostCentre_ID, MajorGroupCategory_ID);
+            return ACDO.GetDepartmentStockTransferReportExcel(Form_ID, FromDate, ToDate, Property_ID, Closed, FromCostCentre_ID, ToCostCentre_ID, MajorGroupCategory_ID, Store_ID);
         }
 
         #endregion
-
 
         #region Price Comparison
         public Result Loadstrtup(string User_ID)
@@ -226,6 +235,17 @@ namespace InventoryData.BLL
             return ACDO.GetPendingINVReportExcel(Formid, Property_ID);
         }
 
+        #endregion
+
+        #region Articles Using By Properties
+        public Result ArticlesUsingByPropertiesStartupData()
+        {
+            return ACDO.ArticlesUsingByPropertiesStartupData();
+        }
+        public Result GetArticleUsingByPropertiesReport(int _strRecord, int Warehouse_ID, int Property_ID, int Form_ID, int Is_ExcelDownload)
+        {
+            return ACDO.GetArticleUsingByPropertiesReport(_strRecord, Warehouse_ID, Property_ID, Form_ID, Is_ExcelDownload);
+        }
         #endregion
     }
 }

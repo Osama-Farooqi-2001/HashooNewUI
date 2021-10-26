@@ -1,4 +1,4 @@
-IF OBJECTPROPERTY(OBJECT_ID('SP_GET_REPORT_STORE_RETURN_LIST_EXCEL'), N'IsProcedure') = 1
+ IF OBJECTPROPERTY(OBJECT_ID('SP_GET_REPORT_STORE_RETURN_LIST_EXCEL'), N'IsProcedure') = 1
 DROP PROCEDURE SP_GET_REPORT_STORE_RETURN_LIST_EXCEL
 GO
 SET ANSI_NULLS ON
@@ -139,7 +139,7 @@ BEGIN
 								 ,      FORMAT(CAST(((rd.Quantity + rd.Tolerance_Quantity) * rd.Unit_Price) - (ISNULL(RND.PurchaseReturnTotal,0.00)) AS DECIMAL(18,2)),'N2') AS [Total Price]
 								 ,		rd.Remarks AS [Remarks]
 								  ,     ISNULL(rd.GstTax,0.00) as [GST %]
-								 ,      CAST(((rd.Quantity * rd.Unit_Price) * rd.GstTax)/(100) AS DECIMAL(18,2)) as [GST Amount]
+								 ,      CAST((Total_Value * rd.GstTax)/(100) AS DECIMAL(18,2)) as [GST Amount]
 								 ,		CASE WHEN inv.Is_Store_Item = 1 THEN 'Stock' ELSE 'Non-Stock' END AS [Stock]
 								 ,		SETT.Expenditure_Type_Name AS [Exp Type]
 								 --,		CASE WHEN rd.Expiry_Date = '1/1/1990' THEN '' ELSE FORMAT(rd.Expiry_Date, 'dd/MM/yyyy') END AS [Expiry Date]

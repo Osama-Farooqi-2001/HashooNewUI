@@ -462,6 +462,8 @@ public partial class ReceiptReport : System.Web.UI.Page
                         rst.ResultSet.Tables[0].Columns.Remove("Warranty Period");
                         rst.ResultSet.Tables[0].Columns.Remove("Unit Price");
                         rst.ResultSet.Tables[0].Columns.Remove("Total Price");
+                        rst.ResultSet.Tables[0].Columns.Remove("Purchase Return Qty");
+                        rst.ResultSet.Tables[0].Columns.Remove("Total Rec Qty");
                     }
 
                     rst.ResultSet.Tables[0].Columns.Remove("System_Activity_ID");

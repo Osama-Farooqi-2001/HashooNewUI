@@ -75,6 +75,20 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
 
         HttpContext.Current.Session["Supplier"] = rst.ResultSet.Tables[6];
         HttpContext.Current.Session["LastSentTo"] = rst.ResultSet.Tables[7];
+        HttpContext.Current.Session["OverGroupCategory"] = rst.ResultSet.Tables[9];
+        HttpContext.Current.Session["MajorGroupCategory"] = rst.ResultSet.Tables[10];
+        HttpContext.Current.Session["ItemGroupCategory"] = rst.ResultSet.Tables[11];
+
+        if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) == 1)
+        {
+            ChkShowArticles.Checked = true;
+            ddlLastApproved.SelectedValue = "1";
+        }
+        else
+        {
+            ChkShowArticles.Checked = false;
+            ddlLastApproved.SelectedValue = "-1";
+        }
     }
 
     private void fillGVList()
@@ -108,12 +122,23 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             {
                 hdnSupplier.Value = "";
             }
+            if (txtGroupCategory.Text == "")
+            {
+                hdnMajorGroup.Value = "";
+            }
+            if (txtOverGroup.Text == string.Empty)
+            {
+                hdnOverGroup.Value = string.Empty;
+            }
+            if (txtItemGroup.Text == string.Empty)
+            {
+                hdnItemGroup.Value = string.Empty;
+            }
 
             if ((this.txtFromDate.Text.Trim() != String.Empty))
             {
                 try
-                {
-                    //sDate = (UtilityMethods.GetMDYFormat(this.txtFromDate.Text.Trim());
+                {                    
                     sDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
                 }
                 catch (Exception ex)
@@ -131,8 +156,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             if ((this.txtToDate.Text.Trim() != String.Empty))
             {
                 try
-                {
-                    //eDate = DateTime.Parse(UtilityMethods.GetMDYFormat(this.txtToDate.Text.Trim()));
+                {                    
                     eDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).ToString();
                 }
                 catch (Exception ex)
@@ -149,7 +173,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]));
+            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value);
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -188,6 +212,9 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = true;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "GST %").Visible = true;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "GST Amount").Visible = true;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Over Group").Visible = true;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Major Group").Visible = true;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item Group").Visible = true;
                     //this.gvReport.Columns[7].Visible = true;
                     //this.gvReport.Columns[9].Visible = true;
                     //this.gvReport.Columns[10].Visible = true;
@@ -201,6 +228,9 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = false;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "GST %").Visible = false;
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "GST Amount").Visible = false;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Over Group").Visible = false;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Major Group").Visible = false;
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item Group").Visible = false;
                     //this.gvReport.Columns[7].Visible = false;
                     //this.gvReport.Columns[9].Visible = false;
                     //this.gvReport.Columns[10].Visible = false;
@@ -374,12 +404,23 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         {
             hdnSupplier.Value = "";
         }
+        if (txtGroupCategory.Text == string.Empty)
+        {
+            hdnMajorGroup.Value = string.Empty;
+        }
+        if (txtOverGroup.Text == string.Empty)
+        {
+            hdnOverGroup.Value = string.Empty;
+        }
+        if (txtItemGroup.Text == string.Empty)
+        {
+            hdnItemGroup.Value = string.Empty;
+        }
 
         if ((this.txtFromDate.Text.Trim() != String.Empty))
         {
             try
             {
-                //sDate = (UtilityMethods.GetMDYFormat(this.txtFromDate.Text.Trim());
                 sDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
             }
             catch (Exception ex)
@@ -398,7 +439,6 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         {
             try
             {
-                //eDate = DateTime.Parse(UtilityMethods.GetMDYFormat(this.txtToDate.Text.Trim()));
                 eDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).ToString();
             }
             catch (Exception ex)
@@ -415,12 +455,12 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
 
         showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-
-        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems);
+        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value);
         if ((bool)rst.IsSuccessful)
         {
             if ((rst.ResultSet.Tables[0].Rows.Count > 0))
             {
+                this.LblError.Text = string.Empty;
                 GridViewExportUtil.Export(rst.ResultSet.Tables[0], "PurchaseOrderReport.xls");
             }
 
@@ -466,6 +506,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         cblPrepared.DataSource = rst.ResultSet.Tables[0];
         cblPrepared.DataBind();
     }
+
     #endregion
 
     #region "WebServices"
@@ -632,6 +673,108 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
                 if (indx <= count)
                 {
                     suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Supplier_ID"].ToString() + " | " + dvr["Supplier_Name"].ToString(), dvr["Supplier_Name"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetMajorGroupCategoryList(string prefixText, int count)
+    {
+
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["MajorGroupCategory"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Category_Name LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Category_Name ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Category_ID"].ToString() + " | " + dvr["Category_Name"].ToString(), dvr["Category_Name"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetOverGroupCategoryList(string prefixText, int count)
+    {
+
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["OverGroupCategory"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Category_Name LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Category_Name ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Category_ID"].ToString() + " | " + dvr["Category_Name"].ToString(), dvr["Category_Name"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetItemGroupCategoryList(string prefixText, int count)
+    {
+
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["ItemGroupCategory"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Category_Name LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Category_Name ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Category_ID"].ToString() + " | " + dvr["Category_Name"].ToString(), dvr["Category_Name"].ToString()));
                     indx += 1;
                 }
 

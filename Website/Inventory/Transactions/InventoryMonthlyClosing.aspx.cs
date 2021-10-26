@@ -8,13 +8,15 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Inventory.InventoryBOL;
 using Security.SecurityBOL;
+using System.Data.SqlClient;
 
 public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web.UI.Page
 {
     #region "Declaration"
     int Formid = 383;
 
-    Receipt_Detail _objDataDetail;
+    MonthlyClosing _objDataDetail;
+
     public DataTable UserRights
     {
         get
@@ -108,11 +110,12 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
     #endregion
 
     #region Events
+
     protected void Page_Load(object sender, EventArgs e)
     {
         try
         {
-            _objDataDetail = new Receipt_Detail();
+            _objDataDetail = new MonthlyClosing();
             LoginBusinessObject userBO = new LoginBusinessObject();
             Result rst = userBO.GetUserRightsNew(User.Identity.Name);
 
@@ -155,7 +158,7 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
         }
     }
     protected void btnSave_Click(object sender, EventArgs e)
-    {
+    {        
         Result rst;
         try
         {
@@ -180,7 +183,6 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
                             return;
 
                         }
-
 
                         rst = _objDataDetail.MONTHCHECKBYUSERDETAIL(UtilityMethods.GetMDYFormat(this.txtClosingDate.Text + " 23:59"), Convert.ToInt32(ddlproperty.SelectedValue));
 
@@ -211,19 +213,21 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
                             rst = _objDataDetail.InsertCLosingBalanceintoTable(Convert.ToInt32(ddlStore.SelectedValue), UtilityMethods.GetMDYFormat(this.txtClosingDate.Text + " 23:59"), Convert.ToInt32(ddlproperty.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID), chkClose.Checked);
                             if ((bool)rst.IsSuccessful)
                             {
-                                ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", "alert('The store has been closed successfully.');", true);
 
+                                ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", "alert('The store has been closed successfully.'); window.location.href=\'/Inventory/Transaction/InventoryMonthlyClosing.aspx\'", true);
                                 return;
                             }
                             else
                             {
                                 lblError.Text = rst.Message.ToString();
+       
                                 return;
                             }
                         }
                         else
                         {
                             lblError.Text = rst.Message.ToString();
+          
                             return;
                         }
 
@@ -237,8 +241,8 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
         {
             lblError.Text = ex.ToString();
         }
-    }
 
+    }
 
     protected void btnView_Click(object sender, EventArgs e)
     {
@@ -319,10 +323,6 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
 
             if (rst.ResultSet.Tables[0].Rows.Count > 0)
             {
-
-
-
-
                 GridViewExportUtil.Export(rst.ResultSet.Tables[0], "Pending_Receipt_Issuance.xls");
             }
         }
@@ -330,7 +330,28 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
 
     }
 
-    #endregion
+    protected void btnUpdateDateTime_Click(object sender, EventArgs e)
+    {
+        try
+        {
+            Result rstUpdateDateTime = _objDataDetail.UpdateDateTime(Convert.ToString(UtilityMethods.GetMDYFormat(this.txtClosingDate.Text + " 23:59")), Convert.ToInt32(ddlproperty.SelectedValue), Convert.ToInt32(ddlStore.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID));
+            if ((bool)rstUpdateDateTime.IsSuccessful)
+            {
+                lblError.Text = "The date & time has been updated successfully.";
+                btnSave.Visible = true;
+                btnUpdateDateTime.Visible = false;
+                ddlproperty.Enabled = false;
+                txtClosingDate.Enabled = false;
+                ddlStore.Enabled = false;
+                imgClosingDate.Visible = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            lblError.Text = ex.Message.ToString();
+        }
+    }
 
+    #endregion
 
 }

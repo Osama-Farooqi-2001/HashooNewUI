@@ -1,4 +1,4 @@
-IF OBJECTPROPERTY(object_id('SP_GET_ITEM_BY_CATEGORY'), N'IsProcedure') = 1
+IF OBJECTPROPERTY(OBJECT_ID('SP_GET_ITEM_BY_CATEGORY'), N'IsProcedure') = 1
 DROP PROCEDURE SP_GET_ITEM_BY_CATEGORY
 GO
 SET ANSI_NULLS ON
@@ -21,15 +21,16 @@ _________    ___________    _______		_____________________________________
 */
 
 
-CREATE PROCEDURE [dbo].[SP_GET_ITEM_BY_CATEGORY](
-  @p_IsCatalog				bit
- ,@p_CategoryID				int -- 3rd level category
- ,@p_ItemIDs				Nvarchar(Max)
- ,@p_SecondLevelCategoryID	int -- 2nd Level Category
- ,@p_Department_ID			INT
- ,@p_branch_ID				INT
- ,@Form_Id					INT
- ,@Row_Index				INT
+CREATE PROCEDURE [dbo].[SP_GET_ITEM_BY_CATEGORY]
+(
+	@p_IsCatalog				BIT
+ ,	@p_CategoryID				INT -- 3rd level category
+ ,	@p_ItemIDs					NVARCHAR(Max)
+ ,	@p_SecondLevelCategoryID	INT -- 2nd Level Category
+ ,	@p_Department_ID			INT
+ ,	@p_branch_ID				INT
+ ,	@Form_Id					INT
+ ,	@Row_Index					INT
 )
  
 AS
@@ -53,9 +54,9 @@ AS
    IF @p_IsCatalog = 1
 
         
-	IF @p_CategoryID = 0
+		IF @p_CategoryID = 0
 		BEGIN
-		 Set @p_CategoryID = -1
+		SET @p_CategoryID = -1
 		END
 		SELECT @SecondlevelCatName = s.Category_Name
 		FROM SETUP_CATEGORY_MASTER  s
@@ -63,11 +64,11 @@ AS
 		AND Category_ID = @p_CategoryID
 
 	 
-   DECLARE @ItemsList Table
-				(
-						 iSNo               int IDENTITY(1,1)
-					,    iItemID            Nvarchar(250)
-				)
+		DECLARE @ItemsList Table
+		(
+					iSNo               int IDENTITY(1,1)
+			,    iItemID            Nvarchar(250)
+		)
 
 	IF @p_ItemIDs IS NOT NULL AND @p_IsCatalog = 1
 	 BEGIN

@@ -215,9 +215,9 @@
                             <td class="tdLeft">
                                 <asp:UpdatePanel ID="UpdatePanel15" runat="server">
                                     <ContentTemplate>
-                                        <asp:DropDownList ID="ddlRFTypeID" OnSelectedIndexChanged="ddlRFTypeID_SelectedIndexChanged" runat="server" AutoPostBack="True" Enabled="true">
+                                        <asp:DropDownList ID="ddlRFTypeID" OnSelectedIndexChanged="ddlRFTypeID_SelectedIndexChanged" runat="server" AutoPostBack="True" Enabled="false">
                                         </asp:DropDownList>
-                                        <asp:RequiredFieldValidator ID="rfvRFTypeID" runat="server" CssClass="error" ErrorMessage="Required Type is required!"
+                                        <asp:RequiredFieldValidator ID="rfvRFTypeID" runat="server" CssClass="error" ErrorMessage="Required Type is required."
                                             ControlToValidate="ddlRFTypeID">*</asp:RequiredFieldValidator>
                                     </ContentTemplate>
                                 </asp:UpdatePanel>

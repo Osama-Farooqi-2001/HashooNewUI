@@ -300,9 +300,9 @@
                         <asp:BoundField DataField="Segment" HeaderText="Segment"></asp:BoundField>
                         <asp:BoundField DataField="Meal_Type" HeaderText="Meal Type"></asp:BoundField>
                         <asp:BoundField DataField="IR_ID" HeaderText="IR ID / Receipt ID"></asp:BoundField>
-                        <asp:BoundField DataField="Issue_Date" HeaderText="Issue Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="Issue_Date" HeaderText="Issue Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>                        
+                        <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By"></asp:BoundField>
-                        <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Checked_By" HeaderText="Checked By"></asp:BoundField>
                         <asp:BoundField DataField="Checked_Date" HeaderText="Checked Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Store" HeaderText="Store"></asp:BoundField>

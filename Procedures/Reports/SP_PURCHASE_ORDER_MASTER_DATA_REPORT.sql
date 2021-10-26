@@ -45,6 +45,10 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_MASTER_DATA_REPORT]
 ,	@Status					varchar(10)
 ,	@Show_Articles			BIT
 ,	@StartRecord			INT
+,	@OverGroup				NVARCHAR(50)
+,	@MajorGroup				NVARCHAR(50)
+,	@ItemGroup				NVARCHAR(50)
+
 AS
 BEGIN
 
@@ -97,6 +101,9 @@ AND Form_Id = 319
 		INNER JOIN ERPMembership.dbo.aspnet_CustomProfile ss ON ss.UserName = sepm.User_ID AND ss.User_Type = 'E'
 		WHERE [Employee_ID] = PSAM.[Sent_To] AND POM.Is_last_Approval <> 1) ,ISNULL(SSM.Supplier_Name,(SELECT Supplier_Name as UserId  FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE [Employee_ID] = PSAM.[Sent_To]) ))
 	,	SSM.Supplier_Name
+	,	OG.Category_Name AS OverGroup
+	,	MG.Category_Name  AS MajorGroup
+	,	IG.Category_Name AS ItemGroup
 	,	INV.Item_ID AS Article_ID
 	,	INV.Name AS Item
 	,	INV.Measurement_Type
@@ -123,11 +130,13 @@ AND Form_Id = 319
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM
-	
-		INNER JOIN	PURCHASE_ORDER_ITEM_DETAIL POID								ON POM.Purchase_Order_ID = POID.Purchase_Order_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER OG									ON OG.Category_ID = POM.over_Group_Category_ID
+		INNER JOIN	PURCHASE_ORDER_ITEM_DETAIL POID								ON POM.Purchase_Order_ID = POID.Purchase_Order_ID		
 		INNER JOIN  SETUP_EXPENDITURE_TYPE SETY									ON POM.Expenditure_Type_ID = SETY.Expenditure_Type_ID
 		INNER JOIN  SETUP_AMR_TYPE_MASTER AMTM									ON POM.AMR_TYPE_ID = AMTM.AMR_Type_ID
 		INNER JOIN	INVENTORY_setup_item_master INV								ON INV.Item_ID = POID.Item_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER IG									ON IG.Category_ID = INV.Category_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER MG									ON MG.Category_ID = IG.Root_Category_ID
 		INNER JOIN  SETUP_BRANCH_MASTER SBM										ON POM.Branch_ID = SBM.Branch_ID
 		INNER JOIN  SETUP_EMPLOYEE_PERSONAL_MASTER SEPM							ON POM.Prepared_By_ID = SEPM.User_ID		
 		INNER JOIN  PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM				ON POM.Purchase_Order_ID = PSAM.Transaction_ID
@@ -149,6 +158,9 @@ AND Form_Id = 319
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
 		AND (POM.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
 		AND (CAST(POM.Is_Closed AS VARCHAR) = @Is_Closed OR @Is_Closed = '-1')
+		AND (CAST(POM.over_Group_Category_ID AS NVARCHAR) = @OverGroup OR @OverGroup = '-1' OR @OverGroup = '')
+		AND (CAST(MG.Category_ID AS NVARCHAR) = @MajorGroup OR @MajorGroup = '-1' OR @MajorGroup = '')
+		AND (CAST(IG.Category_ID AS NVARCHAR) = @ItemGroup OR @ItemGroup = '-1' OR @ItemGroup = '')
 		AND (POM.Status_ID = @Status OR @Status = '-1')
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
 		)
@@ -206,6 +218,9 @@ AND Form_Id = 319
 		INNER JOIN ERPMembership.dbo.aspnet_CustomProfile ss ON ss.UserName = sepm.User_ID AND ss.User_Type = 'E'
 		WHERE [Employee_ID] = PSAM.[Sent_To] AND POM.Is_last_Approval <> 1) ,ISNULL(SSM.Supplier_Name,(SELECT Supplier_Name as UserId  FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE [Employee_ID] = PSAM.[Sent_To]) ))
 	,	SSM.Supplier_Name
+	,	'' AS OverGroup
+	,	'' AS MajorGroup
+	,	'' AS ItemGroup
 	,	'' AS Article_ID
 	,	(
 			SELECT TOP 1 ISIM.Name FROM PURCHASE_ORDER_ITEM_DETAIL POID2

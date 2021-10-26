@@ -59,7 +59,7 @@ AND Form_Id = 329
 
 								 
 
-								;with DATA AS(
+								;WITH DATA AS(
 
 												SELECT
 					 							rm.Receipt_Master_ID 
@@ -123,7 +123,7 @@ AND Form_Id = 329
 										 ,      ISNULL(rd.GstTax,0.00) AS GstTax
 										 ,      CAST((Total_Value * rd.GstTax)/(100) AS DECIMAL(18,2)) AS Gst_Amount
 										 ,		CASE WHEN RM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
-										 , 0 PurchaseReturnQty
+										 ,		0 PurchaseReturnQty
 												FROM RECEIPT_MASTER rm
 												LEFT JOIN RECEIPT_DETAIL rd          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
 												LEFT JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = rm.Origin_ID

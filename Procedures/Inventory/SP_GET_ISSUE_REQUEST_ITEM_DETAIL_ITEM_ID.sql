@@ -167,6 +167,36 @@ AS
 															Item_ID
 														,	Warehouse_ID
 
+
+														  UNION ALL
+
+															SELECT
+
+															'I' AS Type
+														,	ISNULL(SUM(Quantity),0) AS Quantity 
+														,	ISNULL(SUM(Quantity * UnitPrice),0) TotalPrice
+														,	Item_ID
+														,	Warehouse_ID
+															FROM ISSUE_DETAIL ID
+															JOIN ISSUE_MASTER IM ON ID.Transaction_ID=IM.Transaction_ID
+															INNER JOIN @ItemsList ItmID ON ItmID.iItemID = ID.Item_ID
+															WHERE 1=1
+															AND IM.Is_Active=1
+															AND  Convert(date,IM.ISSUE_DATE) >=  Convert(date,@MonthStartDate) 
+															--And IM.ISSUE_DATE <= ISNULL(@MRR_Date,ISSUE_DATE)
+															And IM.ISSUE_DATE <= GETDATE()
+															AND (IM.Checked_By <> ''AND IM.Checked_By IS NOT NULL)
+															AND (IM.Branch_ID = @Property_ID)
+															 and SUBSTRING(im.Transaction_ID,4,2) = 'RS'
+															AND ID.Item_Id = ISNULL(ItmID.iItemID,Item_ID)
+															AND IM.Warehouse_Id = @Store_ID
+															--and id.ID not in  (@IssueID)
+															AND CONVERT(DATE, im.Issue_Date) > '2020-06-30'
+															GROUP BY 
+															Item_ID
+														,	Warehouse_ID
+
+
 															UNION ALL
 
 															SELECT
@@ -287,7 +317,7 @@ AS
 						,	Item_Name
 						,	Description
 						,	Quantity
-						,	CASE WHEN StockQty = '0.00' THEN f.UnitPrice ELSE Unit_Price END AS Unit_Price						
+						,	CASE WHEN StockQty = '0.00' THEN ISNULL(f.UnitPrice,0) ELSE ISNULL(Unit_Price,0) END AS Unit_Price						
 						,	Total_Price
 						,	StockQty
 						,	Measurement_Type

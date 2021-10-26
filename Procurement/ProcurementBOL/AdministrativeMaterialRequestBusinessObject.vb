@@ -852,6 +852,12 @@ Public Class AdministrativeMaterialRequestBusinessObject
         Return AMRDO.GET_SELECTED_ITEM_LIST(is_Catalog, ItemIds, Expenditure_type, Property_ID, Department_ID, SupplierIDs, CatalogIDs, Catalog_Item_Detail_ID, AddItemButtonID, AMRID)
     End Function
 
+    Public Function GetPRSuspendedName(ByVal Property_ID As Integer, ByVal Transaction_ID As String) As Result
+
+        Return AMRDO.GetPRSuspendedName(Property_ID, Transaction_ID)
+
+    End Function
+
     Public Function Getprtypeselection(ByVal RequiredForDate As DateTime) As Result
         Return AMRDO.Getprtypeselection(RequiredForDate)
     End Function

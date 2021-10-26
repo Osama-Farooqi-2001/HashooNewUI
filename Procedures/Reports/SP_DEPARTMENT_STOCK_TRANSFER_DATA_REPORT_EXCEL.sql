@@ -34,7 +34,8 @@ CREATE PROCEDURE [dbo].[SP_DEPARTMENT_STOCK_TRANSFER_DATA_REPORT_EXCEL]
 	   ,	  @Closed							INT
 	   ,	  @FromCostCentre_ID				INT
 	   ,	  @ToCostCentre_ID					INT
-	   ,	  @MajorGroupCategory_ID			INT	   
+	   ,	  @MajorGroupCategory_ID			INT	 
+	   ,	  @Store_ID							INT	   
 
 AS
 BEGIN
@@ -78,6 +79,27 @@ BEGIN
 								AND ISM.Department_ID = @ToCostCentre_ID
 								GROUP BY SCM.Category_ID
 					),
+
+					StoreReturn AS
+							  (
+									SELECT
+									SUM(Quantity) AS StoreReturnQty
+								,	RD.Item_ID
+								,	SUM(Quantity * Unit_Price) AS TotalStoreReturn
+									FROM RECEIPT_DETAIL RD
+									LEFT JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
+									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID
+									WHERE 1=1
+									AND (RM.DocumentTR_ID = 'Store Return')									
+									AND (RM.Origin_Type = 'D')
+									AND (RM.Is_Active = 1)
+									AND (RM.Origin_ID = @ToCostCentre_ID)
+									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
+									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')								
+									AND (CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+									GROUP BY RD.Item_ID
+
+							  ),
 
 					Issued_Qty AS (
 
@@ -153,16 +175,16 @@ BEGIN
 							,	'' AS 'Item/Article Name'
 							,	CAST(ISNULL(OSQ.Stock_Quantity,0.00) AS DECIMAL(18,2)) AS 'Opening Stock Quantity'
 							,	CAST(ISNULL(OSQ.OS_Total_Value,0.00) AS DECIMAL(18,2)) AS 'Opening Stock Total Value'
-							,	CAST(ISNULL(IQ.Issue_Quantity,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Quantity'
-							,	CAST(ISNULL(IQ.TotalIssueValue,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Total Value'
+							,	CAST(ISNULL(IQ.Issue_Quantity,0.00) - ISNULL(ST.StoreReturnQty,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Quantity'
+							,	CAST(ISNULL(IQ.TotalIssueValue,0.00) - ISNULL(ST.TotalStoreReturn,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Total Value'
 							,	CAST(ISNULL(TBD.Issue_Quantity,0.00) AS DECIMAL(18,2)) AS 'Transfer By Department Quantity'
 							,	CAST(ISNULL(TBD.TotalIssueValue,0.00) AS DECIMAL(18,2)) AS 'Transfer By Department Total Value'
-							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) AS 'Receiving Quantity'
-							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2)) AS 'Receiving Total Value'
+							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) - ISNULL(ST.StoreReturnQty,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) AS 'Receiving Quantity'
+							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) - ISNULL(ST.TotalStoreReturn,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2)) AS 'Receiving Total Value'
 							,	CAST(ISNULL(CSQ.TotalClosingStockValue,0.00) AS DECIMAL(18,2)) AS 'Closing Stock Quantity'
 							,	CAST(ISNULL(CSQ.TotalClosingStockTotalValue,0.00) AS DECIMAL(18,2)) AS 'Closing Stock Total Value'
-							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) - CAST(ISNULL(CSQ.TotalClosingStockValue,0.00) AS DECIMAL(18,2)) AS 'Consumed Quantity'
-							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2))	- CAST(ISNULL(CSQ.TotalClosingStockTotalValue,0.00)	AS DECIMAL(18,2)) AS 'Cost Of Goods Sold'
+							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) - ISNULL(ST.StoreReturnQty,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) - CAST(ISNULL(CSQ.TotalClosingStockValue,0.00) AS DECIMAL(18,2)) AS 'Consumed Quantity'
+							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) - ISNULL(ST.TotalStoreReturn,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2))	- CAST(ISNULL(CSQ.TotalClosingStockTotalValue,0.00)	AS DECIMAL(18,2)) AS 'Cost Of Goods Sold'
 								FROM INVENTORY_setup_item_master ISM
 
 								INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = ISM.Category_ID
@@ -173,7 +195,7 @@ BEGIN
 								LEFT JOIN TransferByDepartment TBD ON TBD.Category_ID = SCM.Category_ID
 								INNER JOIN ISSUE_DETAIL ID ON ID.Item_ID = ISM.Item_ID
 								INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = ID.Transaction_ID
-
+								LEFT JOIN StoreReturn ST ON ST.Item_ID = ISM.Item_ID
 								WHERE 1=1
 
 								AND IM.Is_Active = 1 
@@ -213,6 +235,27 @@ BEGIN
 								AND ISM.Department_ID = @ToCostCentre_ID
 								GROUP BY SCM.Category_ID,CM.Category_ID
 					),
+
+					StoreReturn AS
+							  (
+									SELECT
+									SUM(Quantity) AS StoreReturnQty
+								,	RD.Item_ID
+								,	SUM(Quantity * Unit_Price) AS TotalStoreReturn
+									FROM RECEIPT_DETAIL RD
+									LEFT JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
+									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID
+									WHERE 1=1
+									AND (RM.DocumentTR_ID = 'Store Return')									
+									AND (RM.Origin_Type = 'D')
+									AND (RM.Is_Active = 1)
+									AND (RM.Origin_ID = @ToCostCentre_ID)
+									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
+									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')								
+									AND (CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+									GROUP BY RD.Item_ID
+
+							  ),
 
 					Issued_Qty AS (
 
@@ -290,16 +333,16 @@ BEGIN
 							,	'' AS 'Item/Article Name'
 							,	CAST(ISNULL(OSQ.Stock_Quantity,0.00) AS DECIMAL(18,2)) AS 'Opening Stock Quantity'
 							,	CAST(ISNULL(OSQ.OS_Total_Value,0.00) AS DECIMAL(18,2)) AS 'Opening Stock Total Value'
-							,	CAST(ISNULL(IQ.Issue_Quantity,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Quantity'
-							,	CAST(ISNULL(IQ.TotalIssueValue,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Total Value'
+							,	CAST(ISNULL(IQ.Issue_Quantity,0.00) - ISNULL(ST.StoreReturnQty,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Quantity'
+							,	CAST(ISNULL(IQ.TotalIssueValue,0.00) - ISNULL(ST.TotalStoreReturn,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Total Value'
 							,	CAST(ISNULL(TBD.Issue_Quantity,0.00) AS DECIMAL(18,2)) AS 'Transfer By Department Quantity'
 							,	CAST(ISNULL(TBD.TotalIssueValue,0.00) AS DECIMAL(18,2)) AS 'Transfer By Department Total Value'
-							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) AS 'Receiving Quantity'
-							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2)) AS 'Receiving Total Value'
+							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) - ISNULL(ST.StoreReturnQty,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) AS 'Receiving Quantity'
+							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) - ISNULL(ST.TotalStoreReturn,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2)) AS 'Receiving Total Value'
 							,	CAST(ISNULL(CSQ.TotalClosingStockValue,0.00) AS DECIMAL(18,2)) AS 'Closing Stock Quantity'
 							,	CAST(ISNULL(CSQ.TotalClosingStockTotalValue,0.00) AS DECIMAL(18,2)) AS 'Closing Stock Total Value'
-							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) - CAST(ISNULL(CSQ.TotalClosingStockValue,0.00) AS DECIMAL(18,2)) AS 'Consumed Quantity'
-							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2))	- CAST(ISNULL(CSQ.TotalClosingStockTotalValue,0.00)	AS DECIMAL(18,2)) AS 'Cost Of Goods Sold'
+							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) - ISNULL(ST.StoreReturnQty,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) - CAST(ISNULL(CSQ.TotalClosingStockValue,0.00) AS DECIMAL(18,2)) AS 'Consumed Quantity'
+							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) - ISNULL(ST.TotalStoreReturn,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2))	- CAST(ISNULL(CSQ.TotalClosingStockTotalValue,0.00)	AS DECIMAL(18,2)) AS 'Cost Of Goods Sold'
 								FROM INVENTORY_setup_item_master ISM
 
 								INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = ISM.Category_ID
@@ -310,6 +353,7 @@ BEGIN
 								LEFT JOIN TransferByDepartment TBD ON TBD.Item_Group = CM.Category_ID
 								INNER JOIN ISSUE_DETAIL ID ON ID.Item_ID = ISM.Item_ID
 								INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = ID.Transaction_ID
+								LEFT JOIN StoreReturn ST ON ST.Item_ID = ISM.Item_ID
 								WHERE 1=1
 
 								AND IM.Is_Active = 1 
@@ -345,6 +389,27 @@ BEGIN
 								AND ISM.Department_ID = @ToCostCentre_ID
 								GROUP BY ISD.Item_ID
 					),
+
+					StoreReturn AS
+							  (
+									SELECT
+									SUM(Quantity) AS StoreReturnQty
+								,	RD.Item_ID
+								,	SUM(Quantity * Unit_Price) AS TotalStoreReturn
+									FROM RECEIPT_DETAIL RD
+									LEFT JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
+									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID
+									WHERE 1=1
+									AND (RM.DocumentTR_ID = 'Store Return')									
+									AND (RM.Origin_Type = 'D')
+									AND (RM.Is_Active = 1)
+									AND (RM.Origin_ID = @ToCostCentre_ID)
+									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
+									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')								
+									AND (CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+									GROUP BY RD.Item_ID
+
+							  ),
 
 					Issued_Qty AS (
 
@@ -414,16 +479,16 @@ BEGIN
 							,	ISM.Name AS 'Item/Article Name'
 							,	CAST(ISNULL(OSQ.Stock_Quantity,0.00) AS DECIMAL(18,2)) AS 'Opening Stock Quantity'
 							,	CAST(ISNULL(OSQ.OS_Total_Value,0.00) AS DECIMAL(18,2)) AS 'Opening Stock Total Value'
-							,	CAST(ISNULL(IQ.Issue_Quantity,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Quantity'
-							,	CAST(ISNULL(IQ.TotalIssueValue,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Total Value'
+							,	CAST(ISNULL(IQ.Issue_Quantity,0.00) - ISNULL(ST.StoreReturnQty,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Quantity'
+							,	CAST(ISNULL(IQ.TotalIssueValue,0.00) - ISNULL(ST.TotalStoreReturn,0.00) AS DECIMAL(18,2)) AS 'Transfer By Store Total Value'
 							,	CAST(ISNULL(TBD.Issue_Quantity,0.00) AS DECIMAL(18,2)) AS 'Transfer By Department Quantity'
 							,	CAST(ISNULL(TBD.TotalIssueValue,0.00) AS DECIMAL(18,2)) AS 'Transfer By Department Total Value'
-							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) AS 'Receiving Quantity'
-							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2)) AS 'Receiving Total Value'
+							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) - ISNULL(ST.StoreReturnQty,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) AS 'Receiving Quantity'
+							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) - ISNULL(ST.TotalStoreReturn,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2)) AS 'Receiving Total Value'
 							,	CAST(ISNULL(CSQ.TotalClosingStockValue,0.00) AS DECIMAL(18,2)) AS 'Closing Stock Quantity'
 							,	CAST(ISNULL(CSQ.TotalClosingStockTotalValue,0.00) AS DECIMAL(18,2)) AS 'Closing Stock Total Value'
-							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) - CAST(ISNULL(CSQ.TotalClosingStockValue,0.00) AS DECIMAL(18,2)) AS 'Consumed Quantity'
-							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2))	- CAST(ISNULL(CSQ.TotalClosingStockTotalValue,0.00)	AS DECIMAL(18,2)) AS 'Cost Of Goods Sold'
+							,	CAST((ISNULL(OSQ.Stock_Quantity,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.Issue_Quantity,0.00)) - ISNULL(ST.StoreReturnQty,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.Issue_Quantity,0.00)) AS DECIMAL(18,2)) - CAST(ISNULL(CSQ.TotalClosingStockValue,0.00) AS DECIMAL(18,2)) AS 'Consumed Quantity'
+							,	CAST((ISNULL(OSQ.OS_Total_Value,0.00)) AS DECIMAL(18,2)) + CAST((ISNULL(IQ.TotalIssueValue,0.00)) - ISNULL(ST.TotalStoreReturn,0.00) AS DECIMAL(18,2)) + CAST((ISNULL(TBD.TotalIssueValue,0.00)) AS DECIMAL(18,2))	- CAST(ISNULL(CSQ.TotalClosingStockTotalValue,0.00)	AS DECIMAL(18,2)) AS 'Cost Of Goods Sold'
 							 
 								FROM INVENTORY_setup_item_master ISM
 
@@ -435,6 +500,7 @@ BEGIN
 								LEFT JOIN TransferByDepartment TBD ON TBD.Item_ID = ISM.Item_ID
 								INNER JOIN ISSUE_DETAIL ID ON ID.Item_ID = ISM.Item_ID
 								INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = ID.Transaction_ID
+								LEFT JOIN StoreReturn ST ON ST.Item_ID = ISM.Item_ID
 								WHERE 1=1
 
 								AND IM.Is_Active = 1 

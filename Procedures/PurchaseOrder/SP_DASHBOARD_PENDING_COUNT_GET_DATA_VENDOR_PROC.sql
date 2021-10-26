@@ -217,3 +217,34 @@ SELECT
 									GROUP BY Transaction_ID) 
 			AND (STIM.Approved3_By_ID IS NULL OR STIM.Approved3_By_ID = '')
 			AND (STIM.Closed_By_ID IS NULL OR STIM.Closed_By_ID = '')
+
+UNION ALL
+				 
+SELECT 
+	22 AS SNO
+,	390 AS Form_ID
+,	'Master Catalogue' AS 'Transaction_Name'
+,	COUNT(DISTINCT BOM.BPO_ID) AS 'Count'
+,	'Transactions List' AS Module
+,	'~/Procurement/Transaction/MasterCatalogueList.aspx' AS URL
+,	dbo.GET_TRANSACTION_NEXTLEVEL_COUNT_FOR_VENDOR('Master Catalogue',@User_ID) AS 'Pending_Next_Level_Action'
+,	'View' AS 'Status'
+
+	From BLANKET_PURCHASE_ORDER_MASTER BOM
+	INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO AS SA ON SA.Transaction_ID = BOM.BPO_ID
+	INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOD ON BPOD.BPO_ID = BOM.BPO_ID
+
+	WHERE 1=1
+	AND	(BOM.Is_Active <> 0) 
+	AND SA.Form_ID = 390
+	AND SA.Sent_To_Type = 'S'
+	AND ISNULL(BOM.Supplier_Acceptance,0) = 0
+	AND SA.Sent_To = @SupplierID
+	AND SA.System_Activity_ID = (			
+											SELECT MAX(System_Activity_ID) 
+											FROM dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO	SAM									
+											WHERE BOM.BPO_ID= Transaction_ID							
+											AND Form_ID=390											
+											AND SAM.Sent_To_Type = 'S'
+											GROUP BY Transaction_ID
+								) 

@@ -201,21 +201,21 @@
                             </div>
                         </td>
 
-                        <td class="tdRight">Required Date <span class="error">*</span> 
+                        <td class="tdRight">Required Date <span class="error">*</span>
                         </td>
                         <td>
                             <asp:UpdatePanel ID="upRequriedDate" runat="server">
                                 <ContentTemplate>
-                                    <asp:TextBox ID="txtMaterialRequiredDate" runat="server" AutoPostBack="true"  SkinID="small-textbox" OnTextChanged="txtMaterialRequiredDate_TextChanged"></asp:TextBox>
+                                    <asp:TextBox ID="txtMaterialRequiredDate" runat="server" AutoPostBack="true" SkinID="small-textbox" OnTextChanged="txtMaterialRequiredDate_TextChanged"></asp:TextBox>
                                     <asp:CalendarExtender ID="txtMaterialRequiredDate_CalendarExtender" Format="dd/MM/yyyy" OnClientDateSelectionChanged="checkDate"
                                         runat="server" Enabled="True" TargetControlID="txtMaterialRequiredDate" PopupButtonID="imgMaterialRequiredDate">
                                     </asp:CalendarExtender>
-                                    
 
-                                    <asp:Image ID="imgMaterialRequiredDate" runat="server"  ImageUrl="~/App_Themes/Main/img/Calender.png" />
+
+                                    <asp:Image ID="imgMaterialRequiredDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
                                     <asp:RegularExpressionValidator ID="revMaterialRequiredDate" runat="server" ControlToValidate="txtMaterialRequiredDate" ErrorMessage="Please Enter a valid date in the format (dd/mm/yyyy)" ValidationGroup="Save" ValidationExpression="(((0|1)[0-9]|2[0-9]|3[0-1])\/(0[1-9]|1[0-2])\/((19|20)\d\d))$"></asp:RegularExpressionValidator>
                                     <asp:RequiredFieldValidator ID="rfvMaterialRequiredDate" runat="server" ControlToValidate="txtMaterialRequiredDate"
-                                ErrorMessage="Required Date is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
+                                        ErrorMessage="Required Date is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -489,7 +489,7 @@
                                             <table>
                                                 <tr>
                                                     <td>
-                                                        <asp:CheckBox ID="chkbx_MostFrequent" CssClass="MostFrequentCheckBox" runat="server" Text="Most frequently used item" AutoPostBack="true" OnCheckedChanged="chkbx_MostFrequent_CheckedChanged" />
+                                                        <asp:CheckBox ID="chkbx_MostFrequent" CssClass="MostFrequentCheckBox" runat="server" Text="Most frequently used items" AutoPostBack="true" OnCheckedChanged="chkbx_MostFrequent_CheckedChanged" />
                                                     </td>
                                                     <td>
                                                         <asp:Label ID="lblmdynamicChanges" runat="server" CssClass="dynamicname"></asp:Label>
@@ -826,6 +826,18 @@
                                                         CausesValidation="false"></asp:LinkButton>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
+
+                                            <asp:TemplateField>
+                                                <ItemTemplate>
+                                                    <div style="display: none">
+                                                        <table>
+                                                            <asp:Label ID="Catalog_ID" Text='<%# Eval("Catalog_ID")%>' runat="server"></asp:Label>
+                                                            <asp:Label ID="Catalog_Item_Detail_ID" Text='<%# Eval("Catalog_Item_Detail_ID")%>' runat="server"></asp:Label>
+                                                        </table>
+                                                    </div>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+
                                         </Columns>
                                     </asp:GridView>
                                 </ContentTemplate>
@@ -1561,7 +1573,7 @@
 
             var CheckInDateCalendarExtender = $find("CheckIndateExtender");
             if (sender._selectedDate < CheckInDateCalendarExtender.get_selectedDate()) {
-                alert("You cannot select a Required Date earlier than Date!");
+                alert("You cannot select a Required Date earlier than Date.");
                 sender._selectedDate = CheckInDateCalendarExtender.get_selectedDate();
                 sender._textbox.set_Value(sender._selectedDate.format(sender._format))
             }

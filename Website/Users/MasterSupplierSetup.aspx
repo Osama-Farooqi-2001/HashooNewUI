@@ -282,8 +282,6 @@
                             <asp:ListItem Value="F">Foriegn</asp:ListItem>
                             <asp:ListItem Value="L">Local</asp:ListItem>
                         </asp:DropDownList>
-                        <asp:CustomValidator ID="cvalsuppliertype" runat="server" ControlToValidate="ddlSupplierType"
-                            Display="None" Text="*" ErrorMessage="C.N.I.C. No. or N.T. No. is required." ClientValidationFunction="checkcnic_ntrno"></asp:CustomValidator>
                     </td>
                 </tr>
                 <tr>
@@ -396,7 +394,7 @@
                         <asp:TextBox ID="txtPassword" TextMode="Password" runat="server" ValidationGroup="editmember" Height="28px"></asp:TextBox>
                         <asp:RegularExpressionValidator ID="rePwd" runat="server" ControlToValidate="txtPassword"
                             ValidationExpression="^(?=.{8,20}$)(?=.*[0-9])(?=.*[a-zA-Z]).*" Display="Dynamic"
-                            CssClass="error" ErrorMessage="New Password must have alpha-numeric characters and minimum 8 letters!"
+                            CssClass="error" ErrorMessage="New Password must have alpha-numeric characters and minimum 8 letters."
                             Text="*" />
                         <asp:RequiredFieldValidator ID="rfvPassword" runat="server" ControlToValidate="txtPassword" ValidationGroup="Save"
                             ErrorMessage="Password is required." CssClass="error" Display="Dynamic" EnableClientScript="true"></asp:RequiredFieldValidator>
@@ -416,6 +414,7 @@
                             ErrorMessage="Confirm Password is required." CssClass="error" Display="Dynamic" EnableClientScript="true"></asp:RequiredFieldValidator>
                     </td>
                 </tr>
+
                 <tr>
                     <td colspan="8">
                         <div id="dvSupplierDetails" runat="server">
@@ -582,6 +581,206 @@
                         </div>
                     </td>
                 </tr>
+
+                <table style="margin-left: 15px;">
+                    <tr>
+
+                        <td class="tdRight">Supplier Name
+                        </td>
+                        <td class="tdLeft">
+                            <asp:TextBox ID="txtFind" runat="server"></asp:TextBox>
+
+                        </td>
+                        <td class="tdRight">Supplier Group
+                        </td>
+
+                        <td class="tdLeft">
+                            <asp:DropDownList SkinID="WithOutJquery" ID="SearchFilterSupplierGroup" runat="server">
+                            </asp:DropDownList>
+                        </td>
+                        <td class="tdLeft">
+                            <asp:Button ID="btnFind" AccessKey="F" runat="server" CssClass="button" Text="View"
+                                OnClick="btnFind_Click" CausesValidation="false"></asp:Button>
+                        </td>
+                    </tr>
+                </table>
+                <br />
+                <asp:SqlDataSource ID="SDSProfile" runat="server" ConnectionString="<%$ ConnectionStrings:MembershipConnectionString %>"
+                    SelectCommand="select * aspnet_CustomProfile ">
+                    <DeleteParameters>
+                        <asp:Parameter Name="username" />
+                    </DeleteParameters>
+                </asp:SqlDataSource>
+
+                <div class="gridscroll">
+                    <asp:GridView ID="GridView1" SkinID="WithOutPaging" runat="server" DataKeyNames="Supplier_ID"
+                        AutoGenerateColumns="False" EmptyDataText="No Data Found!" HtmlEncode="false">
+                        <Columns>
+                            <asp:TemplateField>
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="btnEdit" runat="server" CommandName="Select" Text="Select" CausesValidation="false"></asp:LinkButton>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField HeaderText="ID" DataField="Supplier_ID" />
+                            <asp:BoundField HeaderText="Supplier Code" DataField="Supplier_Code" NullDisplayText=" " HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Supplier Name" DataField="Supplier_Name" HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Contact Person 1" DataField="Contact_Person1" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Contact Person 2" DataField="Contact_Person2" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Designation" DataField="Designation" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="CNIC No." DataField="CNIC_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Address1" DataField="Address1" NullDisplayText=" " HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Address2" DataField="Address2" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Address3" DataField="Address3" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="City" DataField="City_Name" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Phone No." DataField="Phone_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Fax No." DataField="Fax_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Mobile No." DataField="Mobile_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Email" DataField="Email" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Postal Code" DataField="Postal_Code" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="URL" DataField="URL" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="NT No." DataField="NTR_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Sales Tax No." DataField="Sales_Tax_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Supplier Group" DataField="Business_Nature_Name" NullDisplayText=" " HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Supplier Type" DataField="Supplier_Type" />
+                            <asp:BoundField HeaderText="TE Certificate No" DataField="Tax_Exempt_Certificate_No" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="TE Expiry Date" DataField="Tax_Exempt_Expiry_Date" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Tax Exempt" DataField="Tax_Exempt" />
+                            <asp:BoundField HeaderText="COA Code" DataField="COA_ID" NullDisplayText=" " HtmlEncode="false" />
+                            <asp:BoundField HeaderText="Vendor Category" DataField="Vendor_Category_Name" />
+                            <asp:BoundField HeaderText="Vendor Type" DataField="Vendor_Type_Name" />
+                            <asp:BoundField HeaderText="Registration Status" DataField="Registration_Status_Name" />
+                            <asp:BoundField HeaderText="Validity Date" DataField="Validity_Date" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="User ID" DataField="User_ID" HtmlEncode="false" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Credit Term (Days)" DataField="CreaditDays" NullDisplayText=" " />
+                            <asp:BoundField HeaderText="Active" DataField="IsActive" />
+                            <asp:BoundField HeaderText="Supplier Logo" DataField="Supplier_logo" />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="CreditTermID" DataField="CreditTermID" NullDisplayText=" " />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Business_Nature_ID" DataField="Business_Nature_ID" NullDisplayText=" " />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Registration Status ID" DataField="Registration_Status_ID" HtmlEncode="false" NullDisplayText=" " />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="City ID" DataField="City_ID" />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Vendor Type ID" DataField="Vendor_Type_ID" HtmlEncode="false" NullDisplayText=" " />
+                            <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Vendor Category ID" DataField="Vendor_Category_ID" HtmlEncode="false" NullDisplayText=" " />
+
+                        </Columns>
+                    </asp:GridView>
+                </div>
+                <div style="margin-top: 20px; margin-bottom: 70px;" align="center">
+                    <asp:Button ID="btnFirst" runat="server" Text="First" CommandName="First" OnCommand="ChangePage"
+                        Visible="False" />
+                    <asp:Button ID="btnPrevious" runat="server" Text="Previous" CommandName="Previous"
+                        OnCommand="ChangePage" Visible="False" />
+                    <asp:Button ID="btnNext" runat="server" Text="Next" CommandName="Next" OnCommand="ChangePage"
+                        Visible="False" />
+                    <asp:Button ID="btnLast" runat="server" Text="Last" CommandName="Last" OnCommand="ChangePage"
+                        Visible="False" />
+                    <br />
+                    <br />
+                    <asp:Label ID="lblPageText1" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent" ForeColor="#3495D0"> Page </asp:Label>
+                    <asp:Label ID="lblCurrentPage" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent" ForeColor="#5c5c5c"></asp:Label>
+                    <asp:Label ID="lblPageText2" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent" ForeColor="#3495D0"> of </asp:Label>
+                    <asp:Label ID="lbltotalPages" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent" ForeColor="#5c5c5c"></asp:Label>
+                </div>
+
+                <tr>
+                    <td colspan="8">
+                        <div id="divDistributor" runat="server">
+
+                            <asp:CollapsiblePanelExtender ID="cpeDistributorDetails" runat="server" CollapseControlID="DistributorDetailsHeader" Collapsed="True"
+                                CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png" Enabled="True"
+                                ExpandControlID="DistributorDetailsHeader" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
+                                ImageControlID="imgDistributor" TargetControlID="DistributorDetailsBody">
+                            </asp:CollapsiblePanelExtender>
+
+                            <asp:Panel ID="DistributorDetailsHeader" runat="server" CssClass="collapsible-header">
+                                <p class="p" style="cursor: pointer;">
+                                    <asp:Image ID="imgDistributor" runat="server" ImageAlign="AbsMiddle" />
+                                    Distributor Details
+                                        <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
+                                </p>
+                            </asp:Panel>
+
+                            <asp:Panel ID="DistributorDetailsBody" runat="server" CssClass="tbl-content-cms">
+
+                                <table cellpadding="0" cellspacing="0" width="100%" border="0">
+                                    <tr>
+                                        <td style="padding-left: 228px;">
+                                            <asp:HiddenField ID="hdnDistributorSearch" runat="server" />
+                                            <asp:Label ID="lblAddDistributor" Style="padding-left: 20px; padding-right: 8px;" runat="server" Text="Add Distributor"></asp:Label>
+
+                                            <asp:TextBox ID="txtDistributorSearch" placeholder="Search by Distributor Name" runat="server" Width="500px"></asp:TextBox>
+                                            <asp:Button ID="btnSearchDistributor" runat="server" CssClass="button" OnClick="btnSearchItem_Click" Text="Add Distributor" />
+                                            <asp:AutoCompleteExtender ID="aceDsitrubutorSearch" runat="server" ServiceMethod="GetDistrubutorsName"
+                                                TargetControlID="txtDistributorSearch" CompletionListElementID="DivDistributorSearch" CompletionInterval="0"
+                                                EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                                CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                                                CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedDistributorCode">
+                                            </asp:AutoCompleteExtender>
+                                            <div id="DivDistributorSearch">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <br />
+                                <br />
+
+                                <asp:UpdatePanel ID="UpdatePanel4" runat="server">
+                                    <ContentTemplate>
+
+                                        <asp:GridView ID="gvDistributor" runat="server" Width="100%" AutoGenerateSelectButton="false"
+                                            AutoGenerateColumns="false" OnRowDeleting="gvDistributor_RowDeleting" EnableViewState="true"
+                                            ShowFooter="True">
+
+                                            <Columns>
+
+                                                <asp:TemplateField>
+                                                    <ItemTemplate>
+                                                        <asp:LinkButton ID="btnDel" runat="server" Text="Delete" CausesValidation="false" CommandName="Delete"></asp:LinkButton>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+
+                                                <asp:TemplateField HeaderText="Distributor ID">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblDistributorID" runat="server" Text='<%#Eval("Distributor_ID")%>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+
+                                                <asp:TemplateField HeaderText="Distributor Name">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblDistributorName" runat="server" Text='<%#Eval("Distributor_Name")%>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+
+                                                <asp:TemplateField HeaderText="Phone No.">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblPhoneNumber" runat="server" Text='<%#Eval("Phone")%>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+
+                                                <asp:TemplateField HeaderText="Contact Person">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblContactPerson" runat="server" Text='<%#Eval("Contact_Person")%>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+
+                                                <asp:TemplateField HeaderText="Address">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblAddress" runat="server" Text='<%#Eval("Address")%>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+
+                                            </Columns>
+                                        </asp:GridView>
+                                    </ContentTemplate>
+                                </asp:UpdatePanel>
+                            </asp:Panel>
+                        </div>
+                    </td>
+                </tr>
                 <tr>
                     <td class="tdCenter" colspan="4">
                         <asp:ValidationSummary ID="vs" runat="server" CssClass="error" ShowMessageBox="False"></asp:ValidationSummary>
@@ -601,120 +800,20 @@
                     </td>
                 </tr>
             </table>
-            <table style="margin-left: 15px;">
-                <tr>
 
-                    <td class="tdRight">Supplier Name
-                    </td>
-                    <td class="tdLeft">
-                        <asp:TextBox ID="txtFind" runat="server"></asp:TextBox>
 
-                    </td>
-                    <td class="tdRight">Supplier Group
-                    </td>
+            <script type="text/javascript" language="javascript">
 
-                    <td class="tdLeft">
-                        <asp:DropDownList SkinID="WithOutJquery" ID="SearchFilterSupplierGroup" runat="server">
-                        </asp:DropDownList>
-                    </td>
-                    <td class="tdLeft">
-                        <asp:Button ID="btnFind" AccessKey="F" runat="server" CssClass="button" Text="View"
-                            OnClick="btnFind_Click" CausesValidation="false"></asp:Button>
-                    </td>
-                </tr>
-            </table>
-            <br />
-            <asp:SqlDataSource ID="SDSProfile" runat="server" ConnectionString="<%$ ConnectionStrings:MembershipConnectionString %>"
-                SelectCommand="select * aspnet_CustomProfile ">
-                <DeleteParameters>
-                    <asp:Parameter Name="username" />
-                </DeleteParameters>
-            </asp:SqlDataSource>
+                //function DisplayAccountWindow() {
+                //    var QueryString;
+                //    //Initialization of Query String
+                //    QueryString = new String("../EFinancials/Setups/ChartOfAccountSearch.aspx?");
+                //    QueryString = QueryString + "formname=ctl00$BodyContentPlaceHolder$txtAccountCode";
+                //    QueryString = QueryString + "&AccountName=ctl00$BodyContentPlaceHolder$txtCOAName";
+                //    window.open(QueryString.toString(), '', 'left=215,top=190,height=500,width=550,resizable=no,scrollbars,status=1');
+                //}
 
-            <div class="gridscroll">
-                <asp:GridView ID="GridView1" SkinID="WithOutPaging" runat="server" DataKeyNames="Supplier_ID"
-                    AutoGenerateColumns="False" EmptyDataText="No Data Found!" HtmlEncode="false">
-                    <Columns>
-                        <asp:TemplateField>
-                            <ItemTemplate>
-                                <asp:LinkButton ID="btnEdit" runat="server" CommandName="Select" Text="Select" CausesValidation="false"></asp:LinkButton>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-                        <asp:BoundField HeaderText="ID" DataField="Supplier_ID" />
-                        <asp:BoundField HeaderText="Supplier Code" DataField="Supplier_Code" NullDisplayText=" " HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Supplier Name" DataField="Supplier_Name" HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Contact Person 1" DataField="Contact_Person1" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Contact Person 2" DataField="Contact_Person2" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Designation" DataField="Designation" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="CNIC No." DataField="CNIC_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Address1" DataField="Address1" NullDisplayText=" " HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Address2" DataField="Address2" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Address3" DataField="Address3" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="City" DataField="City_Name" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Phone No." DataField="Phone_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Fax No." DataField="Fax_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Mobile No." DataField="Mobile_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Email" DataField="Email" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Postal Code" DataField="Postal_Code" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="URL" DataField="URL" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="NT No." DataField="NTR_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Sales Tax No." DataField="Sales_Tax_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Supplier Group" DataField="Business_Nature_Name" NullDisplayText=" " HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Supplier Type" DataField="Supplier_Type" />
-                        <asp:BoundField HeaderText="TE Certificate No" DataField="Tax_Exempt_Certificate_No" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="TE Expiry Date" DataField="Tax_Exempt_Expiry_Date" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Tax Exempt" DataField="Tax_Exempt" />
-                        <asp:BoundField HeaderText="COA Code" DataField="COA_ID" NullDisplayText=" " HtmlEncode="false" />
-                        <asp:BoundField HeaderText="Vendor Category" DataField="Vendor_Category_Name" />
-                        <asp:BoundField HeaderText="Vendor Type" DataField="Vendor_Type_Name" />
-                        <asp:BoundField HeaderText="Registration Status" DataField="Registration_Status_Name" />
-                        <asp:BoundField HeaderText="Validity Date" DataField="Validity_Date" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="User ID" DataField="User_ID" HtmlEncode="false" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Credit Term (Days)" DataField="CreaditDays" NullDisplayText=" " />
-                        <asp:BoundField HeaderText="Active" DataField="IsActive" />
-                        <asp:BoundField HeaderText="Supplier Logo" DataField="Supplier_logo" />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="CreditTermID" DataField="CreditTermID" NullDisplayText=" " />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Business_Nature_ID" DataField="Business_Nature_ID" NullDisplayText=" " />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Registration Status ID" DataField="Registration_Status_ID" HtmlEncode="false" NullDisplayText=" " />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="City ID" DataField="City_ID" />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Vendor Type ID" DataField="Vendor_Type_ID" HtmlEncode="false" NullDisplayText=" " />
-                        <asp:BoundField ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" HeaderText="Vendor Category ID" DataField="Vendor_Category_ID" HtmlEncode="false" NullDisplayText=" " />
-
-                    </Columns>
-                </asp:GridView>
-            </div>
-            <div style="margin-top: 20px; margin-bottom: 70px;" align="center">
-                <asp:Button ID="btnFirst" runat="server" Text="First" CommandName="First" OnCommand="ChangePage"
-                    Visible="False" />
-                <asp:Button ID="btnPrevious" runat="server" Text="Previous" CommandName="Previous"
-                    OnCommand="ChangePage" Visible="False" />
-                <asp:Button ID="btnNext" runat="server" Text="Next" CommandName="Next" OnCommand="ChangePage"
-                    Visible="False" />
-                <asp:Button ID="btnLast" runat="server" Text="Last" CommandName="Last" OnCommand="ChangePage"
-                    Visible="False" />
-                <br />
-                <br />
-                <asp:Label ID="lblPageText1" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
-                    BorderColor="Transparent" ForeColor="#3495D0"> Page </asp:Label>
-                <asp:Label ID="lblCurrentPage" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
-                    BorderColor="Transparent" ForeColor="#5c5c5c"></asp:Label>
-                <asp:Label ID="lblPageText2" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
-                    BorderColor="Transparent" ForeColor="#3495D0"> of </asp:Label>
-                <asp:Label ID="lbltotalPages" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
-                    BorderColor="Transparent" ForeColor="#5c5c5c"></asp:Label>
-            </div>
-
-            <script language="javascript">
-                function DisplayAccountWindow() {
-                    var QueryString;
-                    //Initialization of Query String
-                    QueryString = new String("../EFinancials/Setups/ChartOfAccountSearch.aspx?");
-                    QueryString = QueryString + "formname=ctl00$BodyContentPlaceHolder$txtAccountCode";
-                    QueryString = QueryString + "&AccountName=ctl00$BodyContentPlaceHolder$txtCOAName";
-                    window.open(QueryString.toString(), '', 'left=215,top=190,height=500,width=550,resizable=no,scrollbars,status=1');
-                }
-
-                function checkcnic_ntrno(sender, args) {
+                <%--                function checkcnic_ntrno(sender, args) {
                     suppliertype = $('#<%=ddlSupplierType.ClientID %>').val();
 
 
@@ -736,123 +835,138 @@
                     if (key == 8 || key == 46)
                         return false;
 
-                }
+                }--%>
 
             </script>
-            <script type="text/javascript" language="javascript">
-                var prm = Sys.WebForms.PageRequestManager.getInstance();
-                prm.add_initializeRequest(InitializeRequest);
-                prm.add_endRequest(EndRequest);
-                var typeWatchOptions = {
-                    callback: function () { checkUsernameAvailability(); },
-                    wait: 750,
-                    highlight: true,
-                    captureLength: 3
-                }
-                //Watch for when typing is finished in the username field.
-                $("[id$=User_IDTextBox]").typeWatch(typeWatchOptions);
-                //When a user is typing in the username field, we don't want the availability status to show.
-                $("[id$=User_IDTextBox]").keypress(function (e) {
-                    var key = e.which;
-                    if (e.which != 0) {
-                        $("[id$=lblstatus]").text('');
 
-                    }
-                    if ($("[id$=User_IDTextBox]").val() == '') {
-                        $("[id$=lblstatus]").text('');
-                    }
-                });
+            <script type="text/javascript">
 
+                //var prm = Sys.WebForms.PageRequestManager.getInstance();
+                //prm.add_initializeRequest(InitializeRequest);
+                //prm.add_endRequest(EndRequest);
+                //var typeWatchOptions = {
+                //    callback: function () { checkUsernameAvailability(); },
+                //    wait: 750,
+                //    highlight: true,
+                //    captureLength: 3
+                //}
+                ////Watch for when typing is finished in the username field.
+                //$("[id$=User_IDTextBox]").typeWatch(typeWatchOptions);
+                ////When a user is typing in the username field, we don't want the availability status to show.
+                //$("[id$=User_IDTextBox]").keypress(function (e) {
+                //    var key = e.which;
+                //    if (e.which != 0) {
+                //        $("[id$=lblstatus]").text('');
 
-
-                function EndRequest(sender, args) {
-
-                    var typeWatchOptions = {
-                        callback: function () { checkUsernameAvailability(); },
-                        wait: 750,
-                        highlight: true,
-                        captureLength: 3
-                    }
-                    //Watch for when typing is finished in the username field.
-                    $("[id$=User_IDTextBox]").typeWatch(typeWatchOptions);
-                    //When a user is typing in the username field, we don't want the availability status to show.
-                    $("[id$=User_IDTextBox]").keypress(function (e) {
-                        var key = e.which;
-                        if (e.which != 0) {
-                            $("[id$=lblstatus]").text('');
-                        }
-                        if ($("[id$=User_IDTextBox]").val() == '') {
-                            $("[id$=lblstatus]").text('');
-                        }
-                    });
-                }
+                //    }
+                //    if ($("[id$=User_IDTextBox]").val() == '') {
+                //        $("[id$=lblstatus]").text('');
+                //    }
+                //});
 
 
-                //does the AJAX username lookup
-                function checkUsernameAvailability() {
-                    $("[id$=lblstatus]").text('Checking availability...');
 
-                    PageMethod("checkusernameavailability", ["strUserName", $("[id$=User_IDTextBox]").val()], AjaxSucceeded, AjaxFailed);
+                //function EndRequest(sender, args) {
 
-                }
+                //    var typeWatchOptions = {
+                //        callback: function () { checkUsernameAvailability(); },
+                //        wait: 750,
+                //        highlight: true,
+                //        captureLength: 3
+                //    }
+                //    //Watch for when typing is finished in the username field.
+                //    $("[id$=User_IDTextBox]").typeWatch(typeWatchOptions);
+                //    //When a user is typing in the username field, we don't want the availability status to show.
+                //    $("[id$=User_IDTextBox]").keypress(function (e) {
+                //        var key = e.which;
+                //        if (e.which != 0) {
+                //            $("[id$=lblstatus]").text('');
+                //        }
+                //        if ($("[id$=User_IDTextBox]").val() == '') {
+                //            $("[id$=lblstatus]").text('');
+                //        }
+                //    });
+                //}
 
-                function AjaxSucceeded(result) {
-                    if (result.d == 'True') {
-                        $("[id$=lblstatus]").html('<span class="available" style="display: inline; visibility: visible;">Available</span>');
-                    }
-                    else {
-                        $("[id$=lblstatus]").html('<span style="color: Red; visibility: visible; display: inline;" class="taken" >Already assigned!</span>');
-                    }
-                }
-                function AjaxFailed(request, error) {
-                    $("[id$=lblstatus]").text('fail: ' + error);
-                }
 
-                function PageMethod(fn, paramArray, successFn, errorFn) {
-                    var pagePath = window.location.pathname;
-                    var paramList = '';
-                    if (paramArray.length > 0) {
-                        for (var i = 0; i < paramArray.length; i += 2) {
-                            if (paramList.length > 0) paramList += ',';
-                            paramList += '"' + paramArray[i] + '":"' + paramArray[i + 1] + '"';
-                        }
-                    }
-                    paramList = '{' + paramList + '}';
-                    $.ajax({
-                        type: "POST",
-                        url: pagePath + "/" + fn,
-                        contentType: "application/json; charset=utf-8",
-                        data: paramList,
-                        dataType: "json",
-                        success: successFn,
-                        error: errorFn
-                    });
-                }
-                function CheckIP(sender, args) {
-                    var ip = $.trim($("[id$=ckbExternalLoginAllowed]").val());
-                    if ($("[id$=ckbExternalLoginAllowed]").is(":checked")) {
-                        // it is checked
-                    }
-                    else {
-                        var length = ip.length;
-                        if (length == 0) {
-                            args.IsValid = false;
-                            return;
-                        }
-                    }
-                    args.IsValid = true;
+                ////does the AJAX username lookup
+                //function checkUsernameAvailability() {
+                //    $("[id$=lblstatus]").text('Checking availability...');
+
+                //    PageMethod("checkusernameavailability", ["strUserName", $("[id$=User_IDTextBox]").val()], AjaxSucceeded, AjaxFailed);
+
+                //}
+
+                //function AjaxSucceeded(result) {
+                //    if (result.d == 'True') {
+                //        $("[id$=lblstatus]").html('<span class="available" style="display: inline; visibility: visible;">Available</span>');
+                //    }
+                //    else {
+                //        $("[id$=lblstatus]").html('<span style="color: Red; visibility: visible; display: inline;" class="taken" >Already assigned!</span>');
+                //    }
+                //}
+                //function AjaxFailed(request, error) {
+                //    $("[id$=lblstatus]").text('fail: ' + error);
+                //}
+
+                function SelectedDistributorCode(source, eventArgs) {
+                    debugger;
+                    var evalue = eventArgs.get_value();
+                    var DepCode = document.getElementById('<% = hdnDistributorSearch.ClientID%>');
+                    DepCode.value = evalue;
+
+                    var name = source._element.value.split(' | ');
+                    $("#hdnDistributorSearch").val(name[0].trim());
+                    DepCode.value = name[0].trim();
+                    console.log(DepCode);
+                    source._element.value = name[1].trim();
                 }
 
-                function unrevoke() {
-                    //alert('unrevoke');
-                    $("[id$=ckbRevokeRights]").attr('checked', false);
-                }
-                function unrevokestrict() {
-                    if ($("[id$=IsActiveCheckBox]").is(":checked")) {
-                        $("[id$=ckbRevokeRights]").attr('checked', false);
-                    }
+                //function PageMethod(fn, paramArray, successFn, errorFn) {
+                //    var pagePath = window.location.pathname;
+                //    var paramList = '';
+                //    if (paramArray.length > 0) {
+                //        for (var i = 0; i < paramArray.length; i += 2) {
+                //            if (paramList.length > 0) paramList += ',';
+                //            paramList += '"' + paramArray[i] + '":"' + paramArray[i + 1] + '"';
+                //        }
+                //    }
+                //    paramList = '{' + paramList + '}';
+                //    $.ajax({
+                //        type: "POST",
+                //        url: pagePath + "/" + fn,
+                //        contentType: "application/json; charset=utf-8",
+                //        data: paramList,
+                //        dataType: "json",
+                //        success: successFn,
+                //        error: errorFn
+                //    });
+                //}
+                //function CheckIP(sender, args) {
+                //    var ip = $.trim($("[id$=ckbExternalLoginAllowed]").val());
+                //    if ($("[id$=ckbExternalLoginAllowed]").is(":checked")) {
+                //        // it is checked
+                //    }
+                //    else {
+                //        var length = ip.length;
+                //        if (length == 0) {
+                //            args.IsValid = false;
+                //            return;
+                //        }
+                //    }
+                //    args.IsValid = true;
+                //}
 
-                }
+                //function unrevoke() {
+                //    //alert('unrevoke');
+                //    $("[id$=ckbRevokeRights]").attr('checked', false);
+                //}
+                //function unrevokestrict() {
+                //    if ($("[id$=IsActiveCheckBox]").is(":checked")) {
+                //        $("[id$=ckbRevokeRights]").attr('checked', false);
+                //    }
+
+                //}
 
             </script>
         </ContentTemplate>

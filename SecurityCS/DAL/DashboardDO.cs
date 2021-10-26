@@ -299,6 +299,27 @@ namespace SecurityCS.DAL
                 return rst;
             }
         }
+
+        public Result Get_BPO_List_MY_PENDING_BPO_FOR_SUPPLIER(string _UserID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+
+                objCommand.Parameters.Add("@UserID", SqlDbType.VarChar).Value = _UserID;
+
+                rst = objDataBase.FillDataSet("SP_DASHBOARD_BPO_LIST_MY_PENDING_BPO_FOR_SUPPLIER", objCommand);
+                return rst;
+
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
         
         #endregion
     }

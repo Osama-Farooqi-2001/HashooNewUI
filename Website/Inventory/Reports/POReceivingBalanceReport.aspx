@@ -23,10 +23,10 @@
                         </asp:DropDownList>
                     </td>
 
-                    <td class="tdRight">PO ID <span class="error">*  </span></td>
+                    <td class="tdRight">PO ID </td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtPOID" runat="server"></asp:TextBox>
-                        <asp:RequiredFieldValidator ID="rfvPOID" runat="server" ControlToValidate="txtPOID" ErrorMessage="PO ID is required."></asp:RequiredFieldValidator>
+                        <%--<asp:RequiredFieldValidator ID="rfvPOID" runat="server" ControlToValidate="txtPOID" ErrorMessage="PO ID is required."></asp:RequiredFieldValidator>--%>
                     </td>
                     
                     <td class="tdRight">Item / Article Name</td>
@@ -85,6 +85,7 @@
                 <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="100%" EmptyDataText="No Data Found!"
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
+                        <asp:BoundField DataField="Property" HeaderText="Property"></asp:BoundField>
                         <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="PO ID">
                             <ItemTemplate>
                                 <a href='<%# "/Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Edit&SentTo="+ User.Identity.Name +"&POID="+ DataBinder.Eval(Container.DataItem,"Purchase_Order_ID") %>'

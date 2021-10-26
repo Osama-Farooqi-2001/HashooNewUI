@@ -53,29 +53,44 @@ AND Form_Id = 352
 						SELECT @ToDate = '1/1/2999'
 					END 
 
-			;WITH DATA AS (SELECT DISTINCT
+			;WITH CTELastApprovedDate AS (
+
+					SELECT PO.Purchase_Order_ID, ISNULL(Approved5_Date,ISNULL(Approved4_Date,ISNULL(Approved3_Date,Approved2_Date))) AS LastApprovedDate
+					FROM PURCHASE_ORDER_MASTER PO
+					WHERE 1=1
+					AND Status_ID <> 3
+					AND (PO.Is_last_Approval = 1)
+					AND (PO.Branch_ID = @Property OR @Property = -1)
+					AND (CONVERT(DATE, PO.Prepared_Date) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate))
+					AND (PO.Is_Catalogue = @CatNonCat OR @CatNonCat = -1)
+
+					)
+
+			, DATA AS (		 SELECT DISTINCT
 							 SBM.Branch_Name
-							,Purchase_Order_ID
+							,SD.Purchase_Order_ID
 							,SD.Transaction_ID AS PO_ID
 							,sm.AMR_Type_Name PO_Type
 							,CASE WHEN SD.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END 'Catalogue/NonCatalogue'
-							,Prepared_By_ID
-							,Prepared_Date AS  PO_Date
-							,Approved1_By_ID
-							,Approved1_Date	
-							,Approved2_By_ID
-							,Approved2_Date	
-							,Approved3_By_ID
-							,Approved3_Date	
-							,Approved4_By_ID
-							,Approved4_Date	
-							,Approved5_By_ID
-							,Approved5_Date	
-							,DATEDIFF(DAY, Prepared_Date, Approved1_Date) AS First_Approval
-							,DATEDIFF(DAY, Approved1_Date, Approved2_Date) AS Second_Approval
-							,DATEDIFF(DAY, Approved2_Date, Approved3_Date) AS Third_Approval
-							,DATEDIFF(DAY, Approved3_Date, Approved4_Date) AS Fourth_Approval
-							,DATEDIFF(DAY, Approved4_Date, Approved5_Date) AS Fifth_Approval
+							,SD.Prepared_By_ID
+							,SD.Prepared_Date AS  PO_Date
+							,DATEDIFF(DAY,SD.Prepared_Date, LAPP.LastApprovedDate) AS [PO Life Cycle Days]
+							,DATEDIFF(DAY,AMR.Prepared_Date, LAPP.LastApprovedDate) AS [PR PO Life Cycle Days]
+							,SD.Approved1_By_ID
+							,SD.Approved1_Date	
+							,SD.Approved2_By_ID
+							,SD.Approved2_Date	
+							,SD.Approved3_By_ID
+							,SD.Approved3_Date	
+							,SD.Approved4_By_ID
+							,SD.Approved4_Date	
+							,SD.Approved5_By_ID
+							,SD.Approved5_Date								
+							,DATEDIFF(DAY, SD.Prepared_Date, SD.Approved1_Date)		AS First_Approval
+							,DATEDIFF(DAY, SD.Approved1_Date, SD.Approved2_Date)	AS Second_Approval
+							,DATEDIFF(DAY, SD.Approved2_Date, SD.Approved3_Date)	AS Third_Approval
+							,DATEDIFF(DAY, SD.Approved3_Date, SD.Approved4_Date)	AS Fourth_Approval
+							,DATEDIFF(DAY, SD.Approved4_Date, SD.Approved5_Date)	AS Fifth_Approval
 							,ISNULL((Select User_ID as UserId 
 							 FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] sepm
 							 INNER JOIN ERPMembership.dbo.aspnet_CustomProfile ss ON ss.UserName = sepm.User_ID AND ss.User_Type = 'E'
@@ -86,8 +101,12 @@ AND Form_Id = 352
 							INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM ON PSAM.Transaction_ID = SD.Purchase_Order_ID AND Form_ID = 82
 							LEFT JOIN  setup_supplier_master SSM ON SD.Supplier_ID = SSM.Supplier_ID 
 							INNER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = SD.Branch_ID
+							LEFT JOIN CTELastApprovedDate LAPP ON LAPP.Purchase_Order_ID = SD.Purchase_Order_ID
+							LEFT JOIN PURCHASE_ORDER_SOURCE_DETAIL POSD ON POSD.Purchase_Order_ID = SD.Purchase_Order_ID
+							LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMR ON AMR.Transaction_ID = POSD.Source_Transaction_ID
 							WHERE 1=1
-								  AND Status_ID <> 3
+								  AND (SD.Status_ID <> 3)
+								  AND (AMR.Status_ID <> 3)
 								  AND (SD.Branch_ID = @Property OR @Property = -1)
 								  AND (CONVERT(DATE, SD.Prepared_Date) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate))
 								  AND (SD.Is_Catalogue = @CatNonCat OR @CatNonCat = -1)

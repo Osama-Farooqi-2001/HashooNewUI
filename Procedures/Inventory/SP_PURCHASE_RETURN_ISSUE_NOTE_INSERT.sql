@@ -51,6 +51,11 @@ DECLARE @DocumentTRID as varchar(20) = NULL,
 	    @tState NVARCHAR(Max),
 		@message      NVARCHAR(Max),
 		@Employee_ID INT
+	   , @IssueDate DATETIME
+	   , @IssueID NVARCHAR(30)
+	   , @DocumentTR_ID NVARCHAR(30)
+	   , @DocumentID INT
+	   , @ReceiptDate DATETIME
 
 SELECT @Branch_ID =Branch_Id
 FROM SETUP_EMPLOYEE_PERSONAL_MASTER
@@ -61,7 +66,7 @@ SELECT @Employee_ID = Employee_ID
 FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 WHERE 1=1
 AND User_ID = @Make_ID
-  
+
 SELECT  @FiscalYear=RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
  
 FROM setup_financial_year_master
@@ -70,8 +75,8 @@ FROM setup_financial_year_master
 				   FROM ISSUE_MASTER 
 				   WHERE 1=1
 				   AND SUBSTRING(Transaction_ID, 6 ,4) = @FiscalYear
-				   AND SUBSTRING(Transaction_ID, 1,5) = 'HHL'+'RS'				   
-
+				   AND SUBSTRING(Transaction_ID, 1,5) = 'HHL'+'RS'			
+				   
 				   IF EXISTS(select 1 from ISSUE_DETAIL where Transaction_ID = @TransactionID and Item_ID = @Item_ID)
 				   BEGIN
 				     Set @message = 'The Item is already exists in issue detail.' -- Exit from SP
@@ -184,6 +189,28 @@ ELSE
 							 @Expenditure_Type_ID,
 							 @ReceiptID
 						)
+
+						SELECT @ReceiptID = Receipt_Transaction_ID, @DocumentID = Document_ID
+						FROM ISSUE_MASTER
+						WHERE 1=1
+						AND Transaction_ID = @GenerateTransactionID
+
+						SELECT @ReceiptDate = Receipt_Date
+						FROM RECEIPT_MASTER 
+						WHERE 1=1
+						AND Transaction_ID = @ReceiptID
+
+						IF @DocumentID = 7
+						BEGIN
+
+							SET @Issue_Date = @ReceiptDate
+							SET @Issue_Date = DATEADD(MINUTE,2,@ReceiptDate)
+
+						END
+
+						UPDATE ISSUE_MASTER
+						SET Issue_Date = @Issue_Date
+						WHERE Transaction_ID = @GenerateTransactionID
 			  END
 			  BEGIN
 
