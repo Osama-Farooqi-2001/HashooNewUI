@@ -126,7 +126,7 @@ IF @To_Date IS NULL OR @To_Date =''
 												  '' Rec_Transaction_ID, 
 												  r.Transaction_ID 'Iss_Transaction_ID', 
 												  SBM.Branch_Name,
-												  r.Issue_Date 'Date', 
+												  r.Issue_Date,103 'Date', 
 												  Case when r.Document_ID = 55 then 'Department Transfer' ELSE ISFM.Description END   'Document', 
 												  dbo.GET_CUSTOMER_NAME(r.Issue_Type,r.Issue_ID) AS ID,
 												  MPM.Meal_Period 'Segment',

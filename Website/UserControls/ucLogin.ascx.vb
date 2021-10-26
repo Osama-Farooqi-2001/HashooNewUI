@@ -5,6 +5,7 @@ Imports System.Net
 Imports System.Net.Sockets
 Imports System.Windows.Forms
 Imports System.Net.NetworkInformation
+Imports System.Management
 
 Partial Class PublicUserControls_ucLogin
     Inherits System.Web.UI.UserControl
@@ -487,17 +488,68 @@ Partial Class PublicUserControls_ucLogin
     Protected Sub lstCompany_SelectedIndexChanging(sender As Object, e As System.Web.UI.WebControls.ListViewSelectEventArgs) Handles lstCompany.SelectedIndexChanging
     End Sub
 
+
+    'Public Function GetMACAddress() As String
+    '    Dim mc As ManagementClass = New ManagementClass("Win32_NetworkAdapterConfiguration")
+    '    Dim moc As ManagementObjectCollection = mc.GetInstances()
+    '    Dim MACAddress As String = String.Empty
+
+    '    For Each mo As ManagementObject In moc
+
+    '        If MACAddress = String.Empty Then
+    '            If CBool(mo("IPEnabled")) = True Then MACAddress = mo("MacAddress").ToString()
+    '        End If
+
+    '        mo.Dispose()
+    '    Next
+
+    '    MACAddress = MACAddress.Replace(":", "")
+    '    Return MACAddress
+    'End Function
+
+    'Public Function GetMACAddress() As String
+    '    Dim hostName As String = Dns.GetHostName()
+    '    Console.WriteLine(hostName)
+    '    Dim myIP As String = Dns.GetHostByName(hostName).AddressList().ToString()
+    '    Dim ss As String = Request.UserHostAddress.ToString()
+    '    Console.WriteLine("My IP Address is :" & myIP)
+    'End Function
+
     Public Function GetMACAddress() As String
-        Dim nics() As NetworkInterface = NetworkInterface.GetAllNetworkInterfaces
-        Dim sMacAddress As String = String.Empty
-        For Each adapter As NetworkInterface In nics
-            If (sMacAddress = String.Empty) Then
-                Dim properties As IPInterfaceProperties = adapter.GetIPProperties
-                sMacAddress = adapter.GetPhysicalAddress.ToString
+        Dim host = Dns.GetHostEntry(Dns.GetHostName())
+
+        For Each ip In host.AddressList
+
+            If ip.AddressFamily = AddressFamily.InterNetwork Then
+                Return ip.ToString()
             End If
         Next
-        Return sMacAddress
     End Function
+
+    'Public Shared Function GetMACAddress() As String
+    '    Dim host = Dns.GetHostByAddress(Dns.GetHostByAddress())
+
+    '    For Each ip In host.AddressList
+
+    '        If ip.AddressFamily = AddressFamily.InterNetwork Then
+    '            Return ip.ToString()
+    '        End If
+    '    Next
+
+    '    Throw New Exception("No network adapters with an IPv4 address in the system!")
+    'End Function
+
+    'Public Function GetMACAddress() As String
+    '    Dim nics() As NetworkInterface = NetworkInterface.GetAllNetworkInterfaces
+    '    Dim sMacAddress As String = String.Empty
+    '    For Each adapter As NetworkInterface In nics
+    '        If (sMacAddress = String.Empty) Then
+    '            Dim properties As IPInterfaceProperties = adapter.GetIPProperties
+    '            sMacAddress = adapter.GetPhysicalAddress.ToString
+    '        End If
+    '    Next
+    '    Return sMacAddress
+    'End Function
 
     Private Sub GetIPAddress()
 

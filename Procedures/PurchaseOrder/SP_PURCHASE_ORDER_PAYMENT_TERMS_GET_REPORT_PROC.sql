@@ -11,7 +11,9 @@ AS
 DECLARE @Purchase_Order_ID as bigint
 ,		@Is_Catalog INT = (SELECT Is_Catalogue FROM PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID) 
 
-SELECT @Purchase_Order_ID = Purchase_Order_ID FROM Purchase_Order_MasterWhere Transaction_ID=@Transaction_ID
+SELECT @Purchase_Order_ID = Purchase_Order_ID 
+FROM Purchase_Order_Master
+Where Transaction_ID=@Transaction_ID
 
 
 BEGIN

@@ -100,8 +100,8 @@ BEGIN
 		SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, @DateDays), 0)))
 
 		SELECT @ReceiptDateTime = MIN(Receipt_Date)
-		FROM RECEIPT_MASTER RM
-		INNER JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID
+		FROM RECEIPT_MASTER RM WITH (NOLOCK)
+		INNER JOIN RECEIPT_DETAIL RD  WITH (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID
 		WHERE 1=1
 		AND RD.Item_ID = @ItemID
 		AND RM.DocumentTR_ID = 'Purchase'
@@ -130,7 +130,7 @@ BEGIN
 		AND Transaction_ID = @Transaction_ID
 
 		select @Issue_Date = Issue_Date
-		from ISSUE_MASTER
+		from ISSUE_MASTER WITH (NOLOCK)
 		where Transaction_ID= @Transaction_ID
 		;WITH Unit_Price_DATA AS (
 															SELECT 
@@ -139,8 +139,8 @@ BEGIN
 														,	ISNULL(SUM(Quantity*Unit_Price) + SUM(ISNULL(Handling_Charges,0)),0) AS TotalPrice 
 														,	Item_ID
 														,	Warehouse_ID
-															FROM RECEIPT_DETAIL RD 
-															JOIN RECEIPT_MASTER RM	ON	RD.Receipt_Master_ID = RM.Receipt_Master_ID 
+															FROM RECEIPT_DETAIL RD  WITH (NOLOCK)
+															JOIN RECEIPT_MASTER RM	 WITH (NOLOCK) ON	RD.Receipt_Master_ID = RM.Receipt_Master_ID 
 															WHERE 1=1
 															AND RM.Is_Active = 1
 															AND RM.Document_ID <> 43 AND RM.Origin_Type <> 'W' 
@@ -162,8 +162,8 @@ BEGIN
 														,	ISNULL(SUM(Quantity * UnitPrice),0) TotalPrice
 														,	Item_ID
 														,	Warehouse_ID
-															FROM ISSUE_DETAIL ID 
-															JOIN ISSUE_MASTER IM ON ID.Transaction_ID=IM.Transaction_ID 
+															FROM ISSUE_DETAIL ID WITH (NOLOCK)
+															JOIN ISSUE_MASTER IM WITH (NOLOCK) ON ID.Transaction_ID=IM.Transaction_ID 
 															WHERE 1=1 
 															AND IM.Is_Active=1 
 															AND CONVERT(DATE,IM.ISSUE_DATE) >= CONVERT(DATE,@MonthStartDate)      
@@ -171,7 +171,6 @@ BEGIN
 															AND (IM.Checked_By <> '' AND IM.Checked_By IS NOT NULL)
 															AND (IM.Branch_ID = @Property_ID OR @Property_ID = -1)
 															AND ID.item_id = @ItemID
-															--AND IM.Document_ID <> 7
 															AND IM.Warehouse_ID = @Warehouse_id
 															GROUP BY 
 															Item_ID
@@ -222,7 +221,7 @@ BEGIN
 		AND ID.Item_ID = @ItemID
 
 		IF EXISTS (SELECT Receipt_Date
-					FROM RECEIPT_MASTER
+					FROM RECEIPT_MASTER WITH (NOLOCK)
 					WHERE 1=1
 					AND DocumentTR_ID = 'Store Return'
 					AND Is_Active = 1
@@ -232,7 +231,7 @@ BEGIN
 		BEGIN
 
 				SELECT @StoreReturnDate = Receipt_Date
-					FROM RECEIPT_MASTER
+					FROM RECEIPT_MASTER WITH (NOLOCK)
 					WHERE 1=1
 					AND DocumentTR_ID = 'Store Return'
 					AND Is_Active = 1
@@ -260,7 +259,7 @@ BEGIN
 			AND Issue_Note_Transaction_ID = @Transaction_ID
 
 			SELECT @StoreReturnID = Receipt_Master_ID 
-			FROM RECEIPT_MASTER
+			FROM RECEIPT_MASTER WITH (NOLOCK)
 			WHERE 1=1
 			AND DocumentTR_ID = 'Store Return'
 			AND Is_Active = 1
@@ -268,7 +267,7 @@ BEGIN
 			AND (Checked_By <> '' OR Checked_By IS NOT NULL)
 
 			SELECT @StoreReturnTransaction = Transaction_ID 
-			FROM RECEIPT_MASTER
+			FROM RECEIPT_MASTER WITH (NOLOCK)
 			WHERE 1=1
 			AND DocumentTR_ID = 'Store Return'
 			AND Is_Active = 1
