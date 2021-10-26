@@ -87,6 +87,7 @@ BEGIN
 	,	INV.Item_ID AS [Article ID]
 	,	INV.Name AS [Item / Article Name]
 	,	FORMAT(POID.Quantity, 'N') AS [Quantity]
+	,   pom.import_Ref_no as 'RFQ No'
 	,	INV.Measurement_Type [UoM]
 	,	FORMAT(POID.Unit_Price, 'N') AS [Unit Price]
 	,	 FORMAT(CAST(((POID.Quantity * POID.Unit_Price) * POID.Tax_Rate /100) AS DECIMAL(18,2)) +  (Quantity * POID.Unit_Price), 'N0') AS [Total Price]
@@ -109,7 +110,7 @@ BEGIN
 	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
 	,	PSAM.System_Activity_ID
-
+	
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM
@@ -175,6 +176,7 @@ BEGIN
 		,	[Prepared By]
 		,	[Prepared Date]
 		,	[Budget Status]
+		,   [RFQ No]
 		,	Catalogue
 		,	[Sent To]
 		,	[Sent To Date]
@@ -234,6 +236,7 @@ BEGIN
 	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
 	,	PSAM.System_Activity_ID
+	,   pom.import_Ref_no as 'RFQ No'
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM
@@ -287,6 +290,7 @@ BEGIN
 		,	[Supplier]		
 		,	[Item / Article Name]		
 		,	[Total Price]
+		  , [RFQ No]
 		,	[Prepared By]
 		,	[Prepared Date]
 		,	[Budget Status]
