@@ -115,6 +115,37 @@ Public Class SetupChangeUserPasswordBusinessObject
         End Try
     End Function
 
+    Public Function UnlockAccount(ByVal user_id As String) As Result
+
+        'Dim sguid As String
+        'sguid = System.Guid.NewGuid.ToString("N").Substring(0, 8)
+
+        Dim params As New ArrayList
+        'Dim md5Hasher As New MD5CryptoServiceProvider()
+        'Dim hashedBytes As Byte()
+        'Dim encoder As New UTF8Encoding()
+        'Dim paramPwd As SqlParameter
+
+        Try
+            params.Add(New SqlParameter("@user_id", user_id))
+
+            'hashedBytes = md5Hasher.ComputeHash(encoder.GetBytes(sguid))
+            'paramPwd = New SqlParameter("@system_generated_password", SqlDbType.Binary, 16)
+            'paramPwd.Value = hashedBytes
+            'params.Add(params)
+
+            Dim rst As Result = ChangeUserPasswordDO.UpdateSystemGeneratePassword(params)
+
+            Return rst
+
+        Catch ex As Exception
+            Dim rst As New Result
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+    End Function
+
     'Ahmer Edit
     Public Function UpdatePassword(ByVal user_id As String) As Result
 

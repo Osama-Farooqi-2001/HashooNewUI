@@ -59,7 +59,12 @@ Partial Class PurchaseOrder
         Me.ddlStatus.Enabled = False
         Me.txtComment.ReadOnly = Not status ''commnent by zubaid for duplication of comment feild 
         Me.btnLoadItems.Enabled = status
-
+        Me.imgRFQDate.Visible = status
+        Me.ddlPaymentTerms.Enabled = status
+        Me.ddlCompetitiveBidding.Enabled = status
+        Me.ddlDeliveryTerms.Enabled = status
+        Me.ddlRFQType.Enabled = status
+        Me.txtRFQDate.Enabled = status
         Me.btnCalculate.Enabled = status
         Me.txtComment.ReadOnly = Not status
         Me.gvPOSourceDetail.Columns(0).Visible = status
@@ -138,11 +143,43 @@ Partial Class PurchaseOrder
 
             HttpContext.Current.Session("Supplier") = rst.ResultSet.Tables(6)
 
+            ddlCompetitiveBidding.DataSource = rst.ResultSet.Tables(7)
+            ddlCompetitiveBidding.DataValueField = "Competitive_Bidding_ID"
+            ddlCompetitiveBidding.DataTextField = "Bidding_Process"
+            ddlCompetitiveBidding.DataBind()
+            ddlCompetitiveBidding.Items.Insert(0, New ListItem("--Select--", "0"))
+
+            ddlDeliveryTerms.DataSource = rst.ResultSet.Tables(8)
+            ddlDeliveryTerms.DataValueField = "Delivery_Terms_ID"
+            ddlDeliveryTerms.DataTextField = "Delivery_Terms"
+            ddlDeliveryTerms.DataBind()
+            ddlDeliveryTerms.Items.Insert(0, New ListItem("--Select--", "0"))
+
+            ddlPaymentTerms.DataSource = rst.ResultSet.Tables(9)
+            ddlPaymentTerms.DataValueField = "Payment_Terms_ID"
+            ddlPaymentTerms.DataTextField = "Payment_Terms"
+            ddlPaymentTerms.DataBind()
+            ddlPaymentTerms.Items.Insert(0, New ListItem("--Select--", "0"))
+
+            ddlRFQType.DataSource = rst.ResultSet.Tables(10)
+            ddlRFQType.DataValueField = "RFQType_ID"
+            ddlRFQType.DataTextField = "RFQType_Name"
+            ddlRFQType.DataBind()
+            ddlRFQType.Items.Insert(0, New ListItem("--Select--", "0"))
+
         Else
             Me.lblerror.Visible = True
             Me.lblerror.Text = rst.Message
             Return
         End If
+    End Sub
+    Public Sub PageValidator()
+        ''Don't Check Validations on Previous Transactions.
+        rfvDeliveryTerms.Enabled = False
+        rfvPaymentTerms.Enabled = False
+        rfvRFQDAte.Enabled = False
+        rfvRFQType.Enabled = False
+        rfvCompetitiveBidding.Enabled = False
     End Sub
     Public Function CreatePOSourceItemDetailTable() As DataTable
 
@@ -587,6 +624,15 @@ Partial Class PurchaseOrder
             Me.txtNTNNo.Text = ds.Tables(0).Rows(0)("NTR_No")
             Me.hdnSupplierId.Value = ds.Tables(0).Rows(0)("Supplier_ID")
             Me.txtPOTime.Text = ds.Tables(0).Rows(0)("Delivery_Time")
+            Me.ddlCompetitiveBidding.SelectedValue = ds.Tables(0).Rows(0)("Competitive_Bidding_ID")
+            Me.ddlDeliveryTerms.SelectedValue = ds.Tables(0).Rows(0)("Delivery_Terms_ID")
+            Me.ddlRFQType.SelectedValue = ds.Tables(0).Rows(0)("RFQType_ID")
+            Me.ddlPaymentTerms.SelectedValue = ds.Tables(0).Rows(0)("Payment_Terms_ID")
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("RFQ_Date")) Then
+                Me.txtRFQDate.Text = Format(ds.Tables(0).Rows(0)("RFQ_Date"), "dd/MM/yyyy")
+            End If
+
             ddlPRType.SelectedValue = ds.Tables(0).Rows(0)("AMR_TYPE_ID")
             ExpenditureTypeName.Text = ds.Tables(0).Rows(0)("Expenditure_Type_Name")
             txtExpenseType.Text = ds.Tables(0).Rows(0)("Expenditure_Type_Name") + ","
@@ -613,19 +659,11 @@ Partial Class PurchaseOrder
             lblBudgeted.Visible = True
             Budgeted.Visible = True
             txtPRType.Text = ddlPRType.SelectedItem.Text + ","
-            If (Me.IsthislastApproval.Checked = True And chkIsClosed.Checked = False And ds.Tables(0).Rows(0)("Status_ID") <> 3) Then
-                chkIsClosed.Enabled = True
-                chkIsClosed.Visible = True
-                isClosed.Visible = True
-            ElseIf (Me.IsthislastApproval.Checked = True And chkIsClosed.Checked = True And ds.Tables(0).Rows(0)("Status_ID") <> 3) Then
-                chkIsClosed.Enabled = False
-                chkIsClosed.Visible = True
-                isClosed.Visible = True
-            Else
-                chkIsClosed.Enabled = False
-                chkIsClosed.Visible = False
-                isClosed.Visible = False
+
+            If chkIsClosed.Checked = False And IsthislastApproval.Checked = True Then
+                Me.rfvImportRefNo.Enabled = False
             End If
+
             txtTransaction_ID.Text = ds.Tables(0).Rows(0)("Transaction_IDs")
             If ds.Tables(0).Rows(0)("Is_Catalogue") = True Then
                 rdbListedItems1.Checked = True
@@ -695,7 +733,6 @@ Partial Class PurchaseOrder
                 Me.ddlStatusChangedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Status_Changed_Emp_Name"), ds.Tables(0).Rows(0)("Status_Changed_By_ID")))
                 Me.txtStatusChangedDate.Text = Format(ds.Tables(0).Rows(0)("Status_Changed_Date"), "dd/MM/yyyy hh:mm tt")
             End If
-
 
             If Not IsDBNull(ds.Tables(0).Rows(0)("Approved1_By_ID")) Then
                 Me.ddlApproved1By.Items.Clear()
@@ -787,6 +824,20 @@ Partial Class PurchaseOrder
 
             End If
 
+            If (Me.IsthislastApproval.Checked = True And chkIsClosed.Checked = False And ds.Tables(0).Rows(0)("Status_ID") <> 3 And ViewState("PreparedByID").ToString() = User.Identity.Name) Then
+                chkIsClosed.Enabled = True
+                chkIsClosed.Visible = True
+                isClosed.Visible = True
+            ElseIf (Me.IsthislastApproval.Checked = True And chkIsClosed.Checked = True And ds.Tables(0).Rows(0)("Status_ID") <> 3 And ViewState("PreparedByID").ToString = User.Identity.Name) Then
+                chkIsClosed.Enabled = False
+                chkIsClosed.Visible = True
+                isClosed.Visible = True
+            Else
+                chkIsClosed.Enabled = False
+                chkIsClosed.Visible = False
+                isClosed.Visible = False
+            End If
+
             Dim rst2 As Result = POBO.GetExistsUserInApprovalWorkflowSetup(txtBranch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, AppUtility.GetEmployeeID, ViewState("POID"), User.Identity.Name)
             If ViewState("PreparedByID") = User.Identity.Name And rst2.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And User.Identity.Name = Request.QueryString("SentTo") And ds.Tables(0).Rows(0)("Status_ID") <> 3 Then
 
@@ -867,12 +918,15 @@ Partial Class PurchaseOrder
                 gvpaymentTerm.ShowFooter = False
                 Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = ds.Tables(10)
                 Me.gvpaymentTerm.DataBind()
-                isClosed.Visible = False
-                chkIsClosed.Visible = False
-                chkIsClosed.Enabled = False
+                'isClosed.Visible = False
+                'chkIsClosed.Visible = False
+                'chkIsClosed.Enabled = False
                 If Session("UserType") = "S" And User.Identity.Name = Request.QueryString("SentTo") Then
                     btnSubmit.Visible = False
                     chkShowNonCataloguePR.Enabled = False
+                    isClosed.Visible = False
+                    chkIsClosed.Visible = False
+                    chkIsClosed.Enabled = False
                 Else
                     btnSubmit.Visible = False
                     chkShowNonCataloguePR.Enabled = False
@@ -1003,11 +1057,24 @@ Partial Class PurchaseOrder
         End If
 
         POBO.StatusID = 1
+
         POBO.ApprovalSequence = ApprovalSequence_1.Text
+
         POBO.Comment = Me.txtComment.Text.Trim
         POBO.CurrencyID = Me.ddlCurrency.SelectedValue
         POBO.ImportRefNo = Me.txtImportRefNo.Text.Trim()
         POBO.TotalAmount = CType(txtTotalValue.Text, Double)
+
+        If Me.txtRFQDate.Text.Trim <> "" Then
+            POBO.RFQDate = GetMDYDate(Me.txtRFQDate.Text.Trim)
+        Else
+            POBO.RFQDate = Nothing
+        End If
+
+        POBO.RFQType = ddlRFQType.SelectedValue
+        POBO.CompetitiveBidding = ddlCompetitiveBidding.SelectedValue
+        POBO.DeliveryTerms = ddlDeliveryTerms.SelectedValue
+        POBO.PaymentTerms = ddlPaymentTerms.SelectedValue
 
         If rbIsApprovedBySupplier.SelectedValue = "False" Then
             POBO.StatusID = 3
@@ -1190,8 +1257,9 @@ Partial Class PurchaseOrder
         Try
 
             Me.rfvSupplier.Enabled = True
-            Me.revDeliveryDate.Enabled = True            
+            Me.revDeliveryDate.Enabled = True
             Me.rfvImportRefNo.Enabled = True
+
             Me.rfvComment.Enabled = False
             btnSubmit.Enabled = False
             SentTo = User.Identity.Name
@@ -1275,9 +1343,12 @@ Partial Class PurchaseOrder
             End If
 
             If Request.QueryString("OperationMode") = "Edit" Then
+
+                PageValidator()
+
                 If ViewState("isForwardOnly") = 1 Then
                     If Request.QueryString("POID") Is Nothing Then
-                        Response.Write("<Script Language=JavaScript>alert('Couldn't find PO ID in Query String!')</Script>")
+                        Response.Write("<Script Language=JavaScript>alert('Couldn't find PO ID in Query String.')</Script>")
                         Exit Sub
                     End If
 
@@ -1290,11 +1361,23 @@ Partial Class PurchaseOrder
                 ElseIf rbIsApprovedBySupplier.SelectedValue = "True" Then
                     SentTo = AppUtility.GetEmployeeID()
                 End If
-                rfvImportRefNo.Enabled = False
+
+                Me.rfvImportRefNo.Enabled = False
+
                 PopulateBusinessObject(Me.POBO)
                 Me.SetMasterValidatorsEnableStatus(True)
                 Page.Validate()
+
                 If Page.IsValid = True Then
+
+                    If (chkIsClosed.Checked = True) Then '' Closed PR Working If Procurment Department user PR want to Close''
+                        Dim Closed = Me.POBO.UpdatePRClosed(ViewState("POID"), chkIsClosed.Checked, AppUtility.GetEmployeeID)
+                        txtSendTo.Text = Prepare_By_Employee_ID.Text
+                        sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", Is_Closed_Purchase_order, False)
+
+                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been closed successfully" + ".'); window.location.href='../../default4.aspx'", True)
+                        Return
+                    End If
 
                     If Session("UserType") <> "S" Then
 
@@ -1309,16 +1392,6 @@ Partial Class PurchaseOrder
                         End If
 
                     End If
-
-                    If (chkIsClosed.Checked = True) Then '' Closed PR Working If Procurment Department user PR want to Close''
-                        Dim Closed = Me.POBO.UpdatePRClosed(ViewState("POID"), chkIsClosed.Checked, AppUtility.GetEmployeeID)
-                        txtSendTo.Text = Prepare_By_Employee_ID.Text
-                        sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", Is_Closed_Purchase_order, False)
-
-                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been closed successfully" + ".'); window.location.href='../../default4.aspx'", True)
-                        Return
-                    End If
-
 
                     Dim rst2 As Result = POBO.GetExistsUserInApprovalWorkflowSetup(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, AppUtility.GetEmployeeID, ViewState("POID"), User.Identity.Name)
                     Dim rstVersion As Result
@@ -1436,6 +1509,7 @@ Partial Class PurchaseOrder
                                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + txtSupplier.Text.Trim + ".'); window.location.href='../../default4.aspx'", True)
                                     End If
                                 ElseIf Session("UserType") = "S" And Request.QueryString("SentTo") = User.Identity.Name Then
+
                                     txtSendTo.Text = Prepare_By_Employee_ID.Text
                                     If rbIsApprovedBySupplier.SelectedValue = True Then
                                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been accepted successfully.'); window.location.href='../../DashboardSupplier.aspx'", True)
@@ -2069,7 +2143,7 @@ Partial Class PurchaseOrder
                 If rst.IsSuccessful Then
 
                     Session(txtTransactionID.Text.Trim + "POItemDetailTable") = CreatePOSourceItemDetailTable()
-                    Session(txtTransactionID.Text.Trim + "POItemDetailTable") = rst.ResultSet.Tables(0)                    
+                    Session(txtTransactionID.Text.Trim + "POItemDetailTable") = rst.ResultSet.Tables(0)
                     fillGVItemDetail(Session(txtTransactionID.Text.Trim + "POItemDetailTable"))
 
                     If chkShowNonCataloguePR.Checked = False Then
@@ -2506,7 +2580,7 @@ Partial Class PurchaseOrder
                 MailBody(27) = "Note: "
                 MailBody(28) = "If the PO is not declined within 48 hours it will be considered as accepted."
             End If
-           
+
             MailBody(29) = "Please click following link to view details of your Purchase Order:" + "<br>" + "<a href= " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + " > " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + "</a>"
             MailBody(30) = CompanyName
             Dim EmailFormating As EmailFormating = New EmailFormating
@@ -2880,13 +2954,15 @@ Partial Class PurchaseOrder
     End Sub
     Protected Sub chkIsClosed_CheckedChanged(sender As Object, e As EventArgs)
         If (chkIsClosed.Checked = True) Then
+            Me.rfvImportRefNo.Enabled = False
+            PageValidator()
             btnSubmit.Visible = True
         Else
             btnSubmit.Visible = False
         End If
-
     End Sub
     Protected Sub rbIsApprovedBySupplier_SelectedIndexChanged(sender As Object, e As EventArgs)
+        PageValidator()
         btnSubmit.Visible = True
         txtSendingReason.Focus()
     End Sub
@@ -2923,6 +2999,7 @@ Partial Class PurchaseOrder
         RoutingReason = 2
         Activity_Type_ID = 2
         ddlIsApproved1.SelectedValue = "1"
+
         Return True
     End Function
     Protected Function Approval1_ddlIsApproved1_SelectedValue_2() As Boolean '' For First Approval Sent to Initiator
@@ -3145,6 +3222,7 @@ Partial Class PurchaseOrder
         Activity_Type_ID = 21
         EmailPendingAction = "PO Cancelled"
         ddlIsApproval4.SelectedValue = "0"
+
         rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text

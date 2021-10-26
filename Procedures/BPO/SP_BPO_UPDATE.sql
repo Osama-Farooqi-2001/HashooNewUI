@@ -58,6 +58,7 @@ CREATE PROCEDURE [dbo].[SP_BPO_UPDATE]
 
 	@Is_Final_Saved				BIT,
 	@Is_Last_Approved			BIT,
+	@RFQType_ID					INT,
 
 	@Approved1_By_ID			VARCHAR(50) = NULL,
 	@Approved1_Date				DATETIME = NULL,
@@ -129,6 +130,7 @@ AS
 							
 							[Delivery_Terms_ID]					=		@Delivery_Terms_ID,
 							[Competitive_Bidding_ID]			=		@Competitive_Bidding_ID,
+							[RFQType_ID]						=		@RFQType_ID,
 							[Supplier_ID]						=		@Supplier_ID,
 
 							[Expiry_Alert]						=		@Expiry_Alert,

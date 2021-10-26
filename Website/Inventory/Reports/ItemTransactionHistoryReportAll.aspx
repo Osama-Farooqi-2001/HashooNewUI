@@ -241,7 +241,7 @@
             <br />
             <div class="gridscroll">
 
-                <asp:GridView ID="GridView1" EmptyDataText="No Data Found!" runat="server" ShowFooter="true" SkinID="WithOutPaging">
+                <asp:GridView ID="GridView1" EmptyDataText="No Data Found!" Width="125%" runat="server" ShowFooter="true" SkinID="WithOutPaging">
                     <Columns>
 
 

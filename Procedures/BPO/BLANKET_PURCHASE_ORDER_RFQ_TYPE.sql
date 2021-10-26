@@ -1,0 +1,24 @@
+
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[BLANKET_PURCHASE_ORDER_RFQ_TYPE](
+	[RFQType_ID] [int] IDENTITY(1,1) NOT NULL,
+	[RFQType_Prefix] [nvarchar](5) NULL,
+	[RFQType_Name] [nvarchar](250) NOT NULL,
+	[Created_By] [nvarchar](50) NOT NULL,
+	[Created_Date] [datetime] NOT NULL,
+	[Modified_By] [nvarchar](50) NULL,
+	[Modified_Date] [datetime] NULL,
+	[Is_Active] [bit] NOT NULL,
+ CONSTRAINT [PK_BLANKET_PURCHASE_ORDER_RFQ_TYPE] PRIMARY KEY CLUSTERED 
+(
+	[RFQType_ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+

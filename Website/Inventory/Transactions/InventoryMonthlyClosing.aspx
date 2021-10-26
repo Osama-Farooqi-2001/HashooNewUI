@@ -33,6 +33,7 @@
                             <ContentTemplate>
                                 <asp:DropDownList ID="ddlproperty" runat="server" Enabled="false">
                                 </asp:DropDownList>
+                                <asp:RequiredFieldValidator ID="rfvProperty" ControlToValidate="ddlproperty" ErrorMessage="Property is required." Display="Dynamic" ValidationGroup="Save" runat="server"></asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
@@ -44,6 +45,7 @@
                             <ContentTemplate>
                                 <asp:DropDownList ID="ddlStore" runat="server">
                                 </asp:DropDownList>
+                                <asp:RequiredFieldValidator ID="rfvddlStore" ControlToValidate="ddlStore" ErrorMessage="Store is required." Display="Dynamic" ValidationGroup="Save" runat="server"></asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
@@ -52,13 +54,12 @@
                     </td>
                     <td class="tdLeft">
 
-
                         <asp:TextBox ID="txtClosingDate" runat="server" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
                         <asp:Image ID="imgClosingDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
                         <ajaxToolkit:CalendarExtender ID="ceClosingDate" CssClass="MyCalendar" runat="server"
                             TargetControlID="txtClosingDate" Format="dd/MM/yyyy" PopupButtonID="imgClosingDate">
                         </ajaxToolkit:CalendarExtender>
-
+                        <asp:RequiredFieldValidator ID="rfvClosingDate" ControlToValidate="txtClosingDate" ErrorMessage="Closing Date is required." Display="Dynamic" ValidationGroup="Save" runat="server"></asp:RequiredFieldValidator>
 
                     </td>
 
@@ -77,16 +78,14 @@
                             <ContentTemplate>
 
                                 <asp:Button ID="btnView" runat="server" Text="View Pending Transaction" OnClick="btnView_Click" ValidationGroup="Save" />
-                                <asp:Button ID="btnSave" runat="server" Text="Month Close" ValidationGroup="Save" OnClick="btnSave_Click" />
+                                <asp:Button ID="btnUpdateDateTime" runat="server" Text="Update Date & Time" ValidationGroup="Save" OnClick="btnUpdateDateTime_Click" />
+                                <asp:Button ID="btnSave" runat="server" Text="Month Close" Visible="false" ValidationGroup="Save" OnClick="btnSave_Click" />
                                 <asp:ImageButton ID="btnExcel" runat="server" ValidationGroup="Save" ImageUrl="~/App_Themes/Main/img/excel2.jpg"
                                     Width="90px" Height="23px" Style="margin-left: 15px;" OnClick="btnExcel_Click" ToolTip="Excel" />
 
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
-
-
-
                 </tr>
             </table>
             <div class="clear">
@@ -111,7 +110,6 @@
 
                                 </ItemTemplate>
                             </asp:TemplateField>
-
 
                             <asp:BoundField DataField="TransDate" HeaderText="Transaction Date" DataFormatString="{0:dd/MM/yyyy}" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HtmlEncode="false" />
                             <asp:BoundField DataField="Supplier_Department" HeaderText="Supplier / Department" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HtmlEncode="false" />

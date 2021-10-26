@@ -138,7 +138,7 @@
 
 
             <tr>
-                <td class="tdRight" style="width: 150px;">
+                <td class="tdRight" style="width: 400px;">
                     <asp:Label ID="lblPOiD" runat="server" Text="PO ID" Visible="false"></asp:Label>
                 </td>
                 <td class="tdLeft">
@@ -196,7 +196,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
-                <td class="tdRight" style="width: 160px;">PO Date <span class="error">*</span>
+                <td class="tdRight" style="width: 1560px;">PO Date <span class="error">*</span>
                 </td>
                 <td class="tdLeft" style="width: 357px;">
                     <asp:UpdatePanel ID="UpdatePanel2" runat="server">
@@ -304,12 +304,81 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
+
                 <td class="tdRight">RFQ No. <span class="error">*</span>
                 </td>
                 <td class="tdLeft">
                     <asp:TextBox ID="txtImportRefNo" runat="server"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvImportRefNo" runat="server" ControlToValidate="txtImportRefNo"
                         CssClass="error" ErrorMessage="RFQ No. is required." ValidationGroup="valSUpplier" EnableClientScript="true"> </asp:RequiredFieldValidator>
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td class="tdRight">RFQ Date <span class="error">*</span>
+                </td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel ID="UpdatePanel57" runat="server">
+                        <ContentTemplate>
+                            <asp:TextBox ID="txtRFQDate" runat="server" SkinID="small-textbox" />
+                            <asp:Image ID="imgRFQDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                            <asp:CalendarExtender ID="txtRFQDate_CalendarExtender1" Format="dd/MM/yyyy"
+                                runat="server" Enabled="True" TargetControlID="txtRFQDate" PopupButtonID="imgRFQDate">
+                            </asp:CalendarExtender>
+                            <asp:RequiredFieldValidator ID="rfvRFQDAte" runat="server" ControlToValidate="txtRFQDate"
+                                CssClass="error" ErrorMessage="RFQ Date is required." ValidationGroup="valSUpplier" EnableClientScript="true"> </asp:RequiredFieldValidator>
+                            <asp:RegularExpressionValidator ID="retxtDate" EnableClientScript="true" runat="server" ControlToValidate="txtRFQDate"
+                                CssClass="error" EnableViewState="False" ErrorMessage="RFQ Date is required as dd/mm/yyyy!"
+                                ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$">*</asp:RegularExpressionValidator>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </td>
+
+                <td class="tdRight">RFQ Type <span class="error">*</span>
+                </td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel ID="UpdatePanel61" runat="server">
+                        <ContentTemplate>
+                            <asp:DropDownList ID="ddlRFQType" runat="server">
+                            </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="rfvRFQType" runat="server" ControlToValidate="ddlRFQType" InitialValue="0"
+                                ErrorMessage="RFQ Type is required." CssClass="error" ValidationGroup="valSUpplier" EnableClientScript="true"></asp:RequiredFieldValidator>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td class="tdRight">Delivery Terms <span class="error">*</span>
+                </td>
+                <td class="tdLeft" style="width: 411px;">
+                    <asp:UpdatePanel ID="UpdatePanel59" runat="server">
+                        <ContentTemplate>
+                            <asp:DropDownList ID="ddlDeliveryTerms" runat="server">
+                            </asp:DropDownList>
+
+                            <asp:RequiredFieldValidator ID="rfvDeliveryTerms" runat="server" ControlToValidate="ddlDeliveryTerms" InitialValue="0"
+                                ErrorMessage="Delivery Terms is required." CssClass="error" EnableClientScript="true" ValidationGroup="valSUpplier"></asp:RequiredFieldValidator>
+
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </td>
+
+                <td class="tdRight">Competitive Bidding <span class="error">*</span>
+                </td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel ID="UpdatePanel60" runat="server">
+                        <ContentTemplate>
+                            <asp:DropDownList ID="ddlCompetitiveBidding" runat="server">
+                            </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="rfvCompetitiveBidding" runat="server" ControlToValidate="ddlCompetitiveBidding" InitialValue="0"
+                                ErrorMessage="Competitive Bidding is required." CssClass="error" EnableClientScript="true" ValidationGroup="valSUpplier"></asp:RequiredFieldValidator>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
                 </td>
 
             </tr>
@@ -324,7 +393,21 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
-                <td></td>
+
+                <td class="tdRight">Payment Terms <span class="error">*</span>
+                </td>
+                <td class="tdLeft" style="width: 625px;">
+                    <asp:UpdatePanel ID="UpdatePanel58" runat="server">
+                        <ContentTemplate>
+                            <asp:DropDownList ID="ddlPaymentTerms" runat="server">
+                            </asp:DropDownList>
+
+                            <asp:RequiredFieldValidator ID="rfvPaymentTerms" runat="server" ControlToValidate="ddlPaymentTerms" InitialValue="0"
+                                ErrorMessage="Payment Terms is required." CssClass="error" EnableClientScript="true" ValidationGroup="valSUpplier"></asp:RequiredFieldValidator>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </td>
+
             </tr>
 
             <tr>

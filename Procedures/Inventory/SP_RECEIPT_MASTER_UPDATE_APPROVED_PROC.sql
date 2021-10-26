@@ -88,36 +88,19 @@ AS
 									
 
 									UPDATE PURCHASE_ORDER_MASTER
-									Set Is_Closed = 1,Is_Closed_By = @Employee_ID,Is_Closed_Date =  GetDate()
+									SET 
+									Is_Closed = 1
+								,	Is_Closed_By = @Employee_ID
+								,	Is_Closed_Date =  GetDate()
+								,	Is_Auto_Closed = 1
 									WHERE 1=1
-									and Purchase_Order_ID in (SELECT P.Purchase_Order_ID FROM GETPOQUANTITYDATA P
+									AND Purchase_Order_ID IN (	
+																SELECT P.Purchase_Order_ID 
+																FROM GETPOQUANTITYDATA P
 																INNER JOIN  GETRECEIVINGQTY r ON p.Purchase_Order_ID = r.Purchase_Order_ID
-																Group BY P.Purchase_Order_ID,POQuantity ,reQuantity
-																Having POQuantity = reQuantity )
-													 
-			--;With GetAllReceiptMasterData as (Select po_id from RECEIPT_SOURCE_DETAIL where Receipt_Master_ID = @Receipt_Master_ID )
-			--, AllRetriveQuantity AS (
-
-			--		SELECT  
-			--		SUM(poid.Quantity) AS POQuantity,
-			--		SUM(rd.Quantity) AS PRQuantity,
-			--		poid.Purchase_Order_ID
-
-			--		FROM RECEIPT_DETAIL rd
-			--		INNER JOIN PURCHASE_ORDER_ITEM_DETAIL poid ON rd.PO_Item_Detail_ID = poid.PO_Item_Detail_ID
-			--		WHERE 1=1
-			--		AND Purchase_Order_ID IN (select po_id from GetAllReceiptMasterData)
-			--		GROUP BY poid.Purchase_Order_ID
-			--		HAVING SUM(poid.Quantity) = SUM(rd.Quantity)
-					
-			--		)
-  
-
-					--Update PURCHASE_ORDER_MASTER
-					--Set Is_Closed = 1,Is_Closed_By = @Employee_ID,Is_Closed_Date =  GetDate()
-					--WHERE 1=1
-					--and  Purchase_Order_ID in (Select Purchase_Order_ID
-					--from AllRetriveQuantity)
+																GROUP BY P.Purchase_Order_ID,POQuantity ,reQuantity
+																HAVING POQuantity = reQuantity 
+															 )													
 
 			
 		COMMIT TRANSACTION		

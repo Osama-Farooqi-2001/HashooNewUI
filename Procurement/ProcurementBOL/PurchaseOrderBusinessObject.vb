@@ -26,7 +26,11 @@ Public Class PurchaseOrderBusinessObject
     Private _Import_Ref_No As String
     Private _ApprovalSequence As Integer
     Private _Deliver_To As String
-
+    Private _CompetitiveBidding As Integer
+    Private _PaymentTerms As Integer
+    Private _DeliveryTerms As Integer
+    Private _RFQType As Integer
+    Private _RFQDate As String
     Private _PreparedByID As String
     Private _PreparedDate As Date
     Private _PreparedComment As String
@@ -139,6 +143,42 @@ Public Class PurchaseOrderBusinessObject
             _ApprovalSequence = value
         End Set
     End Property
+
+    Public Property CompetitiveBidding() As Integer
+        Get
+            Return _CompetitiveBidding
+        End Get
+        Set(ByVal value As Integer)
+            _CompetitiveBidding = value
+        End Set
+    End Property
+
+    Public Property DeliveryTerms() As Integer
+        Get
+            Return _DeliveryTerms
+        End Get
+        Set(ByVal value As Integer)
+            _DeliveryTerms = value
+        End Set
+    End Property
+
+    Public Property PaymentTerms() As Integer
+        Get
+            Return _PaymentTerms
+        End Get
+        Set(ByVal value As Integer)
+            _PaymentTerms = value
+        End Set
+    End Property
+
+    Public Property RFQType() As Integer
+        Get
+            Return _RFQType
+        End Get
+        Set(ByVal value As Integer)
+            _RFQType = value
+        End Set
+    End Property
     Public Property POAttachmentTypeID() As Long
         Get
             Return _POAttachmentTypeID
@@ -179,7 +219,6 @@ Public Class PurchaseOrderBusinessObject
         End Set
     End Property
 
-
     Public Property TransactionID() As String
         Get
             Return _TransactionID
@@ -195,6 +234,15 @@ Public Class PurchaseOrderBusinessObject
         End Get
         Set(ByVal value As Date)
             _TransactionDate = value
+        End Set
+    End Property
+
+    Public Property RFQDate() As String
+        Get
+            Return _RFQDate
+        End Get
+        Set(ByVal value As String)
+            _RFQDate = value
         End Set
     End Property
 
@@ -883,7 +931,6 @@ Public Class PurchaseOrderBusinessObject
 
 #End Region
 
-
 #Region "Procedure"
     Public Function DualApprovalCheck(ByVal Transaction_ID As String, ByVal ApprovalSequence As Integer, ByVal Branch_ID As Integer, ByVal Employee_ID As Integer) As Result
         Return PODO.DualApprovalCheck(Transaction_ID, ApprovalSequence, Branch_ID, Employee_ID)
@@ -1017,7 +1064,11 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@Prepared_Date", Me.PreparedDate))
             params.Add(New SqlParameter("@Prepared_Comment", Me.PreparedComment))
             params.Add(New SqlParameter("@Subject", Me.Subject))
-
+            params.Add(New SqlParameter("@RFQDate", Me.RFQDate))
+            params.Add(New SqlParameter("@RFQType", Me.RFQType))
+            params.Add(New SqlParameter("@DeliveryTerms", Me.DeliveryTerms))
+            params.Add(New SqlParameter("@PaymentTerms", Me.PaymentTerms))
+            params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
             params.Add(New SqlParameter("@Transaction_IDs", Transaction_ID))
             params.Add(New SqlParameter("@p_LoginUser_ID", LoginUser_ID))
             params.Add(New SqlParameter("@p_AMR_TYPE_ID", AMRTYPE_ID))
@@ -1107,6 +1158,11 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@STWHT_Rate", Me.STWHTRate))
             params.Add(New SqlParameter("@Deliver_To", Me.DeliverTo))
             params.Add(New SqlParameter("@Import_Ref_No", Me.ImportRefNo))
+            params.Add(New SqlParameter("@RFQDate", IIf(Me.RFQDate Is Nothing, DBNull.Value, Me.RFQDate)))
+            params.Add(New SqlParameter("@RFQType", Me.RFQType))
+            params.Add(New SqlParameter("@DeliveryTerms", Me.DeliveryTerms))
+            params.Add(New SqlParameter("@PaymentTerms", Me.PaymentTerms))
+            params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1220,6 +1276,11 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@STWHT_Rate", Me.STWHTRate))
             params.Add(New SqlParameter("@Deliver_To", Me.DeliverTo))
             params.Add(New SqlParameter("@Import_Ref_No", Me.ImportRefNo))
+            params.Add(New SqlParameter("@RFQDate", IIf(Me.RFQDate Is Nothing, DBNull.Value, Me.RFQDate)))
+            params.Add(New SqlParameter("@RFQType", Me.RFQType))
+            params.Add(New SqlParameter("@DeliveryTerms", Me.DeliveryTerms))
+            params.Add(New SqlParameter("@PaymentTerms", Me.PaymentTerms))
+            params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
             'If Not IsApprovedSupplier Is Nothing And IsApprovedSupplier <> False Then
             params.Add(New SqlParameter("@IsSupplierApproved", Me.IsApprovedSupplier))
             params.Add(New SqlParameter("@Department_ID", Department_ID))
@@ -1735,4 +1796,5 @@ Public Class PurchaseOrderBusinessObject
     End Function
 
 #End Region
+
 End Class

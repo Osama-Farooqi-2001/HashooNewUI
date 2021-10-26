@@ -1053,6 +1053,23 @@ namespace Procurement_Lib.DAL
             }
         }
 
+        public Result LoadBranches()
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                rst = objDataBase.FillDataSet("SP_BPO_GET_ALL_BRANCHES", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
         public Result GetddlBranches(int CompanyId, int Employee_ID, string User_Type)
         {
             Result rst = new Result();
@@ -1061,7 +1078,7 @@ namespace Procurement_Lib.DAL
             {
                 objCommand.Parameters.Add("@CompanyId", SqlDbType.Int).Value = CompanyId;
                 objCommand.Parameters.Add("@Employee_ID", SqlDbType.Int).Value = Employee_ID;
-                objCommand.Parameters.Add("@User_Type", SqlDbType.NVarChar).Value = User_Type;
+                objCommand.Parameters.Add("@User_Type", SqlDbType.NVarChar).Value = User_Type;                
                 rst = objDataBase.FillDataSet("SP_BPO_GET_BRANCHES", objCommand);
                 return rst;
             }
@@ -1352,6 +1369,51 @@ namespace Procurement_Lib.DAL
                 objCommand = null;
             }
         }
+        #endregion
+
+        #region Printable Report
+
+        public Result GetBPOPrintReport(string TransactionID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = TransactionID;
+                rst = objDataBase.FillDataSet("SP_BPO_PRINTABLE_MASTER_GET_REPORT", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+        }
+
+        public Result Company_Footer(string Company_Name)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Company_Name", SqlDbType.VarChar).Value = Company_Name;
+                rst = objDataBase.FillDataSet("SP_COMPANY_PROFILE_GET", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+
+        }
+
         #endregion
     }
 }

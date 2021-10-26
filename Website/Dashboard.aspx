@@ -17,7 +17,7 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <div id="SupplierHide1" runat="server" class="AHDashboardRow">
         <div style="display: block;">
-            <div   class="AHSearchWrapper" style="margin: 0 0 auto; width: 30%;  ">
+            <div   class="AHSearchWrapper" style="margin: 0 0 auto; width: 30%;">
                 <asp:Button
                     ID="BtnSearch"
                     runat="server"

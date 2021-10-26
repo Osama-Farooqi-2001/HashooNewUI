@@ -25,8 +25,8 @@ _________    ___________    _______		_____________________________________
 *******************************************************************************
 */
 
-CREATE procedure [dbo].[SP_SETUP_CHANGE_PO_ROUTING_STARTUP_DATA]
-@User_ID varchar(25)
+CREATE PROCEDURE [dbo].[SP_SETUP_CHANGE_PO_ROUTING_STARTUP_DATA]
+@User_ID varchar(50)
 AS
 
 DECLARE @Property_ID INT
@@ -43,4 +43,5 @@ ORDER BY Reason_ID
 
 SELECT Employee_ID, First_Name + ISNULL(Middle_Name, ' ') + Last_Name AS Employee_Name
 FROM SETUP_EMPLOYEE_PERSONAL_MASTER
-
+WHERE (User_ID IS NOT NULL OR User_ID <> '')
+ORDER BY First_Name

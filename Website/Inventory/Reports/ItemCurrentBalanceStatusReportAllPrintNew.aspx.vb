@@ -38,7 +38,6 @@ Partial Class ItemCurrentBalanceStatusReportAllPrintNew
             summary = Request("summary")
             nonzero = Request("nonzero")
             showserialno = Request("showserialno")
-            '' priority = Request("priority")
             unitpriceexp = Request("unitpriceexp")
             unitprice = Request("unitprice")
             stock = Request("stock")
@@ -90,6 +89,8 @@ Partial Class ItemCurrentBalanceStatusReportAllPrintNew
             paramValues.Add(exptype)
             param.Add("Property_ID")
             paramValues.Add(PropertyID)
+            param.Add("Show_Non_Zero")
+            paramValues.Add(nonzero)
 
             If showserialno.ToLower = "true" Then
 

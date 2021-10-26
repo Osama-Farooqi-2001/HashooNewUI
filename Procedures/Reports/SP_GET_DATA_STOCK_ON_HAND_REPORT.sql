@@ -186,6 +186,7 @@ SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDI
 								AND (scm.Category_ID = @Category_ID OR @Category_ID = '-1')
 								AND (inv.Item_ID = @Item_ID OR @Item_ID = '-1')
 								AND (SETT.Expenditure_Type_ID = @Exp_Type OR @Exp_Type = '-1')
+								AND (swm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
 								AND (SBM.Branch_Id = @Property_ID OR @Property_ID = -1))
 																				                 
 				,GetData as(select COUNT(*) AS Count,(SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize FROM FinalQuery )

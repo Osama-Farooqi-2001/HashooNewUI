@@ -31,7 +31,8 @@ BEGIN
 	FROM RECEIPT_MASTER RM
 	INNER JOIN RECEIPT_DETAIL RD on RM.Receipt_Master_ID= RD.Receipt_Master_ID
 	WHERE 1=1
-	AND (rm.Checked_By IS NOT NULL AND rm.Checked_By <> '')
+	AND (RM.Checked_By IS NOT NULL AND RM.Checked_By <> '')
+	AND (ISNULL(RM.Is_IDs_Posted,0) = 0)
 	AND (RM.Branch_ID = @Branch_ID)
 	AND (CONVERT(DATE,RM.Receipt_Date) BETWEEN CONVERT(DATE,@FirstDateofMonth) AND CONVERT(DATE,@Issue_Date))
 	AND (RM.Is_Active= 1)

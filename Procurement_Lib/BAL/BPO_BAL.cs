@@ -98,6 +98,13 @@ namespace Procurement_Lib.BAL
             set { _Supplier_ID = value; }
         }
 
+        private Int64 _RFQType_ID;
+        public Int64 RFQType_ID
+        {
+            get { return _RFQType_ID; }
+            set { _RFQType_ID = value; }
+        }
+
         private int _Expiry_Alert;
         public int Expiry_Alert
         {
@@ -532,6 +539,7 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Parent_BPO_Ref", Parent_BPO_Ref));
                 Params.Add(new SqlParameter("@Reason_BPO_One_Time", Reason_BPO_One_Time));
                 Params.Add(new SqlParameter("@Competitive_Bidding_ID", Competitive_Bidding_ID));
+                Params.Add(new SqlParameter("@RFQType_ID", RFQType_ID));
                 Params.Add(new SqlParameter("@Subject", Subject));
                 Params.Add(new SqlParameter("@Created_By", Created_By));
                 Params.Add(new SqlParameter("@Is_Draft_Saved", Is_Draft_Saved));
@@ -604,6 +612,7 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Parent_BPO_Ref", Parent_BPO_Ref));
                 Params.Add(new SqlParameter("@Reason_BPO_One_Time", Reason_BPO_One_Time));
                 Params.Add(new SqlParameter("@Competitive_Bidding_ID", Competitive_Bidding_ID));
+                Params.Add(new SqlParameter("@RFQType_ID", RFQType_ID));
                 Params.Add(new SqlParameter("@Subject", Subject));
                 Params.Add(new SqlParameter("@Modified_By", Modified_By));
                 Params.Add(new SqlParameter("@Is_Draft_Saved", Is_Draft_Saved));
@@ -676,6 +685,7 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Parent_BPO_Ref", Parent_BPO_Ref));
                 Params.Add(new SqlParameter("@Reason_BPO_One_Time", Reason_BPO_One_Time));
                 Params.Add(new SqlParameter("@Competitive_Bidding_ID", Competitive_Bidding_ID));
+                Params.Add(new SqlParameter("@RFQType_ID", RFQType_ID));
                 Params.Add(new SqlParameter("@Subject", Subject));
                 Params.Add(new SqlParameter("@Modified_By", Modified_By));
                 Params.Add(new SqlParameter("@Is_Draft_Saved", Is_Draft_Saved));
@@ -1028,6 +1038,11 @@ namespace Procurement_Lib.BAL
             return ACDO.GetddlBranches(CompanyId, Employee_ID, User_Type);
         }
 
+        public Result LoadBranches()
+        {
+            return ACDO.LoadBranches();
+        }
+
         public Result GetddlAddMoreBranches(string BPO_ID)
         {
             return ACDO.GetddlAddMoreBranches(BPO_ID);
@@ -1281,6 +1296,20 @@ namespace Procurement_Lib.BAL
 
             return ACDO.UpdateCatalogItemDetailRecord(@params);
 
+        }
+
+        #endregion
+
+        #region Printable Report
+
+        public Result GetBPOPrintReport(string TransactionID)
+        {
+            return ACDO.GetBPOPrintReport(TransactionID);
+        }
+
+        public Result Company_Footer(string Company_Name)
+        {
+            return ACDO.Company_Footer(Company_Name);
         }
 
         #endregion

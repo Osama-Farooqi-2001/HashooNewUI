@@ -68,7 +68,7 @@ DECLARE
 											AND rm.Is_Active=  1											
 											AND rm.Branch_ID = @Property
 											AND CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE, @FromDate) AND CONVERT(DATE,@ToDate)
-											AND (POM.Transaction_ID LIKE '%' + @POID + '%')
+											AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = -1)
 											GROUP BY 
 											Item_ID
 										,	PO_Item_Detail_ID										
@@ -91,13 +91,14 @@ DECLARE
 									AND (IM.Is_Active = 1)
 									AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 									AND (IM.Branch_ID = @Property)		
-									AND (POM.Transaction_ID LIKE '%' + @POID + '%')
+									AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = -1)
 									AND (CONVERT(DATE,IM.Issue_Date) BETWEEN CONVERT(DATE, @FromDate) AND CONVERT(DATE, @ToDate))									
 									GROUP BY ID.Item_ID, IM.Receipt_Transaction_ID
 								)
 				, DATA AS (
 								 SELECT
-									POM.Purchase_Order_ID
+									BM.Branch_Name AS [Property]
+								,	POM.Purchase_Order_ID
 								,	POM.Transaction_ID AS PO_ID
 								,	POM.Prepared_Date AS PO_Date
 								,	ISIM.Item_ID AS Article_ID
@@ -112,18 +113,21 @@ DECLARE
 									INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = POID.Item_ID
 									LEFT JOIN GetReceivingData grd ON grd.Item_ID=  poid.Item_ID and poid.PO_Item_Detail_ID = grd.PO_Item_Detail_ID
 									LEFT JOIN GETPRDATA PRD ON PRD.Item_ID = ISIM.Item_ID
+									INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = POM.Branch_ID
 									WHERE 1 = 1
 									AND POM.Status_ID <> 3
 									AND CONVERT(DATE, POM.Prepared_Date) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate)
-									AND (POM.Transaction_ID LIKE '%' + @POID + '%')
+									AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = -1)
 									AND (POM.Branch_ID = @Property OR @Property = -1)
 									AND (ISIM.Item_ID = @Item OR @Item = '-1')
+
 								 --GROUP BY POM.Transaction_ID, POM.Purchase_Order_ID, POM.Prepared_Date, ISIM.Item_ID, ISIM.Name, POID.Quantity, ISIM.Measurement_Type,grd.Rec_Quantity 
 				)
 
 				,GetData as(select COUNT(*) AS Count,(SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize FROM DATA) 
 
 				SELECT 
+				[Property],
 				Purchase_Order_ID,
 				PO_ID,
 				PO_Date,
@@ -135,5 +139,5 @@ DECLARE
 				UoM,
 				gd.Count,
 				gd.PageSize
-				FROM DATA dd CROSS JOIN GetData gd ORDER BY dd.PO_ID, dd.Items OFFSET @StartRecord ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
+				FROM DATA dd CROSS JOIN GetData gd ORDER BY dd.Property,dd.PO_ID DESC OFFSET @StartRecord ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
 END

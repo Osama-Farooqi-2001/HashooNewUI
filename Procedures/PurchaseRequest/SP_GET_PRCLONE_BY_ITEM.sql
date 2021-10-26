@@ -79,6 +79,8 @@ BEGIN --1
 ,	SSM.Supplier_Name
 ,	CM.Effective_Date
 ,	CM.Validity_Date
+,	AMRID.Catalog_ID
+,	AMRID.Catalog_Item_Detail_ID
 	
 	FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm
 	INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL AMRID	ON	amrm.Administrative_Material_Requisition_ID			=		AMRID.Administrative_Material_Requisition_ID
@@ -129,6 +131,8 @@ BEGIN --1
 ,	'' AS Supplier_ID
 ,	'' AS Effective_Date
 ,	'' AS Validity_Date
+,	'' AS Catalog_ID
+,	'' AS Catalog_Item_Detail_ID
 	FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm
 	INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL AMRID	ON	amrm.Administrative_Material_Requisition_ID			=		AMRID.Administrative_Material_Requisition_ID
 	LEFT JOIN SETUP_CATEGORY_MASTER SCM									ON	amrm.Category_ID									=		SCM.Category_ID

@@ -32,6 +32,7 @@ CREATE PROCEDURE [dbo].[SP_BLANKET_PURCHASE_ORDER_PARENT_REF_DATA]
 AS
 
 	DECLARE @Supplier_ID INT = (SELECT Supplier_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE 1=1 AND BPO_ID = @BPORefID)
+	,			@SumGrandTotal DECIMAL(18,2) = (SELECT SUM(Quantity * Unit_Price) FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL WHERE BPO_ID = @BPORefID)
 	--,		@Distributor_Allowed INT = (SELECT ISNULL(Is_Distributor_Allowed,0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE 1=1 AND BPO_ID = @BPORefID)	
 
 BEGIN
@@ -52,12 +53,27 @@ BEGIN
 	,	CAST(ISNULL(BPOID.Quantity,0.00) * ISNULL(BPOID.Unit_Price,0.00) AS DECIMAL(18,2)) AS Total_Price
 	,	ISNULL(BPOID.TAT_Days,0.00) AS TAT_Days
 	,	CASE WHEN BPOID.Is_Active = 1 THEN 'Yes' ELSE 'No' END Is_Active
+	,	@SumGrandTotal AS GrandTotal
 		
 		FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID
 		INNER JOIN INVENTORY_setup_item_master ISM ON ISM.Item_ID = BPOID.Item_ID
 		INNER JOIN SETUP_EXPENDITURE_TYPE ET ON ET.Expenditure_Type_ID = ISM.Expenditure_Type_ID
 		WHERE 1=1
 		AND BPOID.BPO_ID = @BPORefID
+	--	GROUP BY
+	--	ISM.Item_ID
+	--,	ISM.Name
+	--,	ISM.Description
+	--,	ISM.Measurement_Type
+	--,	ET.Expenditure_Type_Name
+	--,	ISM.Is_Store_Item
+	--,	ISM.IsPerishable
+	--,	ISM.Is_Serialized
+	--,	BPOID.Quantity
+	--,	BPOID.Unit_Price
+	--,	BPOID.Quantity
+	--,	BPOID.TAT_Days
+	--,	BPOID.Is_Active
 		
 		SELECT 
 		OverGroup_Category_ID
@@ -99,6 +115,7 @@ BEGIN
 	,	Expiry_Alert
 	,	RFQ_No		
 	,	CONVERT(DATE,RFQ_Date) AS RFQ_Date
+	,	CASE WHEN RFQType_ID = 0 THEN -1 ELSE RFQType_ID END AS RFQType_ID
 		FROM BLANKET_PURCHASE_ORDER_MASTER
 		WHERE 1=1
 		AND BPO_ID = @BPORefID

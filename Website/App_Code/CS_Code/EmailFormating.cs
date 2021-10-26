@@ -22,7 +22,7 @@ public class EmailFormating
         string body = string.Empty;
         if (FormIndex == 0) // True if email is generating from Forget Password
         {
-            using (StreamReader reader = new StreamReader(HttpContext.Current.Server.MapPath("EmailPage/ForgotPassword.html")))
+            using (StreamReader reader = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailPage/ForgotPassword.html")))
             {
                 body = reader.ReadToEnd();
             }

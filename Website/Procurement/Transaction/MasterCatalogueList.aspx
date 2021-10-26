@@ -84,13 +84,6 @@
                         </asp:TemplateField>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property" />
                         <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier" />
-                        <asp:BoundField DataField="Effective_Date" HeaderText="Effective Date" DataFormatString="{0:dd/MM/yyyy}" />
-                        <asp:BoundField DataField="Validity_Date" HeaderText="Expiry Date" DataFormatString="{0:dd/MM/yyyy}" />
-                        
-                        <asp:BoundField DataField="RFQ_Date" HeaderText="RFQ/Quotation Date" DataFormatString="{0:dd/MM/yyyy}"/>
-                        <asp:BoundField DataField="RFQ_No" HeaderText="RFQ/Quotation Ref. No." />
-
-                        
                         <asp:BoundField DataField="Is_Distributor_Allowed" HeaderText="Distributor Allowed" />
 
                         <asp:BoundField DataField="Over_Group" HeaderText="Over Group Category" />

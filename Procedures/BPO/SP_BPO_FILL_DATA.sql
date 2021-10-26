@@ -37,6 +37,7 @@ BEGIN
 		  DECLARE	@Branch_ID INT = (SELECT Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID)
 		  ,			@Transaction_ID NVARCHAR(50) = (SELECT Transaction_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE 1=1 AND BPO_ID = @BPO_ID)
 		  ,			@DistributorAllowed INT = (SELECT ISNULL(Is_Distributor_Allowed,0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID)
+		  ,			@SumGrandTotal DECIMAL(18,2) = (SELECT SUM(Quantity * Unit_Price) FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL WHERE BPO_ID = @BPO_ID)
 		  ,			@Supplier_ID INT = (SELECT Supplier_ID FROM SUPPLIER_DISTRIBUTOR_MAPPING WHERE 1=1 AND Distributor_ID = (SELECT Supplier_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID))
 		  SELECT 
 		  BPO_ID,
@@ -52,6 +53,7 @@ BEGIN
 		  [Effective_Date],
 		  BPO.Validity_Date,
 		  BPO.RFQ_Date,
+		  BPO.RFQType_ID,
 		  [Payment_Terms_Description],
 		  [Delivery_Terms_Description],
 		  [RFQ_No],
@@ -131,13 +133,29 @@ BEGIN
 	CASE WHEN ISIM.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END AS Is_Serialized,
 	CAST(BPOID.Quantity AS DECIMAL(18,2)) AS Quantity,
 	CAST(BPOID.Unit_Price AS DECIMAL(18,2)) AS Unit_Price,
-	CAST(BPOID.Total_Price AS DECIMAL(18,2)) AS Total_Price,
+	CAST(BPOID.Quantity * BPOID.Unit_Price AS DECIMAL(18,2)) AS Total_Price,
 	BPOID.TAT_Days,
-	CASE WHEN BPOID.Is_Active = 1 THEN 'Yes' ELSE 'No' END AS Is_Active
+	CASE WHEN BPOID.Is_Active = 1 THEN 'Yes' ELSE 'No' END AS Is_Active,
+	@SumGrandTotal AS GrandTotal
 	FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID
 	INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = BPOID.Item_ID
 	INNER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = ISIM.Expenditure_Type_ID
 	WHERE BPO_ID = @BPO_ID
+--	GROUP BY
+--	ISIM.Item_ID
+--,	ISIM.Name
+--,	ISIM.Measurement_Type
+--,	BPOID.Description
+--,	SETT.Expenditure_Type_Name
+--,	ISIM.Is_Store_Item
+--,	ISIM.IsPerishable
+--,	ISIM.Is_Serialized
+--,	BPOID.Quantity
+--,	BPOID.Unit_Price
+--,	BPOID.Total_Price
+--,	BPOID.TAT_Days
+--,	BPOID.Is_Active
+--,	BPOID.BPO_Detail_ID
 
 	IF @User_Type = 'S'
 	BEGIN
@@ -237,5 +255,5 @@ BEGIN
 			AND BPOM.Parent_BPO_Ref = @Transaction_ID
 			AND BPOM.Is_Active = 1
 			ORDER BY BPOM.Transaction_ID
-			
+
 END

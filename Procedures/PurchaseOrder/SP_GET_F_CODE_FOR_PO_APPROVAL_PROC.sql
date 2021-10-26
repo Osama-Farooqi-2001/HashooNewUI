@@ -20,9 +20,9 @@ _________    ___________    _______		_____________________________________
 *******************************************************************************
 */
 
+CREATE PROCEDURE [dbo].[SP_GET_F_CODE_FOR_PO_APPROVAL]
+(
 
-
-Create PROCEDURE [dbo].[SP_GET_F_CODE_FOR_PO_APPROVAL](
   @p_Branch_ID             INT
  ,@p_Iscatalogue           BIT 
  ,@p_Isbudgeted            BIT
@@ -32,6 +32,7 @@ Create PROCEDURE [dbo].[SP_GET_F_CODE_FOR_PO_APPROVAL](
  ,@p_Approval_Sequence     INT
  ,@Category_Name           Nvarchar(250)
  ,@Transaction_ID          NVarchar(250)
+
 )
  
 AS
@@ -41,6 +42,10 @@ DECLARE @BranchType nvarchar(100)
 ,       @Category_ID int
 ,       @Root_Employee_ID int
 
+		 SELECT @Category_ID  = Category_ID
+		 FROM SETUP_CATEGORY_MASTER
+		 WHERE 1=1
+		 AND Category_Name = @Category_Name
 
         SELECT @Prepared_by_ID = Prepared_By_ID
 		from ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER
@@ -64,7 +69,7 @@ DECLARE @BranchType nvarchar(100)
 		   AND Branch_ID = @p_Branch_ID
 
 
-      -- IF  @BranchType = 'Head Office' -- Just for No impact for Head office live environment thats why we are make condition for HOD Approval work
+       IF  @BranchType = 'Head Office' AND @p_Branch_ID = 1 -- Just for No impact for Head office live environment thats why we are make condition for HOD Approval work
 
 		 BEGIN
 		  IF @p_Isbudgeted <> 0
@@ -82,6 +87,7 @@ DECLARE @BranchType nvarchar(100)
 					AND iscatalogue			=	@p_Iscatalogue
 					AND isbudgeted			=	@p_Isbudgeted
 					AND expenditure_type_id =	@p_Expenditure_type_id
+					AND	(SPH.First_Level_Category = @Category_ID OR @Category_ID = 0)
 					AND sph.Is_Active		=	1
 					AND sepm.IsActive		=	1
 					AND amr_Type_ID			=	@p_Amr_Type_ID
@@ -103,6 +109,108 @@ DECLARE @BranchType nvarchar(100)
 					AND iscatalogue			=	@p_Iscatalogue
 					AND isbudgeted			=	@p_Isbudgeted
 					AND expenditure_type_id =	@p_Expenditure_type_id
+					AND	(SPH.First_Level_Category = @Category_ID OR @Category_ID = 0)
+					AND sph.Is_Active		=	1
+					AND sepm.IsActive		=	1
+					AND amr_Type_ID			=	@p_Amr_Type_ID
+					AND (@p_PRValue Between Value_From AND Value_To)
+					AND Approval_Sequence	=	@p_Approval_Sequence
+					AND sph.Branch_Type		=	@BranchType
+			 END
+			ELSE
+			 BEGIN
+				SELECT smcm.F_Code
+				      ,sph.IslastApproved
+					  ,smcm.Employee_ID
+					  ,sepm.First_Name + ' ' +  sepm.Last_Name AS Name
+					  ,ftm.Designation 
+				   FROM SETUP_POAPPROVAL_HIERARCHY sph
+					INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID					
+					LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code and sph.branch_id = @p_Branch_ID
+					INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
+					LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+				WHERE  1=1
+				AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
+				AND iscatalogue			=		@p_Iscatalogue
+				AND isbudgeted			=		@p_Isbudgeted
+				AND expenditure_type_id =		@p_Expenditure_type_id
+				AND	(SPH.First_Level_Category = @Category_ID OR @Category_ID = 0)
+				AND sph.Is_Active		=		1
+				AND sepm.IsActive		=		1
+				AND amr_Type_ID			=		@p_Amr_Type_ID
+				AND (Value_From >= @p_PRValue AND Value_To <= @p_PRValue)
+				AND Approval_Sequence	=		@p_Approval_Sequence
+				AND sph.Branch_Type		=		@BranchType
+
+				 UNION
+				SELECT smcm.F_Code
+				      ,sph.IslastApproved
+					  ,smcm.Employee_ID
+					  ,sepm.First_Name + ' ' + sepm.Last_Name AS Name
+					  ,ftm.Designation
+				FROM SETUP_POAPPROVAL_HIERARCHY sph
+				 INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID
+				 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code   and sph.branch_id = @p_Branch_ID
+				 INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
+				 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+				WHERE 1=1
+				AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
+				AND iscatalogue			=		@p_Iscatalogue
+				AND isbudgeted			=		@p_Isbudgeted
+				AND expenditure_type_id =		@p_Expenditure_type_id
+				AND	(SPH.First_Level_Category = @Category_ID OR @Category_ID = 0)
+				AND sph.Is_Active		=		1
+				AND sepm.IsActive		=		1
+				AND amr_Type_ID			=		@p_Amr_Type_ID
+				AND (@p_PRValue Between Value_From AND Value_To)
+				AND Approval_Sequence	=		@p_Approval_Sequence
+				AND sph.Branch_Type		=		@BranchType
+			  END
+			END
+
+
+
+	 ELSE -- for Property
+	
+			BEGIN
+		  IF @p_Isbudgeted <> 0
+		   BEGIN
+					SELECT smcm.F_Code,sph.IslastApproved,smcm.Employee_ID
+					  ,sepm.First_Name + ' ' + sepm.Last_Name AS Name
+					  ,ftm.Designation 
+					   FROM SETUP_POAPPROVAL_HIERARCHY sph
+						INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID  AND sph.Branch_Id = @p_Branch_ID
+						LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code 
+						 LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
+						LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+					WHERE  1=1
+					AND sepm.Branch_ID		=	@p_Branch_ID
+					AND iscatalogue			=	@p_Iscatalogue
+					AND isbudgeted			=	@p_Isbudgeted
+					AND expenditure_type_id =	@p_Expenditure_type_id
+					AND	(SPH.First_Level_Category = @Category_ID OR @Category_ID = 0)
+					AND sph.Is_Active		=	1
+					AND sepm.IsActive		=	1
+					AND amr_Type_ID			=	@p_Amr_Type_ID
+					AND (Value_From >= 0 AND Value_To <= @p_PRValue) 
+					AND Approval_Sequence	=	@p_Approval_Sequence
+					AND sph.Branch_Type		=	@BranchType
+
+					 UNION
+					SELECT smcm.F_Code,sph.IslastApproved,smcm.Employee_ID
+					 ,sepm.First_Name + ' ' + sepm.Last_Name AS Name
+					  ,ftm.Designation
+					FROM SETUP_POAPPROVAL_HIERARCHY sph
+					 INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID AND sph.Branch_Id = @p_Branch_ID
+					 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code
+					 LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
+					 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+					WHERE 1=1
+					AND sepm.Branch_ID		=	@p_Branch_ID
+					AND iscatalogue			=	@p_Iscatalogue
+					AND isbudgeted			=	@p_Isbudgeted
+					AND expenditure_type_id =	@p_Expenditure_type_id
+					AND	(SPH.First_Level_Category = @Category_ID OR @Category_ID = 0)
 					AND sph.Is_Active		=	1
 					AND sepm.IsActive		=	1
 					AND amr_Type_ID			=	@p_Amr_Type_ID
@@ -158,8 +266,6 @@ DECLARE @BranchType nvarchar(100)
 				AND sph.Branch_Type		=		@BranchType
 			  END
 			END
-	-- ELSE -- for Property
-
 	 
 
 	 --BEGIN

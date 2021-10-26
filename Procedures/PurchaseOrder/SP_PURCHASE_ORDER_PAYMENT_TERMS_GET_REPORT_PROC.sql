@@ -22,17 +22,17 @@ BEGIN
 		BEGIN
 				;WITH CreditTerms AS 
 				(
-					SELECT 
-					@Transaction_ID AS Transaction_ID
-				,	CAST(sct.Description + ' ' + CAST(sct.CreaditDays AS NVARCHAR(MAX)) + ' ' + 'days.' AS NVARCHAR(MAX)) AS [Description]
-				,	0 AS Purchase_Order_ID
-				,	0 AS Po_Term_Detail_ID
-					FROM setup_supplier_master ssm
-					INNER JOIN SETUP_CREDIT_TERMS  sct ON ssm.Credit_Term_ID = sct.CreditTermID 
-					WHERE 1=1
-					AND Supplier_ID = (SELECT Supplier_ID FROM PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID)
+				--	SELECT 
+				--	@Transaction_ID AS Transaction_ID
+				--,	CAST(sct.Description + ' ' + CAST(sct.CreaditDays AS NVARCHAR(MAX)) + ' ' + 'days.' AS NVARCHAR(MAX)) AS [Description]
+				--,	0 AS Purchase_Order_ID
+				--,	0 AS Po_Term_Detail_ID
+				--	FROM setup_supplier_master ssm
+				--	INNER JOIN SETUP_CREDIT_TERMS  sct ON ssm.Credit_Term_ID = sct.CreditTermID 
+				--	WHERE 1=1
+				--	AND Supplier_ID = (SELECT Supplier_ID FROM PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID)
      
-					UNION ALL
+				--	UNION ALL
     
 					SELECT 
 					@Transaction_ID AS Transaction_ID

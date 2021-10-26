@@ -3,7 +3,7 @@
 <asp:Content ID="Content5" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <div class="content-header">
         <p>
-            Blanket Purchase Order Report
+            Master Catalogue Report
         </p>
     </div>
     <asp:UpdatePanel runat="server">
@@ -81,9 +81,6 @@
                         </div>
                     </td>
 
-
-
-
                     <td class="tdRight">Last Sent To
                     </td>
                     <td class="tdLeft">
@@ -125,7 +122,7 @@
                 </tr>
                 <tr>
 
-                    <td class="tdRight">Article
+                    <td class="tdRight">Item / Article
                     </td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtItem" runat="server"></asp:TextBox>
@@ -179,6 +176,7 @@
                             TargetControlID="txtEffectiveFrom" Format="dd/MM/yyyy" PopupButtonID="imgEffecctiveFrom">
                         </ajaxToolkit:CalendarExtender>
                     </td>
+
                     <td class="tdRight">Expiry Date From
                     </td>
                     <td class="tdLeft">
@@ -221,7 +219,7 @@
                             TargetControlID="txtEffectiveTo" Format="dd/MM/yyyy" PopupButtonID="imgEffecctiveTo">
                         </ajaxToolkit:CalendarExtender>
                     </td>
-                    <td class="tdRight">Validity Date To
+                    <td class="tdRight">Expiry Date To
                     </td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtValidityTo" runat="server" MaxLength="10" SkinID="small-textbox"

@@ -74,14 +74,10 @@ AND Form_Id = 390
 											 ,		BOM.Subject
 											 ,		SEPM.User_ID AS Prepared_By											 
 											 ,		SCM.Category_Name AS Over_Group
-											 ,		BOM.Validity_Date
-											 ,		BOM.Effective_Date
 											 ,		CASE WHEN BOM.BPO_One_Time = 1 THEN 'Yes' ELSE 'No' END AS BPO_One_Time
 											 ,		SSM.Supplier_Name											 
 											 ,		BOM.Supplier_Acceptance_Date
-											 ,		BOM.RFQ_No
 											 ,		BOM.Parent_BPO_Ref
-											 ,		BOM.RFQ_Date
 											 ,		ISNULL((SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To), SSD.User_ID) AS Sent_To_UserName
 											 ,      ISNULL((SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To),SSM.Supplier_Name) AS Sent_To
 											 ,      CASE WHEN BOM.Is_Active =  1 THEN 'Yes' Else 'No' End as Status_Name

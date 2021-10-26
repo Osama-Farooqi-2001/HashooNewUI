@@ -25,52 +25,49 @@ Option Explicit On
 Partial Public Class dsPOReport
     Inherits Global.System.Data.DataSet
     
-    Private tableSP_PURCHASE_ORDER_MASTER_GET_REPORT As SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
-    
     Private tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT As SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable
-    
+
     Private tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT As SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable
-    
+
     Private tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT As SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTDataTable
-    
+
     Private tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT As SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTDataTable
-    
+
     Private tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT As SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable
-    
+
+    Private tableSP_PURCHASE_ORDER_MASTER_GET_REPORT As SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
+
     Private tableBuyeLogo As BuyeLogoDataTable
-    
+
     Private _schemaSerializationMode As Global.System.Data.SchemaSerializationMode = Global.System.Data.SchemaSerializationMode.IncludeSchema
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Sub New()
-        MyBase.New
-        Me.BeginInit
-        Me.InitClass
+        MyBase.New()
+        Me.BeginInit()
+        Me.InitClass()
         Dim schemaChangedHandler As Global.System.ComponentModel.CollectionChangeEventHandler = AddressOf Me.SchemaChanged
         AddHandler MyBase.Tables.CollectionChanged, schemaChangedHandler
         AddHandler MyBase.Relations.CollectionChanged, schemaChangedHandler
-        Me.EndInit
+        Me.EndInit()
     End Sub
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Protected Sub New(ByVal info As Global.System.Runtime.Serialization.SerializationInfo, ByVal context As Global.System.Runtime.Serialization.StreamingContext)
-        MyBase.New(info, context, false)
-        If (Me.IsBinarySerialized(info, context) = true) Then
-            Me.InitVars(false)
+        MyBase.New(info, context, False)
+        If (Me.IsBinarySerialized(info, context) = True) Then
+            Me.InitVars(False)
             Dim schemaChangedHandler1 As Global.System.ComponentModel.CollectionChangeEventHandler = AddressOf Me.SchemaChanged
             AddHandler Me.Tables.CollectionChanged, schemaChangedHandler1
             AddHandler Me.Relations.CollectionChanged, schemaChangedHandler1
             Return
         End If
-        Dim strSchema As String = CType(info.GetValue("XmlSchema", GetType(String)),String)
+        Dim strSchema As String = CType(info.GetValue("XmlSchema", GetType(String)), String)
         If (Me.DetermineSchemaSerializationMode(info, context) = Global.System.Data.SchemaSerializationMode.IncludeSchema) Then
             Dim ds As Global.System.Data.DataSet = New Global.System.Data.DataSet()
             ds.ReadXmlSchema(New Global.System.Xml.XmlTextReader(New Global.System.IO.StringReader(strSchema)))
-            If (Not (ds.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT")) Is Nothing) Then
-                MyBase.Tables.Add(New SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable(ds.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT")))
-            End If
             If (Not (ds.Tables("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT")) Is Nothing) Then
                 MyBase.Tables.Add(New SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable(ds.Tables("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT")))
             End If
@@ -86,6 +83,9 @@ Partial Public Class dsPOReport
             If (Not (ds.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT")) Is Nothing) Then
                 MyBase.Tables.Add(New SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable(ds.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT")))
             End If
+            If (Not (ds.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT")) Is Nothing) Then
+                MyBase.Tables.Add(New SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable(ds.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT")))
+            End If
             If (Not (ds.Tables("BuyeLogo")) Is Nothing) Then
                 MyBase.Tables.Add(New BuyeLogoDataTable(ds.Tables("BuyeLogo")))
             End If
@@ -95,8 +95,8 @@ Partial Public Class dsPOReport
             Me.Locale = ds.Locale
             Me.CaseSensitive = ds.CaseSensitive
             Me.EnforceConstraints = ds.EnforceConstraints
-            Me.Merge(ds, false, Global.System.Data.MissingSchemaAction.Add)
-            Me.InitVars
+            Me.Merge(ds, False, Global.System.Data.MissingSchemaAction.Add)
+            Me.InitVars()
         Else
             Me.ReadXmlSchema(New Global.System.Xml.XmlTextReader(New Global.System.IO.StringReader(strSchema)))
         End If
@@ -105,147 +105,144 @@ Partial Public Class dsPOReport
         AddHandler MyBase.Tables.CollectionChanged, schemaChangedHandler
         AddHandler Me.Relations.CollectionChanged, schemaChangedHandler
     End Sub
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.Browsable(false),  _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
-    Public ReadOnly Property SP_PURCHASE_ORDER_MASTER_GET_REPORT() As SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
-        Get
-            Return Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT
-        End Get
-    End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.Browsable(false),  _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.Browsable(False), _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
     Public ReadOnly Property SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT() As SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT
         End Get
     End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.Browsable(false),  _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.Browsable(False), _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
     Public ReadOnly Property SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT() As SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT
         End Get
     End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.Browsable(false),  _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.Browsable(False), _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
     Public ReadOnly Property SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT() As SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT
         End Get
     End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.Browsable(false),  _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.Browsable(False), _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
     Public ReadOnly Property SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT() As SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT
         End Get
     End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.Browsable(false),  _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.Browsable(False), _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
     Public ReadOnly Property SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT() As SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT
         End Get
     End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.Browsable(false),  _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.Browsable(False), _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    Public ReadOnly Property SP_PURCHASE_ORDER_MASTER_GET_REPORT() As SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
+        Get
+            Return Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT
+        End Get
+    End Property
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.Browsable(False), _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
     Public ReadOnly Property BuyeLogo() As BuyeLogoDataTable
         Get
             Return Me.tableBuyeLogo
         End Get
     End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.BrowsableAttribute(true),  _
-     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Visible)>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.BrowsableAttribute(True), _
+     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Visible)> _
     Public Overrides Property SchemaSerializationMode() As Global.System.Data.SchemaSerializationMode
         Get
             Return Me._schemaSerializationMode
         End Get
-        Set
+        Set(value As Global.System.Data.SchemaSerializationMode)
             Me._schemaSerializationMode = value
         End Set
     End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)> _
     Public Shadows ReadOnly Property Tables() As Global.System.Data.DataTableCollection
         Get
             Return MyBase.Tables
         End Get
     End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
-     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)> _
     Public Shadows ReadOnly Property Relations() As Global.System.Data.DataRelationCollection
         Get
             Return MyBase.Relations
         End Get
     End Property
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Protected Overrides Sub InitializeDerivedDataSet()
-        Me.BeginInit
-        Me.InitClass
-        Me.EndInit
+        Me.BeginInit()
+        Me.InitClass()
+        Me.EndInit()
     End Sub
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Overrides Function Clone() As Global.System.Data.DataSet
-        Dim cln As dsPOReport = CType(MyBase.Clone,dsPOReport)
-        cln.InitVars
+        Dim cln As dsPOReport = CType(MyBase.Clone, dsPOReport)
+        cln.InitVars()
         cln.SchemaSerializationMode = Me.SchemaSerializationMode
         Return cln
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Protected Overrides Function ShouldSerializeTables() As Boolean
-        Return false
+        Return False
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Protected Overrides Function ShouldSerializeRelations() As Boolean
-        Return false
+        Return False
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Protected Overrides Sub ReadXmlSerializable(ByVal reader As Global.System.Xml.XmlReader)
         If (Me.DetermineSchemaSerializationMode(reader) = Global.System.Data.SchemaSerializationMode.IncludeSchema) Then
-            Me.Reset
+            Me.Reset()
             Dim ds As Global.System.Data.DataSet = New Global.System.Data.DataSet()
             ds.ReadXml(reader)
-            If (Not (ds.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT")) Is Nothing) Then
-                MyBase.Tables.Add(New SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable(ds.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT")))
-            End If
             If (Not (ds.Tables("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT")) Is Nothing) Then
                 MyBase.Tables.Add(New SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable(ds.Tables("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT")))
             End If
@@ -261,6 +258,9 @@ Partial Public Class dsPOReport
             If (Not (ds.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT")) Is Nothing) Then
                 MyBase.Tables.Add(New SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable(ds.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT")))
             End If
+            If (Not (ds.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT")) Is Nothing) Then
+                MyBase.Tables.Add(New SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable(ds.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT")))
+            End If
             If (Not (ds.Tables("BuyeLogo")) Is Nothing) Then
                 MyBase.Tables.Add(New BuyeLogoDataTable(ds.Tables("BuyeLogo")))
             End If
@@ -270,86 +270,84 @@ Partial Public Class dsPOReport
             Me.Locale = ds.Locale
             Me.CaseSensitive = ds.CaseSensitive
             Me.EnforceConstraints = ds.EnforceConstraints
-            Me.Merge(ds, false, Global.System.Data.MissingSchemaAction.Add)
-            Me.InitVars
+            Me.Merge(ds, False, Global.System.Data.MissingSchemaAction.Add)
+            Me.InitVars()
         Else
             Me.ReadXml(reader)
-            Me.InitVars
+            Me.InitVars()
         End If
     End Sub
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Protected Overrides Function GetSchemaSerializable() As Global.System.Xml.Schema.XmlSchema
         Dim stream As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
         Me.WriteXmlSchema(New Global.System.Xml.XmlTextWriter(stream, Nothing))
         stream.Position = 0
         Return Global.System.Xml.Schema.XmlSchema.Read(New Global.System.Xml.XmlTextReader(stream), Nothing)
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Friend Overloads Sub InitVars()
-        Me.InitVars(true)
+        Me.InitVars(True)
     End Sub
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Friend Overloads Sub InitVars(ByVal initTable As Boolean)
-        Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT"),SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable)
-        If (initTable = true) Then
-            If (Not (Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.InitVars
-            End If
-        End If
-        Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT"),SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable)
-        If (initTable = true) Then
+        Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT"), SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable)
+        If (initTable = True) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT.InitVars
+                Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT.InitVars()
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT"),SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable)
-        If (initTable = true) Then
+        Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT"), SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable)
+        If (initTable = True) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT.InitVars
+                Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT.InitVars()
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT"),SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTDataTable)
-        If (initTable = true) Then
+        Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT"), SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTDataTable)
+        If (initTable = True) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT.InitVars
+                Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT.InitVars()
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT"),SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTDataTable)
-        If (initTable = true) Then
+        Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT"), SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTDataTable)
+        If (initTable = True) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT.InitVars
+                Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT.InitVars()
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT"),SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable)
-        If (initTable = true) Then
+        Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT"), SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable)
+        If (initTable = True) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT.InitVars
+                Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT.InitVars()
             End If
         End If
-        Me.tableBuyeLogo = CType(MyBase.Tables("BuyeLogo"),BuyeLogoDataTable)
-        If (initTable = true) Then
+        Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT"), SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable)
+        If (initTable = True) Then
+            If (Not (Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT) Is Nothing) Then
+                Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.InitVars()
+            End If
+        End If
+        Me.tableBuyeLogo = CType(MyBase.Tables("BuyeLogo"), BuyeLogoDataTable)
+        If (initTable = True) Then
             If (Not (Me.tableBuyeLogo) Is Nothing) Then
-                Me.tableBuyeLogo.InitVars
+                Me.tableBuyeLogo.InitVars()
             End If
         End If
     End Sub
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Private Sub InitClass()
         Me.DataSetName = "dsPOReport"
         Me.Prefix = ""
         Me.Namespace = "http://tempuri.org/dsPOReport.xsd"
-        Me.EnforceConstraints = true
+        Me.EnforceConstraints = True
         Me.SchemaSerializationMode = Global.System.Data.SchemaSerializationMode.IncludeSchema
-        Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT = New SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable()
-        MyBase.Tables.Add(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT)
         Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT = New SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable()
         MyBase.Tables.Add(Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT)
         Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT = New SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable()
@@ -360,62 +358,64 @@ Partial Public Class dsPOReport
         MyBase.Tables.Add(Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT)
         Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT = New SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable()
         MyBase.Tables.Add(Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT)
+        Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT = New SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable()
+        MyBase.Tables.Add(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT)
         Me.tableBuyeLogo = New BuyeLogoDataTable()
         MyBase.Tables.Add(Me.tableBuyeLogo)
     End Sub
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
-    Private Function ShouldSerializeSP_PURCHASE_ORDER_MASTER_GET_REPORT() As Boolean
-        Return false
-    End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT() As Boolean
-        Return false
+        Return False
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT() As Boolean
-        Return false
+        Return False
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT() As Boolean
-        Return false
+        Return False
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT() As Boolean
-        Return false
+        Return False
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT() As Boolean
-        Return false
+        Return False
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    Private Function ShouldSerializeSP_PURCHASE_ORDER_MASTER_GET_REPORT() As Boolean
+        Return False
+    End Function
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Private Function ShouldSerializeBuyeLogo() As Boolean
-        Return false
+        Return False
     End Function
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Private Sub SchemaChanged(ByVal sender As Object, ByVal e As Global.System.ComponentModel.CollectionChangeEventArgs)
         If (e.Action = Global.System.ComponentModel.CollectionChangeAction.Remove) Then
-            Me.InitVars
+            Me.InitVars()
         End If
     End Sub
-    
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Shared Function GetTypedDataSetSchema(ByVal xs As Global.System.Xml.Schema.XmlSchemaSet) As Global.System.Xml.Schema.XmlSchemaComplexType
         Dim ds As dsPOReport = New dsPOReport()
         Dim type As Global.System.Xml.Schema.XmlSchemaComplexType = New Global.System.Xml.Schema.XmlSchemaComplexType()
@@ -428,1216 +428,62 @@ Partial Public Class dsPOReport
         If xs.Contains(dsSchema.TargetNamespace) Then
             Dim s1 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
             Dim s2 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
-            Try 
+            Try
                 Dim schema As Global.System.Xml.Schema.XmlSchema = Nothing
                 dsSchema.Write(s1)
                 Dim schemas As Global.System.Collections.IEnumerator = xs.Schemas(dsSchema.TargetNamespace).GetEnumerator
                 Do While schemas.MoveNext
-                    schema = CType(schemas.Current,Global.System.Xml.Schema.XmlSchema)
+                    schema = CType(schemas.Current, Global.System.Xml.Schema.XmlSchema)
                     s2.SetLength(0)
                     schema.Write(s2)
                     If (s1.Length = s2.Length) Then
                         s1.Position = 0
                         s2.Position = 0
-                        
-                        Do While ((s1.Position <> s1.Length)  _
+
+                        Do While ((s1.Position <> s1.Length) _
                                     AndAlso (s1.ReadByte = s2.ReadByte))
-                            
-                            
+
+
                         Loop
                         If (s1.Position = s1.Length) Then
                             Return type
                         End If
                     End If
-                    
+
                 Loop
             Finally
                 If (Not (s1) Is Nothing) Then
-                    s1.Close
+                    s1.Close()
                 End If
                 If (Not (s2) Is Nothing) Then
-                    s2.Close
+                    s2.Close()
                 End If
             End Try
         End If
         xs.Add(dsSchema)
         Return type
     End Function
-    
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
-    Public Delegate Sub SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent)
-    
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Delegate Sub SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChangeEvent)
-    
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Delegate Sub SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChangeEvent)
-    
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Delegate Sub SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChangeEvent)
-    
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Delegate Sub SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChangeEvent)
-    
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Delegate Sub SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChangeEvent)
-    
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
+
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    Public Delegate Sub SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent)
+
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Delegate Sub BuyeLogoRowChangeEventHandler(ByVal sender As Object, ByVal e As BuyeLogoRowChangeEvent)
-    
-    '''<summary>
-    '''Represents the strongly named DataTable class.
-    '''</summary>
-    <Global.System.Serializable(),  _
-     Global.System.Xml.Serialization.XmlSchemaProviderAttribute("GetTypedTableSchema")>  _
-    Partial Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
-        Inherits Global.System.Data.TypedTableBase(Of SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-        
-        Private columnPurchase_Order_ID As Global.System.Data.DataColumn
-        
-        Private columnTransaction_ID As Global.System.Data.DataColumn
-        
-        Private columnTransaction_Date As Global.System.Data.DataColumn
-        
-        Private columnSupplier_Name As Global.System.Data.DataColumn
-        
-        Private columnAddress1 As Global.System.Data.DataColumn
-        
-        Private columnPhone_No As Global.System.Data.DataColumn
-        
-        Private columnSales_Tax_No As Global.System.Data.DataColumn
-        
-        Private columnNTR_No As Global.System.Data.DataColumn
-        
-        Private columnSymbol As Global.System.Data.DataColumn
-        
-        Private columnDelivery_Date As Global.System.Data.DataColumn
-        
-        Private columnComment As Global.System.Data.DataColumn
-        
-        Private columnSubject As Global.System.Data.DataColumn
-        
-        Private columnNote_For_Advance_Cheque_Note As Global.System.Data.DataColumn
-        
-        Private columnOther_Charges As Global.System.Data.DataColumn
-        
-        Private columnTotal_Amount As Global.System.Data.DataColumn
-        
-        Private columnPrepared_EMP_Name As Global.System.Data.DataColumn
-        
-        Private columnWHT_Rate As Global.System.Data.DataColumn
-        
-        Private columnEmail As Global.System.Data.DataColumn
-        
-        Private columnSupplier_ID As Global.System.Data.DataColumn
-        
-        Private columnCurrency_ID As Global.System.Data.DataColumn
-        
-        Private columnComment1 As Global.System.Data.DataColumn
-        
-        Private columnStatus_ID As Global.System.Data.DataColumn
-        
-        Private columnExpected_Receipt_Date As Global.System.Data.DataColumn
-        
-        Private columnImport_Ref_No As Global.System.Data.DataColumn
-        
-        Private columnPrepared_By_ID As Global.System.Data.DataColumn
-        
-        Private columnContact_Person As Global.System.Data.DataColumn
-        
-        Private columnUser_ID As Global.System.Data.DataColumn
-        
-        Private columnSTax_Wth_Hold As Global.System.Data.DataColumn
-        
-        Private columnCRC_No As Global.System.Data.DataColumn
-        
-        Private columnOrder_From_PR As Global.System.Data.DataColumn
-        
-        Private columnOrder_For_Name As Global.System.Data.DataColumn
-        
-        Private columnSend_To_Vendor As Global.System.Data.DataColumn
-        
-        Private columnDeliver_To As Global.System.Data.DataColumn
-        
-        Private columnEmail1 As Global.System.Data.DataColumn
-        
-        Private _columnPrepared_Date As Global.System.Data.DataColumn
-        
-        Private columnPrepared_Comment As Global.System.Data.DataColumn
-        
-        Private columnModified_By_ID As Global.System.Data.DataColumn
-        
-        Private columnModified_Emp_Name As Global.System.Data.DataColumn
-        
-        Private columnModified_Date As Global.System.Data.DataColumn
-        
-        Private columnStatus_Changed_By_ID As Global.System.Data.DataColumn
-        
-        Private columnStatus_Changed_EMP_Name As Global.System.Data.DataColumn
-        
-        Private columnStatus_Changed_Date As Global.System.Data.DataColumn
-        
-        Private columnStatus_Name As Global.System.Data.DataColumn
-        
-        Private columnDeliver_To_Address As Global.System.Data.DataColumn
-        
-        Private columnDeliverto_EMP_Name As Global.System.Data.DataColumn
-        
-        Private columnOrder_For_Email As Global.System.Data.DataColumn
-        
-        Private columnOrder_For_Phone As Global.System.Data.DataColumn
-        
-        Private columnOrder_For_Email1 As Global.System.Data.DataColumn
-        
-        Private columnOrder_For_Phone1 As Global.System.Data.DataColumn
-        
-        Private columnPrepared_By_Email As Global.System.Data.DataColumn
-        
-        Private columnPrepared_By_Phone As Global.System.Data.DataColumn
-        
-        Private columnDeliver_To_Email As Global.System.Data.DataColumn
-        
-        Private columnDeliver_To_Phone As Global.System.Data.DataColumn
-        
-        Private columnIs_Catalogue As Global.System.Data.DataColumn
-        
-        Private columnIs_Budgeted As Global.System.Data.DataColumn
-        
-        Private columnExpensduretype As Global.System.Data.DataColumn
-        
-        Private columnPOType As Global.System.Data.DataColumn
-        
-        Private columnCompanySalesTax As Global.System.Data.DataColumn
-
-        Private columnCompanyNTNO As Global.System.Data.DataColumn
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub New()
-            MyBase.New()
-            Me.TableName = "SP_PURCHASE_ORDER_MASTER_GET_REPORT"
-            Me.BeginInit()
-            Me.InitClass()
-            Me.EndInit()
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Friend Sub New(ByVal table As Global.System.Data.DataTable)
-            MyBase.New()
-            Me.TableName = table.TableName
-            If (table.CaseSensitive <> table.DataSet.CaseSensitive) Then
-                Me.CaseSensitive = table.CaseSensitive
-            End If
-            If (table.Locale.ToString <> table.DataSet.Locale.ToString) Then
-                Me.Locale = table.Locale
-            End If
-            If (table.Namespace <> table.DataSet.Namespace) Then
-                Me.Namespace = table.Namespace
-            End If
-            Me.Prefix = table.Prefix
-            Me.MinimumCapacity = table.MinimumCapacity
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Protected Sub New(ByVal info As Global.System.Runtime.Serialization.SerializationInfo, ByVal context As Global.System.Runtime.Serialization.StreamingContext)
-            MyBase.New(info, context)
-            Me.InitVars()
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Purchase_Order_IDColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnPurchase_Order_ID
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Transaction_IDColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnTransaction_ID
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Transaction_DateColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnTransaction_Date
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Supplier_NameColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnSupplier_Name
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Address1Column() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnAddress1
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Phone_NoColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnPhone_No
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Sales_Tax_NoColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnSales_Tax_No
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property NTR_NoColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnNTR_No
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property SymbolColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnSymbol
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Delivery_DateColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnDelivery_Date
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property CommentColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnComment
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property SubjectColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnSubject
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Note_For_Advance_Cheque_NoteColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnNote_For_Advance_Cheque_Note
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Other_ChargesColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnOther_Charges
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Total_AmountColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnTotal_Amount
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Prepared_EMP_NameColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnPrepared_EMP_Name
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property WHT_RateColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnWHT_Rate
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property EmailColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnEmail
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Supplier_IDColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnSupplier_ID
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Currency_IDColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnCurrency_ID
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Comment1Column() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnComment1
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Status_IDColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnStatus_ID
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Expected_Receipt_DateColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnExpected_Receipt_Date
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Import_Ref_NoColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnImport_Ref_No
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Prepared_By_IDColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnPrepared_By_ID
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Contact_PersonColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnContact_Person
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property User_IDColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnUser_ID
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property STax_Wth_HoldColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnSTax_Wth_Hold
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property CRC_NoColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnCRC_No
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Order_From_PRColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnOrder_From_PR
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Order_For_NameColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnOrder_For_Name
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Send_To_VendorColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnSend_To_Vendor
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Deliver_ToColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnDeliver_To
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Email1Column() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnEmail1
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property _Prepared_DateColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me._columnPrepared_Date
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Prepared_CommentColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnPrepared_Comment
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Modified_By_IDColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnModified_By_ID
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Modified_Emp_NameColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnModified_Emp_Name
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Modified_DateColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnModified_Date
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Status_Changed_By_IDColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnStatus_Changed_By_ID
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Status_Changed_EMP_NameColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnStatus_Changed_EMP_Name
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Status_Changed_DateColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnStatus_Changed_Date
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Status_NameColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnStatus_Name
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Deliver_To_AddressColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnDeliver_To_Address
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Deliverto_EMP_NameColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnDeliverto_EMP_Name
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Order_For_EmailColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnOrder_For_Email
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Order_For_PhoneColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnOrder_For_Phone
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Order_For_Email1Column() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnOrder_For_Email1
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Order_For_Phone1Column() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnOrder_For_Phone1
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Prepared_By_EmailColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnPrepared_By_Email
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Prepared_By_PhoneColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnPrepared_By_Phone
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Deliver_To_EmailColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnDeliver_To_Email
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Deliver_To_PhoneColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnDeliver_To_Phone
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Is_CatalogueColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnIs_Catalogue
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Is_BudgetedColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnIs_Budgeted
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property ExpensduretypeColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnExpensduretype
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property POTypeColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnPOType
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property CompanySalesTaxColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnCompanySalesTax
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property CompanyNTNOColumn() As Global.System.Data.DataColumn
-            Get
-                Return Me.columnCompanyNTNO
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-         Global.System.ComponentModel.Browsable(False)> _
-        Public ReadOnly Property Count() As Integer
-            Get
-                Return Me.Rows.Count
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Default Public ReadOnly Property Item(ByVal index As Integer) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
-            Get
-                Return CType(Me.Rows(index), SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-            End Get
-        End Property
-
-        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Event SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanging As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler
-
-        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Event SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanged As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler
-
-        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Event SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleting As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler
-
-        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Event SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleted As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Overloads Sub AddSP_PURCHASE_ORDER_MASTER_GET_REPORTRow(ByVal row As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-            Me.Rows.Add(row)
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Overloads Function AddSP_PURCHASE_ORDER_MASTER_GET_REPORTRow( _
-                    ByVal Transaction_ID As String, _
-                    ByVal Transaction_Date As Date, _
-                    ByVal Supplier_Name As String, _
-                    ByVal Address1 As String, _
-                    ByVal Phone_No As String, _
-                    ByVal Sales_Tax_No As String, _
-                    ByVal NTR_No As String, _
-                    ByVal Symbol As String, _
-                    ByVal Delivery_Date As Date, _
-                    ByVal Comment As String, _
-                    ByVal Subject As String, _
-                    ByVal Note_For_Advance_Cheque_Note As String, _
-                    ByVal Other_Charges As Decimal, _
-                    ByVal Total_Amount As Decimal, _
-                    ByVal Prepared_EMP_Name As String, _
-                    ByVal WHT_Rate As Decimal, _
-                    ByVal Email As String, _
-                    ByVal Supplier_ID As Long, _
-                    ByVal Currency_ID As Long, _
-                    ByVal Comment1 As String, _
-                    ByVal Status_ID As Long, _
-                    ByVal Expected_Receipt_Date As Date, _
-                    ByVal Import_Ref_No As String, _
-                    ByVal Prepared_By_ID As String, _
-                    ByVal Contact_Person As String, _
-                    ByVal User_ID As String, _
-                    ByVal STax_Wth_Hold As Decimal, _
-                    ByVal CRC_No As String, _
-                    ByVal Order_From_PR As Long, _
-                    ByVal Order_For_Name As String, _
-                    ByVal Send_To_Vendor As Boolean, _
-                    ByVal Deliver_To As String, _
-                    ByVal Email1 As String, _
-                    ByVal _Prepared_Date As Date, _
-                    ByVal Prepared_Comment As String, _
-                    ByVal Modified_By_ID As String, _
-                    ByVal Modified_Emp_Name As String, _
-                    ByVal Modified_Date As Date, _
-                    ByVal Status_Changed_By_ID As String, _
-                    ByVal Status_Changed_EMP_Name As String, _
-                    ByVal Status_Changed_Date As Date, _
-                    ByVal Status_Name As String, _
-                    ByVal Deliver_To_Address As String, _
-                    ByVal Deliverto_EMP_Name As String, _
-                    ByVal Order_For_Email As String, _
-                    ByVal Order_For_Phone As String, _
-                    ByVal Order_For_Email1 As String, _
-                    ByVal Order_For_Phone1 As String, _
-                    ByVal Prepared_By_Email As String, _
-                    ByVal Prepared_By_Phone As String, _
-                    ByVal Deliver_To_Email As String, _
-                    ByVal Deliver_To_Phone As String, _
-                    ByVal Is_Catalogue As String, _
-                    ByVal Is_Budgeted As String, _
-                    ByVal Expensduretype As String, _
-                    ByVal POType As String, _
-                    ByVal CompanySalesTax As String, _
-                    ByVal CompanyNTNO As String) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
-            Dim rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow = CType(Me.NewRow, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-            Dim columnValuesArray() As Object = New Object() {Nothing, Transaction_ID, Transaction_Date, Supplier_Name, Address1, Phone_No, Sales_Tax_No, NTR_No, Symbol, Delivery_Date, Comment, Subject, Note_For_Advance_Cheque_Note, Other_Charges, Total_Amount, Prepared_EMP_Name, WHT_Rate, Email, Supplier_ID, Currency_ID, Comment1, Status_ID, Expected_Receipt_Date, Import_Ref_No, Prepared_By_ID, Contact_Person, User_ID, STax_Wth_Hold, CRC_No, Order_From_PR, Order_For_Name, Send_To_Vendor, Deliver_To, Email1, _Prepared_Date, Prepared_Comment, Modified_By_ID, Modified_Emp_Name, Modified_Date, Status_Changed_By_ID, Status_Changed_EMP_Name, Status_Changed_Date, Status_Name, Deliver_To_Address, Deliverto_EMP_Name, Order_For_Email, Order_For_Phone, Order_For_Email1, Order_For_Phone1, Prepared_By_Email, Prepared_By_Phone, Deliver_To_Email, Deliver_To_Phone, Is_Catalogue, Is_Budgeted, Expensduretype, POType, CompanySalesTax, CompanyNTNO}
-            rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow.ItemArray = columnValuesArray
-            Me.Rows.Add(rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-            Return rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function FindByPurchase_Order_ID(ByVal Purchase_Order_ID As Long) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
-            Return CType(Me.Rows.Find(New Object() {Purchase_Order_ID}), SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Overrides Function Clone() As Global.System.Data.DataTable
-            Dim cln As SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable = CType(MyBase.Clone, SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable)
-            cln.InitVars()
-            Return cln
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Protected Overrides Function CreateInstance() As Global.System.Data.DataTable
-            Return New SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable()
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Friend Sub InitVars()
-            Me.columnPurchase_Order_ID = MyBase.Columns("Purchase_Order_ID")
-            Me.columnTransaction_ID = MyBase.Columns("Transaction_ID")
-            Me.columnTransaction_Date = MyBase.Columns("Transaction_Date")
-            Me.columnSupplier_Name = MyBase.Columns("Supplier_Name")
-            Me.columnAddress1 = MyBase.Columns("Address1")
-            Me.columnPhone_No = MyBase.Columns("Phone_No")
-            Me.columnSales_Tax_No = MyBase.Columns("Sales_Tax_No")
-            Me.columnNTR_No = MyBase.Columns("NTR_No")
-            Me.columnSymbol = MyBase.Columns("Symbol")
-            Me.columnDelivery_Date = MyBase.Columns("Delivery_Date")
-            Me.columnComment = MyBase.Columns("Comment")
-            Me.columnSubject = MyBase.Columns("Subject")
-            Me.columnNote_For_Advance_Cheque_Note = MyBase.Columns("Note_For_Advance_Cheque_Note")
-            Me.columnOther_Charges = MyBase.Columns("Other_Charges")
-            Me.columnTotal_Amount = MyBase.Columns("Total_Amount")
-            Me.columnPrepared_EMP_Name = MyBase.Columns("Prepared_EMP_Name")
-            Me.columnWHT_Rate = MyBase.Columns("WHT_Rate")
-            Me.columnEmail = MyBase.Columns("Email")
-            Me.columnSupplier_ID = MyBase.Columns("Supplier_ID")
-            Me.columnCurrency_ID = MyBase.Columns("Currency_ID")
-            Me.columnComment1 = MyBase.Columns("Comment1")
-            Me.columnStatus_ID = MyBase.Columns("Status_ID")
-            Me.columnExpected_Receipt_Date = MyBase.Columns("Expected_Receipt_Date")
-            Me.columnImport_Ref_No = MyBase.Columns("Import_Ref_No")
-            Me.columnPrepared_By_ID = MyBase.Columns("Prepared_By_ID")
-            Me.columnContact_Person = MyBase.Columns("Contact_Person")
-            Me.columnUser_ID = MyBase.Columns("User_ID")
-            Me.columnSTax_Wth_Hold = MyBase.Columns("STax_Wth_Hold")
-            Me.columnCRC_No = MyBase.Columns("CRC_No")
-            Me.columnOrder_From_PR = MyBase.Columns("Order_From_PR")
-            Me.columnOrder_For_Name = MyBase.Columns("Order_For_Name")
-            Me.columnSend_To_Vendor = MyBase.Columns("Send_To_Vendor")
-            Me.columnDeliver_To = MyBase.Columns("Deliver_To")
-            Me.columnEmail1 = MyBase.Columns("Email1")
-            Me._columnPrepared_Date = MyBase.Columns("Prepared_Date")
-            Me.columnPrepared_Comment = MyBase.Columns("Prepared_Comment")
-            Me.columnModified_By_ID = MyBase.Columns("Modified_By_ID")
-            Me.columnModified_Emp_Name = MyBase.Columns("Modified_Emp_Name")
-            Me.columnModified_Date = MyBase.Columns("Modified_Date")
-            Me.columnStatus_Changed_By_ID = MyBase.Columns("Status_Changed_By_ID")
-            Me.columnStatus_Changed_EMP_Name = MyBase.Columns("Status_Changed_EMP_Name")
-            Me.columnStatus_Changed_Date = MyBase.Columns("Status_Changed_Date")
-            Me.columnStatus_Name = MyBase.Columns("Status_Name")
-            Me.columnDeliver_To_Address = MyBase.Columns("Deliver_To_Address")
-            Me.columnDeliverto_EMP_Name = MyBase.Columns("Deliverto_EMP_Name")
-            Me.columnOrder_For_Email = MyBase.Columns("Order_For_Email")
-            Me.columnOrder_For_Phone = MyBase.Columns("Order_For_Phone")
-            Me.columnOrder_For_Email1 = MyBase.Columns("Order_For_Email1")
-            Me.columnOrder_For_Phone1 = MyBase.Columns("Order_For_Phone1")
-            Me.columnPrepared_By_Email = MyBase.Columns("Prepared_By_Email")
-            Me.columnPrepared_By_Phone = MyBase.Columns("Prepared_By_Phone")
-            Me.columnDeliver_To_Email = MyBase.Columns("Deliver_To_Email")
-            Me.columnDeliver_To_Phone = MyBase.Columns("Deliver_To_Phone")
-            Me.columnIs_Catalogue = MyBase.Columns("Is_Catalogue")
-            Me.columnIs_Budgeted = MyBase.Columns("Is_Budgeted")
-            Me.columnExpensduretype = MyBase.Columns("Expensduretype")
-            Me.columnPOType = MyBase.Columns("POType")
-            Me.columnCompanySalesTax = MyBase.Columns("CompanySalesTax")
-            Me.columnCompanyNTNO = MyBase.Columns("CompanyNTNO")
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Private Sub InitClass()
-            Me.columnPurchase_Order_ID = New Global.System.Data.DataColumn("Purchase_Order_ID", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnPurchase_Order_ID)
-            Me.columnTransaction_ID = New Global.System.Data.DataColumn("Transaction_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnTransaction_ID)
-            Me.columnTransaction_Date = New Global.System.Data.DataColumn("Transaction_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnTransaction_Date)
-            Me.columnSupplier_Name = New Global.System.Data.DataColumn("Supplier_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnSupplier_Name)
-            Me.columnAddress1 = New Global.System.Data.DataColumn("Address1", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnAddress1)
-            Me.columnPhone_No = New Global.System.Data.DataColumn("Phone_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnPhone_No)
-            Me.columnSales_Tax_No = New Global.System.Data.DataColumn("Sales_Tax_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnSales_Tax_No)
-            Me.columnNTR_No = New Global.System.Data.DataColumn("NTR_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnNTR_No)
-            Me.columnSymbol = New Global.System.Data.DataColumn("Symbol", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnSymbol)
-            Me.columnDelivery_Date = New Global.System.Data.DataColumn("Delivery_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnDelivery_Date)
-            Me.columnComment = New Global.System.Data.DataColumn("Comment", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnComment)
-            Me.columnSubject = New Global.System.Data.DataColumn("Subject", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnSubject)
-            Me.columnNote_For_Advance_Cheque_Note = New Global.System.Data.DataColumn("Note_For_Advance_Cheque_Note", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnNote_For_Advance_Cheque_Note)
-            Me.columnOther_Charges = New Global.System.Data.DataColumn("Other_Charges", GetType(Decimal), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnOther_Charges)
-            Me.columnTotal_Amount = New Global.System.Data.DataColumn("Total_Amount", GetType(Decimal), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnTotal_Amount)
-            Me.columnPrepared_EMP_Name = New Global.System.Data.DataColumn("Prepared_EMP_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnPrepared_EMP_Name)
-            Me.columnWHT_Rate = New Global.System.Data.DataColumn("WHT_Rate", GetType(Decimal), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnWHT_Rate)
-            Me.columnEmail = New Global.System.Data.DataColumn("Email", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnEmail)
-            Me.columnSupplier_ID = New Global.System.Data.DataColumn("Supplier_ID", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnSupplier_ID)
-            Me.columnCurrency_ID = New Global.System.Data.DataColumn("Currency_ID", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnCurrency_ID)
-            Me.columnComment1 = New Global.System.Data.DataColumn("Comment1", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnComment1)
-            Me.columnStatus_ID = New Global.System.Data.DataColumn("Status_ID", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnStatus_ID)
-            Me.columnExpected_Receipt_Date = New Global.System.Data.DataColumn("Expected_Receipt_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnExpected_Receipt_Date)
-            Me.columnImport_Ref_No = New Global.System.Data.DataColumn("Import_Ref_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnImport_Ref_No)
-            Me.columnPrepared_By_ID = New Global.System.Data.DataColumn("Prepared_By_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnPrepared_By_ID)
-            Me.columnContact_Person = New Global.System.Data.DataColumn("Contact_Person", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnContact_Person)
-            Me.columnUser_ID = New Global.System.Data.DataColumn("User_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnUser_ID)
-            Me.columnSTax_Wth_Hold = New Global.System.Data.DataColumn("STax_Wth_Hold", GetType(Decimal), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnSTax_Wth_Hold)
-            Me.columnCRC_No = New Global.System.Data.DataColumn("CRC_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnCRC_No)
-            Me.columnOrder_From_PR = New Global.System.Data.DataColumn("Order_From_PR", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnOrder_From_PR)
-            Me.columnOrder_For_Name = New Global.System.Data.DataColumn("Order_For_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnOrder_For_Name)
-            Me.columnSend_To_Vendor = New Global.System.Data.DataColumn("Send_To_Vendor", GetType(Boolean), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnSend_To_Vendor)
-            Me.columnDeliver_To = New Global.System.Data.DataColumn("Deliver_To", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnDeliver_To)
-            Me.columnEmail1 = New Global.System.Data.DataColumn("Email1", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnEmail1)
-            Me._columnPrepared_Date = New Global.System.Data.DataColumn("Prepared_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
-            Me._columnPrepared_Date.ExtendedProperties.Add("Generator_ColumnPropNameInRow", "_Prepared_Date")
-            Me._columnPrepared_Date.ExtendedProperties.Add("Generator_ColumnPropNameInTable", "_Prepared_DateColumn")
-            Me._columnPrepared_Date.ExtendedProperties.Add("Generator_ColumnVarNameInTable", "_columnPrepared_Date")
-            Me._columnPrepared_Date.ExtendedProperties.Add("Generator_UserColumnName", "Prepared_Date")
-            MyBase.Columns.Add(Me._columnPrepared_Date)
-            Me.columnPrepared_Comment = New Global.System.Data.DataColumn("Prepared_Comment", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnPrepared_Comment)
-            Me.columnModified_By_ID = New Global.System.Data.DataColumn("Modified_By_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnModified_By_ID)
-            Me.columnModified_Emp_Name = New Global.System.Data.DataColumn("Modified_Emp_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnModified_Emp_Name)
-            Me.columnModified_Date = New Global.System.Data.DataColumn("Modified_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnModified_Date)
-            Me.columnStatus_Changed_By_ID = New Global.System.Data.DataColumn("Status_Changed_By_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnStatus_Changed_By_ID)
-            Me.columnStatus_Changed_EMP_Name = New Global.System.Data.DataColumn("Status_Changed_EMP_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnStatus_Changed_EMP_Name)
-            Me.columnStatus_Changed_Date = New Global.System.Data.DataColumn("Status_Changed_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnStatus_Changed_Date)
-            Me.columnStatus_Name = New Global.System.Data.DataColumn("Status_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnStatus_Name)
-            Me.columnDeliver_To_Address = New Global.System.Data.DataColumn("Deliver_To_Address", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnDeliver_To_Address)
-            Me.columnDeliverto_EMP_Name = New Global.System.Data.DataColumn("Deliverto_EMP_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnDeliverto_EMP_Name)
-            Me.columnOrder_For_Email = New Global.System.Data.DataColumn("Order_For_Email", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnOrder_For_Email)
-            Me.columnOrder_For_Phone = New Global.System.Data.DataColumn("Order_For_Phone", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnOrder_For_Phone)
-            Me.columnOrder_For_Email1 = New Global.System.Data.DataColumn("Order_For_Email1", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnOrder_For_Email1)
-            Me.columnOrder_For_Phone1 = New Global.System.Data.DataColumn("Order_For_Phone1", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnOrder_For_Phone1)
-            Me.columnPrepared_By_Email = New Global.System.Data.DataColumn("Prepared_By_Email", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnPrepared_By_Email)
-            Me.columnPrepared_By_Phone = New Global.System.Data.DataColumn("Prepared_By_Phone", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnPrepared_By_Phone)
-            Me.columnDeliver_To_Email = New Global.System.Data.DataColumn("Deliver_To_Email", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnDeliver_To_Email)
-            Me.columnDeliver_To_Phone = New Global.System.Data.DataColumn("Deliver_To_Phone", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnDeliver_To_Phone)
-            Me.columnIs_Catalogue = New Global.System.Data.DataColumn("Is_Catalogue", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnIs_Catalogue)
-            Me.columnIs_Budgeted = New Global.System.Data.DataColumn("Is_Budgeted", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnIs_Budgeted)
-            Me.columnExpensduretype = New Global.System.Data.DataColumn("Expensduretype", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnExpensduretype)
-            Me.columnPOType = New Global.System.Data.DataColumn("POType", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnPOType)
-            Me.columnCompanySalesTax = New Global.System.Data.DataColumn("CompanySalesTax", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnCompanySalesTax)
-            Me.columnCompanyNTNO = New Global.System.Data.DataColumn("CompanyNTNO", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnCompanyNTNO)
-            Me.Constraints.Add(New Global.System.Data.UniqueConstraint("Constraint1", New Global.System.Data.DataColumn() {Me.columnPurchase_Order_ID}, True))
-            Me.columnPurchase_Order_ID.AutoIncrement = True
-            Me.columnPurchase_Order_ID.AutoIncrementSeed = -1
-            Me.columnPurchase_Order_ID.AutoIncrementStep = -1
-            Me.columnPurchase_Order_ID.AllowDBNull = False
-            Me.columnPurchase_Order_ID.ReadOnly = True
-            Me.columnPurchase_Order_ID.Unique = True
-            Me.columnTransaction_ID.AllowDBNull = False
-            Me.columnTransaction_ID.MaxLength = 20
-            Me.columnTransaction_Date.AllowDBNull = False
-            Me.columnSupplier_Name.AllowDBNull = False
-            Me.columnSupplier_Name.MaxLength = 150
-            Me.columnAddress1.MaxLength = 2147483647
-            Me.columnPhone_No.MaxLength = 50
-            Me.columnSales_Tax_No.MaxLength = 50
-            Me.columnNTR_No.MaxLength = 50
-            Me.columnSymbol.AllowDBNull = False
-            Me.columnSymbol.MaxLength = 50
-            Me.columnDelivery_Date.AllowDBNull = False
-            Me.columnComment.MaxLength = 255
-            Me.columnSubject.MaxLength = 200
-            Me.columnNote_For_Advance_Cheque_Note.MaxLength = 300
-            Me.columnPrepared_EMP_Name.ReadOnly = True
-            Me.columnPrepared_EMP_Name.MaxLength = 101
-            Me.columnWHT_Rate.ReadOnly = True
-            Me.columnEmail.MaxLength = 50
-            Me.columnSupplier_ID.AllowDBNull = False
-            Me.columnCurrency_ID.AllowDBNull = False
-            Me.columnComment1.MaxLength = 2147483647
-            Me.columnStatus_ID.AllowDBNull = False
-            Me.columnImport_Ref_No.MaxLength = 50
-            Me.columnPrepared_By_ID.AllowDBNull = False
-            Me.columnPrepared_By_ID.MaxLength = 50
-            Me.columnContact_Person.MaxLength = 50
-            Me.columnUser_ID.MaxLength = 50
-            Me.columnCRC_No.MaxLength = 15
-            Me.columnOrder_For_Name.ReadOnly = True
-            Me.columnOrder_For_Name.MaxLength = 101
-            Me.columnDeliver_To.MaxLength = 255
-            Me.columnEmail1.MaxLength = 50
-            Me._columnPrepared_Date.ReadOnly = True
-            Me.columnPrepared_Comment.MaxLength = 255
-            Me.columnModified_By_ID.MaxLength = 50
-            Me.columnModified_Emp_Name.ReadOnly = True
-            Me.columnModified_Emp_Name.MaxLength = 101
-            Me.columnStatus_Changed_By_ID.MaxLength = 50
-            Me.columnStatus_Changed_EMP_Name.ReadOnly = True
-            Me.columnStatus_Changed_EMP_Name.MaxLength = 101
-            Me.columnStatus_Name.AllowDBNull = False
-            Me.columnStatus_Name.MaxLength = 50
-            Me.columnDeliver_To_Address.ReadOnly = True
-            Me.columnDeliver_To_Address.MaxLength = 150
-            Me.columnDeliverto_EMP_Name.ReadOnly = True
-            Me.columnDeliverto_EMP_Name.MaxLength = 101
-            Me.columnOrder_For_Email.ReadOnly = True
-            Me.columnOrder_For_Email.MaxLength = 50
-            Me.columnOrder_For_Phone.ReadOnly = True
-            Me.columnOrder_For_Phone.MaxLength = 20
-            Me.columnOrder_For_Email1.ReadOnly = True
-            Me.columnOrder_For_Email1.MaxLength = 50
-            Me.columnOrder_For_Phone1.ReadOnly = True
-            Me.columnOrder_For_Phone1.MaxLength = 20
-            Me.columnPrepared_By_Email.ReadOnly = True
-            Me.columnPrepared_By_Email.MaxLength = 50
-            Me.columnPrepared_By_Phone.ReadOnly = True
-            Me.columnPrepared_By_Phone.MaxLength = 20
-            Me.columnDeliver_To_Email.ReadOnly = True
-            Me.columnDeliver_To_Email.MaxLength = 50
-            Me.columnDeliver_To_Phone.ReadOnly = True
-            Me.columnDeliver_To_Phone.MaxLength = 20
-            Me.columnIs_Catalogue.ReadOnly = True
-            Me.columnIs_Catalogue.MaxLength = 3
-            Me.columnIs_Budgeted.ReadOnly = True
-            Me.columnIs_Budgeted.MaxLength = 3
-            Me.columnExpensduretype.AllowDBNull = False
-            Me.columnExpensduretype.MaxLength = 50
-            Me.columnPOType.AllowDBNull = False
-            Me.columnPOType.MaxLength = 25
-            Me.columnCompanySalesTax.MaxLength = 50
-            Me.columnCompanyNTNO.MaxLength = 50
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function NewSP_PURCHASE_ORDER_MASTER_GET_REPORTRow() As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
-            Return CType(Me.NewRow, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Protected Overrides Function NewRowFromBuilder(ByVal builder As Global.System.Data.DataRowBuilder) As Global.System.Data.DataRow
-            Return New SP_PURCHASE_ORDER_MASTER_GET_REPORTRow(builder)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Protected Overrides Function GetRowType() As Global.System.Type
-            Return GetType(SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Protected Overrides Sub OnRowChanged(ByVal e As Global.System.Data.DataRowChangeEventArgs)
-            MyBase.OnRowChanged(e)
-            If (Not (Me.SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangedEvent) Is Nothing) Then
-                RaiseEvent SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanged(Me, New SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent(CType(e.Row, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow), e.Action))
-            End If
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Protected Overrides Sub OnRowChanging(ByVal e As Global.System.Data.DataRowChangeEventArgs)
-            MyBase.OnRowChanging(e)
-            If (Not (Me.SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangingEvent) Is Nothing) Then
-                RaiseEvent SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanging(Me, New SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent(CType(e.Row, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow), e.Action))
-            End If
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Protected Overrides Sub OnRowDeleted(ByVal e As Global.System.Data.DataRowChangeEventArgs)
-            MyBase.OnRowDeleted(e)
-            If (Not (Me.SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeletedEvent) Is Nothing) Then
-                RaiseEvent SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleted(Me, New SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent(CType(e.Row, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow), e.Action))
-            End If
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Protected Overrides Sub OnRowDeleting(ByVal e As Global.System.Data.DataRowChangeEventArgs)
-            MyBase.OnRowDeleting(e)
-            If (Not (Me.SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeletingEvent) Is Nothing) Then
-                RaiseEvent SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleting(Me, New SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent(CType(e.Row, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow), e.Action))
-            End If
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub RemoveSP_PURCHASE_ORDER_MASTER_GET_REPORTRow(ByVal row As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-            Me.Rows.Remove(row)
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Shared Function GetTypedTableSchema(ByVal xs As Global.System.Xml.Schema.XmlSchemaSet) As Global.System.Xml.Schema.XmlSchemaComplexType
-            Dim type As Global.System.Xml.Schema.XmlSchemaComplexType = New Global.System.Xml.Schema.XmlSchemaComplexType()
-            Dim sequence As Global.System.Xml.Schema.XmlSchemaSequence = New Global.System.Xml.Schema.XmlSchemaSequence()
-            Dim ds As dsPOReport = New dsPOReport()
-            Dim any1 As Global.System.Xml.Schema.XmlSchemaAny = New Global.System.Xml.Schema.XmlSchemaAny()
-            any1.Namespace = "http://www.w3.org/2001/XMLSchema"
-            any1.MinOccurs = New Decimal(0)
-            any1.MaxOccurs = Decimal.MaxValue
-            any1.ProcessContents = Global.System.Xml.Schema.XmlSchemaContentProcessing.Lax
-            sequence.Items.Add(any1)
-            Dim any2 As Global.System.Xml.Schema.XmlSchemaAny = New Global.System.Xml.Schema.XmlSchemaAny()
-            any2.Namespace = "urn:schemas-microsoft-com:xml-diffgram-v1"
-            any2.MinOccurs = New Decimal(1)
-            any2.ProcessContents = Global.System.Xml.Schema.XmlSchemaContentProcessing.Lax
-            sequence.Items.Add(any2)
-            Dim attribute1 As Global.System.Xml.Schema.XmlSchemaAttribute = New Global.System.Xml.Schema.XmlSchemaAttribute()
-            attribute1.Name = "namespace"
-            attribute1.FixedValue = ds.Namespace
-            type.Attributes.Add(attribute1)
-            Dim attribute2 As Global.System.Xml.Schema.XmlSchemaAttribute = New Global.System.Xml.Schema.XmlSchemaAttribute()
-            attribute2.Name = "tableTypeName"
-            attribute2.FixedValue = "SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable"
-            type.Attributes.Add(attribute2)
-            type.Particle = sequence
-            Dim dsSchema As Global.System.Xml.Schema.XmlSchema = ds.GetSchemaSerializable
-            If xs.Contains(dsSchema.TargetNamespace) Then
-                Dim s1 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
-                Dim s2 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
-                Try
-                    Dim schema As Global.System.Xml.Schema.XmlSchema = Nothing
-                    dsSchema.Write(s1)
-                    Dim schemas As Global.System.Collections.IEnumerator = xs.Schemas(dsSchema.TargetNamespace).GetEnumerator
-                    Do While schemas.MoveNext
-                        schema = CType(schemas.Current, Global.System.Xml.Schema.XmlSchema)
-                        s2.SetLength(0)
-                        schema.Write(s2)
-                        If (s1.Length = s2.Length) Then
-                            s1.Position = 0
-                            s2.Position = 0
-
-                            Do While ((s1.Position <> s1.Length) _
-                                        AndAlso (s1.ReadByte = s2.ReadByte))
-
-
-                            Loop
-                            If (s1.Position = s1.Length) Then
-                                Return type
-                            End If
-                        End If
-
-                    Loop
-                Finally
-                    If (Not (s1) Is Nothing) Then
-                        s1.Close()
-                    End If
-                    If (Not (s2) Is Nothing) Then
-                        s2.Close()
-                    End If
-                End Try
-            End If
-            xs.Add(dsSchema)
-            Return type
-        End Function
-    End Class
 
     '''<summary>
     '''Represents the strongly named DataTable class.
@@ -3701,6 +2547,1139 @@ Partial Public Class dsPOReport
     '''</summary>
     <Global.System.Serializable(), _
      Global.System.Xml.Serialization.XmlSchemaProviderAttribute("GetTypedTableSchema")> _
+    Partial Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
+        Inherits Global.System.Data.TypedTableBase(Of SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
+
+        Private columnPurchase_Order_ID As Global.System.Data.DataColumn
+
+        Private columnTransaction_ID As Global.System.Data.DataColumn
+
+        Private columnTransaction_Date As Global.System.Data.DataColumn
+
+        Private columnComment As Global.System.Data.DataColumn
+
+        Private columnSupplier_ID As Global.System.Data.DataColumn
+
+        Private columnSupplier_Name As Global.System.Data.DataColumn
+
+        Private columnCurrency_ID As Global.System.Data.DataColumn
+
+        Private columnDelivery_Date As Global.System.Data.DataColumn
+
+        Private columnComment1 As Global.System.Data.DataColumn
+
+        Private columnSubject As Global.System.Data.DataColumn
+
+        Private columnNote_For_Advance_Cheque_Note As Global.System.Data.DataColumn
+
+        Private columnStatus_ID As Global.System.Data.DataColumn
+
+        Private columnOther_Charges As Global.System.Data.DataColumn
+
+        Private columnTotal_Amount As Global.System.Data.DataColumn
+
+        Private columnExpected_Receipt_Date As Global.System.Data.DataColumn
+
+        Private columnImport_Ref_No As Global.System.Data.DataColumn
+
+        Private columnPrepared_By_ID As Global.System.Data.DataColumn
+
+        Private columnContact_Person As Global.System.Data.DataColumn
+
+        Private columnAddress1 As Global.System.Data.DataColumn
+
+        Private columnPhone_No As Global.System.Data.DataColumn
+
+        Private columnEmail As Global.System.Data.DataColumn
+
+        Private columnSales_Tax_No As Global.System.Data.DataColumn
+
+        Private columnNTR_No As Global.System.Data.DataColumn
+
+        Private columnUser_ID As Global.System.Data.DataColumn
+
+        Private columnSTax_Wth_Hold As Global.System.Data.DataColumn
+
+        Private columnWHT_Rate As Global.System.Data.DataColumn
+
+        Private columnCRC_No As Global.System.Data.DataColumn
+
+        Private columnOrder_From_PR As Global.System.Data.DataColumn
+
+        Private columnOrder_For_Name As Global.System.Data.DataColumn
+
+        Private columnOrder_For_Email As Global.System.Data.DataColumn
+
+        Private columnOrder_For_Phone As Global.System.Data.DataColumn
+
+        Private columnSend_To_Vendor As Global.System.Data.DataColumn
+
+        Private columnDeliver_To As Global.System.Data.DataColumn
+
+        Private columnDeliver_To_Address As Global.System.Data.DataColumn
+
+        Private columnDeliver_To_Email As Global.System.Data.DataColumn
+
+        Private columnDeliver_To_Phone As Global.System.Data.DataColumn
+
+        Private columnPrepared_By_Email As Global.System.Data.DataColumn
+
+        Private columnPrepared_By_Phone As Global.System.Data.DataColumn
+
+        Private columnDeliverto_EMP_Name As Global.System.Data.DataColumn
+
+        Private columnPrepared_EMP_Name As Global.System.Data.DataColumn
+
+        Private columnEmail1 As Global.System.Data.DataColumn
+
+        Private columnPrepared_Date As Global.System.Data.DataColumn
+
+        Private columnPrepared_Comment As Global.System.Data.DataColumn
+
+        Private columnModified_By_ID As Global.System.Data.DataColumn
+
+        Private columnModified_Emp_Name As Global.System.Data.DataColumn
+
+        Private columnModified_Date As Global.System.Data.DataColumn
+
+        Private columnStatus_Changed_By_ID As Global.System.Data.DataColumn
+
+        Private columnStatus_Changed_EMP_Name As Global.System.Data.DataColumn
+
+        Private columnStatus_Changed_Date As Global.System.Data.DataColumn
+
+        Private columnStatus_Name As Global.System.Data.DataColumn
+
+        Private columnSymbol As Global.System.Data.DataColumn
+
+        Private columnIs_Catalogue As Global.System.Data.DataColumn
+
+        Private columnIs_Budgeted As Global.System.Data.DataColumn
+
+        Private columnExpensduretype As Global.System.Data.DataColumn
+
+        Private columnPOType As Global.System.Data.DataColumn
+
+        Private columnCompanySalesTax As Global.System.Data.DataColumn
+
+        Private columnCompanyNTNO As Global.System.Data.DataColumn
+
+        Private columnPOSTATUS As Global.System.Data.DataColumn
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub New()
+            MyBase.New()
+            Me.TableName = "SP_PURCHASE_ORDER_MASTER_GET_REPORT"
+            Me.BeginInit()
+            Me.InitClass()
+            Me.EndInit()
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Friend Sub New(ByVal table As Global.System.Data.DataTable)
+            MyBase.New()
+            Me.TableName = table.TableName
+            If (table.CaseSensitive <> table.DataSet.CaseSensitive) Then
+                Me.CaseSensitive = table.CaseSensitive
+            End If
+            If (table.Locale.ToString <> table.DataSet.Locale.ToString) Then
+                Me.Locale = table.Locale
+            End If
+            If (table.Namespace <> table.DataSet.Namespace) Then
+                Me.Namespace = table.Namespace
+            End If
+            Me.Prefix = table.Prefix
+            Me.MinimumCapacity = table.MinimumCapacity
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Protected Sub New(ByVal info As Global.System.Runtime.Serialization.SerializationInfo, ByVal context As Global.System.Runtime.Serialization.StreamingContext)
+            MyBase.New(info, context)
+            Me.InitVars()
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Purchase_Order_IDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPurchase_Order_ID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Transaction_IDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnTransaction_ID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Transaction_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnTransaction_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property CommentColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnComment
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Supplier_IDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnSupplier_ID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Supplier_NameColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnSupplier_Name
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Currency_IDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnCurrency_ID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Delivery_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnDelivery_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Comment1Column() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnComment1
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property SubjectColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnSubject
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Note_For_Advance_Cheque_NoteColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnNote_For_Advance_Cheque_Note
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Status_IDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnStatus_ID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Other_ChargesColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnOther_Charges
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Total_AmountColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnTotal_Amount
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Expected_Receipt_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnExpected_Receipt_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Import_Ref_NoColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnImport_Ref_No
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Prepared_By_IDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPrepared_By_ID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Contact_PersonColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnContact_Person
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Address1Column() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnAddress1
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Phone_NoColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPhone_No
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property EmailColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnEmail
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Sales_Tax_NoColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnSales_Tax_No
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property NTR_NoColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnNTR_No
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property User_IDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnUser_ID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property STax_Wth_HoldColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnSTax_Wth_Hold
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property WHT_RateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnWHT_Rate
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property CRC_NoColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnCRC_No
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Order_From_PRColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnOrder_From_PR
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Order_For_NameColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnOrder_For_Name
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Order_For_EmailColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnOrder_For_Email
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Order_For_PhoneColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnOrder_For_Phone
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Send_To_VendorColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnSend_To_Vendor
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Deliver_ToColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnDeliver_To
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Deliver_To_AddressColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnDeliver_To_Address
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Deliver_To_EmailColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnDeliver_To_Email
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Deliver_To_PhoneColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnDeliver_To_Phone
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Prepared_By_EmailColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPrepared_By_Email
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Prepared_By_PhoneColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPrepared_By_Phone
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Deliverto_EMP_NameColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnDeliverto_EMP_Name
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Prepared_EMP_NameColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPrepared_EMP_Name
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Email1Column() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnEmail1
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Prepared_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPrepared_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Prepared_CommentColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPrepared_Comment
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Modified_By_IDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnModified_By_ID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Modified_Emp_NameColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnModified_Emp_Name
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Modified_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnModified_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Status_Changed_By_IDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnStatus_Changed_By_ID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Status_Changed_EMP_NameColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnStatus_Changed_EMP_Name
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Status_Changed_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnStatus_Changed_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Status_NameColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnStatus_Name
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property SymbolColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnSymbol
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Is_CatalogueColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnIs_Catalogue
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Is_BudgetedColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnIs_Budgeted
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property ExpensduretypeColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnExpensduretype
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property POTypeColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPOType
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property CompanySalesTaxColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnCompanySalesTax
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property CompanyNTNOColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnCompanyNTNO
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property POSTATUSColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPOSTATUS
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+         Global.System.ComponentModel.Browsable(False)> _
+        Public ReadOnly Property Count() As Integer
+            Get
+                Return Me.Rows.Count
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Default Public ReadOnly Property Item(ByVal index As Integer) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+            Get
+                Return CType(Me.Rows(index), SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
+            End Get
+        End Property
+
+        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Event SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanging As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler
+
+        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Event SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanged As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler
+
+        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Event SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleting As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler
+
+        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Event SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleted As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Overloads Sub AddSP_PURCHASE_ORDER_MASTER_GET_REPORTRow(ByVal row As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
+            Me.Rows.Add(row)
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Overloads Function AddSP_PURCHASE_ORDER_MASTER_GET_REPORTRow( _
+                    ByVal Transaction_ID As String, _
+                    ByVal Transaction_Date As Date, _
+                    ByVal Comment As String, _
+                    ByVal Supplier_ID As Long, _
+                    ByVal Supplier_Name As String, _
+                    ByVal Currency_ID As Long, _
+                    ByVal Delivery_Date As Date, _
+                    ByVal Comment1 As String, _
+                    ByVal Subject As String, _
+                    ByVal Note_For_Advance_Cheque_Note As String, _
+                    ByVal Status_ID As Long, _
+                    ByVal Other_Charges As Decimal, _
+                    ByVal Total_Amount As Decimal, _
+                    ByVal Expected_Receipt_Date As Date, _
+                    ByVal Import_Ref_No As String, _
+                    ByVal Prepared_By_ID As String, _
+                    ByVal Contact_Person As String, _
+                    ByVal Address1 As String, _
+                    ByVal Phone_No As String, _
+                    ByVal Email As String, _
+                    ByVal Sales_Tax_No As String, _
+                    ByVal NTR_No As String, _
+                    ByVal User_ID As String, _
+                    ByVal STax_Wth_Hold As Decimal, _
+                    ByVal WHT_Rate As Decimal, _
+                    ByVal CRC_No As String, _
+                    ByVal Order_From_PR As Long, _
+                    ByVal Order_For_Name As String, _
+                    ByVal Order_For_Email As String, _
+                    ByVal Order_For_Phone As String, _
+                    ByVal Send_To_Vendor As Boolean, _
+                    ByVal Deliver_To As String, _
+                    ByVal Deliver_To_Address As String, _
+                    ByVal Deliver_To_Email As String, _
+                    ByVal Deliver_To_Phone As String, _
+                    ByVal Prepared_By_Email As String, _
+                    ByVal Prepared_By_Phone As String, _
+                    ByVal Deliverto_EMP_Name As String, _
+                    ByVal Prepared_EMP_Name As String, _
+                    ByVal Email1 As String, _
+                    ByVal Prepared_Date As Date, _
+                    ByVal Prepared_Comment As String, _
+                    ByVal Modified_By_ID As String, _
+                    ByVal Modified_Emp_Name As String, _
+                    ByVal Modified_Date As Date, _
+                    ByVal Status_Changed_By_ID As String, _
+                    ByVal Status_Changed_EMP_Name As String, _
+                    ByVal Status_Changed_Date As Date, _
+                    ByVal Status_Name As String, _
+                    ByVal Symbol As String, _
+                    ByVal Is_Catalogue As String, _
+                    ByVal Is_Budgeted As String, _
+                    ByVal Expensduretype As String, _
+                    ByVal POType As String, _
+                    ByVal CompanySalesTax As String, _
+                    ByVal CompanyNTNO As String, _
+                    ByVal POSTATUS As String) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+            Dim rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow = CType(Me.NewRow, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
+            Dim columnValuesArray() As Object = New Object() {Nothing, Transaction_ID, Transaction_Date, Comment, Supplier_ID, Supplier_Name, Currency_ID, Delivery_Date, Comment1, Subject, Note_For_Advance_Cheque_Note, Status_ID, Other_Charges, Total_Amount, Expected_Receipt_Date, Import_Ref_No, Prepared_By_ID, Contact_Person, Address1, Phone_No, Email, Sales_Tax_No, NTR_No, User_ID, STax_Wth_Hold, WHT_Rate, CRC_No, Order_From_PR, Order_For_Name, Order_For_Email, Order_For_Phone, Send_To_Vendor, Deliver_To, Deliver_To_Address, Deliver_To_Email, Deliver_To_Phone, Prepared_By_Email, Prepared_By_Phone, Deliverto_EMP_Name, Prepared_EMP_Name, Email1, Prepared_Date, Prepared_Comment, Modified_By_ID, Modified_Emp_Name, Modified_Date, Status_Changed_By_ID, Status_Changed_EMP_Name, Status_Changed_Date, Status_Name, Symbol, Is_Catalogue, Is_Budgeted, Expensduretype, POType, CompanySalesTax, CompanyNTNO, POSTATUS}
+            rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow.ItemArray = columnValuesArray
+            Me.Rows.Add(rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
+            Return rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function FindByPurchase_Order_ID(ByVal Purchase_Order_ID As Long) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+            Return CType(Me.Rows.Find(New Object() {Purchase_Order_ID}), SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Overrides Function Clone() As Global.System.Data.DataTable
+            Dim cln As SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable = CType(MyBase.Clone, SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable)
+            cln.InitVars()
+            Return cln
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Protected Overrides Function CreateInstance() As Global.System.Data.DataTable
+            Return New SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable()
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Friend Sub InitVars()
+            Me.columnPurchase_Order_ID = MyBase.Columns("Purchase_Order_ID")
+            Me.columnTransaction_ID = MyBase.Columns("Transaction_ID")
+            Me.columnTransaction_Date = MyBase.Columns("Transaction_Date")
+            Me.columnComment = MyBase.Columns("Comment")
+            Me.columnSupplier_ID = MyBase.Columns("Supplier_ID")
+            Me.columnSupplier_Name = MyBase.Columns("Supplier_Name")
+            Me.columnCurrency_ID = MyBase.Columns("Currency_ID")
+            Me.columnDelivery_Date = MyBase.Columns("Delivery_Date")
+            Me.columnComment1 = MyBase.Columns("Comment1")
+            Me.columnSubject = MyBase.Columns("Subject")
+            Me.columnNote_For_Advance_Cheque_Note = MyBase.Columns("Note_For_Advance_Cheque_Note")
+            Me.columnStatus_ID = MyBase.Columns("Status_ID")
+            Me.columnOther_Charges = MyBase.Columns("Other_Charges")
+            Me.columnTotal_Amount = MyBase.Columns("Total_Amount")
+            Me.columnExpected_Receipt_Date = MyBase.Columns("Expected_Receipt_Date")
+            Me.columnImport_Ref_No = MyBase.Columns("Import_Ref_No")
+            Me.columnPrepared_By_ID = MyBase.Columns("Prepared_By_ID")
+            Me.columnContact_Person = MyBase.Columns("Contact_Person")
+            Me.columnAddress1 = MyBase.Columns("Address1")
+            Me.columnPhone_No = MyBase.Columns("Phone_No")
+            Me.columnEmail = MyBase.Columns("Email")
+            Me.columnSales_Tax_No = MyBase.Columns("Sales_Tax_No")
+            Me.columnNTR_No = MyBase.Columns("NTR_No")
+            Me.columnUser_ID = MyBase.Columns("User_ID")
+            Me.columnSTax_Wth_Hold = MyBase.Columns("STax_Wth_Hold")
+            Me.columnWHT_Rate = MyBase.Columns("WHT_Rate")
+            Me.columnCRC_No = MyBase.Columns("CRC_No")
+            Me.columnOrder_From_PR = MyBase.Columns("Order_From_PR")
+            Me.columnOrder_For_Name = MyBase.Columns("Order_For_Name")
+            Me.columnOrder_For_Email = MyBase.Columns("Order_For_Email")
+            Me.columnOrder_For_Phone = MyBase.Columns("Order_For_Phone")
+            Me.columnSend_To_Vendor = MyBase.Columns("Send_To_Vendor")
+            Me.columnDeliver_To = MyBase.Columns("Deliver_To")
+            Me.columnDeliver_To_Address = MyBase.Columns("Deliver_To_Address")
+            Me.columnDeliver_To_Email = MyBase.Columns("Deliver_To_Email")
+            Me.columnDeliver_To_Phone = MyBase.Columns("Deliver_To_Phone")
+            Me.columnPrepared_By_Email = MyBase.Columns("Prepared_By_Email")
+            Me.columnPrepared_By_Phone = MyBase.Columns("Prepared_By_Phone")
+            Me.columnDeliverto_EMP_Name = MyBase.Columns("Deliverto_EMP_Name")
+            Me.columnPrepared_EMP_Name = MyBase.Columns("Prepared_EMP_Name")
+            Me.columnEmail1 = MyBase.Columns("Email1")
+            Me.columnPrepared_Date = MyBase.Columns("Prepared_Date")
+            Me.columnPrepared_Comment = MyBase.Columns("Prepared_Comment")
+            Me.columnModified_By_ID = MyBase.Columns("Modified_By_ID")
+            Me.columnModified_Emp_Name = MyBase.Columns("Modified_Emp_Name")
+            Me.columnModified_Date = MyBase.Columns("Modified_Date")
+            Me.columnStatus_Changed_By_ID = MyBase.Columns("Status_Changed_By_ID")
+            Me.columnStatus_Changed_EMP_Name = MyBase.Columns("Status_Changed_EMP_Name")
+            Me.columnStatus_Changed_Date = MyBase.Columns("Status_Changed_Date")
+            Me.columnStatus_Name = MyBase.Columns("Status_Name")
+            Me.columnSymbol = MyBase.Columns("Symbol")
+            Me.columnIs_Catalogue = MyBase.Columns("Is_Catalogue")
+            Me.columnIs_Budgeted = MyBase.Columns("Is_Budgeted")
+            Me.columnExpensduretype = MyBase.Columns("Expensduretype")
+            Me.columnPOType = MyBase.Columns("POType")
+            Me.columnCompanySalesTax = MyBase.Columns("CompanySalesTax")
+            Me.columnCompanyNTNO = MyBase.Columns("CompanyNTNO")
+            Me.columnPOSTATUS = MyBase.Columns("POSTATUS")
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Private Sub InitClass()
+            Me.columnPurchase_Order_ID = New Global.System.Data.DataColumn("Purchase_Order_ID", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPurchase_Order_ID)
+            Me.columnTransaction_ID = New Global.System.Data.DataColumn("Transaction_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnTransaction_ID)
+            Me.columnTransaction_Date = New Global.System.Data.DataColumn("Transaction_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnTransaction_Date)
+            Me.columnComment = New Global.System.Data.DataColumn("Comment", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnComment)
+            Me.columnSupplier_ID = New Global.System.Data.DataColumn("Supplier_ID", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnSupplier_ID)
+            Me.columnSupplier_Name = New Global.System.Data.DataColumn("Supplier_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnSupplier_Name)
+            Me.columnCurrency_ID = New Global.System.Data.DataColumn("Currency_ID", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnCurrency_ID)
+            Me.columnDelivery_Date = New Global.System.Data.DataColumn("Delivery_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnDelivery_Date)
+            Me.columnComment1 = New Global.System.Data.DataColumn("Comment1", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnComment1)
+            Me.columnSubject = New Global.System.Data.DataColumn("Subject", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnSubject)
+            Me.columnNote_For_Advance_Cheque_Note = New Global.System.Data.DataColumn("Note_For_Advance_Cheque_Note", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnNote_For_Advance_Cheque_Note)
+            Me.columnStatus_ID = New Global.System.Data.DataColumn("Status_ID", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnStatus_ID)
+            Me.columnOther_Charges = New Global.System.Data.DataColumn("Other_Charges", GetType(Decimal), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnOther_Charges)
+            Me.columnTotal_Amount = New Global.System.Data.DataColumn("Total_Amount", GetType(Decimal), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnTotal_Amount)
+            Me.columnExpected_Receipt_Date = New Global.System.Data.DataColumn("Expected_Receipt_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnExpected_Receipt_Date)
+            Me.columnImport_Ref_No = New Global.System.Data.DataColumn("Import_Ref_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnImport_Ref_No)
+            Me.columnPrepared_By_ID = New Global.System.Data.DataColumn("Prepared_By_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPrepared_By_ID)
+            Me.columnContact_Person = New Global.System.Data.DataColumn("Contact_Person", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnContact_Person)
+            Me.columnAddress1 = New Global.System.Data.DataColumn("Address1", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnAddress1)
+            Me.columnPhone_No = New Global.System.Data.DataColumn("Phone_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPhone_No)
+            Me.columnEmail = New Global.System.Data.DataColumn("Email", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnEmail)
+            Me.columnSales_Tax_No = New Global.System.Data.DataColumn("Sales_Tax_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnSales_Tax_No)
+            Me.columnNTR_No = New Global.System.Data.DataColumn("NTR_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnNTR_No)
+            Me.columnUser_ID = New Global.System.Data.DataColumn("User_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnUser_ID)
+            Me.columnSTax_Wth_Hold = New Global.System.Data.DataColumn("STax_Wth_Hold", GetType(Decimal), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnSTax_Wth_Hold)
+            Me.columnWHT_Rate = New Global.System.Data.DataColumn("WHT_Rate", GetType(Decimal), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnWHT_Rate)
+            Me.columnCRC_No = New Global.System.Data.DataColumn("CRC_No", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnCRC_No)
+            Me.columnOrder_From_PR = New Global.System.Data.DataColumn("Order_From_PR", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnOrder_From_PR)
+            Me.columnOrder_For_Name = New Global.System.Data.DataColumn("Order_For_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnOrder_For_Name)
+            Me.columnOrder_For_Email = New Global.System.Data.DataColumn("Order_For_Email", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnOrder_For_Email)
+            Me.columnOrder_For_Phone = New Global.System.Data.DataColumn("Order_For_Phone", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnOrder_For_Phone)
+            Me.columnSend_To_Vendor = New Global.System.Data.DataColumn("Send_To_Vendor", GetType(Boolean), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnSend_To_Vendor)
+            Me.columnDeliver_To = New Global.System.Data.DataColumn("Deliver_To", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnDeliver_To)
+            Me.columnDeliver_To_Address = New Global.System.Data.DataColumn("Deliver_To_Address", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnDeliver_To_Address)
+            Me.columnDeliver_To_Email = New Global.System.Data.DataColumn("Deliver_To_Email", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnDeliver_To_Email)
+            Me.columnDeliver_To_Phone = New Global.System.Data.DataColumn("Deliver_To_Phone", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnDeliver_To_Phone)
+            Me.columnPrepared_By_Email = New Global.System.Data.DataColumn("Prepared_By_Email", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPrepared_By_Email)
+            Me.columnPrepared_By_Phone = New Global.System.Data.DataColumn("Prepared_By_Phone", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPrepared_By_Phone)
+            Me.columnDeliverto_EMP_Name = New Global.System.Data.DataColumn("Deliverto_EMP_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnDeliverto_EMP_Name)
+            Me.columnPrepared_EMP_Name = New Global.System.Data.DataColumn("Prepared_EMP_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPrepared_EMP_Name)
+            Me.columnEmail1 = New Global.System.Data.DataColumn("Email1", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnEmail1)
+            Me.columnPrepared_Date = New Global.System.Data.DataColumn("Prepared_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPrepared_Date)
+            Me.columnPrepared_Comment = New Global.System.Data.DataColumn("Prepared_Comment", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPrepared_Comment)
+            Me.columnModified_By_ID = New Global.System.Data.DataColumn("Modified_By_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnModified_By_ID)
+            Me.columnModified_Emp_Name = New Global.System.Data.DataColumn("Modified_Emp_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnModified_Emp_Name)
+            Me.columnModified_Date = New Global.System.Data.DataColumn("Modified_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnModified_Date)
+            Me.columnStatus_Changed_By_ID = New Global.System.Data.DataColumn("Status_Changed_By_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnStatus_Changed_By_ID)
+            Me.columnStatus_Changed_EMP_Name = New Global.System.Data.DataColumn("Status_Changed_EMP_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnStatus_Changed_EMP_Name)
+            Me.columnStatus_Changed_Date = New Global.System.Data.DataColumn("Status_Changed_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnStatus_Changed_Date)
+            Me.columnStatus_Name = New Global.System.Data.DataColumn("Status_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnStatus_Name)
+            Me.columnSymbol = New Global.System.Data.DataColumn("Symbol", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnSymbol)
+            Me.columnIs_Catalogue = New Global.System.Data.DataColumn("Is_Catalogue", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnIs_Catalogue)
+            Me.columnIs_Budgeted = New Global.System.Data.DataColumn("Is_Budgeted", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnIs_Budgeted)
+            Me.columnExpensduretype = New Global.System.Data.DataColumn("Expensduretype", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnExpensduretype)
+            Me.columnPOType = New Global.System.Data.DataColumn("POType", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPOType)
+            Me.columnCompanySalesTax = New Global.System.Data.DataColumn("CompanySalesTax", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnCompanySalesTax)
+            Me.columnCompanyNTNO = New Global.System.Data.DataColumn("CompanyNTNO", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnCompanyNTNO)
+            Me.columnPOSTATUS = New Global.System.Data.DataColumn("POSTATUS", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPOSTATUS)
+            Me.Constraints.Add(New Global.System.Data.UniqueConstraint("Constraint1", New Global.System.Data.DataColumn() {Me.columnPurchase_Order_ID}, True))
+            Me.columnPurchase_Order_ID.AutoIncrement = True
+            Me.columnPurchase_Order_ID.AutoIncrementSeed = -1
+            Me.columnPurchase_Order_ID.AutoIncrementStep = -1
+            Me.columnPurchase_Order_ID.AllowDBNull = False
+            Me.columnPurchase_Order_ID.ReadOnly = True
+            Me.columnPurchase_Order_ID.Unique = True
+            Me.columnTransaction_ID.AllowDBNull = False
+            Me.columnTransaction_ID.MaxLength = 20
+            Me.columnTransaction_Date.AllowDBNull = False
+            Me.columnComment.MaxLength = 2147483647
+            Me.columnSupplier_ID.AllowDBNull = False
+            Me.columnSupplier_Name.AllowDBNull = False
+            Me.columnSupplier_Name.MaxLength = 150
+            Me.columnCurrency_ID.AllowDBNull = False
+            Me.columnDelivery_Date.AllowDBNull = False
+            Me.columnComment1.MaxLength = 2147483647
+            Me.columnSubject.MaxLength = 200
+            Me.columnNote_For_Advance_Cheque_Note.MaxLength = 300
+            Me.columnStatus_ID.AllowDBNull = False
+            Me.columnImport_Ref_No.MaxLength = 50
+            Me.columnPrepared_By_ID.AllowDBNull = False
+            Me.columnPrepared_By_ID.MaxLength = 50
+            Me.columnContact_Person.MaxLength = 50
+            Me.columnAddress1.MaxLength = 2147483647
+            Me.columnPhone_No.MaxLength = 50
+            Me.columnEmail.MaxLength = 50
+            Me.columnSales_Tax_No.MaxLength = 50
+            Me.columnNTR_No.MaxLength = 50
+            Me.columnUser_ID.MaxLength = 50
+            Me.columnCRC_No.MaxLength = 15
+            Me.columnOrder_For_Name.ReadOnly = True
+            Me.columnOrder_For_Name.MaxLength = 753
+            Me.columnOrder_For_Email.ReadOnly = True
+            Me.columnOrder_For_Email.MaxLength = 250
+            Me.columnOrder_For_Phone.ReadOnly = True
+            Me.columnOrder_For_Phone.MaxLength = 50
+            Me.columnDeliver_To.MaxLength = 255
+            Me.columnDeliver_To_Address.ReadOnly = True
+            Me.columnDeliver_To_Address.MaxLength = 250
+            Me.columnDeliver_To_Email.ReadOnly = True
+            Me.columnDeliver_To_Email.MaxLength = 250
+            Me.columnDeliver_To_Phone.ReadOnly = True
+            Me.columnDeliver_To_Phone.MaxLength = 50
+            Me.columnPrepared_By_Email.ReadOnly = True
+            Me.columnPrepared_By_Email.MaxLength = 250
+            Me.columnPrepared_By_Phone.ReadOnly = True
+            Me.columnPrepared_By_Phone.MaxLength = 50
+            Me.columnDeliverto_EMP_Name.ReadOnly = True
+            Me.columnDeliverto_EMP_Name.MaxLength = 753
+            Me.columnPrepared_EMP_Name.ReadOnly = True
+            Me.columnPrepared_EMP_Name.MaxLength = 501
+            Me.columnEmail1.MaxLength = 250
+            Me.columnPrepared_Date.ReadOnly = True
+            Me.columnPrepared_Comment.MaxLength = 255
+            Me.columnModified_By_ID.MaxLength = 50
+            Me.columnModified_Emp_Name.ReadOnly = True
+            Me.columnModified_Emp_Name.MaxLength = 753
+            Me.columnStatus_Changed_By_ID.MaxLength = 50
+            Me.columnStatus_Changed_EMP_Name.ReadOnly = True
+            Me.columnStatus_Changed_EMP_Name.MaxLength = 753
+            Me.columnStatus_Name.AllowDBNull = False
+            Me.columnStatus_Name.MaxLength = 50
+            Me.columnSymbol.AllowDBNull = False
+            Me.columnSymbol.MaxLength = 50
+            Me.columnIs_Catalogue.ReadOnly = True
+            Me.columnIs_Catalogue.MaxLength = 3
+            Me.columnIs_Budgeted.ReadOnly = True
+            Me.columnIs_Budgeted.MaxLength = 3
+            Me.columnExpensduretype.AllowDBNull = False
+            Me.columnExpensduretype.MaxLength = 50
+            Me.columnPOType.AllowDBNull = False
+            Me.columnPOType.MaxLength = 25
+            Me.columnCompanySalesTax.MaxLength = 50
+            Me.columnCompanyNTNO.MaxLength = 50
+            Me.columnPOSTATUS.ReadOnly = True
+            Me.columnPOSTATUS.MaxLength = 19
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function NewSP_PURCHASE_ORDER_MASTER_GET_REPORTRow() As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+            Return CType(Me.NewRow, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Protected Overrides Function NewRowFromBuilder(ByVal builder As Global.System.Data.DataRowBuilder) As Global.System.Data.DataRow
+            Return New SP_PURCHASE_ORDER_MASTER_GET_REPORTRow(builder)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Protected Overrides Function GetRowType() As Global.System.Type
+            Return GetType(SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Protected Overrides Sub OnRowChanged(ByVal e As Global.System.Data.DataRowChangeEventArgs)
+            MyBase.OnRowChanged(e)
+            If (Not (Me.SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangedEvent) Is Nothing) Then
+                RaiseEvent SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanged(Me, New SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent(CType(e.Row, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow), e.Action))
+            End If
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Protected Overrides Sub OnRowChanging(ByVal e As Global.System.Data.DataRowChangeEventArgs)
+            MyBase.OnRowChanging(e)
+            If (Not (Me.SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangingEvent) Is Nothing) Then
+                RaiseEvent SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanging(Me, New SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent(CType(e.Row, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow), e.Action))
+            End If
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Protected Overrides Sub OnRowDeleted(ByVal e As Global.System.Data.DataRowChangeEventArgs)
+            MyBase.OnRowDeleted(e)
+            If (Not (Me.SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeletedEvent) Is Nothing) Then
+                RaiseEvent SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleted(Me, New SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent(CType(e.Row, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow), e.Action))
+            End If
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Protected Overrides Sub OnRowDeleting(ByVal e As Global.System.Data.DataRowChangeEventArgs)
+            MyBase.OnRowDeleting(e)
+            If (Not (Me.SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeletingEvent) Is Nothing) Then
+                RaiseEvent SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleting(Me, New SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent(CType(e.Row, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow), e.Action))
+            End If
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub RemoveSP_PURCHASE_ORDER_MASTER_GET_REPORTRow(ByVal row As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
+            Me.Rows.Remove(row)
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Shared Function GetTypedTableSchema(ByVal xs As Global.System.Xml.Schema.XmlSchemaSet) As Global.System.Xml.Schema.XmlSchemaComplexType
+            Dim type As Global.System.Xml.Schema.XmlSchemaComplexType = New Global.System.Xml.Schema.XmlSchemaComplexType()
+            Dim sequence As Global.System.Xml.Schema.XmlSchemaSequence = New Global.System.Xml.Schema.XmlSchemaSequence()
+            Dim ds As dsPOReport = New dsPOReport()
+            Dim any1 As Global.System.Xml.Schema.XmlSchemaAny = New Global.System.Xml.Schema.XmlSchemaAny()
+            any1.Namespace = "http://www.w3.org/2001/XMLSchema"
+            any1.MinOccurs = New Decimal(0)
+            any1.MaxOccurs = Decimal.MaxValue
+            any1.ProcessContents = Global.System.Xml.Schema.XmlSchemaContentProcessing.Lax
+            sequence.Items.Add(any1)
+            Dim any2 As Global.System.Xml.Schema.XmlSchemaAny = New Global.System.Xml.Schema.XmlSchemaAny()
+            any2.Namespace = "urn:schemas-microsoft-com:xml-diffgram-v1"
+            any2.MinOccurs = New Decimal(1)
+            any2.ProcessContents = Global.System.Xml.Schema.XmlSchemaContentProcessing.Lax
+            sequence.Items.Add(any2)
+            Dim attribute1 As Global.System.Xml.Schema.XmlSchemaAttribute = New Global.System.Xml.Schema.XmlSchemaAttribute()
+            attribute1.Name = "namespace"
+            attribute1.FixedValue = ds.Namespace
+            type.Attributes.Add(attribute1)
+            Dim attribute2 As Global.System.Xml.Schema.XmlSchemaAttribute = New Global.System.Xml.Schema.XmlSchemaAttribute()
+            attribute2.Name = "tableTypeName"
+            attribute2.FixedValue = "SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable"
+            type.Attributes.Add(attribute2)
+            type.Particle = sequence
+            Dim dsSchema As Global.System.Xml.Schema.XmlSchema = ds.GetSchemaSerializable
+            If xs.Contains(dsSchema.TargetNamespace) Then
+                Dim s1 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
+                Dim s2 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
+                Try
+                    Dim schema As Global.System.Xml.Schema.XmlSchema = Nothing
+                    dsSchema.Write(s1)
+                    Dim schemas As Global.System.Collections.IEnumerator = xs.Schemas(dsSchema.TargetNamespace).GetEnumerator
+                    Do While schemas.MoveNext
+                        schema = CType(schemas.Current, Global.System.Xml.Schema.XmlSchema)
+                        s2.SetLength(0)
+                        schema.Write(s2)
+                        If (s1.Length = s2.Length) Then
+                            s1.Position = 0
+                            s2.Position = 0
+
+                            Do While ((s1.Position <> s1.Length) _
+                                        AndAlso (s1.ReadByte = s2.ReadByte))
+
+
+                            Loop
+                            If (s1.Position = s1.Length) Then
+                                Return type
+                            End If
+                        End If
+
+                    Loop
+                Finally
+                    If (Not (s1) Is Nothing) Then
+                        s1.Close()
+                    End If
+                    If (Not (s2) Is Nothing) Then
+                        s2.Close()
+                    End If
+                End Try
+            End If
+            xs.Add(dsSchema)
+            Return type
+        End Function
+    End Class
+
+    '''<summary>
+    '''Represents the strongly named DataTable class.
+    '''</summary>
+    <Global.System.Serializable(), _
+     Global.System.Xml.Serialization.XmlSchemaProviderAttribute("GetTypedTableSchema")> _
     Partial Public Class BuyeLogoDataTable
         Inherits Global.System.Data.TypedTableBase(Of BuyeLogoRow)
 
@@ -3946,1453 +3925,6 @@ Partial Public Class dsPOReport
             xs.Add(dsSchema)
             Return type
         End Function
-    End Class
-
-    '''<summary>
-    '''Represents strongly named DataRow class.
-    '''</summary>
-    Partial Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
-        Inherits Global.System.Data.DataRow
-
-        Private tableSP_PURCHASE_ORDER_MASTER_GET_REPORT As SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Friend Sub New(ByVal rb As Global.System.Data.DataRowBuilder)
-            MyBase.New(rb)
-            Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT = CType(Me.Table, SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable)
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Purchase_Order_ID() As Long
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Purchase_Order_IDColumn), Long)
-            End Get
-            Set(value As Long)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Purchase_Order_IDColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Transaction_ID() As String
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Transaction_IDColumn), String)
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Transaction_IDColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Transaction_Date() As Date
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Transaction_DateColumn), Date)
-            End Get
-            Set(value As Date)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Transaction_DateColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Supplier_Name() As String
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Supplier_NameColumn), String)
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Supplier_NameColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Address1() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Address1Column), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Address1' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is" & _
-                            " DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Address1Column) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Phone_No() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Phone_NoColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Phone_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is" & _
-                            " DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Phone_NoColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Sales_Tax_No() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Sales_Tax_NoColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Sales_Tax_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT" & _
-                            "' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Sales_Tax_NoColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property NTR_No() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.NTR_NoColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'NTR_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is D" & _
-                            "BNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.NTR_NoColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Symbol() As String
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SymbolColumn), String)
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SymbolColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Delivery_Date() As Date
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Delivery_DateColumn), Date)
-            End Get
-            Set(value As Date)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Delivery_DateColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Comment() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Comment' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is " & _
-                            "DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Subject() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SubjectColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Subject' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is " & _
-                            "DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SubjectColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Note_For_Advance_Cheque_Note() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Note_For_Advance_Cheque_NoteColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Note_For_Advance_Cheque_Note' in table 'SP_PURCHASE_ORDER_M" & _
-                            "ASTER_GET_REPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Note_For_Advance_Cheque_NoteColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Other_Charges() As Decimal
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Other_ChargesColumn), Decimal)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Other_Charges' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
-                            "T' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As Decimal)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Other_ChargesColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Total_Amount() As Decimal
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Total_AmountColumn), Decimal)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Total_Amount' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT" & _
-                            "' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As Decimal)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Total_AmountColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Prepared_EMP_Name() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_EMP_NameColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_EMP_Name' in table 'SP_PURCHASE_ORDER_MASTER_GET_R" & _
-                            "EPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_EMP_NameColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property WHT_Rate() As Decimal
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.WHT_RateColumn), Decimal)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'WHT_Rate' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is" & _
-                            " DBNull.", e)
-                End Try
-            End Get
-            Set(value As Decimal)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.WHT_RateColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Email() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.EmailColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Email' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is DB" & _
-                            "Null.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.EmailColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Supplier_ID() As Long
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Supplier_IDColumn), Long)
-            End Get
-            Set(value As Long)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Supplier_IDColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Currency_ID() As Long
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Currency_IDColumn), Long)
-            End Get
-            Set(value As Long)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Currency_IDColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Comment1() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Comment1Column), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Comment1' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is" & _
-                            " DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Comment1Column) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Status_ID() As Long
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_IDColumn), Long)
-            End Get
-            Set(value As Long)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_IDColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Expected_Receipt_Date() As Date
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Expected_Receipt_DateColumn), Date)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Expected_Receipt_Date' in table 'SP_PURCHASE_ORDER_MASTER_G" & _
-                            "ET_REPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As Date)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Expected_Receipt_DateColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Import_Ref_No() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Import_Ref_NoColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Import_Ref_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
-                            "T' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Import_Ref_NoColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Prepared_By_ID() As String
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_IDColumn), String)
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_IDColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Contact_Person() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Contact_PersonColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Contact_Person' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPO" & _
-                            "RT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Contact_PersonColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property User_ID() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.User_IDColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'User_ID' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is " & _
-                            "DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.User_IDColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property STax_Wth_Hold() As Decimal
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.STax_Wth_HoldColumn), Decimal)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'STax_Wth_Hold' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
-                            "T' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As Decimal)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.STax_Wth_HoldColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property CRC_No() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CRC_NoColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'CRC_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is D" & _
-                            "BNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CRC_NoColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Order_From_PR() As Long
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_From_PRColumn), Long)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_From_PR' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
-                            "T' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As Long)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_From_PRColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Order_For_Name() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_NameColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_For_Name' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPO" & _
-                            "RT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_NameColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Send_To_Vendor() As Boolean
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Send_To_VendorColumn), Boolean)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Send_To_Vendor' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPO" & _
-                            "RT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As Boolean)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Send_To_VendorColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Deliver_To() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_ToColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliver_To' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' " & _
-                            "is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_ToColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Email1() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Email1Column), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Email1' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is D" & _
-                            "BNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Email1Column) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property _Prepared_Date() As Date
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT._Prepared_DateColumn), Date)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_Date' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
-                            "T' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As Date)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT._Prepared_DateColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Prepared_Comment() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_CommentColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_Comment' in table 'SP_PURCHASE_ORDER_MASTER_GET_RE" & _
-                            "PORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_CommentColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Modified_By_ID() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_By_IDColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Modified_By_ID' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPO" & _
-                            "RT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_By_IDColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Modified_Emp_Name() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_Emp_NameColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Modified_Emp_Name' in table 'SP_PURCHASE_ORDER_MASTER_GET_R" & _
-                            "EPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_Emp_NameColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Modified_Date() As Date
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_DateColumn), Date)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Modified_Date' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
-                            "T' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As Date)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_DateColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Status_Changed_By_ID() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_By_IDColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Status_Changed_By_ID' in table 'SP_PURCHASE_ORDER_MASTER_GE" & _
-                            "T_REPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_By_IDColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Status_Changed_EMP_Name() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_EMP_NameColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Status_Changed_EMP_Name' in table 'SP_PURCHASE_ORDER_MASTER" & _
-                            "_GET_REPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_EMP_NameColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Status_Changed_Date() As Date
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_DateColumn), Date)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Status_Changed_Date' in table 'SP_PURCHASE_ORDER_MASTER_GET" & _
-                            "_REPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As Date)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_DateColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Status_Name() As String
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_NameColumn), String)
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_NameColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Deliver_To_Address() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_AddressColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliver_To_Address' in table 'SP_PURCHASE_ORDER_MASTER_GET_" & _
-                            "REPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_AddressColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Deliverto_EMP_Name() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliverto_EMP_NameColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliverto_EMP_Name' in table 'SP_PURCHASE_ORDER_MASTER_GET_" & _
-                            "REPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliverto_EMP_NameColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Order_For_Email() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_EmailColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_For_Email' in table 'SP_PURCHASE_ORDER_MASTER_GET_REP" & _
-                            "ORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_EmailColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Order_For_Phone() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_PhoneColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_For_Phone' in table 'SP_PURCHASE_ORDER_MASTER_GET_REP" & _
-                            "ORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_PhoneColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Order_For_Email1() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_Email1Column), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_For_Email1' in table 'SP_PURCHASE_ORDER_MASTER_GET_RE" & _
-                            "PORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_Email1Column) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Order_For_Phone1() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_Phone1Column), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_For_Phone1' in table 'SP_PURCHASE_ORDER_MASTER_GET_RE" & _
-                            "PORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_Phone1Column) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Prepared_By_Email() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_EmailColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_By_Email' in table 'SP_PURCHASE_ORDER_MASTER_GET_R" & _
-                            "EPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_EmailColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Prepared_By_Phone() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_PhoneColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_By_Phone' in table 'SP_PURCHASE_ORDER_MASTER_GET_R" & _
-                            "EPORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_PhoneColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Deliver_To_Email() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_EmailColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliver_To_Email' in table 'SP_PURCHASE_ORDER_MASTER_GET_RE" & _
-                            "PORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_EmailColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Deliver_To_Phone() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_PhoneColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliver_To_Phone' in table 'SP_PURCHASE_ORDER_MASTER_GET_RE" & _
-                            "PORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_PhoneColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Is_Catalogue() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_CatalogueColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Is_Catalogue' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT" & _
-                            "' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_CatalogueColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Is_Budgeted() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_BudgetedColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Is_Budgeted' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT'" & _
-                            " is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_BudgetedColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Expensduretype() As String
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.ExpensduretypeColumn), String)
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.ExpensduretypeColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property POType() As String
-            Get
-                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.POTypeColumn), String)
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.POTypeColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property CompanySalesTax() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanySalesTaxColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'CompanySalesTax' in table 'SP_PURCHASE_ORDER_MASTER_GET_REP" & _
-                            "ORT' is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanySalesTaxColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property CompanyNTNO() As String
-            Get
-                Try
-                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanyNTNOColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'CompanyNTNO' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT'" & _
-                            " is DBNull.", e)
-                End Try
-            End Get
-            Set(value As String)
-                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanyNTNOColumn) = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsAddress1Null() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Address1Column)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetAddress1Null()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Address1Column) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsPhone_NoNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Phone_NoColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetPhone_NoNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Phone_NoColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsSales_Tax_NoNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Sales_Tax_NoColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetSales_Tax_NoNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Sales_Tax_NoColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsNTR_NoNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.NTR_NoColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetNTR_NoNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.NTR_NoColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsCommentNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetCommentNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsSubjectNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SubjectColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetSubjectNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SubjectColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsNote_For_Advance_Cheque_NoteNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Note_For_Advance_Cheque_NoteColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetNote_For_Advance_Cheque_NoteNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Note_For_Advance_Cheque_NoteColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsOther_ChargesNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Other_ChargesColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetOther_ChargesNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Other_ChargesColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsTotal_AmountNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Total_AmountColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetTotal_AmountNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Total_AmountColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsPrepared_EMP_NameNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_EMP_NameColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetPrepared_EMP_NameNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_EMP_NameColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsWHT_RateNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.WHT_RateColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetWHT_RateNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.WHT_RateColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsEmailNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.EmailColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetEmailNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.EmailColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsComment1Null() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Comment1Column)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetComment1Null()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Comment1Column) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsExpected_Receipt_DateNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Expected_Receipt_DateColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetExpected_Receipt_DateNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Expected_Receipt_DateColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsImport_Ref_NoNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Import_Ref_NoColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetImport_Ref_NoNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Import_Ref_NoColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsContact_PersonNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Contact_PersonColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetContact_PersonNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Contact_PersonColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsUser_IDNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.User_IDColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetUser_IDNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.User_IDColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsSTax_Wth_HoldNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.STax_Wth_HoldColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetSTax_Wth_HoldNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.STax_Wth_HoldColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsCRC_NoNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CRC_NoColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetCRC_NoNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CRC_NoColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsOrder_From_PRNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_From_PRColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetOrder_From_PRNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_From_PRColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsOrder_For_NameNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_NameColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetOrder_For_NameNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_NameColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsSend_To_VendorNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Send_To_VendorColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetSend_To_VendorNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Send_To_VendorColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsDeliver_ToNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_ToColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetDeliver_ToNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_ToColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsEmail1Null() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Email1Column)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetEmail1Null()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Email1Column) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function Is_Prepared_DateNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT._Prepared_DateColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub Set_Prepared_DateNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT._Prepared_DateColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsPrepared_CommentNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_CommentColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetPrepared_CommentNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_CommentColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsModified_By_IDNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_By_IDColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetModified_By_IDNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_By_IDColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsModified_Emp_NameNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_Emp_NameColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetModified_Emp_NameNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_Emp_NameColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsModified_DateNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_DateColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetModified_DateNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_DateColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsStatus_Changed_By_IDNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_By_IDColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetStatus_Changed_By_IDNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_By_IDColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsStatus_Changed_EMP_NameNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_EMP_NameColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetStatus_Changed_EMP_NameNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_EMP_NameColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsStatus_Changed_DateNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_DateColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetStatus_Changed_DateNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_DateColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsDeliver_To_AddressNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_AddressColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetDeliver_To_AddressNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_AddressColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsDeliverto_EMP_NameNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliverto_EMP_NameColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetDeliverto_EMP_NameNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliverto_EMP_NameColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsOrder_For_EmailNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_EmailColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetOrder_For_EmailNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_EmailColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsOrder_For_PhoneNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_PhoneColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetOrder_For_PhoneNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_PhoneColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsOrder_For_Email1Null() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_Email1Column)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetOrder_For_Email1Null()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_Email1Column) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsOrder_For_Phone1Null() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_Phone1Column)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetOrder_For_Phone1Null()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_Phone1Column) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsPrepared_By_EmailNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_EmailColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetPrepared_By_EmailNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_EmailColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsPrepared_By_PhoneNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_PhoneColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetPrepared_By_PhoneNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_PhoneColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsDeliver_To_EmailNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_EmailColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetDeliver_To_EmailNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_EmailColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsDeliver_To_PhoneNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_PhoneColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetDeliver_To_PhoneNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_PhoneColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsIs_CatalogueNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_CatalogueColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetIs_CatalogueNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_CatalogueColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsIs_BudgetedNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_BudgetedColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetIs_BudgetedNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_BudgetedColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsCompanySalesTaxNull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanySalesTaxColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetCompanySalesTaxNull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanySalesTaxColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsCompanyNTNONull() As Boolean
-            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanyNTNOColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetCompanyNTNONull()
-            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanyNTNOColumn) = Global.System.Convert.DBNull
-        End Sub
     End Class
 
     '''<summary>
@@ -6745,6 +5277,1425 @@ Partial Public Class dsPOReport
     '''<summary>
     '''Represents strongly named DataRow class.
     '''</summary>
+    Partial Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+        Inherits Global.System.Data.DataRow
+
+        Private tableSP_PURCHASE_ORDER_MASTER_GET_REPORT As SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Friend Sub New(ByVal rb As Global.System.Data.DataRowBuilder)
+            MyBase.New(rb)
+            Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT = CType(Me.Table, SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable)
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Purchase_Order_ID() As Long
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Purchase_Order_IDColumn), Long)
+            End Get
+            Set(value As Long)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Purchase_Order_IDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Transaction_ID() As String
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Transaction_IDColumn), String)
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Transaction_IDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Transaction_Date() As Date
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Transaction_DateColumn), Date)
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Transaction_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Comment() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Comment' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is " & _
+                            "DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Supplier_ID() As Long
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Supplier_IDColumn), Long)
+            End Get
+            Set(value As Long)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Supplier_IDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Supplier_Name() As String
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Supplier_NameColumn), String)
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Supplier_NameColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Currency_ID() As Long
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Currency_IDColumn), Long)
+            End Get
+            Set(value As Long)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Currency_IDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Delivery_Date() As Date
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Delivery_DateColumn), Date)
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Delivery_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Comment1() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Comment1Column), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Comment1' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is" & _
+                            " DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Comment1Column) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Subject() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SubjectColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Subject' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is " & _
+                            "DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SubjectColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Note_For_Advance_Cheque_Note() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Note_For_Advance_Cheque_NoteColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Note_For_Advance_Cheque_Note' in table 'SP_PURCHASE_ORDER_M" & _
+                            "ASTER_GET_REPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Note_For_Advance_Cheque_NoteColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Status_ID() As Long
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_IDColumn), Long)
+            End Get
+            Set(value As Long)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_IDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Other_Charges() As Decimal
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Other_ChargesColumn), Decimal)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Other_Charges' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
+                            "T' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Decimal)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Other_ChargesColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Total_Amount() As Decimal
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Total_AmountColumn), Decimal)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Total_Amount' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT" & _
+                            "' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Decimal)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Total_AmountColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Expected_Receipt_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Expected_Receipt_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Expected_Receipt_Date' in table 'SP_PURCHASE_ORDER_MASTER_G" & _
+                            "ET_REPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Expected_Receipt_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Import_Ref_No() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Import_Ref_NoColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Import_Ref_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
+                            "T' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Import_Ref_NoColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Prepared_By_ID() As String
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_IDColumn), String)
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_IDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Contact_Person() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Contact_PersonColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Contact_Person' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPO" & _
+                            "RT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Contact_PersonColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Address1() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Address1Column), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Address1' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is" & _
+                            " DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Address1Column) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Phone_No() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Phone_NoColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Phone_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is" & _
+                            " DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Phone_NoColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Email() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.EmailColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Email' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is DB" & _
+                            "Null.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.EmailColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Sales_Tax_No() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Sales_Tax_NoColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Sales_Tax_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT" & _
+                            "' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Sales_Tax_NoColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property NTR_No() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.NTR_NoColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'NTR_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is D" & _
+                            "BNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.NTR_NoColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property User_ID() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.User_IDColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'User_ID' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is " & _
+                            "DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.User_IDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property STax_Wth_Hold() As Decimal
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.STax_Wth_HoldColumn), Decimal)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'STax_Wth_Hold' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
+                            "T' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Decimal)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.STax_Wth_HoldColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property WHT_Rate() As Decimal
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.WHT_RateColumn), Decimal)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'WHT_Rate' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is" & _
+                            " DBNull.", e)
+                End Try
+            End Get
+            Set(value As Decimal)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.WHT_RateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property CRC_No() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CRC_NoColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'CRC_No' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is D" & _
+                            "BNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CRC_NoColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Order_From_PR() As Long
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_From_PRColumn), Long)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_From_PR' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
+                            "T' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Long)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_From_PRColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Order_For_Name() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_NameColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_For_Name' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPO" & _
+                            "RT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_NameColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Order_For_Email() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_EmailColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_For_Email' in table 'SP_PURCHASE_ORDER_MASTER_GET_REP" & _
+                            "ORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_EmailColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Order_For_Phone() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_PhoneColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Order_For_Phone' in table 'SP_PURCHASE_ORDER_MASTER_GET_REP" & _
+                            "ORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_PhoneColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Send_To_Vendor() As Boolean
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Send_To_VendorColumn), Boolean)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Send_To_Vendor' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPO" & _
+                            "RT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Boolean)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Send_To_VendorColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Deliver_To() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_ToColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliver_To' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' " & _
+                            "is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_ToColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Deliver_To_Address() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_AddressColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliver_To_Address' in table 'SP_PURCHASE_ORDER_MASTER_GET_" & _
+                            "REPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_AddressColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Deliver_To_Email() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_EmailColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliver_To_Email' in table 'SP_PURCHASE_ORDER_MASTER_GET_RE" & _
+                            "PORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_EmailColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Deliver_To_Phone() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_PhoneColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliver_To_Phone' in table 'SP_PURCHASE_ORDER_MASTER_GET_RE" & _
+                            "PORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_PhoneColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Prepared_By_Email() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_EmailColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_By_Email' in table 'SP_PURCHASE_ORDER_MASTER_GET_R" & _
+                            "EPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_EmailColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Prepared_By_Phone() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_PhoneColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_By_Phone' in table 'SP_PURCHASE_ORDER_MASTER_GET_R" & _
+                            "EPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_PhoneColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Deliverto_EMP_Name() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliverto_EMP_NameColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Deliverto_EMP_Name' in table 'SP_PURCHASE_ORDER_MASTER_GET_" & _
+                            "REPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliverto_EMP_NameColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Prepared_EMP_Name() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_EMP_NameColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_EMP_Name' in table 'SP_PURCHASE_ORDER_MASTER_GET_R" & _
+                            "EPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_EMP_NameColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Email1() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Email1Column), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Email1' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is D" & _
+                            "BNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Email1Column) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Prepared_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_Date' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
+                            "T' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Prepared_Comment() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_CommentColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Prepared_Comment' in table 'SP_PURCHASE_ORDER_MASTER_GET_RE" & _
+                            "PORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_CommentColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Modified_By_ID() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_By_IDColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Modified_By_ID' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPO" & _
+                            "RT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_By_IDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Modified_Emp_Name() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_Emp_NameColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Modified_Emp_Name' in table 'SP_PURCHASE_ORDER_MASTER_GET_R" & _
+                            "EPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_Emp_NameColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Modified_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Modified_Date' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPOR" & _
+                            "T' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Status_Changed_By_ID() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_By_IDColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Status_Changed_By_ID' in table 'SP_PURCHASE_ORDER_MASTER_GE" & _
+                            "T_REPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_By_IDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Status_Changed_EMP_Name() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_EMP_NameColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Status_Changed_EMP_Name' in table 'SP_PURCHASE_ORDER_MASTER" & _
+                            "_GET_REPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_EMP_NameColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Status_Changed_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Status_Changed_Date' in table 'SP_PURCHASE_ORDER_MASTER_GET" & _
+                            "_REPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Status_Name() As String
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_NameColumn), String)
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_NameColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Symbol() As String
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SymbolColumn), String)
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SymbolColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Is_Catalogue() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_CatalogueColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Is_Catalogue' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT" & _
+                            "' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_CatalogueColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Is_Budgeted() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_BudgetedColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Is_Budgeted' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT'" & _
+                            " is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_BudgetedColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Expensduretype() As String
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.ExpensduretypeColumn), String)
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.ExpensduretypeColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property POType() As String
+            Get
+                Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.POTypeColumn), String)
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.POTypeColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property CompanySalesTax() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanySalesTaxColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'CompanySalesTax' in table 'SP_PURCHASE_ORDER_MASTER_GET_REP" & _
+                            "ORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanySalesTaxColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property CompanyNTNO() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanyNTNOColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'CompanyNTNO' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT'" & _
+                            " is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanyNTNOColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property POSTATUS() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.POSTATUSColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'POSTATUS' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' is" & _
+                            " DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.POSTATUSColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsCommentNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetCommentNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsComment1Null() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Comment1Column)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetComment1Null()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Comment1Column) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsSubjectNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SubjectColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetSubjectNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.SubjectColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsNote_For_Advance_Cheque_NoteNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Note_For_Advance_Cheque_NoteColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetNote_For_Advance_Cheque_NoteNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Note_For_Advance_Cheque_NoteColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsOther_ChargesNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Other_ChargesColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetOther_ChargesNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Other_ChargesColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsTotal_AmountNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Total_AmountColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetTotal_AmountNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Total_AmountColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsExpected_Receipt_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Expected_Receipt_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetExpected_Receipt_DateNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Expected_Receipt_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsImport_Ref_NoNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Import_Ref_NoColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetImport_Ref_NoNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Import_Ref_NoColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsContact_PersonNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Contact_PersonColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetContact_PersonNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Contact_PersonColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsAddress1Null() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Address1Column)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetAddress1Null()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Address1Column) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPhone_NoNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Phone_NoColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPhone_NoNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Phone_NoColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsEmailNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.EmailColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetEmailNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.EmailColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsSales_Tax_NoNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Sales_Tax_NoColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetSales_Tax_NoNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Sales_Tax_NoColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsNTR_NoNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.NTR_NoColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetNTR_NoNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.NTR_NoColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsUser_IDNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.User_IDColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetUser_IDNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.User_IDColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsSTax_Wth_HoldNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.STax_Wth_HoldColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetSTax_Wth_HoldNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.STax_Wth_HoldColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsWHT_RateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.WHT_RateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetWHT_RateNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.WHT_RateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsCRC_NoNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CRC_NoColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetCRC_NoNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CRC_NoColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsOrder_From_PRNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_From_PRColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetOrder_From_PRNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_From_PRColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsOrder_For_NameNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_NameColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetOrder_For_NameNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_NameColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsOrder_For_EmailNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_EmailColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetOrder_For_EmailNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_EmailColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsOrder_For_PhoneNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_PhoneColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetOrder_For_PhoneNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Order_For_PhoneColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsSend_To_VendorNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Send_To_VendorColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetSend_To_VendorNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Send_To_VendorColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsDeliver_ToNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_ToColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetDeliver_ToNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_ToColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsDeliver_To_AddressNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_AddressColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetDeliver_To_AddressNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_AddressColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsDeliver_To_EmailNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_EmailColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetDeliver_To_EmailNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_EmailColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsDeliver_To_PhoneNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_PhoneColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetDeliver_To_PhoneNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliver_To_PhoneColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPrepared_By_EmailNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_EmailColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPrepared_By_EmailNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_EmailColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPrepared_By_PhoneNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_PhoneColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPrepared_By_PhoneNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_By_PhoneColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsDeliverto_EMP_NameNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliverto_EMP_NameColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetDeliverto_EMP_NameNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Deliverto_EMP_NameColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPrepared_EMP_NameNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_EMP_NameColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPrepared_EMP_NameNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_EMP_NameColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsEmail1Null() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Email1Column)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetEmail1Null()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Email1Column) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPrepared_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPrepared_DateNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPrepared_CommentNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_CommentColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPrepared_CommentNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Prepared_CommentColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsModified_By_IDNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_By_IDColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetModified_By_IDNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_By_IDColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsModified_Emp_NameNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_Emp_NameColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetModified_Emp_NameNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_Emp_NameColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsModified_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetModified_DateNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Modified_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsStatus_Changed_By_IDNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_By_IDColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetStatus_Changed_By_IDNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_By_IDColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsStatus_Changed_EMP_NameNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_EMP_NameColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetStatus_Changed_EMP_NameNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_EMP_NameColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsStatus_Changed_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetStatus_Changed_DateNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Status_Changed_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsIs_CatalogueNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_CatalogueColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetIs_CatalogueNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_CatalogueColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsIs_BudgetedNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_BudgetedColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetIs_BudgetedNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.Is_BudgetedColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsCompanySalesTaxNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanySalesTaxColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetCompanySalesTaxNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanySalesTaxColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsCompanyNTNONull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanyNTNOColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetCompanyNTNONull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CompanyNTNOColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPOSTATUSNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.POSTATUSColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPOSTATUSNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.POSTATUSColumn) = Global.System.Convert.DBNull
+        End Sub
+    End Class
+
+    '''<summary>
+    '''Represents strongly named DataRow class.
+    '''</summary>
     Partial Public Class BuyeLogoRow
         Inherits Global.System.Data.DataRow
 
@@ -6783,42 +6734,6 @@ Partial Public Class dsPOReport
         Public Sub SetLogo1Null()
             Me(Me.tableBuyeLogo.Logo1Column) = Global.System.Convert.DBNull
         End Sub
-    End Class
-
-    '''<summary>
-    '''Row event argument class
-    '''</summary>
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-    Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent
-        Inherits Global.System.EventArgs
-
-        Private eventRow As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
-
-        Private eventAction As Global.System.Data.DataRowAction
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub New(ByVal row As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow, ByVal action As Global.System.Data.DataRowAction)
-            MyBase.New()
-            Me.eventRow = row
-            Me.eventAction = action
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Row() As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
-            Get
-                Return Me.eventRow
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Action() As Global.System.Data.DataRowAction
-            Get
-                Return Me.eventAction
-            End Get
-        End Property
     End Class
 
     '''<summary>
@@ -7005,6 +6920,42 @@ Partial Public Class dsPOReport
     '''Row event argument class
     '''</summary>
     <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent
+        Inherits Global.System.EventArgs
+
+        Private eventRow As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+
+        Private eventAction As Global.System.Data.DataRowAction
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub New(ByVal row As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow, ByVal action As Global.System.Data.DataRowAction)
+            MyBase.New()
+            Me.eventRow = row
+            Me.eventAction = action
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Row() As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+            Get
+                Return Me.eventRow
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Action() As Global.System.Data.DataRowAction
+            Get
+                Return Me.eventAction
+            End Get
+        End Property
+    End Class
+
+    '''<summary>
+    '''Row event argument class
+    '''</summary>
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
     Public Class BuyeLogoRowChangeEvent
         Inherits Global.System.EventArgs
 
@@ -7039,219 +6990,6 @@ Partial Public Class dsPOReport
 End Class
 
 Namespace dsPOReportTableAdapters
-
-    '''<summary>
-    '''Represents the connection and commands used to retrieve and save data.
-    '''</summary>
-    <Global.System.ComponentModel.DesignerCategoryAttribute("code"), _
-     Global.System.ComponentModel.ToolboxItem(True), _
-     Global.System.ComponentModel.DataObjectAttribute(True), _
-     Global.System.ComponentModel.DesignerAttribute("Microsoft.VSDesigner.DataSource.Design.TableAdapterDesigner, Microsoft.VSDesigner" & _
-        ", Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"), _
-     Global.System.ComponentModel.Design.HelpKeywordAttribute("vs.data.TableAdapter")> _
-    Partial Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTTableAdapter
-        Inherits Global.System.ComponentModel.Component
-
-        Private WithEvents _adapter As Global.System.Data.SqlClient.SqlDataAdapter
-
-        Private _connection As Global.System.Data.SqlClient.SqlConnection
-
-        Private _commandCollection() As Global.System.Data.SqlClient.SqlCommand
-
-        Private _clearBeforeFill As Boolean
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub New()
-            MyBase.New()
-            Me.ClearBeforeFill = True
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Private ReadOnly Property Adapter() As Global.System.Data.SqlClient.SqlDataAdapter
-            Get
-                If (Me._adapter Is Nothing) Then
-                    Me.InitAdapter()
-                End If
-                Return Me._adapter
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Friend Property Connection() As Global.System.Data.SqlClient.SqlConnection
-            Get
-                If (Me._connection Is Nothing) Then
-                    Me.InitConnection()
-                End If
-                Return Me._connection
-            End Get
-            Set(value As Global.System.Data.SqlClient.SqlConnection)
-                Me._connection = value
-                If (Not (Me.Adapter.InsertCommand) Is Nothing) Then
-                    Me.Adapter.InsertCommand.Connection = value
-                End If
-                If (Not (Me.Adapter.DeleteCommand) Is Nothing) Then
-                    Me.Adapter.DeleteCommand.Connection = value
-                End If
-                If (Not (Me.Adapter.UpdateCommand) Is Nothing) Then
-                    Me.Adapter.UpdateCommand.Connection = value
-                End If
-                Dim i As Integer = 0
-                Do While (i < Me.CommandCollection.Length)
-                    If (Not (Me.CommandCollection(i)) Is Nothing) Then
-                        CType(Me.CommandCollection(i), Global.System.Data.SqlClient.SqlCommand).Connection = value
-                    End If
-                    i = (i + 1)
-                Loop
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Protected ReadOnly Property CommandCollection() As Global.System.Data.SqlClient.SqlCommand()
-            Get
-                If (Me._commandCollection Is Nothing) Then
-                    Me.InitCommandCollection()
-                End If
-                Return Me._commandCollection
-            End Get
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property ClearBeforeFill() As Boolean
-            Get
-                Return Me._clearBeforeFill
-            End Get
-            Set(value As Boolean)
-                Me._clearBeforeFill = value
-            End Set
-        End Property
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Private Sub InitAdapter()
-            Me._adapter = New Global.System.Data.SqlClient.SqlDataAdapter()
-            Dim tableMapping As Global.System.Data.Common.DataTableMapping = New Global.System.Data.Common.DataTableMapping()
-            tableMapping.SourceTable = "Table"
-            tableMapping.DataSetTable = "SP_PURCHASE_ORDER_MASTER_GET_REPORT"
-            tableMapping.ColumnMappings.Add("Purchase_Order_ID", "Purchase_Order_ID")
-            tableMapping.ColumnMappings.Add("Transaction_ID", "Transaction_ID")
-            tableMapping.ColumnMappings.Add("Transaction_Date", "Transaction_Date")
-            tableMapping.ColumnMappings.Add("Supplier_Name", "Supplier_Name")
-            tableMapping.ColumnMappings.Add("Address1", "Address1")
-            tableMapping.ColumnMappings.Add("Phone_No", "Phone_No")
-            tableMapping.ColumnMappings.Add("Sales_Tax_No", "Sales_Tax_No")
-            tableMapping.ColumnMappings.Add("NTR_No", "NTR_No")
-            tableMapping.ColumnMappings.Add("Symbol", "Symbol")
-            tableMapping.ColumnMappings.Add("Delivery_Date", "Delivery_Date")
-            tableMapping.ColumnMappings.Add("Comment", "Comment")
-            tableMapping.ColumnMappings.Add("Subject", "Subject")
-            tableMapping.ColumnMappings.Add("Note_For_Advance_Cheque_Note", "Note_For_Advance_Cheque_Note")
-            tableMapping.ColumnMappings.Add("Other_Charges", "Other_Charges")
-            tableMapping.ColumnMappings.Add("Total_Amount", "Total_Amount")
-            tableMapping.ColumnMappings.Add("Prepared_EMP_Name", "Prepared_EMP_Name")
-            tableMapping.ColumnMappings.Add("WHT_Rate", "WHT_Rate")
-            tableMapping.ColumnMappings.Add("Email", "Email")
-            tableMapping.ColumnMappings.Add("Supplier_ID", "Supplier_ID")
-            tableMapping.ColumnMappings.Add("Currency_ID", "Currency_ID")
-            tableMapping.ColumnMappings.Add("Comment1", "Comment1")
-            tableMapping.ColumnMappings.Add("Status_ID", "Status_ID")
-            tableMapping.ColumnMappings.Add("Expected_Receipt_Date", "Expected_Receipt_Date")
-            tableMapping.ColumnMappings.Add("Import_Ref_No", "Import_Ref_No")
-            tableMapping.ColumnMappings.Add("Prepared_By_ID", "Prepared_By_ID")
-            tableMapping.ColumnMappings.Add("Contact_Person", "Contact_Person")
-            tableMapping.ColumnMappings.Add("User_ID", "User_ID")
-            tableMapping.ColumnMappings.Add("STax_Wth_Hold", "STax_Wth_Hold")
-            tableMapping.ColumnMappings.Add("CRC_No", "CRC_No")
-            tableMapping.ColumnMappings.Add("Order_From_PR", "Order_From_PR")
-            tableMapping.ColumnMappings.Add("Order_For_Name", "Order_For_Name")
-            tableMapping.ColumnMappings.Add("Send_To_Vendor", "Send_To_Vendor")
-            tableMapping.ColumnMappings.Add("Deliver_To", "Deliver_To")
-            tableMapping.ColumnMappings.Add("Email1", "Email1")
-            tableMapping.ColumnMappings.Add("Prepared_Date", "Prepared_Date")
-            tableMapping.ColumnMappings.Add("Prepared_Comment", "Prepared_Comment")
-            tableMapping.ColumnMappings.Add("Modified_By_ID", "Modified_By_ID")
-            tableMapping.ColumnMappings.Add("Modified_Emp_Name", "Modified_Emp_Name")
-            tableMapping.ColumnMappings.Add("Modified_Date", "Modified_Date")
-            tableMapping.ColumnMappings.Add("Status_Changed_By_ID", "Status_Changed_By_ID")
-            tableMapping.ColumnMappings.Add("Status_Changed_EMP_Name", "Status_Changed_EMP_Name")
-            tableMapping.ColumnMappings.Add("Status_Changed_Date", "Status_Changed_Date")
-            tableMapping.ColumnMappings.Add("Status_Name", "Status_Name")
-            tableMapping.ColumnMappings.Add("Deliver_To_Address", "Deliver_To_Address")
-            tableMapping.ColumnMappings.Add("Deliverto_EMP_Name", "Deliverto_EMP_Name")
-            tableMapping.ColumnMappings.Add("Order_For_Email", "Order_For_Email")
-            tableMapping.ColumnMappings.Add("Order_For_Phone", "Order_For_Phone")
-            tableMapping.ColumnMappings.Add("Order_For_Email1", "Order_For_Email1")
-            tableMapping.ColumnMappings.Add("Order_For_Phone1", "Order_For_Phone1")
-            tableMapping.ColumnMappings.Add("Prepared_By_Email", "Prepared_By_Email")
-            tableMapping.ColumnMappings.Add("Prepared_By_Phone", "Prepared_By_Phone")
-            tableMapping.ColumnMappings.Add("Deliver_To_Email", "Deliver_To_Email")
-            tableMapping.ColumnMappings.Add("Deliver_To_Phone", "Deliver_To_Phone")
-            tableMapping.ColumnMappings.Add("Is_Catalogue", "Is_Catalogue")
-            tableMapping.ColumnMappings.Add("Is_Budgeted", "Is_Budgeted")
-            tableMapping.ColumnMappings.Add("Expensduretype", "Expensduretype")
-            tableMapping.ColumnMappings.Add("POType", "POType")
-            tableMapping.ColumnMappings.Add("CompanySalesTax", "CompanySalesTax")
-            tableMapping.ColumnMappings.Add("CompanyNTNO", "CompanyNTNO")
-            Me._adapter.TableMappings.Add(tableMapping)
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Private Sub InitConnection()
-            Me._connection = New Global.System.Data.SqlClient.SqlConnection()
-            Me._connection.ConnectionString = Global.Procurement.ProcurementBOL.My.MySettings.Default.ERPConnectionString
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Private Sub InitCommandCollection()
-            Me._commandCollection = New Global.System.Data.SqlClient.SqlCommand(0) {}
-            Me._commandCollection(0) = New Global.System.Data.SqlClient.SqlCommand()
-            Me._commandCollection(0).Connection = Me.Connection
-            Me._commandCollection(0).CommandText = "dbo.SP_PURCHASE_ORDER_MASTER_GET_REPORT"
-            Me._commandCollection(0).CommandType = Global.System.Data.CommandType.StoredProcedure
-            Me._commandCollection(0).Parameters.Add(New Global.System.Data.SqlClient.SqlParameter("@RETURN_VALUE", Global.System.Data.SqlDbType.Int, 4, Global.System.Data.ParameterDirection.ReturnValue, 10, 0, Nothing, Global.System.Data.DataRowVersion.Current, False, Nothing, "", "", ""))
-            Me._commandCollection(0).Parameters.Add(New Global.System.Data.SqlClient.SqlParameter("@Transaction_ID", Global.System.Data.SqlDbType.VarChar, 20, Global.System.Data.ParameterDirection.Input, 0, 0, Nothing, Global.System.Data.DataRowVersion.Current, False, Nothing, "", "", ""))
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-         Global.System.ComponentModel.Design.HelpKeywordAttribute("vs.data.TableAdapter"), _
-         Global.System.ComponentModel.DataObjectMethodAttribute(Global.System.ComponentModel.DataObjectMethodType.Fill, True)> _
-        Public Overridable Overloads Function Fill(ByVal dataTable As dsPOReport.SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable, ByVal Transaction_ID As String) As Integer
-            Me.Adapter.SelectCommand = Me.CommandCollection(0)
-            If (Transaction_ID Is Nothing) Then
-                Me.Adapter.SelectCommand.Parameters(1).Value = Global.System.DBNull.Value
-            Else
-                Me.Adapter.SelectCommand.Parameters(1).Value = CType(Transaction_ID, String)
-            End If
-            If (Me.ClearBeforeFill = True) Then
-                dataTable.Clear()
-            End If
-            Dim returnValue As Integer = Me.Adapter.Fill(dataTable)
-            Return returnValue
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-         Global.System.ComponentModel.Design.HelpKeywordAttribute("vs.data.TableAdapter"), _
-         Global.System.ComponentModel.DataObjectMethodAttribute(Global.System.ComponentModel.DataObjectMethodType.[Select], True)> _
-        Public Overridable Overloads Function SP_PURCHASE_ORDER_MASTER_GET_REPORT(ByVal Transaction_ID As String) As dsPOReport.SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
-            Me.Adapter.SelectCommand = Me.CommandCollection(0)
-            If (Transaction_ID Is Nothing) Then
-                Me.Adapter.SelectCommand.Parameters(1).Value = Global.System.DBNull.Value
-            Else
-                Me.Adapter.SelectCommand.Parameters(1).Value = CType(Transaction_ID, String)
-            End If
-            Dim dataTable As dsPOReport.SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable = New dsPOReport.SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable()
-            Me.Adapter.Fill(dataTable)
-            Return dataTable
-        End Function
-    End Class
 
     '''<summary>
     '''Represents the connection and commands used to retrieve and save data.
@@ -8072,6 +7810,218 @@ Namespace dsPOReportTableAdapters
                 Me.Adapter.SelectCommand.Parameters(1).Value = CType(Transaction_ID, String)
             End If
             Dim dataTable As dsPOReport.SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable = New dsPOReport.SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable()
+            Me.Adapter.Fill(dataTable)
+            Return dataTable
+        End Function
+    End Class
+
+    '''<summary>
+    '''Represents the connection and commands used to retrieve and save data.
+    '''</summary>
+    <Global.System.ComponentModel.DesignerCategoryAttribute("code"), _
+     Global.System.ComponentModel.ToolboxItem(True), _
+     Global.System.ComponentModel.DataObjectAttribute(True), _
+     Global.System.ComponentModel.DesignerAttribute("Microsoft.VSDesigner.DataSource.Design.TableAdapterDesigner, Microsoft.VSDesigner" & _
+        ", Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"), _
+     Global.System.ComponentModel.Design.HelpKeywordAttribute("vs.data.TableAdapter")> _
+    Partial Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTTableAdapter
+        Inherits Global.System.ComponentModel.Component
+
+        Private WithEvents _adapter As Global.System.Data.SqlClient.SqlDataAdapter
+
+        Private _connection As Global.System.Data.SqlClient.SqlConnection
+
+        Private _commandCollection() As Global.System.Data.SqlClient.SqlCommand
+
+        Private _clearBeforeFill As Boolean
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub New()
+            MyBase.New()
+            Me.ClearBeforeFill = True
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Private ReadOnly Property Adapter() As Global.System.Data.SqlClient.SqlDataAdapter
+            Get
+                If (Me._adapter Is Nothing) Then
+                    Me.InitAdapter()
+                End If
+                Return Me._adapter
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Friend Property Connection() As Global.System.Data.SqlClient.SqlConnection
+            Get
+                If (Me._connection Is Nothing) Then
+                    Me.InitConnection()
+                End If
+                Return Me._connection
+            End Get
+            Set(value As Global.System.Data.SqlClient.SqlConnection)
+                Me._connection = value
+                If (Not (Me.Adapter.InsertCommand) Is Nothing) Then
+                    Me.Adapter.InsertCommand.Connection = value
+                End If
+                If (Not (Me.Adapter.DeleteCommand) Is Nothing) Then
+                    Me.Adapter.DeleteCommand.Connection = value
+                End If
+                If (Not (Me.Adapter.UpdateCommand) Is Nothing) Then
+                    Me.Adapter.UpdateCommand.Connection = value
+                End If
+                Dim i As Integer = 0
+                Do While (i < Me.CommandCollection.Length)
+                    If (Not (Me.CommandCollection(i)) Is Nothing) Then
+                        CType(Me.CommandCollection(i), Global.System.Data.SqlClient.SqlCommand).Connection = value
+                    End If
+                    i = (i + 1)
+                Loop
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Protected ReadOnly Property CommandCollection() As Global.System.Data.SqlClient.SqlCommand()
+            Get
+                If (Me._commandCollection Is Nothing) Then
+                    Me.InitCommandCollection()
+                End If
+                Return Me._commandCollection
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property ClearBeforeFill() As Boolean
+            Get
+                Return Me._clearBeforeFill
+            End Get
+            Set(value As Boolean)
+                Me._clearBeforeFill = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Private Sub InitAdapter()
+            Me._adapter = New Global.System.Data.SqlClient.SqlDataAdapter()
+            Dim tableMapping As Global.System.Data.Common.DataTableMapping = New Global.System.Data.Common.DataTableMapping()
+            tableMapping.SourceTable = "Table"
+            tableMapping.DataSetTable = "SP_PURCHASE_ORDER_MASTER_GET_REPORT"
+            tableMapping.ColumnMappings.Add("Purchase_Order_ID", "Purchase_Order_ID")
+            tableMapping.ColumnMappings.Add("Transaction_ID", "Transaction_ID")
+            tableMapping.ColumnMappings.Add("Transaction_Date", "Transaction_Date")
+            tableMapping.ColumnMappings.Add("Comment", "Comment")
+            tableMapping.ColumnMappings.Add("Supplier_ID", "Supplier_ID")
+            tableMapping.ColumnMappings.Add("Supplier_Name", "Supplier_Name")
+            tableMapping.ColumnMappings.Add("Currency_ID", "Currency_ID")
+            tableMapping.ColumnMappings.Add("Delivery_Date", "Delivery_Date")
+            tableMapping.ColumnMappings.Add("Comment1", "Comment1")
+            tableMapping.ColumnMappings.Add("Subject", "Subject")
+            tableMapping.ColumnMappings.Add("Note_For_Advance_Cheque_Note", "Note_For_Advance_Cheque_Note")
+            tableMapping.ColumnMappings.Add("Status_ID", "Status_ID")
+            tableMapping.ColumnMappings.Add("Other_Charges", "Other_Charges")
+            tableMapping.ColumnMappings.Add("Total_Amount", "Total_Amount")
+            tableMapping.ColumnMappings.Add("Expected_Receipt_Date", "Expected_Receipt_Date")
+            tableMapping.ColumnMappings.Add("Import_Ref_No", "Import_Ref_No")
+            tableMapping.ColumnMappings.Add("Prepared_By_ID", "Prepared_By_ID")
+            tableMapping.ColumnMappings.Add("Contact_Person", "Contact_Person")
+            tableMapping.ColumnMappings.Add("Address1", "Address1")
+            tableMapping.ColumnMappings.Add("Phone_No", "Phone_No")
+            tableMapping.ColumnMappings.Add("Email", "Email")
+            tableMapping.ColumnMappings.Add("Sales_Tax_No", "Sales_Tax_No")
+            tableMapping.ColumnMappings.Add("NTR_No", "NTR_No")
+            tableMapping.ColumnMappings.Add("User_ID", "User_ID")
+            tableMapping.ColumnMappings.Add("STax_Wth_Hold", "STax_Wth_Hold")
+            tableMapping.ColumnMappings.Add("WHT_Rate", "WHT_Rate")
+            tableMapping.ColumnMappings.Add("CRC_No", "CRC_No")
+            tableMapping.ColumnMappings.Add("Order_From_PR", "Order_From_PR")
+            tableMapping.ColumnMappings.Add("Order_For_Name", "Order_For_Name")
+            tableMapping.ColumnMappings.Add("Order_For_Email", "Order_For_Email")
+            tableMapping.ColumnMappings.Add("Order_For_Phone", "Order_For_Phone")
+            tableMapping.ColumnMappings.Add("Send_To_Vendor", "Send_To_Vendor")
+            tableMapping.ColumnMappings.Add("Deliver_To", "Deliver_To")
+            tableMapping.ColumnMappings.Add("Deliver_To_Address", "Deliver_To_Address")
+            tableMapping.ColumnMappings.Add("Deliver_To_Email", "Deliver_To_Email")
+            tableMapping.ColumnMappings.Add("Deliver_To_Phone", "Deliver_To_Phone")
+            tableMapping.ColumnMappings.Add("Prepared_By_Email", "Prepared_By_Email")
+            tableMapping.ColumnMappings.Add("Prepared_By_Phone", "Prepared_By_Phone")
+            tableMapping.ColumnMappings.Add("Deliverto_EMP_Name", "Deliverto_EMP_Name")
+            tableMapping.ColumnMappings.Add("Prepared_EMP_Name", "Prepared_EMP_Name")
+            tableMapping.ColumnMappings.Add("Email1", "Email1")
+            tableMapping.ColumnMappings.Add("Prepared_Date", "Prepared_Date")
+            tableMapping.ColumnMappings.Add("Prepared_Comment", "Prepared_Comment")
+            tableMapping.ColumnMappings.Add("Modified_By_ID", "Modified_By_ID")
+            tableMapping.ColumnMappings.Add("Modified_Emp_Name", "Modified_Emp_Name")
+            tableMapping.ColumnMappings.Add("Modified_Date", "Modified_Date")
+            tableMapping.ColumnMappings.Add("Status_Changed_By_ID", "Status_Changed_By_ID")
+            tableMapping.ColumnMappings.Add("Status_Changed_EMP_Name", "Status_Changed_EMP_Name")
+            tableMapping.ColumnMappings.Add("Status_Changed_Date", "Status_Changed_Date")
+            tableMapping.ColumnMappings.Add("Status_Name", "Status_Name")
+            tableMapping.ColumnMappings.Add("Symbol", "Symbol")
+            tableMapping.ColumnMappings.Add("Is_Catalogue", "Is_Catalogue")
+            tableMapping.ColumnMappings.Add("Is_Budgeted", "Is_Budgeted")
+            tableMapping.ColumnMappings.Add("Expensduretype", "Expensduretype")
+            tableMapping.ColumnMappings.Add("POType", "POType")
+            tableMapping.ColumnMappings.Add("CompanySalesTax", "CompanySalesTax")
+            tableMapping.ColumnMappings.Add("CompanyNTNO", "CompanyNTNO")
+            tableMapping.ColumnMappings.Add("POSTATUS", "POSTATUS")
+            Me._adapter.TableMappings.Add(tableMapping)
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Private Sub InitConnection()
+            Me._connection = New Global.System.Data.SqlClient.SqlConnection()
+            Me._connection.ConnectionString = Global.Procurement.ProcurementBOL.My.MySettings.Default.ERPConnectionString
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Private Sub InitCommandCollection()
+            Me._commandCollection = New Global.System.Data.SqlClient.SqlCommand(0) {}
+            Me._commandCollection(0) = New Global.System.Data.SqlClient.SqlCommand()
+            Me._commandCollection(0).Connection = Me.Connection
+            Me._commandCollection(0).CommandText = "dbo.SP_PURCHASE_ORDER_MASTER_GET_REPORT"
+            Me._commandCollection(0).CommandType = Global.System.Data.CommandType.StoredProcedure
+            Me._commandCollection(0).Parameters.Add(New Global.System.Data.SqlClient.SqlParameter("@RETURN_VALUE", Global.System.Data.SqlDbType.Int, 4, Global.System.Data.ParameterDirection.ReturnValue, 10, 0, Nothing, Global.System.Data.DataRowVersion.Current, False, Nothing, "", "", ""))
+            Me._commandCollection(0).Parameters.Add(New Global.System.Data.SqlClient.SqlParameter("@Transaction_ID", Global.System.Data.SqlDbType.VarChar, 20, Global.System.Data.ParameterDirection.Input, 0, 0, Nothing, Global.System.Data.DataRowVersion.Current, False, Nothing, "", "", ""))
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+         Global.System.ComponentModel.Design.HelpKeywordAttribute("vs.data.TableAdapter"), _
+         Global.System.ComponentModel.DataObjectMethodAttribute(Global.System.ComponentModel.DataObjectMethodType.Fill, True)> _
+        Public Overridable Overloads Function Fill(ByVal dataTable As dsPOReport.SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable, ByVal Transaction_ID As String) As Integer
+            Me.Adapter.SelectCommand = Me.CommandCollection(0)
+            If (Transaction_ID Is Nothing) Then
+                Me.Adapter.SelectCommand.Parameters(1).Value = Global.System.DBNull.Value
+            Else
+                Me.Adapter.SelectCommand.Parameters(1).Value = CType(Transaction_ID, String)
+            End If
+            If (Me.ClearBeforeFill = True) Then
+                dataTable.Clear()
+            End If
+            Dim returnValue As Integer = Me.Adapter.Fill(dataTable)
+            Return returnValue
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
+         Global.System.ComponentModel.Design.HelpKeywordAttribute("vs.data.TableAdapter"), _
+         Global.System.ComponentModel.DataObjectMethodAttribute(Global.System.ComponentModel.DataObjectMethodType.[Select], True)> _
+        Public Overridable Overloads Function GetData(ByVal Transaction_ID As String) As dsPOReport.SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
+            Me.Adapter.SelectCommand = Me.CommandCollection(0)
+            If (Transaction_ID Is Nothing) Then
+                Me.Adapter.SelectCommand.Parameters(1).Value = Global.System.DBNull.Value
+            Else
+                Me.Adapter.SelectCommand.Parameters(1).Value = CType(Transaction_ID, String)
+            End If
+            Dim dataTable As dsPOReport.SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable = New dsPOReport.SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable()
             Me.Adapter.Fill(dataTable)
             Return dataTable
         End Function

@@ -44,7 +44,8 @@ BEGIN
 		ORDER BY 2
 
 		IF @Branch_ID = 1
-				BEGIN
+			
+			BEGIN
 
 				SELECT 
 				BPOM.BPO_ID
@@ -60,7 +61,7 @@ BEGIN
 				AND (BMP.Property_ID = @Branch_ID)
 				ORDER BY BPOM.Transaction_ID
 
-			 END
+			END
 		
 		ELSE
 
@@ -117,4 +118,12 @@ BEGIN
 		WHERE 1=1
 		AND Is_Active = 1
 		ORDER BY Payment_Terms
+
+		SELECT
+		RFQType_ID
+	,	RFQType_Name
+		FROM BLANKET_PURCHASE_ORDER_RFQ_TYPE
+		WHERE 1=1
+		AND Is_Active = 1
+		ORDER BY RFQType_Name
 END

@@ -760,5 +760,4 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
     }
 
     #endregion
-
 }

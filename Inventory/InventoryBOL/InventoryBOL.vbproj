@@ -115,6 +115,11 @@
     <Compile Include="ApplicationDAL\dsRECEIPTReport.vb">
       <DependentUpon>dsRECEIPTReport.xsd</DependentUpon>
     </Compile>
+    <Compile Include="ApplicationDAL\dsStockinHand.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsStockinHand.xsd</DependentUpon>
+    </Compile>
     <Compile Include="ApplicationDAL\GatePass.Designer.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -131,6 +136,7 @@
     <Compile Include="ApplicationDAL\InventoryClasses\Issue_Detail.vb" />
     <Compile Include="ApplicationDAL\InventoryClasses\MaterialDispatch_Detail.vb" />
     <Compile Include="ApplicationDAL\InventoryClasses\MRR_Detail.vb" />
+    <Compile Include="ApplicationDAL\InventoryClasses\MonthlyClosing.vb" />
     <Compile Include="ApplicationDAL\InventoryClasses\Receipt_Detail.vb" />
     <Compile Include="ApplicationDAL\InventoryClasses\TransactionStatusBusinessObject.vb" />
     <Compile Include="ApplicationDAL\InventoryClasses\User_Activity_Detail_setup.vb" />
@@ -210,6 +216,17 @@
     </None>
     <None Include="ApplicationDAL\dsRECEIPTReport.xss">
       <DependentUpon>dsRECEIPTReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsStockinHand.xsc">
+      <DependentUpon>dsStockinHand.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsStockinHand.xsd">
+      <SubType>Designer</SubType>
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsStockinHand.Designer.vb</LastGenOutput>
+    </None>
+    <None Include="ApplicationDAL\dsStockinHand.xss">
+      <DependentUpon>dsStockinHand.xsd</DependentUpon>
     </None>
     <None Include="ApplicationDAL\GatePass.xsc">
       <DependentUpon>GatePass.xsd</DependentUpon>

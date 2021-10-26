@@ -171,6 +171,7 @@ END
 								AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR(25)) = @Stock_Item OR @Stock_Item = '-1')
 								AND (scm.Category_ID = @Category_ID OR @Category_ID = '-1')
 								AND (inv.Item_ID = @Item_ID OR @Item_ID = '-1')
+								AND (swm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
 								AND (SETT.Expenditure_Type_ID = @Exp_Type OR @Exp_Type = '-1')
 								AND (SBM.Branch_Id = @Property_ID OR @Property_ID = -1) )
 

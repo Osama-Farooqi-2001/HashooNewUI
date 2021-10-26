@@ -62,6 +62,45 @@ namespace InventoryData.DAL
             }
         }
 
+        public Result ItemPopup(string Item_ID, int Form_ID, int Row_Index, int Property_ID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Item_ID", SqlDbType.NVarChar).Value = Item_ID;
+                objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = Form_ID;
+                objCommand.Parameters.Add("@Row_Index", SqlDbType.Int).Value = Row_Index;
+                objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
+                rst = objDataBase.FillDataSet("SP_GET_POPUP_ITEMS_ARTICLE", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result ItemPopupSearch(string Item_ID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Item_ID", SqlDbType.NVarChar).Value = Item_ID;
+                rst = objDataBase.FillDataSet("SP_GET_POPUP_SEARCH_ITEMS_ARTICLE", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
         public Result GetCrrBranchPerparedBy(int SelectedBranch, int mode)
         {
             Result rst = new Result();

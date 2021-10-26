@@ -44,6 +44,7 @@ CREATE PROCEDURE [dbo].[SP_BPO_INSERT]
 	@Parent_BPO_Ref				NVARCHAR(50),
 	@Reason_BPO_One_Time		NVARCHAR(250),
 	@Competitive_Bidding_ID		INT,
+	@RFQType_ID					INT,
 	@Subject					NVARCHAR(500),
 	@Created_By					NVARCHAR(50),	
 	@Is_Draft_Saved				BIT,
@@ -97,11 +98,11 @@ BEGIN --1
 				SELECT  @FiscalYear=RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2)  
 				FROM SETUP_FINANCIAL_YEAR_MASTER
 
-                SELECT @GenerateTransactionID =('PSL'+'MC'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
+                SELECT @GenerateTransactionID =('HHL'+'MC'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
 				FROM BLANKET_PURCHASE_ORDER_MASTER 
 				WHERE 1=1
 				AND SUBSTRING(Transaction_ID, 6 ,4) = @FiscalYear
-				AND SUBSTRING(Transaction_ID, 1,5) = 'PSL'+'MC'
+				AND SUBSTRING(Transaction_ID, 1,5) = 'HHL'+'MC'
 
 				BEGIN
 
@@ -127,7 +128,8 @@ BEGIN --1
 						[OverGroup_Category_ID],
 						[CreditTermID],
 						[Delivery_Terms_ID],
-						[Competitive_Bidding_ID],						
+						[Competitive_Bidding_ID],
+						[RFQType_ID],
 						[Supplier_ID],
 						[Expiry_Alert],
 						[Subject],
@@ -155,6 +157,7 @@ BEGIN --1
 					,	@CreditTermID
 					,	@Delivery_Terms_ID
 					,	@Competitive_Bidding_ID
+					,	@RFQType_ID
 					,	@Supplier_ID
 					,	@Expiry_Alert
 					,	@Subject
@@ -273,7 +276,8 @@ BEGIN --1
 						[OverGroup_Category_ID],
 						[CreditTermID],
 						[Delivery_Terms_ID],
-						[Competitive_Bidding_ID],						
+						[Competitive_Bidding_ID],	
+						[RFQType_ID],
 						[Supplier_ID],
 						[Expiry_Alert],
 						[Subject],
@@ -302,6 +306,7 @@ BEGIN --1
 					,	@CreditTermID
 					,	@Delivery_Terms_ID
 					,	@Competitive_Bidding_ID
+					,	@RFQType_ID
 					,	@Supplier_ID
 					,	@Expiry_Alert
 					,	@Subject

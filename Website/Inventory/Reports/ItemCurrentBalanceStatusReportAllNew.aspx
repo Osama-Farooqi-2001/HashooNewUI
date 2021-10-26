@@ -235,7 +235,8 @@
             <td valign="top" colspan="20" align="center">
                 <asp:UpdatePanel ID="Ajaxpanel7" runat="server">
                     <ContentTemplate>
-                        <asp:Button ID="btnView" AccessKey="V" runat="server" Text="View" CssClass="button" target="_blank" />&nbsp;&nbsp;&nbsp;
+                        <asp:Button ID="btnView" AccessKey="V" runat="server" Visible="false" Text="View" CssClass="button" target="_blank" />&nbsp;&nbsp;&nbsp;
+                        <asp:Button ID="btnPrintView" AccessKey="V" runat="server" Text="View" CssClass="button" target="_blank" />&nbsp;&nbsp;&nbsp;
                     </ContentTemplate>
                 </asp:UpdatePanel>
             </td>
