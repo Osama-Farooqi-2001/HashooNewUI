@@ -749,7 +749,7 @@ namespace Procurement_Lib.BAL
             {
                 con.Close();
             }
-        }
+        }    
 
         public Result DualApprovalCheck(string Transaction_ID, int ApprovalSequence, int Branch_ID, int Employee_ID)
         {
@@ -779,6 +779,11 @@ namespace Procurement_Lib.BAL
         public Result SupplierApproval(int BPO_ID)
         {
             return ACDO.SupplierApproval(BPO_ID);
+        }
+
+        public Result SupplierApprovalCheck(int BPO_ID)
+        {
+            return ACDO.SupplierApprovalCheck(BPO_ID);
         }
 
         public Result GetApprovalSequence(string User_ID, int Approval_Sequence, string BPO_ID, int Overgroup_ID, bool One_Time, bool Is_Last_Approved)

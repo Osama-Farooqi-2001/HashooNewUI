@@ -71,12 +71,16 @@ BEGIN
 								INNER JOIN DEPARTMENT_INVENTORY_STOCK_MASTER ISM ON ISM.Stock_ID = ISD.Stock_ID								
 								INNER JOIN INVENTORY_setup_item_master INV ON INV.Item_ID = ISD.Item_ID
 								INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = INV.Category_ID
-								INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID  
+								INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID 
+								INNER JOIN SETUP_CATEGORY_MASTER SCMM ON SCMM.Category_ID = SCM.Root_Category_ID
+								INNER JOIN SETUP_WAREHOUSE_DETAIL WD ON WD.Category_ID = SCMM.Category_ID
+								INNER JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = WD.Warehouse_ID
 								WHERE 1=1
 								AND CONVERT(DATE,ISM.Stock_Date) BETWEEN CONVERT(DATE,DATEADD(MONTH, -1, CONVERT(DATE, @From_Date))) AND CONVERT(DATE,@From_Date)								
 								AND ISM.Is_Active = 1
 								AND ISM.Is_Closed = 1
 								AND ISM.Property_ID = @Property_ID
+								AND (SWM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND ISM.Department_ID = @ToCostCentre_ID
 								GROUP BY SCM.Category_ID
 					),
@@ -94,6 +98,7 @@ BEGIN
 									AND (RM.DocumentTR_ID = 'Store Return')									
 									AND (RM.Origin_Type = 'D')
 									AND (RM.Is_Active = 1)
+									AND (RM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 									AND (RM.Origin_ID = @ToCostCentre_ID)
 									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
 									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')								
@@ -118,6 +123,7 @@ BEGIN
 								AND IMS.Is_Active = 1
 								AND (IMS.Checked_By <> '' AND IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND IMS.Issue_ID = @ToCostCentre_ID		
 								AND ims.Issue_Type = 'D'	
 								GROUP BY SCM.Category_ID			
@@ -141,6 +147,7 @@ BEGIN
 								AND (IMS.Checked_By <> '' AND IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
 								AND (IMS.Issue_ID = @ToCostCentre_ID)
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IMS.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 								AND ims.Issue_Type = 'D'
 								GROUP BY SCM.Category_ID, IMS.Checked_By
@@ -157,13 +164,17 @@ BEGIN
 								INNER JOIN DEPARTMENT_INVENTORY_STOCK_MASTER ISM ON ISM.Stock_ID = ISD.Stock_ID							
 								INNER JOIN INVENTORY_setup_item_master INV ON INV.Item_ID = ISD.Item_ID
 								INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = INV.Category_ID
-								INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID  							
+								INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID  	
+								INNER JOIN SETUP_CATEGORY_MASTER SCMM ON SCMM.Category_ID = SCM.Root_Category_ID
+								INNER JOIN SETUP_WAREHOUSE_DETAIL WD ON WD.Category_ID = SCMM.Category_ID
+								INNER JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = WD.Warehouse_ID
 								WHERE 1=1
 								AND CONVERT(DATE,ISM.Stock_Date) BETWEEN CONVERT(DATE,@Start_Date_Current_Month) AND CONVERT(DATE,@To_Date)								
 								AND ISM.Is_Active = 1
 								AND ISM.Is_Closed = 1
-								AND ISM.Property_ID = @Property_ID
+								AND ISM.Property_ID = @Property_ID								
 								AND ISM.Department_ID = @ToCostCentre_ID
+								AND (SWM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								GROUP BY SCM.Category_ID
 
 					),
@@ -204,6 +215,7 @@ BEGIN
 								AND IM.Is_Active = 1 								
 								AND IM.Branch_ID = @Property_ID
 								AND (IM.Issue_ID = @ToCostCentre_ID)
+								AND (IM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 								AND (IM.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 							)
@@ -229,11 +241,15 @@ BEGIN
 								INNER JOIN INVENTORY_setup_item_master INV ON INV.Item_ID = ISD.Item_ID
 								INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = INV.Category_ID
 								INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID 
+								INNER JOIN SETUP_CATEGORY_MASTER SCMM ON SCMM.Category_ID = SCM.Root_Category_ID
+								INNER JOIN SETUP_WAREHOUSE_DETAIL WD ON WD.Category_ID = SCMM.Category_ID
+								INNER JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = WD.Warehouse_ID
 								WHERE 1=1
 								AND CONVERT(DATE,ISM.Stock_Date) BETWEEN CONVERT(DATE,DATEADD(MONTH, -1, CONVERT(DATE, @From_Date))) AND CONVERT(DATE,@From_Date)								
 								AND ISM.Is_Active = 1
 								AND ISM.Is_Closed = 1
 								AND ISM.Property_ID = @Property_ID
+								AND (SWM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND ISM.Department_ID = @ToCostCentre_ID
 								GROUP BY SCM.Category_ID,CM.Category_ID
 					),
@@ -252,6 +268,7 @@ BEGIN
 									AND (RM.Origin_Type = 'D')
 									AND (RM.Is_Active = 1)
 									AND (RM.Origin_ID = @ToCostCentre_ID)
+									AND (RM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
 									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')								
 									AND (CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
@@ -277,7 +294,8 @@ BEGIN
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
 								AND IMS.Issue_ID = @ToCostCentre_ID		
-								AND ims.Issue_Type = 'D'	
+								AND ims.Issue_Type = 'D'
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								GROUP BY SCM.Category_ID,CM.Category_ID						
 					),
 
@@ -300,6 +318,7 @@ BEGIN
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
 								AND (IMS.Issue_ID = @ToCostCentre_ID)
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IMS.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 								AND ims.Issue_Type = 'D'
 								GROUP BY SCM.Category_ID,CM.Category_ID, IMS.Checked_By
@@ -318,11 +337,15 @@ BEGIN
 								INNER JOIN INVENTORY_setup_item_master INV ON INV.Item_ID = ISD.Item_ID
 								INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = INV.Category_ID 
 								INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID 
+								INNER JOIN SETUP_CATEGORY_MASTER SCMM ON SCMM.Category_ID = SCM.Root_Category_ID
+								INNER JOIN SETUP_WAREHOUSE_DETAIL WD ON WD.Category_ID = SCMM.Category_ID
+								INNER JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = WD.Warehouse_ID
 								WHERE 1=1
 								AND CONVERT(DATE,ISM.Stock_Date) BETWEEN CONVERT(DATE,@Start_Date_Current_Month) AND CONVERT(DATE,@To_Date)								
 								AND ISM.Is_Active = 1
 								AND ISM.Is_Closed = 1
 								AND ISM.Property_ID = @Property_ID
+								AND (SWM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND ISM.Department_ID = @ToCostCentre_ID
 								GROUP BY SCM.Category_ID,CM.Category_ID
 					),
@@ -363,6 +386,7 @@ BEGIN
 								AND IM.Is_Active = 1 
 								AND IM.Branch_ID = @Property_ID
 								AND (IM.Issue_ID = @ToCostCentre_ID)
+								AND (IM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 								AND (IM.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 							)											
@@ -384,11 +408,18 @@ BEGIN
 							,	SUM(ISNULL(Stock_Quantity,0)) AS Stock_Quantity							
 								FROM DEPARTMENT_INVENTORY_STOCK_DETAIL ISD
 								INNER JOIN DEPARTMENT_INVENTORY_STOCK_MASTER ISM ON ISM.Stock_ID = ISD.Stock_ID
+								INNER JOIN INVENTORY_setup_item_master INV ON INV.Item_ID = ISD.Item_ID
+								INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = INV.Category_ID
+								INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID 
+								INNER JOIN SETUP_CATEGORY_MASTER SCMM ON SCMM.Category_ID = SCM.Root_Category_ID
+								INNER JOIN SETUP_WAREHOUSE_DETAIL WD ON WD.Category_ID = SCMM.Category_ID
+								INNER JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = WD.Warehouse_ID
 								WHERE 1=1
 								AND CONVERT(DATE,ISM.Stock_Date) BETWEEN CONVERT(DATE,DATEADD(MONTH, -1, CONVERT(DATE, @From_Date))) AND CONVERT(DATE,@From_Date)
 								AND ISM.Is_Active = 1
 								AND ISM.Is_Closed = 1
 								AND ISM.Property_ID = @Property_ID
+								AND (SWM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND ISM.Department_ID = @ToCostCentre_ID
 								GROUP BY ISD.Item_ID
 					),
@@ -406,6 +437,7 @@ BEGIN
 									AND (RM.DocumentTR_ID = 'Store Return')									
 									AND (RM.Origin_Type = 'D')
 									AND (RM.Is_Active = 1)
+									AND (RM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 									AND (RM.Origin_ID = @ToCostCentre_ID)
 									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
 									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')								
@@ -428,8 +460,9 @@ BEGIN
 								AND IMS.Is_Active = 1
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND IMS.Issue_ID = @ToCostCentre_ID		
-								AND ims.Issue_Type = 'D'
+								AND IMS.Issue_Type = 'D'
 								GROUP BY	ID.Item_ID
 					),
 
@@ -449,6 +482,7 @@ BEGIN
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
 								AND (IMS.Issue_ID = @ToCostCentre_ID)
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IMS.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 								AND ims.Issue_Type = 'D'
 								GROUP BY ID.Item_ID, IMS.Checked_By
@@ -464,12 +498,19 @@ BEGIN
 							,	SUM(ISNULL(Stock_Quantity,0)) AS TotalClosingStockValue
 
 								FROM DEPARTMENT_INVENTORY_STOCK_DETAIL ISD
-								INNER JOIN DEPARTMENT_INVENTORY_STOCK_MASTER ISM ON ISM.Stock_ID = ISD.Stock_ID							
+								INNER JOIN DEPARTMENT_INVENTORY_STOCK_MASTER ISM ON ISM.Stock_ID = ISD.Stock_ID			
+								INNER JOIN INVENTORY_setup_item_master INV ON INV.Item_ID = ISD.Item_ID
+								INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = INV.Category_ID
+								INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID 
+								INNER JOIN SETUP_CATEGORY_MASTER SCMM ON SCMM.Category_ID = SCM.Root_Category_ID
+								INNER JOIN SETUP_WAREHOUSE_DETAIL WD ON WD.Category_ID = SCMM.Category_ID
+								INNER JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = WD.Warehouse_ID								
 								WHERE 1=1
 								AND CONVERT(DATE,ISM.Stock_Date) BETWEEN CONVERT(DATE,@Start_Date_Current_Month) AND CONVERT(DATE,@To_Date)								
 								AND ISM.Is_Active = 1
 								AND ISM.Is_Closed = 1
 								AND ISM.Property_ID = @Property_ID
+								AND (SWM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND ISM.Department_ID = @ToCostCentre_ID
 								GROUP BY ISD.Item_ID
 					),
@@ -510,6 +551,7 @@ BEGIN
 								AND IM.Is_Active = 1 
 								AND IM.Branch_ID = @Property_ID
 								AND (IM.Issue_ID = @ToCostCentre_ID)
+								AND (IM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 								AND (IM.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)					
 								

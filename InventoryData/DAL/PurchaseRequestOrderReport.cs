@@ -691,6 +691,24 @@ namespace InventoryData.DAL
             }
         }
 
+        public Result GetFoodBeveragesByPropertyID(int Property_ID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
+                rst = objDataBase.FillDataSet("SP_GET_WAREHOUSE_FOOD_BEVERAGES_DATA_BY_PROPERTY_ID", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
         #endregion
 
         #region Price Comparison

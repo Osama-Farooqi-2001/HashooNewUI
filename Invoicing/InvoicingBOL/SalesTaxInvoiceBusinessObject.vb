@@ -1356,6 +1356,10 @@ Public Class SalesTaxInvoiceBusinessObject
         Return SalesTaxInvoiceDO.SupplierProfile(Prefix)
     End Function
 
+    Public Function Company_Footer(ByVal Company_Name As String) As Result
+        Return SalesTaxInvoiceDO.Company_Footer(Company_Name)
+    End Function
+
     Public Function InsertEmailLogs(ByVal FormID As Integer, ByVal transactionID As String, ByVal Sent_By_ID As Long, ByVal Email As String, ByVal Sent_By_Type As Char, ByVal Sent_To_Type As Char) As Result
         Dim rst As Result
         rst = saBO.InsertEmailLogs(FormID, transactionID, Sent_By_ID, Email, Sent_By_Type, Sent_To_Type)

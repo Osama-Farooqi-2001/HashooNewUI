@@ -50,8 +50,10 @@ AS
 		  INNER JOIN INVENTORY_setup_item_master ISM ON ISM.Item_ID = POID.Item_ID
 		  WHERE 1=1
 		  AND ISM.Is_Active = 1
+
+		  SELECT Reason_ID, Reason_Name 
+		  FROM ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS
+		  WHERE PO_Routing = 1
+		  ORDER BY Reason_Name
+
 	END
-	
-	
-
-

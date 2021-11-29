@@ -52,68 +52,103 @@ public partial class CatalogReport : System.Web.UI.Page
 
         int Property_ID = Convert.ToInt16(rst.ResultSet.Tables[3].Rows[0][0]);
         ddlProperty.SelectedValue = Property_ID.ToString();
+
+        HttpContext.Current.Session["MCID"] = rst.ResultSet.Tables[4];
+        HttpContext.Current.Session["Items"] = rst.ResultSet.Tables[5];
     }
     private void fillGVList()
     {
-        string efDate = string.Empty, etDate = string.Empty, vfDate = string.Empty, vtDate = string.Empty, quoteref = string.Empty, BPO_ID = string.Empty;
+        string efDate = string.Empty, etDate = string.Empty, vfDate = string.Empty, vtDate = string.Empty, quoteref = string.Empty, BPO_ID = string.Empty, Item_ID = string.Empty, ValidityDate = string.Empty;
 
         if (this.txtEffectiveFrom.Text.Trim() != String.Empty)
         {
-           try
-           {
+            try
+            {
                 efDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtEffectiveFrom.Text)).ToString();
-           }
-           catch (Exception ex)
-           {
-           this.LblError.Text = "Invalid From Date format!";
-           this.LblError.Visible = true;
-           return;
-           }
+            }
+            catch (Exception ex)
+            {
+                this.LblError.Text = "Invalid From Date format!";
+                this.LblError.Visible = true;
+                return;
+            }
         }
         if (this.txtEffectiveTo.Text.Trim() != String.Empty)
         {
-           try
-           {
+            try
+            {
                 etDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtEffectiveTo.Text)).ToString();
-           }
-           catch (Exception ex)
-           {
-           this.LblError.Text = "Invalid From Date format!";
-           this.LblError.Visible = true;
-           return;
-           }
+            }
+            catch (Exception ex)
+            {
+                this.LblError.Text = "Invalid From Date format.";
+                this.LblError.Visible = true;
+                return;
+            }
         }
         if (this.txtValidityFrom.Text.Trim() != String.Empty)
         {
-           try
-           {
+            try
+            {
                 vfDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtValidityFrom.Text)).ToString();
-           }
-           catch (Exception ex)
-           {
-           this.LblError.Text = "Invalid From Date format!";
-           this.LblError.Visible = true;
-           return;
-           }
+            }
+            catch (Exception ex)
+            {
+                this.LblError.Text = "Invalid From Date format.";
+                this.LblError.Visible = true;
+                return;
+            }
         }
         if (this.txtValidityTo.Text.Trim() != String.Empty)
         {
-           try
-           {
+            try
+            {
                 vtDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtValidityTo.Text)).ToString();
-           }
-           catch (Exception ex)
-           {
-           this.LblError.Text = "Invalid From Date format!";
-           this.LblError.Visible = true;
-           return;
-           }
+            }
+            catch (Exception ex)
+            {
+                this.LblError.Text = "Invalid From Date format.";
+                this.LblError.Visible = true;
+                return;
+            }
+        }
+
+        if (this.txtValidityDate.Text.Trim() != String.Empty)
+        {
+            try
+            {
+                ValidityDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtValidityDate.Text)).ToString();
+            }
+            catch (Exception ex)
+            {
+                this.LblError.Text = "Invalid Date format.";
+                this.LblError.Visible = true;
+                return;
+            }
+        }
+
+        if (hdnMCID.Value != string.Empty)        
+        {
+            BPO_ID = hdnMCID.Value;
+        }
+        if (hdnMCID.Value == string.Empty || txtBPOID.Text.Trim() == string.Empty)
+        {
+            BPO_ID = "-1";
+        }
+
+        if (hdnItemID.Value != string.Empty)
+        {
+            Item_ID = hdnItemID.Value;
+        }
+        if (hdnItemID.Value == string.Empty || txtItemArticle.Text.Trim() == string.Empty)
+        {
+            Item_ID = "-1";
         }
 
         quoteref = txtQuotationRef.Text.Trim() == string.Empty ? "-1" : txtQuotationRef.Text.Trim();
-        BPO_ID = txtBPOID.Text.Trim() == string.Empty ? "-1" : txtBPOID.Text.Trim();
 
-        Result rst = CBO.GetCBReport(txtCatalog.Text, Convert.ToInt64(ddlSupplierID.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlProperty.SelectedValue), efDate, etDate, vfDate, vtDate, quoteref, BPO_ID);
+        Result rst = CBO.GetCBReport(txtCatalog.Text, Convert.ToInt64(ddlSupplierID.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlProperty.SelectedValue), efDate, etDate, vfDate, vtDate, quoteref, BPO_ID, ddlCatalogueActive.SelectedValue, Item_ID, ddlExpiredValid.SelectedItem.Text, ValidityDate);
+        
         if ((bool)rst.IsSuccessful)
         {
             this.gvReport.Visible = true;
@@ -225,9 +260,11 @@ public partial class CatalogReport : System.Web.UI.Page
     {
         /* Verifies that the control is rendered */
     }
+
     #endregion
 
     #region "WebServices"
+
     [System.Web.Script.Services.ScriptMethod()]
     [System.Web.Services.WebMethod]
     public static string[] GetCRCCodeList(string prefixText, int count)
@@ -261,6 +298,73 @@ public partial class CatalogReport : System.Web.UI.Page
         }
         return suggestions.ToArray();
     }
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetMCIDList(string prefixText, int count)
+    {
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["MCID"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Transaction_ID LIKE '%" + prefixText + "%' ";
+            dv.Sort = "Transaction_ID ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Transaction_ID"].ToString(), dvr["BPO_ID"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetItemsList(string prefixText, int count)
+    {
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["Items"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Name LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Name ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Name"].ToString(), dvr["Item_ID"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+
     #endregion
-    
+
 }

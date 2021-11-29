@@ -78,8 +78,8 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-F08PSTV\MSSQLSERVER2017;Initial Catalog=ERPMembership;Persist"& _ 
-            " Security Info=True;User ID=sa;Password=12345")>  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-F08PSTV\MSSQLSERVER2017;Initial Catalog=HHL;Persist Security "& _ 
+            "Info=True;User ID=sa;Password=12345")>  _
         Public ReadOnly Property ERPMembershipConnectionString() As String
             Get
                 Return CType(Me("ERPMembershipConnectionString"),String)
@@ -89,11 +89,22 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-F08PSTV\MSSQLSERVER2017;Initial Catalog=ERPMembership;Persist"& _ 
-            " Security Info=True;User ID=sa;Password=12345")>  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-F08PSTV\MSSQLSERVER2017;Initial Catalog=HHL;Persist Security "& _ 
+            "Info=True;User ID=sa;Password=12345")>  _
         Public ReadOnly Property ERPConnectionString() As String
             Get
                 Return CType(Me("ERPConnectionString"),String)
+            End Get
+        End Property
+        
+        <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-37JS8VD\SQLSERVER2017;Initial Catalog=PSL;Persist Security In"& _ 
+            "fo=True;User ID=sa;Password=123")>  _
+        Public ReadOnly Property PSLConnectionString() As String
+            Get
+                Return CType(Me("PSLConnectionString"),String)
             End Get
         End Property
     End Class

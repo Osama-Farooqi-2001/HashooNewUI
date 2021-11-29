@@ -1206,6 +1206,7 @@ Partial Class WebInventory_Receipt
             rfvOriginID.Enabled = True
             rfvPreparedBy.Enabled = True
             rfvPreparedDate.Enabled = True
+            rfvInvoiceDate.Enabled = True
             'revPreparedDate.Enabled = True
             rfvWarehouseID.Enabled = True
 

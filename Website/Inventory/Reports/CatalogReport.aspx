@@ -12,6 +12,8 @@
             <table id="tblListContent" align="center" class="tbl-content">
                 <tr>
                     <td colspan="4" class="tdCenter">
+                        <asp:HiddenField ID="hdnMCID" runat="server" />
+                        <asp:HiddenField ID="hdnItemID" runat="server" />
                         <asp:Label ID="LblError" runat="server" CssClass="error" Style="color: Red;"></asp:Label>
                     </td>
                 </tr>
@@ -95,10 +97,68 @@
                         </ajaxToolkit:CalendarExtender>
                     </td>
                     <%--<asp:RequiredFieldValidator ID="rfvFromDate" runat="server" ControlToValidate = "txtFromDate">*</asp:RequiredFieldValidator>--%>
-                    <td class="tdRight"> Master Catalogue ID
+                    <td class="tdRight">Master Catalogue ID
                     </td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtBPOID" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceItems" runat="server" ServiceMethod="GetMCIDList"
+                            TargetControlID="txtBPOID" CompletionListElementID="Div2" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true"
+                            CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedMCID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div2">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="tdRight ">Catalogue Active
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlCatalogueActive" runat="server">
+                            <asp:ListItem Text="--All--" Value="-1"></asp:ListItem>
+                            <asp:ListItem Text="Yes" Value="1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="No" Value="0"></asp:ListItem>
+                        </asp:DropDownList>
+                    </td>
+
+                    <td class="tdRight">Item/Article Name
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtItemArticle" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceItemArticle" runat="server" ServiceMethod="GetItemsList"
+                            TargetControlID="txtItemArticle" CompletionListElementID="DivItemArticle" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true"
+                            CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedItemID">
+                        </asp:AutoCompleteExtender>
+                        <div id="DivItemArticle">
+                        </div>
+                    </td>
+
+                    <td class="tdRight ">Expired/Valid
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlExpiredValid" runat="server">
+                            <asp:ListItem Text="--All--"></asp:ListItem>
+                            <asp:ListItem Text="Expired"></asp:ListItem>
+                            <asp:ListItem Text="Valid" Selected="True"></asp:ListItem>
+                        </asp:DropDownList>
+                    </td>
+
+                </tr>
+                <tr>
+                    <td class="tdRight">Date
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtValidityDate" runat="server" MaxLength="10" SkinID="small-textbox"
+                            ReadOnly="false"></asp:TextBox>
+                        <asp:Image ID="img_ValidityDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                        <ajaxToolkit:CalendarExtender ID="CalendarExtender1" CssClass="MyCalendar" runat="server"
+                            TargetControlID="txtValidityDate" Format="dd/MM/yyyy" PopupButtonID="img_ValidityDate">
+                        </ajaxToolkit:CalendarExtender>
                     </td>
                 </tr>
             </table>
@@ -128,17 +188,18 @@
                         <asp:BoundField DataField="Quotation Ref" HeaderText="Quotation Ref"></asp:BoundField>
                         <asp:BoundField DataField="Effective_Date" HeaderText="Effective Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Validity_Date" HeaderText="Validity Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-                         <asp:BoundField DataField="ItemID" HeaderText="Article ID"></asp:BoundField>
+                        <asp:BoundField DataField="Expiry" HeaderText="Expired/Valid"></asp:BoundField>
+                        <asp:BoundField DataField="ItemID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Name" HeaderText="Item / Article"></asp:BoundField>
                         <asp:BoundField DataField="Description" HeaderText="Description"></asp:BoundField>
                         <asp:BoundField DataField="Measurement_type" HeaderText="UOM"></asp:BoundField>
                         <asp:BoundField DataField="Unit_Price" HeaderText="Unit Price" DataFormatString="{0:###,###.##}"></asp:BoundField>
-                        <asp:BoundField DataField="Is_Active" HeaderText="Catalogue Active"></asp:BoundField>
+                        <asp:BoundField DataField="CatalogActive" HeaderText="Catalogue Active"></asp:BoundField>
                         <asp:BoundField DataField="Active" HeaderText="Item Acitve"></asp:BoundField>
-                         <asp:BoundField DataField="Expenditure_type_Name" HeaderText="Expenditure Type"></asp:BoundField>
-                         <asp:BoundField DataField="Is_Store_Item" HeaderText="Stock Item"></asp:BoundField>
-                         <asp:BoundField DataField="Is_Perishable" HeaderText="Is Perishable"></asp:BoundField>
-                         <asp:BoundField DataField="Is_Serialized" HeaderText="Is Serialized"></asp:BoundField>
+                        <asp:BoundField DataField="Expenditure_type_Name" HeaderText="Expenditure Type"></asp:BoundField>
+                        <asp:BoundField DataField="Is_Store_Item" HeaderText="Stock Item"></asp:BoundField>
+                        <asp:BoundField DataField="Is_Perishable" HeaderText="Is Perishable"></asp:BoundField>
+                        <asp:BoundField DataField="Is_Serialized" HeaderText="Is Serialized"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_By_ID" HeaderText="Prepared by"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Modified_By_ID" HeaderText="Modified by"></asp:BoundField>
@@ -158,6 +219,28 @@
         </Triggers>
     </asp:UpdatePanel>
     <script type="text/javascript">
+
+        function SelectedMCID(source, eventArgs) {
+
+            var evalue = eventArgs.get_value();
+            var DepCode = document.getElementById('<% = hdnMCID.ClientID%>');
+            DepCode.value = evalue;
+
+            var name = source._element.value.split(' - ');
+            $("#hdnMCID").val(DepCode.value);
+            source._element.value = name[1].trim();
+        }
+
+        function SelectedItemID(source, eventArgs) {
+
+            var evalue = eventArgs.get_value();
+            var DepCode = document.getElementById('<% = hdnItemID.ClientID%>');
+            DepCode.value = evalue;
+
+            var name = source._element.value.split(' - ');
+            $("#hdnItemID").val(DepCode.value);
+            source._element.value = name[1].trim();
+        }
 
     </script>
 </asp:Content>

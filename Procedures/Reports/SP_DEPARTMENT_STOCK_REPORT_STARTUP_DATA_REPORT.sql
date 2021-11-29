@@ -55,12 +55,10 @@ where User_ID= @Userid
 		WHERE 1=1
 		AND User_ID = @Userid
 
-
-		select swm.Warehouse_ID, swm.Warehouse_Name
-		from setup_warehouse_master swm 
-		inner join SETUP_WAREHOUSE_DETAIL swd on swm.Warehouse_ID=  swd.Warehouse_ID
-		where swm.Branch_Id= @Branch_ID
-		Order by 2
+		SELECT swm.Warehouse_ID, swm.Warehouse_Name
+		FROM setup_warehouse_master swm 
+		INNER JOIN SETUP_WAREHOUSE_DETAIL swd on swm.Warehouse_ID=  swd.Warehouse_ID
+		WHERE swm.Branch_Id= @Branch_ID
+		AND swd.Category_ID IN (1,21)
+		ORDER BY 2
 END
-
-

@@ -9,7 +9,7 @@ GO
 /*
 *******************************************************************************
 
--- Description / Purpose: -- Create procedure to Update BPO Master Details.
+-- Description / Purpose: -- Create procedure to Accept Master Catalogue From Supplier.
 
 AA = Azhar Ayub
 
@@ -44,10 +44,12 @@ AS
 			,			@BranchIndex INT
 			,			@BPO_Item_ID NVARCHAR(30)
 			,			@Catalog_Item_ID NVARCHAR(30)
+			,			@Catalog_Item_Detail_ID INT
 			,			@Catalog_Branch_ID INT
-			,			@Catalog_ID INT = (SELECT Catalog_ID FROM SETUP_CATALOG_MASTER WHERE 1=1 AND BPO_ID = @BPO_ID)
+			,			@Catalog_ID INT = (SELECT Catalog_ID FROM SETUP_CATALOG_MASTER WHERE 1=1 AND BPO_ID = @BPO_ID AND Is_Active = 1)
 			,			@BPO_Branch_Count INT
 			,			@BPO_Distributor_Allowed INT = (SELECT ISNULL(Is_Distributor_Allowed,0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE 1=1 AND BPO_ID = @BPO_ID)
+			,			@Supplier_Approval INT = (SELECT ISNULL(Supplier_Acceptance,0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE 1=1 AND BPO_ID = @BPO_ID)
 
 			DECLARE @BPO_DATA TABLE
 			(
@@ -67,6 +69,7 @@ AS
 			(
 				iSNo		INT IDENTITY(1,1)
 			,	CatItem_ID	NVARCHAR(30)
+			,	Catalog_Item_Detail_ID INT
 			)
 
 
@@ -75,6 +78,11 @@ AS
 		   BEGIN TRANSACTION
 
 			BEGIN 
+
+				--IF @Supplier_Approval = 1
+				--BEGIN
+				--  RETURN CAST('The Master Catalogue has already been approved.' AS NVARCHAR(500));
+				--END
 
 				IF (@BPO_Distributor_Allowed = 0 OR @BPO_Distributor_Allowed = 1) AND @BPO_Branch_ID <> 1
 				BEGIN
@@ -105,9 +113,11 @@ AS
 							INSERT INTO @CatalogData
 							(
 								CatItem_ID
+							,	Catalog_Item_Detail_ID
 							)
 							SELECT
 							Item_ID
+						,	Catalog_Item_Detail_ID
 							FROM SETUP_CATALOG_ITEM_DETAIL CID
 							INNER JOIN SETUP_CATALOG_MASTER CM ON CM.Catalog_ID = CID.Catalog_ID
 							WHERE 1=1
@@ -238,6 +248,7 @@ AS
 									
 									SELECT @BPO_Item_ID = BPOItem_ID FROM @BPO_DATA WHERE 1=1 AND iSNo = @Index
 									SELECT @Catalog_Item_ID = CatItem_ID FROM @CatalogData WHERE 1=1 AND iSNo = @Index
+									SELECT @Catalog_Item_Detail_ID = Catalog_Item_Detail_ID FROM @CatalogData WHERE 1=1 AND iSNo = @Index
 
 									IF (@BPO_Item_ID = @Catalog_Item_ID)
 									BEGIN --MATCH BPO Item ID To Catalog Item ID
@@ -252,11 +263,12 @@ AS
 											FROM SETUP_CATALOG_ITEM_DETAIL CID
 											INNER JOIN SETUP_CATALOG_MASTER CM ON CM.Catalog_ID = CID.Catalog_ID
 											INNER JOIN BLANKET_PURCHASE_ORDER_MASTER BOM ON BOM.BPO_ID = CM.BPO_ID
-											INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID ON BPOID.BPO_ID = BOM.BPO_ID
+											INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID ON BPOID.BPO_ID = BOM.BPO_ID AND CID.Item_ID = BPOID.Item_ID
 											WHERE 1=1
 											AND CM.BPO_ID = @BPO_ID
 											AND CID.Item_ID = @BPO_Item_ID
-											AND @BPO_Item_ID = @Catalog_Item_ID
+											--AND @BPO_Item_ID = @Catalog_Item_ID
+											AND CID.Catalog_Item_Detail_ID = @Catalog_Item_Detail_ID
 
 									END --MATCH BPO Item ID To Catalog Item ID
 
@@ -284,7 +296,7 @@ AS
 											FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
 											WHERE BPO_ID = @BPO_ID
 											AND Item_ID = @BPO_Item_ID
-											AND @BPO_Item_ID <> @Catalog_Item_ID
+											--AND @BPO_Item_ID <> @Catalog_Item_ID
 
 									END  -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
 
@@ -442,9 +454,11 @@ AS
 							INSERT INTO @CatalogData
 							(
 								CatItem_ID
+							,	Catalog_Item_Detail_ID
 							)
 							SELECT
 							Item_ID
+						,	Catalog_Item_Detail_ID
 							FROM SETUP_CATALOG_ITEM_DETAIL CID
 							INNER JOIN SETUP_CATALOG_MASTER CM ON CM.Catalog_ID = CID.Catalog_ID
 							WHERE 1=1
@@ -575,6 +589,7 @@ AS
 									
 									SELECT @BPO_Item_ID = BPOItem_ID FROM @BPO_DATA WHERE 1=1 AND iSNo = @Index
 									SELECT @Catalog_Item_ID = CatItem_ID FROM @CatalogData WHERE 1=1 AND iSNo = @Index
+									SELECT @Catalog_Item_Detail_ID = Catalog_Item_Detail_ID FROM @CatalogData WHERE 1=1 AND iSNo = @Index
 
 									IF (@BPO_Item_ID = @Catalog_Item_ID)
 									BEGIN --MATCH BPO Item ID To Catalog Item ID
@@ -589,11 +604,12 @@ AS
 											FROM SETUP_CATALOG_ITEM_DETAIL CID
 											INNER JOIN SETUP_CATALOG_MASTER CM ON CM.Catalog_ID = CID.Catalog_ID
 											INNER JOIN BLANKET_PURCHASE_ORDER_MASTER BOM ON BOM.BPO_ID = CM.BPO_ID
-											INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID ON BPOID.BPO_ID = BOM.BPO_ID
+											INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID ON BPOID.BPO_ID = BOM.BPO_ID AND CID.Item_ID = BPOID.Item_ID
 											WHERE 1=1
 											AND CM.BPO_ID = @BPO_ID
 											AND CID.Item_ID = @BPO_Item_ID
-											AND @BPO_Item_ID = @Catalog_Item_ID
+											--AND @BPO_Item_ID = @Catalog_Item_ID
+											AND CID.Catalog_Item_Detail_ID = @Catalog_Item_Detail_ID
 
 									END --MATCH BPO Item ID To Catalog Item ID
 
@@ -621,7 +637,7 @@ AS
 											FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
 											WHERE BPO_ID = @BPO_ID
 											AND Item_ID = @BPO_Item_ID
-											AND @BPO_Item_ID <> @Catalog_Item_ID
+											--AND @BPO_Item_ID <> @Catalog_Item_ID
 
 									END  -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
 
@@ -762,7 +778,7 @@ AS
 			END	
 
 		COMMIT TRANSACTION		
-			SELECT @BPO_Distributor_Allowed
+			--SELECT @BPO_Distributor_Allowed
 		END
 		
 		END TRY

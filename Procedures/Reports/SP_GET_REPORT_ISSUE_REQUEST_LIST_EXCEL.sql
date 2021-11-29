@@ -18,7 +18,8 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_ISSUE_REQUEST_LIST_EXCEL]
 ,		@LastApproved		NVARCHAR(25)
 ,		@From_Date			DATETIME = NULL
 ,		@To_Date			DATETIME = NULL
-,		@ShowItems			bit
+,		@ShowItems			BIT
+,		@LastSentTo			NVARCHAR(25)
 ,		@Closed				NVARCHAR(25)
 ,		@Pending_Action		NVARCHAR(25)
 ,		@Meal_Period		NVARCHAR(25)
@@ -100,6 +101,7 @@ BEGIN
 						
 													AND (MRR.Property_ID = @Property_ID OR @Property_ID = '-1')
 													AND (MRR.Transaction_ID LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1')
+													AND (PSAM.Sent_To = @LastSentTo OR @LastSentTo = '' OR @LastSentTo IS NULL)
 													AND (CONVERT(DATE, MRR.Make_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 													AND (MRR.Required_For_ID = @Request_By_Depart OR @Request_By_Depart = '-1')
 													AND ((MRR.Required_For_ID = CASE WHEN @Required_For = 'D' THEN (SDM2.Department_ID)
@@ -185,6 +187,7 @@ BEGIN
                         						
 													AND (MRR.Property_ID = @Property_ID OR @Property_ID = '-1')
 													AND (MRR.Transaction_ID LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1')
+													AND (PSAM.Sent_To = @LastSentTo OR @LastSentTo = '' OR @LastSentTo IS NULL)
 													AND (CONVERT(DATE, MRR.Make_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 													AND (MRR.Required_For_ID = @Request_By_Depart OR @Request_By_Depart = '-1')
 													AND ((MRR.Required_For_ID = CASE WHEN @Required_For = 'D' THEN (SDM2.Department_ID)

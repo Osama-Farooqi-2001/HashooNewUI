@@ -225,10 +225,13 @@
                             FilterType="Numbers">
                         </asp:FilteredTextBoxExtender>
                     </td>
-                    <td class="tdRight">Email
+                    <td class="tdRight">Email <span class="error">*</span>
                     </td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtEmail" runat="server" MaxLength="50"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="Save"
+                            ErrorMessage="Email is required." CssClass="error" Display="Dynamic" EnableClientScript="true"></asp:RequiredFieldValidator>
+                        <asp:RegularExpressionValidator runat="server" ID="revtxtEmail" ControlToValidate="txtEmail" ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" />
                     </td>
                 </tr>
                 <tr>
@@ -280,7 +283,7 @@
                     <td class="tdLeft">
                         <asp:DropDownList ID="ddlSupplierType" runat="server">
                             <asp:ListItem Value="F">Foriegn</asp:ListItem>
-                            <asp:ListItem Value="L">Local</asp:ListItem>
+                            <asp:ListItem Value="L" Selected="True">Local</asp:ListItem>
                         </asp:DropDownList>
                     </td>
                 </tr>

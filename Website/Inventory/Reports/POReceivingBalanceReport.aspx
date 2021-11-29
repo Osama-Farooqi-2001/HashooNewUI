@@ -28,7 +28,7 @@
                         <asp:TextBox ID="txtPOID" runat="server"></asp:TextBox>
                         <%--<asp:RequiredFieldValidator ID="rfvPOID" runat="server" ControlToValidate="txtPOID" ErrorMessage="PO ID is required."></asp:RequiredFieldValidator>--%>
                     </td>
-                    
+
                     <td class="tdRight">Item / Article Name</td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtItemID" AutoPostBack="true" runat="server"></asp:TextBox>
@@ -49,8 +49,12 @@
                         <asp:Image ID="imgFromDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
                         <ajaxToolkit:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID="txtFromDate" Format="dd/MM/yyyy" PopupButtonID="imgFromDate"></ajaxToolkit:CalendarExtender>
                     </td>
-                    <td></td>
-                    <td></td>
+                    <td class="tdRight">Pending Action
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlPendingAction" runat="server">
+                        </asp:DropDownList>
+                    </td>
                     <td></td>
                     <td></td>
                 </tr>
@@ -100,6 +104,7 @@
                         <asp:BoundField DataField="Receivingqty" HeaderText="Received Quantity" DataFormatString="{0:N2}"></asp:BoundField>
                         <asp:BoundField DataField="PO_BalanaceQty" HeaderText="PO Balance Quantity" DataFormatString="{0:N2}"></asp:BoundField>
                         <asp:BoundField DataField="UoM" HeaderText="UoM"></asp:BoundField>
+                        <asp:BoundField DataField="Pending Action" HeaderText="Pending Action"></asp:BoundField>
                     </Columns>
                     <EmptyDataRowStyle CssClass="emptyrow" />
                     <HeaderStyle CssClass="headerstyle2" />

@@ -42,6 +42,7 @@ namespace SecurityCS.BAL
         private Int64 _Department_Id;
         private string _Catalog_Property;
         private Boolean _Is_HOD;
+        private int _Role_ID;
         #endregion
 
         #region Properties
@@ -60,6 +61,13 @@ namespace SecurityCS.BAL
             get { return _Employee_ID; }
             set { _Employee_ID = value; }
         }
+
+        public int Role_ID
+        {
+            get { return _Role_ID; }
+            set { _Role_ID = value; }
+        }
+
         public string First_Name
         {
             get { return _First_Name; }

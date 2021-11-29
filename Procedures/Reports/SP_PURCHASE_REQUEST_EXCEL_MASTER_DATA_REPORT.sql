@@ -84,6 +84,7 @@ BEGIN
 	IF	@Show_Articles = 1
 	BEGIN
 	WITH DATA AS(
+
 		SELECT DISTINCT
 		AMR.Transaction_ID AS [PR ID]
 	,	AMTM.AMR_Type_Name AS [PR Type]

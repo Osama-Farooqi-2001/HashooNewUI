@@ -23,7 +23,7 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_CATALOG_GET_DATA_BY_BRANCH]
 (	
-	@CompanyID  NVARCHAR(5)
+	@Property_ID  NVARCHAR(20)
 )
 AS	
 
@@ -33,6 +33,6 @@ AS
 	From SETUP_CATALOGUE_BRANCH_MAPPING SCBM
 	INNER JOIN SETUP_CATALOG_MASTER SCM ON SCM.Catalog_ID = SCBM.Catalogue_ID
 	Where 1=1
-	AND (SCBM.Branch_ID = @CompanyID OR @CompanyID = '-1')
+	AND (SCBM.Branch_ID = @Property_ID OR @Property_ID = '-1')
 	AND SCM.Is_Active = 1
 	ORDER BY 1
