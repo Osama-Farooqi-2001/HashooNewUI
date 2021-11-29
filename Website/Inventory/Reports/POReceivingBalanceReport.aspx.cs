@@ -43,6 +43,13 @@ public partial class Inventory_Reports_POReceivingBalanceReport : System.Web.UI.
         ddlProperty.Items.Insert(0, new ListItem("All", "-1"));
         ddlProperty.SelectedValue = rst.ResultSet.Tables[1].Rows[0]["Branch_ID"].ToString();
 
+        ddlPendingAction.DataSource = rst.ResultSet.Tables[3];
+        ddlPendingAction.DataValueField = "Reason_ID";
+        ddlPendingAction.DataTextField = "Reason_Name";
+        ddlPendingAction.DataBind();
+        ddlPendingAction.Items.Insert(0, new ListItem("All", "-1"));
+        ddlPendingAction.SelectedValue = "16";
+
         HttpContext.Current.Session["Items"] = rst.ResultSet.Tables[2];
     }
 
@@ -158,7 +165,7 @@ public partial class Inventory_Reports_POReceivingBalanceReport : System.Web.UI.
 
             Item = string.IsNullOrEmpty(txtItemID.Text) ? "-1" : hdnItemID.Value.Trim();
             
-            Result rst = objPORB.GetPOBlncRptData(POID, sDate, eDate ,Convert.ToInt32(ViewState["startRowIndex"].ToString()),Convert.ToInt32(ddlProperty.SelectedValue), Item);
+            Result rst = objPORB.GetPOBlncRptData(POID, sDate, eDate ,Convert.ToInt32(ViewState["startRowIndex"].ToString()),Convert.ToInt32(ddlProperty.SelectedValue), Item, ddlPendingAction.SelectedValue);
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -300,7 +307,7 @@ public partial class Inventory_Reports_POReceivingBalanceReport : System.Web.UI.
 
             Item = string.IsNullOrEmpty(txtItemID.Text) ? "-1" : hdnItemID.Value.Trim();
 
-            rst = objPORB.GetPOBlncRptExcelData(POID, sDate, eDate,Convert.ToInt32(ddlProperty.SelectedValue), Item);
+            rst = objPORB.GetPOBlncRptExcelData(POID, sDate, eDate,Convert.ToInt32(ddlProperty.SelectedValue), Item, ddlPendingAction.SelectedValue);
 
             if ((bool)rst.IsSuccessful)
             {

@@ -174,6 +174,15 @@ AS
 					
 							WHERE 1=1
 							AND	[BPO_ID] = @BPO_ID
+
+							IF @Is_Last_Approved = 1
+							BEGIN
+								UPDATE BLANKET_PURCHASE_ORDER_MASTER
+								SET Supplier_Acceptance = NULL
+								,	Supplier_Acceptance_Date = NULL
+								WHERE 1=1
+								AND BPO_ID = @BPO_ID
+							END
 	
 						BEGIN
 								DELETE BLANKET_PURCHASE_ORDER_ITEM_DETAIL

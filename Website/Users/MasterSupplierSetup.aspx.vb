@@ -306,7 +306,7 @@ Partial Class MasterSupplierSetup
         Me.txtSalesTaxNo.Text = ""
         Me.txtNTRNo.Text = ""
         Me.txtEmail.Text = ""
-        Me.ddlSupplierType.SelectedIndex = 1
+        Me.ddlSupplierType.SelectedIndex = 2
         Me.txtCNICNo.Text = ""
         Me.chkTaxExempt.Checked = False
         Me.txtTECertificateNo.Text = ""
@@ -628,7 +628,7 @@ Partial Class MasterSupplierSetup
                     _objData.Email = Me.txtEmail.Text.Trim()
                     _objData.SalesTaxNo = Me.txtSalesTaxNo.Text.Trim()
                     _objData.NTRNo = Me.txtNTRNo.Text
-                    _objData.SupplierType = IIf(ddlSupplierType.SelectedValue = "", 1, ddlSupplierType.SelectedValue)
+                    _objData.SupplierType = IIf(ddlSupplierType.SelectedValue = "", 2, ddlSupplierType.SelectedValue)
                     _objData.TaxExempt = IIf(Me.chkTaxExempt.Checked = True, 1, 0)
                     _objData.TaxExemptCertificateNo = Me.txtTECertificateNo.Text
 

@@ -771,7 +771,7 @@
                                     <%#String.Format("{0:##,##0.##}", Container.DataItem("Total_Amount"))%>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Total Price">
+                            <asp:TemplateField HeaderText="Total Price (Excl. GST)">
                                 <ItemTemplate>
                                     <%#String.Format("{0:##,##0.##}", Container.DataItem("Net_Amount"))%>
                                 </ItemTemplate>
@@ -798,7 +798,7 @@
 
                             </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Total Amount">
+                            <asp:TemplateField HeaderText="Total Amount (Incl. GST)">
                                 <ItemTemplate>
                                     <asp:TextBox ID="txtTaxValue" Enabled="false" Text='<%#String.Format("{0:##,##0.##}", Container.DataItem("TotalTaxValue"))%>' runat="server" SkinID="small-textboxNumeric"
                                         MaxLength="10" Width="100px"></asp:TextBox>

@@ -107,7 +107,7 @@ public partial class FinancialIntegration_SetupPurchConsumJVPosting : System.Web
 
             if (rst1.ResultSet.Tables[0].Rows.Count > 0)
             {
-                lblError.Text = "Note: Receipts/Issuances are pending.";
+                lblError.Text = "Note: Receipts/Issuances are pending. Receipt Note ID: " + rst1.ResultSet.Tables[0].Rows[0][0].ToString() + " - Issue Note ID: " + rst1.ResultSet.Tables[0].Rows[1][0].ToString() + "";
                 btnPostedinGL.Visible = false;
                 btnUnpostinGL.Visible = false;
                 return;
@@ -258,7 +258,7 @@ public partial class FinancialIntegration_SetupPurchConsumJVPosting : System.Web
 
 
     //}
-    protected void CreateCSVFile(DataTable rst1 ,DataTable rst2,DataTable rst3)
+    protected void CreateCSVFile(DataTable rst1, DataTable rst2, DataTable rst3)
     {
 
         string csv = string.Empty;
@@ -302,7 +302,7 @@ public partial class FinancialIntegration_SetupPurchConsumJVPosting : System.Web
             csv += "\r\n";
         }
         string eDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).ToString("yyyy-MM-dd");
-        
+
         //Download the CSV file.
         Response.Clear();
         Response.Buffer = true;

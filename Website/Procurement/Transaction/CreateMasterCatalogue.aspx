@@ -896,6 +896,16 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
 
+                            <asp:TemplateField HeaderText="Flag" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
+                                <FooterTemplate>
+                                    <asp:HiddenField ID="hdnFlag" runat="server" Value='<%#Eval("Flag")%>'></asp:HiddenField>
+                                </FooterTemplate>
+
+                                <ItemTemplate>
+                                    <%#Eval("Flag")%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
                         </Columns>
                     </asp:GridView>
 

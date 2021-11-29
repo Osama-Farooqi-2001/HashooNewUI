@@ -185,6 +185,11 @@ namespace InventoryData.BLL
             return ACDO.GetDepartmentStockTransferReportExcel(Form_ID, FromDate, ToDate, Property_ID, Closed, FromCostCentre_ID, ToCostCentre_ID, MajorGroupCategory_ID, Store_ID);
         }
 
+        public Result GetFoodBeveragesByPropertyID(int Property_ID)
+        {
+            return ACDO.GetFoodBeveragesByPropertyID(Property_ID);
+        }
+
         #endregion
 
         #region Price Comparison

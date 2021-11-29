@@ -316,13 +316,13 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetCatalogByBranch(string CompanyID)
+        public Result GetCatalogByBranch(string Property_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
-                objCommand.Parameters.Add("@CompanyID", SqlDbType.NVarChar).Value = CompanyID;
+                objCommand.Parameters.Add("@Property_ID", SqlDbType.NVarChar).Value = Property_ID;
                 rst = objDataBase.FillDataSet("SP_CATALOG_GET_DATA_BY_BRANCH", objCommand);
                 return rst;
             }
@@ -334,7 +334,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetCBReport(string _Catalog, long _SupplierID, int Employee_ID, int Property_ID, string EffectiveDate_From, string EffectiveDate_To, string Validity_From, string Validity_To, string quoute_ref, string BPO_ID)
+        public Result GetCBReport(string _Catalog, long _SupplierID, int Employee_ID, int Property_ID, string EffectiveDate_From, string EffectiveDate_To, string Validity_From, string Validity_To, string quoute_ref, string BPO_ID, string CatalogueActive, string Item_ID, string ExpiredValid, string ValidityDate)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -351,6 +351,10 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@ValidityDate_From", SqlDbType.VarChar).Value = Validity_From;
                 objCommand.Parameters.Add("@ValidityDate_To", SqlDbType.VarChar).Value = Validity_To;
                 objCommand.Parameters.Add("@BPO_ID", SqlDbType.VarChar).Value = BPO_ID;
+                objCommand.Parameters.Add("@CatalogueActive", SqlDbType.NVarChar).Value = CatalogueActive;
+                objCommand.Parameters.Add("@Item_ID", SqlDbType.NVarChar).Value = Item_ID;
+                objCommand.Parameters.Add("@ExpiredValid", SqlDbType.NVarChar).Value = ExpiredValid;
+                objCommand.Parameters.Add("@ValidityDate_Only_To", SqlDbType.VarChar).Value = ValidityDate;
                 rst = objDataBase.FillDataSet("SP_CATALOG_REPORT", objCommand);
                 return rst;
             }

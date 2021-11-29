@@ -2654,7 +2654,7 @@ Public Class Receipt_Detail
             Return rst
         End Try
     End Function
-    Public Function GetIssueRequestReport(ByVal Property_ID As String, ByVal Issue_Request_ID As String, ByVal Request_For_Department As String, ByVal Required_For As String, ByVal Store_ID As String, ByVal Category_ID As String, ByVal Item_ID As String, ByVal Last_Approved_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal ShowItems As Integer, ByVal Closed As String, ByVal Pending_Action As String, ByVal Segment As String, ByVal Status As String, ByVal Stock As String, ByVal ExpType As String, ByVal MajorGroupCategory As String) As Result
+    Public Function GetIssueRequestReport(ByVal Property_ID As String, ByVal Issue_Request_ID As String, ByVal Request_For_Department As String, ByVal Required_For As String, ByVal Store_ID As String, ByVal Category_ID As String, ByVal Item_ID As String, ByVal Last_Approved_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal ShowItems As Integer, ByVal Closed As String, ByVal Pending_Action As String, ByVal Segment As String, ByVal Status As String, ByVal Stock As String, ByVal ExpType As String, ByVal MajorGroupCategory As String, ByVal LastSentTo As String) As Result
         Dim rst As Result = New Result
         Dim objCommand As SqlCommand = New SqlCommand
         Try
@@ -2676,6 +2676,7 @@ Public Class Receipt_Detail
             objCommand.Parameters.Add("@Stock", SqlDbType.VarChar).Value = Stock
             objCommand.Parameters.Add("@ExpType", SqlDbType.VarChar).Value = ExpType
             objCommand.Parameters.Add("@MajorGroupCategory", SqlDbType.VarChar).Value = MajorGroupCategory
+            objCommand.Parameters.Add("@LastSentTo", SqlDbType.VarChar).Value = LastSentTo
             rst = objDataBase.FillDataSet("SP_GET_REPORT_ISSUE_REQUEST_LIST", objCommand)
             Return rst
         Catch ex As Exception
@@ -2685,7 +2686,7 @@ Public Class Receipt_Detail
         End Try
     End Function
 
-    Public Function GetIssueRequestReportExcel(ByVal Property_ID As String, ByVal Issue_Request_ID As String, ByVal Request_For_Department As String, ByVal Required_For As String, ByVal Store_ID As String, ByVal Category_ID As String, ByVal Item_ID As String, ByVal Last_Approved_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal ShowItems As Integer, ByVal Closed As String, ByVal Pending_Action As String, ByVal Segment As String, ByVal Status As String, ByVal Stock As String, ByVal ExpType As String, ByVal MajorGroupCategory As String) As Result
+    Public Function GetIssueRequestReportExcel(ByVal Property_ID As String, ByVal Issue_Request_ID As String, ByVal Request_For_Department As String, ByVal Required_For As String, ByVal Store_ID As String, ByVal Category_ID As String, ByVal Item_ID As String, ByVal Last_Approved_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal ShowItems As Integer, ByVal Closed As String, ByVal Pending_Action As String, ByVal Segment As String, ByVal Status As String, ByVal Stock As String, ByVal ExpType As String, ByVal MajorGroupCategory As String, ByVal LastSentTo As String) As Result
         Dim rst As Result = New Result
         Dim objCommand As SqlCommand = New SqlCommand
         Try
@@ -2707,6 +2708,7 @@ Public Class Receipt_Detail
             objCommand.Parameters.Add("@Stock", SqlDbType.VarChar).Value = Stock
             objCommand.Parameters.Add("@ExpType", SqlDbType.VarChar).Value = ExpType
             objCommand.Parameters.Add("@MajorGroupCategory", SqlDbType.VarChar).Value = MajorGroupCategory
+            objCommand.Parameters.Add("@LastSentTo", SqlDbType.VarChar).Value = LastSentTo
             rst = objDataBase.FillDataSet("SP_GET_REPORT_ISSUE_REQUEST_LIST_EXCEL", objCommand)
             Return rst
         Catch ex As Exception

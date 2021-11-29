@@ -1025,7 +1025,7 @@ Partial Class WebInventory_issue
                             _objDataDetail.Is_Closed_IR = chkClosed.Checked
                             If _insert = True Then
                                 Dim rst1 As Result = _objDataDetail.UpdateIssueMaster(_myCnn, _myTrans, Me.txtTransactionID.Text.Trim, txtReceiptRef.Text.Trim.ToUpper, txtMRRRef.Text.Trim.ToUpper, _issDate(0), ddlDocumentID.SelectedValue, ddlIssueTypeID.SelectedValue, hdnOriginDepart.Value, ddlWarehouseID.SelectedValue, User.Identity.Name, ddlExpenseType.SelectedValue)
-                                Dim rstPOUnclosed As Result = _objDataDetail.POUnclosedPurchaseReturn(_myCnn, _myTrans, Me.txtTransactionID.Text.Trim, txtReceiptRef.Text.Trim.ToUpper)
+                                Dim rstPOUnclosed As Result = _objDataDetail.POUnclosedPurchaseReturn(_myCnn, _myTrans, Me.txtTransactionID.Text.Trim, txtReceiptID.Text.Trim.ToUpper)
                                 If rst1.IsSuccessful = False Then
                                     Me.lblerror.Text = rst1.Message
                                     _myTrans.Rollback()

@@ -5,21 +5,26 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+
 /*
 *******************************************************************************
 
 -- Description / Purpose: -- Create procedure to insert PO
-AA = Azhar Ayub
 
+AA = Azhar Ayub
+ZA = Zuhair Ali
 
 <ChangeLog>
+
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
-   001       20-10-2017       AA			  Created.                  
+   001       20-10-2017       AA			  Created.
+   002		 16-11-2021		  ZA			  Catalogue PO Auto Acceptance.
+
 </ChangeLog>
+
 *******************************************************************************
 */
-
 
 CREATE PROCEDURE [dbo].[SP_GET_AUTO_CLOSED_PR](
   @User_ID                 INT
@@ -30,11 +35,11 @@ CREATE PROCEDURE [dbo].[SP_GET_AUTO_CLOSED_PR](
 AS
 DECLARE @BranchType nvarchar(100)
 ,		@PO_Tye NVARCHAR(50) = (SELECT AMR_TYPE_ID FROM PURCHASE_ORDER_MASTER WHERE Purchase_Order_ID = @p_POID)
-
+,		@POCatalogueType INT = (SELECT ISNULL(Is_Catalogue,0) FROM PURCHASE_ORDER_MASTER WHERE Purchase_Order_ID = @p_POID)
 
   BEGIN --1
-						IF @PO_Tye = 10
-						BEGIN
+						IF (@PO_Tye = 10 OR @POCatalogueType = 1)
+						BEGIN -- Auto Supplier Acceptance Begin
 
 						INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO
 						(
@@ -68,7 +73,7 @@ DECLARE @BranchType nvarchar(100)
 						WHERE Purchase_Order_ID = @p_POID),
 
 						GETDATE(),
-						'Supplier Approved',
+						'Auto: Supplier Approval',
 						16,
 						'S'
 						)
@@ -77,9 +82,10 @@ DECLARE @BranchType nvarchar(100)
 						SET IsSupplierApproved = 1
 						,	IsSupplierApprovedDate = GETDATE()
 						WHERE Purchase_Order_ID = @p_POID
-						END
 
-						;WITH GetAllSource as (select *
+						END -- Auto Supplier Acceptance End
+
+						;WITH GetAllSource AS ( SELECT *
 												FROM  PURCHASE_ORDER_ITEM_DETAIL
 												WHERE 1=1
 												AND Purchase_Order_ID = @p_POID)
@@ -104,13 +110,14 @@ DECLARE @BranchType nvarchar(100)
 								Having d.POQuantity = Sum(adm.Quantity))
 					
 
-					Update ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER
-					Set Is_Closed = 1,Is_Closed_By = @User_ID,Is_Closed_Date =  GetDate()
+					UPDATE ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER
+					SET 
+					Is_Closed = 1
+				,	Is_Closed_By = @User_ID
+				,	Is_Closed_Date = GETDATE()
 					WHERE 1=1
-					and  Transaction_ID in (	select PR_TransactionID
-						from FinalQuery
-				)
+					AND  Transaction_ID IN (	
+						SELECT PR_TransactionID
+						FROM FinalQuery
+					)
    END
-
-
-   

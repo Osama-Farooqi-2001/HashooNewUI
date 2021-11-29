@@ -145,7 +145,7 @@
                                     <%--Change by Owais--%>
                                 </asp:DropDownList>
                                 <asp:RequiredFieldValidator ID="rfvOriginTypeID" Visible="false" ValidationGroup="Save" InitialValue="0" runat="server" CssClass="error"
-                                    ErrorMessage="Origin Type is required!" Display="Dynamic" ControlToValidate="ddlOriginTypeID"
+                                    ErrorMessage="Origin Type is required." Display="Dynamic" ControlToValidate="ddlOriginTypeID"
                                     EnableClientScript="False">*</asp:RequiredFieldValidator>
                             </td>
 
@@ -235,7 +235,10 @@
                                     TargetControlID="txtInVoiceDate" Format="dd/MM/yyyy" PopupButtonID="imgInvoiceDate">
                                 </ajaxToolkit:CalendarExtender>
                                 <asp:RequiredFieldValidator ID="rfvInvoiceDate" ValidationGroup="Save" runat="server" CssClass="error" ErrorMessage="Invoice Date is required."
-                                    Display="Dynamic" ControlToValidate="txtInVoiceDate" EnableClientScript="true"></asp:RequiredFieldValidator>
+                                    ControlToValidate="txtInVoiceDate"></asp:RequiredFieldValidator>
+
+                                <%--<asp:RequiredFieldValidator ID="rfvInvoiceDate" ValidationGroup="Save" runat="server" CssClass="error" ErrorMessage="Invoice Date is required."
+                                    Display="Dynamic" ControlToValidate="txtInVoiceDate" EnableClientScript="true"></asp:RequiredFieldValidator>--%>
                             </td>
 
                         </tr>
@@ -1370,12 +1373,12 @@
 
                                         <asp:UpdatePanel ID="Ajaxpanel18" runat="server">
                                             <ContentTemplate>
-                                        <div id="Display" style="display: inline-block">
-                                            <asp:Button ID="btnSave" Enabled="false" AccessKey="S" runat="server" CssClass="button" Text="Save" CausesValidation="true" OnClientClick="SelectedValuesDisabale()" EnableViewState="false" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
-                                        </div>
-                                        <div id="Display1" style="display: inline-block">
-                                            <asp:Button ID="btnApprove" runat="server" Visible="false" OnClientClick="SelectedApprovalSequence('Approve')" CssClass="button" CausesValidation="true" EnableViewState="false" ValidationGroup="Save" Text="Approve"  OnClick="btnSave_Click"></asp:Button>
-                                        </div>
+                                                <div id="Display" style="display: inline-block">
+                                                    <asp:Button ID="btnSave" Enabled="false" AccessKey="S" runat="server" CssClass="button" Text="Save" CausesValidation="true" OnClientClick="SelectedValuesDisabale()" EnableViewState="false" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
+                                                </div>
+                                                <div id="Display1" style="display: inline-block">
+                                                    <asp:Button ID="btnApprove" runat="server" Visible="false" OnClientClick="SelectedApprovalSequence('Approve')" CssClass="button" CausesValidation="true" EnableViewState="false" ValidationGroup="Save" Text="Approve" OnClick="btnSave_Click"></asp:Button>
+                                                </div>
                                                 <asp:Button ID="btnSentBack" runat="server" Visible="false" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" CausesValidation="true" EnableViewState="false" CssClass="button" ValidationGroup="Save" Text="Send Back To Initiator" OnClick="btnSave_Click"></asp:Button>
                                             </ContentTemplate>
                                         </asp:UpdatePanel>
@@ -1384,7 +1387,7 @@
 
                             </table>
                         </ContentTemplate>
-<%--                        <Triggers>
+                        <%--                        <Triggers>
                             <asp:PostBackTrigger ControlID="gvAttachmentDetail" />
                         </Triggers>--%>
                     </asp:UpdatePanel>
@@ -1567,6 +1570,10 @@
             $("#Display").hide();
             //$("#btnSubmit").attr("visibility", "visible");
         }
+
+        //window.onbeforeunload = function () {
+        //    return 'Transaction is in process.';
+        //}
 
     </script>
 </asp:Content>
