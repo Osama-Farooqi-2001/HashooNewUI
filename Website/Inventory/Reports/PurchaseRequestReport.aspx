@@ -375,7 +375,7 @@
                                                     </div>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:BoundField HeaderText="Item ID" DataField="Item_ID" />
+                                            <asp:BoundField HeaderText="Article ID" DataField="Item_ID" ItemStyle-Width="100px" />
                                             <asp:BoundField HeaderText="Item / Article Name" DataField="Name" />
                                             <asp:BoundField HeaderText="Description" DataField="Description" />
 
