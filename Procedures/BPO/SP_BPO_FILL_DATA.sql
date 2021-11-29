@@ -136,7 +136,8 @@ BEGIN
 	CAST(BPOID.Quantity * BPOID.Unit_Price AS DECIMAL(18,2)) AS Total_Price,
 	BPOID.TAT_Days,
 	CASE WHEN BPOID.Is_Active = 1 THEN 'Yes' ELSE 'No' END AS Is_Active,
-	@SumGrandTotal AS GrandTotal
+	@SumGrandTotal AS GrandTotal,
+	'UP' AS Flag
 	FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID
 	INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = BPOID.Item_ID
 	INNER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = ISIM.Expenditure_Type_ID

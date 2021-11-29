@@ -248,7 +248,6 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         }
     }
 
-
     private void setPages()
     {
         lbltotalPages.Text = "";

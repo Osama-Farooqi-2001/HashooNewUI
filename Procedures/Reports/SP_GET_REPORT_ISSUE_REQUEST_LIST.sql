@@ -18,7 +18,7 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_ISSUE_REQUEST_LIST]
 ,		@LastApproved		NVARCHAR(25)
 ,		@From_Date			DATETIME = NULL
 ,		@To_Date			DATETIME = NULL
- 
+,		@LastSentTo			NVARCHAR(25)
 ,		@ShowItems			BIT
 ,		@Closed				NVARCHAR(25)
 ,		@Pending_Action		NVARCHAR(25)
@@ -119,6 +119,7 @@ AND Form_Id = 330
 													AND (MRR.Transaction_ID LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1')
 													AND (CONVERT(date,MRR.Make_Date) BETWEEN CONVERT(date,@From_Date) AND CONVERT(date,@To_Date))
 													AND (MRR.Required_For_ID = @Request_By_Depart OR @Request_By_Depart = '-1')
+													AND (PSAM.Sent_To = @LastSentTo OR @LastSentTo = '' OR @LastSentTo IS NULL)
 													AND ((MRR.Required_For_ID = CASE 
 																					 WHEN @Required_For = 'D' THEN (SDM2.Department_ID)
 																					 WHEN @Required_For = 'E' THEN (SEPM2.Employee_ID)
@@ -221,6 +222,7 @@ AND Form_Id = 330
 													AND (MRR.Transaction_ID LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1')
 													AND (CONVERT(date,MRR.Make_Date) BETWEEN CONVERT(date,@From_Date) AND CONVERT(date,@To_Date))
 													AND (MRR.Required_For_ID = @Request_By_Depart OR @Request_By_Depart = '-1')
+													AND (PSAM.Sent_To = @LastSentTo OR @LastSentTo = '' OR @LastSentTo IS NULL)
 													AND ((MRR.Required_For_ID = CASE 
 																					 WHEN @Required_For = 'D' THEN (SDM2.Department_ID)
 																					 WHEN @Required_For = 'E' THEN (SEPM2.Employee_ID)

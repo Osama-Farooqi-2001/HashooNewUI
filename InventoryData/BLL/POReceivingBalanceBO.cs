@@ -24,14 +24,14 @@ namespace InventoryData.BLL
             return PORBO.GetPOReceivingStartupData(UserID);
         }
 
-        public Result GetPOBlncRptData(string POID, string FromDate, string ToDate, int StartRecord, int Property_ID, string Item)
+        public Result GetPOBlncRptData(string POID, string FromDate, string ToDate, int StartRecord, int Property_ID, string Item, string PendingAction)
         {
-            return PORBO.GetPOBlncRptData(POID, FromDate, ToDate, StartRecord, Property_ID, Item);
+            return PORBO.GetPOBlncRptData(POID, FromDate, ToDate, StartRecord, Property_ID, Item, PendingAction);
         }
 
-        public Result GetPOBlncRptExcelData(string POID, string FromDate, string ToDate, int Property_ID, string Item)
+        public Result GetPOBlncRptExcelData(string POID, string FromDate, string ToDate, int Property_ID, string Item, string PendingAction)
         {
-            return PORBO.GetPOBlncRptExcelData(POID, FromDate, ToDate, Property_ID, Item);
+            return PORBO.GetPOBlncRptExcelData(POID, FromDate, ToDate, Property_ID, Item, PendingAction);
         }
         #endregion
     }

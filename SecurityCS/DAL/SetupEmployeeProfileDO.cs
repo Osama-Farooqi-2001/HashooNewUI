@@ -100,7 +100,6 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.Add("@Email", SqlDbType.VarChar).Value = data[11];
                 objCommand.Parameters.Add("@IsActive", SqlDbType.Bit).Value = data[12];
                 objCommand.Parameters.Add("@City", SqlDbType.VarChar).Value = data[13];
-                //objCommand.Parameters.Add("@CRC_Code", SqlDbType.VarChar).Value = data[14];
                 objCommand.Parameters.Add("@Branch_Id", SqlDbType.Int).Value = data[15];
                 objCommand.Parameters.Add("@Department_Detail_ID", SqlDbType.BigInt).Value = data[16];
                 objCommand.Parameters.Add("@Designation", SqlDbType.VarChar).Value = data[17];

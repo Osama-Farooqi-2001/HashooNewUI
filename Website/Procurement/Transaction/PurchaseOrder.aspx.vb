@@ -40,6 +40,7 @@ Partial Class PurchaseOrder
     Dim Is_Closed_Purchase_order As String = "Your Purchase Order has been closed by PO initiator. Details are as follows:"
     Dim Accepted_by_Supplier As String = "Your Purchase Order has been accepted by supplier. Details are as follows:"
     Dim Declined_by_Supplier As String = "Your Purchase Order has been declined and cancelled by supplier. Details are as follows:"
+    Dim AutomatedAcceptance As String = "Purchase order of Hashoo Group of Hotels against Master catalogue has been issued to you. Details are as follows:"
     Dim CheckedCount As Integer
     Dim CompanyName As String
 
@@ -852,7 +853,7 @@ Partial Class PurchaseOrder
                 For Each gvrPOSourceDetail As GridViewRow In gvPOSourceDetail.Rows
 
                     If rst1.ResultSet.Tables(0).Rows(Convert.ToInt16(gvrPOSourceDetail.DataItemIndex))(2) = "Non-Budgeted" Then
-                        gvrPOSourceDetail.Cells(6).ForeColor = System.Drawing.Color.Red
+                        gvrPOSourceDetail.Cells(7).ForeColor = System.Drawing.Color.Red
                     End If
 
                 Next
@@ -877,7 +878,7 @@ Partial Class PurchaseOrder
                 For Each gvrPOSourceDetail As GridViewRow In gvPOSourceDetail.Rows
 
                     If ds.Tables(1).Rows(Convert.ToInt16(gvrPOSourceDetail.DataItemIndex))(8) = "Non-Budgeted" Then
-                        gvrPOSourceDetail.Cells(6).ForeColor = System.Drawing.Color.Red
+                        gvrPOSourceDetail.Cells(7).ForeColor = System.Drawing.Color.Red
                     End If
 
                 Next
@@ -908,7 +909,7 @@ Partial Class PurchaseOrder
                 For Each gvrPOSourceDetail As GridViewRow In gvPOSourceDetail.Rows
 
                     If ds.Tables(1).Rows(Convert.ToInt16(gvrPOSourceDetail.DataItemIndex))(8) = "Non-Budgeted" Then
-                        gvrPOSourceDetail.Cells(6).ForeColor = System.Drawing.Color.Red
+                        gvrPOSourceDetail.Cells(7).ForeColor = System.Drawing.Color.Red
                     End If
 
                 Next
@@ -1306,6 +1307,7 @@ Partial Class PurchaseOrder
                             If rst2.IsSuccessful = True Then
 
                                 strTransactionID = rst2.ResultSet.Tables(0).Rows(0)(0).ToString()
+                                txtTransactionID.Text = strTransactionID
                                 Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
                                 Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
                                 path += IIf(companyid = 1, "PSL/POAttachment", "HHL/POAttachment")
@@ -1364,6 +1366,9 @@ Partial Class PurchaseOrder
 
                 Me.rfvImportRefNo.Enabled = False
 
+                Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
+                Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
+
                 PopulateBusinessObject(Me.POBO)
                 Me.SetMasterValidatorsEnableStatus(True)
                 Page.Validate()
@@ -1397,7 +1402,7 @@ Partial Class PurchaseOrder
                     Dim rstVersion As Result
                     If User.Identity.Name = ViewState("PreparedByID").ToString And rst2.ResultSet.Tables(1).Rows(0)("forupdate") = 1 Then
 
-                        rst1 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), "", "")
+                        rst1 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), spilitedValue(0), TransacSilitedValue(0))
                         If (rst1.ResultSet.Tables(0).Rows.Count = 0) Then '' Check condition for next level user
                             lblerror.Text = "Next level approval authority of PO is not defined in PO Workflow Setup, please contact Helpdesk to proceed further."
                             lblerror.Visible = True
@@ -1445,9 +1450,8 @@ Partial Class PurchaseOrder
                         Else
                             CalculateAdvanceTaxAmount()
 
-                            Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
-                            Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
-
+                            'Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
+                            'Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
 
                             rstVersion = Me.POBO.UpdateRecordVersion(Session(txtTransactionID.Text.Trim + "POItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, Convert.ToInt32(AppUtility.GetEmployeeID), ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtTransaction_ID.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), txtOverGroupCategory.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID)
                             If rstVersion.IsSuccessful Then
@@ -1476,8 +1480,8 @@ Partial Class PurchaseOrder
                                 End If
                             End If
 
-                            Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
-                            Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
+                            'Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
+                            'Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
                             rst2 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text + 1), spilitedValue(0), TransacSilitedValue(0))
                             Dim rst4 As Result = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), spilitedValue(0), TransacSilitedValue(0))
                             If (rst2.ResultSet.Tables(0).Rows.Count = 0 And rst4.ResultSet.Tables(0).Rows(0)(1) = False) Then
@@ -1485,6 +1489,10 @@ Partial Class PurchaseOrder
                                 btnSubmit.Visible = True
                                 btnSubmit.Enabled = True
                                 Exit Sub
+                            End If
+
+                            If rdbListedItems1.Checked = True And LastApproval = True Then
+                                POBO.IsApprovedSupplier = True
                             End If
 
                             rst = Me.POBO.UpdateRecord(User.Identity.Name, POFormID, SentTo, Me.txtSendingReason.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, Session("UserType"), spilitedValue(0), TransacSilitedValue(0), DepartmentID)
@@ -1505,8 +1513,16 @@ Partial Class PurchaseOrder
                                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + rst2.ResultSet.Tables(0).Rows(0)(3).ToString() + " " + Routing + ".'); window.location.href='../../default4.aspx'", True)
                                     Else
                                         rst = Me.POBO.UpdateClosedPR(AppUtility.GetEmployeeID, ViewState("POID"))
-                                        sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", SentToSupplier, True)
-                                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + txtSupplier.Text.Trim + ".'); window.location.href='../../default4.aspx'", True)
+
+                                        If rdbListedItems1.Checked = True Then
+                                            EmailPendingAction = "PO Accepted"
+                                            sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", AutomatedAcceptance, True)
+                                            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and accepted automatically by the system.'); window.location.href='../../default4.aspx'", True)
+                                        Else
+                                            sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", SentToSupplier, True)
+                                            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + txtSupplier.Text.Trim + ".'); window.location.href='../../default4.aspx'", True)
+                                        End If
+
                                     End If
                                 ElseIf Session("UserType") = "S" And Request.QueryString("SentTo") = User.Identity.Name Then
 
@@ -2577,8 +2593,15 @@ Partial Class PurchaseOrder
                 MailBody(27) = ""
                 MailBody(28) = ""
             Else
-                MailBody(27) = "Note: "
-                MailBody(28) = "If the PO is not declined within 48 hours it will be considered as accepted."
+
+                If Catalogue = "Yes" Then
+                    MailBody(27) = "Note: "
+                    MailBody(28) = "PO issued against Master catalogue will be auto accepted by the system."
+                Else
+                    MailBody(27) = "Note: "
+                    MailBody(28) = "If the PO is not declined within 48 hours it will be considered as accepted."
+                End If
+
             End If
 
             MailBody(29) = "Please click following link to view details of your Purchase Order:" + "<br>" + "<a href= " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + " > " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + "</a>"

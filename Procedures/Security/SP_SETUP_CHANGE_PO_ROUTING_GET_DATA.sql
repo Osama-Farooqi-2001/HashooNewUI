@@ -53,11 +53,12 @@ AND psam.System_Activity_ID = (
                                                        GROUP BY Transaction_ID
                                                 )
 and pom.Status_ID = 1
-and pom.Transaction_ID not in (
-                                         select POSD.Source_Transaction_ID from PURCHASE_ORDER_SOURCE_DETAIL POSD
-                                         inner join PURCHASE_ORDER_MASTER POM
-                                         on POM.Purchase_Order_ID = POSD.Purchase_Order_ID
-)
+AND ISNULL(POM.Is_Closed,0) = 0
+--and pom.Transaction_ID not in (
+--                                         select POSD.Source_Transaction_ID from PURCHASE_ORDER_SOURCE_DETAIL POSD
+--                                         inner join PURCHASE_ORDER_MASTER POM
+--                                         on POM.Purchase_Order_ID = POSD.Purchase_Order_ID
+--)
 
 order by pom.Transaction_ID
 END

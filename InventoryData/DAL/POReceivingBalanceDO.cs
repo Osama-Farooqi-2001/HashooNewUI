@@ -44,7 +44,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPOBlncRptData(string POID, string FromDate, string ToDate, int StartRecord, int Property_ID, string Item)
+        public Result GetPOBlncRptData(string POID, string FromDate, string ToDate, int StartRecord, int Property_ID, string Item, string PendingAction)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -55,6 +55,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@FromDate", SqlDbType.NVarChar).Value = FromDate;
                 objCommand.Parameters.Add("@ToDate", SqlDbType.NVarChar).Value = ToDate;
                 objCommand.Parameters.Add("@Item", SqlDbType.NVarChar).Value = Item;
+                objCommand.Parameters.Add("@PendingAction", SqlDbType.NVarChar).Value = PendingAction;
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = StartRecord;
                 rst = objDataBase.FillDataSet("SP_GET_REPORT_PO_RECEIVING_BALANCE_REPORT_DATA", objCommand);
                 return rst;
@@ -67,7 +68,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPOBlncRptExcelData(string POID, string FromDate, string ToDate, int Property_ID, string Item)
+        public Result GetPOBlncRptExcelData(string POID, string FromDate, string ToDate, int Property_ID, string Item, string PendingAction)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -78,6 +79,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@FromDate", SqlDbType.NVarChar).Value = FromDate;
                 objCommand.Parameters.Add("@ToDate", SqlDbType.NVarChar).Value = ToDate;
                 objCommand.Parameters.Add("@Item", SqlDbType.NVarChar).Value = Item;
+                objCommand.Parameters.Add("@PendingAction", SqlDbType.NVarChar).Value = PendingAction;
                 rst = objDataBase.FillDataSet("SP_GET_REPORT_EXCEL_PO_RECEIVING_BALANCE_REPORT_DATA", objCommand);
                 return rst;
             }

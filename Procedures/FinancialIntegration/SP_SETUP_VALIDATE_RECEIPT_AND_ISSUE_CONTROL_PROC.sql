@@ -18,7 +18,7 @@ BEGIN
 			DEClARE @BranchID INT 
 			SELECT @BranchID = Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Userid 
 
-			SELECT Transaction_ID
+			SELECT STRING_AGG(Transaction_ID,', ') AS Transaction_ID
 			FROM RECEIPT_MASTER
 			WHERE  Branch_ID=  @BranchID
 			AND (Approved2_By = '' OR Approved2_By is  null)
@@ -30,7 +30,7 @@ BEGIN
 			UNION ALL
 
 
-			SELECT Transaction_ID
+			SELECT STRING_AGG(Transaction_ID,', ') AS Transaction_ID
 			FROM ISSUE_MASTER
 			WHERE  Branch_ID=  @BranchID
 			AND (Checked_By = '' OR Checked_By is  null)

@@ -1390,15 +1390,14 @@ Public Class PurchaseOrderBusinessObject
         End Try
     End Function
 
-
     Public Function UpdateClosedPR(ByVal User_ID As Integer, ByVal Purchase_Order_ID As Integer) As Result
         Dim params As New ArrayList
         params.Add(New SqlParameter("@User_ID", User_ID))
         params.Add(New SqlParameter("@p_POID", Purchase_Order_ID))
 
-
         Return PODO.UpdateClosedPR(params)
     End Function
+
     Public Function UpdateUnClosedPR(ByVal Transaction_ID As String, ByVal User_ID As String, ByVal Comments As String) As Result
         Dim params As New ArrayList
         params.Add(New SqlParameter("@Transaction_ID", Transaction_ID))

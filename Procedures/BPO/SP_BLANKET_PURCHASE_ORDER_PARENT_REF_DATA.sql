@@ -54,6 +54,7 @@ BEGIN
 	,	ISNULL(BPOID.TAT_Days,0.00) AS TAT_Days
 	,	CASE WHEN BPOID.Is_Active = 1 THEN 'Yes' ELSE 'No' END Is_Active
 	,	@SumGrandTotal AS GrandTotal
+	,	'' AS Flag
 		
 		FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID
 		INNER JOIN INVENTORY_setup_item_master ISM ON ISM.Item_ID = BPOID.Item_ID

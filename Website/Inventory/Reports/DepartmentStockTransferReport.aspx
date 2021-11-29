@@ -23,7 +23,7 @@
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="Ajaxpanel23" runat="server">
                             <ContentTemplate>
-                                <asp:DropDownList ID="ddlProperty" runat="server">
+                                <asp:DropDownList ID="ddlProperty" OnSelectedIndexChanged="ddlProperty_SelectedIndexChanged" AutoPostBack="true" runat="server">
                                 </asp:DropDownList>
                             </ContentTemplate>
                         </asp:UpdatePanel>

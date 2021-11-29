@@ -95,7 +95,8 @@ BEGIN
 									AND (RM.Is_Active = 1)
 									AND (RM.Origin_ID = @ToCostCentre_ID)
 									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
-									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')								
+									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')
+									AND (RM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 									AND (CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 									GROUP BY RD.Item_ID
 
@@ -117,6 +118,7 @@ BEGIN
 								AND IMS.Is_Active = 1
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND IMS.Issue_ID = @ToCostCentre_ID		
 								AND ims.Issue_Type = 'D'	
 								GROUP BY SCM.Category_ID			
@@ -140,6 +142,7 @@ BEGIN
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
 								AND (IMS.Issue_ID = @ToCostCentre_ID)
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IMS.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 								AND ims.Issue_Type = 'D'
 								GROUP BY SCM.Category_ID, IMS.Checked_By
@@ -202,6 +205,7 @@ BEGIN
 								AND IM.Branch_ID = @Property_ID
 								AND (IM.Issue_ID = @ToCostCentre_ID)
 								AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
+								AND (IM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IM.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 							)
 							
@@ -251,6 +255,7 @@ BEGIN
 									AND (RM.Is_Active = 1)
 									AND (RM.Origin_ID = @ToCostCentre_ID)
 									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
+									AND (RM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')								
 									AND (CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 									GROUP BY RD.Item_ID
@@ -273,6 +278,7 @@ BEGIN
 								AND CONVERT(DATE,IMS.Issue_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date)
 								AND IMS.Is_Active = 1
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND IMS.Branch_ID = @Property_ID
 								AND IMS.Issue_ID = @ToCostCentre_ID		
 								AND ims.Issue_Type = 'D'	
@@ -298,6 +304,7 @@ BEGIN
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
 								AND (IMS.Issue_ID = @ToCostCentre_ID)
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IMS.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 								AND ims.Issue_Type = 'D'
 								GROUP BY SCM.Category_ID,CM.Category_ID, IMS.Checked_By
@@ -360,6 +367,7 @@ BEGIN
 								AND IM.Branch_ID = @Property_ID
 								AND (IM.Issue_ID = @ToCostCentre_ID)
 								AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
+								AND (IM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IM.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 							)						
 
@@ -404,6 +412,7 @@ BEGIN
 									AND (RM.Origin_Type = 'D')
 									AND (RM.Is_Active = 1)
 									AND (RM.Origin_ID = @ToCostCentre_ID)
+									AND (RM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
 									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')								
 									AND (CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
@@ -425,6 +434,7 @@ BEGIN
 								AND IMS.Is_Active = 1
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND IMS.Issue_ID = @ToCostCentre_ID		
 								AND ims.Issue_Type = 'D'
 								GROUP BY	ID.Item_ID
@@ -445,6 +455,7 @@ BEGIN
 								AND IMS.Is_Active = 1
 								AND (IMS.Checked_By <> '' OR IMS.Checked_By IS NOT NULL)
 								AND IMS.Branch_ID = @Property_ID
+								AND (IMS.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IMS.Issue_ID = @ToCostCentre_ID)
 								AND (IMS.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 								AND ims.Issue_Type = 'D'
@@ -506,6 +517,7 @@ BEGIN
 								AND IM.Is_Active = 1 
 								AND IM.Branch_ID = @Property_ID
 								AND (IM.Issue_ID = @ToCostCentre_ID)
+								AND (IM.Warehouse_ID = @Store_ID OR @Store_ID = -1)
 								AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 								AND (IM.From_Department_ID = @FromCostCentre_ID OR @FromCostCentre_ID = -1)
 

@@ -379,7 +379,7 @@
                         </div>
 
                         <div id="SectionBPO" class="AHSection" runat="server" visible="false">
-                            <asp:Label CssClass="Heading" runat="server" Text="Pending BPO(s)"></asp:Label>
+                            <asp:Label CssClass="Heading" runat="server" Text="Pending MC(s)"></asp:Label>
                             <div class="separator">
                                 <div class="line"></div>
                             </div>

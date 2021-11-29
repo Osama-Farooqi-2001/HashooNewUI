@@ -16,6 +16,7 @@
                         <asp:HiddenField ID="hdnOriginID" runat="server" />
                         <asp:HiddenField ID="hdnPOID" runat="server" />
                         <asp:HiddenField ID="hdnItemID" runat="server" />
+                        <asp:HiddenField ID="hdnSentTo" runat="server" />
                     </td>
                 </tr>
                 <tr>
@@ -203,12 +204,26 @@
 
                 </tr>
                 <tr>
+
+                    <td class="tdRight">Last Sent To
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtSentTo" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceSentTo" runat="server" ServiceMethod="GetSentToList"
+                            TargetControlID="txtSentTo" CompletionListElementID="Div3" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedSentToID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div3">
+                        </div>
+                    </td>
+
                     <td></td>
                     <td>
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" />
                     </td>
-                    <td></td>
-                    <td></td>
+
                     <td></td>
                     <td></td>
                     <td class="tdRight">To Date <span class="error">*  </span>
@@ -304,7 +319,7 @@
                         <%--<asp:BoundField DataField="Stock" HeaderText="Stock"></asp:BoundField>
                         <asp:BoundField DataField="Expenditure_Type_Name" HeaderText="Exp Type"></asp:BoundField>--%>
                         <asp:BoundField DataField="Store" HeaderText="Store"></asp:BoundField>
-                        
+
                         <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
@@ -362,6 +377,14 @@
             $("#<%=txtPOID.ClientID%>").val(name[2].trim())
             $("#<%=hdnPOID.ClientID%>").val(name[2].trim())
         }--%>
+
+        function SelectedSentToID(source, eventArgs) {
+
+            var name = source._element.value.split(' | ');
+            source._element.value = name[0].trim();
+            $("#<%=txtSentTo.ClientID%>").val(name[1].trim())
+            $("#<%=hdnSentTo.ClientID%>").val(name[0].trim())
+        }
 
         function SelectedItemListID(source, eventArgs) {
 

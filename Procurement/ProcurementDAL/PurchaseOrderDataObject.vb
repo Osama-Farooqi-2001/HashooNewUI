@@ -863,6 +863,7 @@ Public Class PurchaseOrderDataObject
             objCommand = Nothing
         End Try
     End Function
+
     Public Function UpdateClosedPR(ByVal params As ArrayList) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand

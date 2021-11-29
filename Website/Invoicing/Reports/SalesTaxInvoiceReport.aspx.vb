@@ -38,7 +38,7 @@ Partial Class SalesTaxInvoiceReport
 
             Dim STIBO As New SalesTaxInvoiceBusinessObject()
             Dim objCompany As New Invoicing.InvoicingBOL.SalesTaxInvoiceBusinessObject
-            rst = objCompany.SupplierProfile(GetSupplierID(Request.QueryString("SalesTaxInvoiceID")))
+            rst = objCompany.Company_Footer(UserProfileInfo.GetProfile.CompanyName)
 
             Dim dtFooter As System.Data.DataTable
             If rst.IsSuccessful Then
@@ -55,7 +55,7 @@ Partial Class SalesTaxInvoiceReport
                     End If
 
                     ''FooterText = dtFooter.Rows(0)("FooterText")
-                    'Logo1 = IIf(dtFooter.Rows(0).IsNull("Logo1"), "", dtFooter.Rows(0)("Logo1"))
+                    Logo1 = IIf(dtFooter.Rows(0).IsNull("Logo1"), "", dtFooter.Rows(0)("Logo1"))
                     ''Logo2 = IIf(dtFooter.Rows(0).IsNull("Logo2"), "", dtFooter.Rows(0)("Logo2"))
                     'Me.lblerror.Text = ""
                 Else
@@ -163,8 +163,8 @@ Partial Class SalesTaxInvoiceReport
         If Logofile = String.Empty Then
             Return False
         Else
-            If My.Computer.FileSystem.FileExists(Server.MapPath(Logofile)) Then
-                Dim fs As New FileStream(Server.MapPath(String.Concat(Logofile)), FileMode.Open, FileAccess.Read)
+            If My.Computer.FileSystem.FileExists(Server.MapPath(String.Concat("~/", Logofile))) Then
+                Dim fs As New FileStream(Server.MapPath(String.Concat("~/", Logofile)), FileMode.Open, FileAccess.Read)
                 Dim br As New BinaryReader(fs)
                 LogoImage = br.ReadBytes(br.BaseStream.Length)
 

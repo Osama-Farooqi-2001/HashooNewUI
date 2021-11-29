@@ -93,6 +93,7 @@ public partial class IssueRequestReport : System.Web.UI.Page
         HttpContext.Current.Session["UserName"] = rst.ResultSet.Tables[4];
         HttpContext.Current.Session["PurchaseOrder"] = rst.ResultSet.Tables[5];
         HttpContext.Current.Session["ItemALL"] = rst.ResultSet.Tables[6];
+        HttpContext.Current.Session["LastSentTo"] = rst.ResultSet.Tables[13];
 
         fillddlRootCategoryID();
     }
@@ -259,13 +260,18 @@ public partial class IssueRequestReport : System.Web.UI.Page
                 eDate = string.Empty;
             }
 
+            if (txtSentTo.Text == "")
+            {
+                hdnSentTo.Value = "";
+            }
+
             IssueReqID = string.IsNullOrEmpty(txtIssueRequestID.Text) ? "-1" : txtIssueRequestID.Text.Trim();
 
             Item = string.IsNullOrEmpty(txtItemID.Text) ? "-1" : txtItemID.Text.Trim();
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = CBO.GetIssueRequestReport(ddlProperty.SelectedValue, IssueReqID, ddlDepartment.SelectedValue, ddlOriginType.SelectedValue, ddlStore.SelectedValue, ddlRootCategoryID.SelectedValue, Item, ddlLastApproved.SelectedValue, sDate, eDate, showItems, ddlClosed.SelectedValue, ddlPendingAction.SelectedValue, ddlSegement.SelectedValue, ddlStatus.SelectedValue, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlMajorGroupCategory.SelectedValue);
+            Result rst = CBO.GetIssueRequestReport(ddlProperty.SelectedValue, IssueReqID, ddlDepartment.SelectedValue, ddlOriginType.SelectedValue, ddlStore.SelectedValue, ddlRootCategoryID.SelectedValue, Item, ddlLastApproved.SelectedValue, sDate, eDate, showItems, ddlClosed.SelectedValue, ddlPendingAction.SelectedValue, ddlSegement.SelectedValue, ddlStatus.SelectedValue, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlMajorGroupCategory.SelectedValue, hdnSentTo.Value);
 
             if ((bool)rst.IsSuccessful)
             {
@@ -447,7 +453,7 @@ public partial class IssueRequestReport : System.Web.UI.Page
 
         showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-        Result rst = CBO.GetIssueRequestReportExcel(ddlProperty.SelectedValue, IssueReqID, ddlDepartment.SelectedValue, ddlOriginType.SelectedValue, ddlStore.SelectedValue, ddlRootCategoryID.SelectedValue, Item, ddlLastApproved.SelectedValue, sDate, eDate, showItems, ddlClosed.SelectedValue, ddlPendingAction.SelectedValue, ddlSegement.SelectedValue, ddlStatus.SelectedValue, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlMajorGroupCategory.SelectedValue);
+        Result rst = CBO.GetIssueRequestReportExcel(ddlProperty.SelectedValue, IssueReqID, ddlDepartment.SelectedValue, ddlOriginType.SelectedValue, ddlStore.SelectedValue, ddlRootCategoryID.SelectedValue, Item, ddlLastApproved.SelectedValue, sDate, eDate, showItems, ddlClosed.SelectedValue, ddlPendingAction.SelectedValue, ddlSegement.SelectedValue, ddlStatus.SelectedValue, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlMajorGroupCategory.SelectedValue, hdnSentTo.Value);
 
         if ((bool)rst.IsSuccessful)
         {
@@ -634,6 +640,39 @@ public partial class IssueRequestReport : System.Web.UI.Page
                 if (indx <= count)
                 {
                     suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Item_ID"].ToString() + " | " + dvr["Name"].ToString(), dvr["Item_ID"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetSentToList(string prefixText, int count)
+    {
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["LastSentTo"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Employee_Name LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Employee_Name ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Employee_ID"].ToString() + " | " + dvr["Employee_Name"].ToString(), dvr["Employee_Name"].ToString()));
                     indx += 1;
                 }
 
