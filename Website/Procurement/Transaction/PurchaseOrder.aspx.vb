@@ -668,7 +668,7 @@ Partial Class PurchaseOrder
                     Me.rbIsApprovedBySupplier.Visible = True
                     Me.chkShowNonCataloguePR.Enabled = False
                     Me.gvAttachmentDetail.ShowFooter = False
-                    Me.gvSpecialTerms.ShowFooter = False                    
+                    Me.gvSpecialTerms.ShowFooter = False
                     Me.gvpaymentTerm.Enabled = False
                     Me.btnSubmit.Visible = True
                     pnlSourceDetail.Visible = False
@@ -1034,7 +1034,7 @@ Partial Class PurchaseOrder
                 Me.chkShowNonCataloguePR.Enabled = True
 
                 Session((txtTransactionID.Text.Trim() + "POSpecialPaymentTermsDetail")) = CreatePOTermsandConditionsTable()
-                Me.gvSpecialTerms.DataSource = ds.Tables(11)   
+                Me.gvSpecialTerms.DataSource = ds.Tables(11)
 
                 Session((txtTransactionID.Text.Trim() + "POSpecialPaymentTermsDetail")) = ds.Tables(11)
                 Me.gvSpecialTerms.DataBind()
@@ -1114,7 +1114,7 @@ Partial Class PurchaseOrder
                 Me.gvSpecialTerms.ShowFooter = False
 
                 For Each gvr As GridViewRow In gvSpecialTerms.Rows
-                    Dim txtSpecialPayment_Term As TextBox = CType(gvr.FindControl("txtSpecialPayment_Term"), TextBox)                    
+                    Dim txtSpecialPayment_Term As TextBox = CType(gvr.FindControl("txtSpecialPayment_Term"), TextBox)
                     If ((txtSpecialPayment_Term.Text <> String.Empty) Or ((txtSpecialPayment_Term.Text) Is Nothing)) Then
                         txtSpecialPayment_Term.Enabled = False
                     End If
@@ -3197,7 +3197,7 @@ Partial Class PurchaseOrder
         End If
 
     End Sub
-    
+
     Protected Function CheckApprovalHierarchy(ByVal Approval_Req_Type As String) As Boolean
         Dim ReturnedValue As Boolean
 
@@ -3559,7 +3559,7 @@ Partial Class PurchaseOrder
 
             Me.SetMasterValidatorsEnableStatus(True)
             Page.Validate()
-           
+
             If User.Identity.Name = ViewState("PreparedByID").ToString Then
 
                 RoutingReason = 24
@@ -3626,7 +3626,7 @@ Partial Class PurchaseOrder
                 Return
             End If
 
-            Dim dt As DataTable = Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail"))            
+            Dim dt As DataTable = Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail"))
 
             If gvSpecialTerms.Rows(0).Visible = False Then
                 dt.Rows.Clear()
