@@ -447,5 +447,4 @@ public partial class StockOnHandReport : System.Web.UI.Page
         return suggestions.ToArray();
     }
     #endregion
-
 }

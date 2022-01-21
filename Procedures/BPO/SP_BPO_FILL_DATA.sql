@@ -38,7 +38,10 @@ BEGIN
 		  ,			@Transaction_ID NVARCHAR(50) = (SELECT Transaction_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE 1=1 AND BPO_ID = @BPO_ID)
 		  ,			@DistributorAllowed INT = (SELECT ISNULL(Is_Distributor_Allowed,0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID)
 		  ,			@SumGrandTotal DECIMAL(18,2) = (SELECT SUM(Quantity * Unit_Price) FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL WHERE BPO_ID = @BPO_ID)
-		  ,			@Supplier_ID INT = (SELECT Supplier_ID FROM SUPPLIER_DISTRIBUTOR_MAPPING WHERE 1=1 AND Distributor_ID = (SELECT Supplier_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID))
+
+		  DECLARE
+		  			@Supplier_ID INT = (SELECT DISTINCT Supplier_ID FROM SUPPLIER_DISTRIBUTOR_MAPPING WHERE 1=1 AND Supplier_ID IN (SELECT Supplier_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID))
+		  
 		  SELECT 
 		  BPO_ID,
 		  Transaction_ID,
@@ -142,6 +145,7 @@ BEGIN
 	INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = BPOID.Item_ID
 	INNER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = ISIM.Expenditure_Type_ID
 	WHERE BPO_ID = @BPO_ID
+
 --	GROUP BY
 --	ISIM.Item_ID
 --,	ISIM.Name
@@ -243,12 +247,13 @@ BEGIN
 				FROM setup_supplier_master SSM
 				INNER JOIN SUPPLIER_DISTRIBUTOR_MAPPING SDM ON SSM.Supplier_ID = SDM.Distributor_ID
 				WHERE 1=1
-				AND SDM.Supplier_ID = @Supplier_ID
+				AND SDM.Supplier_ID IN (@Supplier_ID)
 			END
 
 
 			SELECT 
 			BPOM.Transaction_ID
+			
 		,	SSM.Supplier_Name
 			FROM BLANKET_PURCHASE_ORDER_MASTER BPOM
 			INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPOM.Supplier_ID

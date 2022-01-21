@@ -723,6 +723,28 @@ Public Class AdministrativeMaterialRequestDataObject
         End Try
     End Function
 
+    Public Function UpdatePRStatus(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.CommandTimeout = 0
+            rst = objDataBase.ExecuteScalar("SP_CHECK_UPDATE_STATUS_PR", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
     Public Function UpdateStatusForCancelPR(ByVal params As ArrayList) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand

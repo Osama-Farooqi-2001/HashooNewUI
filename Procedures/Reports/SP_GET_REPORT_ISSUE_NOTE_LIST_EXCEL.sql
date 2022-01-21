@@ -96,13 +96,13 @@ BEGIN
 											 ,      INV.Item_ID AS [Article ID]
 											 ,      INV.Name AS [Item / Article Name]
 											 ,		ISNULL(S.StoreReturnQty,0.00) AS [Store Return Qty]
-											 ,		ID.Quantity AS [Issued Qty]
-											 ,		CAST((ID.Quantity - ISNULL(S.StoreReturnQty,0.00)) AS DECIMAL(18,2)) AS [Total Issued Qty]
+											 ,		SUM(ID.Quantity) AS [Issued Qty]
+											 ,		CAST((SUM(ID.Quantity) - ISNULL(S.StoreReturnQty,0.00)) AS DECIMAL(18,2)) AS [Total Issued Qty]
 											 ,		INV.Measurement_Type AS UoM
 											 ,		FORMAT(ID.UnitPrice, 'N2') AS [Unit Price]
 											 ,		ID.UnitPrice AS [UP]
-											 ,		FORMAT((ISNULL(ID.UnitPrice,0) * ID.Quantity) - (ISNULL(S.TotalStoreReturn,0.00)), 'N2') AS [Total Price]
-											 ,		(ISNULL(ID.UnitPrice,0) * ID.Quantity) - (ISNULL(S.TotalStoreReturn,0.00)) AS [TP]
+											 ,		FORMAT((ISNULL(ID.UnitPrice,0) * SUM(ID.Quantity)) - (ISNULL(S.TotalStoreReturn,0.00)), 'N2') AS [Total Price]
+											 ,		(ISNULL(ID.UnitPrice,0) * SUM(ID.Quantity)) - (ISNULL(S.TotalStoreReturn,0.00)) AS [TP]
 											 ,		CASE WHEN inv.Is_Store_Item = 1 THEN 'Stock' ELSE 'Non-Stock' END AS Stock
 											 ,		SETT.Expenditure_Type_Name AS [Exp Type]
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Sent To]
@@ -164,7 +164,51 @@ BEGIN
 													AND (MPM.Meal_Period_ID = @Meal_Period OR @Meal_Period = '-1')
 													AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
 													AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')
-													AND (SCMM.Category_ID = @MajorGroupCategory OR @MajorGroupCategory = '-1'))
+													AND (SCMM.Category_ID = @MajorGroupCategory OR @MajorGroupCategory = '-1')
+													
+													GROUP BY IM.Transaction_ID
+													,		SBM.Branch_Name
+													,		S.StoreReturnIDs
+													,		IM.Document_ID
+													,		IM.Issue_Date
+													,		IM.Make_Date
+													,		IM.Issue_Type
+													,		SDM2.Name
+													,		SSM.Supplier_Name
+													,		PSL.Branch_Name
+													,		HHL.Branch_Name
+													,		SEPM.First_Name
+													,		SEPM.Last_Name
+													,		SEPM2.First_Name
+													,		SEPM2.Last_Name
+													,		MPM.Meal_Period
+													,		MT.Meal_Type
+													,		SWM.Warehouse_Name
+													,		SWM.Warehouse_ID
+													,		RM.Transaction_ID
+													,		IM.External_Ref_No1
+													,		RM.Transaction_ID
+													,		SCM.Category_Name
+													,		SCMM.Category_Name
+													,		INV.Item_ID
+													,		INV.Name
+													,		ID.Serial_No
+													,		S.StoreReturnQty
+													,		INV.Measurement_Type
+													,		ID.UnitPrice
+													,		S.TotalStoreReturn
+													,		IM.Make_ID
+													,		PSAM.Sent_To
+													,		INV.Is_Store_Item
+													,		SETT.Expenditure_Type_Name
+													,		PSAM.System_Activity_ID
+													,		IM.Checked_By
+													,		IM.Checked_Date
+													,		IM.posted_in_gl
+													,		IM.Is_IDs_Posted
+													,		IM.Is_Active
+
+													)
 
 									,	ISS_NOTE AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN so 

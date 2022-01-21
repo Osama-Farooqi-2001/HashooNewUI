@@ -249,7 +249,7 @@ DECLARE @PageSize   int
 															AND BPO.Is_Active = 1
 															ORDER BY scm.Transaction_ID
 															for xml path('')
-															  ),1,1,'') AS [Prepared For]	
+															  ),1,1,'') AS [Prepared For]
 	,	CASE WHEN BPO.Is_Last_Approved= 1 THEN 'Approved' ELSE 'Not Approved' END AS Is_last_Approval 
 	,	ISNULL((
 	

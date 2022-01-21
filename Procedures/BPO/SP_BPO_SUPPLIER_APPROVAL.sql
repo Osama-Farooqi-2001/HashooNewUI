@@ -272,33 +272,37 @@ AS
 
 									END --MATCH BPO Item ID To Catalog Item ID
 
-									ELSE IF (@BPO_Item_ID <> @Catalog_Item_ID)
-									BEGIN -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
+									--ELSE IF (@BPO_Item_ID <> @Catalog_Item_ID)
+									--BEGIN -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
 
-											INSERT INTO SETUP_CATALOG_ITEM_DETAIL
-											(
-												Catalog_ID
-											,	Item_ID
-											,	[Description]
-											,	Unit_Price
-											,	[Days]
-											,	[ItemIsActive]
-											)
+									--		INSERT INTO SETUP_CATALOG_ITEM_DETAIL
+									--		(
+									--			Catalog_ID
+									--		,	Item_ID
+									--		,	[Description]
+									--		,	Unit_Price
+									--		,	[Days]
+									--		,	[ItemIsActive]
+									--		,	[Prepared_By_ID]
+									--		,	[Prepared_Date]
+									--		)
 
-											SELECT
-												@Catalog_ID
-											,	Item_ID
-											,	[Description]
-											,	Unit_Price
-											,	TAT_Days
-											,	Is_Active
+									--		SELECT
+									--			@Catalog_ID
+									--		,	Item_ID
+									--		,	[Description]
+									--		,	Unit_Price
+									--		,	TAT_Days
+									--		,	Is_Active
+									--		,	@Prepared_By
+									--		,	GETDATE()
 						
-											FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
-											WHERE BPO_ID = @BPO_ID
-											AND Item_ID = @BPO_Item_ID
-											--AND @BPO_Item_ID <> @Catalog_Item_ID
+									--		FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
+									--		WHERE BPO_ID = @BPO_ID
+									--		AND Item_ID = @BPO_Item_ID
+									--		--AND @BPO_Item_ID <> @Catalog_Item_ID
 
-									END  -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
+									--END  -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
 
 								SET @Index = @Index + 1
 								END -- WHILE
@@ -383,6 +387,8 @@ AS
 						,	Unit_Price
 						,	[Days]
 						,	[ItemIsActive]
+						,	[Prepared_By_ID]
+						,	[Prepared_Date]
 						)
 
 						SELECT
@@ -392,6 +398,8 @@ AS
 						,	Unit_Price
 						,	TAT_Days
 						,	Is_Active
+						,	@Prepared_By
+						,	GETDATE()
 						
 						FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
 						WHERE BPO_ID = @BPO_ID
@@ -613,33 +621,37 @@ AS
 
 									END --MATCH BPO Item ID To Catalog Item ID
 
-									ELSE IF (@BPO_Item_ID <> @Catalog_Item_ID)
-									BEGIN -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
+									--ELSE IF (@BPO_Item_ID <> @Catalog_Item_ID)
+									--BEGIN -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
 
-											INSERT INTO SETUP_CATALOG_ITEM_DETAIL
-											(
-												Catalog_ID
-											,	Item_ID
-											,	[Description]
-											,	Unit_Price
-											,	[Days]
-											,	[ItemIsActive]
-											)
+									--		INSERT INTO SETUP_CATALOG_ITEM_DETAIL
+									--		(
+									--			Catalog_ID
+									--		,	Item_ID
+									--		,	[Description]
+									--		,	Unit_Price
+									--		,	[Days]
+									--		,	[ItemIsActive]
+									--		,	[Prepared_By_ID]
+									--		,	[Prepared_Date]
+									--		)
 
-											SELECT
-												@Catalog_ID
-											,	Item_ID
-											,	[Description]
-											,	Unit_Price
-											,	TAT_Days
-											,	Is_Active
+									--		SELECT
+									--			@Catalog_ID
+									--		,	Item_ID
+									--		,	[Description]
+									--		,	Unit_Price
+									--		,	TAT_Days
+									--		,	Is_Active
+									--		,	@Prepared_By
+									--		,	GETDATE()
 						
-											FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
-											WHERE BPO_ID = @BPO_ID
-											AND Item_ID = @BPO_Item_ID
-											--AND @BPO_Item_ID <> @Catalog_Item_ID
+									--		FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
+									--		WHERE BPO_ID = @BPO_ID
+									--		AND Item_ID = @BPO_Item_ID
+									--		--AND @BPO_Item_ID <> @Catalog_Item_ID
 
-									END  -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
+									--END  -- NOT MATCHED WITH BPO ITEM AND CATALOG ITEM
 
 								SET @Index = @Index + 1
 								END -- WHILE
@@ -724,6 +736,8 @@ AS
 						,	Unit_Price
 						,	[Days]
 						,	[ItemIsActive]
+						,	[Prepared_By_ID]
+						,	[Prepared_Date]
 						)
 
 						SELECT
@@ -733,6 +747,8 @@ AS
 						,	Unit_Price
 						,	TAT_Days
 						,	Is_Active
+						,	@Prepared_By
+						,	GETDATE()
 						
 						FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
 						WHERE BPO_ID = @BPO_ID

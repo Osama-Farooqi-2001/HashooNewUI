@@ -67,7 +67,7 @@ BEGIN
 								,	STRING_AGG(RM.Transaction_ID,' | ') AS StoreReturnIDs
 									FROM RECEIPT_DETAIL RD
 									LEFT JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
-									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID
+									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID									
 									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 									WHERE 1=1
 									AND (RM.DocumentTR_ID = 'Store Return')									
@@ -114,11 +114,11 @@ BEGIN
 											 ,      INV.Name AS Item
 											 ,		ID.Serial_No	
 											 ,		ISNULL(S.StoreReturnQty,0.00) AS StoreReturnQty
-											 ,		ID.Quantity AS Issue_Qty
-											 ,		CAST((ID.Quantity - ISNULL(S.StoreReturnQty,0.00)) AS DECIMAL(18,2)) AS TotalIssuedQty
+											 ,		SUM(ID.Quantity) AS Issue_Qty
+											 ,		CAST((SUM(ID.Quantity) - ISNULL(S.StoreReturnQty,0.00)) AS DECIMAL(18,2)) AS TotalIssuedQty
 											 ,		INV.Measurement_Type AS UoM
 											 ,		ID.UnitPrice
-											 ,		(ISNULL(ID.UnitPrice,0) * ID.Quantity) - (ISNULL(S.TotalStoreReturn,0.00)) AS TotalPrice
+											 ,		(ISNULL(ID.UnitPrice,0) * SUM(ID.Quantity)) - (ISNULL(S.TotalStoreReturn,0.00)) AS TotalPrice
 											 ,		IM.Make_ID AS Prepared_By
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
 											 ,		CASE WHEN ISNULL(inv.Is_Store_Item,0) = 1 THEN 'Stock' ELSE 'Non-Stock' END AS Stock
@@ -155,7 +155,7 @@ BEGIN
 													LEFT	JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = IM.Receipt_Master_ID
 													LEFT	JOIN SR S ON S.Item_ID = ID.Item_ID AND S.Issue_Note_Transaction_ID = IM.Transaction_ID
 													WHERE 1=1
-													and im.document_id <> 7
+													AND (IM.Document_ID <> 7)
 													AND (CAST(ISNULL(IM.posted_in_gl, 0) AS NVARCHAR) = @Post OR @Post = '-1')
 													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
 													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')
@@ -182,7 +182,51 @@ BEGIN
 													AND (MPM.Meal_Period_ID = @Meal_Period OR @Meal_Period = '-1')
 													AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
 													AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')
-													AND (SCMM.Category_ID = @MajorGroupCategory OR @MajorGroupCategory = '-1'))
+													AND (SCMM.Category_ID = @MajorGroupCategory OR @MajorGroupCategory = '-1')
+													
+													GROUP BY IM.Transaction_ID
+													,		SBM.Branch_Name
+													,		S.StoreReturnIDs
+													,		IM.Document_ID
+													,		IM.Issue_Date
+													,		IM.Make_Date
+													,		IM.Issue_Type
+													,		SDM2.Name
+													,		SSM.Supplier_Name
+													,		PSL.Branch_Name
+													,		HHL.Branch_Name
+													,		SEPM.First_Name
+													,		SEPM.Last_Name
+													,		SEPM2.First_Name
+													,		SEPM2.Last_Name
+													,		MPM.Meal_Period
+													,		MT.Meal_Type
+													,		SWM.Warehouse_Name
+													,		SWM.Warehouse_ID
+													,		RM.Transaction_ID
+													,		IM.External_Ref_No1
+													,		RM.Transaction_ID
+													,		SCM.Category_Name
+													,		SCMM.Category_Name
+													,		INV.Item_ID
+													,		INV.Name
+													,		ID.Serial_No
+													,		S.StoreReturnQty
+													,		INV.Measurement_Type
+													,		ID.UnitPrice
+													,		S.TotalStoreReturn
+													,		IM.Make_ID
+													,		PSAM.Sent_To
+													,		INV.Is_Store_Item
+													,		SETT.Expenditure_Type_Name
+													,		PSAM.System_Activity_ID
+													,		IM.Checked_By
+													,		IM.Checked_Date
+													,		IM.posted_in_gl
+													,		IM.Is_IDs_Posted
+													,		IM.Is_Active
+													
+													)
 
 												,	ISS_NOTE AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID
 														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN so 
@@ -291,6 +335,7 @@ BEGIN
 													LEFT	JOIN receipt_Master rm ON rm.receipt_master_id = IM.receipt_master_id
 													LEFT	JOIN SR S ON S.Issue_Note_Transaction_ID = IM.Transaction_ID AND ID.Item_ID = S.Item_ID
 													WHERE 1=1
+													AND (IM.Document_ID <> 7)
 													AND (CAST(ISNULL(IM.posted_in_gl, 0) AS NVARCHAR) = @Post OR @Post = '-1')
 													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
 													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')

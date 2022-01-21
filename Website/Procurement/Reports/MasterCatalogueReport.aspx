@@ -247,7 +247,204 @@
             <div class="clear">
             </div>
             <div class="gridscroll">
-                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="180%" EmptyDataText="No Data Found."
+
+                <%-- <asp:Repeater ID="rptMCParentReport" runat="server" OnItemDataBound="rptMCParentReport_ItemDataBound">
+                    <HeaderTemplate>
+                        <table class="Grid" cellspacing="0" rules="all" border="1">
+                            <tr>
+                                <th scope="col">&nbsp;
+                                </th>
+
+                                <th>Property
+                                </th>
+
+                                <th>Master Catalogue ID
+                                </th>
+
+                                <th>Parent Ref No.
+                                </th>
+
+                                <th>Prepared For
+                                </th>
+
+                                <th>Effective Date
+                                </th>
+
+                                <th>Expiry Date
+                                </th>
+
+                                <th>Supplier
+                                </th>
+
+                                <th>Distributor
+                                </th>
+
+                                <th>Prepared By
+                                </th>
+
+                                <th>Prepared Date
+                                </th>
+
+                                <th>Over Group
+                                </th>
+
+                                <th>Article ID
+                                </th>
+
+                                <th>Item / Article Name
+                                </th>
+
+                                <th>Description
+                                </th>
+
+                                <th>Quantity
+                                </th>
+
+                                <th>Unit Price
+                                </th>
+
+                                <th>Total Price
+                                </th>
+
+                                <th>UoM
+                                </th>
+
+                                <th>Delivery Lead Time (Days)
+                                </th>
+
+                                <th>Last Sent To
+                                </th>
+
+                                <th>Comments/Justification
+                                </th>
+
+                                <th>Sent To Date
+                                </th>
+
+                                <th>Pending Action
+                                </th>
+
+                                <th>Final Approval
+                                </th>
+
+                                <th>Status
+                                </th>
+                            </tr>
+                    </HeaderTemplate>
+                    <ItemTemplate>
+                        <tr>
+                            <td>
+                                <img alt="" style="cursor: pointer" src="/App_Themes/Main/img/plus-sign.png" />
+                                <asp:Panel ID="pnlChildReport" runat="server" Style="display: none">
+                                    <asp:Repeater ID="rptr_MC_ChildReport" runat="server">
+
+                                        <HeaderTemplate>
+                                            <table class="ChildGrid" cellspacing="0" rules="all" border="1">
+                                                <tr>
+                                                    <th scope="col" style="width: 150px">Parent Ref No.
+                                                    </th>
+                                                </tr>
+                                        </HeaderTemplate>
+
+                                        <ItemTemplate>
+                                            <tr>
+                                                <td>
+                                                    <asp:Label ID="lblTransactionIDs" runat="server" Text='<%# Eval("Transaction_ID") %>'></asp:Label>
+                                                </td>
+                                            </tr>
+                                        </ItemTemplate>
+
+                                        <FooterTemplate>
+                                            </table>
+                                        </FooterTemplate>
+
+                                    </asp:Repeater>
+                                </asp:Panel>
+                                <asp:HiddenField ID="hdnMCID" runat="server" Value='<%# Eval("Transaction_ID") %>' />
+                            </td>
+                            <td>
+                                <asp:Label ID="lblProperty" runat="server" Text='<%# Eval("Branch_Name") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblTransactionID" runat="server" Text='<%# Eval("Transaction_ID") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblParentRefNo" runat="server" Text='<%# Eval("Parent_BPO_RefNo") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblPreparedFor" runat="server" Text='<%# Eval("Prepared_For") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblEffectiveDate" runat="server" Text='<%# Eval("Effective_Date") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblValidityDate" runat="server" Text='<%# Eval("Validity_Date") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblSupplierName" runat="server" Text='<%# Eval("Supplier_Name") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblDistributor" runat="server" Text='<%# Eval("Distributor") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblPreparedBy" runat="server" Text='<%# Eval("Prepared_By") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblCreatedDate" runat="server" Text='<%# Eval("Created_Date") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblOverGroup" runat="server" Text='<%# Eval("Category_Name") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblArticleID" runat="server" Text='<%# Eval("Article_ID") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblItemName" runat="server" Text='<%# Eval("Item") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblDescription" runat="server" Text='<%# Eval("Description") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblQty" runat="server" Text='<%# Eval("Quantity") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblUnitPrice" runat="server" Text='<%# Eval("Unit_Price") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblTotalPrice" runat="server" Text='<%# Eval("Total_Price") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblUom" runat="server" Text='<%# Eval("Measurement_Type") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblTat" runat="server" Text='<%# Eval("TAT_Days") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblSentTo" runat="server" Text='<%# Eval("Sent_To") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblComments" runat="server" Text='<%# Eval("Comments/Justification") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblSentToDate" runat="server" Text='<%# Eval("Sent_To_Date") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblReasonName" runat="server" Text='<%# Eval("Reason_Name") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblLastApproval" runat="server" Text='<%# Eval("Is_last_Approval") %>'></asp:Label>
+                            </td>
+                            <td>
+                                <asp:Label ID="lblStatus" runat="server" Text='<%# Eval("Status_ID") %>'></asp:Label>
+                            </td>
+                        </tr>
+                    </ItemTemplate>
+                    <FooterTemplate>
+                        </table>
+                    </FooterTemplate>
+                </asp:Repeater>--%>
+
+                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="200%" EmptyDataText="No Data Found."
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
 
@@ -261,8 +458,18 @@
                                 </a>
                             </ItemTemplate>
                         </asp:TemplateField>
+
                         <asp:BoundField DataField="Parent BPO Ref No." HeaderText="Parent Ref No."></asp:BoundField>
 
+                        <asp:TemplateField HeaderText="Version">
+                            <ItemTemplate>
+                                <a href='<%# "../../Procurement/Reports/MasterCatalogueChildReport.aspx?MCTransactionID=" + DataBinder.Eval(Container.DataItem, "Transaction_ID")%>'
+                                    onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%>);"
+                                    target="_blank">View Version</a>
+
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        
                         <asp:BoundField DataField="Prepared For" HeaderText="Prepared For"></asp:BoundField>
                         <asp:BoundField DataField="Effective_Date" HeaderText="Effective Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Validity_Date" HeaderText="Expiry Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
@@ -312,6 +519,7 @@
             <asp:PostBackTrigger ControlID="btnExcel" />
         </Triggers>
     </asp:UpdatePanel>
+
     <script type="text/javascript">
 
         function SelectedEmployeeID(source, eventArgs) {

@@ -69,7 +69,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@CategoryId", SqlDbType.Int).Value = CategoryID;
                 objCommand.Parameters.Add("@FromDate", SqlDbType.NVarChar).Value = FromDate;
                 objCommand.Parameters.Add("@ToDate", SqlDbType.NVarChar).Value = ToDate;
-                objCommand.Parameters.Add("@Property_ID", SqlDbType.NVarChar).Value = Property_ID;
+                objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
                 rst = objDataBase.FillDataSet("SP_GET_EXCEL_REPORT_INVENTORY_AGING_DATA", objCommand);
                 return rst;
             }

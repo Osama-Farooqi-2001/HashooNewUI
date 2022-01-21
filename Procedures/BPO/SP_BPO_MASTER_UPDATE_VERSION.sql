@@ -234,6 +234,7 @@ AS
 			,	[Deactivation_Reason]
 			,	[Is_Active]
 			,	[Version]
+			,	[BPO_History_ID]
 			)
 
 			SELECT
@@ -246,11 +247,13 @@ AS
 			,	[Total_Price]
 			,	[TAT_Days]
 			,	[Deactivation_Reason]
-			,	[Is_Active]
+			,	BPOID.[Is_Active]
 			,	(SELECT ISNULL([Version],0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID)
-				FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
+			,	BPOM.BPO_History_ID
+				FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID
+				INNER JOIN BLANKET_PURCHASE_ORDER_MASTER_HISTORY BPOM ON BPOM.BPO_ID = BPOID.BPO_ID
 				WHERE 1=1
-				AND BPO_ID = @BPO_ID
+				AND BPOID.BPO_ID = @BPO_ID
 
 			INSERT INTO BLANKET_PURCHASE_ORDER_SPECIAL_TERMS_HISTORY
 			(

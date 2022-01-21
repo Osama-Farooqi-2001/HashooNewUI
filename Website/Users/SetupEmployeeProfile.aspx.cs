@@ -21,9 +21,11 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
     #region "Declaration"
     int FORMID = 275;
     private SetupEmployeeProfileBO SEPB;
+    private RoleBusinessObject RoleBO;
     private int pageSize = 30;
     private Boolean isdataAvailableinUconnect = false;
     private Boolean isdataAvailableinP2P = false;
+    private string UserType = "E";
     #endregion
 
     #region Procedure
@@ -370,6 +372,8 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
         SEPB = new SetupEmployeeProfileBO();
+        RoleBO = new RoleBusinessObject();
+
         if (!Page.IsPostBack)
         {
 
@@ -475,6 +479,7 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
                     SEPB.Department_Id = Convert.ToInt64(this.hdnDepartmentCode.Value);
                     SEPB.Catalog_Property = this.txtCatalogueProperty.Text;
                     SEPB.Is_HOD = chkhod.Checked;
+
                     _RetVal = SEPB.InsertRecord();
 
                     _ReturnValue = _RetVal.Split(';');

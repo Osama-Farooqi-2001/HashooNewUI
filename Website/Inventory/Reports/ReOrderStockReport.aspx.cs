@@ -172,7 +172,7 @@ public partial class Inventory_Reports_ReOrderStockReport : System.Web.UI.Page
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
                 {
-                    this.gvReport.Visible = true;
+                    this.gvReport.Visible = true;                    
                     this.gvReport.DataSource = rst.ResultSet.Tables[0];
                     this.gvReport.DataBind();
                     return;
@@ -200,6 +200,7 @@ public partial class Inventory_Reports_ReOrderStockReport : System.Web.UI.Page
 
             this.gvReport.DataSource = rst.ResultSet.Tables[0];
             this.gvReport.DataBind();
+            LblError.Text = string.Empty;
         }
         catch (Exception ex)
         {
@@ -379,8 +380,6 @@ public partial class Inventory_Reports_ReOrderStockReport : System.Web.UI.Page
         ddlStore.DataBind();
         ddlStore.Items.Insert(0, new ListItem("All", "-1"));
     }
+
     #endregion
-
-
-
 }

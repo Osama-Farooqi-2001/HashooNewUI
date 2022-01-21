@@ -95,6 +95,7 @@
                     <asp:UpdatePanel ID="UpdatePanel14" runat="server">
                         <ContentTemplate>
                             <asp:TextBox ID="txtPaymentTerm" runat="server"></asp:TextBox>
+                            <asp:TextBox ID="txtSpecialPaymentTerms" runat="server"></asp:TextBox>
 
                         </ContentTemplate>
                     </asp:UpdatePanel>
@@ -984,6 +985,61 @@
                 </Columns>
             </asp:GridView>
         </asp:Panel>
+
+        <ajaxToolkit:CollapsiblePanelExtender ID="cpegvSpecialTerms" runat="server" CollapseControlID="pnlCollapsible_SpecialTerms"
+            ExpandControlID="pnlCollapsible_SpecialTerms" TargetControlID="pnl_SpecialTC" Collapsed="true"
+            ImageControlID="imgSpecialTermsDetail" Enabled="true" ExpandDirection="Vertical" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
+            CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png">
+        </ajaxToolkit:CollapsiblePanelExtender>
+
+        <asp:Panel ID="pnlCollapsible_SpecialTerms" runat="server" CssClass="collapsible-header">
+            <p class="p" style="cursor: pointer;">
+                <asp:Image ID="imgSpecialTermsDetail" runat="server" ImageAlign="AbsMiddle" />
+                Special Terms & Conditions 
+                <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
+            </p>
+        </asp:Panel>
+        <asp:Panel ID="pnl_SpecialTC" runat="server">
+
+            <asp:UpdatePanel ID="UpdatePanel62" runat="server">
+                <ContentTemplate>
+                    <asp:GridView ID="gvSpecialTerms" ShowFooter="true" runat="server" OnRowCommand="gvSpecialTerms_RowCommand" AutoGenerateColumns="false"
+                        AutoGenerateSelectButton="false" Width="100%" DataKeyNames="Special_Terms_ID"
+                        SkinID="WithOutPaging">
+                        <Columns>
+
+                            <asp:TemplateField HeaderText="ID">
+                                <ItemTemplate>
+                                    <%#Eval("Special_Terms_ID")%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField>
+                                <ItemTemplate>
+                                    <asp:CheckBox ID="chkPaymentDetail" CssClass="hiddencol" runat="server" Enabled="false" UseContextKey="True" Checked='<%# Convert.ToBoolean(DataBinder.Eval(Container.DataItem, "Checked")) %>' AutoPostBack="true" />
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:LinkButton ID="btnPaymentDetailAdd" runat="server" CommandName="Add" CommandArgument="<%# Container.DataItemIndex%>" Text="Add"></asp:LinkButton>
+                                </FooterTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Special Terms & Conditions" ItemStyle-Width="2000px">
+                                <ItemTemplate>
+                                    <asp:TextBox ID="txtSpecialPayment_Term" Width="1230px" placeholder="Special Terms & Conditions" Height="150px" TextMode="MultiLine" MaxLength="4000" runat="server" Enabled="true" UseContextKey="True" Text='<%# Eval("Special_Terms")%>'></asp:TextBox>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtSpecialPayment_Term" Width="1230px" placeholder="Special Terms & Conditions" Height="150px" TextMode="MultiLine" MaxLength="4000" runat="server"></asp:TextBox>
+                                </FooterTemplate>
+                            </asp:TemplateField>
+
+                        </Columns>
+                    </asp:GridView>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+        </asp:Panel>
+
+        <br />
+
         <ajaxToolkit:CollapsiblePanelExtender ID="PaymentDetail" runat="server" CollapseControlID="pnlCollapsible_PayDetail"
             ExpandControlID="pnlCollapsible_PayDetail" TargetControlID="pnlPayDetail"
             ImageControlID="imgPayDetail" Enabled="true" ExpandDirection="Vertical" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
@@ -1332,15 +1388,19 @@
                     <td align="center" colspan="2">
                         <asp:UpdatePanel ID="UpdatePanel34" runat="server">
                             <ContentTemplate>
-                                <div id="Display" style="display: inline-block">
+
+                                <div id="DisplaySaveButtons" runat="server" style="display: inline-block">
 
                                     <asp:Button ID="btnSubmit" runat="server" Text="Save" ValidationGroup="valSUpplier" OnClientClick="SelectedValuesDisabale()"></asp:Button>
+                                    <asp:Button ID="btnSaveasDraft" runat="server" Text="Save as Draft" ValidationGroup="valSUpplier" OnClientClick="SelectedValuesDisabale()" OnClick="btnSaveasDraft_Click"></asp:Button>
+
                                 </div>
 
-
-                                <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
-                                <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="SelectedApprovalSequence('Disapprove')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
-                                <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                <div id="DisplayApprovalButtons" runat="server" style="display: inline-block">
+                                    <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                    <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="SelectedApprovalSequence('Disapprove')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                    <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                </div>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>

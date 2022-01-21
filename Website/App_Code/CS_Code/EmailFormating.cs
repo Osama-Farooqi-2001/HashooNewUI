@@ -402,6 +402,49 @@ public class EmailFormating
         SendHtmlFormattedEmail(ToEmail, subject, body, CcEmail, attachmentTransaction_ID, SupplierInvoiceattachment, Prefix);
     }
 
+    private void SendHtmlFormattedEmailPOWithAttachment(string ToEmail, string subject, string body, string CcEmail = "", string PO_Transaction_ID = "")
+    {
+        using (MailMessage mailMessage = new MailMessage())
+        {
+            // mailMessage.From = new MailAddress("nodetesting2@gmail.com","P2P");
+            // mailMessage.From = new MailAddress("no-reply@ubl.com.pk","P2P");
+            mailMessage.From = new MailAddress("p2p.tejari@hashoohotels.com", "P2P");
+            mailMessage.Subject = subject;
+            mailMessage.Body = body;
+            mailMessage.IsBodyHtml = true;
+            // mailMessage.Attachments.Add(new Attachment("~/Invoicing/InvoicePDF/" + attachmentTransaction_ID + ".pdf"));
+            mailMessage.To.Add(new MailAddress(ToEmail));
+            if (!String.IsNullOrEmpty(CcEmail))
+            {
+                string[] CCId = CcEmail.Split(';');
+
+                foreach (string CCEmail in CCId)
+                {
+                    mailMessage.CC.Add(new MailAddress(CCEmail)); //Adding Multiple CC email Id
+                }
+                //mailMessage.CC.Add(new MailAddress(CcEmail));
+            }
+
+            if (!String.IsNullOrEmpty(PO_Transaction_ID.Trim()))
+            {
+                Byte[] bytes = File.ReadAllBytes(HttpContext.Current.Server.MapPath("~/Procurement/PurchaseOrderPdfReport/P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
+                mailMessage.Attachments.Add(new Attachment(new MemoryStream(bytes), "P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
+            }
+
+            SmtpClient smtp = new SmtpClient();
+            smtp.Host = ConfigurationManager.AppSettings["Host"];
+            smtp.EnableSsl = Convert.ToBoolean(ConfigurationManager.AppSettings["EnableSsl"]);
+            System.Net.NetworkCredential NetworkCred = new System.Net.NetworkCredential();
+            smtp.UseDefaultCredentials = false;
+            NetworkCred.UserName = ConfigurationManager.AppSettings["UserName"];
+            NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
+            smtp.Credentials = NetworkCred;
+            smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
+
+            smtp.Send(mailMessage);
+        }
+    }
+
     private void SendHtmlFormattedEmailAward(byte[] SupplierInvoiceattachment, string ToEmail, string subject, string body, string CcEmail = "", string attachmentTransaction_ID = "", string Prefix = "")
     {
         using (MailMessage mailMessage = new MailMessage())
@@ -450,6 +493,13 @@ public class EmailFormating
         string body = this.PopulateBodyRFQ(statments, FormIndex);
         SendHtmlFormattedEmailAward(SupplierInvoiceattachment, ToEmail, subject, body, CcEmail, attachmentTransaction_ID, Prefix);
     }
+
+    public void SendSupplierPOEmail(string ToEmail, string subject, string[] statments, int FormIndex, string CcEmail = "", string PO_Transaction_ID = "", bool IsRerouting = false)
+    {
+        string body = this.PopulateBody(statments, FormIndex, IsRerouting);
+        SendHtmlFormattedEmailPOWithAttachment(ToEmail, subject, body, CcEmail, PO_Transaction_ID);
+    }
+
     private string PopulateBodyRFQ(string[] statments, int FormIndex)
     {
         string body = string.Empty;

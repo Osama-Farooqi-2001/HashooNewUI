@@ -1,23 +1,15 @@
-﻿
-Imports Modules.Common
+﻿Imports Modules.Common
 Imports Security.SecurityBOL
 Imports Invoicing.InvoicingBOL
-'Imports Procurement.ProcurementBOL
 Imports System.Data
 Imports System.Data.SqlClient
 Imports System.Net.Mail
 Imports System.Net.Mail.MailMessage
 Imports Inventory.InventoryBOL
 Imports System.IO
-'added by zubaid for pdf convertion
-'Imports iTextSharp.text
-'Imports iTextSharp.text.pdf
-'Imports iTextSharp.text.html.simpleparser
-
 
 Partial Class SalesTaxInvoice
     Inherits System.Web.UI.Page
-
 
 #Region "Declarations"
     Private SalesTaxInvoiceFormID As Integer = 116
