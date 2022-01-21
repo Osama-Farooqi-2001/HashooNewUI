@@ -1,12 +1,12 @@
- IF OBJECTPROPERTY(OBJECT_ID('SP_GET_REPORT_STORE_RETURN_LIST_EXCEL'), N'IsProcedure') = 1
-DROP PROCEDURE SP_GET_REPORT_STORE_RETURN_LIST_EXCEL
+ IF OBJECTPROPERTY(OBJECT_ID('SP_GET_REPORT_RECEIPT_LIST_EXCEL'), N'IsProcedure') = 1
+DROP PROCEDURE SP_GET_REPORT_RECEIPT_LIST_EXCEL
 GO
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [dbo].[SP_GET_REPORT_STORE_RETURN_LIST_EXCEL]
+CREATE PROCEDURE [dbo].[SP_GET_REPORT_RECEIPT_LIST_EXCEL]
 
 		@Property_ID		NVARCHAR(25)
 ,		@Receipt_ID			NVARCHAR(25)
@@ -160,6 +160,16 @@ BEGIN
 								 ,      ISNULL(rm.InvoiceNo,'') as [Invoice No]
 								 ,      rm.InvoiceDate as [Invoice Date]
 								 ,		CASE WHEN RM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
+								 ,     stuff((
+															SELECT  ' | ' + scm.Import_Ref_No
+															FROM  RECEIPT_SOURCE_DETAIL dd
+															LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.PO_ID
+															WHERE 1=1
+															AND dd.Receipt_Master_ID = rm.Receipt_Master_ID
+															AND Status_ID <> 3
+															Order BY scm.Transaction_ID
+															for xml path('')
+															  ),1,1,'') AS [Import Ref No.]
 										FROM RECEIPT_MASTER rm
 										LEFT JOIN RECEIPT_DETAIL rd          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
 										LEFT OUTER JOIN SALES_TAX_INVOICE_SOURCE_DETAIL STISD ON STISD.Receipt_ID = rm.Receipt_Master_ID AND STISD.Source_Ref_ID = rd.Source_Transaction_ID
@@ -355,7 +365,16 @@ BEGIN
 								 ,      ISNULL(rm.InvoiceNo,'') as [Invoice No]
 								 ,      rm.InvoiceDate as [Invoice Date]
 								,		CASE WHEN RM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]								  
-
+								,     stuff((
+															SELECT  ' | ' + scm.Import_Ref_No
+															FROM  RECEIPT_SOURCE_DETAIL dd
+															LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.PO_ID
+															WHERE 1=1
+															AND dd.Receipt_Master_ID = rm.Receipt_Master_ID
+															AND Status_ID <> 3
+															Order BY scm.Transaction_ID
+															for xml path('')
+															  ),1,1,'') AS [Import Ref No.]
 										FROM RECEIPT_MASTER rm
 										LEFT JOIN RECEIPT_DETAIL rd												ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
 										LEFT OUTER JOIN SALES_TAX_INVOICE_SOURCE_DETAIL STISD					ON STISD.Receipt_ID = rm.Receipt_Master_ID AND STISD.Source_Ref_ID = rd.Source_Transaction_ID

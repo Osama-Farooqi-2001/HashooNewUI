@@ -321,28 +321,28 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
 
                 Session["GVTransaction"] = rst.ResultSet.Tables[0];
 
-                if (this.ChkShowArticles.Checked)
-                {
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = true;
-                }
-                else
-                {
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = false;
-                }
+                //if (this.ChkShowArticles.Checked)
+                //{
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = true;
+                //}
+                //else
+                //{
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = false;
+                //}
                 gvReport.DataSource = rst.ResultSet.Tables[0];
                 gvReport.DataBind();
                 this.LblError.Text = "";
