@@ -1280,6 +1280,11 @@ namespace Procurement_Lib.BAL
             return ACDO.GetCrrBranchPerparedBy(SelectedBranch);
         }
 
+        public Result GetChildData(string SelectedBranch)
+        {
+            return ACDO.GetChildData(SelectedBranch);
+        }
+
         public Result GetCatalogByBranch(string CompanyID)
         {
             return ACDO.GetCatalogByBranch(CompanyID);
@@ -1315,6 +1320,21 @@ namespace Procurement_Lib.BAL
         public Result Company_Footer(string Company_Name)
         {
             return ACDO.Company_Footer(Company_Name);
+        }
+
+        #endregion
+
+
+        #region Master Catalogue Child Report
+
+        public Result GetChildBPOReport(string MCTransaction_ID, string Status)
+        {
+            return ACDO.GetChildBPOReport(MCTransaction_ID, Status);
+        }
+
+        public Result GetChildBPOReportExcel(string MCTransaction_ID, string Status)
+        {
+            return ACDO.GetChildBPOReportExcel(MCTransaction_ID, Status);
         }
 
         #endregion

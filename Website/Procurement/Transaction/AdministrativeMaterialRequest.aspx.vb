@@ -595,6 +595,7 @@ Partial Class AdministrativeMaterialRequest
                         PanelPRClone.Visible = False
                         mpClone.Hide()
                         btnGeneratePO.Visible = False
+                        btnSaveasDraft.Visible = False
                     Else
                         lblAddItem.Visible = False
                         txtItemSearch.Visible = False
@@ -604,7 +605,7 @@ Partial Class AdministrativeMaterialRequest
                         mp1.Hide()
                         Panl1.Visible = False
                         PanelPRClone.Visible = False
-                        mpClone.Hide()
+                        mpClone.Hide()                       
 
                         ''Updated By Zuhair 23-11-2020, Bug Fixed: User Select Perishable Item and Major Group Selected and Items of Same Major Group Will Appear
                         If ddlPRType.SelectedValue = 10 And chkbx_IsPerishable.Checked = True Then
@@ -652,6 +653,7 @@ Partial Class AdministrativeMaterialRequest
                     txtItemSearch.Visible = True
                     btnSearchItem.Visible = True
                     btnSubmit.Visible = True
+                    btnSaveasDraft.Visible = True
                     btnApproved.Visible = False
                     btnDisApproved.Visible = False
                     btnSentBack.Visible = False
@@ -694,6 +696,7 @@ Partial Class AdministrativeMaterialRequest
                     chkbx_SentBackToInitiator.Visible = False
                     lblSentBackToInitiator.Visible = False
                     btnSubmit.Visible = False
+                    btnSaveasDraft.Visible = False
                     btnSentBackToIntitaor.Visible = True
                     AddItems.Visible = False
                     Panl1.Visible = False
@@ -707,6 +710,7 @@ Partial Class AdministrativeMaterialRequest
                     txtItemSearch.Visible = False
                     btnSearchItem.Visible = False
                     btnSubmit.Visible = False
+                    btnSaveasDraft.Visible = False
                     btnGeneratePO.Visible = False
                     lblComment.Visible = False
                     lblCommentValidatorSign.Visible = False
@@ -737,6 +741,7 @@ Partial Class AdministrativeMaterialRequest
                     txtItemSearch.Visible = False
                     btnSearchItem.Visible = False
                     btnSubmit.Visible = False
+                    btnSaveasDraft.Visible = False
                     btnApproved.Visible = True
                     btnDisApproved.Visible = True
                     btnSentBack.Visible = True
@@ -757,6 +762,7 @@ Partial Class AdministrativeMaterialRequest
                 ElseIf User.Identity.Name <> ViewState("PreparedByID").ToString And IsthislastApproval.Checked = False And rst1.ResultSet.Tables(0).Rows(0)("CheckValueinPRSetup") <> 0 And Me.ApprovalSequence_1.Text <> 1 Then
 
                 End If
+
                 ddlPRType.Enabled = False
 
                 Dim CurrentUser As Result = AMRBO.GetApprovalSequenceAftertheApproval(lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Convert.ToDouble(ViewState("TotalPrice")), ApprovalSequence_1.Text, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue)) '' get current level user and working for PM approval
@@ -777,7 +783,7 @@ Partial Class AdministrativeMaterialRequest
                             Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = Rest.ResultSet.Tables(0)
                             Me.LoadAMRAttachmentDetail(Rest.ResultSet.Tables(0))
                             txtApprovals.Text = "Approve"
-                            btnSubmit.Visible = True
+                            btnSubmit.Visible = True                        
                             btnApproved.Visible = False
                             btnDisApproved.Visible = False
                             btnSentBack.Visible = True
@@ -1576,6 +1582,7 @@ Partial Class AdministrativeMaterialRequest
                     rfvsecondlevel.Enabled = False
                 End If
                 btnSubmit.Enabled = False
+                btnSaveasDraft.Enabled = False
                 Page.Validate("AddItem")
                 If Page.IsValid = True Then
 
@@ -1585,6 +1592,8 @@ Partial Class AdministrativeMaterialRequest
                         lblerror.Text = "Please add an item to continue."
                         btnSubmit.Enabled = True
                         btnSubmit.Visible = True
+                        btnSaveasDraft.Enabled = True
+                        btnSaveasDraft.Visible = True
                         Return
                     End If
 
@@ -1592,6 +1601,8 @@ Partial Class AdministrativeMaterialRequest
                         lblerror.Text = "Please note Budget Status should be similar in a PR. Please enter item accordingly to proceed."
                         btnSubmit.Enabled = True
                         btnSubmit.Visible = True
+                        btnSaveasDraft.Enabled = True
+                        btnSaveasDraft.Visible = True
                         Return
                     End If
 
@@ -1602,6 +1613,11 @@ Partial Class AdministrativeMaterialRequest
 
                     Else
                         PopulateBusinessObject(Me.AMRBO)
+
+                        ''Draft Mode Working (Save Mode True Because User Saving & Sending To Approval Authority)
+                        AMRBO.IsSaveMode = True
+                        AMRBO.IsDraftMode = False
+
                         rstSupervisor = AMRBO.GetSupervisor(User.Identity.Name)
                         If rstSupervisor.ResultSet.Tables(0).Rows.Count > 0 Then
                             If rstSupervisor.ResultSet.Tables(0).Rows(0)(3).ToString() <> "" And rstSupervisor.ResultSet.Tables(0).Rows(0)(3).ToString() <> Nothing Then
@@ -1653,6 +1669,8 @@ Partial Class AdministrativeMaterialRequest
                             sendMail(rst2.ResultSet.Tables(0).Rows(0)(0).ToString(), lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "C", ApprovalActionTxt, False)
                             RemoveSession()
                             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + rst2.ResultSet.Tables(0).Rows(0)(0).ToString() + " has been saved successfully and sent to " + rstSupervisor.ResultSet.Tables(0).Rows(0)(2).ToString() + " " + Routing + ".'); window.location.href='../../default4.aspx'", True)
+                            Display.Visible = False
+                            DisplayApprovalButtons.Visible = False
                         Else
                             Me.lblerror.Visible = True
                             Me.lblerror.Text = rst.Message
@@ -1668,6 +1686,10 @@ Partial Class AdministrativeMaterialRequest
                 If Page.IsValid = True Then
 
                     PopulateBusinessObject(Me.AMRBO)
+
+                    AMRBO.IsSaveMode = True
+                    AMRBO.IsDraftMode = False
+
                     Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
                     Dim DualApprovalCheck As Result
                     Dim PrefixSubString = txtTransactionID.Text.Substring(0, 3)
@@ -1676,7 +1698,7 @@ Partial Class AdministrativeMaterialRequest
                     If DualApprovalCheck.ResultSet.Tables(0).Rows(0)("VAL").ToString() = "0" Then
                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has already been approved.'); window.location.href='../../default4.aspx'", True)
                         btnSubmit.Visible = False
-
+                        btnSaveasDraft.Visible = False
                         Return
                     End If
 
@@ -1698,6 +1720,8 @@ Partial Class AdministrativeMaterialRequest
                         txtSendTo.Text = Prepare_By_Employee_ID.Text
                         sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Is_Closed_Purchase_Request, False)
                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text + " has been closed successfully" + ".'); window.location.href='../../default4.aspx'", True)
+                        Display.Visible = False
+                        DisplayApprovalButtons.Visible = False
                         Return
                     End If
 
@@ -1757,8 +1781,12 @@ Partial Class AdministrativeMaterialRequest
                             RemoveSession()
                             If Me.IsthislastApproval.Checked = True Then '' re send to procurement department 
                                 ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to Procurement department.'); window.location.href='../../default4.aspx'", True)
+                                Display.Visible = False
+                                DisplayApprovalButtons.Visible = False
                             Else '' updated to next level approval
                                 ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been updated successfully and sent to " + rstSupervisor.ResultSet.Tables(0).Rows(0)(2).ToString() + " " + Routing + ". '); window.location.href='../../default4.aspx'", True)
+                                Display.Visible = False
+                                DisplayApprovalButtons.Visible = False
                             End If
 
                             Return
@@ -1787,6 +1815,7 @@ Partial Class AdministrativeMaterialRequest
                             btnDisApproved.Visible = True
                             btnSentBack.Visible = True
                             btnSubmit.Visible = False
+                            btnSaveasDraft.Visible = False
                             Exit Sub
                         End If
 
@@ -1800,6 +1829,7 @@ Partial Class AdministrativeMaterialRequest
                                 btnDisApproved.Visible = True
                                 btnSentBack.Visible = True
                                 btnSubmit.Visible = False
+                                btnSaveasDraft.Visible = False
                                 Exit Sub
                             End If
 
@@ -1833,12 +1863,16 @@ Partial Class AdministrativeMaterialRequest
                                     RemoveSession()
                                     sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "C", Senttoprocurementuser, islastApproval.ResultSet.Tables(0).Rows(0)(0))
                                     ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + Employeename + " of Procurement department for Purchase Order generation" + ".'); window.location.href='../../default4.aspx'", True)
+                                    Display.Visible = False
+                                    DisplayApprovalButtons.Visible = False
                                 Else
                                     sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "C", ApprovalActionTxt, False)
                                     IsthislastApproval.Checked = AMRBO.IsLastApproval
                                     If rst.IsSuccessful Then
                                         RemoveSession()
                                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + rstNextLevelUser.ResultSet.Tables(0).Rows(0)(3).ToString + " (" + rstNextLevelUser.ResultSet.Tables(0).Rows(0)(4).ToString + ")" + " " + Routing + ".'); window.location.href='../../default4.aspx'", True)
+                                        Display.Visible = False
+                                        DisplayApprovalButtons.Visible = False
                                     Else
                                         Me.lblerror.Visible = True
                                         Me.lblerror.Text = rst.Message
@@ -2435,6 +2469,7 @@ Partial Class AdministrativeMaterialRequest
             txtSendingReason.Visible = True
             btnSentBackToIntitaor.Visible = True
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             '  chkIsClosed.Checked = False
         ElseIf chkbx_SentBackToInitiator.Checked = False Then
             lblComment.Visible = False
@@ -2442,6 +2477,7 @@ Partial Class AdministrativeMaterialRequest
             txtSendingReason.Visible = False
             btnSentBackToIntitaor.Visible = False
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
         End If
 
     End Sub
@@ -3681,6 +3717,162 @@ Partial Class AdministrativeMaterialRequest
             ddlPRType.Enabled = False
         End If
     End Sub
+    Protected Sub btnSaveasDraft_Click(sender As Object, e As EventArgs)
+
+        Dim rst As Result
+        If Request.QueryString("OperationMode") = "Add" Then
+            Me.SetMasterValidatorsEnableStatus(True)
+            If (chkbx_IsPerishable.Checked = True) Then
+                rfvsecondlevel.Enabled = False
+            End If
+            btnSubmit.Enabled = False
+            Page.Validate("AddItem")
+            If Page.IsValid = True Then
+
+                Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
+
+                If CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString) Then
+                    lblerror.Text = "Please add an item to continue."
+                    btnSubmit.Enabled = True
+                    btnSubmit.Visible = True
+                    Return
+                End If
+
+                If isCheckedbudgetnnonBudgeted.Text = 1 Then
+                    lblerror.Text = "Please note Budget Status should be similar in a PR. Please enter item accordingly to proceed."
+                    btnSubmit.Enabled = True
+                    btnSubmit.Visible = True
+                    Return
+                End If
+
+                If DuplicateValues.ResultSet.Tables(0).Rows.Count > 0 Then
+                    lblerror.Text = "Duplicate articles have been added wrongly, please enter an article at once."
+                    lblerror.Focus()
+                    Return
+
+                Else
+                    PopulateBusinessObject(Me.AMRBO)
+
+                    ''Draft Mode Working (Draft Mode True Because User Saving as Draft)
+                    AMRBO.IsSaveMode = False
+                    AMRBO.IsDraftMode = True
+                    RoutingReason = 24
+
+                    rst = Me.AMRBO.InsertRecord(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, RoutingReason, Me.lblPropertyID.Text.Trim, Me.rdbListedItems.Checked, ddlExpenseType.SelectedValue, Me.rbdisbudgted.Checked, txtTotalValue.Text.Trim, Activity_Type_ID, lblDepartmentID.Text, txtComment.Text)
+                    If rst.IsSuccessful Then
+                        Dim rst2 As Result = AMRBO.GetAMRTransactionID(rst.Identity, "PR")
+                        Dim strTransactionID As String
+                        If rst2.IsSuccessful = True Then
+
+                            strTransactionID = rst2.ResultSet.Tables(0).Rows(0)(0).ToString()
+                            Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
+                            Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+                            path += IIf(companyid = 1, "PSL/AMRAttachment", "HHL/AMRAttachment")
+                            Dim line As String = ViewState("str")
+                            Dim arr As New List(Of String)
+                            Dim i As Integer = 0
+                            Dim attachmentdetailid As Integer = 0
+                            For Each ExistingFileName In line.Split(",")
+                                If ExistingFileName <> "" Then
+
+                                    Dim NewfileName As String = String.Concat(strTransactionID & "-" & ExistingFileName)
+                                    Dim TheFile As New FileInfo(path & "\" + ExistingFileName)
+                                    If TheFile.Exists Then
+                                        File.Move(path & "\" + ExistingFileName, path & "\" + NewfileName)
+                                    End If
+                                    i = i + 1
+                                End If
+                            Next
+
+                        End If
+
+                        RemoveSession()
+                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + rst2.ResultSet.Tables(0).Rows(0)(0).ToString() + " has been saved as draft successfully.'); window.location.href='/Procurement/Transaction/AdministrativeMaterialRequestList.aspx'", True)
+                        Display.Visible = False
+                        DisplayApprovalButtons.Visible = False
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        Return
+                    End If
+                End If
+            End If
+        End If
+
+        If Request.QueryString("OperationMode") = "Edit" Then
+
+            Me.SetMasterValidatorsEnableStatus(True)
+            If Page.IsValid = True Then
+
+                PopulateBusinessObject(Me.AMRBO)
+                Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
+                Dim DualApprovalCheck As Result
+                Dim PrefixSubString = txtTransactionID.Text.Substring(0, 3)
+                DualApprovalCheck = AMRBO.DualApprovalCheck(txtTransactionID.Text, AMRBO.ApprovalSequence, lblPropertyID.Text, AppUtility.GetEmployeeID)
+
+                If DualApprovalCheck.ResultSet.Tables(0).Rows(0)("VAL").ToString() = "0" Then
+                    ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has already been approved.'); window.location.href='../../default4.aspx'", True)
+                    btnSubmit.Visible = False
+                    Display.Visible = False
+                    DisplayApprovalButtons.Visible = False
+                    Return
+                End If
+
+                If CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString) Then
+                    lblerror.Text = "Please add an item to continue."
+                    Return
+                End If
+
+                If DuplicateValues.IsSuccessful Then
+                    If DuplicateValues.ResultSet.Tables(0).Rows.Count > 0 Then
+                        lblerror.Text = "Please select a single item from a single supplier."
+                        lblerror.Focus()
+                        Return
+                    End If
+                End If
+
+                Dim rst2 As Result = AMRBO.GetExistsUserInApprovalWorkflowSetup(lblPropertyID.Text, rdbListedItems.Checked, rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, AppUtility.GetEmployeeID, ViewState("AMRID"), User.Identity.Name)
+
+                If User.Identity.Name = ViewState("PreparedByID").ToString And rst2.ResultSet.Tables(1).Rows(0)("forupdate") = 1 Then '' Resubmit to Initiator
+
+                    Dim rst3 As Result = AMRBO.GetAMRTransactionID(AMRBO.AdministrativeMaterialRequisitionID, "PR")
+                    Dim strTransactionID As String
+                    If rst3.IsSuccessful = True Then
+
+                        strTransactionID = rst3.ResultSet.Tables(0).Rows(0)(0).ToString()
+                        Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
+                        Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+                        path += IIf(companyid = 1, "PSL/AMRAttachment", "HHL/AMRAttachment")
+                        Dim line As String = ViewState("str")
+                        Dim arr As New List(Of String)
+                        Dim i As Integer = 0
+                        For Each ExistingFileName In line.Split(",")
+                            If ExistingFileName <> "" Then
+
+                                Dim NewfileName As String = String.Concat(ExistingFileName)
+                                Dim TheFile As New FileInfo(path & "\" + ExistingFileName)
+                                If TheFile.Exists Then
+                                    File.Move(path & "\" + ExistingFileName, path & "\" + NewfileName)
+                                End If
+                                i = i + 1
+                            End If
+                        Next
+                    End If
+
+                    AMRBO.IsDraftMode = True
+                    AMRBO.IsSaveMode = False
+                    RoutingReason = 24
+                    rst = Me.AMRBO.UpdateRecord(User.Identity.Name, AMRFormID, AppUtility.GetEmployeeID, "Save as Draft: " + txtSendingReason.Text, RoutingReason, lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Convert.ToDouble(ViewState("TotalPrice")), AMRBO.ApprovalSequence, False, Activity_Type_ID, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue), Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"))
+                    RemoveSession()
+                    ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been saved as draft successfully.'); window.location.href='/Procurement/Transaction/AdministrativeMaterialRequestList.aspx'", True)
+                    Display.Visible = False
+                    DisplayApprovalButtons.Visible = False
+
+                End If
+            End If
+        End If
+
+    End Sub
 
 #End Region
 
@@ -3697,6 +3889,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsApproved1.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3714,6 +3907,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsApproved1.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3725,6 +3919,8 @@ Partial Class AdministrativeMaterialRequest
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
             'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click2", "alert('The Purchase Request ID: " + txtTransactionID.Text + " has been sent back to initiator for modification.); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
 
         Else
@@ -3746,6 +3942,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsApproved1.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3757,6 +3954,8 @@ Partial Class AdministrativeMaterialRequest
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
             'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text + " has been cancelled.); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3776,6 +3975,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval2.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3795,6 +3995,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval2.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3805,6 +4006,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3824,6 +4027,7 @@ Partial Class AdministrativeMaterialRequest
         PendingActionEmail = "Cancelled PR"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3835,6 +4039,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3855,6 +4061,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval3.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3874,6 +4081,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval2.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3884,6 +4092,8 @@ Partial Class AdministrativeMaterialRequest
             txtSendTo.Text = Prepare_By_Employee_ID.Text
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3904,6 +4114,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval2.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3914,6 +4125,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3937,6 +4150,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval4.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3956,6 +4170,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval4.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3967,6 +4182,8 @@ Partial Class AdministrativeMaterialRequest
             RemoveSession()
 
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3986,6 +4203,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval4.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -3996,6 +4214,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4020,6 +4240,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval5.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4039,6 +4260,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval5.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4049,6 +4271,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4068,6 +4292,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval5.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4078,6 +4303,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4102,6 +4329,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval6.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4121,6 +4349,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval6.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4131,6 +4360,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4150,6 +4381,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval6.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4160,6 +4392,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4184,6 +4418,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval7.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4203,6 +4438,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval7.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4213,6 +4449,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4233,6 +4471,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval7.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4243,6 +4482,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4266,6 +4507,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval8.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4284,6 +4526,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval8.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4294,6 +4537,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4313,6 +4558,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval8.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4323,6 +4569,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4419,6 +4667,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval8.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4437,6 +4686,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval8.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4447,6 +4697,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4466,6 +4718,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval8.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4476,6 +4729,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4499,6 +4754,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval8.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4517,6 +4773,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval8.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4527,6 +4784,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4546,6 +4805,7 @@ Partial Class AdministrativeMaterialRequest
         ddlIsddlApproval8.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4556,6 +4816,8 @@ Partial Class AdministrativeMaterialRequest
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            Display.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -4588,6 +4850,7 @@ Partial Class AdministrativeMaterialRequest
         Me.txthdnApprovalSequence.Text = "Approval1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4604,6 +4867,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4637,6 +4901,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4678,6 +4943,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4726,6 +4992,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4782,6 +5049,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4846,6 +5114,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4918,6 +5187,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -4998,6 +5268,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
@@ -5085,6 +5356,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
             btnApproved.Visible = True
             btnDisApproved.Visible = True
             btnSentBack.Visible = True

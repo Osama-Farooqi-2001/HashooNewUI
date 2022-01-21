@@ -32,7 +32,7 @@ namespace InventoryData.BLL
         public Result GetInventoryAgingRptExcelData(int CategoryID, string FromDate, string ToDate, int Property_ID)
         {
             string frDate = FromDate == string.Empty ? null : FromDate;
-            return IADO.GetInventoryAgingRptExcelData(CategoryID, FromDate, ToDate, Property_ID);
+            return IADO.GetInventoryAgingRptExcelData(CategoryID, frDate, ToDate, Property_ID);
         }
         #endregion
     }

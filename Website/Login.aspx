@@ -113,7 +113,7 @@
     </div>
     <div class="AHPageFooter">
         <div class="AHCopyright AHPullLeft">
-            <span>&copy; Copyright 2021 All rights reserved.</span>
+            <span>&copy; Copyright 2022 All rights reserved.</span>
         </div>
         <div class="AHPoweredBy AHPullRight">
             <span>Powered by </span>

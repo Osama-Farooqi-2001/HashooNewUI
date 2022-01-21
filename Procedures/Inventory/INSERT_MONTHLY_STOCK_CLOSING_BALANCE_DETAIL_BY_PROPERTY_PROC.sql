@@ -24,7 +24,7 @@ _________    ___________    _______		_____________________________________
 *******************************************************************************
 */
 
-Create PROCEDURE [dbo].[INSERT_MONTHLY_STOCK_CLOSING_BALANCE_DETAIL_BY_PROPERTY](
+CREATE PROCEDURE [dbo].[INSERT_MONTHLY_STOCK_CLOSING_BALANCE_DETAIL_BY_PROPERTY](
 	@Warehouse_id		INt ,
 	@BalanceDate		DATETIME ,
 	@Property_ID		INT,
@@ -68,7 +68,8 @@ BEGIN
 				   END
 
 	ELSE
-	    BEGIN         
+	    BEGIN
+
  	;With GetFinancialYearQuantityData AS ( 
 											SELECT 
 											SUM(Balance_Quantity) AS Balance_Quantity
@@ -131,7 +132,7 @@ BEGIN
 						AND Convert(Date,IM.ISSUE_DATE) >= convert(Date,@MonthStartDate)   
 						And IM.ISSUE_DATE <= IsNull(@MonthEndDate ,ISSUE_DATE)  
 						AND (IM.Checked_By<>'' and IM.Checked_By Is Not Null)
-						AND (IM.Document_ID <> 7)
+						--AND (IM.Document_ID <> 7)
 						AND (IM.Branch_ID = @Property_ID OR @Property_ID = -1) 
 						and Warehouse_ID = @Warehouse_id
 						Group by Item_ID,Warehouse_ID

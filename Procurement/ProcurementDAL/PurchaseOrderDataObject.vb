@@ -97,6 +97,26 @@ Public Class PurchaseOrderDataObject
 
     End Function
 
+    Public Function GetPOEmailPdfReport(ByVal Transaction_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID
+            rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_GET_REPORT", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
     Public Function GetCheckSameDepartments(ByVal Transaction_ID As String, ByVal Department_ID As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
@@ -455,6 +475,28 @@ Public Class PurchaseOrderDataObject
         End Try
     End Function
 
+    Public Function UpdateDraftRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_PURCHASE_ORDER_MASTER_UPDATE_DRAFT", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
     Public Function UpdateStatusForCancelPO(ByVal params As ArrayList) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
@@ -533,6 +575,22 @@ Public Class PurchaseOrderDataObject
         End Try
     End Function
 
+    Public Function GetPOSpecialPaymentTermDetailData(ByVal POID As Integer) As Result
+        Dim rst As Result = New Result
+        Dim param As ArrayList = New ArrayList
+        Dim paramValues As ArrayList = New ArrayList
+        Try
+            param.Add("@PO_ID")
+            paramValues.Add(POID)
+            rst = objDataBase.FillDataSet("SP_GET_PO_SPECIAL_PAYMENT_TERMS_DETAIL", param, paramValues)
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+
+    End Function
 
     Public Function GetPOData(ByVal Transaction_ID As String, ByVal User_name As String) As Result
         Dim rst As New Result

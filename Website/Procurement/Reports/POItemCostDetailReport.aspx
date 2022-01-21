@@ -154,7 +154,7 @@
                     <div class="bigscroll">
                         <asp:UpdatePanel ID="UpdatePanel17" runat="server">
                             <ContentTemplate>
-                                <asp:GridView ID="gvList" runat="server" Width="100%"
+                                <asp:GridView ID="gvList" runat="server" SkinID="WithOutPaging" Width="100%"
                                     DataKeyNames="Transaction_ID"
                                     AutoGenerateColumns="False" EmptyDataText="No Data Found!" ShowFooter="true">
                                     <Columns>

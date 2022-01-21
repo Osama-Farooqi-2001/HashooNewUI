@@ -1436,13 +1436,16 @@
                                 <td align="center" colspan="2">
                                     <asp:UpdatePanel ID="UpdatePanel36" runat="server">
                                         <ContentTemplate>
-                                            <div id="Display" style="display: inline-block">
+                                            <div id="Display" runat="server" style="display: inline-block">
                                                 <asp:Button ID="btnSubmit" runat="server" CssClass="button" CausesValidation="true" EnableViewState="false" Text="Save" ValidationGroup="Save" OnClientClick="SelectedValuesDisabale()" OnClick="btnSubmit_Click"></asp:Button>
+                                                <asp:Button ID="btnSaveasDraft" runat="server" CssClass="button" CausesValidation="true" EnableViewState="false" Text="Save as Draft" ValidationGroup="Save" OnClientClick="SelectedValuesDisabale()" OnClick="btnSaveasDraft_Click"></asp:Button>
                                             </div>
-                                            <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                            <div id="DisplayApprovalButtons" runat="server" style="display: inline-block">
+                                                <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
 
-                                            <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="SelectedApprovalSequence('Disapprove')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
-                                            <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                                <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="SelectedApprovalSequence('Disapprove')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                                <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                            </div>
                                         </ContentTemplate>
                                     </asp:UpdatePanel>
                                 </td>

@@ -233,6 +233,10 @@
                 </tr>
 
                 <tr>
+
+                    <td></td>
+                    <td></td>
+
                     <td class="tdRight">
                         <asp:Label ID="lblLock" runat="server" Text="Account Locked"></asp:Label>
                         &nbsp;</td>
@@ -242,11 +246,15 @@
                         <asp:CheckBox ID="chkLockedOut" runat="server" CssClass="checkbox" TabIndex="20" />
                     </td>
 
+
+
+                </tr>
+                <tr>
+                    <td></td>
+                    <td></td>
                     <td class="tdRight">
                         <asp:Label ID="lblhod" runat="server" Text="Head of Department"></asp:Label>
                         &nbsp;</td>
-
-
                     <td class="tdLeft">
                         <asp:CheckBox ID="chkhod" runat="server" CssClass="checkbox" TabIndex="20" />
                     </td>

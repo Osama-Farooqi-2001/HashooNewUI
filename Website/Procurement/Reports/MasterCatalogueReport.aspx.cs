@@ -619,6 +619,19 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
         HttpContext.Current.Session["Items"] = rst.ResultSet.Tables[1];
     }
 
+    //protected void rptMCParentReport_ItemDataBound(object sender, RepeaterItemEventArgs e)
+    //{
+    //    if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
+    //    {
+    //        string hdnMCID = (e.Item.FindControl("hdnMCID") as HiddenField).Value;
+    //        Repeater rptr_MC_ChildReport = e.Item.FindControl("rptr_MC_ChildReport") as Repeater;
+    //        Result rstChildReport = BPO_BAL.GetChildData(hdnMCID);
+
+    //        rptr_MC_ChildReport.DataSource = rstChildReport.ResultSet.Tables[0];
+    //        rptr_MC_ChildReport.DataBind();
+    //    }
+    //}
+
     #endregion
 
     #region "WebServices"
@@ -760,4 +773,5 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
     }
 
     #endregion
+
 }

@@ -758,6 +758,12 @@ Partial Class WebInventory_mrr
                     End If
                 Next
 
+                Dim dtCheckItems As DataTable = CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable)
+                If (((dtCheckItems).Rows(0)("Item_ID").ToString() = Nothing) Or String.IsNullOrEmpty((dtCheckItems).Rows(0)("Item_ID").ToString())) Then
+                    lblerror.Text = "Please add an item to continue."
+                    Return
+                End If
+
                 _MRDate = txtMRDate.Text.Split("/")
                 _MRDate(0) = _MRDate(2) & "-" & _MRDate(1) & "-" & _MRDate(0)
                 Dim button = DirectCast(sender, Button)
@@ -938,7 +944,7 @@ Partial Class WebInventory_mrr
                             End If
 
                             If rst.IsSuccessful Then
-                                RemoveSession()                                
+                                RemoveSession()
                                 ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Issue Request ID: " + txtTransactionID.Text + " has been saved successfully'); window.location.reload()", True)
                             End If
                         Else

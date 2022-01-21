@@ -107,7 +107,7 @@ public partial class FinancialIntegration_SetupPurchConsumJVPosting : System.Web
 
             if (rst1.ResultSet.Tables[0].Rows.Count > 0)
             {
-                lblError.Text = "Note: Receipts/Issuances are pending. Receipt Note ID: " + rst1.ResultSet.Tables[0].Rows[0][0].ToString() + " - Issue Note ID: " + rst1.ResultSet.Tables[0].Rows[1][0].ToString() + "";
+                lblError.Text = "Note: Receipts/Issuances are pending.";
                 btnPostedinGL.Visible = false;
                 btnUnpostinGL.Visible = false;
                 return;

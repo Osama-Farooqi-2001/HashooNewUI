@@ -784,10 +784,21 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 this.gvForwardSummary.DataSource = rst.ResultSet.Tables[4];
                 this.gvForwardSummary.DataBind();
 
-                if (rst.ResultSet.Tables[9].Rows.Count > 0)
+                if (chkbx_Distributor.Checked)
                 {
-                    this.gvBPOParentRefDetail.DataSource = rst.ResultSet.Tables[9];
-                    this.gvBPOParentRefDetail.DataBind();
+                    if (rst.ResultSet.Tables[10].Rows.Count > 0)
+                    {
+                        this.gvBPOParentRefDetail.DataSource = rst.ResultSet.Tables[10];
+                        this.gvBPOParentRefDetail.DataBind();
+                    }
+                }
+                else if (!chkbx_Distributor.Checked)
+                {
+                    if (rst.ResultSet.Tables[9].Rows.Count > 0)
+                    {
+                        this.gvBPOParentRefDetail.DataSource = rst.ResultSet.Tables[9];
+                        this.gvBPOParentRefDetail.DataBind();
+                    }
                 }
 
                 bltotalprice.Text = rst.ResultSet.Tables[1].Rows[0]["GrandTotal"].ToString();
@@ -3484,8 +3495,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             HttpContext.Current.Session["Item_Detail"] = string.Empty;
             HttpContext.Current.Session["Item_Popup_Detail"] = string.Empty;
             gvBPOItemDetail.ShowFooter = false;
-            gvSpecialTerms.ShowFooter = false;
-            gvSpecialTerms.FooterRow.Visible = false;
+            //gvSpecialTerms.ShowFooter = false;
+            //gvSpecialTerms.FooterRow.Visible = false;
             gvBPOItemDetail.FooterRow.Visible = false;
         }
         chkbx_Distributor.Checked = false;
