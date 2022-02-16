@@ -308,6 +308,7 @@
                     <tr>
                         <td style="padding-left: 270px;">
                             <asp:HiddenField ID="hdnStoreReturnItem" runat="server" />
+                            <asp:HiddenField ID="hdnIssueNoteDetailID" runat="server" />
                             <asp:HiddenField ID="hdnStockItem" runat="server" />
                             <asp:HiddenField ID="hdnSerialized" runat="server" />
                             <asp:Label ID="lblSearchArticle" Style="padding-left: 20px; padding-right: 8px;" runat="server" Text="Search Article"></asp:Label>
@@ -1570,15 +1571,16 @@
 
 
         function SelectedStoreReturnItemCode(source, eventArgs) {
-
+            debugger;
             var evalue = eventArgs.get_value();
             var DepCode = document.getElementById('<% = hdnStoreReturnItem.ClientID%>');
+            
             DepCode.value = evalue;
 
             var name = source._element.value.split(' | ');
             $("#hdnStoreReturnItem").val(name[0].trim());
-            DepCode.value = name[0].trim();
-            console.log(DepCode);
+            $("#<%=hdnIssueNoteDetailID.ClientID%>").val(name[2].trim())
+            DepCode.value = name[0].trim();            
             source._element.value = name[1].trim();
         }
 

@@ -1010,7 +1010,7 @@ Public Class Issue_Detail
         End Try
     End Function
 
-    Public Function GenerateIssueNotePurchaseTransfer(ByVal Issue_Date As DateTime, ByVal Document_ID As Integer, ByVal Make_ID As String, ByVal Issue_ID As Integer, ByVal Warehouse_ID As Integer, ByVal Item_ID As String, ByVal issueQuantity As Decimal, ByVal IssueUnitPrice As Decimal, ByVal GenerateTransaction_ID As String, ByVal Expense_Type_ID As Integer, ByVal ReceiptID As String) As Result
+    Public Function GenerateIssueNotePurchaseTransfer(ByVal Issue_Date As DateTime, ByVal Document_ID As Integer, ByVal Make_ID As String, ByVal Issue_ID As Integer, ByVal Warehouse_ID As Integer, ByVal Item_ID As String, ByVal issueQuantity As Decimal, ByVal IssueUnitPrice As Decimal, ByVal GenerateTransaction_ID As String, ByVal Expense_Type_ID As Integer, ByVal ReceiptID As String, ByVal Receipt_Item_Detail_ID As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
@@ -1025,6 +1025,7 @@ Public Class Issue_Detail
             objCommand.Parameters.Add("@TransactionID", SqlDbType.NVarChar).Value = GenerateTransaction_ID
             objCommand.Parameters.Add("@Expenditure_Type_ID", SqlDbType.Int).Value = Expense_Type_ID
             objCommand.Parameters.Add("@ReceiptID", SqlDbType.NVarChar).Value = ReceiptID
+            objCommand.Parameters.Add("@Receipt_Item_ID", SqlDbType.Int).Value = Receipt_Item_Detail_ID
             objCommand.Parameters.Add("@OutPut", SqlDbType.NVarChar, 100)
             objCommand.Parameters("@OutPut").Direction = ParameterDirection.Output
             rst = objDataBase.ExecuteScalar("SP_PURCHASE_RETURN_ISSUE_NOTE_INSERT", objCommand, False)
@@ -1734,7 +1735,7 @@ Public Class Issue_Detail
         End Try
     End Function
 
-    Public Function GetIssuanceDetailPurchaseReturnbyItemID(ByVal Item_ID As String, ByVal WareHouse_ID As Integer, ByVal Issue_Date As DateTime, ByVal Employee_ID As Integer, ByVal RecevingID As String) As Result
+    Public Function GetIssuanceDetailPurchaseReturnbyItemID(ByVal Item_ID As String, ByVal WareHouse_ID As Integer, ByVal Issue_Date As DateTime, ByVal Employee_ID As Integer, ByVal RecevingID As String, ByVal ReceiptItemDetailID As Integer) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Dim param As New ArrayList
@@ -1754,6 +1755,8 @@ Public Class Issue_Detail
             param.Add("@ReceiptID")
             paramValues.Add(RecevingID)
 
+            param.Add("@Receipt_Item_Detail_ID")
+            paramValues.Add(ReceiptItemDetailID)
 
             rst = objDataBase.FillResultDataSet("SP_GET_ITEM_AS_PER_PURCHASE_RETURN_ISSUANCE_BY_ITEM_ID", param, paramValues)
             Return rst

@@ -230,8 +230,17 @@
                     <td class="tdLeft">
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" OnCheckedChanged="ChkShowArticles_CheckedChanged" AutoPostBack="true" runat="server" />
                     </td>
-                    <td></td>
-                    <td></td>
+
+                    <td class="tdRight">Checked By
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlCheckedBy" runat="server">
+                            <asp:ListItem Text="All" Value="-1"></asp:ListItem>
+                            <asp:ListItem Text="Checked" Value="1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Un-Checked" Value="0"></asp:ListItem>
+                        </asp:DropDownList>
+                    </td>
+
                     <td></td>
                     <td></td>
                     <td class="tdRight">To Date <span class="error">*  </span>
@@ -291,6 +300,10 @@
                         <asp:BoundField DataField="Difference_Time" HeaderText="Time Difference"></asp:BoundField>
                         <asp:BoundField DataField="Delivery_Status" HeaderText="Delivery Status" DataFormatString="{0:hh:mm}"></asp:BoundField>                        
                         <asp:BoundField DataField="Prepared_BY" HeaderText="Prepared By"></asp:BoundField>
+                        
+                        <asp:BoundField DataField="Checked_By" HeaderText="Checked By"></asp:BoundField>
+                        <asp:BoundField DataField="Checked_Date" HeaderText="Checked Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>
+
                         <asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
                         <asp:BoundField DataField="Warehouse_Name" HeaderText="Store"></asp:BoundField>
                         <asp:BoundField DataField="Item_ID" HeaderText="Article ID"></asp:BoundField>

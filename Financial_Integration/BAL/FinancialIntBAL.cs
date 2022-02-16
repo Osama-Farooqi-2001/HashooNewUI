@@ -33,8 +33,6 @@ namespace Financial_Integration.BAL
             return FID.GetReceiptConsumtionchcking(User_ID, fromDate, toDate);
         }
 
-
-
         public Result GetCategoryData(Int64 Root_Category_ID)
         {
             return FID.GetCategoryData(Root_Category_ID);
@@ -168,9 +166,9 @@ namespace Financial_Integration.BAL
 
         #region Setup Purchase / Consumption JV Posting
 
-        public Result GetGridPurchaseConsumtionPostingRootData(int Branchid, string frmdate, string todate)
+        public Result GetGridPurchaseConsumtionPostingRootData(int Branchid, string frmdate, string todate, int Supplier_ID)
         {
-            return FID.GetGridPurchaseConsumtionPostingRootData(Branchid, frmdate, todate);
+            return FID.GetGridPurchaseConsumtionPostingRootData(Branchid, frmdate, todate, Supplier_ID);
         }
 
 

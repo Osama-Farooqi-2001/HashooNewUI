@@ -462,6 +462,7 @@
                         <td style="padding-left: 73px;">
 
                             <asp:HiddenField ID="hdnItemPRSearch" runat="server" />
+                            <asp:HiddenField ID="hdnReceiptItemDetailID" runat="server" />
                             <asp:HiddenField ID="hdnPreviousQty" runat="server"/>
                             <asp:Label ID="lblAddPRItem" Visible="false" Style="padding-left: 27px; padding-right: 8px;" runat="server" Text="Search Item"></asp:Label><span id="Span1" visible="false" runat="server" class="error">*</span>
 
@@ -1231,9 +1232,11 @@
 
         function SelectedItemPRCode(source, eventArgs) {
 
-            var evalue = eventArgs.get_value();
+            var name = source._element.value.split(' | ');
 
-            $("#<%=hdnItemPRSearch.ClientID%>").val(evalue)
+            $("#<%=txtItemPRSearch.ClientID%>").val(name[1].trim())
+            $("#<%=hdnItemPRSearch.ClientID%>").val(name[0].trim())
+            $("#<%=hdnReceiptItemDetailID.ClientID%>").val(name[2].trim())
 
         }
 

@@ -206,7 +206,7 @@ public partial class IssueNotetReport : System.Web.UI.Page
         try
         {
             string sDate, eDate, IssueID, IRID, Store, Item, IssueTo = string.Empty;
-            int showItems,ByMajorGroup = 0;
+            int showItems = 0;
 
             //Session["startRowIndex"] = ViewState["startRowIndex"];
             //Session["currentPageNumber"] = ViewState["currentPageNumber"];
@@ -256,11 +256,11 @@ public partial class IssueNotetReport : System.Web.UI.Page
             Item = string.IsNullOrEmpty(txtItemID.Text) ? "-1" : hdnItemID.Value.Trim();
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
-            ByMajorGroup = chk_MajorGroup.Checked == true ? 1 : 0;
-
+            
+            
             IssueTo = string.IsNullOrEmpty(txtIssueTo.Text) ? "-1" : hdnIssueTo.Value;
 
-            Result rst = CBO.GetIssueNoteReport(ddlProperty.SelectedValue, IssueID, ddlOriginType.SelectedValue, txtSerialNo.Text, ddlStore.SelectedValue, ddlRootCategoryID.SelectedValue, Item, IRID, sDate, eDate, 0, showItems, IssueTo, ddlSegement.SelectedValue, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlPost.SelectedValue, ddlActive.SelectedValue, ddlMajorGroupCategory.SelectedValue, ddlIDSPosted.SelectedValue, ByMajorGroup);
+            Result rst = CBO.GetIssueNoteReport(ddlProperty.SelectedValue, IssueID, ddlOriginType.SelectedValue, txtSerialNo.Text, ddlStore.SelectedValue, ddlRootCategoryID.SelectedValue, Item, IRID, sDate, eDate, 0, showItems, IssueTo, ddlSegement.SelectedValue, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlPost.SelectedValue, ddlActive.SelectedValue, ddlMajorGroupCategory.SelectedValue, ddlIDSPosted.SelectedValue, Convert.ToInt32(ddlCheckedBy.SelectedValue));
 
             if ((bool)rst.IsSuccessful)
             {
@@ -396,7 +396,7 @@ public partial class IssueNotetReport : System.Web.UI.Page
         try
         {
             string sDate, eDate, IssueID, IRID, Store, Item, IssueTo = string.Empty;
-            int showItems, ByMajorGroup = 0;
+            int showItems = 0;
 
             if ((this.txtFromDate.Text.Trim() != String.Empty))
             {
@@ -444,11 +444,9 @@ public partial class IssueNotetReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            ByMajorGroup = chk_MajorGroup.Checked == true ? 1 : 0;
-
             IssueTo = string.IsNullOrEmpty(txtIssueTo.Text) ? "-1" : hdnIssueTo.Value;
 
-            Result rst = CBO.GetIssueNoteReportExcel(ddlProperty.SelectedValue, IssueID, ddlOriginType.SelectedValue, txtSerialNo.Text, ddlStore.SelectedValue, ddlRootCategoryID.SelectedValue, Item, IRID, sDate, eDate, showItems, IssueTo, ddlSegement.SelectedValue, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlPost.SelectedValue, ddlActive.SelectedValue, ddlMajorGroupCategory.SelectedValue, ddlIDSPosted.SelectedValue, ByMajorGroup);
+            Result rst = CBO.GetIssueNoteReportExcel(ddlProperty.SelectedValue, IssueID, ddlOriginType.SelectedValue, txtSerialNo.Text, ddlStore.SelectedValue, ddlRootCategoryID.SelectedValue, Item, IRID, sDate, eDate, showItems, IssueTo, ddlSegement.SelectedValue, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlPost.SelectedValue, ddlActive.SelectedValue, ddlMajorGroupCategory.SelectedValue, ddlIDSPosted.SelectedValue, Convert.ToInt32(ddlCheckedBy.SelectedValue));
 
             if ((bool)rst.IsSuccessful)
             {

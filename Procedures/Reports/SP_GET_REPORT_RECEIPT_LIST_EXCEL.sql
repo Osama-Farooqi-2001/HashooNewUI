@@ -30,7 +30,7 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_RECEIPT_LIST_EXCEL]
 ,		@Post				NVARCHAR(20)
 ,		@Status				NVARCHAR(5)
 ,		@IDsPosted			NVARCHAR(5)
-
+,		@Checked			INT
 AS 
 
 BEGIN
@@ -124,6 +124,8 @@ BEGIN
 									    ELSE 'Time Breach' END AS 'Delivery Status'
 								 ,      FORMAT(rm.Make_Date, 'dd/MM/yyyy') AS [Prepared Date]
 								 ,		sepm.User_ID AS [Prepared By]
+								 ,		RM.Checked_By AS [Checked By]
+								 ,		RM.Checked_Date AS [Checked Date]
 								 ,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Sent To]
 								 ,      swm.Warehouse_Name [Store]
 								 ,      inv.Item_ID AS [Article ID]
@@ -196,6 +198,7 @@ BEGIN
 																	 WHEN @Receipt_Type = '43' THEN 'Store Transfer'
 																	 WHEN @Receipt_Type = '56' THEN 'Department Transfer' END OR @Receipt_Type = '-1')
 										AND (RM.Warehouse_ID = @Store_ID OR @Store_ID = '-1')
+										AND (CAST(ISNULL(RM.Checked_Date,0) AS INT) = @Checked OR @Checked = -1)
 										AND (RM.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
 										AND (RM.Origin_ID = CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
 																	   WHERE Name = @Origin)
@@ -319,6 +322,8 @@ BEGIN
 									    THEN ''
 									    ELSE 'Time Breach' END AS 'Delivery Status'
 								 ,		sepm.User_ID AS [Prepared By]
+								 ,		RM.Checked_By AS [Checked By]
+								 ,		RM.Checked_Date AS [Checked Date]
 								 ,     (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Sent To]
 								 ,      swm.Warehouse_Name [Store]
 								 ,      ''  AS [Article ID]
@@ -390,6 +395,7 @@ BEGIN
 										WHERE 1=1
 						and rm.DocumentTR_ID <> 'Store Return'
 										AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')
+										AND (CAST(ISNULL(RM.Checked_Date,0) AS INT) = @Checked OR @Checked = -1)
 										AND (rm.Transaction_ID LIKE '%' + @Receipt_ID + '%' OR  @Receipt_ID = '-1')
 										AND (CAST(ISNULL(rm.Is_Active,0) AS NVARCHAR) = @Status OR @Status = '-1')
 										AND (CAST(ISNULL(rm.Is_IDs_Posted,0) AS NVARCHAR) = @IDsPosted OR @IDsPosted = '-1')

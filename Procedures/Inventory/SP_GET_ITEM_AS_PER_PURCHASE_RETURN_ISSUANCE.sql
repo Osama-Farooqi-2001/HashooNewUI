@@ -108,7 +108,7 @@ BEGIN
 		,		Name AS Item_Name
 		,		INV.Measurement_Type
 		,		INV.Name + ' - ' + CONVERT(NVARCHAR(200), ISNULL(GFYD.Balance_Quantity,0)) AS Item_Detail
-         
+        ,		rd.ID AS Receipt_Item_Detail_ID 
 		FROM RECEIPT_MASTER rm
 		INNER JOIN RECEIPT_DETAIL rd ON rm.Receipt_Master_ID=  rd.Receipt_Master_ID
 		LEFT JOIN GetFinancialYearQuantityData GFYD ON GFYD.Item_ID = rd.Item_ID
@@ -118,7 +118,7 @@ BEGIN
 		WHERE 1=1	
 		AND rm.Branch_ID  = @Property_ID
 		AND rm.Transaction_ID= @ReceiptTransactionID
-
+		--AND (ISNULL(GFYD.Balance_Quantity,0) + ISNULL(cbq.Receive_Quantity,0)) - ISNULL(cbq.Issue_Quantity,0) > 0
 
 		SELECT 
 		Warehouse_ID
