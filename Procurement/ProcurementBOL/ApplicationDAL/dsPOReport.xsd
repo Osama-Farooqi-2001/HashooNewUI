@@ -2,13 +2,14 @@
 <xs:schema id="dsPOReport" targetNamespace="http://tempuri.org/dsPOReport.xsd" xmlns:mstns="http://tempuri.org/dsPOReport.xsd" xmlns="http://tempuri.org/dsPOReport.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
   <xs:annotation>
     <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
-      <DataSource DefaultConnectionIndex="4" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="5" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
         <Connections>
           <Connection AppSettingsObjectName="MySettings" AppSettingsPropertyName="ProcurementConnectionString" IsAppSettingsProperty="true" Modifier="Assembly" Name="ProcurementConnectionString (MySettings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.Procurement.ProcurementBOL.My.MySettings.GlobalReference.Default.ERPConnectionString" Provider="System.Data.SqlClient" />
           <Connection AppSettingsObjectName="MySettings" AppSettingsPropertyName="ERPConnectionString" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="ERPConnectionString (MySettings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.Procurement.ProcurementBOL.My.MySettings.GlobalReference.Default.ERPConnectionString" Provider="System.Data.SqlClient" />
           <Connection AppSettingsObjectName="MySettings" AppSettingsPropertyName="UBL_ERPConnectionString" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="UBL_ERPConnectionString (MySettings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.Procurement.ProcurementBOL.My.MySettings.GlobalReference.Default.UBL_ERPConnectionString" Provider="System.Data.SqlClient" />
           <Connection AppSettingsObjectName="MySettings" AppSettingsPropertyName="UBL_ERPConnectionString1" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="UBL_ERPConnectionString1 (MySettings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.Procurement.ProcurementBOL.My.MySettings.GlobalReference.Default.UBL_ERPConnectionString1" Provider="System.Data.SqlClient" />
           <Connection AppSettingsObjectName="MySettings" AppSettingsPropertyName="ERPMembershipConnectionString" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="ERPMembershipConnectionString (MySettings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.Procurement.ProcurementBOL.My.MySettings.GlobalReference.Default.ERPMembershipConnectionString" Provider="System.Data.SqlClient" />
+          <Connection AppSettingsObjectName="MySettings" AppSettingsPropertyName="ZPC" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="ZPC (MySettings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.Procurement.ProcurementBOL.My.MySettings.GlobalReference.Default.ZPC" Provider="System.Data.SqlClient" />
         </Connections>
         <Tables>
           <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTTableAdapter" GeneratorDataComponentClassName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTTableAdapter" Name="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT" UserDataComponentName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTTableAdapter">
@@ -157,13 +158,13 @@
           </TableAdapter>
           <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="SP_PURCHASE_ORDER_MASTER_GET_REPORTTableAdapter" GeneratorDataComponentClassName="SP_PURCHASE_ORDER_MASTER_GET_REPORTTableAdapter" Name="SP_PURCHASE_ORDER_MASTER_GET_REPORT" UserDataComponentName="SP_PURCHASE_ORDER_MASTER_GET_REPORTTableAdapter">
             <MainSource>
-              <DbSource ConnectionRef="ERPConnectionString (MySettings)" DbObjectName="PSL.dbo.SP_PURCHASE_ORDER_MASTER_GET_REPORT" DbObjectType="StoredProcedure" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="false" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="true" UserGetMethodName="GetData" UserSourceName="Fill">
+              <DbSource ConnectionRef="ZPC (MySettings)" DbObjectName="PSL.dbo.SP_PURCHASE_ORDER_MASTER_GET_REPORT" DbObjectType="StoredProcedure" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="false" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="false" UserGetMethodName="GetData" UserSourceName="Fill">
                 <SelectCommand>
                   <DbCommand CommandType="StoredProcedure" ModifiedByUser="false">
                     <CommandText>dbo.SP_PURCHASE_ORDER_MASTER_GET_REPORT</CommandText>
                     <Parameters>
                       <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="int" DbType="Int32" Direction="ReturnValue" ParameterName="@RETURN_VALUE" Precision="10" ProviderType="Int" Scale="0" Size="4" SourceColumnNullMapping="false" SourceVersion="Current" />
-                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="varchar" DbType="AnsiString" Direction="Input" ParameterName="@Transaction_ID" Precision="0" ProviderType="VarChar" Scale="0" Size="20" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="varchar" DbType="AnsiString" Direction="Input" ParameterName="@Transaction_ID" Precision="0" ProviderType="VarChar" Scale="0" Size="30" SourceColumnNullMapping="false" SourceVersion="Current" />
                     </Parameters>
                   </DbCommand>
                 </SelectCommand>
@@ -228,6 +229,32 @@
               <Mapping SourceColumn="CompanySalesTax" DataSetColumn="CompanySalesTax" />
               <Mapping SourceColumn="CompanyNTNO" DataSetColumn="CompanyNTNO" />
               <Mapping SourceColumn="POSTATUS" DataSetColumn="POSTATUS" />
+              <Mapping SourceColumn="DeliveryTerms" DataSetColumn="DeliveryTerms" />
+              <Mapping SourceColumn="CompetitiveBidding" DataSetColumn="CompetitiveBidding" />
+              <Mapping SourceColumn="PaymentTerms" DataSetColumn="PaymentTerms" />
+              <Mapping SourceColumn="RFQType_Name" DataSetColumn="RFQType_Name" />
+              <Mapping SourceColumn="RFQ_Date" DataSetColumn="RFQ_Date" />
+              <Mapping SourceColumn="RFQNo" DataSetColumn="RFQNo" />
+            </Mappings>
+            <Sources />
+          </TableAdapter>
+          <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTTableAdapter" GeneratorDataComponentClassName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTTableAdapter" Name="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT" UserDataComponentName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTTableAdapter">
+            <MainSource>
+              <DbSource ConnectionRef="ZPC (MySettings)" DbObjectName="PSL.dbo.SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT" DbObjectType="StoredProcedure" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="false" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="false" UserGetMethodName="GetData" UserSourceName="Fill">
+                <SelectCommand>
+                  <DbCommand CommandType="StoredProcedure" ModifiedByUser="false">
+                    <CommandText>dbo.SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT</CommandText>
+                    <Parameters>
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="int" DbType="Int32" Direction="ReturnValue" ParameterName="@RETURN_VALUE" Precision="10" ProviderType="Int" Scale="0" Size="4" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="nvarchar" DbType="String" Direction="Input" ParameterName="@Transaction_ID" Precision="0" ProviderType="NVarChar" Scale="0" Size="30" SourceColumnNullMapping="false" SourceVersion="Current" />
+                    </Parameters>
+                  </DbCommand>
+                </SelectCommand>
+              </DbSource>
+            </MainSource>
+            <Mappings>
+              <Mapping SourceColumn="Special_Terms" DataSetColumn="Special_Terms" />
+              <Mapping SourceColumn="PO_ID" DataSetColumn="PO_ID" />
             </Mappings>
             <Sources />
           </TableAdapter>
@@ -239,7 +266,7 @@
   <xs:element name="dsPOReport" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:Generator_DataSetName="dsPOReport" msprop:Generator_UserDSName="dsPOReport">
     <xs:complexType>
       <xs:choice minOccurs="0" maxOccurs="unbounded">
-        <xs:element name="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChanged" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowDeleted" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRow" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChangeEvent">
+        <xs:element name="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowDeleted" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRow">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="SNO" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnSNO" msprop:Generator_ColumnPropNameInRow="SNO" msprop:Generator_ColumnPropNameInTable="SNOColumn" msprop:Generator_UserColumnName="SNO" type="xs:long" minOccurs="0" />
@@ -282,7 +309,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowDeleted" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRow">
+        <xs:element name="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChanged" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowDeleted" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRow" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChangeEvent">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="SNO" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnSNO" msprop:Generator_ColumnPropNameInRow="SNO" msprop:Generator_ColumnPropNameInTable="SNOColumn" msprop:Generator_UserColumnName="SNO" type="xs:long" minOccurs="0" />
@@ -357,7 +384,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowDeleted" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRow">
+        <xs:element name="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChanged" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowDeleted" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRow" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChangeEvent">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Purchase_Order_ID" msprop:Generator_ColumnVarNameInTable="columnPurchase_Order_ID" msprop:Generator_ColumnPropNameInRow="Purchase_Order_ID" msprop:Generator_ColumnPropNameInTable="Purchase_Order_IDColumn" msprop:Generator_UserColumnName="Purchase_Order_ID" type="xs:long" />
@@ -374,7 +401,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChanged" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowDeleted" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRow" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChangeEvent">
+        <xs:element name="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowDeleted" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRow">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="PO_Source_Detail_ID" msdata:ReadOnly="true" msdata:AutoIncrement="true" msdata:AutoIncrementSeed="-1" msdata:AutoIncrementStep="-1" msprop:Generator_ColumnVarNameInTable="columnPO_Source_Detail_ID" msprop:Generator_ColumnPropNameInRow="PO_Source_Detail_ID" msprop:Generator_ColumnPropNameInTable="PO_Source_Detail_IDColumn" msprop:Generator_UserColumnName="PO_Source_Detail_ID" type="xs:long" />
@@ -431,14 +458,14 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="BuyeLogo" msprop:Generator_TableClassName="BuyeLogoDataTable" msprop:Generator_TableVarName="tableBuyeLogo" msprop:Generator_RowChangedName="BuyeLogoRowChanged" msprop:Generator_TablePropName="BuyeLogo" msprop:Generator_RowDeletingName="BuyeLogoRowDeleting" msprop:Generator_RowChangingName="BuyeLogoRowChanging" msprop:Generator_RowEvHandlerName="BuyeLogoRowChangeEventHandler" msprop:Generator_RowDeletedName="BuyeLogoRowDeleted" msprop:Generator_RowClassName="BuyeLogoRow" msprop:Generator_UserTableName="BuyeLogo" msprop:Generator_RowEvArgName="BuyeLogoRowChangeEvent">
+        <xs:element name="BuyeLogo" msprop:Generator_TableClassName="BuyeLogoDataTable" msprop:Generator_TableVarName="tableBuyeLogo" msprop:Generator_TablePropName="BuyeLogo" msprop:Generator_RowDeletingName="BuyeLogoRowDeleting" msprop:Generator_RowChangingName="BuyeLogoRowChanging" msprop:Generator_RowEvHandlerName="BuyeLogoRowChangeEventHandler" msprop:Generator_RowDeletedName="BuyeLogoRowDeleted" msprop:Generator_UserTableName="BuyeLogo" msprop:Generator_RowChangedName="BuyeLogoRowChanged" msprop:Generator_RowEvArgName="BuyeLogoRowChangeEvent" msprop:Generator_RowClassName="BuyeLogoRow">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Logo1" msprop:Generator_ColumnVarNameInTable="columnLogo1" msprop:Generator_ColumnPropNameInRow="Logo1" msprop:Generator_ColumnPropNameInTable="Logo1Column" msprop:Generator_UserColumnName="Logo1" type="xs:base64Binary" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChanged" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowDeleted" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRow" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChangeEvent">
+        <xs:element name="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowDeleted" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRow">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Transaction_ID" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnTransaction_ID" msprop:Generator_ColumnPropNameInRow="Transaction_ID" msprop:Generator_ColumnPropNameInTable="Transaction_IDColumn" msprop:Generator_UserColumnName="Transaction_ID" minOccurs="0">
@@ -460,7 +487,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_PURCHASE_ORDER_MASTER_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_MASTER_GET_REPORT" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_MASTER_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleted" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_MASTER_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRow">
+        <xs:element name="SP_PURCHASE_ORDER_MASTER_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_MASTER_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanged" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_MASTER_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowDeleted" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRow" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_MASTER_GET_REPORT" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Purchase_Order_ID" msdata:ReadOnly="true" msdata:AutoIncrement="true" msdata:AutoIncrementSeed="-1" msdata:AutoIncrementStep="-1" msprop:Generator_ColumnVarNameInTable="columnPurchase_Order_ID" msprop:Generator_ColumnPropNameInRow="Purchase_Order_ID" msprop:Generator_ColumnPropNameInTable="Purchase_Order_IDColumn" msprop:Generator_UserColumnName="Purchase_Order_ID" type="xs:long" />
@@ -773,6 +800,56 @@
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
+              <xs:element name="DeliveryTerms" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnDeliveryTerms" msprop:Generator_ColumnPropNameInRow="DeliveryTerms" msprop:Generator_ColumnPropNameInTable="DeliveryTermsColumn" msprop:Generator_UserColumnName="DeliveryTerms" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="553" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="CompetitiveBidding" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnCompetitiveBidding" msprop:Generator_ColumnPropNameInRow="CompetitiveBidding" msprop:Generator_ColumnPropNameInTable="CompetitiveBiddingColumn" msprop:Generator_UserColumnName="CompetitiveBidding" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="553" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="PaymentTerms" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnPaymentTerms" msprop:Generator_ColumnPropNameInRow="PaymentTerms" msprop:Generator_ColumnPropNameInTable="PaymentTermsColumn" msprop:Generator_UserColumnName="PaymentTerms" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="553" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="RFQType_Name" msprop:Generator_ColumnVarNameInTable="columnRFQType_Name" msprop:Generator_ColumnPropNameInRow="RFQType_Name" msprop:Generator_ColumnPropNameInTable="RFQType_NameColumn" msprop:Generator_UserColumnName="RFQType_Name" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="250" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="RFQ_Date" msprop:Generator_ColumnVarNameInTable="columnRFQ_Date" msprop:Generator_ColumnPropNameInRow="RFQ_Date" msprop:Generator_ColumnPropNameInTable="RFQ_DateColumn" msprop:Generator_UserColumnName="RFQ_Date" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="RFQNo" msprop:Generator_ColumnVarNameInTable="columnRFQNo" msprop:Generator_ColumnPropNameInRow="RFQNo" msprop:Generator_ColumnPropNameInTable="RFQNoColumn" msprop:Generator_UserColumnName="RFQNo" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT" msprop:Generator_TableClassName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTDataTable" msprop:Generator_TableVarName="tableSP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT" msprop:Generator_TablePropName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT" msprop:Generator_RowDeletingName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTRowDeleted" msprop:Generator_UserTableName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT" msprop:Generator_RowChangedName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTRow">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Special_Terms" msprop:Generator_ColumnVarNameInTable="columnSpecial_Terms" msprop:Generator_ColumnPropNameInRow="Special_Terms" msprop:Generator_ColumnPropNameInTable="Special_TermsColumn" msprop:Generator_UserColumnName="Special_Terms" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="4000" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="PO_ID" msprop:Generator_ColumnVarNameInTable="columnPO_ID" msprop:Generator_ColumnPropNameInRow="PO_ID" msprop:Generator_ColumnPropNameInTable="PO_IDColumn" msprop:Generator_UserColumnName="PO_ID" type="xs:int" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>

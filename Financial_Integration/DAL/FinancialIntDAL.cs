@@ -581,7 +581,7 @@ namespace Financial_Integration.DAL
 
 
         #region Setup Purchase Consumption JV Posting
-        public Result GetGridPurchaseConsumtionPostingRootData(int Branchid, string frmdate, string todate)
+        public Result GetGridPurchaseConsumtionPostingRootData(int Branchid, string frmdate, string todate, int Supplier_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -590,6 +590,7 @@ namespace Financial_Integration.DAL
                 objCommand.Parameters.AddWithValue("@Branchid", Branchid);
                 objCommand.Parameters.AddWithValue("@Fromdate", frmdate);
                 objCommand.Parameters.AddWithValue("@Todate", todate);
+                objCommand.Parameters.AddWithValue("@Supplier_ID", Supplier_ID);
                 rst = objDataBase.FillDataSet("SETUP_PURCHASE_CONSUMPTION_JV_POSTING_GET", objCommand);
                 return rst;
             }

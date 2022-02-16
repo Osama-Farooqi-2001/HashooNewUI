@@ -746,7 +746,7 @@ Public Class Receipt_Detail
             rst = objDataBase.FillResultDataSet("SP_AUTO_ISSUANCE_DIRECT_ITEM", param, paramValues)
             Return rst
 
-        
+
         Catch ex As Exception
             rst.IsSuccessful = False
             rst.Message = ex.Message
@@ -960,7 +960,7 @@ Public Class Receipt_Detail
         End Try
     End Function
 
-    Public Function InsertStoreReturnRecord(ByVal Receipt_Date As Date, ByVal DocumentTR_ID As String, ByVal Branch_ID As Integer, ByVal Employee_ID As Integer, ByVal Store_ID As Integer, ByVal Orgin_Type As String, ByVal Orgin_Type_ID As Integer, ByVal dtReceiptSourceDetail As DataTable, ByVal dtAttachmentDetail As DataTable, ByVal Transaction_ID As String) As Result
+    Public Function InsertStoreReturnRecord(ByVal Receipt_Date As Date, ByVal DocumentTR_ID As String, ByVal Branch_ID As Integer, ByVal Employee_ID As Integer, ByVal Store_ID As Integer, ByVal Orgin_Type As String, ByVal Orgin_Type_ID As Integer, ByVal dtReceiptSourceDetail As DataTable, ByVal dtAttachmentDetail As DataTable, ByVal Transaction_ID As String, ByVal IssueNoteDetailID As String) As Result
         Dim RetVal As Result
         Dim params As New ArrayList
         Try
@@ -972,6 +972,7 @@ Public Class Receipt_Detail
             params.Add(New SqlParameter("@Origin_Type", Orgin_Type))
             params.Add(New SqlParameter("@Origin_ID", Orgin_Type_ID))
             params.Add(New SqlParameter("@Transaction_ID", Transaction_ID))
+            params.Add(New SqlParameter("@IssueNoteDetailID", IssueNoteDetailID))
 
             Dim ItemDetail = New SqlParameter("@p_RECEIPT_DETAIL", dtReceiptSourceDetail)
             ItemDetail.SqlDbType = SqlDbType.Structured
@@ -2514,7 +2515,7 @@ Public Class Receipt_Detail
         End Try
     End Function
 
-    Public Function GetIssueNoteReport(ByVal Property_ID As String, ByVal Issue_Note_ID As String, ByVal Required_For As String, ByVal Serial_No As String, ByVal Store_ID As String, ByVal Category_ID As String, ByVal Item_ID As String, ByVal Issue_Request_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal StartRecord As Integer, ByVal ShowItems As Integer, ByVal IssueTo As String, ByVal Segment As String, ByVal Stock As String, ByVal ExpType As String, ByVal post As String, ByVal Status As String, ByVal MajorGroupCategory As String, ByVal IDsPost As String, ByVal ByMajorGroup As Integer) As Result
+    Public Function GetIssueNoteReport(ByVal Property_ID As String, ByVal Issue_Note_ID As String, ByVal Required_For As String, ByVal Serial_No As String, ByVal Store_ID As String, ByVal Category_ID As String, ByVal Item_ID As String, ByVal Issue_Request_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal StartRecord As Integer, ByVal ShowItems As Integer, ByVal IssueTo As String, ByVal Segment As String, ByVal Stock As String, ByVal ExpType As String, ByVal post As String, ByVal Status As String, ByVal MajorGroupCategory As String, ByVal IDsPost As String, ByVal CheckedBy As Integer) As Result
         Dim rst As Result = New Result
         Dim objCommand As SqlCommand = New SqlCommand
         Try
@@ -2537,10 +2538,9 @@ Public Class Receipt_Detail
             objCommand.Parameters.Add("@ExpType", SqlDbType.VarChar).Value = ExpType
             objCommand.Parameters.Add("@Post", SqlDbType.VarChar).Value = post
             objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
-            'objCommand.Parameters.Add("@Checked", SqlDbType.VarChar).Value = Checked
+            objCommand.Parameters.Add("@Checked", SqlDbType.VarChar).Value = CheckedBy
             objCommand.Parameters.Add("@MajorGroupCategory", SqlDbType.VarChar).Value = MajorGroupCategory
             objCommand.Parameters.Add("@IDsPost", SqlDbType.VarChar).Value = IDsPost
-            objCommand.Parameters.Add("@ByMajorGroup", SqlDbType.Bit).Value = ByMajorGroup
             rst = objDataBase.FillDataSet("SP_GET_REPORT_ISSUE_NOTE_LIST", objCommand)
             Return rst
         Catch ex As Exception
@@ -2585,8 +2585,8 @@ Public Class Receipt_Detail
             Return rst
         End Try
     End Function
-    
-    Public Function GetIssueNoteReportExcel(ByVal Property_ID As String, ByVal Issue_Note_ID As String, ByVal Required_For As String, ByVal Serial_No As String, ByVal Store_ID As String, ByVal Category_ID As String, ByVal Item_ID As String, ByVal Issue_Request_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal ShowItems As Integer, ByVal IssueTo As String, ByVal Segment As String, ByVal Stock As String, ByVal ExpType As String, ByVal post As String, ByVal Status As String, ByVal MajorGroupCategory As String, ByVal IDsPost As String, ByVal ByMajorGroup As Integer) As Result
+
+    Public Function GetIssueNoteReportExcel(ByVal Property_ID As String, ByVal Issue_Note_ID As String, ByVal Required_For As String, ByVal Serial_No As String, ByVal Store_ID As String, ByVal Category_ID As String, ByVal Item_ID As String, ByVal Issue_Request_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal ShowItems As Integer, ByVal IssueTo As String, ByVal Segment As String, ByVal Stock As String, ByVal ExpType As String, ByVal post As String, ByVal Status As String, ByVal MajorGroupCategory As String, ByVal IDsPost As String, ByVal CheckedBy As Integer) As Result
         Dim rst As Result = New Result
         Dim objCommand As SqlCommand = New SqlCommand
         Try
@@ -2608,10 +2608,9 @@ Public Class Receipt_Detail
             objCommand.Parameters.Add("@ExpType", SqlDbType.VarChar).Value = ExpType
             objCommand.Parameters.Add("@Post", SqlDbType.VarChar).Value = post
             objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
-            'objCommand.Parameters.Add("@Checked", SqlDbType.VarChar).Value = Checked
+            objCommand.Parameters.Add("@Checked", SqlDbType.VarChar).Value = CheckedBy
             objCommand.Parameters.Add("@MajorGroupCategory", SqlDbType.VarChar).Value = MajorGroupCategory
             objCommand.Parameters.Add("@IDsPost", SqlDbType.VarChar).Value = IDsPost
-            objCommand.Parameters.Add("@ByMajorGroup", SqlDbType.Bit).Value = ByMajorGroup
             rst = objDataBase.FillDataSet("SP_GET_REPORT_ISSUE_NOTE_LIST_EXCEL", objCommand)
             Return rst
         Catch ex As Exception
@@ -2718,7 +2717,7 @@ Public Class Receipt_Detail
         End Try
     End Function
 
-    Public Function GetReceiptReport(ByVal Property_ID As String, ByVal Receipt_ID As String, ByVal Receipt_Type As String, ByVal Inv_Generated As String, ByVal Store_ID As String, ByVal Origin_Type_ID As String, ByVal Origin As String, ByVal Purchase_Order_ID As String, ByVal Root_Category_ID As String, ByVal Item_ID As String, ByVal Serial_No As String, ByVal Last_Approved_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal Pending_Action As String, ByVal StartRecord As Integer, ByVal ShowItems As Integer, ByVal Stock As String, ByVal ExpType As String, ByVal DeliveryStatus As String, ByVal post As String, ByVal Status As String, ByVal IDsPosted As String) As Result
+    Public Function GetReceiptReport(ByVal Property_ID As String, ByVal Receipt_ID As String, ByVal Receipt_Type As String, ByVal Inv_Generated As String, ByVal Store_ID As String, ByVal Origin_Type_ID As String, ByVal Origin As String, ByVal Purchase_Order_ID As String, ByVal Root_Category_ID As String, ByVal Item_ID As String, ByVal Serial_No As String, ByVal Last_Approved_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal Pending_Action As String, ByVal StartRecord As Integer, ByVal ShowItems As Integer, ByVal Stock As String, ByVal ExpType As String, ByVal DeliveryStatus As String, ByVal post As String, ByVal Status As String, ByVal IDsPosted As String, ByVal CheckedBy As Integer) As Result
         Dim rst As Result = New Result
         Dim objCommand As SqlCommand = New SqlCommand
         Try
@@ -2745,6 +2744,7 @@ Public Class Receipt_Detail
             objCommand.Parameters.Add("@Post", SqlDbType.VarChar).Value = post
             objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = Status
             objCommand.Parameters.Add("@IDsPosted", SqlDbType.NVarChar).Value = IDsPosted
+            objCommand.Parameters.Add("@Checked", SqlDbType.Int).Value = CheckedBy
             rst = objDataBase.FillDataSet("SP_GET_REPORT_RECEIPT_LIST", objCommand)
             Return rst
         Catch ex As Exception
@@ -2790,7 +2790,7 @@ Public Class Receipt_Detail
         End Try
     End Function
 
-    Public Function GetReceiptReportExcel(ByVal Property_ID As String, ByVal Receipt_ID As String, ByVal Receipt_Type As String, ByVal Inv_Generated As String, ByVal Store_ID As String, ByVal Origin_Type_ID As String, ByVal Origin As String, ByVal Purchase_Order_ID As String, ByVal Root_Category_ID As String, ByVal Item_ID As String, ByVal Serial_No As String, ByVal Last_Approved_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal Pending_Action As String, ByVal ShowItems As Integer, ByVal Stock As String, ByVal ExpType As String, ByVal Delivery_Status As String, ByVal post As String, ByVal Status As String, ByVal IDsPosted As String) As Result
+    Public Function GetReceiptReportExcel(ByVal Property_ID As String, ByVal Receipt_ID As String, ByVal Receipt_Type As String, ByVal Inv_Generated As String, ByVal Store_ID As String, ByVal Origin_Type_ID As String, ByVal Origin As String, ByVal Purchase_Order_ID As String, ByVal Root_Category_ID As String, ByVal Item_ID As String, ByVal Serial_No As String, ByVal Last_Approved_ID As String, ByVal Start_Date As String, ByVal End_Date As String, ByVal Pending_Action As String, ByVal ShowItems As Integer, ByVal Stock As String, ByVal ExpType As String, ByVal Delivery_Status As String, ByVal post As String, ByVal Status As String, ByVal IDsPosted As String, ByVal CheckedBy As Integer) As Result
         Dim rst As Result = New Result
         Dim objCommand As SqlCommand = New SqlCommand
         Try
@@ -2816,6 +2816,7 @@ Public Class Receipt_Detail
             objCommand.Parameters.Add("@Post", SqlDbType.NVarChar).Value = post
             objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = Status
             objCommand.Parameters.Add("@IDsPosted", SqlDbType.NVarChar).Value = IDsPosted
+            objCommand.Parameters.Add("@Checked", SqlDbType.Int).Value = CheckedBy
             rst = objDataBase.FillDataSet("SP_GET_REPORT_RECEIPT_LIST_EXCEL", objCommand)
             Return rst
         Catch ex As Exception

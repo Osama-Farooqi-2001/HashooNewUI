@@ -69,6 +69,7 @@ Partial Class PurchaseOrderReport
                 rst.ResultSet.Tables(3).TableName = "SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT"
                 rst.ResultSet.Tables(4).TableName = "SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT"
                 rst.ResultSet.Tables(5).TableName = "SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT"
+                rst.ResultSet.Tables(6).TableName = "SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT"
 
                 Dim dt As New Procurement.ProcurementBOL.dsPOReport.BuyeLogoDataTable
                 Dim row As dsPOReport.BuyeLogoRow = dt.NewRow
@@ -83,7 +84,7 @@ Partial Class PurchaseOrderReport
                 dt.Rows.Add(row)
                 dt.AcceptChanges()
                 rst.ResultSet.Tables.Add(dt)
-                rst.ResultSet.Tables(6).TableName = "BuyeLogo"
+                rst.ResultSet.Tables(7).TableName = "BuyeLogo"
                 rst.ResultSet.AcceptChanges()
 
                 'Dim myParams As ParameterFields = New ParameterFields()

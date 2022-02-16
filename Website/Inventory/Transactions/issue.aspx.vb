@@ -2616,7 +2616,7 @@ Partial Class WebInventory_issue
 
             hdnIssueDate.Value = String.Format("{0:dd/MM/yyyy}", CDate(_issDate(0)))
             hdnIssueTime.Value = String.Format("{0:HH:mm:ss}", CDate(_issDate(0)))
-            Dim rst As Result = _objDataDetail.GenerateIssueNotePurchaseTransfer(GetMDYDate(Me.txtIssueDate.Text), ddlDocumentID.SelectedValue, User.Identity.Name, hdnOriginDepart.Value, ddlWarehouseID.SelectedValue, hdnItemPRSearch.Value, Convert.ToDecimal(txtTransfertqty.Text), 0, txtTransactionID.Text, ddlExpenseType.SelectedValue, hdnReceiptID.Value)
+            Dim rst As Result = _objDataDetail.GenerateIssueNotePurchaseTransfer(GetMDYDate(Me.txtIssueDate.Text), ddlDocumentID.SelectedValue, User.Identity.Name, hdnOriginDepart.Value, ddlWarehouseID.SelectedValue, hdnItemPRSearch.Value, Convert.ToDecimal(txtTransfertqty.Text), 0, txtTransactionID.Text, ddlExpenseType.SelectedValue, hdnReceiptID.Value, "")
             If (rst.IsSuccessful = True) Then
                 txtTransactionID.Text = _objDataDetail.Transaction_ID
 
@@ -2645,7 +2645,7 @@ Partial Class WebInventory_issue
     End Sub
     Protected Sub txtItemPRSearch_TextChanged(sender As Object, e As EventArgs)
         If Not String.IsNullOrEmpty(txtItemPRSearch.Text) Then
-            Dim rst As Result = _objDataDetail.GetIssuanceDetailPurchaseReturnbyItemID(hdnItemPRSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), AppUtility.GetEmployeeID, hdnReceiptID.Value)
+            Dim rst As Result = _objDataDetail.GetIssuanceDetailPurchaseReturnbyItemID(hdnItemPRSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), AppUtility.GetEmployeeID, hdnReceiptID.Value, "")
             If (rst.ResultSet.Tables(0).Rows.Count() > 0) Then
                 lblnQty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("Stock_Quantity")))
 

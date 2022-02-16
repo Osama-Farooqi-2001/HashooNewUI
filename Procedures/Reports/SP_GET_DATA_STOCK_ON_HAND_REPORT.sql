@@ -158,10 +158,24 @@ SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDI
 										,inv.Measurement_Type
 										,ISNULL(msdp.Balance_Quantity,0) as Opening_Qty
 										,ROUND(ISNULL(msdp.Unit_Price,0),2) as Unit_Price
-										,ISNULL(rc.Receiving,0.00) - ISNULL(PRQ.PurchaseReturnQty,0.00) as Rec_Qty 
-										,ISNULL(rc.Re_Total_Price,0.00) - ISNULL(PRQ.PurchaseReturnTotal,0.00) Re_Total_Price
-										,ISNULL(rm1.Issue_Quantity,0.00) - ISNULL(SRQ.StoreReturnQty,0.00) Issue_Qty
-										,ISNULL(rm1.IN_Total_Price,0.00) - ISNULL(SRQ.TotalStoreReturn,0.00) IN_Total_Price
+
+										,ISNULL(PRQ.PurchaseReturnQty,0.00) AS PurchaseReturnQty
+										,ISNULL(PRQ.PurchaseReturnTotal,0.00) AS PurchaseReturnTotal
+										,ISNULL(SRQ.StoreReturnQty,0.00) AS StoreReturnQty
+										,ISNULL(SRQ.TotalStoreReturn,0.00) AS TotalStoreReturn
+
+										,ISNULL(rc.Receiving,0.00) AS Rec_Qty 
+										,ISNULL(rc.Re_Total_Price,0.00) AS Re_Total_Price
+
+										,ISNULL(rc.Receiving,0.00) - ISNULL(PRQ.PurchaseReturnQty,0.00) AS Total_Rec_Qty 
+										,ISNULL(rc.Re_Total_Price,0.00) - ISNULL(PRQ.PurchaseReturnTotal,0.00) AS Total_Re_Total_Price
+
+										,ISNULL(rm1.Issue_Quantity,0.00) AS Issue_Qty
+										,ISNULL(rm1.IN_Total_Price,0.00) AS IN_Total_Price
+										
+										,ISNULL(rm1.Issue_Quantity,0.00) - ISNULL(SRQ.StoreReturnQty,0.00) AS Total_Issue_Qty
+										,ISNULL(rm1.IN_Total_Price,0.00) - ISNULL(SRQ.TotalStoreReturn,0.00) AS Total_IN_Total_Price
+
 										,CASE WHEN inv.Is_Store_Item = 1 THEN 'Yes' ELSE 'No' END AS Stock_Item
 										,SETT.Expenditure_Type_Name AS Exp_Type
 
@@ -198,13 +212,29 @@ SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDI
 					 ,[Article ID]
 					 ,[Article Name]
 					 ,Measurement_Type
+					 ,PurchaseReturnQty
+					 ,PurchaseReturnTotal
+					 ,StoreReturnQty
+					 ,TotalStoreReturn
+					 
 					 ,CAST(Opening_Qty AS DECIMAL(18,2)) Opening_Qty 
 					 ,CAST(Opening_Qty * Unit_Price AS DECIMAL(18,2)) OB_Total_Price
+
 					 ,CAST(Rec_Qty AS DECIMAL(18,2)) AS Rec_Qty
 					 ,CAST(Re_Total_Price AS DECIMAL(18,2)) AS Re_Total_Price
+
+					 ,CAST(Total_Rec_Qty AS DECIMAL(18,2)) AS Total_Rec_Qty
+					 ,CAST(Total_Re_Total_Price AS DECIMAL(18,2)) AS Total_Re_Total_Price
+
 					 ,CAST(Issue_Qty AS DECIMAL(18,2)) AS Issue_Qty
 					 ,CAST(IN_Total_Price AS DECIMAL(18,2)) AS IN_Total_Price
-					 ,CAST((ISNULL(Opening_Qty,0) + ISNULL(Rec_Qty,0)) - ISNULL(Issue_Qty,0) AS DECIMAL(18,2)) AS Avail_Balance
+
+					 ,CAST(Total_Issue_Qty AS DECIMAL(18,2)) AS Total_Issue_Qty
+					 ,CAST(Total_IN_Total_Price AS DECIMAL(18,2)) AS Total_IN_Total_Price
+
+					 ,CAST((ISNULL(Opening_Qty,0) + ISNULL(Total_Rec_Qty,0)) - ISNULL(Total_Issue_Qty,0) AS DECIMAL(18,2)) AS Avail_Balance
+					 ,CAST((ISNULL(Opening_Qty * Unit_Price,0) + ISNULL(Total_Re_Total_Price,0)) - ISNULL(Total_IN_Total_Price,0) AS DECIMAL(18,2)) AS Avail_Balance_Amount
+
 					 ,Stock_Item
 					 ,Exp_Type
 					 ,GetData.Count

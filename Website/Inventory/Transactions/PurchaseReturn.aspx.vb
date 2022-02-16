@@ -2640,7 +2640,8 @@ Partial Class WebInventory_issue
 
             hdnIssueDate.Value = String.Format("{0:dd/MM/yyyy}", CDate(_issDate(0)))
             hdnIssueTime.Value = String.Format("{0:HH:mm:ss}", CDate(_issDate(0)))
-            Dim rst As Result = _objDataDetail.GenerateIssueNotePurchaseTransfer(GetMDYDate(Me.txtIssueDate.Text), ddlDocumentID.SelectedValue, User.Identity.Name, hdnOriginDepart.Value, ddlWarehouseID.SelectedValue, hdnItemPRSearch.Value, Convert.ToDecimal(txtTransfertqty.Text), 0, txtTransactionID.Text, ddlExpenseType.SelectedValue, hdnReceiptID.Value)
+            Dim rst As Result = _objDataDetail.GenerateIssueNotePurchaseTransfer(GetMDYDate(Me.txtIssueDate.Text), ddlDocumentID.SelectedValue, User.Identity.Name, hdnOriginDepart.Value, ddlWarehouseID.SelectedValue, hdnItemPRSearch.Value, Convert.ToDecimal(txtTransfertqty.Text), 0, txtTransactionID.Text, ddlExpenseType.SelectedValue, hdnReceiptID.Value, hdnReceiptItemDetailID.Value)
+
             If (rst.IsSuccessful = True) Then
                 txtTransactionID.Text = _objDataDetail.Transaction_ID
 
@@ -2671,7 +2672,7 @@ Partial Class WebInventory_issue
     End Sub
     Protected Sub txtItemPRSearch_TextChanged(sender As Object, e As EventArgs)
         If Not String.IsNullOrEmpty(txtItemPRSearch.Text) Then
-            Dim rst As Result = _objDataDetail.GetIssuanceDetailPurchaseReturnbyItemID(hdnItemPRSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), AppUtility.GetEmployeeID, hdnReceiptID.Value)
+            Dim rst As Result = _objDataDetail.GetIssuanceDetailPurchaseReturnbyItemID(hdnItemPRSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), AppUtility.GetEmployeeID, hdnReceiptID.Value, hdnReceiptItemDetailID.Value)
             If (rst.ResultSet.Tables(0).Rows.Count() > 0) Then
                 lblnQty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("Stock_Quantity")))
 
@@ -3091,7 +3092,7 @@ Partial Class WebInventory_issue
             For Each dvr As DataRowView In dv
 
                 If (index <= count) Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Item_ID").ToString + " | " + dvr("Item_Detail").ToString, dvr("Item_ID").ToString()))
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Item_ID").ToString + " | " + dvr("Item_Detail").ToString + " | " + dvr("Receipt_Item_Detail_ID").ToString(), dvr("Item_ID").ToString()))
                     index = (index + 1)
                 End If
 

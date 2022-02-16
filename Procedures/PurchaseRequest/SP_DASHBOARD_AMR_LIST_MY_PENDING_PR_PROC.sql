@@ -50,6 +50,8 @@ DECLARE @SQLWHERE varchar(max)
 					   ,SA.Sent_To
 					   ,CASE WHEN AMR.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS Is_Budgeted
 					   ,System_Activity_ID
+					   ,sepm1.First_Name + ' ' + ISNULL(NULLIF (sepm1.Middle_Name, '''') + '' , '''') + '' + sepm1.Last_Name AS PreparedBy
+					   ,SDM.Name AS RequiredForDepartment
 					  
 	From ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMR
 	INNER  JOIN Setup_Status_Master SSM  ON AMR.Status_ID = SSM.Status_ID
@@ -58,7 +60,8 @@ DECLARE @SQLWHERE varchar(max)
 	INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON  sepm.USER_ID = SA.User_ID
 	INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER secm ON sepm.Employee_ID = secm.Employee_ID
 	INNER JOIN SETUP_AMR_TYPE_MASTER SATM ON SATM.AMR_Type_ID = AMR.AMR_Type_ID
-									
+	INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm1 ON  sepm1.USER_ID = AMR.Prepared_By_ID
+	INNER JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = AMR.Request_For_Department_ID
 	
 	WHERE 1=1
 	AND SA.Form_ID=102	

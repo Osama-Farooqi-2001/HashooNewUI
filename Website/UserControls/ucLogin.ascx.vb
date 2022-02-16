@@ -395,7 +395,6 @@ Partial Class PublicUserControls_ucLogin
             If lstCompany.SelectedValue.ToString = (1) Then
                 Session("Prefix") = "PSL"
 
-
             Else
                 Session("Prefix") = "HHL"
             End If

@@ -8,9 +8,9 @@ GO
 
 CREATE PROCEDURE [dbo].[SP_SETUP_VALIDATE_RECEIPT_AND_ISSUE_CONTROL]
 	
-	@Userid		VARCHAR(50), 
-	@fromDate	DATETIME,
-	@toDate		DATETIME
+	@Userid			VARCHAR(50), 
+	@fromDate		DATETIME,
+	@toDate			DATETIME
 
 AS
 BEGIN
@@ -32,7 +32,7 @@ BEGIN
 			SELECT Transaction_ID AS Transaction_ID
 			FROM ISSUE_MASTER
 			WHERE  Branch_ID=  @BranchID
-			AND (Checked_By = '' OR Checked_By is  null)
+			AND (Checked_By = '' OR Checked_By is  null)			
 			AND Is_Active= 1
 			AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@toDate) AND CONVERT(DATE,@toDate)
 			

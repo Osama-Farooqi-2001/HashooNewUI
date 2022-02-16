@@ -240,6 +240,13 @@ DECLARE @BranchType nvarchar(100)
 						,      q.RetQuantity
 								HAVING SUM(ISNULL(pid.iPoQuanitity,0)+ ISNUll(q.RetQuantity,0)) - SUM(ISNULL(prq.Quantity,0)) > 0
 
+
+						SELECT
+						ISNULL(Import_Ref_No,'') AS RFQNo
+						FROM PURCHASE_ORDER_MASTER
+						WHERE 1=1
+						AND Purchase_Order_ID IN (SELECT iPoID FROM @Purchase_Order_Master)
+
    END --1
 GO
 

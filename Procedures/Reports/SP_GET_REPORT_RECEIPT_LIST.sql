@@ -30,6 +30,7 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_RECEIPT_LIST]
 ,		@Post				NVARCHAR(20)
 ,		@Status				NVARCHAR(5)
 ,		@IDsPosted			NVARCHAR(5)
+,		@Checked			INT
 AS 
 
 BEGIN
@@ -173,6 +174,8 @@ AND Form_Id = 329
 										 ,      ISNULL(rd.GstTax,0.00) AS GstTax
 										 ,      CAST((Total_Value * rd.GstTax)/(100) AS DECIMAL(18,2)) AS Gst_Amount
 										 ,		CASE WHEN RM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
+										 ,		RM.Checked_By
+										 ,		RM.Checked_Date
 
 												FROM RECEIPT_MASTER rm
 												LEFT JOIN RECEIPT_DETAIL rd          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
@@ -194,6 +197,7 @@ AND Form_Id = 329
 												AND (CAST(ISNULL(rm.posted_in_gl,0) AS NVARCHAR) = @Post OR @Post = '-1')
 												AND (CAST(ISNULL(rm.Is_Active,0) AS NVARCHAR) = @Status OR @Status = '-1')
 												AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')
+												AND (CAST(ISNULL(RM.Checked_Date,0) AS INT) = @Checked OR @Checked = -1)
 												AND (rm.Transaction_ID LIKE '%' + @Receipt_ID + '%' OR  @Receipt_ID = '-1')							
 												AND (rm.DocumentTR_ID = CASE WHEN @Receipt_Type = '1' THEN 'Purchase'
 																			 WHEN @Receipt_Type = '4' THEN 'Store Return' 
@@ -384,6 +388,8 @@ AND Form_Id = 329
 								 ,      rm.InvoiceDate
 								 ,      0.00 AS GstTax
 								 ,      0.00 AS Gst_Amount
+								 ,		RM.Checked_By
+								 ,		RM.Checked_Date
 								 ,		CASE WHEN RM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
 										FROM RECEIPT_MASTER rm
 										LEFT JOIN RECEIPT_DETAIL rd          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
@@ -403,6 +409,7 @@ AND Form_Id = 329
 										AND (CAST(ISNULL(rm.posted_in_gl,0) AS NVARCHAR) = @Post OR @Post = '-1')
 										AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')
 										AND (CAST(ISNULL(rm.Is_Active,0) AS NVARCHAR) = @Status OR @Status = '-1')
+										AND (CAST(ISNULL(RM.Checked_Date,0) AS INT) = @Checked OR @Checked = -1)
 										AND (rm.Transaction_ID LIKE '%' + @Receipt_ID + '%' OR  @Receipt_ID = '-1')							
 										AND (rm.DocumentTR_ID = CASE WHEN @Receipt_Type = '1' THEN 'Purchase'
 																	 WHEN @Receipt_Type = '4' THEN 'Store Return' 
