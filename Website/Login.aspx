@@ -1,7 +1,7 @@
 ﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Login.aspx.vb" Inherits="Login" Theme="Main" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
-<%@ Register Src="~/UserControls/ucLogin.ascx" TagName="ucLogin" TagPrefix="asp" %>
+<%@ Register Src="~/UserControls/ucLogin.ascx" TagName="ucLogin" TagPrefix="asp1" %>
 <!DOCTYPE html>
 
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -49,7 +49,7 @@
                                 <div class="AHContent">
                                     <div class="AHBar"></div>
                                     <div class="AHUsercontrol">
-                                        <asp:ucLogin ID="ucLogin" runat="server" />
+                                        <asp1:ucLogin ID="ucLogin" runat="server" />
                                         <div class="AHFooter">
                                             <span>Don't have an account? </span><a href="mailto:support.tejari@zahdangroup.com">Sign up </a>
                                         </div>
