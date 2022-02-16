@@ -7,7 +7,7 @@ Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "Website", "http://localhost
 	ProjectSection(WebsiteProperties) = preProject
 		UseIISExpress = "true"
 		TargetFrameworkMoniker = ".NETFramework,Version%3Dv4.0"
-		ProjectReferences = "{b383e8ed-9ffc-4f31-b9f3-0ecddaea0889}|HRMS.Data.dll;{8b8a2020-3688-4618-a3a2-9d20d702b512}|InventoryData.dll;{f659627e-f1fd-49fe-9630-5c84b0a241d6}|Procurement_Lib.dll;{db55e5dd-df6d-4ac3-89f8-9b25ff7809a2}|SecurityCS.dll;{2C3834E3-9A3B-47FD-AE3C-77586C759862}|Common.dll;{96CB03D7-D38B-4A32-86F1-25EF677F0C41}|SecurityBOL.dll;{637E6B74-D9BE-49B3-A680-D0425B0C1348}|SecurityDAL.dll;{0A7DAF32-2E8F-43E7-8261-D894B47A75FE}|ProcurementBOL.dll;{808179DB-75EB-40FF-902C-E6069B585ECB}|ProcurementDAL.dll;{a512b5f9-7a13-4844-8ac3-a3336373788d}|HumanResourceBOL.dll;{ad01f41c-5184-4c78-bfb6-ae70bd23837d}|HumanResourceDAL.dll;{58f612e1-fe8d-4fa0-ab26-1254e59ac59d}|InventoryBOL.dll;{fd535670-700b-4692-8e4c-782d0dc5b9c9}|InvoicingBOL.dll;{D15C23A9-22BE-4475-AB2D-60156F2D04E0}|InvoicingDAL.dll;"
+		ProjectReferences = "{8b8a2020-3688-4618-a3a2-9d20d702b512}|InventoryData.dll;{f659627e-f1fd-49fe-9630-5c84b0a241d6}|Procurement_Lib.dll;{db55e5dd-df6d-4ac3-89f8-9b25ff7809a2}|SecurityCS.dll;{2C3834E3-9A3B-47FD-AE3C-77586C759862}|Common.dll;{96CB03D7-D38B-4A32-86F1-25EF677F0C41}|SecurityBOL.dll;{637E6B74-D9BE-49B3-A680-D0425B0C1348}|SecurityDAL.dll;{0A7DAF32-2E8F-43E7-8261-D894B47A75FE}|ProcurementBOL.dll;{808179DB-75EB-40FF-902C-E6069B585ECB}|ProcurementDAL.dll;{a512b5f9-7a13-4844-8ac3-a3336373788d}|HumanResourceBOL.dll;{ad01f41c-5184-4c78-bfb6-ae70bd23837d}|HumanResourceDAL.dll;{58f612e1-fe8d-4fa0-ab26-1254e59ac59d}|InventoryBOL.dll;{fd535670-700b-4692-8e4c-782d0dc5b9c9}|InvoicingBOL.dll;{D15C23A9-22BE-4475-AB2D-60156F2D04E0}|InvoicingDAL.dll;{511a7544-d48a-4953-8dea-14502887b890}|Financial_Integration.dll;"
 		Debug.AspNetCompiler.VirtualPath = "/localhost_51344"
 		Debug.AspNetCompiler.PhysicalPath = "Website\"
 		Debug.AspNetCompiler.TargetPath = "PrecompiledWeb\localhost_51344\"
@@ -74,6 +74,8 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "RFQ", "RFQ", "{028F2B77-03F1-4D3E-BD45-E5FE35161700}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RFQ", "RFQ\RFQ.csproj", "{2EDA050B-A96B-4D66-BCEA-C61B73B6EE81}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmailSender", "EmailSender\EmailSender.csproj", "{E0D55E60-8AD1-4E3D-8E8C-13F91E27C576}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -149,6 +151,10 @@ Global
 		{2EDA050B-A96B-4D66-BCEA-C61B73B6EE81}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2EDA050B-A96B-4D66-BCEA-C61B73B6EE81}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2EDA050B-A96B-4D66-BCEA-C61B73B6EE81}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E0D55E60-8AD1-4E3D-8E8C-13F91E27C576}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E0D55E60-8AD1-4E3D-8E8C-13F91E27C576}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E0D55E60-8AD1-4E3D-8E8C-13F91E27C576}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E0D55E60-8AD1-4E3D-8E8C-13F91E27C576}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

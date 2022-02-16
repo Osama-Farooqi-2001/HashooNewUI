@@ -111,7 +111,7 @@ Partial Class ForgotPassword
         End Try
     End Sub
 
-     
+
     Protected Function CheckCounts(ByVal UserID As String) As Integer
         Dim count As Integer = SCUPBO.CheckDailyCount(DateTime.Now.ToString("yyyy-MM-dd"), UserID)
         Return count
