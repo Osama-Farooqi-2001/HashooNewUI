@@ -27,10 +27,9 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_ISSUE_NOTE_LIST]
 ,		@ExpType			NVARCHAR(5)
 ,		@Post				NVARCHAR(5)
 ,		@Status				NVARCHAR(5)
---,		@Checked			NVARCHAR(5)
+,		@Checked			INT
 ,		@MajorGroupCategory	NVARCHAR(5)
 ,		@IDsPost			NVARCHAR(5)
-,		@ByMajorGroup		BIT
 
 AS 
 BEGIN
@@ -160,6 +159,7 @@ BEGIN
 													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
 													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')
 													AND (IM.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
+													AND (CAST(ISNULL(IM.Checked_Date,0) AS INT) = @Checked OR @Checked = -1)
 													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 													AND (IM.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
 													AND ((IM.Issue_ID = 
@@ -340,6 +340,7 @@ BEGIN
 													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
 													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')
 													AND (IM.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
+													AND (CAST(ISNULL(IM.Checked_Date,0) AS INT) = @Checked OR @Checked = -1)
 													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(VARCHAR,@From_Date) AND CONVERT(VARCHAR,@To_Date))
 													AND (IM.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
 													AND ((IM.Issue_ID = 

@@ -46,6 +46,13 @@ public partial class FinancialIntegration_SetupPurchConsumJVPosting : System.Web
             txtproperty.Text = rst.ResultSet.Tables[1].Rows[0][1].ToString();
             txtpropertyid.Text = rst.ResultSet.Tables[1].Rows[0][0].ToString();
 
+            ddlSupplier.DataSource = rst.ResultSet.Tables[4];
+            ddlSupplier.DataTextField = "Supplier_Name";
+            ddlSupplier.DataValueField = "Supplier_ID";
+            ddlSupplier.DataBind();
+            this.ddlSupplier.Items.Insert(0, new System.Web.UI.WebControls.ListItem("-- Select --", "-1"));
+            this.ddlSupplier.SelectedIndex = -1;
+
             //if (rst.ResultSet.Tables[6].Rows.Count > 0)
             //{
             //    lblError.Text = "Note: Receipts are pending at Cost Controller for approval.";
@@ -113,7 +120,7 @@ public partial class FinancialIntegration_SetupPurchConsumJVPosting : System.Web
                 return;
             }
 
-            rst = objFIB.GetGridPurchaseConsumtionPostingRootData(Convert.ToInt32(txtpropertyid.Text), "", eDate);
+            rst = objFIB.GetGridPurchaseConsumtionPostingRootData(Convert.ToInt32(txtpropertyid.Text), "", eDate, Convert.ToInt32(ddlSupplier.SelectedValue));
 
             if (rst.ResultSet.Tables[0].Rows.Count > 0)
             {

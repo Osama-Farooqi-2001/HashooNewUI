@@ -1517,7 +1517,7 @@ Partial Class WebInventory_Receipt
                             dtReceiptDetail.Columns.Remove("TotalTaxValue")
                             dtReceiptDetail.AcceptChanges()
 
-                            StoreReturnInsert = _objDataDetail.InsertStoreReturnRecord(_recDate(0), ddlDocumentID.SelectedItem.Text, lblPropertyID.Text, AppUtility.GetEmployeeID, ddlWarehouseID.SelectedValue, ddlOriginTypeID.SelectedValue, hdnOriginID.Value, dtReceiptDetail, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), txtIssueNote.Text.Trim())
+                            StoreReturnInsert = _objDataDetail.InsertStoreReturnRecord(_recDate(0), ddlDocumentID.SelectedItem.Text, lblPropertyID.Text, AppUtility.GetEmployeeID, ddlWarehouseID.SelectedValue, ddlOriginTypeID.SelectedValue, hdnOriginID.Value, dtReceiptDetail, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), txtIssueNote.Text.Trim(), hdnIssueNoteDetailID.Value)
 
                             If StoreReturnInsert.IsSuccessful Then
 
@@ -4476,7 +4476,7 @@ ByVal count As Integer) As String()
             For Each dvr As DataRowView In dv
 
                 If (index <= count) Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Item_ID").ToString + " | " + dvr("Item_Name").ToString, dvr("Item_ID").ToString()))
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Item_ID").ToString + " | " + dvr("Item_Name").ToString + " | " + dvr("IN_Detail_ID").ToString, dvr("Item_ID").ToString()))
                     index = (index + 1)
                 End If
 
@@ -4514,6 +4514,5 @@ ByVal count As Integer) As String()
     End Function
 
 #End Region
-
 
 End Class

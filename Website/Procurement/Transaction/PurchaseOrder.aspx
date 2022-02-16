@@ -1499,7 +1499,7 @@
         }
 
         function onclickChkTrunsactionID(s, e) {
-            debugger;
+            
             var Transaction_ID = $("#<%=txtTransaction_ID.ClientID%>").val();
             var ExpenseType = $("#<%=txtExpenseType.ClientID%>").val();
             var Budgeted = $("#<%=txtBudgeted.ClientID%>").val();

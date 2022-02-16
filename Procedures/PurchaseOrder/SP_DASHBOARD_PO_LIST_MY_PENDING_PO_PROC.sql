@@ -46,14 +46,17 @@ DECLARE @SQLWHERE varchar(max)
 					,	CASE WHEN po.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS Is_Budgeted
 					,	CAST(po.Comment	 AS NVARCHAR(MAX)) AS Comment
 					,	System_Activity_ID
-
+					,	SDM.Name AS RequiredForDepartment
+					,	sepm1.First_Name + ' ' + ISNULL(NULLIF (sepm1.Middle_Name, '''') + '' , '''') + '' + sepm1.Last_Name AS PreparedBy
 	FROM PURCHASE_ORDER_MASTER po
 	INNER JOIN Setup_Status_Master SSM  ON po.Status_ID = SSM.Status_ID
 	INNER JOIN dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO AS SA ON po.Purchase_Order_ID = SA.Transaction_ID and ISNULL(sa.Sent_To_Type,'E') <> 'S' and sa.Sent_To = @EmployeeID
 	INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRRR ON AMRRR.Reason_ID = SA.Reason_ID
 	INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON CAST(sepm.USER_ID AS VARCHAR(40)) = CAST(SA.User_ID AS VARCHAR(40))
 	INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER secm ON sepm.Employee_ID = secm.Employee_ID
-	INNER JOIN SETUP_AMR_TYPE_MASTER SATM ON SATM.AMR_Type_ID = PO.AMR_TYPE_ID			
+	INNER JOIN SETUP_AMR_TYPE_MASTER SATM ON SATM.AMR_Type_ID = PO.AMR_TYPE_ID
+	INNER JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = po.PR_Department_ID
+	INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm1 ON  sepm1.USER_ID = po.Prepared_By_ID
 	
 	WHERE 1=1
 	AND SA.Form_ID		=		82

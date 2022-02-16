@@ -221,7 +221,7 @@
 
                 </tr>
                 <tr>
-<%--                    <td class="tdRight">Checked/Un-Checked</td>
+                    <%--                    <td class="tdRight">Checked/Un-Checked</td>
                     <td class="tdLeft">
                         <asp:DropDownList ID="ddlCheckedBy" runat="server">
                             <asp:ListItem Text="All" Value="-1"></asp:ListItem>
@@ -250,9 +250,15 @@
                             <asp:ListItem Text="Un-posted" Value="0"></asp:ListItem>
                         </asp:DropDownList>
                     </td>
-                    <td></td>
-                    <td>
-                         <asp:CheckBox ID="chk_MajorGroup" Visible="false" Text="By Major Group" runat="server" />
+
+                    <td class="tdRight">Checked By
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlCheckedBy" runat="server">
+                            <asp:ListItem Text="All" Value="-1"></asp:ListItem>
+                            <asp:ListItem Text="Checked" Value="1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Un-Checked" Value="0"></asp:ListItem>
+                        </asp:DropDownList>
                     </td>
                     <td></td>
                     <td>
@@ -300,7 +306,7 @@
                         <asp:BoundField DataField="Segment" HeaderText="Segment"></asp:BoundField>
                         <asp:BoundField DataField="Meal_Type" HeaderText="Meal Type"></asp:BoundField>
                         <asp:BoundField DataField="IR_ID" HeaderText="IR ID / Receipt ID"></asp:BoundField>
-                        <asp:BoundField DataField="Issue_Date" HeaderText="Issue Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>                        
+                        <asp:BoundField DataField="Issue_Date" HeaderText="Issue Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By"></asp:BoundField>
                         <asp:BoundField DataField="Checked_By" HeaderText="Checked By"></asp:BoundField>
@@ -327,7 +333,7 @@
                             </FooterTemplate>
                         </asp:TemplateField>
 
-                                                <asp:TemplateField HeaderText="Total Issued Qty" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" FooterStyle-HorizontalAlign="Right">
+                        <asp:TemplateField HeaderText="Total Issued Qty" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" FooterStyle-HorizontalAlign="Right">
                             <ItemTemplate>
                                 <%# String.Format("{0:N2}",DataBinder.Eval(Container.DataItem,"TotalIssuedQty"))%>
                             </ItemTemplate>
@@ -335,7 +341,7 @@
                                 <%# String.Format("{0:N2}",ViewState["TotalIssuedQuantity"])%>
                             </FooterTemplate>
                         </asp:TemplateField>
-                        
+
                         <%--<asp:BoundField DataField="Issue_Qty" HeaderText="Quantity" DataFormatString="{0:N2}"></asp:BoundField>--%>
                         <asp:BoundField DataField="UoM" HeaderText="UoM"></asp:BoundField>
                         <%--<asp:BoundField DataField="UnitPrice" HeaderText="Unit Price" DataFormatString="{0:N2}"></asp:BoundField>--%>
@@ -357,7 +363,7 @@
                             </FooterTemplate>
                         </asp:TemplateField>
                         <asp:BoundField DataField="Stock" HeaderText="Stock"></asp:BoundField>
-                        <asp:BoundField DataField="Expenditure_Type_Name" HeaderText="Expenditure Type"></asp:BoundField>                        
+                        <asp:BoundField DataField="Expenditure_Type_Name" HeaderText="Expenditure Type"></asp:BoundField>
                         <asp:BoundField DataField="posted_in_gl" HeaderText="MFF Post"></asp:BoundField>
                         <asp:BoundField DataField="IDsPost" HeaderText="IDs Post"></asp:BoundField>
                         <asp:BoundField DataField="Is_Active" HeaderText="Status"></asp:BoundField>

@@ -142,7 +142,7 @@
             <br />
             <div class="gridscroll" style="width: 100%">
 
-                <asp:GridView ID="gvArticleList" EmptyDataText="No Data Found!" SkinID="WithOutPaging" AutoGenerateColumns="false" Width="100%" runat="server" ShowFooter="false">
+                <asp:GridView ID="gvArticleList" EmptyDataText="No Data Found!" SkinID="WithOutPaging" AutoGenerateColumns="false" Width="150%" runat="server" ShowFooter="false">
                     <Columns>
                         <%--<asp:TemplateField HeaderText="S.No.">
                             <ItemTemplate>
@@ -158,12 +158,29 @@
                         <asp:BoundField DataField="Stock_Item" HeaderText="Stock Item" />
                         <asp:BoundField DataField="Exp_Type" HeaderText="Expenditure Type" />
                         <asp:BoundField DataField="Opening_Qty" HeaderText="Opening Qty" DataFormatString="{0:N}" />
-                        <asp:BoundField DataField="OB_Total_Price" HeaderText="Opening Total" DataFormatString="{0:N}" />
+                        <asp:BoundField DataField="OB_Total_Price" HeaderText="Opening Amount" DataFormatString="{0:N}" />
+
+                        <asp:BoundField DataField="PurchaseReturnQty" HeaderText="Purchase Return Qty" DataFormatString="{0:N}" />
+                        <asp:BoundField DataField="PurchaseReturnTotal" HeaderText="Purchase Return Amount" DataFormatString="{0:N}" />
+
                         <asp:BoundField DataField="Rec_Qty" HeaderText="Rec Qty" DataFormatString="{0:N}" />
-                        <asp:BoundField DataField="Re_Total_Price" HeaderText="Receiving Total" DataFormatString="{0:N}" />
+                        <asp:BoundField DataField="Re_Total_Price" HeaderText="Receiving Amount" DataFormatString="{0:N}" />
+
+                        <asp:BoundField DataField="Total_Rec_Qty" HeaderText="Total Rec Qty" DataFormatString="{0:N}" />
+                        <asp:BoundField DataField="Total_Re_Total_Price" HeaderText="Total Receiving Amount" DataFormatString="{0:N}" />
+
+                        <asp:BoundField DataField="StoreReturnQty" HeaderText="Store Return Qty" DataFormatString="{0:N}" />
+                        <asp:BoundField DataField="TotalStoreReturn" HeaderText="Store Return Amount" DataFormatString="{0:N}" />
+
                         <asp:BoundField DataField="Issue_Qty" HeaderText="Issue Qty" DataFormatString="{0:N}" />
-                        <asp:BoundField DataField="IN_Total_Price" HeaderText="Issuance Total" DataFormatString="{0:N}" />
-                        <asp:BoundField DataField="Avail_Balance" HeaderText="Avail Balance" DataFormatString="{0:N}" />
+                        <asp:BoundField DataField="IN_Total_Price" HeaderText="Issuance Amount" DataFormatString="{0:N}" />
+
+                        <asp:BoundField DataField="Total_Issue_Qty" HeaderText="Total Issue Qty" DataFormatString="{0:N}" />
+                        <asp:BoundField DataField="Total_IN_Total_Price" HeaderText="Total Issuance Amount" DataFormatString="{0:N}" />
+
+                        <asp:BoundField DataField="Avail_Balance" HeaderText="Balance Qty" DataFormatString="{0:N}" />
+                        <asp:BoundField DataField="Avail_Balance_Amount" HeaderText="Balance Amount" DataFormatString="{0:N}" />
+
                     </Columns>
                 </asp:GridView>
             </div>

@@ -25,7 +25,8 @@ CREATE PROCEDURE [dbo].[SETUP_PURCHASE_CONSUMPTION_JV_POSTING_GET]
 (
 	@Branchid int,
 	@Fromdate	AS Datetime,
-	@Todate as Datetime
+	@Todate as Datetime,
+	@Supplier_ID INT
 )
 AS
 BEGIN
@@ -46,6 +47,7 @@ WITH GetALLDATA as (SELECT rm.Transaction_ID
 					and Convert(date,Receipt_Date) between Convert(date,@todate) and Convert(date,@todate)
 					--and ISNULL(RM.Posted_In_GL,0) = 0
 					and rm.Is_Active= 1
+					AND (RM.Origin_ID = @Supplier_ID OR @Supplier_ID = -1)
 					and rm.Is_Closed= 1
 					and (rm.Approved2_By IS NOT NULL AND  rm.Approved2_By <> '')
 

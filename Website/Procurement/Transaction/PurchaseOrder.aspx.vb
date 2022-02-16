@@ -695,7 +695,7 @@ Partial Class PurchaseOrder
                         Me.SetControlsEnableStatus(True)
                         Me.btnLoadItems.Visible = True
                         Me.btnCalculate.Visible = True
-                        Me.txtSupplier.Enabled = True
+                        'Me.txtSupplier.Enabled = True
                         Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = rst.ResultSet.Tables(9)
 
                     ElseIf (ViewState("PreparedByID") <> User.Identity.Name) And Session("UserType") = "E" Then
@@ -1632,7 +1632,16 @@ Partial Class PurchaseOrder
 
                         Dim DualApprovalCheck As Result
                         Dim PrefixSubString = txtTransactionID.Text.Substring(0, 3)
-                        DualApprovalCheck = POBO.DualApprovalCheck(txtTransactionID.Text, POBO.ApprovalSequence, txtBranch_ID.Text, AppUtility.GetEmployeeID)
+                        Dim spilitedValueBranchID As String() = txtBranch_ID.Text.Split(",")
+                        Dim BranchID As String
+
+                        If spilitedValueBranchID.Length > 1 Then
+                            BranchID = spilitedValueBranchID(1)
+                        Else
+                            BranchID = spilitedValueBranchID(0)
+                        End If
+
+                        DualApprovalCheck = POBO.DualApprovalCheck(txtTransactionID.Text, POBO.ApprovalSequence, BranchID, AppUtility.GetEmployeeID)
 
                         If DualApprovalCheck.ResultSet.Tables(0).Rows(0)("VAL").ToString() = "0" Then
                             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has already been approved.'); window.location.href='../../default4.aspx'", True)
@@ -1705,6 +1714,8 @@ Partial Class PurchaseOrder
                             If rstVersion.IsSuccessful Then
                                 RemoveSession()
                                 rst = AMRBO.InsertDataProcurementActivityMaster(txtTransactionID.Text.Trim, User.Identity.Name, 24, 17, "")
+                                '' To Update The Statuses of PR(s) As Per The Policy.
+                                Dim RstUpdatePRStatus As Result = AMRBO.UpdatePRStatus(txtTransactionID.Text.Trim)
                                 sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", ApprovalActionTxt, False)
                                 ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been updated successfully and sent to " + rst1.ResultSet.Tables(0).Rows(0)(3).ToString() + " " + Routing + ".'); window.location.href='../../default4.aspx'", True)
                                 DisplaySaveButtons.Visible = False
@@ -3171,7 +3182,7 @@ Partial Class PurchaseOrder
                 If txtFooterPayment_Term.Text = String.Empty Or txtFooterPayment_Term.Text = "" Then
                     lblerror.Text = "Terms and Conditions are required."
                 Else
-                    Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "PoSpecialPaymentTermsDetail")
+                    Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail")
 
                     If Me.gvpaymentTerm.Rows(0).Visible = False Then
                         dt.Rows.Clear()
@@ -3187,7 +3198,7 @@ Partial Class PurchaseOrder
                     dt.AcceptChanges()
 
                     ViewState("PO_Payment_Term_ID") = ViewState("PO_Payment_Term_ID") + 1
-                    Session(txtTransactionID.Text.Trim + "PoSpecialPaymentTermsDetail") = dt
+                    Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = dt
 
                     Me.gvpaymentTerm.DataSource = dt
                     Me.gvpaymentTerm.DataBind()
@@ -3528,6 +3539,10 @@ Partial Class PurchaseOrder
                             End If
                         End If
                         rst = AMRBO.InsertDataProcurementActivityMaster(strTransactionID, User.Identity.Name, 24, 17, strTransactionID + " PO Generated")
+
+                        '' To Update The Statuses of PR(s) As Per The Policy.
+                        Dim RstUpdatePRStatus As Result = AMRBO.UpdatePRStatus(strTransactionID)
+
                         RemoveSession()
                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + rst2.ResultSet.Tables(0).Rows(0)(0).ToString() + " has been saved as draft successfully.'); window.location.href='/Procurement/Transaction/PurchaseOrderList.aspx'", True)
                         'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + rst2.ResultSet.Tables(0).Rows(0)(0).ToString() + " has been saved as draft successfully.'); window.location.href='Procurement/Transaction/PurchaseOrderList.aspx'", True)
@@ -3602,6 +3617,9 @@ Partial Class PurchaseOrder
                     CalculateAdvanceTaxAmount()
 
                     rst = Me.POBO.UpdateDraftRecord(Session(txtTransactionID.Text.Trim + "POItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), User.Identity.Name, POFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, Session("UserType"), spilitedValue(0), TransacSilitedValue(0), DepartmentID, txtTransaction_ID.Text.Trim, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
+
+                    '' To Update The Statuses of PR(s) As Per The Policy.
+                    Dim RstUpdatePRStatus As Result = AMRBO.UpdatePRStatus(txtTransactionID.Text.Trim)
 
                     RemoveSession()
                     ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been saved as draft successfully.'); window.location.href='/Procurement/Transaction/PurchaseOrderList.aspx'", True)
