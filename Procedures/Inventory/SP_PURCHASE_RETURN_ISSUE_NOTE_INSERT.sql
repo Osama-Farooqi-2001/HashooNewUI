@@ -38,6 +38,7 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_RETURN_ISSUE_NOTE_INSERT]
 	 @TransactionID     varchar(100) = null,
 	 @Expenditure_Type_ID  int,
 	 @ReceiptID         vARCHAR(100),
+	 @Receipt_Item_ID	INT,
 	 @OutPut   varchar(100) OUTPUT
 	 
 )
@@ -71,11 +72,11 @@ SELECT  @FiscalYear=RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)),
  
 FROM setup_financial_year_master
 
-                   SELECT @GenerateTransactionID =('HHL'+'RS'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
+                   SELECT @GenerateTransactionID =('PSL'+'RS'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
 				   FROM ISSUE_MASTER 
 				   WHERE 1=1
 				   AND SUBSTRING(Transaction_ID, 6 ,4) = @FiscalYear
-				   AND SUBSTRING(Transaction_ID, 1,5) = 'HHL'+'RS'			
+				   AND SUBSTRING(Transaction_ID, 1,5) = 'PSL'+'RS'			
 				   
 				   IF EXISTS(select 1 from ISSUE_DETAIL where Transaction_ID = @TransactionID and Item_ID = @Item_ID)
 				   BEGIN
@@ -106,7 +107,8 @@ FROM setup_financial_year_master
 											   [Status],
 											   [Type],
 											   [UnitPrice],
-											   [Description]
+											   [Description],
+											   [Receipt_Item_Detail_ID]
 											   --[From_Serial_No], 
 											   --[To_Serial_No]
 										) 
@@ -121,7 +123,8 @@ FROM setup_financial_year_master
 									   'O',
 									   '',
 									  rd.Unit_Price,
-									   '' 
+									   '',
+									   @Receipt_Item_ID
 								from RECEIPT_MASTER rm
 								inner join RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
 								where Transaction_ID = @ReceiptID
@@ -225,7 +228,8 @@ ELSE
 						   [Status],
 						   [Type],
 						   [UnitPrice],
-						   [Description] 
+						   [Description],
+						   [Receipt_Item_Detail_ID]
 					) 
 
 
@@ -239,7 +243,8 @@ ELSE
 						   'O',
 						   '',
 						  rd.Unit_Price,
-						   '' 
+						   '',
+						   @Receipt_Item_ID
 					FROM RECEIPT_MASTER rm
 					INNER JOIN RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
 					WHERE Transaction_ID = @ReceiptID

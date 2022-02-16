@@ -148,10 +148,25 @@ END
 										,inv.Measurement_Type 'UoM'
 										,ISNULL(msdp.Balance_Quantity,0) as Opening_Qty
 										,ROUND(ISNULL(msdp.Unit_Price,0),2) as Unit_Price
-										,ISNULL(rc.Receiving,0.00) - ISNULL(PRQ.PurchaseReturnQty,0.00) AS Rec_Qty 
-										,ISNULL(rc.Re_Total_Price,0.00) - ISNULL(PRQ.PurchaseReturnTotal,0.00) AS Re_Total_Price
-										,ISNULL(rm1.Issue_Quantity,0.00) - ISNULL(SRQ.StoreReturnQty,0.00) Issue_Qty
-										,ISNULL(rm1.IN_Total_Price,0.00) - ISNULL(SRQ.TotalStoreReturn,0.00) IN_Total_Price
+										
+										,ISNULL(PRQ.PurchaseReturnQty,0.00) AS PurchaseReturnQty
+										,ISNULL(PRQ.PurchaseReturnTotal,0.00) AS PurchaseReturnTotal
+
+										,ISNULL(rc.Receiving,0.00)  AS Rec_Qty 
+										,ISNULL(rc.Re_Total_Price,0.00) AS Re_Total_Price
+
+										,ISNULL(rc.Receiving,0.00) - ISNULL(PRQ.PurchaseReturnQty,0.00) AS Total_Rec_Qty 
+										,ISNULL(rc.Re_Total_Price,0.00) - ISNULL(PRQ.PurchaseReturnTotal,0.00) AS Total_Re_Total_Price
+										
+										,ISNULL(SRQ.StoreReturnQty,0.00) AS StoreReturnQty
+										,ISNULL(SRQ.TotalStoreReturn,0.00) AS TotalStoreReturn
+
+										,ISNULL(rm1.Issue_Quantity,0.00) AS Issue_Qty
+										,ISNULL(rm1.IN_Total_Price,0.00) AS IN_Total_Price
+
+										,ISNULL(rm1.Issue_Quantity,0.00) - ISNULL(SRQ.StoreReturnQty,0.00) AS Total_Issue_Qty
+										,ISNULL(rm1.IN_Total_Price,0.00) - ISNULL(SRQ.TotalStoreReturn,0.00) AS Total_IN_Total_Price
+										
 										,CASE WHEN inv.Is_Store_Item = 1 THEN 'Yes' ELSE 'No' END AS Stock_Item
 										,SETT.Expenditure_Type_Name AS Exp_Type
 
@@ -187,12 +202,27 @@ END
 		 ,Stock_Item AS 'Stock Item'
 		 ,Exp_Type AS 'Exp Type'
 		 ,FORMAT(Opening_Qty, 'N3') 'Opening Qty' 
-		 ,FORMAT(Opening_Qty * Unit_Price, 'N3') 'Opening Total'
+		 ,FORMAT(Opening_Qty * Unit_Price, 'N3') 'Opening Amount'
+
+		 ,FORMAT(PurchaseReturnQty, 'N3') AS 'Purchase Return Qty'
+		 ,FORMAT(PurchaseReturnTotal, 'N3') AS 'Purchase Return Amount'
+		 
 		 ,FORMAT(Rec_Qty, 'N3') AS 'Rec Qty'
-		 ,FORMAT(Re_Total_Price, 'N3') AS 'Receiving Total'
+		 ,FORMAT(Re_Total_Price, 'N3') AS 'Receiving Amount'
+		 
+		 ,FORMAT(Total_Rec_Qty, 'N3') AS 'Total Rec Qty'
+		 ,FORMAT(Total_Re_Total_Price, 'N3') AS 'Total Receiving Amount'
+
+		 ,FORMAT(StoreReturnQty, 'N3') AS 'Store Return Qty'
+		 ,FORMAT(TotalStoreReturn, 'N3') AS 'Store Return Amount'
+
 		 ,FORMAT(Issue_Qty, 'N3') AS 'Issue Qty'
-		 ,FORMAT(IN_Total_Price, 'N3') AS 'Issuance Total'
-		 ,FORMAT((ISNULL(Opening_Qty,0) + ISNULL(Rec_Qty,0)) - ISNULL(Issue_Qty,0), 'N3') AS [BalanceQty]
+		 ,FORMAT(IN_Total_Price, 'N3') AS 'Issuance Amount'
+
+		 ,FORMAT(Total_Issue_Qty, 'N3') AS 'Total Issue Qty'
+		 ,FORMAT(Total_IN_Total_Price, 'N3') AS 'Total Issuance Amount'
+
+		 ,FORMAT((ISNULL(Opening_Qty,0) + ISNULL(Total_Rec_Qty,0)) - ISNULL(Total_Issue_Qty,0), 'N3') AS [BalanceQty]
 		--, Round(ISNULL(un.Total_Price,0) / (Case When ISNULL(un.Total_Quantity,0) = 0 Then 1 Else ISNULL(un.Total_Quantity,0)  End) ,2)  as UnitPrice
 		 FROM FinalQuery fq
 		 WHERE 1=1
@@ -207,13 +237,21 @@ END
 	   ,[Stock Item]
 	   ,[Exp Type]
        ,[Opening Qty]
-	   ,[Opening Total]
+	   ,[Opening Amount]
+	   ,[Purchase Return Qty]
+	   ,[Purchase Return Amount]
 	   ,[Rec Qty]
-	   ,[Receiving Total]
+	   ,[Receiving Amount]
+	   ,[Total Rec Qty]
+	   ,[Total Receiving Amount]
+	   ,[Store Return Qty]
+	   ,[Store Return Amount]
 	   ,[Issue Qty]
-	   ,[Issuance Total]
+	   ,[Issuance Amount]
+	   ,[Total Issue Qty]
+	   ,[Total Issuance Amount]
 	   ,[BalanceQty] AS [Balance Qty]
-	   ,CAST([Opening Total] AS MONEY) + CAST([Receiving Total] AS MONEY) - CAST([Issuance Total] AS MONEY) AS [Total Price]
+	   ,CAST([Opening Amount] AS MONEY) + CAST([Total Receiving Amount] AS MONEY) - CAST([Total Issuance Amount] AS MONEY) AS [Balance Amount]
 	   --, (CONVERT(DECIMAL(18,2),[Opening Total] ) + CONVERT(DECIMAL(18,2),[Receiving Total] )) - CONVERT(DECIMAL(18,2),[Issuance Total] )  [Total Price]
 	    --,(CAST([Opening Total]AS DECIMAL(18,2))  + CAST([Receiving Total]AS DECIMAL(18,2)))  - CAST([Issuance Total]AS DECIMAL(18,2)) [Total Price]
 		into #GetAllData

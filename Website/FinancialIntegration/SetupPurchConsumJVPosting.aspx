@@ -45,8 +45,16 @@
                         <asp:Label ID="txtpropertyid" Visible="false" runat="server"> </asp:Label>
                     </td>
 
+                    <td class="tdRight">Supplier
+                    </td>
+
+                    <td>
+                        <asp:DropDownList ID="ddlSupplier" runat="server">
+                        </asp:DropDownList>
+                    </td>
+
                     <td class="tdRight">
-                        <asp:Label ID="lbfrmdate" runat="server" Text="From Date "  Visible="false"></asp:Label>
+                        <asp:Label ID="lbfrmdate" runat="server" Text="From Date " Visible="false"></asp:Label>
                     </td>
                     <td class="tdLeft">
                         <%-- <asp:UpdatePanel ID="UpFromDate" runat="server">

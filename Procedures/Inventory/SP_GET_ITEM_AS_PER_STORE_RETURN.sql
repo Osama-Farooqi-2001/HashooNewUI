@@ -62,6 +62,7 @@ BEGIN
 							SELECT
 							ID.Item_ID
 						,	SUM(ID.Quantity) AS Issued_Qty
+						,	ID.ID
 							FROM ISSUE_DETAIL ID
 							INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = ID.Transaction_ID
 							WHERE 1=1
@@ -74,7 +75,7 @@ BEGIN
 							AND im.Issue_Type = 'D'
 							AND IM.Transaction_ID = @Transaction_ID
 							--AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@Start_Date_Current_Month) AND CONVERT(DATE,@Receipt_Date)
-							GROUP BY ID.Item_ID
+							GROUP BY ID.Item_ID, ID.ID
 						  ),
 
 						  PreviousStoreReturnQty AS
@@ -105,6 +106,7 @@ BEGIN
 						,	ISNULL(PRQ.Receipt_Qty,0.00) AS PreviousReceiptQty
 						,	ISM.Name AS Item_Name
 						,	ISM.Name AS Item_Detail
+						,	IQ.ID AS IN_Detail_ID
 							FROM INVENTORY_setup_item_master ISM
 							LEFT JOIN Issue_Qty IQ ON IQ.Item_ID = ISM.Item_ID							
 							LEFT JOIN PreviousStoreReturnQty PRQ ON PRQ.Item_ID = ISM.Item_ID

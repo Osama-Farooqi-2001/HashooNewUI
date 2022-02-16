@@ -249,7 +249,7 @@ public partial class ReceiptReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = CBO.GetReceiptReport(ddlProperty.SelectedValue, receiptID, ddlReceiptType.SelectedValue, ddlInvGenration.SelectedValue, ddlStore.SelectedValue, ddlOriginType.SelectedValue, Origin, POID, ddlRootCategoryID.SelectedValue, txtItemID.Text, txtserialNo.Text, ddlLastApproved.SelectedValue, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ViewState["startRowIndex"].ToString()), showItems, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlDeliveryStatus.SelectedValue, ddlPost.SelectedValue, ddlStatus.SelectedValue, ddlIDSPosted.SelectedValue);
+            Result rst = CBO.GetReceiptReport(ddlProperty.SelectedValue, receiptID, ddlReceiptType.SelectedValue, ddlInvGenration.SelectedValue, ddlStore.SelectedValue, ddlOriginType.SelectedValue, Origin, POID, ddlRootCategoryID.SelectedValue, txtItemID.Text, txtserialNo.Text, ddlLastApproved.SelectedValue, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ViewState["startRowIndex"].ToString()), showItems, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlDeliveryStatus.SelectedValue, ddlPost.SelectedValue, ddlStatus.SelectedValue, ddlIDSPosted.SelectedValue, Convert.ToInt32(ddlCheckedBy.SelectedValue));
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -441,7 +441,7 @@ public partial class ReceiptReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = CBO.GetReceiptReportExcel(ddlProperty.SelectedValue, receiptID, ddlReceiptType.SelectedValue, ddlInvGenration.SelectedValue, ddlStore.SelectedValue, ddlOriginType.SelectedValue, Origin, POID, ddlRootCategoryID.SelectedValue, txtItemID.Text, txtserialNo.Text, ddlLastApproved.SelectedValue, sDate, eDate, ddlPendingAction.SelectedValue, showItems, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlDeliveryStatus.SelectedValue, ddlPost.SelectedValue, ddlStatus.SelectedValue, ddlIDSPosted.SelectedValue);
+            Result rst = CBO.GetReceiptReportExcel(ddlProperty.SelectedValue, receiptID, ddlReceiptType.SelectedValue, ddlInvGenration.SelectedValue, ddlStore.SelectedValue, ddlOriginType.SelectedValue, Origin, POID, ddlRootCategoryID.SelectedValue, txtItemID.Text, txtserialNo.Text, ddlLastApproved.SelectedValue, sDate, eDate, ddlPendingAction.SelectedValue, showItems, ddlStock.SelectedValue, ddlExpType.SelectedValue, ddlDeliveryStatus.SelectedValue, ddlPost.SelectedValue, ddlStatus.SelectedValue, ddlIDSPosted.SelectedValue, Convert.ToInt32(ddlCheckedBy.SelectedValue));
 
             if ((bool)rst.IsSuccessful)
             {

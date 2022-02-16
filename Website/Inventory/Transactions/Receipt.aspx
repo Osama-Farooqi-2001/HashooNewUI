@@ -245,7 +245,7 @@
                         <tr>
 
                             <td class="tdRight">
-                                <asp:Label ID="lblImporRef" runat="server" Text="Import Ref No."></asp:Label>
+                                <asp:Label ID="lblImporRef" runat="server" Text="RFQ No."></asp:Label>
                             </td>
                             <td class="tdLeft">
 

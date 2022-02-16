@@ -189,10 +189,10 @@ Partial Class AdministrativeMaterialRequestList
             setPages()
 
             Dim dt As DataTable = rst.ResultSet.Tables(0)
-             
+
             If (Request.QueryString("Reason") = "7") Then
 
-               
+
                 Dim query = _
                     From data In dt.AsEnumerable() _
                     Where data.Field(Of Long?)("Reason_ID") = 7
