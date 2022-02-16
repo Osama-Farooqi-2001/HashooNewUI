@@ -88,6 +88,10 @@
       <Project>{2C3834E3-9A3B-47FD-AE3C-77586C759862}</Project>
       <Name>Common</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Invoicing\InvoicingDAL\InvoicingDAL.vbproj">
+      <Project>{d15c23a9-22be-4475-ab2d-60156f2d04e0}</Project>
+      <Name>InvoicingDAL</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
