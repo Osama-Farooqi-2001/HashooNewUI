@@ -50,6 +50,7 @@ Copyright (C) Microsoft Corporation. All rights reserved.
       <Project>{511A7544-D48A-4953-8DEA-14502887B890}</Project>
       <Name>Financial_Integration</Name>
     </ProjectReference>
+    </ProjectReference>
     <ProjectReference Include="..\HumanResource\HumanResourceBOL\HumanResourceBOL.vbproj">
       <Project>{A512B5F9-7A13-4844-8AC3-A3336373788D}</Project>
       <Name>HumanResourceBOL</Name>
