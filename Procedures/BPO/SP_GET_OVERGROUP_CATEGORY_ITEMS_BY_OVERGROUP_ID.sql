@@ -41,5 +41,6 @@ INNER JOIN SETUP_CATEGORY_MASTER MG ON MG.Category_ID = IG.Root_Category_ID
 INNER JOIN SETUP_CATEGORY_MASTER OG ON OG.Category_ID = MG.Root_Category_ID
 WHERE 1=1
 AND OG.Category_ID = @OverGroup_ID
+AND ISM.Is_Active = 1
 
 END

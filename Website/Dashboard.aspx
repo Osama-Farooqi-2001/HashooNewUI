@@ -17,13 +17,13 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <div id="SupplierHide1" runat="server" class="AHDashboardRow">
         <div style="display: block;">
-            <div   class="AHSearchWrapper" style="margin: 0 0 auto; width: 30%;">
+            <div class="AHSearchWrapper" style="margin: 0 0 auto; width: 30%;">
                 <asp:Button
                     ID="BtnSearch"
                     runat="server"
                     SkinID="ah-btn-dashboard"
                     Text="Search"
-                    OnClick="BtnSearch_Click"  BackColor="#35465C" />
+                    OnClick="BtnSearch_Click" BackColor="#35465C" />
                 <asp:TextBox
                     ID="txtSearchGlobally"
                     runat="server"
@@ -44,15 +44,15 @@
 
             <div>
                 <dl id="AHRightSideMenu">
-                    <dd style="background:#35465C">
+                    <dd style="background: #35465C">
                         <asp:HyperLink
                             ID="hypCreatePR"
                             runat="server"
                             NavigateUrl="~/procurement/Transaction/AdministrativeMaterialRequest.aspx?OperationMode=Add"
-                            Text="Create PR" >
+                            Text="Create PR">
                         </asp:HyperLink>
                     </dd>
-                    <dd style="background:#35465C">
+                    <dd style="background: #35465C">
                         <asp:HyperLink
                             ID="hypApprovePR"
                             runat="server"
@@ -60,7 +60,7 @@
                             Text="Pending PR">
                         </asp:HyperLink>
                     </dd>
-                    <dd style="background:#35465C">
+                    <dd style="background: #35465C">
                         <asp:HyperLink
                             ID="hypCheckPRStatus"
                             runat="server"
@@ -68,7 +68,7 @@
                             Text="Check PR Status">
                         </asp:HyperLink>
                     </dd>
-                    <dd style="background:#35465C" id="ddlCreatePO" runat="server">
+                    <dd style="background: #35465C" id="ddlCreatePO" runat="server">
                         <asp:HyperLink
                             ID="hypIssuePO"
                             runat="server"
@@ -76,7 +76,7 @@
                             Text="Create PO">
                         </asp:HyperLink>
                     </dd>
-                    <dd style="background:#35465C" id="ddlPendingPO" runat="server">
+                    <dd style="background: #35465C" id="ddlPendingPO" runat="server">
                         <asp:HyperLink
                             ID="hypPendingPO"
                             runat="server"
@@ -84,7 +84,7 @@
                             Text="Pending PO">
                         </asp:HyperLink>
                     </dd>
-                    <dd style="background:#35465C" id="ddlPOStatus" runat="server">
+                    <dd style="background: #35465C" id="ddlPOStatus" runat="server">
                         <asp:HyperLink
                             ID="hypCheckPOStatus"
                             runat="server"
@@ -92,7 +92,7 @@
                             Text="Check PO Status">
                         </asp:HyperLink>
                     </dd>
-                    <dd style="background:#35465C">
+                    <dd style="background: #35465C">
                         <asp:HyperLink
                             ID="hypArticleRequest"
                             runat="server"
@@ -100,7 +100,7 @@
                             Text="Create Article Request">
                         </asp:HyperLink>
                     </dd>
-                    <dd style="background:#35465C">
+                    <dd style="background: #35465C">
                         <%--<asp:HyperLink
                             ID="HyperLink1"
                             runat="server"
@@ -115,7 +115,7 @@
                         </asp:HyperLink>
                         <%--Changes by Owais--%>
                     </dd>
-                    <dd style="background:#35465C">
+                    <dd style="background: #35465C">
                         <%--<asp:HyperLink
                             ID="hyplnkIssueRequest"
                             runat="server"
@@ -130,7 +130,7 @@
                         </asp:HyperLink>
                         <%--Changes by Owais--%>
                     </dd>
-                    <dd style="background:#35465C">
+                    <dd style="background: #35465C">
                         <asp:HyperLink
                             ID="hyplnkIssueNote"
                             runat="server"
@@ -138,7 +138,7 @@
                             Text="Create Issue Note">
                         </asp:HyperLink>
                     </dd>
-                    <dd style="display: none; " >
+                    <dd style="display: none;">
                         <%--<asp:HyperLink
                             ID="hypApproveInvoice"
                             runat="server"
@@ -149,7 +149,7 @@
                             ID="hypApproveInvoice"
                             runat="server"
                             NavigateUrl="~/Invoicing/Transaction/SalesTaxInvoicelist.aspx"
-                            Text="Pending Payment Advice" >
+                            Text="Pending Payment Advice">
                         </asp:HyperLink>
                         <%--Changes by Owais--%>
                     </dd>
@@ -180,28 +180,28 @@
                     <div class="m-siteSprite arrow"></div>
                 </div>
                 <ul id="something">
-                    <li style="background:#35465C">
+                    <li style="background: #35465C">
                         <asp:UpdatePanel ID="UP2" runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnPendingAction" CssClass="btnNew" Text="Inbox" OnClick="btnPendingAction_Click" />
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </li>
-                    <li class="Active" style="background:#35465C">
+                    <li class="Active" style="background: #35465C">
                         <asp:UpdatePanel ID="UP1" runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnLastPending" CssClass="btnNew" Text="Pending PR / PO" OnClick="btnLastPending_Click" />
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </li>
-                    <li style="background:#35465C">
+                    <li style="background: #35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnMyLastPending" CssClass="btnNew" Text="My PR(s)" OnClick="btnMyLastPending_Click" />
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </li>
-                    <li style="background:#35465C"> 
+                    <li style="background: #35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnLastApproved" CssClass="btnNew" Text="PR Approval History" OnClick="btnLastApproved_Click" />
@@ -209,7 +209,7 @@
                         </asp:UpdatePanel>
                     </li>
 
-                    <li id="PoApproval" runat="server" style="background:#35465C">
+                    <li id="PoApproval" runat="server" style="background: #35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnPOApproved" CssClass="btnNew" Text="PO Approval History" OnClick="btnPOApproved_Click" />
@@ -217,7 +217,7 @@
                         </asp:UpdatePanel>
                     </li>
 
-                    <li style="background:#35465C">
+                    <li style="background: #35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <%--<asp:Button runat="server" ID="btnReceipt" CssClass="btnNew" Text="Pending Receipt Note" OnClick="btnReceipt_Click" />--%>
@@ -227,7 +227,7 @@
                         </asp:UpdatePanel>
                     </li>
 
-                    <li style="background:#35465C">
+                    <li style="background: #35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <%--<asp:Button runat="server" ID="btnIssue" CssClass="btnNew" Text="Pending Issue Request" OnClick="btnIssue_Click" />--%>
@@ -237,7 +237,7 @@
                         </asp:UpdatePanel>
                     </li>
 
-                    <li style="background:#35465C">
+                    <li style="background: #35465C">
                         <asp:UpdatePanel runat="server">
                             <ContentTemplate>
                                 <asp:Button runat="server" ID="btnShowAvailableBudget" CssClass="btnNew" Text="Budget Details" OnClick="btnShowAvailableBudget_Click" />
@@ -347,9 +347,19 @@
                                                         </a>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
+
                                                 <asp:BoundField DataField="AMR_Type_Name" ItemStyle-Width="15%" HeaderText="PR Type">
                                                     <ItemStyle Wrap="true" />
                                                 </asp:BoundField>
+
+                                                <asp:BoundField DataField="PreparedBy" ItemStyle-Width="15%" HeaderText="Prepared By">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+
+                                                <asp:BoundField DataField="RequiredForDepartment" ItemStyle-Width="15%" HeaderText="Required For Department">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+
                                                 <asp:BoundField DataField="Comment" ItemStyle-Width="15%" HeaderText="Subject">
                                                     <ItemStyle Wrap="true" />
                                                 </asp:BoundField>
@@ -394,6 +404,14 @@
                                                 </asp:TemplateField>
 
                                                 <asp:BoundField DataField="PO_Type" ItemStyle-Width="15%" HeaderText="PO Type">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+
+                                                <asp:BoundField DataField="PreparedBy" ItemStyle-Width="15%" HeaderText="Prepared By">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+                                                
+                                                <asp:BoundField DataField="RequiredForDepartment" ItemStyle-Width="15%" HeaderText="Required For Department">
                                                     <ItemStyle Wrap="true" />
                                                 </asp:BoundField>
 
@@ -533,6 +551,18 @@
                                                         </a>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
+
+                                                <asp:BoundField DataField="AMR_Type_Name" HeaderText="PR Type">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+
+                                                <asp:BoundField DataField="Employee_Name" HeaderText="Prepared By">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
+
+                                                <asp:BoundField DataField="RequiredForDepartment" HeaderText="Required For Department">
+                                                    <ItemStyle Wrap="true" />
+                                                </asp:BoundField>
 
                                                 <asp:BoundField DataField="Comment" ItemStyle-Width="15%" HeaderText="Subject">
                                                     <ItemStyle Wrap="true" />

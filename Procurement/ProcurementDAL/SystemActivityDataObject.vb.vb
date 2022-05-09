@@ -134,6 +134,30 @@ Public Class SystemActivityDataObject
 
     End Function
 
+    Public Function SentBackToPOInitiatorFromSupplier(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+
+            rst = objDataBase.ExecuteScalar("SP_REMOVE_APPROVAL_AND_SENT_CREATOR_PO_FROM_SUPPLIER", objCommand, True)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
     Public Function UpdateStatusForCancelPR(ByVal params As ArrayList) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand

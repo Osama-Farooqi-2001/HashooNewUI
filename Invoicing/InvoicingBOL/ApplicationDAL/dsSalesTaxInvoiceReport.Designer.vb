@@ -895,6 +895,10 @@ Partial Public Class dsSalesTaxInvoiceReport
 
         Private columnApprived1_EMP_Name As Global.System.Data.DataColumn
 
+        Private columnSupplier_logo As Global.System.Data.DataColumn
+
+        Private columnProperty As Global.System.Data.DataColumn
+
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Sub New()
@@ -1139,6 +1143,22 @@ Partial Public Class dsSalesTaxInvoiceReport
         End Property
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Supplier_logoColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnSupplier_logo
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property PropertyColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnProperty
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
          Global.System.ComponentModel.Browsable(False)> _
         Public ReadOnly Property Count() As Integer
@@ -1200,9 +1220,11 @@ Partial Public Class dsSalesTaxInvoiceReport
                     ByVal Prepared_By_ID As String, _
                     ByVal Prepared_EMP_Name As String, _
                     ByVal Prepared_Date As Date, _
-                    ByVal Apprived1_EMP_Name As String) As SP_SALES_TAX_INVOICE_MASTER_GET_REPORTRow
+                    ByVal Apprived1_EMP_Name As String, _
+                    ByVal Supplier_logo As String, _
+                    ByVal _Property As String) As SP_SALES_TAX_INVOICE_MASTER_GET_REPORTRow
             Dim rowSP_SALES_TAX_INVOICE_MASTER_GET_REPORTRow As SP_SALES_TAX_INVOICE_MASTER_GET_REPORTRow = CType(Me.NewRow, SP_SALES_TAX_INVOICE_MASTER_GET_REPORTRow)
-            Dim columnValuesArray() As Object = New Object() {Nothing, Transaction_ID, Transaction_Date, Customer_Name, Contact_Person, Address, Contact_No, Sales_Tax_No, NTN_No, Symbol, CRC_No, Email, Delivery_Date, Wth_Holding_Tax, STax_Wth_Hold, CRC_No1, Ordered_For_Employee_ID, Ordered_For_Employee_Name, Received_By_Employee_ID, Received_By_Employee_Name, Delivery_Date1, Total_Sale_Amount, Prepared_By_ID, Prepared_EMP_Name, Prepared_Date, Apprived1_EMP_Name}
+            Dim columnValuesArray() As Object = New Object() {Nothing, Transaction_ID, Transaction_Date, Customer_Name, Contact_Person, Address, Contact_No, Sales_Tax_No, NTN_No, Symbol, CRC_No, Email, Delivery_Date, Wth_Holding_Tax, STax_Wth_Hold, CRC_No1, Ordered_For_Employee_ID, Ordered_For_Employee_Name, Received_By_Employee_ID, Received_By_Employee_Name, Delivery_Date1, Total_Sale_Amount, Prepared_By_ID, Prepared_EMP_Name, Prepared_Date, Apprived1_EMP_Name, Supplier_logo, _Property}
             rowSP_SALES_TAX_INVOICE_MASTER_GET_REPORTRow.ItemArray = columnValuesArray
             Me.Rows.Add(rowSP_SALES_TAX_INVOICE_MASTER_GET_REPORTRow)
             Return rowSP_SALES_TAX_INVOICE_MASTER_GET_REPORTRow
@@ -1257,6 +1279,8 @@ Partial Public Class dsSalesTaxInvoiceReport
             Me.columnPrepared_EMP_Name = MyBase.Columns("Prepared_EMP_Name")
             Me.columnPrepared_Date = MyBase.Columns("Prepared_Date")
             Me.columnApprived1_EMP_Name = MyBase.Columns("Apprived1_EMP_Name")
+            Me.columnSupplier_logo = MyBase.Columns("Supplier_logo")
+            Me.columnProperty = MyBase.Columns("Property")
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -1314,6 +1338,13 @@ Partial Public Class dsSalesTaxInvoiceReport
             MyBase.Columns.Add(Me.columnPrepared_Date)
             Me.columnApprived1_EMP_Name = New Global.System.Data.DataColumn("Apprived1_EMP_Name", GetType(String), Nothing, Global.System.Data.MappingType.Element)
             MyBase.Columns.Add(Me.columnApprived1_EMP_Name)
+            Me.columnSupplier_logo = New Global.System.Data.DataColumn("Supplier_logo", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnSupplier_logo)
+            Me.columnProperty = New Global.System.Data.DataColumn("Property", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            Me.columnProperty.ExtendedProperties.Add("Generator_ColumnPropNameInTable", "PropertyColumn")
+            Me.columnProperty.ExtendedProperties.Add("Generator_ColumnVarNameInTable", "columnProperty")
+            Me.columnProperty.ExtendedProperties.Add("Generator_UserColumnName", "Property")
+            MyBase.Columns.Add(Me.columnProperty)
             Me.Constraints.Add(New Global.System.Data.UniqueConstraint("Constraint1", New Global.System.Data.DataColumn() {Me.columnSales_Tax_Invoice_ID, Me.columnTransaction_ID}, True))
             Me.columnSales_Tax_Invoice_ID.AutoIncrement = True
             Me.columnSales_Tax_Invoice_ID.AutoIncrementSeed = -1
@@ -1348,6 +1379,8 @@ Partial Public Class dsSalesTaxInvoiceReport
             Me.columnPrepared_Date.AllowDBNull = False
             Me.columnApprived1_EMP_Name.ReadOnly = True
             Me.columnApprived1_EMP_Name.MaxLength = 152
+            Me.columnSupplier_logo.MaxLength = 255
+            Me.columnProperty.MaxLength = 150
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -1489,7 +1522,11 @@ Partial Public Class dsSalesTaxInvoiceReport
 
         Private columnSales_Tax_Invoice_ID As Global.System.Data.DataColumn
 
-        Private columnSource_Ref_ID As Global.System.Data.DataColumn
+        Private columnRNID As Global.System.Data.DataColumn
+
+        Private columnPOID As Global.System.Data.DataColumn
+
+        Private columnPRID As Global.System.Data.DataColumn
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
@@ -1544,9 +1581,25 @@ Partial Public Class dsSalesTaxInvoiceReport
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public ReadOnly Property Source_Ref_IDColumn() As Global.System.Data.DataColumn
+        Public ReadOnly Property RNIDColumn() As Global.System.Data.DataColumn
             Get
-                Return Me.columnSource_Ref_ID
+                Return Me.columnRNID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property POIDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPOID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property PRIDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPRID
             End Get
         End Property
 
@@ -1587,9 +1640,9 @@ Partial Public Class dsSalesTaxInvoiceReport
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Overloads Function AddSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow(ByVal Sales_Tax_Invoice_ID As Long, ByVal Source_Ref_ID As String) As SP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow
+        Public Overloads Function AddSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow(ByVal Sales_Tax_Invoice_ID As Long, ByVal RNID As String, ByVal POID As String, ByVal PRID As String) As SP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow
             Dim rowSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow As SP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow = CType(Me.NewRow, SP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow)
-            Dim columnValuesArray() As Object = New Object() {Nothing, Sales_Tax_Invoice_ID, Source_Ref_ID}
+            Dim columnValuesArray() As Object = New Object() {Nothing, Sales_Tax_Invoice_ID, RNID, POID, PRID}
             rowSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow.ItemArray = columnValuesArray
             Me.Rows.Add(rowSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow)
             Return rowSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORTRow
@@ -1620,7 +1673,9 @@ Partial Public Class dsSalesTaxInvoiceReport
         Friend Sub InitVars()
             Me.columnSales_Tax_Invoice_Source_Detail_ID = MyBase.Columns("Sales_Tax_Invoice_Source_Detail_ID")
             Me.columnSales_Tax_Invoice_ID = MyBase.Columns("Sales_Tax_Invoice_ID")
-            Me.columnSource_Ref_ID = MyBase.Columns("Source_Ref_ID")
+            Me.columnRNID = MyBase.Columns("RNID")
+            Me.columnPOID = MyBase.Columns("POID")
+            Me.columnPRID = MyBase.Columns("PRID")
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -1630,8 +1685,12 @@ Partial Public Class dsSalesTaxInvoiceReport
             MyBase.Columns.Add(Me.columnSales_Tax_Invoice_Source_Detail_ID)
             Me.columnSales_Tax_Invoice_ID = New Global.System.Data.DataColumn("Sales_Tax_Invoice_ID", GetType(Long), Nothing, Global.System.Data.MappingType.Element)
             MyBase.Columns.Add(Me.columnSales_Tax_Invoice_ID)
-            Me.columnSource_Ref_ID = New Global.System.Data.DataColumn("Source_Ref_ID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
-            MyBase.Columns.Add(Me.columnSource_Ref_ID)
+            Me.columnRNID = New Global.System.Data.DataColumn("RNID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnRNID)
+            Me.columnPOID = New Global.System.Data.DataColumn("POID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPOID)
+            Me.columnPRID = New Global.System.Data.DataColumn("PRID", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPRID)
             Me.Constraints.Add(New Global.System.Data.UniqueConstraint("Constraint1", New Global.System.Data.DataColumn() {Me.columnSales_Tax_Invoice_Source_Detail_ID}, True))
             Me.columnSales_Tax_Invoice_Source_Detail_ID.AutoIncrement = True
             Me.columnSales_Tax_Invoice_Source_Detail_ID.AutoIncrementSeed = -1
@@ -1640,8 +1699,12 @@ Partial Public Class dsSalesTaxInvoiceReport
             Me.columnSales_Tax_Invoice_Source_Detail_ID.ReadOnly = True
             Me.columnSales_Tax_Invoice_Source_Detail_ID.Unique = True
             Me.columnSales_Tax_Invoice_ID.AllowDBNull = False
-            Me.columnSource_Ref_ID.AllowDBNull = False
-            Me.columnSource_Ref_ID.MaxLength = 50
+            Me.columnRNID.AllowDBNull = False
+            Me.columnRNID.MaxLength = 20
+            Me.columnPOID.AllowDBNull = False
+            Me.columnPOID.MaxLength = 50
+            Me.columnPRID.AllowDBNull = False
+            Me.columnPRID.MaxLength = 20
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -3036,6 +3099,38 @@ Partial Public Class dsSalesTaxInvoiceReport
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Supplier_logo() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.Supplier_logoColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Supplier_logo' in table 'SP_SALES_TAX_INVOICE_MASTER_GET_RE" & _
+                            "PORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.Supplier_logoColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property _Property() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.PropertyColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Property' in table 'SP_SALES_TAX_INVOICE_MASTER_GET_REPORT'" & _
+                            " is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.PropertyColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Function IsContact_PersonNull() As Boolean
             Return Me.IsNull(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.Contact_PersonColumn)
         End Function
@@ -3249,6 +3344,30 @@ Partial Public Class dsSalesTaxInvoiceReport
         Public Sub SetApprived1_EMP_NameNull()
             Me(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.Apprived1_EMP_NameColumn) = Global.System.Convert.DBNull
         End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsSupplier_logoNull() As Boolean
+            Return Me.IsNull(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.Supplier_logoColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetSupplier_logoNull()
+            Me(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.Supplier_logoColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function Is_PropertyNull() As Boolean
+            Return Me.IsNull(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.PropertyColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub Set_PropertyNull()
+            Me(Me.tableSP_SALES_TAX_INVOICE_MASTER_GET_REPORT.PropertyColumn) = Global.System.Convert.DBNull
+        End Sub
     End Class
 
     '''<summary>
@@ -3290,12 +3409,34 @@ Partial Public Class dsSalesTaxInvoiceReport
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Property Source_Ref_ID() As String
+        Public Property RNID() As String
             Get
-                Return CType(Me(Me.tableSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORT.Source_Ref_IDColumn), String)
+                Return CType(Me(Me.tableSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORT.RNIDColumn), String)
             End Get
             Set(value As String)
-                Me(Me.tableSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORT.Source_Ref_IDColumn) = value
+                Me(Me.tableSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORT.RNIDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property POID() As String
+            Get
+                Return CType(Me(Me.tableSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORT.POIDColumn), String)
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORT.POIDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property PRID() As String
+            Get
+                Return CType(Me(Me.tableSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORT.PRIDColumn), String)
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORT.PRIDColumn) = value
             End Set
         End Property
     End Class
@@ -3932,6 +4073,8 @@ Namespace dsSalesTaxInvoiceReportTableAdapters
             tableMapping.ColumnMappings.Add("Prepared_EMP_Name", "Prepared_EMP_Name")
             tableMapping.ColumnMappings.Add("Prepared_Date", "Prepared_Date")
             tableMapping.ColumnMappings.Add("Apprived1_EMP_Name", "Apprived1_EMP_Name")
+            tableMapping.ColumnMappings.Add("Supplier_logo", "Supplier_logo")
+            tableMapping.ColumnMappings.Add("Property", "Property")
             Me._adapter.TableMappings.Add(tableMapping)
         End Sub
 
@@ -3939,7 +4082,7 @@ Namespace dsSalesTaxInvoiceReportTableAdapters
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Private Sub InitConnection()
             Me._connection = New Global.System.Data.SqlClient.SqlConnection()
-            Me._connection.ConnectionString = Global.Invoicing.InvoicingBOL.My.MySettings.Default.ERPConnectionString
+            Me._connection.ConnectionString = Global.Invoicing.InvoicingBOL.My.MySettings.Default.ERPMembershipConnectionString
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -3951,25 +4094,25 @@ Namespace dsSalesTaxInvoiceReportTableAdapters
             Me._commandCollection(0).CommandText = "dbo.SP_SALES_TAX_INVOICE_MASTER_GET_REPORT"
             Me._commandCollection(0).CommandType = Global.System.Data.CommandType.StoredProcedure
             Me._commandCollection(0).Parameters.Add(New Global.System.Data.SqlClient.SqlParameter("@RETURN_VALUE", Global.System.Data.SqlDbType.Int, 4, Global.System.Data.ParameterDirection.ReturnValue, 10, 0, Nothing, Global.System.Data.DataRowVersion.Current, False, Nothing, "", "", ""))
-            Me._commandCollection(0).Parameters.Add(New Global.System.Data.SqlClient.SqlParameter("@From_Transaction_ID", Global.System.Data.SqlDbType.VarChar, 20, Global.System.Data.ParameterDirection.Input, 0, 0, Nothing, Global.System.Data.DataRowVersion.Current, False, Nothing, "", "", ""))
-            Me._commandCollection(0).Parameters.Add(New Global.System.Data.SqlClient.SqlParameter("@To_Transaction_ID", Global.System.Data.SqlDbType.VarChar, 20, Global.System.Data.ParameterDirection.Input, 0, 0, Nothing, Global.System.Data.DataRowVersion.Current, False, Nothing, "", "", ""))
+            Me._commandCollection(0).Parameters.Add(New Global.System.Data.SqlClient.SqlParameter("@From_Transaction_ID", Global.System.Data.SqlDbType.BigInt, 8, Global.System.Data.ParameterDirection.Input, 19, 0, Nothing, Global.System.Data.DataRowVersion.Current, False, Nothing, "", "", ""))
+            Me._commandCollection(0).Parameters.Add(New Global.System.Data.SqlClient.SqlParameter("@To_Transaction_ID", Global.System.Data.SqlDbType.BigInt, 8, Global.System.Data.ParameterDirection.Input, 19, 0, Nothing, Global.System.Data.DataRowVersion.Current, False, Nothing, "", "", ""))
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
          Global.System.ComponentModel.Design.HelpKeywordAttribute("vs.data.TableAdapter"), _
          Global.System.ComponentModel.DataObjectMethodAttribute(Global.System.ComponentModel.DataObjectMethodType.Fill, True)> _
-        Public Overridable Overloads Function Fill(ByVal dataTable As dsSalesTaxInvoiceReport.SP_SALES_TAX_INVOICE_MASTER_GET_REPORTDataTable, ByVal From_Transaction_ID As String, ByVal To_Transaction_ID As String) As Integer
+        Public Overridable Overloads Function Fill(ByVal dataTable As dsSalesTaxInvoiceReport.SP_SALES_TAX_INVOICE_MASTER_GET_REPORTDataTable, ByVal From_Transaction_ID As Global.System.Nullable(Of Long), ByVal To_Transaction_ID As Global.System.Nullable(Of Long)) As Integer
             Me.Adapter.SelectCommand = Me.CommandCollection(0)
-            If (From_Transaction_ID Is Nothing) Then
+            If (From_Transaction_ID.HasValue = True) Then
+                Me.Adapter.SelectCommand.Parameters(1).Value = CType(From_Transaction_ID.Value, Long)
+            Else
                 Me.Adapter.SelectCommand.Parameters(1).Value = Global.System.DBNull.Value
-            Else
-                Me.Adapter.SelectCommand.Parameters(1).Value = CType(From_Transaction_ID, String)
             End If
-            If (To_Transaction_ID Is Nothing) Then
-                Me.Adapter.SelectCommand.Parameters(2).Value = Global.System.DBNull.Value
+            If (To_Transaction_ID.HasValue = True) Then
+                Me.Adapter.SelectCommand.Parameters(2).Value = CType(To_Transaction_ID.Value, Long)
             Else
-                Me.Adapter.SelectCommand.Parameters(2).Value = CType(To_Transaction_ID, String)
+                Me.Adapter.SelectCommand.Parameters(2).Value = Global.System.DBNull.Value
             End If
             If (Me.ClearBeforeFill = True) Then
                 dataTable.Clear()
@@ -3982,17 +4125,17 @@ Namespace dsSalesTaxInvoiceReportTableAdapters
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
          Global.System.ComponentModel.Design.HelpKeywordAttribute("vs.data.TableAdapter"), _
          Global.System.ComponentModel.DataObjectMethodAttribute(Global.System.ComponentModel.DataObjectMethodType.[Select], True)> _
-        Public Overridable Overloads Function GetData(ByVal From_Transaction_ID As String, ByVal To_Transaction_ID As String) As dsSalesTaxInvoiceReport.SP_SALES_TAX_INVOICE_MASTER_GET_REPORTDataTable
+        Public Overridable Overloads Function GetData(ByVal From_Transaction_ID As Global.System.Nullable(Of Long), ByVal To_Transaction_ID As Global.System.Nullable(Of Long)) As dsSalesTaxInvoiceReport.SP_SALES_TAX_INVOICE_MASTER_GET_REPORTDataTable
             Me.Adapter.SelectCommand = Me.CommandCollection(0)
-            If (From_Transaction_ID Is Nothing) Then
+            If (From_Transaction_ID.HasValue = True) Then
+                Me.Adapter.SelectCommand.Parameters(1).Value = CType(From_Transaction_ID.Value, Long)
+            Else
                 Me.Adapter.SelectCommand.Parameters(1).Value = Global.System.DBNull.Value
-            Else
-                Me.Adapter.SelectCommand.Parameters(1).Value = CType(From_Transaction_ID, String)
             End If
-            If (To_Transaction_ID Is Nothing) Then
-                Me.Adapter.SelectCommand.Parameters(2).Value = Global.System.DBNull.Value
+            If (To_Transaction_ID.HasValue = True) Then
+                Me.Adapter.SelectCommand.Parameters(2).Value = CType(To_Transaction_ID.Value, Long)
             Else
-                Me.Adapter.SelectCommand.Parameters(2).Value = CType(To_Transaction_ID, String)
+                Me.Adapter.SelectCommand.Parameters(2).Value = Global.System.DBNull.Value
             End If
             Dim dataTable As dsSalesTaxInvoiceReport.SP_SALES_TAX_INVOICE_MASTER_GET_REPORTDataTable = New dsSalesTaxInvoiceReport.SP_SALES_TAX_INVOICE_MASTER_GET_REPORTDataTable()
             Me.Adapter.Fill(dataTable)
@@ -4099,7 +4242,9 @@ Namespace dsSalesTaxInvoiceReportTableAdapters
             tableMapping.DataSetTable = "SP_SALES_TAX_INVOICE_SOURCE_DETAIL_GET_REPORT"
             tableMapping.ColumnMappings.Add("Sales_Tax_Invoice_Source_Detail_ID", "Sales_Tax_Invoice_Source_Detail_ID")
             tableMapping.ColumnMappings.Add("Sales_Tax_Invoice_ID", "Sales_Tax_Invoice_ID")
-            tableMapping.ColumnMappings.Add("Source_Ref_ID", "Source_Ref_ID")
+            tableMapping.ColumnMappings.Add("RNID", "RNID")
+            tableMapping.ColumnMappings.Add("POID", "POID")
+            tableMapping.ColumnMappings.Add("PRID", "PRID")
             Me._adapter.TableMappings.Add(tableMapping)
         End Sub
 
@@ -4107,7 +4252,7 @@ Namespace dsSalesTaxInvoiceReportTableAdapters
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Private Sub InitConnection()
             Me._connection = New Global.System.Data.SqlClient.SqlConnection()
-            Me._connection.ConnectionString = Global.Invoicing.InvoicingBOL.My.MySettings.Default.ERPConnectionString
+            Me._connection.ConnectionString = Global.Invoicing.InvoicingBOL.My.MySettings.Default.ERPMembershipConnectionString
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _

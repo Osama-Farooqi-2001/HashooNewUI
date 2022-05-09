@@ -17,15 +17,16 @@ BEGIN
 		FROM SETUP_BRANCH_MASTER
 		WHERE 1=1
 		AND IsActive= 1
-		
+		ORDER BY Branch_Name
+
 		SELECT '01/' + CONVERT(VARCHAR(4) , MONTH(GETDATE())) + '/' + CONVERT(VARCHAR(4) ,YEAR(GETDATE())) AS From_Date, CONVERT(VARCHAR(10), GETDATE(), 103) AS To_Date
 
 		SELECT sbm.Branch_ID AS C_Branch
-			FROM SETUP_EMPLOYEE_COMPANY_MASTER secm
-			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER spec ON secm.Employee_ID = spec.Employee_ID
-			INNER JOIN SETUP_BRANCH_MASTER sbm ON sbm.Branch_ID = spec.Branch_Id
-			LEFT JOIN SETUP_DEPARTMENT_MASTER sdm ON sdm.Department_ID = secm.Department_Id
-			WHERE 1=1
-			AND spec.User_ID = @UserID
+		FROM SETUP_EMPLOYEE_COMPANY_MASTER secm
+		INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER spec ON secm.Employee_ID = spec.Employee_ID
+		INNER JOIN SETUP_BRANCH_MASTER sbm ON sbm.Branch_ID = spec.Branch_Id
+		LEFT JOIN SETUP_DEPARTMENT_MASTER sdm ON sdm.Department_ID = secm.Department_Id
+		WHERE 1=1
+		AND spec.User_ID = @UserID
 END
 

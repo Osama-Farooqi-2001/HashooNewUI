@@ -96,40 +96,54 @@ DECLARE @Year as Varchar(5)
 						   CASE WHEN im.expenditure_type_id  = 1
 							 THEN siccm.Capex_COA_Title
 							ELSE
-								siccm.Expense_COA_Title END						AS 	'Account Title' 
-						, sdcm.Department_COA_Code								AS 'T-Code1'
-						, scm1.Category_Name									AS 'Comment 1 '
-						, scm.Category_Name									AS 'Comment 2'
-						, CASE WHEN im.Expenditure_Type_ID =  1
-						  THEN siccm.Capex_COA_Title + ' '+ sdm.Name 
-						  ELSE siccm.Expense_COA_Title + ' ' + sdm.Name end		AS 'Description'
-						 ,im.Transaction_ID										AS 'Transaction Reference'
+							siccm.Expense_COA_Title END							AS 	'Account Title' 
+						,	sdcm.Department_COA_Code							AS 'T-Code1'
+						,	scm1.Category_Name									AS 'Comment 1 '
+						,	scm.Category_Name									AS 'Comment 2'
+						,	CASE WHEN im.Expenditure_Type_ID =  1
+							THEN siccm.Capex_COA_Title + ' '+ sdm.Name 
+							ELSE siccm.Expense_COA_Title + ' ' + sdm.Name end		AS 'Description'
+						 ,	im.Transaction_ID										AS 'Transaction Reference'
 						-- ,@Period												AS 'Period'
-						,  DATEDIFF(month,@StartDate , IM.Issue_Date) + 1   AS 'Period'
-						 ,@Employee_ID												AS 'Journal Source'
-						 ,CASE WHEN im.Document_ID = 3 AND scm2.Category_ID in (1,21)
+						 ,  DATEDIFF(month,@StartDate , IM.Issue_Date) + 1   AS 'Period'
+						 ,	@Employee_ID												AS 'Journal Source'
+						 ,	CASE WHEN im.Document_ID = 3 AND scm2.Category_ID in (1,21)
 								THEN  @Consumption_Journal_Types	
 								WHEN im.Document_ID = 3 AND scm2.Category_ID in (30,43)
 								THEN @ConsumptionEG_Journal_Types
 								ELSE @ConsumptionTrans_Journal_Types	END		AS 'Journal Type '
-						 ,sum(id.Quantity *  id.UnitPrice)						AS 'Amount'
-						 ,format(im.Issue_Date	,'dd/MM/yyyy')										AS 'Transaction Date '
-						 ,0   Ordering
-				from ISSUE_MASTER im
-				INNER JOIN ISSUE_DETAIL id ON im.Transaction_ID = id.Transaction_ID
-				INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID= id.Item_ID
-				INNER join SETUP_DEPARTMENT_MASTER sdm ON sdm.Department_ID = im.Issue_ID 
-				LEFT JOIN SETUP_ITEM_CATEGORY_COA_MAPPING siccm ON siccm.Item_Group_Category_ID = inv.Category_ID and siccm.Branch_ID = @PropertyID
-				LEFT JOIN SETUP_DEPARTMENT_COA_MAPPING sdcm ON sdcm.Department_ID = im.Issue_ID and sdcm.Branch_ID = @PropertyID
-				INNER JOIN SETUP_CATEGORY_MASTER scm ON scm.Category_ID = inv.Category_ID
-				INNER JOIN SETUP_CATEGORY_MASTER scm1 ON scm1.Category_ID = scm.Root_Category_ID
-				INNER JOIN SETUP_CATEGORY_MASTER scm2 ON scm2.Category_ID=  scm1.Root_Category_ID
-				WHERE 1=1
-				and im.Transaction_ID in (SELECT iTrunsaction_ID from @Trunsaction_ID)
-				and im.Issue_Type = 'D'
-				GROUP BY im.expenditure_type_id,siccm.Capex_COA_Code,siccm.Expense_COA_Code
-				,siccm.Capex_COA_Title,sdcm.Department_COA_Code,scm1.Category_Name,scm.Category_Name
-				,im.Transaction_ID,im.Issue_Date,Expense_COA_Title,sdm.Name,im.Document_ID,scm2.Category_ID)
+						 ,	sum(id.Quantity *  id.UnitPrice)						AS 'Amount'
+						 ,	format(im.Issue_Date	,'dd/MM/yyyy')										AS 'Transaction Date '
+						 ,	0   Ordering
+							FROM ISSUE_MASTER IM
+							INNER JOIN ISSUE_DETAIL ID ON IM.Transaction_ID = ID.Transaction_ID
+							INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID= id.Item_ID
+							INNER join SETUP_DEPARTMENT_MASTER sdm ON sdm.Department_ID = im.Issue_ID 
+							LEFT JOIN SETUP_ITEM_CATEGORY_COA_MAPPING siccm ON siccm.Item_Group_Category_ID = inv.Category_ID and siccm.Branch_ID = @PropertyID
+							LEFT JOIN SETUP_DEPARTMENT_COA_MAPPING sdcm ON sdcm.Department_ID = im.Issue_ID and sdcm.Branch_ID = @PropertyID
+							INNER JOIN SETUP_CATEGORY_MASTER scm ON scm.Category_ID = inv.Category_ID
+							INNER JOIN SETUP_CATEGORY_MASTER scm1 ON scm1.Category_ID = scm.Root_Category_ID
+							INNER JOIN SETUP_CATEGORY_MASTER scm2 ON scm2.Category_ID=  scm1.Root_Category_ID
+							WHERE 1=1
+							AND IM.Transaction_ID in (SELECT iTrunsaction_ID from @Trunsaction_ID)
+							AND IM.Issue_Type = 'D'
+							AND IM.Branch_ID = @PropertyID
+							GROUP BY 
+							im.expenditure_type_id
+						,	siccm.Capex_COA_Code
+						,	siccm.Expense_COA_Code
+						,	siccm.Capex_COA_Title
+						,	sdcm.Department_COA_Code
+						,	scm1.Category_Name
+						,	scm.Category_Name
+						,	im.Transaction_ID
+						,	im.Issue_Date
+						,	Expense_COA_Title
+						,	sdm.Name
+						,	im.Document_ID
+						,	scm2.Category_ID
+			
+			)
 
 
 
@@ -175,6 +189,7 @@ DECLARE @Year as Varchar(5)
 				and im.Issue_Type = 'D'
 				and (im.Checked_By is not null and im.Checked_By <> '')
 				and im.Branch_ID = @PropertyID
+				AND RM.Branch_ID = @PropertyID
 				and rm.DocumentTR_ID= 'Store Return'
 				and im.Is_Active= 1
 				and im.Transaction_ID in (SELECT iTrunsaction_ID from @Trunsaction_ID)
@@ -230,6 +245,7 @@ DECLARE @Year as Varchar(5)
 				WHERE 1=1
 				and im.Issue_Type = 'D'
 				and im.Transaction_ID in (  select iTrunsaction_ID from @Trunsaction_ID)
+				AND IM.Branch_ID = @PropertyID
 				GROUP BY im.expenditure_type_id,siccm.Capex_COA_Code,siccm.Expense_COA_Code
 				,siccm.Capex_COA_Title,sdcm.Department_COA_Code,scm1.Category_Name,scm.Category_Name
 				,im.Transaction_ID,im.Issue_Date,Expense_COA_Title,sdm.Name,im.Document_ID,siccm.Inventory_COA_Code,siccm.Inventory_COA_Title
@@ -276,6 +292,7 @@ DECLARE @Year as Varchar(5)
 				and im.Branch_ID = @PropertyID
 				and rm.DocumentTR_ID= 'Store Return'
 				and im.Is_Active= 1
+				AND RM.Branch_ID = @PropertyID
 				and im.Transaction_ID in (  select iTrunsaction_ID from @Trunsaction_ID)
 				GROUP BY im.expenditure_type_id,siccm.Capex_COA_Code,siccm.Expense_COA_Code
 				,siccm.Capex_COA_Title,sdcm.Department_COA_Code,scm1.Category_Name,scm.Category_Name
@@ -311,19 +328,17 @@ DECLARE @Year as Varchar(5)
 						 ,[Transaction Reference],Period,[Journal Source],[Journal Type ],Amount,[Transaction Date ] 
 						-- Order by [Transaction Reference],Amount desc
 
-						 select *
-						 from #FinalQuery
-						 Order by [Transaction Reference],Amount desc
+						 SELECT *
+						 FROM #FinalQuery
+						 ORDER BY [Transaction Reference],Amount DESC
 
-						 UPDATE ISSUE_MASTER
-						 SET	Posted_In_GL = 1
-						 ,		Posting_By = @Employee_ID
-						 ,		Posting_Date = GETDATE()
-						 WHERE 1=1
-						  AND Transaction_ID IN (SELECT [Transaction Reference] FROM #FinalQuery)
+						UPDATE ISSUE_MASTER
+						SET		Posted_In_GL = 1
+						,		Posting_By = @Employee_ID
+						,		Posting_Date = GETDATE()
+						WHERE 1=1
+						AND Transaction_ID IN (SELECT [Transaction Reference] FROM #FinalQuery)
+						AND Branch_ID = @PropertyID
 
-						  DROP TABLE #FinalQuery
+						DROP TABLE #FinalQuery
 END
-
-
-

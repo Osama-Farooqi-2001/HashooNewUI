@@ -27,10 +27,9 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_ISSUE_NOTE_LIST]
 ,		@ExpType			NVARCHAR(5)
 ,		@Post				NVARCHAR(5)
 ,		@Status				NVARCHAR(5)
---,		@Checked			NVARCHAR(5)
+,		@Checked			INT
 ,		@MajorGroupCategory	NVARCHAR(5)
 ,		@IDsPost			NVARCHAR(5)
-,		@ByMajorGroup		BIT
 
 AS 
 BEGIN
@@ -67,7 +66,7 @@ BEGIN
 								,	STRING_AGG(RM.Transaction_ID,' | ') AS StoreReturnIDs
 									FROM RECEIPT_DETAIL RD
 									LEFT JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
-									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID
+									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID									
 									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 									WHERE 1=1
 									AND (RM.DocumentTR_ID = 'Store Return')									
@@ -85,7 +84,8 @@ BEGIN
 									GROUP BY RD.Item_ID, RM.Issue_Note_Transaction_ID
 
 							  )
-
+							  
+							  
 							  ,DATA AS(													
 													SELECT  
 													IM.Transaction_ID AS Issue_ID
@@ -110,18 +110,19 @@ BEGIN
 											 ,		CASE WHEN rm.Transaction_ID IS NULL THEN IM.External_Ref_No1 ELSE RM.Transaction_ID END AS IR_ID
 											 ,		SCMM.Category_Name AS MajorGroup
 											 ,		SCM.Category_Name AS Category
-											 ,      INV.Item_ID
+											 ,      ID.Item_ID
 											 ,      INV.Name AS Item
 											 ,		ID.Serial_No	
 											 ,		ISNULL(S.StoreReturnQty,0.00) AS StoreReturnQty
-											 ,		ID.Quantity AS Issue_Qty
-											 ,		CAST((ID.Quantity - ISNULL(S.StoreReturnQty,0.00)) AS DECIMAL(18,2)) AS TotalIssuedQty
+											 ,		SUM(ID.Quantity) AS Issue_Qty
+											 ,		CAST((SUM(ID.Quantity) - ISNULL(S.StoreReturnQty,0.00)) AS DECIMAL(18,2)) AS TotalIssuedQty
 											 ,		INV.Measurement_Type AS UoM
 											 ,		ID.UnitPrice
-											 ,		(ISNULL(ID.UnitPrice,0) * ID.Quantity) - (ISNULL(S.TotalStoreReturn,0.00)) AS TotalPrice
+											 ,		(ISNULL(ID.UnitPrice,0) * SUM(ID.Quantity)) - (ISNULL(S.TotalStoreReturn,0.00)) AS TotalPrice
+											 --,		(ISNULL(IT.UnitPrice,0) * (IT.Quantity)) - (ISNULL(S.TotalStoreReturn,0.00)) AS TotalPrice
 											 ,		IM.Make_ID AS Prepared_By
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
-											 ,		CASE WHEN ISNULL(inv.Is_Store_Item,0) = 1 THEN 'Stock' ELSE 'Non-Stock' END AS Stock
+											 ,		CASE WHEN ISNULL(INV.Is_Store_Item,0) = 1 THEN 'Stock' ELSE 'Non-Stock' END AS Stock
 											 ,		SETT.Expenditure_Type_Name
 											 ,		PSAM.System_Activity_ID
 											 ,		ISNULL(IM.Checked_By,'') AS Checked_By
@@ -133,14 +134,15 @@ BEGIN
 													THEN 'Posted'
 													ELSE 'Un-Posted' END AS IDsPost
 											 ,		CASE WHEN IM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS Is_Active
+											 ,		CASE WHEN (IM.Checked_Date IS NOT NULL OR IM.Checked_Date <> '') THEN 1 ELSE 0 END AS CheckedByStatus
 													FROM	ISSUE_MASTER IM
 													LEFT	JOIN ISSUE_DETAIL ID            ON ID.Transaction_ID = IM.Transaction_ID
 													INNER	JOIN SETUP_BRANCH_MASTER SBM    ON SBM.Branch_ID = IM.Branch_ID
 													INNER	JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = IM.Warehouse_ID
-													LEFT	OUTER JOIN INVENTORY_setup_item_master INV ON INV.item_id= ID.item_id
+													LEFT	OUTER JOIN INVENTORY_setup_item_master INV ON INV.item_id= ID.Item_ID
 													INNER	JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = INV.Category_ID
 													INNER	JOIN SETUP_CATEGORY_MASTER SCMM	ON SCMM.Category_ID	=	SCM.Root_Category_ID
-													LEFT	OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+													LEFT	OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = INV.Expenditure_Type_ID
 													INNER	JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON IM.Make_ID = SEPM.User_ID
 													INNER	JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2 ON SECM2.Employee_ID = SEPM.Employee_ID
 													LEFT	JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
@@ -155,11 +157,12 @@ BEGIN
 													LEFT	JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = IM.Receipt_Master_ID
 													LEFT	JOIN SR S ON S.Item_ID = ID.Item_ID AND S.Issue_Note_Transaction_ID = IM.Transaction_ID
 													WHERE 1=1
-													and im.document_id <> 7
+													AND (IM.Document_ID <> 7)
 													AND (CAST(ISNULL(IM.posted_in_gl, 0) AS NVARCHAR) = @Post OR @Post = '-1')
 													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
 													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')
 													AND (IM.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
+													
 													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 													AND (IM.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
 													AND ((IM.Issue_ID = 
@@ -176,13 +179,57 @@ BEGIN
 													AND (IM.Branch_ID = @Property_ID OR @Property_ID = '-1') 
 													AND (IM.Warehouse_ID = @Store OR @Store = '-1')
 													AND (IM.External_Ref_No1 LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1') 
-													AND (ID.Item_ID IN (SELECT ITEM_ID FROM INVENTORY_setup_item_master WHERE CATEGORY_ID = @Category_ID) OR @Category_ID = -1)
+													AND (INV.Item_ID IN (SELECT ITEM_ID FROM INVENTORY_setup_item_master WHERE CATEGORY_ID = @Category_ID) OR @Category_ID = -1)
 													AND (ID.Item_ID = @Item OR @Item = '-1')
 													AND (ID.Serial_No = @Serial_No OR @Serial_No = '' OR @Serial_No IS NULL)
 													AND (MPM.Meal_Period_ID = @Meal_Period OR @Meal_Period = '-1')
-													AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
+													AND (CAST(ISNULL(INV.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
 													AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')
-													AND (SCMM.Category_ID = @MajorGroupCategory OR @MajorGroupCategory = '-1'))
+													AND (SCMM.Category_ID = @MajorGroupCategory OR @MajorGroupCategory = '-1')
+													
+													GROUP BY IM.Transaction_ID
+													,		SBM.Branch_Name
+													,		S.StoreReturnIDs
+													,		IM.Document_ID
+													,		IM.Issue_Date
+													,		IM.Make_Date
+													,		IM.Issue_Type
+													,		SDM2.Name
+													,		SSM.Supplier_Name
+													,		PSL.Branch_Name
+													,		HHL.Branch_Name
+													,		SEPM.First_Name
+													,		SEPM.Last_Name
+													,		SEPM2.First_Name
+													,		SEPM2.Last_Name
+													,		MPM.Meal_Period
+													,		MT.Meal_Type
+													,		SWM.Warehouse_Name
+													,		SWM.Warehouse_ID
+													,		RM.Transaction_ID
+													,		IM.External_Ref_No1
+													,		RM.Transaction_ID
+													,		SCM.Category_Name
+													,		SCMM.Category_Name
+													,		ID.Item_ID
+													,		INV.Name
+													,		ID.Serial_No
+													,		S.StoreReturnQty
+													,		INV.Measurement_Type
+													,		ID.UnitPrice
+													,		S.TotalStoreReturn
+													,		IM.Make_ID
+													,		PSAM.Sent_To
+													,		INV.Is_Store_Item
+													,		SETT.Expenditure_Type_Name
+													,		PSAM.System_Activity_ID
+													,		IM.Checked_By
+													,		IM.Checked_Date
+													,		IM.posted_in_gl
+													,		IM.Is_IDs_Posted
+													,		IM.Is_Active													
+													
+													)
 
 												,	ISS_NOTE AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID
 														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN so 
@@ -193,6 +240,8 @@ BEGIN
 													SELECT *
 													FROM DATA dd 
 													INNER JOIN ISS_NOTE d ON dd.System_Activity_ID = d.System_Activity_ID
+													WHERE 1=1
+													AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
 													ORDER BY dd.Issue_ID, dd.Item 
 					END
 				
@@ -273,6 +322,7 @@ BEGIN
 													THEN 'Posted'
 													ELSE 'Un-Posted' END AS IDsPost
 											 ,		CASE WHEN IM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS Is_Active
+											 ,		CASE WHEN (IM.Checked_Date IS NOT NULL OR IM.Checked_Date <> '') THEN 1 ELSE 0 END AS CheckedByStatus
 													FROM	ISSUE_MASTER IM
 													LEFT	JOIN ISSUE_DETAIL ID            ON ID.Transaction_ID = IM.Transaction_ID
 													INNER	JOIN SETUP_BRANCH_MASTER SBM    ON SBM.Branch_ID = IM.Branch_ID
@@ -291,10 +341,12 @@ BEGIN
 													LEFT	JOIN receipt_Master rm ON rm.receipt_master_id = IM.receipt_master_id
 													LEFT	JOIN SR S ON S.Issue_Note_Transaction_ID = IM.Transaction_ID AND ID.Item_ID = S.Item_ID
 													WHERE 1=1
+													AND (IM.Document_ID <> 7)
 													AND (CAST(ISNULL(IM.posted_in_gl, 0) AS NVARCHAR) = @Post OR @Post = '-1')
 													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
 													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')
 													AND (IM.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
+									
 													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(VARCHAR,@From_Date) AND CONVERT(VARCHAR,@To_Date))
 													AND (IM.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
 													AND ((IM.Issue_ID = 
@@ -314,36 +366,36 @@ BEGIN
 													AND (ID.Item_ID IN (SELECT ITEM_ID FROM INVENTORY_setup_item_master WHERE CATEGORY_ID = @Category_ID) OR @Category_ID = -1)													
 													AND (MPM.Meal_Period_ID = @Meal_Period OR @Meal_Period = '-1')													
 													
-													GROUP BY 
-													IM.Transaction_ID
-												,	SBM.Branch_Name
-												,	IM.Issue_Date
-												,	IM.Make_Date
-												,	IM.Issue_Type
-												,	rm.Transaction_ID
-												,	SWM.Warehouse_Name
-												,	SWM.Warehouse_ID
-												,	IM.External_Ref_No1
-												,	IM.Make_ID
-												,	SDM2.Name
-												,	SSM.Supplier_Name
-												,	SEPM2.First_Name
-												,	SEPM2.Last_Name
-												,	SEPM.User_ID
-												,	PSAM.Sent_To
-												,	IM.Issue_ID
-												,	IM.Is_IDs_Posted
-												,	PSAM.System_Activity_ID
-												,	IM.Checked_By
-												,	IM.Checked_Date
-												,	MPM.Meal_Period
-												,	MT.Meal_Type
-												,	IM.posted_in_gl
-												,	PSL.Branch_Name
-												,	HHL.Branch_Name
-												,	IM.Is_Active
-												,	IM.Document_ID
-												,	S.StoreReturnIDs
+												--	GROUP BY 
+												--	IM.Transaction_ID
+												--,	SBM.Branch_Name
+												--,	IM.Issue_Date
+												--,	IM.Make_Date
+												--,	IM.Issue_Type
+												--,	rm.Transaction_ID
+												--,	SWM.Warehouse_Name
+												--,	SWM.Warehouse_ID
+												--,	IM.External_Ref_No1
+												--,	IM.Make_ID
+												--,	SDM2.Name
+												--,	SSM.Supplier_Name
+												--,	SEPM2.First_Name
+												--,	SEPM2.Last_Name
+												--,	SEPM.User_ID
+												--,	PSAM.Sent_To
+												--,	IM.Issue_ID
+												--,	IM.Is_IDs_Posted
+												--,	PSAM.System_Activity_ID
+												--,	IM.Checked_By
+												--,	IM.Checked_Date
+												--,	MPM.Meal_Period
+												--,	MT.Meal_Type
+												--,	IM.posted_in_gl
+												--,	PSL.Branch_Name
+												--,	HHL.Branch_Name
+												--,	IM.Is_Active
+												--,	IM.Document_ID
+												--,	S.StoreReturnIDs
 													
 													)
 
@@ -367,6 +419,8 @@ BEGIN
 														FROM DATA dd 
 														--CROSS JOIN GetData 
 														INNER JOIN ISS_NOTE d ON dd.System_Activity_ID = d.System_Activity_ID
+														WHERE 1=1
+														AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
 														ORDER BY dd.Issue_ID 
 														--OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
 					END		

@@ -380,8 +380,6 @@ public partial class Inventory_Reports_DepartmentStockTransferReport : System.We
                         rst.ResultSet.Tables[0].Columns.Remove("Item/Article Name");
                     }
 
- 
-
                     DataTable dt = rst.ResultSet.Tables[0];
 
                     DataRow drCompute = dt.NewRow();
@@ -449,6 +447,18 @@ public partial class Inventory_Reports_DepartmentStockTransferReport : System.We
 
     //    this.fillGVList();
     //}
+
+    protected void ddlProperty_SelectedIndexChanged(object sender, System.EventArgs e)
+    {
+        Result rstWarehouse = DST.GetFoodBeveragesByPropertyID(Convert.ToInt32(ddlProperty.SelectedValue));
+        DataTable dt = rstWarehouse.ResultSet.Tables[0];
+        DataView dv = dt.Copy().DefaultView;
+        ddlWarehouse.DataSource = dv;
+        ddlWarehouse.DataTextField = "Warehouse_Name";
+        ddlWarehouse.DataValueField = "Warehouse_ID";
+        ddlWarehouse.DataBind();
+        this.ddlWarehouse.Items.Insert(0, new ListItem(" All ", "-1"));
+    }
 
     #endregion
 
@@ -523,4 +533,5 @@ public partial class Inventory_Reports_DepartmentStockTransferReport : System.We
     }
 
     #endregion
+    
 }

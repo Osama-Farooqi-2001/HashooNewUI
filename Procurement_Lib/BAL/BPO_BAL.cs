@@ -749,7 +749,7 @@ namespace Procurement_Lib.BAL
             {
                 con.Close();
             }
-        }
+        }    
 
         public Result DualApprovalCheck(string Transaction_ID, int ApprovalSequence, int Branch_ID, int Employee_ID)
         {
@@ -776,9 +776,19 @@ namespace Procurement_Lib.BAL
             return ACDO.GetSupplierDetails(Supplier_ID);
         }
 
+        public Result GetMCEmailPdfReport(string Transaction_ID)
+        {
+            return ACDO.GetMCEmailPdfReport(Transaction_ID);
+        }
+
         public Result SupplierApproval(int BPO_ID)
         {
             return ACDO.SupplierApproval(BPO_ID);
+        }
+
+        public Result SupplierApprovalCheck(int BPO_ID)
+        {
+            return ACDO.SupplierApprovalCheck(BPO_ID);
         }
 
         public Result GetApprovalSequence(string User_ID, int Approval_Sequence, string BPO_ID, int Overgroup_ID, bool One_Time, bool Is_Last_Approved)
@@ -1275,6 +1285,11 @@ namespace Procurement_Lib.BAL
             return ACDO.GetCrrBranchPerparedBy(SelectedBranch);
         }
 
+        public Result GetChildData(string SelectedBranch)
+        {
+            return ACDO.GetChildData(SelectedBranch);
+        }
+
         public Result GetCatalogByBranch(string CompanyID)
         {
             return ACDO.GetCatalogByBranch(CompanyID);
@@ -1310,6 +1325,21 @@ namespace Procurement_Lib.BAL
         public Result Company_Footer(string Company_Name)
         {
             return ACDO.Company_Footer(Company_Name);
+        }
+
+        #endregion
+
+
+        #region Master Catalogue Child Report
+
+        public Result GetChildBPOReport(string MCTransaction_ID, string Status)
+        {
+            return ACDO.GetChildBPOReport(MCTransaction_ID, Status);
+        }
+
+        public Result GetChildBPOReportExcel(string MCTransaction_ID, string Status)
+        {
+            return ACDO.GetChildBPOReportExcel(MCTransaction_ID, Status);
         }
 
         #endregion

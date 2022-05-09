@@ -407,6 +407,8 @@ Partial Class WebInventory_Receipt
             lblErrorReceiptDetail.Text = String.Empty
 
             ViewState("Receipt_detail_data") = Session(txtTransactionID.Text.Trim + "ReceiptSourceDetailTable")
+
+            txtIssueRef.Text = rst.ResultSet.Tables(1).Rows(0)(0).ToString()
         End If
     End Sub
     Private Sub FillPO()
@@ -1206,6 +1208,7 @@ Partial Class WebInventory_Receipt
             rfvOriginID.Enabled = True
             rfvPreparedBy.Enabled = True
             rfvPreparedDate.Enabled = True
+            rfvInvoiceDate.Enabled = True
             'revPreparedDate.Enabled = True
             rfvWarehouseID.Enabled = True
 
@@ -1474,7 +1477,7 @@ Partial Class WebInventory_Receipt
                             dtReceiptDetail.Columns.Remove("TotalTaxValue")
                             dtReceiptDetail.AcceptChanges()
 
-                            StoreReturnInsert = _objDataDetail.InsertStoreReturnRecord(_recDate(0), ddlDocumentID.SelectedItem.Text, lblPropertyID.Text, AppUtility.GetEmployeeID, ddlWarehouseID.SelectedValue, ddlOriginTypeID.SelectedValue, hdnOriginID.Value, dtReceiptDetail, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), txtIssueNote.Text.Trim())
+                            StoreReturnInsert = _objDataDetail.InsertStoreReturnRecord(_recDate(0), ddlDocumentID.SelectedItem.Text, lblPropertyID.Text, AppUtility.GetEmployeeID, ddlWarehouseID.SelectedValue, ddlOriginTypeID.SelectedValue, hdnOriginID.Value, dtReceiptDetail, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), txtIssueNote.Text.Trim(), "")
 
                             If StoreReturnInsert.IsSuccessful Then
 
@@ -2917,6 +2920,7 @@ ByVal count As Integer) As String()
                 tdlblIssueNoteID.Visible = False
                 tdtxtIssueNote.Visible = False
                 ddlWarehouseID.Enabled = True
+                txtOriginID.Enabled = False
                 'btnLoadStoreReturnItems.Visible = False
                 LoadReceiptSourceDetail(_ds.Tables(0))
 

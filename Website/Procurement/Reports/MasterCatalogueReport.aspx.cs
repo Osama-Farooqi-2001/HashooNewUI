@@ -70,7 +70,6 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
         cblBranch.DataTextField = "Branch_Name";
         cblBranch.DataBind();
     }
-
     protected void cblBranch_TextChanged(object sender, EventArgs e)
     {
         List<string> values = new List<string>();
@@ -84,7 +83,6 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
         }
         txtBranch.Text = String.Join(",", values.ToArray());
     }
-
     private int CalculateTotalPages(double totalrows)
     {
         return (Convert.ToInt32(Math.Ceiling(totalrows / pageSize)));
@@ -321,28 +319,28 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
 
                 Session["GVTransaction"] = rst.ResultSet.Tables[0];
 
-                if (this.ChkShowArticles.Checked)
-                {
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = true;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = true;
-                }
-                else
-                {
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = false;
-                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = false;
-                }
+                //if (this.ChkShowArticles.Checked)
+                //{
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = true;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = true;
+                //}
+                //else
+                //{
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Delivery Lead Time (Days)").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = false;
+                //    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = false;
+                //}
                 gvReport.DataSource = rst.ResultSet.Tables[0];
                 gvReport.DataBind();
                 this.LblError.Text = "";
@@ -619,6 +617,19 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
         HttpContext.Current.Session["Items"] = rst.ResultSet.Tables[1];
     }
 
+    //protected void rptMCParentReport_ItemDataBound(object sender, RepeaterItemEventArgs e)
+    //{
+    //    if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
+    //    {
+    //        string hdnMCID = (e.Item.FindControl("hdnMCID") as HiddenField).Value;
+    //        Repeater rptr_MC_ChildReport = e.Item.FindControl("rptr_MC_ChildReport") as Repeater;
+    //        Result rstChildReport = BPO_BAL.GetChildData(hdnMCID);
+
+    //        rptr_MC_ChildReport.DataSource = rstChildReport.ResultSet.Tables[0];
+    //        rptr_MC_ChildReport.DataBind();
+    //    }
+    //}
+
     #endregion
 
     #region "WebServices"
@@ -760,4 +771,5 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
     }
 
     #endregion
+
 }

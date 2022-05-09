@@ -6,11 +6,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [dbo].[SP_SETUP_VALIDATE_RECEIPT_AND_ISSUE_CONTROL] --'azhar.ayoub',1
+CREATE PROCEDURE [dbo].[SP_SETUP_VALIDATE_RECEIPT_AND_ISSUE_CONTROL]
 	
-	@Userid		VARCHAR(50), 
-	@fromDate	DATETIME,
-	@toDate		DATETIME
+	@Userid			VARCHAR(50), 
+	@fromDate		DATETIME,
+	@toDate			DATETIME
 
 AS
 BEGIN
@@ -18,23 +18,22 @@ BEGIN
 			DEClARE @BranchID INT 
 			SELECT @BranchID = Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Userid 
 
-			SELECT Transaction_ID
+			SELECT Transaction_ID AS Transaction_ID
 			FROM RECEIPT_MASTER
 			WHERE  Branch_ID=  @BranchID
 			AND (Approved2_By = '' OR Approved2_By is  null)
 			AND Is_Active= 1
 			AND CONVERT(DATE,Receipt_Date) BETWEEN CONVERT(DATE,@toDate) AND CONVERT(DATE,@toDate)
 			AND ISNULL(Is_Closed,0) <> 1
-
+			
 
 			UNION ALL
 
-
-			SELECT Transaction_ID
+			SELECT Transaction_ID AS Transaction_ID
 			FROM ISSUE_MASTER
 			WHERE  Branch_ID=  @BranchID
-			AND (Checked_By = '' OR Checked_By is  null)
+			AND (Checked_By = '' OR Checked_By is  null)			
 			AND Is_Active= 1
 			AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@toDate) AND CONVERT(DATE,@toDate)
-			 
+			
 END

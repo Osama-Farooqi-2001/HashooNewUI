@@ -929,6 +929,21 @@ Public Class SalesTaxInvoiceDataObject
         End Try
     End Function
 
+    Public Function Company_Footer(ByVal Company_Name As String) As Result
+        Dim rst As Result = New Result
+        Dim objCommand As SqlCommand = New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Company_Name", SqlDbType.VarChar).Value = Company_Name
+            rst = objDataBase.FillDataSet("SP_COMPANY_PROFILE_GET", objCommand)
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+
+    End Function
+
     Public Function SupplierProfile(ByVal Supplier_ID As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand

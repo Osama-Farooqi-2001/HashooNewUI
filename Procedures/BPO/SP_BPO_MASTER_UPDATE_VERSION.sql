@@ -233,6 +233,8 @@ AS
 			,	[TAT_Days]
 			,	[Deactivation_Reason]
 			,	[Is_Active]
+			,	[Version]
+			,	[BPO_History_ID]
 			)
 
 			SELECT
@@ -245,21 +247,26 @@ AS
 			,	[Total_Price]
 			,	[TAT_Days]
 			,	[Deactivation_Reason]
-			,	[Is_Active]
-				FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
+			,	BPOID.[Is_Active]
+			,	(SELECT ISNULL([Version],0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID)
+			,	BPOM.BPO_History_ID
+				FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID
+				INNER JOIN BLANKET_PURCHASE_ORDER_MASTER_HISTORY BPOM ON BPOM.BPO_ID = BPOID.BPO_ID
 				WHERE 1=1
-				AND BPO_ID = @BPO_ID
+				AND BPOID.BPO_ID = @BPO_ID
 
 			INSERT INTO BLANKET_PURCHASE_ORDER_SPECIAL_TERMS_HISTORY
 			(
 				
 				[BPO_ID]
 			,	[Special_Payment_Terms]
+			,	[Version]
 			)
 
 			SELECT				
 				@BPO_ID
 			,	[Special_Payment_Terms]
+			,	(SELECT ISNULL([Version],0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID)
 			FROM BLANKET_PURCHASE_ORDER_SPECIAL_TERMS
 			WHERE BPO_ID = @BPO_ID
 
@@ -268,11 +275,13 @@ AS
 				[BPO_ID]
 			,	[Property_ID]
 			,	[Is_Active]
+			,	[Version]
 			)
 			SELECT 
 				@BPO_ID
 			,	[Property_ID]
 			,	[Is_Active]
+			,	(SELECT ISNULL([Version],0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID)
 			FROM BLANKET_PURCHASE_ORDER_BRANCH_MAPPING
 			WHERE BPO_ID = @BPO_ID
 
@@ -283,6 +292,7 @@ AS
 			,	[Attachment]
 			,	[Attachment_Ref_No]
 			,	[Is_Supplier_Visible]
+			,	[Version]
 			)
 
 			SELECT
@@ -291,6 +301,7 @@ AS
 			,	[Attachment]
 			,	[Attachment_Ref_No]
 			,	[Is_Supplier_Visible]
+			,	(SELECT ISNULL([Version],0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE BPO_ID = @BPO_ID)
 			FROM BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL
 			WHERE BPO_ID = @BPO_ID
 
@@ -326,8 +337,6 @@ AS
 				[Is_Last_Approved]			=			0,
 				[Is_Draft_Saved]			=			0,
 				[Is_Final_Saved]			=			1,
-				[Supplier_Acceptance]		=			NULL,
-				[Supplier_Acceptance_Date]	=			NULL,
 				[BPO_One_Time]				=			@BPO_One_Time,
 				[Parent_BPO_Ref]			=			@Parent_BPO_Ref,
 				[Reason_BPO_One_Time]		=			@Reason_BPO_One_Time,

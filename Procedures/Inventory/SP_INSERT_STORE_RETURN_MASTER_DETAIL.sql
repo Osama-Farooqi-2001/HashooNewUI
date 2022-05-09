@@ -36,6 +36,7 @@ CREATE PROCEDURE [dbo].[SP_INSERT_STORE_RETURN_MASTER_DETAIL]
 	@Origin_Type            VARCHAR(10),
 	@Origin_ID              INT,
 	@Transaction_ID			VARCHAR(30),
+	@IssueNoteDetailID		INT,
 	@p_RECEIPT_DETAIL RECEIPT_DETAIL						READONLY,
 	@p_RECEIPT_ATTACHMENT_DETAIL RECEIPT_ATTACHMENT_DETAIL	READONLY	
 )
@@ -149,6 +150,7 @@ AS
 								 ,	Unit_Price
 								 ,	Total_Value
 								 ,	Measurement_Type
+								 ,	IN_Detail_ID
 							 )
 				 
 
@@ -161,6 +163,7 @@ AS
 								,	rd.Unit_Price
 								,	rd.Total_Value
 								,	rd.Measurement_Type
+								,	@IssueNoteDetailID
 								
 									FROM @p_RECEIPT_DETAIL rd
 									WHERE (rd.iReceived_Qty <> 0)

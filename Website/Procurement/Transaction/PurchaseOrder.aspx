@@ -95,6 +95,7 @@
                     <asp:UpdatePanel ID="UpdatePanel14" runat="server">
                         <ContentTemplate>
                             <asp:TextBox ID="txtPaymentTerm" runat="server"></asp:TextBox>
+                            <asp:TextBox ID="txtSpecialPaymentTerms" runat="server"></asp:TextBox>
 
                         </ContentTemplate>
                     </asp:UpdatePanel>
@@ -648,6 +649,8 @@
             </ContentTemplate>
         </asp:UpdatePanel>
 
+
+
         <ajaxToolkit:CollapsiblePanelExtender ID="cpeItemServices" runat="server" CollapseControlID="pnlCollapsible_ItemServices"
             ExpandControlID="pnlCollapsible_ItemServices" TargetControlID="pnlItemServices"
             ImageControlID="imgItemServices" Enabled="true" ExpandDirection="Vertical" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
@@ -701,7 +704,7 @@
                                     <%#Container.DataItem("Item_Name")%>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Description">
+                            <asp:TemplateField HeaderText="Description / Specifications">
                                 <ItemTemplate>
                                     <asp:TextBox ID="txtItemDescriptionEdit" runat="server" Enabled="true" TextMode="MultiLine"
                                         Text='<%# Container.DataItem("Item_Description") %>' Rows="2" Height="10px"></asp:TextBox>
@@ -771,7 +774,7 @@
                                     <%#String.Format("{0:##,##0.##}", Container.DataItem("Total_Amount"))%>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Total Price">
+                            <asp:TemplateField HeaderText="Total Price (Excl. GST)">
                                 <ItemTemplate>
                                     <%#String.Format("{0:##,##0.##}", Container.DataItem("Net_Amount"))%>
                                 </ItemTemplate>
@@ -798,7 +801,7 @@
 
                             </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Total Amount">
+                            <asp:TemplateField HeaderText="Total Amount (Incl. GST)">
                                 <ItemTemplate>
                                     <asp:TextBox ID="txtTaxValue" Enabled="false" Text='<%#String.Format("{0:##,##0.##}", Container.DataItem("TotalTaxValue"))%>' runat="server" SkinID="small-textboxNumeric"
                                         MaxLength="10" Width="100px"></asp:TextBox>
@@ -836,6 +839,12 @@
                             <asp:TemplateField Visible="false">
                                 <ItemTemplate>
                                     <%#Container.DataItem("AMR_Item_Detail_ID")%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="PO ID">
+                                <ItemTemplate>
+                                    <%#Container.DataItem("PO_ID")%>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
@@ -893,6 +902,106 @@
 
             </table>
         </asp:Panel>
+
+        <asp:UpdatePanel ID="updpnl_ClosureAttachment" runat="server">
+
+            <ContentTemplate>
+
+                <asp:CollapsiblePanelExtender ID="pnl_ClosureAttachment" runat="server"
+                    CollapseControlID="pnlCollapsible_AttachmentClosureHeader"
+                    Collapsed="False"
+                    CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png" Enabled="True"
+                    ExpandControlID="pnlCollapsible_AttachmentClosureHeader"
+                    ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
+                    ImageControlID="ImageClosureAttachment"
+                    TargetControlID="pnlCollapsible_AttachmentClosure">
+                </asp:CollapsiblePanelExtender>
+
+                <asp:Panel ID="pnlCollapsible_AttachmentClosureHeader" runat="server" CssClass="collapsible-header" Visible="false">
+
+                    <p class="p" style="cursor: pointer;">
+                        <asp:Image ID="ImageClosureAttachment" runat="server" ImageAlign="AbsMiddle" />
+                        Closure Attachment
+                <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: -12px; width: 99%;" />
+                    </p>
+
+                </asp:Panel>
+
+                <asp:Panel ID="pnlCollapsible_AttachmentClosure" runat="server" CssClass="tbl-content-cms" Visible="false">
+
+                    <asp:UpdatePanel ID="UpdatePanel63" runat="server">
+                        <ContentTemplate>
+
+                            <asp:GridView ID="gvClosureAttachment" runat="server" AutoGenerateColumns="false"
+                                AutoGenerateSelectButton="false" DataKeyNames="PO_Attachment_Detail_ID"
+                                OnRowDeleting="gvClosureAttachment_RowDeleting"
+                                ShowFooter="true" Width="100%"
+                                SkinID="WithOutPaging">
+                                <Columns>
+
+                                    <asp:TemplateField>
+                                        <FooterTemplate>
+                                            <asp:LinkButton ID="btnAttachmentAdd" runat="server" CommandName="Add" Text="Add"></asp:LinkButton>
+                                        </FooterTemplate>
+                                        <ItemTemplate>
+                                            <asp:LinkButton ID="btnAttachmentDel" runat="server" CommandName="Delete" Text="Delete"></asp:LinkButton>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="ID">
+                                        <ItemTemplate>
+                                            <%#Container.DataItem("PO_Attachment_Detail_ID")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Attachment Type">
+                                        <FooterTemplate>
+                                            <asp:DropDownList ID="ddlPOAttachmentTypeAdd" runat="server" DataSource='<%#fillddlPOAttachmentType()%>'
+                                                DataTextField="PO_Attachment_Type_Name" SkinID="WithOutJquery" DataValueField="PO_Attachment_Type_ID">
+                                            </asp:DropDownList>
+                                            <asp:RequiredFieldValidator ID="rfvPOAttachmentTypeAdd" runat="server" ControlToValidate="ddlPOAttachmentTypeAdd"
+                                                CssClass="error" EnableClientScript="False" Enabled="False" EnableViewState="False"
+                                                ErrorMessage="Attachment Type is required!">*</asp:RequiredFieldValidator>
+                                        </FooterTemplate>
+                                        <ItemTemplate>
+                                            <%#Container.DataItem("PO_Attachment_Type_Name")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Attachment">
+                                        <FooterTemplate>
+                                            <asp:FileUpload ID="fuAttachmentAdd" runat="server" CssClass="textBoxLeftSmall" Width="250px" />
+                                            <asp:RequiredFieldValidator ID="rfvAttachmentAdd" runat="server" ControlToValidate="fuAttachmentAdd"
+                                                CssClass="error" EnableClientScript="False" Enabled="False" EnableViewState="False"
+                                                ErrorMessage="Attachment is required.">*</asp:RequiredFieldValidator>
+                                        </FooterTemplate>
+                                        <ItemTemplate>
+                                            <asp:LinkButton ID="hlAttachmentView" runat="server" CommandArgument='<%# IIf(UserProfileInfo.GetProfile.CompanyID.ToString() = "1", System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath") & "PSL/POAttachment/" & DataBinder.Eval(Container.DataItem, "Attachment").ToString(), System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath") & "HHL/POAttachment/" & DataBinder.Eval(Container.DataItem, "Attachment").ToString())%>' OnClick="hlAttachmentView_Click">View</asp:LinkButton>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:BoundField DataField="Attachment" HeaderText="File" />
+
+                                    <asp:TemplateField HeaderText="Attachment Ref No.">
+                                        <EditItemTemplate>
+                                            <asp:TextBox ID="txtAttachmentRefNoEdit" runat="server" Text='<%# Container.DataItem("Attachment_Ref_No") %>'></asp:TextBox>
+                                        </EditItemTemplate>
+                                        <FooterTemplate>
+                                            <asp:TextBox ID="txtAttachmentRefNoAdd" runat="server"></asp:TextBox>
+                                        </FooterTemplate>
+                                        <ItemTemplate>
+                                            <%#Container.DataItem("Attachment_Ref_No")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                </Columns>
+                            </asp:GridView>
+                        </ContentTemplate>
+
+                        <Triggers>
+                            <asp:PostBackTrigger ControlID="gvClosureAttachment" />
+                        </Triggers>
+
+                    </asp:UpdatePanel>
+                </asp:Panel>
+            </ContentTemplate>
+        </asp:UpdatePanel>
 
         <ajaxToolkit:CollapsiblePanelExtender ID="cpegvAttachmentDetail" runat="server" CollapseControlID="pnlgvAttachmentDetail"
             ExpandControlID="pnlgvAttachmentDetail" TargetControlID="mainPanel"
@@ -984,6 +1093,61 @@
                 </Columns>
             </asp:GridView>
         </asp:Panel>
+
+        <ajaxToolkit:CollapsiblePanelExtender ID="cpegvSpecialTerms" runat="server" CollapseControlID="pnlCollapsible_SpecialTerms"
+            ExpandControlID="pnlCollapsible_SpecialTerms" TargetControlID="pnl_SpecialTC" Collapsed="true"
+            ImageControlID="imgSpecialTermsDetail" Enabled="true" ExpandDirection="Vertical" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
+            CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png">
+        </ajaxToolkit:CollapsiblePanelExtender>
+
+        <asp:Panel ID="pnlCollapsible_SpecialTerms" runat="server" CssClass="collapsible-header">
+            <p class="p" style="cursor: pointer;">
+                <asp:Image ID="imgSpecialTermsDetail" runat="server" ImageAlign="AbsMiddle" />
+                Special Terms & Conditions 
+                <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
+            </p>
+        </asp:Panel>
+        <asp:Panel ID="pnl_SpecialTC" runat="server">
+
+            <asp:UpdatePanel ID="UpdatePanel62" runat="server">
+                <ContentTemplate>
+                    <asp:GridView ID="gvSpecialTerms" ShowFooter="true" runat="server" OnRowCommand="gvSpecialTerms_RowCommand" AutoGenerateColumns="false"
+                        AutoGenerateSelectButton="false" Width="100%" DataKeyNames="Special_Terms_ID"
+                        SkinID="WithOutPaging">
+                        <Columns>
+
+                            <asp:TemplateField HeaderText="ID">
+                                <ItemTemplate>
+                                    <%#Eval("Special_Terms_ID")%>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField>
+                                <ItemTemplate>
+                                    <asp:CheckBox ID="chkPaymentDetail" CssClass="hiddencol" runat="server" Enabled="false" UseContextKey="True" Checked='<%# Convert.ToBoolean(DataBinder.Eval(Container.DataItem, "Checked")) %>' AutoPostBack="true" />
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:LinkButton ID="btnPaymentDetailAdd" runat="server" CommandName="Add" CommandArgument="<%# Container.DataItemIndex%>" Text="Add"></asp:LinkButton>
+                                </FooterTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Special Terms & Conditions" ItemStyle-Width="2000px">
+                                <ItemTemplate>
+                                    <asp:TextBox ID="txtSpecialPayment_Term" Width="1230px" placeholder="Special Terms & Conditions" Height="150px" TextMode="MultiLine" MaxLength="4000" runat="server" Enabled="true" UseContextKey="True" Text='<%# Eval("Special_Terms")%>'></asp:TextBox>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:TextBox ID="txtSpecialPayment_Term" Width="1230px" placeholder="Special Terms & Conditions" Height="150px" TextMode="MultiLine" MaxLength="4000" runat="server"></asp:TextBox>
+                                </FooterTemplate>
+                            </asp:TemplateField>
+
+                        </Columns>
+                    </asp:GridView>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+        </asp:Panel>
+
+        <br />
+
         <ajaxToolkit:CollapsiblePanelExtender ID="PaymentDetail" runat="server" CollapseControlID="pnlCollapsible_PayDetail"
             ExpandControlID="pnlCollapsible_PayDetail" TargetControlID="pnlPayDetail"
             ImageControlID="imgPayDetail" Enabled="true" ExpandDirection="Vertical" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
@@ -1332,15 +1496,20 @@
                     <td align="center" colspan="2">
                         <asp:UpdatePanel ID="UpdatePanel34" runat="server">
                             <ContentTemplate>
-                                <div id="Display" style="display: inline-block">
+
+                                <div id="DisplaySaveButtons" runat="server" style="display: inline-block">
 
                                     <asp:Button ID="btnSubmit" runat="server" Text="Save" ValidationGroup="valSUpplier" OnClientClick="SelectedValuesDisabale()"></asp:Button>
+                                    <asp:Button ID="btnSaveasDraft" runat="server" Text="Save as Draft" ValidationGroup="valSUpplier" OnClientClick="SelectedValuesDisabale()" OnClick="btnSaveasDraft_Click"></asp:Button>
+
                                 </div>
 
-
-                                <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
-                                <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="SelectedApprovalSequence('Disapprove')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
-                                <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                <div id="DisplayApprovalButtons" runat="server" style="display: inline-block">
+                                    <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                    <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="SelectedApprovalSequence('Disapprove')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                    <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                    <asp:Button ID="btnSendBackSupplier" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClick="btnSendBackSupplier_Click"></asp:Button>
+                                </div>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
@@ -1439,7 +1608,7 @@
         }
 
         function onclickChkTrunsactionID(s, e) {
-            debugger;
+
             var Transaction_ID = $("#<%=txtTransaction_ID.ClientID%>").val();
             var ExpenseType = $("#<%=txtExpenseType.ClientID%>").val();
             var Budgeted = $("#<%=txtBudgeted.ClientID%>").val();

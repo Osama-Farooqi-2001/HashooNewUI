@@ -169,6 +169,7 @@ DECLARE @PageSize   int
 	,	BPO.Validity_Date
 	,	SSM.Supplier_Name
 	,	ISNULL(SMDIST.Supplier_Name,'') AS Distributor
+	,	BPO.[Version] AS [Version Details]
 	
 		FROM 
 
@@ -249,7 +250,7 @@ DECLARE @PageSize   int
 															AND BPO.Is_Active = 1
 															ORDER BY scm.Transaction_ID
 															for xml path('')
-															  ),1,1,'') AS [Prepared For]	
+															  ),1,1,'') AS [Prepared For]
 	,	CASE WHEN BPO.Is_Last_Approved= 1 THEN 'Approved' ELSE 'Not Approved' END AS Is_last_Approval 
 	,	ISNULL((
 	
@@ -278,6 +279,7 @@ DECLARE @PageSize   int
 	,	BPO.Effective_Date
 	,	BPO.Validity_Date
 	,	SSM.Supplier_Name	
+	,	BPO.[Version] AS [Version Details]
 	,	STUFF((
 				SELECT  ' | ' + SSM.Supplier_Name
 				FROM  BLANKET_PURCHASE_ORDER_MASTER dd

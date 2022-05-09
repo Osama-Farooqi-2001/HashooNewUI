@@ -25,11 +25,12 @@ _________		___________			_______			__________________________
 
 CREATE PROCEDURE [dbo].[SP_GET_ITEM_AS_PER_PURCHASE_RETURN_ISSUANCE_BY_ITEM_ID]
  
-	 @WareHouse_ID			INT 
-	,@Issue_Date            DATETIME
-	,@Employee_ID           INT
-	,@Item_ID               NVARCHAR(100)
-	,@ReceiptID				NVARCHAR(100)
+		@WareHouse_ID				INT 
+	,	@Issue_Date					DATETIME
+	,	@Employee_ID				INT
+	,	@Item_ID					NVARCHAR(100)
+	,	@ReceiptID					NVARCHAR(100)
+	,	@Receipt_Item_Detail_ID		INT
 
 AS
 BEGIN
@@ -107,7 +108,7 @@ WHERE	Employee_ID= @Employee_ID
 											GROUP BY ID.Item_ID
 										)
 
-	 ,GetReceiptQty AS(select sum(Quantity) as Quantity,Item_ID from RECEIPT_MASTER rm inner join RECEIPT_DETAIL rd on rd.Receipt_Master_ID = rm.Receipt_Master_ID where Transaction_ID = @ReceiptID GROUP BY Item_ID)
+	 ,GetReceiptQty AS(select sum(Quantity) as Quantity,Item_ID from RECEIPT_MASTER rm inner join RECEIPT_DETAIL rd on rd.Receipt_Master_ID = rm.Receipt_Master_ID where Transaction_ID = @ReceiptID AND RD.ID = @Receipt_Item_Detail_ID GROUP BY Item_ID)
 
 		SELECT	DISTINCT
 				CB.Item_ID

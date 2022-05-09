@@ -31,7 +31,10 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_PO_RECEIVING_BALANCE_REPORT_DATA]
 		@Item			NVARCHAR(25),
 		@FromDate		DATETIME = NULL,
 		@ToDate			DATETIME = NULL,
-		@StartRecord	INT
+		@StartRecord	INT,
+		@PendingAction	NVARCHAR(25),
+		@Supplier		INT,
+		@CategoryID		INT
 
 AS
 BEGIN
@@ -68,11 +71,44 @@ DECLARE
 											AND rm.Is_Active=  1											
 											AND rm.Branch_ID = @Property
 											AND CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE, @FromDate) AND CONVERT(DATE,@ToDate)
-											AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = -1)
+											AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = '-1')
 											GROUP BY 
 											Item_ID
 										,	PO_Item_Detail_ID										
 										   )
+
+					, GetCategoryData AS(	 SELECT Category_ID
+											FROM SETUP_CATEGORY_MASTER
+											WHERE 1=1
+											 AND category_ID IN	(SELECT Category_ID
+																FROM SETUP_CATEGORY_MASTER
+																WHERE 1=1
+																AND Root_Category_ID IN (	SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE Root_Category_ID IN (
+
+																							SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE 1=1
+																							AND (Category_ID =  @CategoryID OR @CategoryID = 0)) )
+																						
+																							UNION ALL
+																						
+																							SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE Root_Category_ID  in (
+
+																							SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE 1=1
+																							AND (Category_ID =  @CategoryID OR @CategoryID = 0))  
+																						
+																							UNION ALL 
+																						
+																							SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE (Category_ID =  @CategoryID OR @CategoryID = 0))
+								)
 				, GETPRDATA AS (
 				
 									SELECT
@@ -84,19 +120,19 @@ DECLARE
 									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = ID.Item_ID
 									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID									
 									INNER JOIN RECEIPT_MASTER RM ON RM.Transaction_ID = IM.Receipt_Transaction_ID
-									INNER jOIN RECEIPT_SOURCE_DETAIL rsd on rsd.Receipt_Master_ID=  rm.Receipt_Master_ID
-											inner join PURCHASE_ORDER_MASTER pom on pom.Purchase_Order_ID = rsd.PO_ID
+									INNER JOIN RECEIPT_SOURCE_DETAIL rsd on rsd.Receipt_Master_ID=  rm.Receipt_Master_ID
+									INNER JOIN PURCHASE_ORDER_MASTER pom on pom.Purchase_Order_ID = rsd.PO_ID
 									WHERE 1=1
 									AND (IM.Document_ID = 7)
 									AND (IM.Is_Active = 1)
 									AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 									AND (IM.Branch_ID = @Property)		
-									AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = -1)
+									AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = '-1')
 									AND (CONVERT(DATE,IM.Issue_Date) BETWEEN CONVERT(DATE, @FromDate) AND CONVERT(DATE, @ToDate))									
 									GROUP BY ID.Item_ID, IM.Receipt_Transaction_ID
 								)
 				, DATA AS (
-								 SELECT
+									SELECT
 									BM.Branch_Name AS [Property]
 								,	POM.Purchase_Order_ID
 								,	POM.Transaction_ID AS PO_ID
@@ -107,6 +143,9 @@ DECLARE
 								,	ISNULL(grd.Rec_Quantity, 0.00) - ISNULL(PRD.PurchaseReturnQty,0.00) AS  Receivingqty
 								,	POID.Quantity - (ISNULL(grd.Rec_Quantity, 0.00) - ISNULL(PRD.PurchaseReturnQty,0.00)) AS PO_BalanaceQty
 								,	ISIM.Measurement_Type AS UoM
+								,	AMRR.Reason_Name AS [Pending Action]
+								,	PSAM.System_Activity_ID
+								,	SSM.Supplier_Name
 									 FROM
 									PURCHASE_ORDER_MASTER POM
 									INNER JOIN PURCHASE_ORDER_ITEM_DETAIL POID ON POID.Purchase_Order_ID = POM.Purchase_Order_ID
@@ -114,18 +153,39 @@ DECLARE
 									LEFT JOIN GetReceivingData grd ON grd.Item_ID=  poid.Item_ID and poid.PO_Item_Detail_ID = grd.PO_Item_Detail_ID
 									LEFT JOIN GETPRDATA PRD ON PRD.Item_ID = ISIM.Item_ID
 									INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = POM.Branch_ID
+									INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM ON PSAM.Transaction_ID = POM.Purchase_Order_ID
+									INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
+									INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = POM.Supplier_ID
+									INNER JOIN SETUP_CATEGORY_MASTER MGC ON MGC.Category_ID = ISIM.Category_ID
+									INNER JOIN SETUP_CATEGORY_MASTER MG ON MG.Category_ID = MGC.Root_Category_ID
 									WHERE 1 = 1
 									AND POM.Status_ID <> 3
 									AND CONVERT(DATE, POM.Prepared_Date) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate)
-									AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = -1)
+									AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = '-1')
 									AND (POM.Branch_ID = @Property OR @Property = -1)
 									AND (ISIM.Item_ID = @Item OR @Item = '-1')
-
+									AND (PSAM.Reason_ID = @PendingAction OR @PendingAction = '-1')
+									AND (POM.Supplier_ID = @Supplier OR @Supplier = '-1')
+									AND ((POM.over_Group_Category_ID IN (SELECT Category_ID FROM GetCategoryData))
+									OR (ISIM.Category_ID IN (SELECT Category_ID FROM GetCategoryData)) OR (MG.Category_ID IN (SELECT Category_ID FROM GetCategoryData)) )
 								 --GROUP BY POM.Transaction_ID, POM.Purchase_Order_ID, POM.Prepared_Date, ISIM.Item_ID, ISIM.Name, POID.Quantity, ISIM.Measurement_Type,grd.Rec_Quantity 
 				)
+				,	PRANDPO AS (
+									SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
+									FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
+									INNER JOIN PURCHASE_ORDER_MASTER d ON so.Transaction_ID = d.Purchase_Order_ID 
+									AND Form_ID = 82
+									GROUP BY Purchase_Order_ID 
+								)
 
-				,GetData as(select COUNT(*) AS Count,(SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize FROM DATA) 
-
+		,	GetData AS (
+		
+						SELECT COUNT(*) AS Count
+					,	(						
+							SELECT CONVERT(VARCHAR(MAX),@PageSize)) AS PageSize 
+							FROM data dt 
+							INNER JOIN PRANDPO d ON dt.System_Activity_ID = d.System_Activity_ID
+						)
 				SELECT 
 				[Property],
 				Purchase_Order_ID,
@@ -137,7 +197,14 @@ DECLARE
 				Receivingqty,
 				PO_BalanaceQty,
 				UoM,
+				[Pending Action],
 				gd.Count,
-				gd.PageSize
-				FROM DATA dd CROSS JOIN GetData gd ORDER BY dd.Property,dd.PO_ID DESC OFFSET @StartRecord ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
+				gd.PageSize,
+				Supplier_Name
+				FROM DATA dd 
+				
+				INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
+				CROSS JOIN GetData gd 
+
+				ORDER BY dd.Property,dd.PO_ID DESC OFFSET @StartRecord ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
 END

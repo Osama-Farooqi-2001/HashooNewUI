@@ -116,6 +116,8 @@ Public Class PurchaseOrderBusinessObject
     ''-- Accrued
     Private _IsAccrued As Boolean
 
+    Private _IsSaveMode As Boolean
+    Private _IsDraftMode As Boolean
 
     Private _CRC_Code As String
     Private _Order_For As Long
@@ -354,7 +356,6 @@ Public Class PurchaseOrderBusinessObject
             _STWHTRate = value
         End Set
     End Property
-
 
     Public Property PreparedByID() As String
         Get
@@ -901,6 +902,24 @@ Public Class PurchaseOrderBusinessObject
         End Set
     End Property
 
+    Public Property IsSaveMode() As Boolean
+        Get
+            Return _IsSaveMode
+        End Get
+        Set(ByVal value As Boolean)
+            _IsSaveMode = value
+        End Set
+    End Property
+
+    Public Property IsDraftMode() As Boolean
+        Get
+            Return _IsDraftMode
+        End Get
+        Set(ByVal value As Boolean)
+            _IsDraftMode = value
+        End Set
+    End Property
+
     Public Property OrderFor() As Long
         Get
             Return _Order_For
@@ -950,9 +969,14 @@ Public Class PurchaseOrderBusinessObject
         Return PODO.GetCheckpoParameter(Expense_Types, Budgeted, Catalogue, PRType, overGroupCategory)
     End Function
 
+    Public Function GetPOEmailPdfReport(ByVal Transaction_ID As String) As Result
+        Return PODO.GetPOEmailPdfReport(Transaction_ID)
+    End Function
+
     Public Function GetCheckSameDepartments(ByVal Transaction_ID As String, ByVal Department_ID As String) As Result
         Return PODO.GetCheckSameDepartments(Transaction_ID, Department_ID)
     End Function
+
     ' Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal ServiceCustomerInfo As Byte, ByVal POSourceTransactionTypeID As String) As Result
     Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal POSourceTransactionTypeID As Nullable, ByVal SupplierID As Long) As Result
         Return PODO.GetPOServiceDetailData(sourceTransactionID, POSourceTransactionTypeID, SupplierID)
@@ -1042,14 +1066,21 @@ Public Class PurchaseOrderBusinessObject
     Public Function GetExistsUserInApprovalWorkflowSetup(ByVal Branch_ID As Integer, ByVal Iscatalogue As Boolean, ByVal Isbudgeted As Boolean, ByVal Expenditure_type_id As Integer, ByVal Amr_Type_ID As Integer, ByVal Employee_ID As Integer, ByVal PR_ID As Integer, ByVal Prepared_By_ID As String) As Result
         Return PODO.GetExistsUserInApprovalWorkflowSetup(Branch_ID, Iscatalogue, Isbudgeted, Expenditure_type_id, Amr_Type_ID, Employee_ID, Prepared_By_ID, PR_ID)
     End Function
-    Public Function InsertRecord(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal dtPOTermsDetail As DataTable, ByVal Transaction_ID As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal OverGroupCategory_ID As Integer, ByVal Category_name As String, ByVal Source_Transaction_ID As String, ByVal Department_ID As Integer) As Result
+    Public Function InsertRecord(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal dtPOTermsDetail As DataTable, ByVal Transaction_ID As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal OverGroupCategory_ID As Integer, ByVal Category_name As String, ByVal Source_Transaction_ID As String, ByVal Department_ID As Integer, ByVal dtSpecialPODetail As DataTable) As Result
         Dim params As New ArrayList
         Dim con As SqlConnection = PODO.GetConnection()
         Try
             Dim ItemDetail = New SqlParameter("@p_PURCHASE_ORDER_ITEM_DETAIL", dtPOItemDetail)
             ItemDetail.SqlDbType = SqlDbType.Structured
+
             Dim AttachmentDetail = New SqlParameter("@p_PURCHASE_ORDER_ATTACHMENT_DETAIL", dtPOAttachmentDetail)
             AttachmentDetail.SqlDbType = SqlDbType.Structured
+
+            Dim SpecialTermsDetail = New SqlParameter("@p_PURCHASE_ORDER_SPECIAL_TERMS_DETAIL", dtSpecialPODetail)
+            SpecialTermsDetail.SqlDbType = SqlDbType.Structured
+
+            Dim POTermsDetail = New SqlParameter("@Payment_Term_Details", dtPOTermsDetail)
+            POTermsDetail.SqlDbType = SqlDbType.Structured
 
             params.Add(New SqlParameter("@Transaction_Date", Me.TransactionDate))
             params.Add(New SqlParameter("@Comment", Me.Comment))
@@ -1078,12 +1109,13 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@p_Branch_ID", Branch_ID))
             params.Add(New SqlParameter("@p_OverGroupCategory_ID", OverGroupCategory_ID))
             params.Add(New SqlParameter("@Department_ID", Department_ID))
-            Dim POTermsDetail = New SqlParameter("@Payment_Term_Details", dtPOTermsDetail)
-            POTermsDetail.SqlDbType = SqlDbType.Structured
+            params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
+            params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
 
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)
             params.Add(POTermsDetail)
+            params.Add(SpecialTermsDetail)
 
             con.Open()
 
@@ -1093,7 +1125,14 @@ Public Class PurchaseOrderBusinessObject
                 Dim rst1 As Result
                 rst1 = GetApprovalSequenceAftertheApproval(Branch_ID, is_Catalog, Budgeted, Expensetype_ID, AMRTYPE_ID, PO_Total_Value, (ApprovalSequence), Category_name, Source_Transaction_ID)
 
-                Dim Employee_ID As Integer = rst1.ResultSet.Tables(0).Rows(0)(2)
+                Dim Employee_ID As Integer
+
+                If IsDraftMode = True Then
+                    Employee_ID = sentTo
+                ElseIf IsSaveMode = True Then
+                    Employee_ID = rst1.ResultSet.Tables(0).Rows(0)(2)
+                End If
+
                 rst1 = ForwardByUserSelection(userID, rst.Identity, POFormID, sentTo, sentComments, Employee_ID, Activity_Type_ID, "E", RoutingReason)
 
             End If
@@ -1134,7 +1173,7 @@ Public Class PurchaseOrderBusinessObject
         End Try
     End Function
 
-    Public Function UpdateRecordVersion(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal Transaction_IDs As String, ByVal dtPOTermsDetail As DataTable, ByVal Over_Group_Category_ID As String, ByVal Category_Name As String, ByVal Source_transaction_ID As String, ByVal Department_ID As Integer) As Result
+    Public Function UpdateRecordVersion(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal Transaction_IDs As String, ByVal dtPOTermsDetail As DataTable, ByVal Over_Group_Category_ID As String, ByVal Category_Name As String, ByVal Source_transaction_ID As String, ByVal Department_ID As Integer, ByVal dtSpecialPODetail As DataTable) As Result
         '' Above  ByVal dtPOOutsourceServiceCostDetail As DataTable Pass 
         Dim params As New ArrayList
         Dim con As SqlConnection = PODO.GetConnection()
@@ -1163,6 +1202,8 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@DeliveryTerms", Me.DeliveryTerms))
             params.Add(New SqlParameter("@PaymentTerms", Me.PaymentTerms))
             params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
+            params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
+            params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1205,11 +1246,17 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@Transaction_IDs", Transaction_IDs))
             params.Add(New SqlParameter("@Over_Group_Category_ID", Over_Group_Category_ID))
             params.Add(New SqlParameter("@Department_ID", Department_ID))
+
             Dim POTermsDetail = New SqlParameter("@Payment_Term_Details", dtPOTermsDetail)
             POTermsDetail.SqlDbType = SqlDbType.Structured
+
+            Dim SpecialTermsDetail = New SqlParameter("@p_PURCHASE_ORDER_SPECIAL_TERMS_DETAIL", dtSpecialPODetail)
+            SpecialTermsDetail.SqlDbType = SqlDbType.Structured
+
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)
             params.Add(POTermsDetail)
+            params.Add(SpecialTermsDetail)
             con.Open()
 
             Dim rst As Result = PODO.UpdateMasterRecordVersion(params)
@@ -1284,6 +1331,8 @@ Public Class PurchaseOrderBusinessObject
             'If Not IsApprovedSupplier Is Nothing And IsApprovedSupplier <> False Then
             params.Add(New SqlParameter("@IsSupplierApproved", Me.IsApprovedSupplier))
             params.Add(New SqlParameter("@Department_ID", Department_ID))
+            params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
+            params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
             'End If
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
@@ -1348,7 +1397,15 @@ Public Class PurchaseOrderBusinessObject
                         LastApproval = rst1.ResultSet.Tables(0).Rows(0)(1)
                     End If
                     If (LastApproval = False) Then
-                        Dim Employee_ID As Integer = rst2.ResultSet.Tables(0).Rows(0)(2)
+
+                        Dim Employee_ID As Integer
+
+                        If IsDraftMode = True Then
+                            Employee_ID = sentTo
+                        ElseIf IsSaveMode = True Then
+                            Employee_ID = rst2.ResultSet.Tables(0).Rows(0)(2)
+                        End If
+
                         rst = ForwardByUserSelection(userID, Me.PurchaseOrderID, POFormID, sentTo, sentComments, Employee_ID, Activity_Type_ID, "E", RoutingReason)
                         If Not rst2.IsSuccessful Then
 
@@ -1390,15 +1447,176 @@ Public Class PurchaseOrderBusinessObject
         End Try
     End Function
 
+    Public Function UpdateDraftRecord(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal dtPOTermsDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal UserType As String, ByVal Category_Name As String, ByVal Transaction_ID As String, ByVal Department_ID As Integer, ByVal SourceDetailIDs As String, ByVal dtSpecialPODetail As DataTable) As Result
+        '' Above  ByVal dtPOOutsourceServiceCostDetail As DataTable Pass 
+        Dim params As New ArrayList
+        Dim con As SqlConnection = PODO.GetConnection()
+        Try
+
+            params.Add(New SqlParameter("@Purchase_Order_ID", Me.PurchaseOrderID))
+            params.Add(New SqlParameter("@Transaction_ID", Me.TransactionID))
+            params.Add(New SqlParameter("@Transaction_Date", Me.TransactionDate))
+            params.Add(New SqlParameter("@Comment", Me.Comment))
+            params.Add(New SqlParameter("@Supplier_ID", Me.SupplierID))
+            params.Add(New SqlParameter("@Currency_ID", Me.CurrencyID))
+            params.Add(New SqlParameter("@Delivery_Date", Me.DeliveryDate))
+            params.Add(New SqlParameter("@Status_ID", Me.StatusID))
+            params.Add(New SqlParameter("@Other_Charges", Me.OtherCharges))
+            params.Add(New SqlParameter("@Total_Amount", Me.TotalAmount))
+            params.Add(New SqlParameter("@WHT_Rate", Me.WHTRate))
+            params.Add(New SqlParameter("@STWHT_Rate", Me.STWHTRate))
+            params.Add(New SqlParameter("@Deliver_To", Me.DeliverTo))
+            params.Add(New SqlParameter("@Import_Ref_No", Me.ImportRefNo))
+            params.Add(New SqlParameter("@RFQDate", IIf(Me.RFQDate Is Nothing, DBNull.Value, Me.RFQDate)))
+            params.Add(New SqlParameter("@RFQType", Me.RFQType))
+            params.Add(New SqlParameter("@DeliveryTerms", Me.DeliveryTerms))
+            params.Add(New SqlParameter("@PaymentTerms", Me.PaymentTerms))
+            params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
+            'If Not IsApprovedSupplier Is Nothing And IsApprovedSupplier <> False Then
+            params.Add(New SqlParameter("@IsSupplierApproved", Me.IsApprovedSupplier))
+            params.Add(New SqlParameter("@Department_ID", Department_ID))
+            params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
+            params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
+            params.Add(New SqlParameter("@Transaction_IDs", SourceDetailIDs))
+            'End If
+
+            If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
+                params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
+                params.Add(New SqlParameter("@Modified_Date", DateTime.Now))
+            End If
+
+            If Not Me.StatusChangedByID = Nothing And Me.StatusChangedByID <> "" Then
+                params.Add(New SqlParameter("@Status_Changed_By_ID", Me.StatusChangedByID))
+                params.Add(New SqlParameter("@Status_Changed_Date", Me.StatusChangedDate))
+            End If
+            If Me.Approved1ByID <> String.Empty And Me.Approved1ByID <> "" Then
+                params.Add(New SqlParameter("@Approved1_By_ID", Me.Approved1ByID))
+                params.Add(New SqlParameter("@Approved1_Date", Me.Approved1Date))
+                params.Add(New SqlParameter("@Approved1_Comment", Me.Approved1Comment))
+                params.Add(New SqlParameter("@IsApproved1Approved", Me.IsApproved1Approved))
+            End If
+
+            If Me.Approved2ByID <> String.Empty And Me.Approved2ByID <> "" Then
+                params.Add(New SqlParameter("@Approved2_By_ID", Me.Approved2ByID))
+                params.Add(New SqlParameter("@Approved2_Date", Me.Approved2Date))
+                If Me.Approved2ByID <> String.Empty And Me.Approved2ByID <> "" Then
+                    params.Add(New SqlParameter("@Approved2_Commit_Date", DateTime.Now))
+                End If
+                params.Add(New SqlParameter("@Approved2_Comment", Me.Approved2Comment))
+                params.Add(New SqlParameter("@IsApproved2Approved", Me.IsApproved2Approved))
+            End If
+
+            If Me.Approved3ByID <> String.Empty And Me.Approved3ByID <> "" Then
+                params.Add(New SqlParameter("@Approved3_By_ID", Me.Approved3ByID))
+                params.Add(New SqlParameter("@Approved3_Date", Me.Approved3Date))
+                params.Add(New SqlParameter("@Approved3_Comment", Me.Approved3Comment))
+                params.Add(New SqlParameter("@IsApproved3Approved", Me.IsApproved3Approved))
+            End If
+
+            If Me.Approved4ByID <> String.Empty And Me.Approved4ByID <> "" Then
+                params.Add(New SqlParameter("@Approved4_By_ID", Me.Approved4ByID))
+                params.Add(New SqlParameter("@Approved4_Date", Me.Approved4Date))
+                params.Add(New SqlParameter("@Approved4_Comment", Me.Approved4Comment))
+                params.Add(New SqlParameter("@IsApproved4Approved", Me.IsApproved4Approved))
+            End If
+
+            params.Add(New SqlParameter("@Subject", Me.Subject))
+
+            If Me.Approved5ByID <> String.Empty And Me.Approved5ByID <> "" Then
+                params.Add(New SqlParameter("@Approved5_By_ID", Me.Approved5ByID))
+                params.Add(New SqlParameter("@Approved5_Date", Me.Approved5Date))
+                params.Add(New SqlParameter("@Approved5_Comment", Me.Approved5Comment))
+                params.Add(New SqlParameter("@p_IsApproved5Approved", Me.IsApproved5Approved))
+            End If
+
+            Dim ItemDetail = New SqlParameter("@p_PURCHASE_ORDER_ITEM_DETAIL", dtPOItemDetail)
+            ItemDetail.SqlDbType = SqlDbType.Structured
+
+            Dim AttachmentDetail = New SqlParameter("@p_PURCHASE_ORDER_ATTACHMENT_DETAIL", dtPOAttachmentDetail)
+            AttachmentDetail.SqlDbType = SqlDbType.Structured
+
+            Dim POTermsDetail = New SqlParameter("@Payment_Term_Details", dtPOTermsDetail)
+            POTermsDetail.SqlDbType = SqlDbType.Structured
+
+            Dim SpecialTermsDetail = New SqlParameter("@p_PURCHASE_ORDER_SPECIAL_TERMS_DETAIL", dtSpecialPODetail)
+            SpecialTermsDetail.SqlDbType = SqlDbType.Structured
+
+            params.Add(ItemDetail)
+            params.Add(AttachmentDetail)
+            params.Add(POTermsDetail)
+            params.Add(SpecialTermsDetail)
+
+            con.Open()
+            Dim LastApproval As Boolean
+            Dim rst As Result = PODO.UpdateDraftRecord(params)
+            If rst.IsSuccessful Then
+                If IsApprovedSupplier Is Nothing Then
+                    Dim rst2 As Result
+                    rst2 = GetApprovalSequenceAftertheApproval(Branch_ID, is_Catalog, Budgeted, Expensetype_ID, AMRTYPE_ID, PO_Total_Value, (ApprovalSequence + 1), Category_Name, Transaction_ID)
+
+                    Dim rst1 As Result = GetApprovalSequenceAftertheApproval(Branch_ID, is_Catalog, Budgeted, Expensetype_ID, AMRTYPE_ID, PO_Total_Value, ApprovalSequence, Category_Name, Transaction_ID)
+                    If (rst1.ResultSet.Tables(0).Rows.Count > 0) Then
+                        LastApproval = rst1.ResultSet.Tables(0).Rows(0)(1)
+                    End If
+                    If (LastApproval = False) Then
+
+                        Dim Employee_ID As Integer
+
+                        If IsDraftMode = True Then
+                            Employee_ID = sentTo
+                        ElseIf IsSaveMode = True Then
+                            Employee_ID = rst2.ResultSet.Tables(0).Rows(0)(2)
+                        End If
+
+                        rst = ForwardByUserSelection(userID, Me.PurchaseOrderID, POFormID, sentTo, sentComments, Employee_ID, Activity_Type_ID, "E", RoutingReason)
+                        If Not rst2.IsSuccessful Then
+
+                            con.Close()
+                            Return rst2
+                        End If
+
+                        con.Close()
+                        Return rst
+
+                    Else
+                        rst = ForwardByUserSelection(userID, Me.PurchaseOrderID, POFormID, sentTo, sentComments, SupplierID, Activity_Type_ID, "S", 13)
+                        Return saBO.UpdateIsLastApprovalPO(PurchaseOrderID, LastApproval)
+
+                    End If
+                ElseIf IsApprovedSupplier <> True Then
+                    rst = ForwardByUserSelection(userID, Me.PurchaseOrderID, POFormID, sentTo, sentComments, sentTo, Activity_Type_ID, "E", 15)
+                ElseIf IsApprovedSupplier = True Then
+                    rst = ForwardByUserSelection(userID, Me.PurchaseOrderID, POFormID, sentTo, sentComments, sentTo, Activity_Type_ID, "S", 16)
+                End If
+            End If
+
+            If Not rst.IsSuccessful Then
+                con.Close()
+                Return rst
+            Else
+                con.Close()
+                Return rst
+            End If
+
+        Catch ex As Exception
+            Dim rst As New Result
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            con.Close()
+            Return rst
+        Finally
+            con.Close()
+        End Try
+    End Function
 
     Public Function UpdateClosedPR(ByVal User_ID As Integer, ByVal Purchase_Order_ID As Integer) As Result
         Dim params As New ArrayList
         params.Add(New SqlParameter("@User_ID", User_ID))
         params.Add(New SqlParameter("@p_POID", Purchase_Order_ID))
 
-
         Return PODO.UpdateClosedPR(params)
     End Function
+
     Public Function UpdateUnClosedPR(ByVal Transaction_ID As String, ByVal User_ID As String, ByVal Comments As String) As Result
         Dim params As New ArrayList
         params.Add(New SqlParameter("@Transaction_ID", Transaction_ID))
@@ -1409,6 +1627,11 @@ Public Class PurchaseOrderBusinessObject
         Return PODO.UpdateUnClosedPR(params)
     End Function
 
+    Public Function DualApprovalCheckFromSupplier(ByVal POID As Integer) As Result
+
+        Return PODO.DualApprovalCheckFromSupplier(POID)
+
+    End Function
 
     Public Function UpdateMasterAccrued(ByVal arrAccrued As Dictionary(Of String, Boolean)) As Result
         Dim rst As Result
@@ -1444,6 +1667,12 @@ Public Class PurchaseOrderBusinessObject
     Public Function SentBackForPOInitiator(ByVal AMRID As Long, ByVal User_To As String, ByVal sentTo As String, ByVal sentComments As String) As Result
 
         Return saBO.SentBackForPOInitiator(AMRID, User_To, sentTo, sentComments)
+
+    End Function
+
+    Public Function SentBackToPOInitiatorFromSupplier(ByVal AMRID As Long, ByVal User_To As String, ByVal sentTo As String, ByVal sentComments As String) As Result
+
+        Return saBO.SentBackToPOInitiatorFromSupplier(AMRID, User_To, sentTo, sentComments)
 
     End Function
 
@@ -1523,8 +1752,6 @@ Public Class PurchaseOrderBusinessObject
         End Try
     End Function
 
-
-
     Private Function ForwardByUserSelection(ByVal UserID As String, ByVal AMRID As Long, ByVal FormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal Employee_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal Sent_To_Type As String, Optional ByVal RoutingReason As Integer = 0) As Result
         'If Me.IsApproved1Approved And Me.Approved1ByID = UserID Then
         Return saBO.InsertRecord(UserID, AMRID, FormID, Activity_Type_ID, Employee_ID, sentComments, Sent_To_Type, RoutingReason)
@@ -1542,14 +1769,18 @@ Public Class PurchaseOrderBusinessObject
         Return saBO.InsertRecord(userID, TransID, FormID, ActivityTypes.FORWARDED, sentTo, sentComments, Sent_Type)
     End Function
 
+    Public Function UpdatePRClosed(ByVal Purchase_Order_ID As Integer, ByVal Is_Closed As Boolean, ByVal Employee_ID As Integer, ByVal dtClosureAMRItemDetail As DataTable) As Result
 
-    Public Function UpdatePRClosed(ByVal Purchase_Order_ID As Integer, ByVal Is_Closed As Boolean, ByVal Employee_ID As Integer) As Result
         Dim params As New ArrayList
+
+        Dim AttachmentDetail = New SqlParameter("@AttachmentDetail", dtClosureAMRItemDetail)
+        AttachmentDetail.SqlDbType = SqlDbType.Structured
 
         params.Add(New SqlParameter("@Purchase_Order_ID", Purchase_Order_ID))
         params.Add(New SqlParameter("@p_IsClosed", Is_Closed))
         params.Add(New SqlParameter("@p_LoginUser_ID", Employee_ID))
 
+        params.Add(AttachmentDetail)
 
         Return PODO.UpdatePRClosed(params)
 
@@ -1596,6 +1827,9 @@ Public Class PurchaseOrderBusinessObject
         Return PODO.GetPopaymentTermDetailData(POID, Supplier_ID, CatNonCatChecked)
     End Function
 
+    Public Function GetPOSpecialPaymentTermDetailData(ByVal POID As Integer) As Result
+        Return PODO.GetPOSpecialPaymentTermDetailData(POID)
+    End Function
 
     Public Function GetPOData(ByVal Transaction_ID As String, ByVal User_name As String) As Result
         Return PODO.GetPOData(Transaction_ID, User_name)

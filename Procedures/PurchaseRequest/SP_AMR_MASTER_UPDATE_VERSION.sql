@@ -61,6 +61,8 @@ CREATE PROCEDURE [dbo].[SP_AMR_MASTER_UPDATE_VERSION]
 	@p_Is_Budgeted                          bit,
 	@p_Total_Price						    decimal(18,2),
 	@Comments								Nvarchar(Max),
+	@IsDraftMode							BIT,
+	@IsSaveMode								BIT,
 	@ItemDetails							ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL ReadOnly,
 	@AttachmentDetail						ADMINISTRATIVE_MATERIAL_REQUISITION_ATTACHMENT_DETAIL ReadOnly
 )
@@ -68,24 +70,34 @@ CREATE PROCEDURE [dbo].[SP_AMR_MASTER_UPDATE_VERSION]
 AS
 	BEGIN --1
 		SET NOCOUNT ON
-			DECLARE     @tState Nvarchar(Max)
-			,			@Version int
-			,			@Count   int
-			,			@Attachment nvarchar(max)
-			,           @DetailCount int,@Validation int,@ERROR Nvarchar(255)
+			DECLARE     @tState NVARCHAR(MAX)
+			,			@Version INT
+			,			@Count   INT
+			,			@Attachment NVARCHAR(MAX)
+			,           @DetailCount INT
+			,			@Validation INT
+			,			@ERROR NVARCHAR(255)
+			,			@CheckDraftMode INT = (SELECT IsDraftMode FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER WHERE Administrative_Material_Requisition_ID = @Administrative_Material_Requisition_ID)
 
 		BEGIN TRY
 		 BEGIN
 		   BEGIN Transaction
-		    SELECT @DetailCount = Count(*) from @ItemDetails
-					SELECT @Attachment =  AMR_Attachment_Detail_ID
-					FROM @AttachmentDetail 
-					
-
+		    
+			SELECT @DetailCount = Count(*) FROM @ItemDetails
+			SELECT @Attachment =  AMR_Attachment_Detail_ID
+			FROM @AttachmentDetail 
+			
 			BEGIN 
 					BEGIN
-					SELECT @Version = [Version] FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER WHERE Administrative_Material_Requisition_ID = @Administrative_Material_Requisition_ID
-					SET @Version = @Version + 1
+
+					IF @IsSaveMode = 1
+					BEGIN
+
+						SELECT @Version = [Version] FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER WHERE Administrative_Material_Requisition_ID = @Administrative_Material_Requisition_ID
+						
+						SET @Version = @Version + 1
+
+					END					
 					
              IF @DetailCount <> 0 
 			 BEGIN
@@ -351,7 +363,10 @@ AS
 						[Expenditure_type_id]           = @p_Expense_type_id,
 						[Is_Budgeted]                   = @p_Is_Budgeted,
 						[Total_Price]                   = @p_Total_Price,
-						Comment                         = @Comments 
+						Comment                         = @Comments,
+						[IsSaveMode]					= @IsSaveMode,
+						[IsDraftMode]					= @IsDraftMode
+
 						WHERE 1=1
 						AND	[Administrative_Material_Requisition_ID] = @Administrative_Material_Requisition_ID							
 						

@@ -306,7 +306,7 @@ Partial Class MasterSupplierSetup
         Me.txtSalesTaxNo.Text = ""
         Me.txtNTRNo.Text = ""
         Me.txtEmail.Text = ""
-        Me.ddlSupplierType.SelectedIndex = 1
+        Me.ddlSupplierType.SelectedIndex = 2
         Me.txtCNICNo.Text = ""
         Me.chkTaxExempt.Checked = False
         Me.txtTECertificateNo.Text = ""
@@ -628,7 +628,7 @@ Partial Class MasterSupplierSetup
                     _objData.Email = Me.txtEmail.Text.Trim()
                     _objData.SalesTaxNo = Me.txtSalesTaxNo.Text.Trim()
                     _objData.NTRNo = Me.txtNTRNo.Text
-                    _objData.SupplierType = IIf(ddlSupplierType.SelectedValue = "", 1, ddlSupplierType.SelectedValue)
+                    _objData.SupplierType = IIf(ddlSupplierType.SelectedValue = "", 2, ddlSupplierType.SelectedValue)
                     _objData.TaxExempt = IIf(Me.chkTaxExempt.Checked = True, 1, 0)
                     _objData.TaxExemptCertificateNo = Me.txtTECertificateNo.Text
 
@@ -924,15 +924,34 @@ Partial Class MasterSupplierSetup
         Me.ValidityDate.Text = String.Format("{0:yyyy-MM-dd}", row.Cells(29).Text.Trim)
 
         If String.IsNullOrWhiteSpace(User_IDTextBox.Text.Trim.ToLower()) Then
+
             User_IDTextBox.Enabled = True
+
+            lblPassword.Visible = True
+            lblConfirmPassword.Visible = True
+            txtPassword.Visible = True
+            txtConfirmPassword.Visible = True
+            rfvPassword.Enabled = True
+            rfvConfirmPassword.Enabled = True
+            spnlblpassword.Visible = True
+            spnconfirmpassword.Visible = True
         Else
+
             User_IDTextBox.Enabled = False
+
+            lblPassword.Visible = False
+            lblConfirmPassword.Visible = False
+            txtPassword.Visible = False
+            txtConfirmPassword.Visible = False
+            rfvPassword.Enabled = False
+            rfvConfirmPassword.Enabled = False
+            spnlblpassword.Visible = False
+            spnconfirmpassword.Visible = False
         End If
 
-        lblPassword.Visible = True
-        lblConfirmPassword.Visible = True
-        txtPassword.Visible = True
-        txtConfirmPassword.Visible = True
+        txtSupplierName.Enabled = False
+        txtNTRNo.Enabled = False
+        txtCompany.Enabled = False
 
         rst = _objData.SelectCompanyRecord(1, row.Cells(30).Text.Trim)
 

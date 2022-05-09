@@ -676,7 +676,7 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
 
-                                            <asp:TemplateField HeaderText="Description">
+                                            <asp:TemplateField HeaderText="Description / Specification">
 
                                                 <ItemTemplate>
                                                     <asp:TextBox ID="txtItemDescription" runat="server" Text='<%#Container.DataItem("Item_Description")%>' TextMode="MultiLine"></asp:TextBox>
@@ -702,6 +702,7 @@
                                                         FilterType="Numbers">
                                                     </asp:FilteredTextBoxExtender>
                                                 </ItemTemplate>
+
                                             </asp:TemplateField>
 
                                             <asp:TemplateField HeaderText="UOM">
@@ -710,6 +711,7 @@
                                                     <asp:Label ID="lblMeasurementType" runat="server" Text='<%#Container.DataItem("Measurement_Type")%>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
+
                                             <asp:TemplateField HeaderText="Unit Price">
 
                                                 <ItemTemplate>
@@ -947,6 +949,89 @@
                         </td>
                     </tr>
                 </table>
+
+                <div id="Div5" runat="server">
+                    <asp:CollapsiblePanelExtender ID="pnl_ClosureAttachment" runat="server"
+                        CollapseControlID="pnlCollapsible_AttachmentClosureHeader"
+                        Collapsed="False"
+                        CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png" Enabled="True"
+                        ExpandControlID="pnlCollapsible_AttachmentClosureHeader"
+                        ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
+                        ImageControlID="ClosureAttachment"
+                        TargetControlID="pnlCollapsible_AttachmentClosure">
+                    </asp:CollapsiblePanelExtender>
+                    <asp:Panel ID="pnlCollapsible_AttachmentClosureHeader" runat="server" CssClass="collapsible-header" Visible="false" >
+                        <p class="p" style="cursor: pointer;">
+                            <asp:Image ID="ClosureAttachment" runat="server" ImageAlign="AbsMiddle" />
+                            Closure Attachment
+                            <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: -12px; width: 99.7%;" /></p>
+                    </asp:Panel>
+                    <asp:Panel ID="pnlCollapsible_AttachmentClosure" runat="server" CssClass="tbl-content-cms" Visible="false">
+
+                        <asp:UpdatePanel ID="UpdatePanel42" runat="server">
+                            <ContentTemplate>
+                                <asp:GridView ID="gvClosureAttachment" runat="server" Width="100%" ShowFooter="True"
+                                    DataKeyNames="AMR_Attachment_Detail_ID" AutoGenerateColumns="False" CssClass="Marginsetting">
+                                    <Columns>
+                                        <asp:TemplateField>
+                                            <FooterTemplate>
+                                                <asp:LinkButton ID="btnAttachmentAdd" Text="Add" runat="server" CommandName="Add" ValidationGroup="gvClosureAttachment"></asp:LinkButton>
+                                            </FooterTemplate>
+                                            <ItemTemplate>
+                                                <asp:LinkButton ID="btnAttachmentDel" runat="server" CausesValidation="false" Text="Delete" CommandName="Delete"></asp:LinkButton>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+
+                                        <asp:TemplateField HeaderText="ID">
+                                            <ItemTemplate>
+                                                <%#Container.DataItem("AMR_Attachment_Detail_ID")%>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                        <asp:TemplateField HeaderText="Attachment Type">
+                                            <FooterTemplate>
+                                                <asp:DropDownList ID="ddlAMRAttachmentTypeAdd" SkinID="WithOutJquery" runat="server" DataValueField="AMR_Attachment_Type_ID"
+                                                    DataTextField="AMR_Attachment_Type_Name" DataSource='<%#fillddlAMRAttachmentType()%>' />
+                                                <asp:RequiredFieldValidator ID="rfvAMRAttachmentTypeAdd" runat="server" EnableViewState="False"
+                                                    CssClass="error" EnableClientScript="False" ControlToValidate="ddlAMRAttachmentTypeAdd"
+                                                    Display="Dynamic" ErrorMessage="Attachment Type is required!" Enabled="False">*</asp:RequiredFieldValidator>
+                                            </FooterTemplate>
+                                            <ItemTemplate>
+                                                <%#Container.DataItem("AMR_Attachment_Type_Name")%>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                        <asp:TemplateField HeaderText="Attachment">
+                                            <FooterTemplate>
+                                                <asp:FileUpload ID="fuClosureAttachmentAdd" runat="server" Width="250px" />
+                                                <asp:RequiredFieldValidator ID="rfvClosureAttachmentAdd" runat="server" EnableViewState="False"
+                                                    CssClass="error" EnableClientScript="False" ControlToValidate="fuClosureAttachmentAdd"
+                                                    Display="Dynamic" ErrorMessage="Attachment is required!" Enabled="False">*</asp:RequiredFieldValidator>
+                                            </FooterTemplate>
+                                            <ItemTemplate>
+                                                <asp:LinkButton ID="hlClosureAttachmentView" runat="server" CommandArgument='<%# IIf(UserProfileInfo.GetProfile.CompanyID.ToString() = "1", System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath") & "PSL\AMRAttachment/" & DataBinder.Eval(Container.DataItem, "Attachment").ToString(), System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath") & "HHL\AMRAttachment/" & DataBinder.Eval(Container.DataItem, "Attachment").ToString())%>' OnClick="hlAttachmentView_Click">View</asp:LinkButton>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                        <asp:BoundField DataField="Attachment" HeaderText="File"></asp:BoundField>
+                                        <asp:TemplateField HeaderText="Attachment Ref No.">
+                                            <EditItemTemplate>
+                                                <asp:TextBox ID="txtAttachmentRefNoEdit" runat="server" Text='<%# Container.DataItem("Attachment_Ref_No") %>'></asp:TextBox>
+                                            </EditItemTemplate>
+                                            <FooterTemplate>
+                                                <asp:TextBox ID="txtAttachmentRefNoAdd" runat="server"></asp:TextBox>
+                                            </FooterTemplate>
+                                            <ItemTemplate>
+                                                <%#Container.DataItem("Attachment_Ref_No")%>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+
+                                    </Columns>
+                                </asp:GridView>
+                            </ContentTemplate>
+                            <Triggers>                         
+                                <asp:PostBackTrigger ControlID="gvClosureAttachment" />
+                            </Triggers>
+                        </asp:UpdatePanel>
+                    </asp:Panel>
+                </div>
 
                 <div id="Div1" runat="server">
                     <asp:CollapsiblePanelExtender ID="cepAttachmentDetail" runat="server"
@@ -1436,13 +1521,16 @@
                                 <td align="center" colspan="2">
                                     <asp:UpdatePanel ID="UpdatePanel36" runat="server">
                                         <ContentTemplate>
-                                            <div id="Display" style="display: inline-block">
+                                            <div id="Display" runat="server" style="display: inline-block">
                                                 <asp:Button ID="btnSubmit" runat="server" CssClass="button" CausesValidation="true" EnableViewState="false" Text="Save" ValidationGroup="Save" OnClientClick="SelectedValuesDisabale()" OnClick="btnSubmit_Click"></asp:Button>
+                                                <asp:Button ID="btnSaveasDraft" runat="server" CssClass="button" CausesValidation="true" EnableViewState="false" Text="Save as Draft" ValidationGroup="Save" OnClientClick="SelectedValuesDisabale()" OnClick="btnSaveasDraft_Click"></asp:Button>
                                             </div>
-                                            <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                            <div id="DisplayApprovalButtons" runat="server" style="display: inline-block">
+                                                <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
 
-                                            <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="SelectedApprovalSequence('Disapprove')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
-                                            <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                                <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="SelectedApprovalSequence('Disapprove')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                                <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSubmit_Click"></asp:Button>
+                                            </div>
                                         </ContentTemplate>
                                     </asp:UpdatePanel>
                                 </td>

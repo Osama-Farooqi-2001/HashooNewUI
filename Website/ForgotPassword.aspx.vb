@@ -93,6 +93,7 @@ Partial Class ForgotPassword
             statements(6) = "URL: "
             statements(7) = System.Configuration.ConfigurationManager.AppSettings("DashboardLink")
             statements(8) = "This is a system generated password, you must change your password after login."
+
             Try
                 Dim EmailFormating As EmailFormating = New EmailFormating
                 EmailFormating.SendEmail(objProfile.Email, Subject, statements, 0)
@@ -110,7 +111,7 @@ Partial Class ForgotPassword
         End Try
     End Sub
 
-     
+
     Protected Function CheckCounts(ByVal UserID As String) As Integer
         Dim count As Integer = SCUPBO.CheckDailyCount(DateTime.Now.ToString("yyyy-MM-dd"), UserID)
         Return count

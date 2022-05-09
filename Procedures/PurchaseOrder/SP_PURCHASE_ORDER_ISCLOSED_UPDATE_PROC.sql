@@ -22,10 +22,9 @@ _________    ___________    _______		_____________________________________
 CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_ISCLOSED_UPDATE]
 (
 	@Purchase_Order_ID			bigint,
-	@p_IsClosed     bit,
-	@p_LoginUser_ID int	
-	 
-	
+	@p_IsClosed					bit,
+	@p_LoginUser_ID				int,
+	@AttachmentDetail			PURCHASE_ORDER_ATTACHMENT_DETAIL_CLOSURE READONLY
 )
 
 AS
@@ -48,6 +47,24 @@ AS
 			  WHERE 1=1
 			  AND Purchase_Order_ID = @Purchase_Order_ID
 	
+			INSERT INTO PURCHASE_ORDER_ATTACHMENT_DETAIL
+				(
+					Purchase_Order_ID
+				,	PO_Attachment_Type_ID
+				,	Attachment
+				,	Attachment_Ref_No
+				,	Is_Closure_Attachment
+
+				)
+				SELECT
+				@Purchase_Order_ID
+			,	PO_Attachment_Type_ID
+			,	Attachment
+			,	Attachment_Ref_No
+			,	1
+				FROM @AttachmentDetail
+	
+
 			END	 
 			
 		   COMMIT TRANSACTION		

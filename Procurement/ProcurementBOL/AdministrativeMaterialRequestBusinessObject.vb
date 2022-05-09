@@ -36,6 +36,9 @@ Public Class AdministrativeMaterialRequestBusinessObject
     Private _Approved1Comment As String
     Private _IsApproved1Approved As Boolean
 
+    Private _IsDraftMode As Boolean
+    Private _IsSaveMode As Boolean
+
     Private _Approved2ByID As String
     Private _Approved2Date As Date
     Private _Approved2Comment As String
@@ -173,6 +176,25 @@ Public Class AdministrativeMaterialRequestBusinessObject
             _IsLastApproval = value
         End Set
     End Property
+
+    Public Property IsDraftMode() As Boolean
+        Get
+            Return _IsDraftMode
+        End Get
+        Set(ByVal value As Boolean)
+            _IsDraftMode = value
+        End Set
+    End Property
+
+    Public Property IsSaveMode() As Boolean
+        Get
+            Return _IsSaveMode
+        End Get
+        Set(ByVal value As Boolean)
+            _IsSaveMode = value
+        End Set
+    End Property
+
     Public Property Approved2Date() As Date
         Get
             Return _Approved2Date
@@ -949,6 +971,8 @@ Public Class AdministrativeMaterialRequestBusinessObject
             params.Add(New SqlParameter("@p_Department_ID", Department_Id))
             params.Add(New SqlParameter("@p_Department_Req_ID", Department_For_Req))
             params.Add(New SqlParameter("@Comments", Comments))
+            params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
+            params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)
             Dim rst As Result = AMRDO.InsertMasterRecord(params)
@@ -1001,6 +1025,9 @@ Public Class AdministrativeMaterialRequestBusinessObject
             params.Add(New SqlParameter("@Material_Required_Date", IIf(Not Me.MaterialRequiredDate Is Nothing, MaterialRequiredDate, Nothing)))
             params.Add(New SqlParameter("@Status_ID", Me.StatusID))
             params.Add(New SqlParameter("@Is_CatalogItem", Me.IsCatalogItem))
+
+            params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
+            params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1078,15 +1105,21 @@ Public Class AdministrativeMaterialRequestBusinessObject
         End Try
     End Function
 
-    Public Function UpdatePRClosed(ByVal PR_ID As Integer, ByVal Emplyee_ID As Integer, ByVal is_Closed As Boolean) As Result
+    Public Function UpdatePRClosed(ByVal PR_ID As Integer, ByVal Emplyee_ID As Integer, ByVal is_Closed As Boolean, ByVal dtClosureAMRItemDetail As DataTable) As Result
         Dim params As New ArrayList
         Dim con As SqlConnection = AMRDO.GetConnection()
         Try
 
             con.Open()
+
+            Dim AttachmentDetail = New SqlParameter("@AttachmentDetail", dtClosureAMRItemDetail)
+            AttachmentDetail.SqlDbType = SqlDbType.Structured
+
             params.Add(New SqlParameter("@PR_ID", PR_ID))
             params.Add(New SqlParameter("@p_IsClosed", is_Closed))
             params.Add(New SqlParameter("@p_LoginUser_ID", Emplyee_ID))
+            params.Add(AttachmentDetail)
+
             Dim rst As Result = AMRDO.UpdatePRClosed(params)
 
             If rst.IsSuccessful Then
@@ -1131,6 +1164,8 @@ Public Class AdministrativeMaterialRequestBusinessObject
             params.Add(New SqlParameter("@Material_Required_Date", IIf(Not Me.MaterialRequiredDate Is Nothing, MaterialRequiredDate, Nothing)))
             params.Add(New SqlParameter("@Status_ID", Me.StatusID))
             params.Add(New SqlParameter("@Is_CatalogItem", Me.IsCatalogItem))
+            params.Add(New SqlParameter("@IsDraftMode", Me.IsDraftMode))
+            params.Add(New SqlParameter("@IsSaveMode", Me.IsSaveMode))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1234,16 +1269,19 @@ Public Class AdministrativeMaterialRequestBusinessObject
                 Dim AmrID As Integer
                 If (LastApproval = False) Then
 
-                    Dim Employee_ID As Integer = rst.ResultSet.Tables(0).Rows(0)(2)
-                    SentToID = Employee_ID
+                    Dim Employee_ID As Integer
+
+                    If IsDraftMode = True Then
+                        Employee_ID = sentTo
+                    ElseIf IsSaveMode = True Then                        
+                        Employee_ID = rst.ResultSet.Tables(0).Rows(0)(2)
+                    End If
 
                     If (ApprovaSeque <> Approval_Sequence And AmrID <> AdministrativeMaterialRequisitionID) Then
                         rst = ForwardByUserSelection(userID, Me.AdministrativeMaterialRequisitionID, AMRFormID, sentTo, sentComments, Employee_ID, Activity_Type_ID, "E", RoutingReason)
                         ApprovaSeque = Approval_Sequence
                         AmrID = AdministrativeMaterialRequisitionID
                     End If
-
-
 
                 Else
                     rst = GetEmployeeForSecondLevelCategory(Is_Catalog, is_budgeted, Expence_type_ID, PR_Type_ID, PR_Total_Value, Category_Id, Branch_ID)
@@ -1262,6 +1300,34 @@ Public Class AdministrativeMaterialRequestBusinessObject
                     Return rst
                 End If
             End If
+        Catch ex As Exception
+            Dim rst As New Result
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            con.Close()
+            Return rst
+        Finally
+            con.Close()
+        End Try
+    End Function
+
+    Public Function UpdatePRStatus(ByVal PO_ID As String) As Result
+        Dim params As New ArrayList
+        Dim con As SqlConnection = AMRDO.GetConnection()
+        Try
+            params.Add(New SqlParameter("@PO_ID", PO_ID))
+
+            con.Open()
+
+            Dim rst As Result = AMRDO.UpdatePRStatus(params)
+            If Not rst.IsSuccessful Then
+                con.Close()
+                Return rst
+            Else
+                con.Close()
+                Return rst
+            End If
+
         Catch ex As Exception
             Dim rst As New Result
             rst.IsSuccessful = False

@@ -47,9 +47,9 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@CategoryId", SqlDbType.Int).Value = CategoryID;
                 objCommand.Parameters.Add("@FromDate", SqlDbType.NVarChar).Value = FromDate;
                 objCommand.Parameters.Add("@ToDate", SqlDbType.NVarChar).Value = ToDate;
-                objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = StartRecord;
+                objCommand.Parameters.Add("@startRowIndex", SqlDbType.Int).Value = StartRecord;
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
-                rst = objDataBase.FillDataSet("SP_GET_REPORT_INVENTORY_AGING_DATA", objCommand);
+                rst = objDataBase.FillDataSet("SP_GET_DATA_AGING_REPORT", objCommand);
                 return rst;
             }
             catch (SqlException ex)
@@ -69,8 +69,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@CategoryId", SqlDbType.Int).Value = CategoryID;
                 objCommand.Parameters.Add("@FromDate", SqlDbType.NVarChar).Value = FromDate;
                 objCommand.Parameters.Add("@ToDate", SqlDbType.NVarChar).Value = ToDate;
-                objCommand.Parameters.Add("@Property_ID", SqlDbType.NVarChar).Value = Property_ID;
-                rst = objDataBase.FillDataSet("SP_GET_EXCEL_REPORT_INVENTORY_AGING_DATA", objCommand);
+                objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
+                rst = objDataBase.FillDataSet("SP_GET_DATA_AGING_REPORT_EXCEL", objCommand);
                 return rst;
             }
             catch (SqlException ex)

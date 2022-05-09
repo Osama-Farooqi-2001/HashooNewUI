@@ -82,7 +82,7 @@ Partial Class SetupResetPassword
             Membership.UpdateUser(MU)
             ChangeUserPasswordBO.UpdatePassword(txtUserID.Text)
             SendEmail()
-            Alert.Show(txtUserID.Text + " password had been reset.")
+            Alert.Show(txtUserID.Text + " password has been reset.")
             'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert(' Password changed successfully!'); window.location.href='../../default4.aspx'", True)
         Catch ex As Exception
             Alert.Show(ex.Message)

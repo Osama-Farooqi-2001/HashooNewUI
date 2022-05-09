@@ -204,12 +204,12 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
 
                 ''End of Set Parameter
 
-                CRVReport.ParameterFieldInfo = myParams
+                ItemLedgerReport.ParameterFieldInfo = myParams
 
                 rptDocument.SetDataSource(rst.ResultSet)
-                Me.CRVReport.ReportSource = rptDocument
+                Me.ItemLedgerReport.ReportSource = rptDocument
 
-                CRVReport.DataBind()
+                ItemLedgerReport.DataBind()
                 Me.lblerror.Text = ""
             Else
                 Me.lblerror.Text = rst.Message

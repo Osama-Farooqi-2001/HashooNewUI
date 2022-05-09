@@ -126,16 +126,21 @@
 
       <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
         <siteMapNode url="" title="PR / PO Report" description="" roles="*" >
+          
           <siteMapNode url="~/Inventory/Reports/PurchaseRequestReport.aspx" title="Purchase Request Report" roles="*" FormID ="318" />
           <siteMapNode url="~/Inventory/Reports/PurchaseOrderReport.aspx" title="Purchase Order Report" roles="*" FormID ="319" />
           <siteMapNode url="~/Procurement/Reports/POItemCostDetailReport.aspx?Item_ID=" title="Price History Report" description="" roles="*" FormID ="101" />
           <siteMapNode url="~/Procurement/Reports/PRApprovalHistoryReport.aspx" title="PR Approval History" roles="*" FormID ="327" />
+          
           <!--Changes by Owais-->
+          
           <siteMapNode url="~/Procurement/Reports/POApprovalHistoryReport.aspx" title="PO Approval History" roles="*" FormID ="328" />
           <siteMapNode url="~/Procurement/Reports/PRKPIReport.aspx" title="PR KPI Report" roles="*" FormID ="351" />
           <siteMapNode url="~/Procurement/Reports/POKPIReport.aspx" title="PO KPI Report" roles="*" FormID ="352" />
           <siteMapNode url="~/Procurement/Reports/MasterCatalogueReport.aspx" title="Master Catalogue Report" roles="*" FormID ="393" />
           <siteMapNode url="~/Procurement/Reports/ProcurementLifecycleReport.aspx" title="Procurement Lifecycle Report" roles="*" FormID ="395" />
+          <siteMapNode url="~/Procurement/Reports/ProcurementCategoriesAssignedReport.aspx" title="Procurement Categories Assigned Report" roles="*" FormID ="397" />
+          
         </siteMapNode>
       </siteMapNode>
 

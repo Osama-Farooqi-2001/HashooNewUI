@@ -75,9 +75,12 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_MASTER_UPDATE_VERSION]
 	@DeliveryTerms																INT,
 	@PaymentTerms																INT,
 	@CompetitiveBidding															INT,
+	@IsDraftMode																BIT,
+	@IsSaveMode																	BIT,
 	@p_PURCHASE_ORDER_ITEM_DETAIL			PURCHASE_ORDER_ITEM_DETAIL			READONLY,
 	@p_PURCHASE_ORDER_ATTACHMENT_DETAIL		PURCHASE_ORDER_ATTACHMENT_DETAIL	READONLY,
-	@Payment_Term_Details					PURCHASE_ORDER_PO_TERMS_DETAIL		READONLY
+	@Payment_Term_Details					PURCHASE_ORDER_PO_TERMS_DETAIL		READONLY,
+	@p_PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	READONLY
 )
 
 AS
@@ -155,9 +158,12 @@ AS
 			IF @Count <> 0
 			BEGIN
 			
-			SELECT @Version = ISNULL([Version],0) FROM PURCHASE_ORDER_MASTER WHERE Purchase_Order_ID = @Purchase_Order_ID
-			SET @Version = @Version + 1
-
+			IF @IsSaveMode = 1
+			BEGIN
+					SELECT @Version = ISNULL([Version],0) FROM PURCHASE_ORDER_MASTER WHERE Purchase_Order_ID = @Purchase_Order_ID
+					SET @Version = @Version + 1
+			END
+			
 			INSERT INTO PURCHASE_ORDER_MASTER_HISTORY
 			(
 				Purchase_Order_ID
@@ -395,7 +401,10 @@ AS
 				[RFQType_ID]				=			@RFQType,
 				[Competitive_Bidding_ID]	=			@CompetitiveBidding,
 				[Delivery_Terms_ID]			=			@DeliveryTerms,
-				[Payment_Terms_ID]			=			@PaymentTerms
+				[Payment_Terms_ID]			=			@PaymentTerms,
+				[IsSaveMode]				=			@IsSaveMode,
+				[IsDraftMode]				=			@IsDraftMode
+
 			WHERE 1=1
 			AND	[Purchase_Order_ID]			=	@Purchase_Order_ID
 	
@@ -416,7 +425,8 @@ AS
 				   ,null
 				   ,iSource_Transaction_ID
 				   FROM @PURCHASE_ORDER_SOURCE_DETAIL
-				  END
+			END
+			
 			BEGIN
 				
 				DELETE PURCHASE_ORDER_ITEM_DETAIL
@@ -451,7 +461,7 @@ AS
 			END
 
 			
-			  BEGIN
+			BEGIN
 
 			  DELETE SETUP_MAPPING_PO_TERMS_DETAIL
 			  WHERE PURCHASE_ORDER_ID = @Purchase_Order_ID
@@ -472,9 +482,32 @@ AS
 			   FROM @Payment_Term_Details
 			   WHERE Checked = 1
 
-			  END
+			END
 
 
+			BEGIN
+
+				DELETE PURCHASE_ORDER_SPECIAL_TERMS
+				WHERE PO_ID = @Purchase_Order_ID
+
+				INSERT INTO PURCHASE_ORDER_SPECIAL_TERMS
+				(
+					PO_ID
+				,	Special_Terms
+				,	Created_By
+				,	Created_Date
+				,	Is_Active
+				)
+
+				SELECT
+					@Purchase_Order_ID
+				,	Special_Terms
+				,	@Modified_By_ID
+				,	GETDATE()
+				,	1
+				FROM @p_PURCHASE_ORDER_SPECIAL_TERMS_DETAIL
+
+			END
 
 			IF @Attachment IS NOT NULL
 			BEGIN
@@ -498,7 +531,7 @@ AS
 
 			END
 			
-			 select @Validation =  count(*) from PURCHASE_ORDER_ITEM_DETAIL
+				SELECT @Validation =  count(*) from PURCHASE_ORDER_ITEM_DETAIL
 				where Purchase_Order_ID= @Purchase_Order_ID
 
 				if @Validation = 0

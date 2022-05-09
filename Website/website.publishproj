@@ -46,9 +46,10 @@ Copyright (C) Microsoft Corporation. All rights reserved.
       <Project>{2C3834E3-9A3B-47FD-AE3C-77586C759862}</Project>
       <Name>Common</Name>
     </ProjectReference>
-    <ProjectReference Include="..\HRMS.Data\HRMS.Data.csproj">
-      <Project>{B383E8ED-9FFC-4F31-B9F3-0ECDDAEA0889}</Project>
-      <Name>HRMS.Data</Name>
+    <ProjectReference Include="..\Financial_Integration\Financial_Integration.csproj">
+      <Project>{511A7544-D48A-4953-8DEA-14502887B890}</Project>
+      <Name>Financial_Integration</Name>
+    </ProjectReference>
     </ProjectReference>
     <ProjectReference Include="..\HumanResource\HumanResourceBOL\HumanResourceBOL.vbproj">
       <Project>{A512B5F9-7A13-4844-8AC3-A3336373788D}</Project>

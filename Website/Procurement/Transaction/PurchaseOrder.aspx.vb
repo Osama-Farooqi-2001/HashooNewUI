@@ -12,6 +12,11 @@ Imports System.Activities.Statements
 Imports System.IO
 Imports System.Xml.Serialization
 Imports ServiceContractWorkFlow
+Imports CrystalDecisions.CrystalReports.Engine
+Imports CrystalDecisions.Shared
+Imports CrystalDecisions.Reporting
+Imports CrystalDecisions.CrystalReports
+
 Partial Class PurchaseOrder
     Inherits System.Web.UI.Page
 
@@ -22,6 +27,7 @@ Partial Class PurchaseOrder
     Private AMRBO As AdministrativeMaterialRequestBusinessObject
     Private _objReceiptDetail As Receipt_Detail
     Dim _TransactionID As String
+    Dim rptDocument As New ReportDocument
     Dim FlagSupplierEnabled As Boolean
     Dim Routing As String = String.Empty
     Dim EmailRole As String = String.Empty
@@ -35,11 +41,13 @@ Partial Class PurchaseOrder
     Dim IsBudgeted As String = String.Empty
     Dim ApprovalActionTxt As String = "A Purchase Order is pending in your bucket for necessary approval. Details are as follows:" ''sent to approver
     Dim SentBackfromApprovalAuthority As String = "Your Purchase Order has been sent back by approval authority for necessary action. Details are as follows:"
+    Dim SentBackfromSupplier As String = "Your Purchase Order has been sent back by supplier for modification. Details are as follows:"
     Dim Disapprovedfromapprovalauthorit As String = "Your Purchase Order has been disapproved and cancelled by approval authority. Details are as follows:"
     Dim SentToSupplier As String = "A Purchase Order of Hashoo Group of Hotels is pending in your bucket for necessary deliveries. Details are as follows:"
     Dim Is_Closed_Purchase_order As String = "Your Purchase Order has been closed by PO initiator. Details are as follows:"
     Dim Accepted_by_Supplier As String = "Your Purchase Order has been accepted by supplier. Details are as follows:"
     Dim Declined_by_Supplier As String = "Your Purchase Order has been declined and cancelled by supplier. Details are as follows:"
+    Dim AutomatedAcceptance As String = "Purchase order of Hashoo Group of Hotels against Master catalogue has been issued to you. Details are as follows:"
     Dim CheckedCount As Integer
     Dim CompanyName As String
 
@@ -68,11 +76,13 @@ Partial Class PurchaseOrder
         Me.btnCalculate.Enabled = status
         Me.txtComment.ReadOnly = Not status
         Me.gvPOSourceDetail.Columns(0).Visible = status
+        Me.gvSpecialTerms.Columns(0).Visible = status
         ' Me.gvPOSourceDetail.Columns(1).Visible = status
         Me.gvAttachmentDetail.Columns(0).Visible = status
         Me.gvpaymentTerm.Columns(0).Visible = False
         Me.gvpaymentTerm.Columns(1).Visible = status
         Me.gvPOSourceDetail.ShowFooter = status
+        Me.gvSpecialTerms.ShowFooter = status
         Me.gvPOItemDetail.Enabled = status
         Me.txtPOTime.Enabled = status
         Me.txtImportRefNo.Enabled = status
@@ -218,6 +228,16 @@ Partial Class PurchaseOrder
 
         Return dt
     End Function
+    Public Function CreatePOTermsandConditionsTable() As DataTable
+
+        Dim dt As New DataTable
+        dt.Columns.Add("Special_Terms_ID")
+        dt.Columns.Add("Special_Terms")
+        dt.Columns.Add("Checked")
+        dt.Columns.Add("tEnabled")
+
+        Return dt
+    End Function
     Public Sub LoadPOSourceDetail(ByVal dtPOSourceDetail As DataTable)
         Me.gvPOSourceDetail.Visible = True
 
@@ -254,6 +274,175 @@ Partial Class PurchaseOrder
             End If
         End If
     End Sub
+    Public Sub fillGVgvPOpaymentTerm(ByVal dtpaymentTerm As DataTable)
+        Dim POID As Integer = 0
+
+        If Request.QueryString("POID") = String.Empty Or Request.QueryString("POID") Is Nothing Then
+            POID = 0
+        Else
+            POID = Convert.ToInt32(Request.QueryString("POID"))
+        End If
+
+        Dim rst As Result = POBO.GetPOSpecialPaymentTermDetailData(POID)
+
+        If Convert.ToBoolean(rst.IsSuccessful) Then
+            Me.gvSpecialTerms.Visible = True
+            If (dtpaymentTerm.Rows.Count = 0) Then
+                Dim dr As DataRow = dtpaymentTerm.NewRow
+                dr("Special_Terms_ID") = 1
+                dr("Special_Terms") = Nothing
+                dr("Checked") = Convert.ToBoolean(0)
+                dr("tEnabled") = Convert.ToBoolean(1)
+                dtpaymentTerm.Rows.Add(dr)
+                dtpaymentTerm.AcceptChanges()
+                Me.gvSpecialTerms.DataSource = dtpaymentTerm
+                Me.gvSpecialTerms.DataBind()
+                Me.gvSpecialTerms.Rows(0).Visible = False
+                Me.gvSpecialTerms.Rows(0).Controls.Clear()
+                Me.gvSpecialTerms.Rows(0).Cells.Clear()
+            Else
+                Me.gvSpecialTerms.DataSource = rst.ResultSet.Tables(0)
+                If ((ddlPreparedBy.SelectedValue = User.Identity.Name) And ((Request.QueryString("OperationMode") = "Add") Or (Request.QueryString("OperationMode") = "Edit"))) Then
+                    Me.gvSpecialTerms.ShowFooter = False
+                Else
+                    Me.gvSpecialTerms.ShowFooter = False
+                End If
+
+                Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")) = rst.ResultSet.Tables(0)
+                Me.gvSpecialTerms.DataBind()
+                Dim index As Integer = 0
+
+                While (index < rst.ResultSet.Tables(0).Rows.Count)
+
+                    If (rst.ResultSet.Tables(0).Rows(index)("Checked").ToString = "1") Then
+                        txtSpecialPaymentTerms.Text = (txtSpecialPaymentTerms.Text + (rst.ResultSet.Tables(0).Rows(index)("Special_Terms").ToString + ","))
+                    End If
+
+                    index = (index + 1)
+
+                End While
+
+            End If
+
+            Me.lblerror.Text = ""
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message.ToString
+        End If
+
+    End Sub
+    Private Sub GenerateEmailPDF(ByVal Transaction_ID As String)
+        Dim rst As Result
+        Dim FooterText = "", Logo1 = "", Logo2 As String = ""
+        Try
+
+            Dim reportPath As String
+            reportPath = Server.MapPath("~/Procurement/Reports/PurchaseOrderReport3.rpt")
+            'End If
+            rptDocument = New ReportDocument()
+            rptDocument.Load(reportPath)
+
+            Dim POBO As PurchaseOrderBusinessObject = New PurchaseOrderBusinessObject()
+            rst = POBO.GetPOEmailPdfReport(Transaction_ID)
+
+            If rst.IsSuccessful Then
+                If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = "Error: The selected PO is invalid or cancelled!"
+                    Exit Sub
+                Else
+                    Me.lblerror.Text = ""
+                End If
+
+                Dim TransactionID = rst.ResultSet.Tables(0).Rows(0)("Transaction_ID")
+                rst.ResultSet.Tables(0).TableName = "SP_PURCHASE_ORDER_MASTER_GET_REPORT"
+                rst.ResultSet.Tables(1).TableName = "SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT"
+                rst.ResultSet.Tables(2).TableName = "SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT"
+                rst.ResultSet.Tables(3).TableName = "SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT"
+                rst.ResultSet.Tables(4).TableName = "SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT"
+                rst.ResultSet.Tables(5).TableName = "SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT"
+
+                rptDocument.SetDataSource(rst.ResultSet)
+
+                Dim CrExportOptions As ExportOptions
+                Dim CrDiskFileDestinationOptions As New DiskFileDestinationOptions()
+                Dim CrFormatTypeOptions As New PdfRtfWordFormatOptions()
+                Dim FileName = "P2P_PO_"
+
+                Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
+                'Dim path = Server.MapPath("~/Procurement/PurchaseOrderPdfReport/")
+
+                Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+                path += IIf(companyid = 1, "PSL/PurchaseOrderPdfReport/", "HHL/PurchaseOrderPdfReport/")
+
+                'CrDiskFileDestinationOptions.DiskFileName = Server.MapPath("~/Procurement/PuchaseOrderPdfReport/" + FileName + TransactionID + ".pdf")
+                If Directory.Exists(path) Then
+
+                    CrDiskFileDestinationOptions.DiskFileName = (path + FileName + TransactionID + ".pdf")
+
+                    CrExportOptions = rptDocument.ExportOptions
+
+                    With CrExportOptions
+
+                        .ExportDestinationType = ExportDestinationType.DiskFile
+
+                        .ExportFormatType = ExportFormatType.PortableDocFormat
+
+                        .DestinationOptions = CrDiskFileDestinationOptions
+
+                        .FormatOptions = CrFormatTypeOptions
+
+                    End With
+
+                    rptDocument.Export()
+
+                End If
+
+                Me.lblerror.Text = ""
+                Me.rptDocument.Close()
+                Me.rptDocument.Dispose()
+            Else
+                Me.lblerror.Text = rst.Message
+                Me.lblerror.Visible = True
+                Me.rptDocument.Close()
+                Me.rptDocument.Dispose()
+            End If
+
+        Catch ex As Exception
+            Me.lblerror.Text = ex.ToString
+            Me.rptDocument.Close()
+            Me.rptDocument.Dispose()
+        End Try
+    End Sub
+
+    Public Sub fillGVClosureAttachmentDetail(ByVal dtPOClosureAttachment As DataTable)
+
+        Dim rst As Result = POBO.GetAttachmentDetailData(ViewState("POID"))
+
+        Me.gvClosureAttachment.Visible = True
+        If dtPOClosureAttachment.Rows.Count = 0 Then
+
+            dtPOClosureAttachment.Rows.Add(dtPOClosureAttachment.NewRow())
+            Me.gvClosureAttachment.DataSource = dtPOClosureAttachment
+
+            Me.gvClosureAttachment.DataBind()
+            Me.gvClosureAttachment.Rows(0).Visible = False
+            Me.gvClosureAttachment.Rows(0).Controls.Clear()
+            Me.gvClosureAttachment.Rows(0).Cells.Clear()
+        Else
+            Me.gvClosureAttachment.DataSource = dtPOClosureAttachment
+            Me.gvClosureAttachment.DataBind()
+            gvClosureAttachment.ShowFooter = True
+        End If
+
+        ViewState("POAttachmentDetailID") = dtPOClosureAttachment.Rows(dtPOClosureAttachment.Rows.Count - 1)("PO_Attachment_Detail_ID")
+
+        If ViewState("POAttachmentDetailID").ToString() = "" Then
+            ViewState("POAttachmentDetailID") = 0
+        End If
+
+    End Sub
+
     Public Sub fillGVAttachmentDetail(ByVal dtPOAttachment As DataTable)
 
         Dim rst As Result = POBO.GetAttachmentDetailData(ViewState("POID"))
@@ -439,6 +628,8 @@ Partial Class PurchaseOrder
             Me.SetControlsEnableStatus(False)
             Me.SetSignatoriesEnableStatus(False)
 
+            'Page.Form.Attributes.Add("enctype", "multipart/form-data")
+
             If Session("UserType") = "E" Then
                 If Request.QueryString("OperationMode") = "Add" Then
                     gvAttachmentDetail.Columns(1).Visible = False
@@ -447,6 +638,7 @@ Partial Class PurchaseOrder
                     lblStatus.Visible = False
                     Me.rbIsApprovedBySupplier.Visible = False
                     If Not Me.ddlPreparedBy.Items.Count > 0 Then
+
                         If UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanPrepare") Then
                             Me.ddlPreparedBy.Items.Clear()
                             Me.ddlPreparedBy.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
@@ -458,6 +650,10 @@ Partial Class PurchaseOrder
                             Dim rnd As New Random()
                             Me.txtTransactionID.Text = "newPO" + rnd.Next(1000, 99999999).ToString()
                             Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = CreatePOSourceDetailTable()
+
+                            Session(txtTransactionID.Text.Trim + "PoSpecialPaymentTermsDetail") = CreatePOTermsandConditionsTable()
+                            Me.fillGVgvPOpaymentTerm(Session(txtTransactionID.Text.Trim + "PoSpecialPaymentTermsDetail"))
+
                             LoadStartupData()
                             Dim _dtTemp As New DataTable
                             Session(txtTransactionID.Text.Trim + "POItemDetailTable") = _dtTemp
@@ -478,6 +674,7 @@ Partial Class PurchaseOrder
 
                             Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = CreateAMRAttachmentDetailTable()
                             Me.fillGVAttachmentDetail(Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"))
+
                         Else
                             ' No Prepare right
                             Response.Write("<Script Language=JavaScript>alert('You aren't allowed to create a PO!')</Script>")
@@ -504,11 +701,13 @@ Partial Class PurchaseOrder
                 End If
 
                 If Session("UserType") = "S" And User.Identity.Name = Request.QueryString("SentTo") Then
+
                     Me.btnLoadItems.Visible = False
                     Me.chkSendToVendor.Visible = False
                     Me.rbIsApprovedBySupplier.Visible = True
                     Me.chkShowNonCataloguePR.Enabled = False
                     Me.gvAttachmentDetail.ShowFooter = False
+                    Me.gvSpecialTerms.ShowFooter = False
                     Me.gvpaymentTerm.Enabled = False
                     Me.btnSubmit.Visible = True
                     pnlSourceDetail.Visible = False
@@ -518,9 +717,10 @@ Partial Class PurchaseOrder
                     pnlCollapsible_SourceDetail.Visible = False
                     Me.lblSuppAck.Visible = True
                     Me.gvPOItemDetail.Columns(15).Visible = False
-
+                    Me.btnSendBackSupplier.Visible = True
                     Me.lblAcceptanceDate.Visible = True
                     Me.lblAcceptanceDate.Text = "Date: " + String.Format("{0:dd/MM/yyyy hh:mm tt}", rst.ResultSet.Tables(0).Rows(0)("IsSupplierApprovedDate"))
+
                 End If
 
                 If rst.IsSuccessful Then
@@ -529,13 +729,12 @@ Partial Class PurchaseOrder
                     If (Not Request.QueryString("SentTo") = User.Identity.Name) Or Session("UserType") = "S" Then
                         Me.SetControlsEnableStatus(False)
 
-
                     ElseIf (ViewState("PreparedByID") = User.Identity.Name) And Session("UserType") = "E" And rst.ResultSet.Tables(0).Rows(0)("Status_ID") <> 3 Then
 
                         Me.SetControlsEnableStatus(True)
                         Me.btnLoadItems.Visible = True
                         Me.btnCalculate.Visible = True
-                        Me.txtSupplier.Enabled = True
+                        'Me.txtSupplier.Enabled = True
                         Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = rst.ResultSet.Tables(9)
 
                     ElseIf (ViewState("PreparedByID") <> User.Identity.Name) And Session("UserType") = "E" Then
@@ -554,6 +753,7 @@ Partial Class PurchaseOrder
                             If rbIsApprovedBySupplier.SelectedValue <> "" Then
                                 If rbIsApprovedBySupplier.SelectedValue = True Or rbIsApprovedBySupplier.SelectedValue = False Then
                                     btnSubmit.Visible = False
+                                    btnSendBackSupplier.Visible = False
                                 End If
                             End If
                         End If
@@ -571,6 +771,7 @@ Partial Class PurchaseOrder
             End If
         End If
     End Sub
+
     Public Function CreateAMRAttachmentDetailTable() As DataTable
 
         Dim dt As New DataTable
@@ -585,6 +786,20 @@ Partial Class PurchaseOrder
 
 
     End Function
+
+    Public Function CreatePOClosureAttachmentDetailTable() As DataTable
+
+        Dim dt As New DataTable
+        dt.Columns.Add("PO_Attachment_Detail_ID")
+        dt.Columns.Add("Purchase_Order_ID")
+        dt.Columns.Add("PO_Attachment_Type_ID")
+        dt.Columns.Add("PO_Attachment_Type_Name")
+        dt.Columns.Add("Attachment")
+        dt.Columns.Add("Attachment_Ref_No")
+        Return dt
+
+    End Function
+
     Public Function CreatePoTermDetailTable() As DataTable
 
         Dim dt As New DataTable
@@ -597,7 +812,6 @@ Partial Class PurchaseOrder
 
     End Function
     Protected Sub LoadPOData(ByVal ds As DataSet)
-
         If ds.Tables(0).Rows.Count > 0 Then
             ViewState("POID") = ds.Tables(0).Rows(0)("Purchase_Order_ID")
             Me.txtTransactionID.Text = ds.Tables(0).Rows(0)("Transaction_ID")
@@ -662,7 +876,26 @@ Partial Class PurchaseOrder
 
             If chkIsClosed.Checked = False And IsthislastApproval.Checked = True Then
                 Me.rfvImportRefNo.Enabled = False
+                btnSaveasDraft.Visible = False
             End If
+
+            If chkIsClosed.Checked = True And IsthislastApproval.Checked = True Then
+                If ds.Tables(12).Rows.Count > 0 Then
+
+                    pnlCollapsible_AttachmentClosure.Visible = True
+                    pnlCollapsible_AttachmentClosureHeader.Visible = True
+
+                    Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail") = CreatePOClosureAttachmentDetailTable()
+
+                    Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail") = ds.Tables(12)
+
+                    Me.fillGVClosureAttachmentDetail(ds.Tables(12))
+                    gvClosureAttachment.FooterRow.Visible = False
+                    gvClosureAttachment.Columns(0).Visible = False
+
+                End If
+            End If
+
 
             txtTransaction_ID.Text = ds.Tables(0).Rows(0)("Transaction_IDs")
             If ds.Tables(0).Rows(0)("Is_Catalogue") = True Then
@@ -814,12 +1047,15 @@ Partial Class PurchaseOrder
                     Me.gvPOSourceDetail.ShowFooter = True
                     Me.gvAttachmentDetail.ShowFooter = True
                     Me.gvpaymentTerm.ShowFooter = True
+                    Me.gvSpecialTerms.ShowFooter = True
 
                 Else
                     Me.gvPOSourceDetail.ShowFooter = False
                     Me.gvAttachmentDetail.ShowFooter = False
                     Me.chkShowNonCataloguePR.Visible = False
                     Me.gvpaymentTerm.ShowFooter = False
+                    Me.gvSpecialTerms.ShowFooter = False
+
                 End If
 
             End If
@@ -832,10 +1068,12 @@ Partial Class PurchaseOrder
                 chkIsClosed.Enabled = False
                 chkIsClosed.Visible = True
                 isClosed.Visible = True
+                btnSaveasDraft.Visible = False
             Else
                 chkIsClosed.Enabled = False
                 chkIsClosed.Visible = False
                 isClosed.Visible = False
+                btnSaveasDraft.Visible = False
             End If
 
             Dim rst2 As Result = POBO.GetExistsUserInApprovalWorkflowSetup(txtBranch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, AppUtility.GetEmployeeID, ViewState("POID"), User.Identity.Name)
@@ -852,7 +1090,7 @@ Partial Class PurchaseOrder
                 For Each gvrPOSourceDetail As GridViewRow In gvPOSourceDetail.Rows
 
                     If rst1.ResultSet.Tables(0).Rows(Convert.ToInt16(gvrPOSourceDetail.DataItemIndex))(2) = "Non-Budgeted" Then
-                        gvrPOSourceDetail.Cells(6).ForeColor = System.Drawing.Color.Red
+                        gvrPOSourceDetail.Cells(7).ForeColor = System.Drawing.Color.Red
                     End If
 
                 Next
@@ -868,7 +1106,17 @@ Partial Class PurchaseOrder
                 fillGVItemDetail(itemdetail.ResultSet.Tables(0))
                 imgtxtDeliveryDate.Visible = True
                 Me.chkShowNonCataloguePR.Enabled = True
+
+                Session((txtTransactionID.Text.Trim() + "POSpecialPaymentTermsDetail")) = CreatePOTermsandConditionsTable()
+                Me.gvSpecialTerms.DataSource = ds.Tables(11)
+
+                Session((txtTransactionID.Text.Trim() + "POSpecialPaymentTermsDetail")) = ds.Tables(11)
+                Me.gvSpecialTerms.DataBind()
+
+                Me.fillGVgvPOpaymentTerm(CType(Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")), DataTable))
+
             ElseIf (ViewState("PreparedByID") = User.Identity.Name And IsthislastApproval.Checked = True And ds.Tables(0).Rows(0)("Status_ID") <> 3) Then
+
                 imgtxtDeliveryDate.Visible = False
                 Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = CreatePOSourceDetailTable()
                 Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = ds.Tables(1)
@@ -877,7 +1125,7 @@ Partial Class PurchaseOrder
                 For Each gvrPOSourceDetail As GridViewRow In gvPOSourceDetail.Rows
 
                     If ds.Tables(1).Rows(Convert.ToInt16(gvrPOSourceDetail.DataItemIndex))(8) = "Non-Budgeted" Then
-                        gvrPOSourceDetail.Cells(6).ForeColor = System.Drawing.Color.Red
+                        gvrPOSourceDetail.Cells(7).ForeColor = System.Drawing.Color.Red
                     End If
 
                 Next
@@ -885,12 +1133,24 @@ Partial Class PurchaseOrder
                 Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = CreatePoTermDetailTable()
                 Me.gvpaymentTerm.DataSource = ds.Tables(10)
                 gvpaymentTerm.ShowFooter = False
+
                 Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = ds.Tables(10)
                 Me.gvpaymentTerm.DataBind()
                 isClosed.Visible = True
 
+                Session((txtTransactionID.Text.Trim() + "POSpecialPaymentTermsDetail")) = CreatePOTermsandConditionsTable()
+                Me.gvSpecialTerms.DataSource = ds.Tables(11)
+                Me.gvSpecialTerms.ShowFooter = False
+
+
+                Session((txtTransactionID.Text.Trim() + "POSpecialPaymentTermsDetail")) = ds.Tables(11)
+                Me.gvSpecialTerms.DataBind()
+
+                Me.fillGVgvPOpaymentTerm(CType(Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")), DataTable))
+
                 Session(txtTransactionID.Text.Trim + "POItemDetailTable") = ds.Tables(3)
                 fillGVItemDetail(ds.Tables(3))
+
                 If Session("UserType") = "S" And User.Identity.Name = Request.QueryString("SentTo") Then
                     btnSubmit.Visible = True
                     chkShowNonCataloguePR.Enabled = False
@@ -908,7 +1168,7 @@ Partial Class PurchaseOrder
                 For Each gvrPOSourceDetail As GridViewRow In gvPOSourceDetail.Rows
 
                     If ds.Tables(1).Rows(Convert.ToInt16(gvrPOSourceDetail.DataItemIndex))(8) = "Non-Budgeted" Then
-                        gvrPOSourceDetail.Cells(6).ForeColor = System.Drawing.Color.Red
+                        gvrPOSourceDetail.Cells(7).ForeColor = System.Drawing.Color.Red
                     End If
 
                 Next
@@ -916,19 +1176,38 @@ Partial Class PurchaseOrder
                 Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = CreatePoTermDetailTable()
                 Me.gvpaymentTerm.DataSource = ds.Tables(10)
                 gvpaymentTerm.ShowFooter = False
+
                 Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = ds.Tables(10)
                 Me.gvpaymentTerm.DataBind()
+
+                Session((txtTransactionID.Text.Trim() + "POSpecialPaymentTermsDetail")) = CreatePOTermsandConditionsTable()
+                Me.gvSpecialTerms.DataSource = ds.Tables(11)
+                Session((txtTransactionID.Text.Trim() + "POSpecialPaymentTermsDetail")) = ds.Tables(11)
+
+                Me.gvSpecialTerms.DataBind()
+                Me.gvSpecialTerms.ShowFooter = False
+
+                For Each gvr As GridViewRow In gvSpecialTerms.Rows
+                    Dim txtSpecialPayment_Term As TextBox = CType(gvr.FindControl("txtSpecialPayment_Term"), TextBox)
+                    If ((txtSpecialPayment_Term.Text <> String.Empty) Or ((txtSpecialPayment_Term.Text) Is Nothing)) Then
+                        txtSpecialPayment_Term.Enabled = False
+                    End If
+                Next
+
                 'isClosed.Visible = False
                 'chkIsClosed.Visible = False
                 'chkIsClosed.Enabled = False
                 If Session("UserType") = "S" And User.Identity.Name = Request.QueryString("SentTo") Then
                     btnSubmit.Visible = False
+                    btnSaveasDraft.Visible = False
                     chkShowNonCataloguePR.Enabled = False
+                    gvSpecialTerms.ShowFooter = False
                     isClosed.Visible = False
                     chkIsClosed.Visible = False
                     chkIsClosed.Enabled = False
                 Else
                     btnSubmit.Visible = False
+                    btnSaveasDraft.Visible = False
                     chkShowNonCataloguePR.Enabled = False
                     'Me.lblSuppAck.Visible = True
                     'Me.lblAcceptanceDate.Visible = True
@@ -1251,6 +1530,7 @@ Partial Class PurchaseOrder
         End If
     End Sub
     Protected Sub btnSubmit_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnSubmit.Click
+
         Dim rst As Result
         Dim rst1 As Result
         Dim SentTo As String
@@ -1268,12 +1548,40 @@ Partial Class PurchaseOrder
             Dim DepartmentID As Integer
             DepartmentID = rstSameDepartments.ResultSet.Tables(0).Rows(0)("iDepartmentID").ToString()
 
+            ''To Save Current PO Special Terms
+            Dim dtPaymentTerms As DataTable
+
+            For Each gvr As GridViewRow In gvSpecialTerms.Rows
+
+                Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")) = CreatePOTermsandConditionsTable()
+                Dim txtSpecialPayment_Term As TextBox = CType(gvr.FindControl("txtSpecialPayment_Term"), TextBox)
+                Dim txt = txtSpecialPayment_Term.Text
+                If ((txtSpecialPayment_Term.Text <> String.Empty) Or ((txtSpecialPayment_Term.Text) Is Nothing)) Then
+
+                    dtPaymentTerms = CType(Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")), DataTable)
+                    Dim dr As DataRow = dtPaymentTerms.NewRow
+                    dr("Special_Terms_ID") = (Convert.ToInt32(ViewState("Special_Terms_ID")) + 1)
+                    dr("Special_Terms") = txtSpecialPayment_Term.Text
+                    dr("Checked") = True
+                    dr("tEnabled") = False
+                    dtPaymentTerms.Rows.Add(dr)
+                    dtPaymentTerms.AcceptChanges()
+                    txtSpecialPaymentTerms.Text = (txtSpecialPaymentTerms.Text + (txtSpecialPayment_Term.Text + ","))
+                    Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")) = dtPaymentTerms
+
+                End If
+
+            Next
+
             If Request.QueryString("OperationMode") = "Add" Then
                 Me.SetMasterValidatorsEnableStatus(True)
                 Page.Validate()
                 If Page.IsValid = True Then
 
                     PopulateBusinessObject(Me.POBO)
+
+                    POBO.IsDraftMode = False
+                    POBO.IsSaveMode = True
 
                     Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
                     Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
@@ -1293,12 +1601,15 @@ Partial Class PurchaseOrder
                     Activity_Type_ID = 1
                     txtSendTo.Text = rst1.ResultSet.Tables(0).Rows(0)("Employee_ID")
 
+                    Dim dtItemDetails As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
+                    dtItemDetails.Columns.Remove("PO_ID")
+
                     If txtPaymentTerm.Text = ",," Or txtPaymentTerm.Text = "" Then
                         lblerror.Text = "Please select payment terms before save."
                         btnSubmit.Enabled = True
                     Else
                         Dim strTransactionID As String
-                        rst = Me.POBO.InsertRecord(Session(txtTransactionID.Text.Trim + "POItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, SentTo, Me.txtSendingReason.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), Me.txtTransaction_ID.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtOvergroupcategory_ID.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID)
+                        rst = Me.POBO.InsertRecord(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, SentTo, Me.txtSendingReason.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), Me.txtTransaction_ID.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtOvergroupcategory_ID.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
                         If rst.IsSuccessful Then
 
                             Dim rst2 As Result = AMRBO.GetAMRTransactionID(rst.Identity, "PO")
@@ -1306,6 +1617,7 @@ Partial Class PurchaseOrder
                             If rst2.IsSuccessful = True Then
 
                                 strTransactionID = rst2.ResultSet.Tables(0).Rows(0)(0).ToString()
+                                txtTransactionID.Text = strTransactionID
                                 Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
                                 Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
                                 path += IIf(companyid = 1, "PSL/POAttachment", "HHL/POAttachment")
@@ -1328,9 +1640,15 @@ Partial Class PurchaseOrder
                                 End If
                             End If
                             rst = AMRBO.InsertDataProcurementActivityMaster(strTransactionID, User.Identity.Name, 24, 17, strTransactionID + " PO Generated")
+
+                            '' To Update The Statuses of PR(s) As Per The Policy.
+                            Dim RstUpdatePRStatus As Result = AMRBO.UpdatePRStatus(strTransactionID)
+
                             sendMail(rst2.ResultSet.Tables(0).Rows(0)(0).ToString(), txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", ApprovalActionTxt, False)
                             RemoveSession()
                             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + rst2.ResultSet.Tables(0).Rows(0)(0).ToString() + " has been saved successfully and sent to " + rst1.ResultSet.Tables(0).Rows(0)(3).ToString() + " " + Routing + ".'); window.location.href='../../default4.aspx'", True)
+                            DisplaySaveButtons.Visible = False
+                            DisplayApprovalButtons.Visible = False
                         Else
                             Me.lblerror.Visible = True
                             Me.lblerror.Text = rst.Message
@@ -1364,18 +1682,38 @@ Partial Class PurchaseOrder
 
                 Me.rfvImportRefNo.Enabled = False
 
+                Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
+                Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
+
                 PopulateBusinessObject(Me.POBO)
+
+                POBO.IsDraftMode = False
+                POBO.IsSaveMode = True
+
                 Me.SetMasterValidatorsEnableStatus(True)
                 Page.Validate()
+
+
 
                 If Page.IsValid = True Then
 
                     If (chkIsClosed.Checked = True) Then '' Closed PR Working If Procurment Department user PR want to Close''
-                        Dim Closed = Me.POBO.UpdatePRClosed(ViewState("POID"), chkIsClosed.Checked, AppUtility.GetEmployeeID)
+
+                        If CType(Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail"), DataTable).Rows(0)("Attachment").ToString) Then
+                            lblerror.Text = "Please add a closure attachment to continue."
+                            btnSaveasDraft.Visible = False
+                            lblerror.Visible = True
+                            Return
+                        End If
+
+                        Dim Closed = Me.POBO.UpdatePRClosed(ViewState("POID"), chkIsClosed.Checked, AppUtility.GetEmployeeID, Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail"))
                         txtSendTo.Text = Prepare_By_Employee_ID.Text
                         sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", Is_Closed_Purchase_order, False)
 
                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been closed successfully" + ".'); window.location.href='../../default4.aspx'", True)
+                        DisplaySaveButtons.Visible = False
+                        DisplayApprovalButtons.Visible = False
+
                         Return
                     End If
 
@@ -1383,11 +1721,23 @@ Partial Class PurchaseOrder
 
                         Dim DualApprovalCheck As Result
                         Dim PrefixSubString = txtTransactionID.Text.Substring(0, 3)
-                        DualApprovalCheck = POBO.DualApprovalCheck(txtTransactionID.Text, POBO.ApprovalSequence, txtBranch_ID.Text, AppUtility.GetEmployeeID)
+                        Dim spilitedValueBranchID As String() = txtBranch_ID.Text.Split(",")
+                        Dim BranchID As String
+
+                        If spilitedValueBranchID.Length > 1 Then
+                            BranchID = spilitedValueBranchID(1)
+                        Else
+                            BranchID = spilitedValueBranchID(0)
+                        End If
+
+                        DualApprovalCheck = POBO.DualApprovalCheck(txtTransactionID.Text, POBO.ApprovalSequence, BranchID, AppUtility.GetEmployeeID)
 
                         If DualApprovalCheck.ResultSet.Tables(0).Rows(0)("VAL").ToString() = "0" Then
                             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has already been approved.'); window.location.href='../../default4.aspx'", True)
                             btnSubmit.Visible = False
+                            btnSaveasDraft.Visible = False
+                            DisplaySaveButtons.Visible = False
+                            DisplayApprovalButtons.Visible = False
                             Return
                         End If
 
@@ -1397,7 +1747,7 @@ Partial Class PurchaseOrder
                     Dim rstVersion As Result
                     If User.Identity.Name = ViewState("PreparedByID").ToString And rst2.ResultSet.Tables(1).Rows(0)("forupdate") = 1 Then
 
-                        rst1 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), "", "")
+                        rst1 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), spilitedValue(0), TransacSilitedValue(0))
                         If (rst1.ResultSet.Tables(0).Rows.Count = 0) Then '' Check condition for next level user
                             lblerror.Text = "Next level approval authority of PO is not defined in PO Workflow Setup, please contact Helpdesk to proceed further."
                             lblerror.Visible = True
@@ -1438,6 +1788,7 @@ Partial Class PurchaseOrder
                                 Next
                             End If
                         End If
+
                         If txtPaymentTerm.Text = ",," Or txtPaymentTerm.Text = "" Then
                             lblerror.Text = "Please Select Payment Terms to continue."
                             btnSubmit.Visible = True
@@ -1445,16 +1796,22 @@ Partial Class PurchaseOrder
                         Else
                             CalculateAdvanceTaxAmount()
 
-                            Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
-                            Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
+                            Dim dtItemDetails As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
+                            dtItemDetails.Columns.Remove("PO_ID")
 
+                            'Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
+                            'Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
 
-                            rstVersion = Me.POBO.UpdateRecordVersion(Session(txtTransactionID.Text.Trim + "POItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, Convert.ToInt32(AppUtility.GetEmployeeID), ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtTransaction_ID.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), txtOverGroupCategory.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID)
+                            rstVersion = Me.POBO.UpdateRecordVersion(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, Convert.ToInt32(AppUtility.GetEmployeeID), ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtTransaction_ID.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), txtOverGroupCategory.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
                             If rstVersion.IsSuccessful Then
                                 RemoveSession()
                                 rst = AMRBO.InsertDataProcurementActivityMaster(txtTransactionID.Text.Trim, User.Identity.Name, 24, 17, "")
+                                '' To Update The Statuses of PR(s) As Per The Policy.
+                                Dim RstUpdatePRStatus As Result = AMRBO.UpdatePRStatus(txtTransactionID.Text.Trim)
                                 sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", ApprovalActionTxt, False)
                                 ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been updated successfully and sent to " + rst1.ResultSet.Tables(0).Rows(0)(3).ToString() + " " + Routing + ".'); window.location.href='../../default4.aspx'", True)
+                                DisplaySaveButtons.Visible = False
+                                DisplayApprovalButtons.Visible = False
                                 Return
                             Else
                                 Me.lblerror.Visible = True
@@ -1476,15 +1833,43 @@ Partial Class PurchaseOrder
                                 End If
                             End If
 
-                            Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
-                            Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
+                            'Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
+                            'Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
                             rst2 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text + 1), spilitedValue(0), TransacSilitedValue(0))
                             Dim rst4 As Result = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), spilitedValue(0), TransacSilitedValue(0))
                             If (rst2.ResultSet.Tables(0).Rows.Count = 0 And rst4.ResultSet.Tables(0).Rows(0)(1) = False) Then
                                 lblerror.Text = "Next level approval authority of PO is not defined in PO Workflow Setup, please contact Helpdesk to proceed further."
                                 btnSubmit.Visible = True
                                 btnSubmit.Enabled = True
+                                btnSaveasDraft.Visible = True
+                                btnSaveasDraft.Enabled = True
                                 Exit Sub
+                            End If
+
+                            If rdbListedItems1.Checked = True And LastApproval = True Then
+                                POBO.IsApprovedSupplier = True
+                            End If
+
+                            If Session("UserType") = "S" And Request.QueryString("SentTo") = User.Identity.Name Then
+
+                                Dim DualApprovalCheck As Result
+                                DualApprovalCheck = Me.POBO.DualApprovalCheckFromSupplier(CType(Request.QueryString("POID"), Integer))
+
+                                If Convert.ToString(DualApprovalCheck.ResultSet.Tables(0).Rows(0)("DualCheck")) = "0" Then
+                                    ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " is already in declined state" + ". '); window.location.href='../../default4.aspx'", True)
+                                    Return
+                                End If
+
+                                If Convert.ToString(DualApprovalCheck.ResultSet.Tables(0).Rows(0)("DualCheck")) = "1" Then
+                                    ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " is already in accepted state" + ". '); window.location.href='../../default4.aspx'", True)
+                                    Return
+                                End If
+
+                                If Convert.ToString(DualApprovalCheck.ResultSet.Tables(0).Rows(0)("DualCheck")) = "2" Then
+                                    ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has already been send back from supplier" + ". '); window.location.href='../../default4.aspx'", True)
+                                    Return
+                                End If
+
                             End If
 
                             rst = Me.POBO.UpdateRecord(User.Identity.Name, POFormID, SentTo, Me.txtSendingReason.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, Session("UserType"), spilitedValue(0), TransacSilitedValue(0), DepartmentID)
@@ -1498,26 +1883,70 @@ Partial Class PurchaseOrder
                                 If Session("UserType") = "E" Then
                                     RemoveSession()
                                     If (LastApproval = False) Then
+
                                         txtSendTo.Text = rst2.ResultSet.Tables(0).Rows(0)("Employee_ID")
                                         'sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", ApprovalActionTxt, False)
                                         sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", ApprovalActionTxt, False)
 
                                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + rst2.ResultSet.Tables(0).Rows(0)(3).ToString() + " " + Routing + ".'); window.location.href='../../default4.aspx'", True)
+                                        DisplaySaveButtons.Visible = False
+                                        DisplayApprovalButtons.Visible = False
+
                                     Else
                                         rst = Me.POBO.UpdateClosedPR(AppUtility.GetEmployeeID, ViewState("POID"))
-                                        sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", SentToSupplier, True)
-                                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + txtSupplier.Text.Trim + ".'); window.location.href='../../default4.aspx'", True)
+
+                                        ''GenerateEmailPDF(txtTransactionID.Text.Trim())
+
+                                        If rdbListedItems1.Checked = True Then
+
+                                            EmailPendingAction = "PO Accepted"
+                                            sendSupplierPOMailWithAttachment(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", AutomatedAcceptance, True)
+                                            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and accepted automatically by the system.'); window.location.href='../../default4.aspx'", True)
+                                            DisplaySaveButtons.Visible = False
+                                            DisplayApprovalButtons.Visible = False
+
+                                        Else
+
+                                            sendSupplierPOMailWithAttachment(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", SentToSupplier, True)
+                                            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + txtSupplier.Text.Trim + ".'); window.location.href='../../default4.aspx'", True)
+                                            DisplaySaveButtons.Visible = False
+                                            DisplayApprovalButtons.Visible = False
+
+                                        End If
+
+                                        Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
+                                        'Dim path = Server.MapPath("~/Procurement/PurchaseOrderPdfReport/")
+
+                                        'Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+                                        'path += IIf(companyid = 1, "PSL/PurchaseOrderPdfReport/", "HHL/PurchaseOrderPdfReport/")
+
+                                        'Dim directory As New DirectoryInfo(path)
+                                        'For Each file As FileInfo In directory.GetFiles()
+                                        '    If file.Extension.ToLower().Equals(".pdf") Then
+                                        '        file.Delete()
+                                        '    End If
+                                        'Next
+
                                     End If
                                 ElseIf Session("UserType") = "S" And Request.QueryString("SentTo") = User.Identity.Name Then
 
                                     txtSendTo.Text = Prepare_By_Employee_ID.Text
+
                                     If rbIsApprovedBySupplier.SelectedValue = True Then
+
                                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been accepted successfully.'); window.location.href='../../DashboardSupplier.aspx'", True)
                                         sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", Accepted_by_Supplier, False)
+                                        DisplaySaveButtons.Visible = False
+                                        DisplayApprovalButtons.Visible = False
+
                                     ElseIf rbIsApprovedBySupplier.SelectedValue = False Then
+
                                         rst = Me.POBO.UpdateUnClosedPR(txtTransactionID.Text, User.Identity.Name, txtSendingReason.Text)
                                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been declined successfully and sent to initiator.'); window.location.href='../../DashboardSupplier.aspx'", True)
                                         sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", Declined_by_Supplier, False)
+                                        DisplaySaveButtons.Visible = False
+                                        DisplayApprovalButtons.Visible = False
+
                                     End If
 
                                 End If
@@ -2156,6 +2585,9 @@ Partial Class PurchaseOrder
                         For Each gvr As GridViewRow In gvPOItemDetail.Rows
 
                             Dim unitPrice As TextBox = DirectCast(gvr.FindControl("txtItemUnitPriceEdit"), TextBox)
+                            Dim txtItemQuantityEdit As TextBox = DirectCast(gvr.FindControl("txtItemQuantityEdit"), TextBox)
+                            Dim txtUnorderedQuantity As TextBox = DirectCast(gvr.FindControl("txtUnorderedQuantity"), TextBox)
+                            txtItemQuantityEdit.Text = txtUnorderedQuantity.Text
                             unitPrice.Enabled = True
                         Next
 
@@ -2163,6 +2595,9 @@ Partial Class PurchaseOrder
                         For Each gvr As GridViewRow In gvPOItemDetail.Rows
 
                             Dim unitPrice As TextBox = DirectCast(gvr.FindControl("txtItemUnitPriceEdit"), TextBox)
+                            Dim txtItemQuantityEdit As TextBox = DirectCast(gvr.FindControl("txtItemQuantityEdit"), TextBox)
+                            Dim txtUnorderedQuantity As TextBox = DirectCast(gvr.FindControl("txtUnorderedQuantity"), TextBox)
+                            txtItemQuantityEdit.Text = txtUnorderedQuantity.Text
                             unitPrice.Enabled = False
                         Next
 
@@ -2195,6 +2630,100 @@ Partial Class PurchaseOrder
         FlagSupplierEnabled = True
 
     End Sub
+
+    Protected Sub gvClosureAttachmentDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvClosureAttachment.RowCommand
+
+        Dim fileName As String
+
+        If e.CommandName.Equals("Add") Then
+
+            Dim ddlAMRAttachmentType As DropDownList = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("ddlPOAttachmentTypeAdd"), DropDownList)
+            Dim rfvAMRAttachmentType As RequiredFieldValidator = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("rfvPOAttachmentTypeAdd"), RequiredFieldValidator)
+            rfvAMRAttachmentType.Enabled = True
+
+            Dim fuAttachment As FileUpload = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("fuAttachmentAdd"), FileUpload)
+            Dim rfvAttachment As RequiredFieldValidator = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("rfvAttachmentAdd"), RequiredFieldValidator)
+            rfvAttachment.Enabled = True
+
+            Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+            Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
+
+            If Page.IsValid = True Then
+                lblerror.Text = String.Empty
+                If fuAttachment.HasFile Then
+
+                    Dim filesize = fuAttachment.PostedFile.ContentLength
+                    Dim LengthValue As Integer = ConfigurationManager.AppSettings("AttachmentLimits")
+
+                    If filesize <= LengthValue Then
+
+                        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail")
+
+                        Dim path = ConfigurationManager.AppSettings("ProcurementAttachPath")
+                        path += IIf(companyid = 1, "PSL/POAttachment", "HHL/POAttachment")
+                        If Me.gvClosureAttachment.Rows(0).Visible = False Then
+                            dt.Rows.Clear()
+                        End If
+
+                        Dim dr As DataRow = dt.NewRow()
+
+                        dr("PO_Attachment_Detail_ID") = ViewState("POAttachmentDetailID") + 1
+                        dr("PO_Attachment_Type_ID") = ddlAMRAttachmentType.SelectedValue
+                        dr("PO_Attachment_Type_Name") = ddlAMRAttachmentType.SelectedItem.Text
+                        dr("Attachment_Ref_No") = txtAttachmentRefNo.Text.Trim
+
+                        If fuAttachment.HasFile Then
+
+                            'fileName = ddlAMRAttachmentType.SelectedItem.Text & System.IO.Path.GetExtension(fuAttachment.PostedFile.FileName)
+                            fileName = fuAttachment.FileName
+
+                            If Request.QueryString("OperationMode") = "Edit" Then
+                                fileName = String.Concat(txtTransactionID.Text.Trim & "-", ViewState("POAttachmentDetailID") + 1 & "-" & fileName)
+                            Else
+                                fileName = String.Concat(ViewState("POAttachmentDetailID") + 1 & "-" & fileName)
+                            End If
+
+                            If Not Directory.Exists(path) Then
+                                Directory.CreateDirectory(path)
+                            End If
+
+                            Dim SaveLocation As String = path & "\" & fileName
+                            fuAttachment.PostedFile.SaveAs(SaveLocation)
+                            ViewState("str") = ViewState("str") & "," & fileName
+
+                            dr("Attachment") = fileName
+
+                        End If
+
+                        dt.Rows.Add(dr)
+                        dt.AcceptChanges()
+
+                        ViewState("POAttachmentDetailID") = ViewState("POAttachmentDetailID") + 1
+
+                        Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail") = dt
+
+                        Me.gvClosureAttachment.DataSource = dt
+                        Me.gvClosureAttachment.DataBind()
+                        Me.lblerror.Text = String.Empty
+                        Me.lblerror.Visible = False
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = "File size must be equals or less than 15MB"
+                        btnSaveasDraft.Visible = False
+                        Exit Sub
+                    End If
+                Else
+                    lblerror.Text = "Please select a file to upload."
+                    btnSaveasDraft.Visible = False
+                    '  Response.Write("<Script Language=JavaScript>alert('Please select a file to upload!')</Script>")
+                    Exit Sub
+                End If
+
+            End If
+        End If
+
+    End Sub
+
     Protected Sub gvAttachmentDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvAttachmentDetail.RowCommand
 
         Dim fileName As String
@@ -2270,10 +2799,12 @@ Partial Class PurchaseOrder
                     Else
                         Me.lblerror.Visible = True
                         Me.lblerror.Text = "File size must be equals or less than 15MB"
+                        btnSaveasDraft.Visible = False
                         Exit Sub
                     End If
                 Else
                     lblerror.Text = "Please select a file to upload."
+                    btnSaveasDraft.Visible = False
                     '  Response.Write("<Script Language=JavaScript>alert('Please select a file to upload!')</Script>")
                     Exit Sub
                 End If
@@ -2299,6 +2830,25 @@ Partial Class PurchaseOrder
         fillGVAttachmentDetail(dt)
 
     End Sub
+
+    Protected Sub gvClosureAttachment_RowDeleting(sender As Object, e As GridViewDeleteEventArgs)
+
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail")
+        Dim companyid = UserProfileInfo.GetProfile.CompanyID.ToString()
+        Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+        path += IIf(companyid = 1, "PSL/POAttachment", "HHL/POAttachment")
+        Dim SaveLocation As String = path & "\" & dt.Rows(e.RowIndex)("Attachment").ToString()
+        System.IO.File.Delete(SaveLocation)
+
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail") = dt
+
+        fillGVClosureAttachmentDetail(dt)
+
+    End Sub
+
     Protected Sub btnCalculate_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnCalculate.Click
         CalculateAdvanceTaxAmount()
     End Sub
@@ -2380,6 +2930,7 @@ Partial Class PurchaseOrder
                 dt.AcceptChanges()
 
             End If
+
         Next
 
         Session(txtTransactionID.Text.Trim + "POItemDetailTable") = dt
@@ -2456,7 +3007,8 @@ Partial Class PurchaseOrder
             Return True
         End If
     End Function
-    Private Sub sendMail(ByVal TransactionID As String, ByVal txtProperty As String, ByVal PrType As String, ByVal Expensetype As String, ByVal Request_Type As String, ByVal ApprovalAction As String, ByVal LastApproval As Boolean)
+
+    Private Sub sendSupplierPOMailWithAttachment(ByVal TransactionID As String, ByVal txtProperty As String, ByVal PrType As String, ByVal Expensetype As String, ByVal Request_Type As String, ByVal ApprovalAction As String, ByVal LastApproval As Boolean)
         Try
 
             Dim IsSuccessfull As Integer
@@ -2517,6 +3069,108 @@ Partial Class PurchaseOrder
             Subject = Prefix & "-P2P-" & PrType & "-" & TransactionID
             Me.lblerror.Text = ""
             TotalPrice = txtTotalValue.Text
+            IsSuccessfull = SendEmailToAllSupplierWithPDF(EmailAddress, Subject, TransactionID, dt, TotalPrice, ApprovalAction, txtProperty, Catalogue, IsBudgeted, PrType, Expensetype, RoutedName, CcEmail)
+            If IsSuccessfull = 1 Then
+                AMRBO.InsertEmailLogs(POFormID, TransactionID, AppUtility.GetEmployeeID, EmailAddress, "E", "E")
+            End If
+
+        Catch ex As Exception
+
+            Me.lblerror.Text = "SMTP problem , email is not sent!"
+        End Try
+
+    End Sub
+
+    Private Sub sendMail(ByVal TransactionID As String, ByVal txtProperty As String, ByVal PrType As String, ByVal Expensetype As String, ByVal Request_Type As String, ByVal ApprovalAction As String, ByVal LastApproval As Boolean)
+        Try
+
+            Dim IsSuccessfull As Integer
+            Dim Catalogue As String
+            Dim RoutedName As String
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "AMRItemDetailTable")
+            Dim TotalPrice As Decimal
+
+            Dim EmailAddress, CcEmail, Subject As String
+            CcEmail = ""
+
+            Dim Prefix As String = TransactionID.Substring(0, 3)
+            If (Prefix = "PSL") Then
+                CompanyName = "Pakistan Services Limited"
+            Else
+                CompanyName = "Hashwani Hotels Limited"
+            End If
+
+            Dim rst As Result = AMRBO.GetEmailtable(Me.txtSendTo.Text, Prepare_By_Employee_ID.Text, hdnSupplierId.Value, txtBranch_ID.Text, "PO", txtTransactionID.Text.Trim)
+            If rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                Me.lblerror.Visible = True
+                Me.lblerror.Text = "Email Address is not exist."
+                Exit Sub
+            ElseIf (LastApproval = False) Then
+
+                EmailAddress = rst.ResultSet.Tables(0).Rows(0)(0).ToString() ''Get Email of Sendto
+                RoutedName = rst.ResultSet.Tables(0).Rows(0)(1).ToString() ''Get Email of Sendto
+
+                If IsthislastApproval.Checked = True Then
+
+                    If String.IsNullOrWhiteSpace(rbIsApprovedBySupplier.SelectedValue) Then
+
+                        rbIsApprovedBySupplier.SelectedValue = True
+
+                        If txtBranch_ID.Text = "1" Then
+                            CcEmail = rst.ResultSet.Tables(4).Rows(0)(0).ToString()
+                        Else
+                            CcEmail = rst.ResultSet.Tables(5).Rows(0)(0).ToString()
+                        End If
+
+
+                    End If
+
+                    If rbIsApprovedBySupplier.SelectedValue = True Then
+
+                        If txtBranch_ID.Text = "1" Then
+                            CcEmail = rst.ResultSet.Tables(4).Rows(0)(0).ToString()
+                        Else
+                            CcEmail = rst.ResultSet.Tables(5).Rows(0)(0).ToString()
+                        End If
+
+                    End If
+
+                    If rbIsApprovedBySupplier.SelectedValue = False Then
+
+                        If txtBranch_ID.Text = "1" Then
+                            CcEmail = rst.ResultSet.Tables(4).Rows(0)(0).ToString()
+                        Else
+                            CcEmail = rst.ResultSet.Tables(5).Rows(0)(0).ToString()
+                        End If
+
+                    End If
+
+                End If
+
+            Else
+                EmailAddress = rst.ResultSet.Tables(3).Rows(0)(0).ToString() ''Get Email of Sendto
+                RoutedName = rst.ResultSet.Tables(3).Rows(0)(1).ToString() ''Get Email of Sendto
+                CcEmail = rst.ResultSet.Tables(1).Rows(0)(0).ToString()
+            End If
+
+            If Me.Budgeted.Checked = True Then
+                IsBudgeted = "Yes"
+
+            Else
+                IsBudgeted = "No"
+            End If
+
+            If Me.rdbListedItems1.Checked = True Then
+                Catalogue = "Yes"
+
+            Else
+                Catalogue = "No"
+            End If
+
+            TransactionID = IIf(txtTransactionID.Text = "", TransactionID, txtTransactionID.Text)
+            Subject = Prefix & "-P2P-" & PrType & "-" & TransactionID
+            Me.lblerror.Text = ""
+            TotalPrice = txtTotalValue.Text
             IsSuccessfull = SendEmailToAllApproval(EmailAddress, Subject, TransactionID, dt, TotalPrice, ApprovalAction, txtProperty, Catalogue, IsBudgeted, PrType, Expensetype, RoutedName, CcEmail)
             If IsSuccessfull = 1 Then
                 AMRBO.InsertEmailLogs(POFormID, TransactionID, AppUtility.GetEmployeeID, EmailAddress, "E", "E")
@@ -2528,6 +3182,77 @@ Partial Class PurchaseOrder
         End Try
 
     End Sub
+
+    Function SendEmailToAllSupplierWithPDF(ToEmail As String, subject As String, TransactionID As String, dt As DataTable, TotalPrice As Decimal, ByVal ActionText As String, ByVal txtProperty As String, ByVal Catalogue As String, ByVal IsBudgeted As String, ByVal PrType As String, ByVal ExpenseType As String, ByVal RoutedName As String, Optional ByVal CcEmail As String = Nothing) As Integer
+        Try
+            Dim Prefix As String = TransactionID.Substring(0, 3)
+            If (Prefix = "PSL") Then
+                CompanyName = "Pakistan Services Limited"
+            Else
+                CompanyName = "Hashwani Hotels Limited"
+            End If
+
+            Dim MailBody(30) As String
+            MailBody(0) = ActionText
+            MailBody(1) = "PO No. "
+            MailBody(2) = TransactionID
+
+            MailBody(3) = "Corporate office/Property: "
+            MailBody(4) = txtProperty
+
+            MailBody(5) = "Budgeted: "
+            MailBody(6) = IsBudgeted
+
+            MailBody(7) = "PO Type: "
+            MailBody(8) = PrType
+
+            MailBody(9) = "Catalogue: "
+            MailBody(10) = Catalogue
+
+            MailBody(11) = "Expenditure Type: "
+            MailBody(12) = ExpenseType
+
+            MailBody(13) = "Total Price (PKR): "
+            MailBody(14) = Math.Round(Convert.ToDecimal(TotalPrice)).ToString("###,##0.##")
+            MailBody(15) = "Routed to: "
+            MailBody(16) = RoutedName
+
+            MailBody(17) = "Comment: "
+            MailBody(18) = Me.txtSendingReason.Text
+
+            MailBody(19) = "Subject:"
+            MailBody(20) = txtComment.Text
+            MailBody(21) = "Send By: "
+            MailBody(22) = User.Identity.Name
+            MailBody(23) = "Pending Action: "
+            MailBody(24) = EmailPendingAction
+            MailBody(25) = ""
+            MailBody(26) = ""
+            If (ddlPRType.SelectedValue = 10) Then
+                MailBody(27) = ""
+                MailBody(28) = ""
+            Else
+
+                If Catalogue = "Yes" Then
+                    MailBody(27) = "Note: "
+                    MailBody(28) = "PO issued against Master catalogue will be auto accepted by the system."
+                Else
+                    MailBody(27) = "Note: "
+                    MailBody(28) = "If the PO is not declined within 48 hours it will be considered as accepted."
+                End If
+
+            End If
+
+            MailBody(29) = "Please click following link to view details of your Purchase Order:" + "<br>" + "<a href= " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + " > " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + "</a>"
+            MailBody(30) = CompanyName
+            Dim EmailFormating As EmailFormating = New EmailFormating
+            EmailFormating.SendSupplierPOEmail(ToEmail, subject, MailBody, 2, CcEmail, TransactionID.Trim())
+            Return 1
+        Catch ex As Exception
+            Return 0
+        End Try
+    End Function
+
     Function SendEmailToAllApproval(ToEmail As String, subject As String, TransactionID As String, dt As DataTable, TotalPrice As Decimal, ByVal ActionText As String, ByVal txtProperty As String, ByVal Catalogue As String, ByVal IsBudgeted As String, ByVal PrType As String, ByVal ExpenseType As String, ByVal RoutedName As String, Optional ByVal CcEmail As String = Nothing) As Integer
         Try
             Dim Prefix As String = TransactionID.Substring(0, 3)
@@ -2577,8 +3302,15 @@ Partial Class PurchaseOrder
                 MailBody(27) = ""
                 MailBody(28) = ""
             Else
-                MailBody(27) = "Note: "
-                MailBody(28) = "If the PO is not declined within 48 hours it will be considered as accepted."
+
+                If Catalogue = "Yes" Then
+                    MailBody(27) = "Note: "
+                    MailBody(28) = "PO issued against Master catalogue will be auto accepted by the system."
+                Else
+                    MailBody(27) = "Note: "
+                    MailBody(28) = "If the PO is not declined within 48 hours it will be considered as accepted."
+                End If
+
             End If
 
             MailBody(29) = "Please click following link to view details of your Purchase Order:" + "<br>" + "<a href= " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + " > " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + "</a>"
@@ -2753,6 +3485,7 @@ Partial Class PurchaseOrder
         End If
 
     End Sub
+
     Protected Function CheckApprovalHierarchy(ByVal Approval_Req_Type As String) As Boolean
         Dim ReturnedValue As Boolean
 
@@ -2953,17 +3686,37 @@ Partial Class PurchaseOrder
         End If
     End Sub
     Protected Sub chkIsClosed_CheckedChanged(sender As Object, e As EventArgs)
+
         If (chkIsClosed.Checked = True) Then
+
             Me.rfvImportRefNo.Enabled = False
             PageValidator()
             btnSubmit.Visible = True
+            btnSaveasDraft.Visible = False
+
+            pnlCollapsible_AttachmentClosure.Visible = True
+
+            pnlCollapsible_AttachmentClosureHeader.Visible = True
+
+            Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail") = CreatePOClosureAttachmentDetailTable()
+            Me.fillGVClosureAttachmentDetail(Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail"))
+
         Else
+
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+            pnlCollapsible_AttachmentClosureHeader.Visible = False
+            pnlCollapsible_AttachmentClosure.Visible = False
+            Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail") = CreatePOClosureAttachmentDetailTable()
+            Me.fillGVClosureAttachmentDetail(Session(txtTransactionID.Text.Trim + "PoClosureAttachmentDetail"))
+
         End If
+
     End Sub
     Protected Sub rbIsApprovedBySupplier_SelectedIndexChanged(sender As Object, e As EventArgs)
         PageValidator()
         btnSubmit.Visible = True
+        btnSendBackSupplier.Visible = False
         txtSendingReason.Focus()
     End Sub
     Protected Sub chkselect_CheckedChanged(sender As Object, e As EventArgs)
@@ -2971,8 +3724,10 @@ Partial Class PurchaseOrder
         Session(txtTransactionID.Text.Trim + "POItemDetailTable") = Nothing
         gvPOItemDetail.DataSource = Nothing
         gvPOItemDetail.DataBind()
+
     End Sub
     Protected Sub hlAttachmentView_Click(sender As Object, e As EventArgs)
+
         Dim lnk = CType(sender, LinkButton)
         Dim filename = lnk.CommandArgument.ToString()
         '  Response.Clear()
@@ -2984,11 +3739,288 @@ Partial Class PurchaseOrder
         Response.WriteFile(file.FullName)
         Response.End()
         Response.Flush()
+
+    End Sub
+    Protected Sub btnSaveasDraft_Click(sender As Object, e As EventArgs)
+
+        Dim rst As Result
+        Dim SentTo As String
+
+        Me.rfvSupplier.Enabled = True
+        Me.revDeliveryDate.Enabled = True
+        Me.rfvImportRefNo.Enabled = True
+
+        Me.rfvComment.Enabled = False
+        btnSubmit.Enabled = False
+        SentTo = User.Identity.Name
+
+        Dim rstSameDepartments = POBO.GetCheckSameDepartments(txtTransaction_ID.Text, txtDepartment_ID.Text)
+        Dim DepartmentID As Integer
+        DepartmentID = rstSameDepartments.ResultSet.Tables(0).Rows(0)("iDepartmentID").ToString()
+
+        ''To Save Current PO Special Terms
+        Dim dtPaymentTerms As DataTable
+
+        For Each gvr As GridViewRow In gvSpecialTerms.Rows
+
+            Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")) = CreatePOTermsandConditionsTable()
+            Dim txtSpecialPayment_Term As TextBox = CType(gvr.FindControl("txtSpecialPayment_Term"), TextBox)
+            Dim txt = txtSpecialPayment_Term.Text
+            If ((txtSpecialPayment_Term.Text <> String.Empty) Or ((txtSpecialPayment_Term.Text) Is Nothing)) Then
+
+                dtPaymentTerms = CType(Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")), DataTable)
+                Dim dr As DataRow = dtPaymentTerms.NewRow
+                dr("Special_Terms_ID") = (Convert.ToInt32(ViewState("Special_Terms_ID")) + 1)
+                dr("Special_Terms") = txtSpecialPayment_Term.Text
+                dr("Checked") = True
+                dr("tEnabled") = False
+                dtPaymentTerms.Rows.Add(dr)
+                dtPaymentTerms.AcceptChanges()
+                txtSpecialPaymentTerms.Text = (txtSpecialPaymentTerms.Text + (txtSpecialPayment_Term.Text + ","))
+                Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")) = dtPaymentTerms
+
+            End If
+
+        Next
+
+        If Request.QueryString("OperationMode") = "Add" Then
+
+            Me.SetMasterValidatorsEnableStatus(True)
+            Page.Validate()
+            If Page.IsValid = True Then
+
+                PopulateBusinessObject(Me.POBO)
+
+                POBO.IsDraftMode = True
+                POBO.IsSaveMode = False
+
+                Activity_Type_ID = 1
+                RoutingReason = 24
+                'txtSendTo.Text = rst1.ResultSet.Tables(0).Rows(0)("Employee_ID")
+
+                Dim dtItemDetails As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
+                dtItemDetails.Columns.Remove("PO_ID")
+
+                Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
+                Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
+
+                If txtPaymentTerm.Text = ",," Or txtPaymentTerm.Text = "" Then
+                    lblerror.Text = "Please select payment terms before save."
+                    btnSubmit.Enabled = True
+                Else
+                    Dim strTransactionID As String
+                    rst = Me.POBO.InsertRecord(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), Me.txtTransaction_ID.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtOvergroupcategory_ID.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
+                    If rst.IsSuccessful Then
+
+                        Dim rst2 As Result = AMRBO.GetAMRTransactionID(rst.Identity, "PO")
+
+                        If rst2.IsSuccessful = True Then
+
+                            strTransactionID = rst2.ResultSet.Tables(0).Rows(0)(0).ToString()
+                            txtTransactionID.Text = strTransactionID
+                            Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
+                            Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+                            path += IIf(companyid = 1, "PSL/POAttachment", "HHL/POAttachment")
+                            Dim line As String = ViewState("str")
+                            Dim arr As New List(Of String)
+                            Dim i As Integer = 0
+                            If (line <> Nothing) Then
+                                For Each ExistingFileName In line.Split(",")
+                                    If ExistingFileName <> "" Then
+                                        Dim NewfileName As String = String.Concat(strTransactionID & "-" & ExistingFileName)
+                                        Dim TheFile As New FileInfo(path & "\" + ExistingFileName)
+                                        If TheFile.Exists Then
+
+                                            File.Move(path & "\" + ExistingFileName, path & "\" + NewfileName)
+                                        End If
+                                        i = i + 1
+                                    End If
+                                Next
+
+                            End If
+                        End If
+                        rst = AMRBO.InsertDataProcurementActivityMaster(strTransactionID, User.Identity.Name, 24, 17, strTransactionID + " PO Generated")
+
+                        '' To Update The Statuses of PR(s) As Per The Policy.
+                        Dim RstUpdatePRStatus As Result = AMRBO.UpdatePRStatus(strTransactionID)
+
+                        RemoveSession()
+                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + rst2.ResultSet.Tables(0).Rows(0)(0).ToString() + " has been saved as draft successfully.'); window.location.href='/Procurement/Transaction/PurchaseOrderList.aspx'", True)
+                        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + rst2.ResultSet.Tables(0).Rows(0)(0).ToString() + " has been saved as draft successfully.'); window.location.href='Procurement/Transaction/PurchaseOrderList.aspx'", True)
+                        DisplaySaveButtons.Visible = False
+                        DisplayApprovalButtons.Visible = False
+                    Else
+                        Me.lblerror.Visible = True
+                        Me.lblerror.Text = rst.Message
+                        btnSubmit.Visible = True
+                        btnSubmit.Enabled = True
+                        Return
+                    End If
+                End If
+            End If
+        End If
+
+        If Request.QueryString("OperationMode") = "Edit" Then
+            PageValidator()
+
+            Me.rfvImportRefNo.Enabled = False
+
+            Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
+            Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
+
+            PopulateBusinessObject(Me.POBO)
+
+            POBO.IsDraftMode = True
+            POBO.IsSaveMode = False
+
+            Me.SetMasterValidatorsEnableStatus(True)
+            Page.Validate()
+
+            If User.Identity.Name = ViewState("PreparedByID").ToString Then
+
+                RoutingReason = 24
+                Activity_Type_ID = 1
+
+                Dim rst3 As Result = AMRBO.GetAMRTransactionID(POBO.PurchaseOrderID, "PO")
+                Dim strTransactionID As String
+                If rst3.IsSuccessful = True Then
+
+                    strTransactionID = rst3.ResultSet.Tables(0).Rows(0)(0).ToString()
+                    Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
+                    Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+                    path += IIf(companyid = 1, "PSL/AMRAttachment", "HHL/AMRAttachment")
+                    Dim line As String = ViewState("str")
+                    Dim arr As New List(Of String)
+                    Dim i As Integer = 0
+                    If (line <> Nothing) Then
+
+                        For Each ExistingFileName In line.Split(",")
+                            If ExistingFileName <> "" Then
+
+                                Dim NewfileName As String = String.Concat(ExistingFileName)
+
+                                Dim TheFile As New FileInfo(path & "\" + ExistingFileName)
+                                If TheFile.Exists Then
+
+                                    File.Move(path & "\" + ExistingFileName, path & "\" + NewfileName)
+                                End If
+                                i = i + 1
+                            End If
+                        Next
+                    End If
+                End If
+
+                If txtPaymentTerm.Text = ",," Or txtPaymentTerm.Text = "" Then
+                    lblerror.Text = "Please Select Payment Terms to continue."
+                    btnSubmit.Visible = True
+                    btnSubmit.Enabled = True
+                Else
+                    CalculateAdvanceTaxAmount()
+
+                    Dim dtItemDetails As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
+                    dtItemDetails.Columns.Remove("PO_ID")
+
+                    rst = Me.POBO.UpdateDraftRecord(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), User.Identity.Name, POFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, Session("UserType"), spilitedValue(0), TransacSilitedValue(0), DepartmentID, txtTransaction_ID.Text.Trim, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
+
+                    '' To Update The Statuses of PR(s) As Per The Policy.
+                    Dim RstUpdatePRStatus As Result = AMRBO.UpdatePRStatus(txtTransactionID.Text.Trim)
+
+                    RemoveSession()
+                    ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been saved as draft successfully.'); window.location.href='/Procurement/Transaction/PurchaseOrderList.aspx'", True)
+                    'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + rst2.ResultSet.Tables(0).Rows(0)(0).ToString() + " has been saved as draft successfully.'); window.location.href='Procurement/Transaction/PurchaseOrderList.aspx'", True)
+                    DisplaySaveButtons.Visible = False
+                    DisplayApprovalButtons.Visible = False
+
+                End If
+            Else
+
+            End If
+        End If
+    End Sub
+    Protected Sub gvSpecialTerms_RowCommand(sender As Object, e As GridViewCommandEventArgs)
+
+        If e.CommandName.Equals("Add") Then
+            lblerror.Text = String.Empty
+            Dim txtSpecialPayment_Term As TextBox = DirectCast(Me.gvSpecialTerms.FooterRow.FindControl("txtSpecialPayment_Term"), TextBox)
+
+            If txtSpecialPayment_Term.Text.Trim() = String.Empty Or txtSpecialPayment_Term.Text = "" Then
+                lblerror.Text = "Special Terms and Conditions are required."
+                Return
+            End If
+
+            Dim dt As DataTable = Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail"))
+
+            If gvSpecialTerms.Rows(0).Visible = False Then
+                dt.Rows.Clear()
+            End If
+
+            Dim dr As DataRow = dt.NewRow()
+            dr("Special_Terms_ID") = Convert.ToInt32(ViewState("Special_Terms_ID")) + 1
+            dr("Special_Terms") = txtSpecialPayment_Term.Text
+            dr("Checked") = True
+            dr("tEnabled") = False
+            txtSpecialPaymentTerms.Text = (txtSpecialPaymentTerms.Text + (txtSpecialPayment_Term.Text + ","))
+            dt.Rows.Add(dr)
+            dt.AcceptChanges()
+            ViewState("Special_Terms_ID") = Convert.ToInt32(ViewState("Special_Terms_ID")) + 1
+            Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")) = dt
+            Me.gvSpecialTerms.DataSource = dt
+            Me.gvSpecialTerms.ShowFooter = False
+            Me.gvSpecialTerms.DataBind()
+            lblerror.Text = String.Empty
+
+        End If
+    End Sub
+    Protected Sub btnSendBackSupplier_Click(sender As Object, e As EventArgs)
+
+        Dim rstSendBack, rstUnclosedPO, DualApprovalCheck As Result
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back For Initiator"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailPendingAction = "Modification"
+        RoutingReason = 10
+        Activity_Type_ID = 24
+
+        DualApprovalCheck = Me.POBO.DualApprovalCheckFromSupplier(CType(Request.QueryString("POID"), Integer))
+
+        If Convert.ToString(DualApprovalCheck.ResultSet.Tables(0).Rows(0)("DualCheck")) = "0" Then
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " is already in declined state" + ". '); window.location.href='../../default4.aspx'", True)
+            Return
+        End If
+
+        If Convert.ToString(DualApprovalCheck.ResultSet.Tables(0).Rows(0)("DualCheck")) = "1" Then
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " is already in accepted state" + ". '); window.location.href='../../default4.aspx'", True)
+            Return
+        End If
+
+        If Convert.ToString(DualApprovalCheck.ResultSet.Tables(0).Rows(0)("DualCheck")) = "2" Then
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has already been send back from supplier" + ". '); window.location.href='../../default4.aspx'", True)
+            Return
+        End If
+
+        rstUnclosedPO = Me.POBO.UpdateUnClosedPR(txtTransactionID.Text, User.Identity.Name, txtSendingReason.Text)
+
+        rstSendBack = Me.POBO.SentBackToPOInitiatorFromSupplier(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, "Sent Back from Supplier: " + txtSendingReason.Text)
+
+        If rstSendBack.IsSuccessful Then
+
+            RemoveSession()
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromSupplier, False)
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rstSendBack.Message.ToString()
+
+        End If
+
     End Sub
 
 #End Region
 
 #Region "PR Work Flow Approval Settings"
+
     Protected Function Approval1_ddlIsApproved1_SelectedValue_1() As Boolean '' For First Approval
 
         txtSendTo.Text = User.Identity.Name
@@ -3019,6 +4051,8 @@ Partial Class PurchaseOrder
             txtSendTo.Text = Prepare_By_Employee_ID.Text
             sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3042,6 +4076,8 @@ Partial Class PurchaseOrder
             RemoveSession()
             ' ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been cancelled); window.location.href='../../default4.aspx'", True)
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3077,6 +4113,8 @@ Partial Class PurchaseOrder
             sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3101,6 +4139,8 @@ Partial Class PurchaseOrder
             sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3142,6 +4182,8 @@ Partial Class PurchaseOrder
             sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3164,6 +4206,8 @@ Partial Class PurchaseOrder
             sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3205,6 +4249,8 @@ Partial Class PurchaseOrder
             sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3229,6 +4275,8 @@ Partial Class PurchaseOrder
             sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3268,6 +4316,8 @@ Partial Class PurchaseOrder
             sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3291,6 +4341,8 @@ Partial Class PurchaseOrder
             sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
             Return False
         Else
             Me.lblerror.Visible = True
@@ -3325,6 +4377,7 @@ Partial Class PurchaseOrder
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
         End If
 
     End Sub
@@ -3342,6 +4395,7 @@ Partial Class PurchaseOrder
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
         End If
         Me.txthdnApprovalSequence.Text = "Approval2"
         Me.ddlApproved2By.Visible = True
@@ -3376,6 +4430,7 @@ Partial Class PurchaseOrder
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
         End If
         Me.txthdnApprovalSequence.Text = "Approval3"
         Me.ddlApproved2By.Visible = True
@@ -3418,6 +4473,7 @@ Partial Class PurchaseOrder
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
         End If
         Me.txthdnApprovalSequence.Text = "Approval4"
         Me.ddlApproved2By.Visible = True
@@ -3470,6 +4526,7 @@ Partial Class PurchaseOrder
             btnDisApproved.Visible = True
             btnSentBack.Visible = True
             btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
         End If
         Me.txthdnApprovalSequence.Text = "Approval5"
         Me.ddlApproved2By.Visible = True
@@ -3551,5 +4608,6 @@ Partial Class PurchaseOrder
     End Function
 
 #End Region
+
 
 End Class

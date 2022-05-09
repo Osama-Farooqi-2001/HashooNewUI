@@ -490,7 +490,7 @@ namespace Procurement_Lib.DAL
             {
                 objCommand = null;
             }
-        }
+        }       
 
         public Result GetLastApproval(int BPO_ID)
         {
@@ -1035,6 +1035,29 @@ namespace Procurement_Lib.DAL
             }
         }
 
+        public Result GetMCEmailPdfReport(string Transaction_ID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID;
+                rst = objDataBase.FillDataSet("SP_BPO_PRINTABLE_MASTER_GET_REPORT", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+
+        }
+
         public Result SupplierApproval(int BPO_ID)
         {
             Result rst = new Result();
@@ -1043,6 +1066,24 @@ namespace Procurement_Lib.DAL
             {
                 objCommand.Parameters.Add("@BPO_ID", SqlDbType.BigInt).Value = BPO_ID;
                 rst = objDataBase.ExecuteScalar("SP_BPO_SUPPLIER_APPROVAL", objCommand, true);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result SupplierApprovalCheck(int BPO_ID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@BPO_ID", SqlDbType.BigInt).Value = BPO_ID;
+                rst = objDataBase.FillDataSet("SP_BPO_SUPPLIER_APPROVAL_CHECK", objCommand);
                 return rst;
             }
             catch (SqlException ex)
@@ -1215,6 +1256,24 @@ namespace Procurement_Lib.DAL
             {
                 objCommand.Parameters.Add("@Branch_ID", SqlDbType.Int).Value = SelectedBranch;
                 rst = objDataBase.FillDataSet("SP_GET_BPO_BY_BRANCH_DATA", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetChildData(string SelectedBranch)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = SelectedBranch;
+                rst = objDataBase.FillDataSet("SP_GET_CHILD_REPEATER_DATA", objCommand);
                 return rst;
             }
             catch (SqlException ex)
@@ -1412,6 +1471,49 @@ namespace Procurement_Lib.DAL
                 return rst;
             }
 
+        }
+
+        #endregion
+
+
+        #region Master Catalogue Child Report
+
+        public Result GetChildBPOReport(string MCTransaction_ID, string Status)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@MCTransaction_ID", SqlDbType.NVarChar).Value = (MCTransaction_ID == "" ? "-1" : MCTransaction_ID);
+                objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = (Status == "" ? "-1" : Status);
+                rst = objDataBase.FillDataSet("SP_BLANKET_PURCHASE_ORDER_CHILD_DATA_REPORT", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetChildBPOReportExcel(string MCTransaction_ID, string Status)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@MCTransaction_ID", SqlDbType.NVarChar).Value = (MCTransaction_ID == "" ? "-1" : MCTransaction_ID);
+                objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = (Status == "" ? "-1" : Status);
+                rst = objDataBase.FillDataSet("SP_BLANKET_PURCHASE_ORDER_EXCEL_CHILD_DATA_REPORT", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
         }
 
         #endregion

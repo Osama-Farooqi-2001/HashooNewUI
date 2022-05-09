@@ -84,6 +84,7 @@ BEGIN
 	IF	@Show_Articles = 1
 	BEGIN
 	WITH DATA AS(
+
 		SELECT DISTINCT
 		AMR.Transaction_ID AS [PR ID]
 	,	AMTM.AMR_Type_Name AS [PR Type]
@@ -100,7 +101,7 @@ BEGIN
 	,	FORMAT(AMRID.Quantity, 'N') AS [Quantity]
 	,	INV.Measurement_Type AS [Uom]
 	,	FORMAT(AMRID.Estimated_Unit_Price, 'N') AS [Unit Price]
-	,	FORMAT(AMR.Total_Price, 'N') AS [Total Price]
+	,	FORMAT((AMRID.Quantity * AMRID.Estimated_Unit_Price), 'N2') AS [Total Price]
 	,	CASE WHEN AMR.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budgeted Status]
 	,	SETY.Expenditure_Type_Name AS [Expenditure Type] 
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Last Sent To]
@@ -224,7 +225,7 @@ BEGIN
 			WHERE 1 = 1
 				  AND AMRID2.Administrative_Material_Requisition_ID = AMR.Administrative_Material_Requisition_ID
 		) AS [Item / Article Name]
-	,	FORMAT(AMR.Total_Price, 'N') AS [Total Price]
+	,	FORMAT(AMR.Total_Price, 'N2') AS [Total Price]
 	,	CASE WHEN AMR.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budgeted Status]
 	,	SETY.Expenditure_Type_Name AS [Expenditure Type]			
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Last Sent To]

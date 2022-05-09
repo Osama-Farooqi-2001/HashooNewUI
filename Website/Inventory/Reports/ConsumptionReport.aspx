@@ -102,14 +102,6 @@
                 <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="100%" EmptyDataText="No Data Found!"
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
-
-                        <%--  <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="PO ID">
-                            <ItemTemplate>
-                                <a href='<%# "/Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Edit&SentTo="+DataBinder.Eval(Container.DataItem,"POSentTo") +"&POID="+ DataBinder.Eval(Container.DataItem,"Purchase_Order_ID") %>'
-                                    onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Purchase_Order_ID")%>);"
-                                    target="_parent"><%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%></a>
-                            </ItemTemplate>
-                        </asp:TemplateField>--%>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="Department_Name" HeaderText="Department"></asp:BoundField>
                         <asp:BoundField DataField="Item_Group_Name" HeaderText="Item Group"></asp:BoundField>
