@@ -48,7 +48,7 @@
                      </td>
 				</tr>
 			</table>
-            <CR:CrystalReportViewer ID="CRVReport" runat="server" AutoDataBind="true" />
+            <CR:CrystalReportViewer ID="ItemLedgerReport" runat="server" AutoDataBind="true" />
      	</form>
 	</body>
 </html>

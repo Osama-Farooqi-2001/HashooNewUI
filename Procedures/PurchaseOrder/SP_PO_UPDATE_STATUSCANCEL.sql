@@ -62,51 +62,8 @@ AS
 		FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 		where User_ID = @User_Id
 
-	UPDATE PURCHASE_ORDER_MASTER
-	SET Status_ID = 3
-	,	Modified_By_ID	=	@User_Id
-	,	Modified_Date	=	GETDATE()
-	,[Approved1_By_ID]		=	@Approved1_By_ID,
-	[Approved1_Date]		=	@Approved1_Date,
-	[Approved1_Comment]		=	@Approved1_Comment,
-	[IsApproved1]			=	@IsApproved1Approved,
-	[Approved2_By_ID]		=	@Approved2_By_ID,
-	[Approved2_Date]		=	@Approved2_Date,
-	[Approved2_Commit_Date] =	@Approved2_Commit_Date,
-	[Approved2_Comment]		=	@Approved2_Comment,
-	[IsApproved2]			=	@IsApproved2Approved,
-	[Approved3_By_ID]		=	@Approved3_By_ID,
-	[Approved3_Date]		=	@Approved3_Date,
-	[Approved3_Comment]		=	@Approved3_Comment,
-	[IsApproved3]			=	@IsApproved3Approved,
-	[Approved4_By_ID]		=	@Approved4_By_ID,
-	[Approved4_Date]		=	@Approved4_Date,
-	[Approved4_Comment]		=	@Approved4_Comment, 
-	[IsApproved4]			=	@IsApproved4Approved,
-	[Approved5_By_ID]		=	@Approved5_By_ID,
-	[Approved5_Date]		=	@Approved5_Date,
-	[Approved5_Comment]		=	@Approved5_Comment, 
-	[IsApproved5]			=	@p_IsApproved5Approved 
-	WHERE 1=1
-	AND Purchase_Order_ID = @PO_ID
 
-
-	INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO(
-	User_ID
-	,Transaction_ID
-	,Form_ID
-	,ActivityType_ID
-	,Activity_Date
-	,Sent_To
-	,Send_Date
-	,Sent_Comments
-	,Reason_ID
-	,Sent_To_Type
-	)
-
-	VALUES(@User_Id,@PO_ID,82,21,GetDate(),@EmployeeID,GetDate(),@Sent_Comments,14,'E')
-
-	DECLARE @PRIDList TABLE
+DECLARE @PRIDList TABLE
 				(
 							iSNo				INT IDENTITY(1,1)
 					,		iPRID				NVARCHAR(50)
@@ -358,3 +315,49 @@ AS
 				END 
 
 				END
+
+	UPDATE PURCHASE_ORDER_MASTER
+	SET Status_ID = 3
+	,	Modified_By_ID	=	@User_Id
+	,	Modified_Date	=	GETDATE()
+	,[Approved1_By_ID]		=	@Approved1_By_ID,
+	[Approved1_Date]		=	@Approved1_Date,
+	[Approved1_Comment]		=	@Approved1_Comment,
+	[IsApproved1]			=	@IsApproved1Approved,
+	[Approved2_By_ID]		=	@Approved2_By_ID,
+	[Approved2_Date]		=	@Approved2_Date,
+	[Approved2_Commit_Date] =	@Approved2_Commit_Date,
+	[Approved2_Comment]		=	@Approved2_Comment,
+	[IsApproved2]			=	@IsApproved2Approved,
+	[Approved3_By_ID]		=	@Approved3_By_ID,
+	[Approved3_Date]		=	@Approved3_Date,
+	[Approved3_Comment]		=	@Approved3_Comment,
+	[IsApproved3]			=	@IsApproved3Approved,
+	[Approved4_By_ID]		=	@Approved4_By_ID,
+	[Approved4_Date]		=	@Approved4_Date,
+	[Approved4_Comment]		=	@Approved4_Comment, 
+	[IsApproved4]			=	@IsApproved4Approved,
+	[Approved5_By_ID]		=	@Approved5_By_ID,
+	[Approved5_Date]		=	@Approved5_Date,
+	[Approved5_Comment]		=	@Approved5_Comment, 
+	[IsApproved5]			=	@p_IsApproved5Approved 
+	WHERE 1=1
+	AND Purchase_Order_ID = @PO_ID
+
+
+	INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO(
+	User_ID
+	,Transaction_ID
+	,Form_ID
+	,ActivityType_ID
+	,Activity_Date
+	,Sent_To
+	,Send_Date
+	,Sent_Comments
+	,Reason_ID
+	,Sent_To_Type
+	)
+
+	VALUES(@User_Id,@PO_ID,82,21,GetDate(),@EmployeeID,GetDate(),@Sent_Comments,14,'E')
+
+	

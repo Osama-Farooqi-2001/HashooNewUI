@@ -592,6 +592,24 @@ Public Class PurchaseOrderDataObject
 
     End Function
 
+
+    Public Function DualApprovalCheckFromSupplier(ByVal POID As Integer) As Result
+        Dim rst As Result = New Result
+        Dim param As ArrayList = New ArrayList
+        Dim paramValues As ArrayList = New ArrayList
+        Try
+            param.Add("@p_POID")
+            paramValues.Add(POID)
+            rst = objDataBase.FillDataSet("SP_CHECK_DUAL_APPROVALS_FROM_SUPPLIER", param, paramValues)
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+
+    End Function
+
     Public Function GetPOData(ByVal Transaction_ID As String, ByVal User_name As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand

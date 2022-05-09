@@ -67,12 +67,12 @@ AND Form_Id = 329
 								,	STRING_AGG(IM.Transaction_ID, ' | ') AS PurchaseReturnIDs
 								,	SUM(ID.Quantity * ID.UnitPrice) AS PurchaseReturnTotal
 									FROM ISSUE_DETAIL ID
-									INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = ID.Transaction_ID
-									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = ID.Item_ID
-									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
-									INNER JOIN setup_warehouse_master swm ON swm.Warehouse_ID = IM.Warehouse_ID	
-									INNER JOIN RECEIPT_MASTER RM ON RM.Transaction_ID = IM.Receipt_Transaction_ID
-									INNER JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID
+									INNER JOIN ISSUE_MASTER IM (NOLOCK) ON IM.Transaction_ID = ID.Transaction_ID
+									INNER JOIN INVENTORY_setup_item_master inv (NOLOCK) ON inv.Item_ID = ID.Item_ID
+									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT (NOLOCK) ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+									INNER JOIN setup_warehouse_master swm (NOLOCK) ON swm.Warehouse_ID = IM.Warehouse_ID	
+									INNER JOIN RECEIPT_MASTER RM (NOLOCK) ON RM.Transaction_ID = IM.Receipt_Transaction_ID
+									INNER JOIN RECEIPT_DETAIL RD (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID
 									WHERE 1=1
 									AND (IM.Document_ID = 7)
 									AND (IM.Is_Active = 1)
@@ -176,28 +176,27 @@ AND Form_Id = 329
 										 ,		CASE WHEN RM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
 										 ,		RM.Checked_By
 										 ,		RM.Checked_Date
-
+										 ,		CASE WHEN (RM.Checked_Date IS NOT NULL OR RM.Checked_Date <> '') THEN 1 ELSE 0 END AS CheckedByStatus
 												FROM RECEIPT_MASTER rm
-												LEFT JOIN RECEIPT_DETAIL rd          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
-												LEFT OUTER JOIN SALES_TAX_INVOICE_SOURCE_DETAIL STISD ON STISD.Receipt_ID = rm.Receipt_Master_ID AND STISD.Source_Ref_ID = rd.Source_Transaction_ID
-												LEFT OUTER JOIN SALES_TAX_INVOICE_MASTER STISM ON STISM.Sales_Tax_Invoice_ID = STISD.Sales_Tax_Invoice_ID
-												INNER JOIN SETUP_BRANCH_MASTER sbm    ON sbm.Branch_ID = rm.Branch_ID
-												INNER JOIN setup_warehouse_master swm ON swm.Warehouse_ID = rm.Warehouse_ID										
-												LEFT OUTER JOIN PURCHASE_ORDER_MASTER pom  ON pom.Transaction_ID = rd.Source_Transaction_ID
-												LEFT JOIN INVENTORY_setup_item_master inv ON inv.item_id=rd.item_id
-												LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
-												INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = rm.Make_ID
-												INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
-												LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
-												LEFT JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = POM.PR_Department_ID
-												LEFT JOIN RNDATA RND ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID
+												LEFT JOIN RECEIPT_DETAIL rd (NOLOCK)          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
+												LEFT OUTER JOIN SALES_TAX_INVOICE_SOURCE_DETAIL STISD (NOLOCK) ON STISD.Receipt_ID = rm.Receipt_Master_ID AND STISD.Source_Ref_ID = rd.Source_Transaction_ID
+												LEFT OUTER JOIN SALES_TAX_INVOICE_MASTER STISM (NOLOCK) ON STISM.Sales_Tax_Invoice_ID = STISD.Sales_Tax_Invoice_ID
+												INNER JOIN SETUP_BRANCH_MASTER sbm (NOLOCK)    ON sbm.Branch_ID = rm.Branch_ID
+												INNER JOIN setup_warehouse_master swm (NOLOCK) ON swm.Warehouse_ID = rm.Warehouse_ID										
+												LEFT OUTER JOIN PURCHASE_ORDER_MASTER pom (NOLOCK)  ON pom.Transaction_ID = rd.Source_Transaction_ID
+												LEFT JOIN INVENTORY_setup_item_master inv (NOLOCK) ON inv.item_id=rd.item_id
+												LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT (NOLOCK) ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+												INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm (NOLOCK) ON sepm.Employee_ID = rm.Make_ID
+												INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM (NOLOCK) ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
+												LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR (NOLOCK) ON PSAM.Reason_ID = AMRR.Reason_ID 
+												LEFT JOIN SETUP_DEPARTMENT_MASTER SDM (NOLOCK) ON SDM.Department_ID = POM.PR_Department_ID
+												LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID
 												WHERE 1=1   
 												and rm.DocumentTR_ID <> 'Store Return'
 												AND (CAST(ISNULL(rm.Is_IDs_Posted,0) AS NVARCHAR) = @IDsPosted OR @IDsPosted = '-1')
 												AND (CAST(ISNULL(rm.posted_in_gl,0) AS NVARCHAR) = @Post OR @Post = '-1')
 												AND (CAST(ISNULL(rm.Is_Active,0) AS NVARCHAR) = @Status OR @Status = '-1')
-												AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')
-												AND (CAST(ISNULL(RM.Checked_Date,0) AS INT) = @Checked OR @Checked = -1)
+												AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')								
 												AND (rm.Transaction_ID LIKE '%' + @Receipt_ID + '%' OR  @Receipt_ID = '-1')							
 												AND (rm.DocumentTR_ID = CASE WHEN @Receipt_Type = '1' THEN 'Purchase'
 																			 WHEN @Receipt_Type = '4' THEN 'Store Return' 
@@ -240,7 +239,7 @@ AND Form_Id = 329
 
 											 )
 
-										,	RECEIPT AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+										,	RECEIPT AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID
 														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN so 
 														INNER JOIN RECEIPT_MASTER d
 														ON so.Transaction_ID = d.Receipt_Master_ID 
@@ -260,6 +259,7 @@ AND Form_Id = 329
 											 INNER JOIN RECEIPT d ON dd.System_Activity_ID = d.System_Activity_ID
 											 CROSS JOIN GetData 
 											 WHERE dd.Delivery_Status = @Delivery_Status OR @Delivery_Status = '-1' 
+											 AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
 											 ORDER BY dd.Transaction_ID OFFSET @StartRecord ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
 						END
 					ELSE
@@ -273,12 +273,12 @@ AND Form_Id = 329
 								,	IM.Receipt_Transaction_ID								
 								,	STRING_AGG(IM.Transaction_ID, ' | ') AS PurchaseReturnIDs								
 									FROM ISSUE_DETAIL ID
-									INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = ID.Transaction_ID
-									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = ID.Item_ID
-									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
-									INNER JOIN setup_warehouse_master swm ON swm.Warehouse_ID = IM.Warehouse_ID	
-									INNER JOIN RECEIPT_MASTER RM ON RM.Transaction_ID = IM.Receipt_Transaction_ID
-									INNER JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID
+									INNER JOIN ISSUE_MASTER IM (NOLOCK) ON IM.Transaction_ID = ID.Transaction_ID
+									INNER JOIN INVENTORY_setup_item_master inv (NOLOCK) ON inv.Item_ID = ID.Item_ID
+									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT (NOLOCK) ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+									INNER JOIN setup_warehouse_master swm (NOLOCK) ON swm.Warehouse_ID = IM.Warehouse_ID	
+									INNER JOIN RECEIPT_MASTER RM (NOLOCK) ON RM.Transaction_ID = IM.Receipt_Transaction_ID
+									INNER JOIN RECEIPT_DETAIL RD (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID
 									WHERE 1=1
 									AND (IM.Document_ID = 7)
 									AND (IM.Is_Active = 1)
@@ -391,25 +391,25 @@ AND Form_Id = 329
 								 ,		RM.Checked_By
 								 ,		RM.Checked_Date
 								 ,		CASE WHEN RM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
-										FROM RECEIPT_MASTER rm
-										LEFT JOIN RECEIPT_DETAIL rd          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
-										LEFT OUTER JOIN SALES_TAX_INVOICE_SOURCE_DETAIL STISD ON STISD.Receipt_ID = rm.Receipt_Master_ID AND STISD.Source_Ref_ID = rd.Source_Transaction_ID
-										LEFT OUTER JOIN SALES_TAX_INVOICE_MASTER STISM ON STISM.Sales_Tax_Invoice_ID = STISD.Sales_Tax_Invoice_ID
-										INNER JOIN SETUP_BRANCH_MASTER sbm    ON sbm.Branch_ID = rm.Branch_ID
-										INNER JOIN setup_warehouse_master swm ON swm.Warehouse_ID = rm.Warehouse_ID										
-										LEFT OUTER JOIN PURCHASE_ORDER_MASTER pom  ON pom.Transaction_ID = rd.Source_Transaction_ID
-										INNER JOIN setup_employee_personal_master sepm ON sepm.Employee_ID = rm.Make_ID
-										INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
-										LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
-										LEFT JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = POM.PR_Department_ID
-										LEFT JOIN RNDATA RND ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID
+								 ,		CASE WHEN (RM.Checked_Date IS NOT NULL OR RM.Checked_Date <> '') THEN 1 ELSE 0 END AS CheckedByStatus
+										FROM RECEIPT_MASTER rm (NOLOCK)
+										LEFT JOIN RECEIPT_DETAIL rd (NOLOCK)         ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
+										LEFT OUTER JOIN SALES_TAX_INVOICE_SOURCE_DETAIL STISD (NOLOCK) ON STISD.Receipt_ID = rm.Receipt_Master_ID AND STISD.Source_Ref_ID = rd.Source_Transaction_ID
+										LEFT OUTER JOIN SALES_TAX_INVOICE_MASTER STISM (NOLOCK) ON STISM.Sales_Tax_Invoice_ID = STISD.Sales_Tax_Invoice_ID
+										INNER JOIN SETUP_BRANCH_MASTER sbm (NOLOCK)    ON sbm.Branch_ID = rm.Branch_ID
+										INNER JOIN setup_warehouse_master swm (NOLOCK) ON swm.Warehouse_ID = rm.Warehouse_ID										
+										LEFT OUTER JOIN PURCHASE_ORDER_MASTER pom (NOLOCK)  ON pom.Transaction_ID = rd.Source_Transaction_ID
+										INNER JOIN setup_employee_personal_master sepm (NOLOCK) ON sepm.Employee_ID = rm.Make_ID
+										INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM (NOLOCK) ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
+										LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR (NOLOCK) ON PSAM.Reason_ID = AMRR.Reason_ID 
+										LEFT JOIN SETUP_DEPARTMENT_MASTER SDM (NOLOCK) ON SDM.Department_ID = POM.PR_Department_ID
+										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID
 										WHERE 1=1  
 										and rm.DocumentTR_ID <> 'Store Return'
 										AND (CAST(ISNULL(rm.Is_IDs_Posted,0) AS NVARCHAR) = @IDsPosted OR @IDsPosted = '-1')
 										AND (CAST(ISNULL(rm.posted_in_gl,0) AS NVARCHAR) = @Post OR @Post = '-1')
 										AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')
 										AND (CAST(ISNULL(rm.Is_Active,0) AS NVARCHAR) = @Status OR @Status = '-1')
-										AND (CAST(ISNULL(RM.Checked_Date,0) AS INT) = @Checked OR @Checked = -1)
 										AND (rm.Transaction_ID LIKE '%' + @Receipt_ID + '%' OR  @Receipt_ID = '-1')							
 										AND (rm.DocumentTR_ID = CASE WHEN @Receipt_Type = '1' THEN 'Purchase'
 																	 WHEN @Receipt_Type = '4' THEN 'Store Return' 
@@ -448,12 +448,14 @@ AND Form_Id = 329
 		 
 
 										)
-										,	RECEIPT AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+										,	RECEIPT AS (
+														SELECT Max(so.System_Activity_ID) AS System_Activity_ID
 														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN so 
 														INNER JOIN RECEIPT_MASTER d
 														ON so.Transaction_ID = d.Receipt_Master_ID 
 														AND Form_ID = 163 
-														GROUP BY Receipt_Master_ID)
+														GROUP BY Receipt_Master_ID
+														)
 										
 										,GetData as(
 															select COUNT(*) AS Count
@@ -468,6 +470,7 @@ AND Form_Id = 329
 										CROSS JOIN GetData 
 										INNER JOIN RECEIPT d ON dd.System_Activity_ID = d.System_Activity_ID
 										WHERE dd.Delivery_Status = @Delivery_Status OR @Delivery_Status = '-1' 
+										AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
 										ORDER BY dd.Transaction_ID OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
 					END
 END

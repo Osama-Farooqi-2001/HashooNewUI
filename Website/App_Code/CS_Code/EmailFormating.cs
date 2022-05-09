@@ -5,6 +5,7 @@ using System.IO;
 using System.Configuration;
 using System.Net.Mail;
 using System.Web;
+using Modules.Common;
 
 /// <summary>
 /// Summary description for EmailFormating
@@ -323,7 +324,7 @@ public class EmailFormating
             body = body.Replace("{Statement_14}", statments[14] == string.Empty ? "" : statments[14]);
             body = body.Replace("{Statement_15}", statments[15] == string.Empty ? "" : statments[15]);
             body = body.Replace("{Statement_16}", statments[16] == string.Empty ? "" : statments[16]);
-           
+
         }
 
         if (FormIndex == 12) // For BPO
@@ -355,7 +356,7 @@ public class EmailFormating
             body = body.Replace("{Statement_20}", statments[20] == string.Empty ? "" : statments[20]);
 
         }
-         
+
         return body;
     }
 
@@ -363,9 +364,8 @@ public class EmailFormating
     {
         using (MailMessage mailMessage = new MailMessage())
         {
-            //mailMessage.From = new MailAddress("nodetesting2@gmail.com","P2P");
-           // mailMessage.From = new MailAddress("no-reply@ubl.com.pk","P2P");
-            mailMessage.From = new MailAddress("p2p.tejari@hashoohotels.com", "P2P");
+            mailMessage.From = new MailAddress(ConfigurationManager.AppSettings["UserName"].ToString(), "P2P");
+            // mailMessage.From = new MailAddress("no-reply@ubl.com.pk","P2P");
             mailMessage.Subject = subject;
             mailMessage.Body = body;
             mailMessage.IsBodyHtml = true;
@@ -377,11 +377,10 @@ public class EmailFormating
                 foreach (string CCEmail in CCId)
                 {
                     mailMessage.CC.Add(new MailAddress(CCEmail)); //Adding Multiple CC email Id
-                }                                                           
+                }
                 //mailMessage.CC.Add(new MailAddress(CcEmail));
             }
-            
-           
+
             SmtpClient smtp = new SmtpClient();
             smtp.Host = ConfigurationManager.AppSettings["Host"];
             smtp.EnableSsl = Convert.ToBoolean(ConfigurationManager.AppSettings["EnableSsl"]);
@@ -391,7 +390,7 @@ public class EmailFormating
             NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
             smtp.Credentials = NetworkCred;
             smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
-             
+
             smtp.Send(mailMessage);
         }
     }
@@ -404,11 +403,11 @@ public class EmailFormating
 
     private void SendHtmlFormattedEmailPOWithAttachment(string ToEmail, string subject, string body, string CcEmail = "", string PO_Transaction_ID = "")
     {
+
         using (MailMessage mailMessage = new MailMessage())
         {
-            // mailMessage.From = new MailAddress("nodetesting2@gmail.com","P2P");
-            // mailMessage.From = new MailAddress("no-reply@ubl.com.pk","P2P");
-            mailMessage.From = new MailAddress("p2p.tejari@hashoohotels.com", "P2P");
+            mailMessage.From = new MailAddress(ConfigurationManager.AppSettings["UserName"].ToString(), "P2P");
+            // mailMessage.From = new MailAddress("no-reply@ubl.com.pk","P2P");            
             mailMessage.Subject = subject;
             mailMessage.Body = body;
             mailMessage.IsBodyHtml = true;
@@ -425,11 +424,61 @@ public class EmailFormating
                 //mailMessage.CC.Add(new MailAddress(CcEmail));
             }
 
-            if (!String.IsNullOrEmpty(PO_Transaction_ID.Trim()))
+            //if (!String.IsNullOrEmpty(PO_Transaction_ID.Trim()))
+            //{
+            //    string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
+            //    int companyid = Convert.ToInt32(UserProfileInfo.GetProfile.CompanyID.ToString());
+            //    path += (companyid == 1 ? "PSL/PurchaseOrderPdfReport/" : "HHL/PurchaseOrderPdfReport/");
+
+            //    Byte[] bytes = File.ReadAllBytes((path + "P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
+            //    mailMessage.Attachments.Add(new Attachment(new MemoryStream(bytes), "P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
+            //}
+
+            SmtpClient smtp = new SmtpClient();
+            smtp.Host = ConfigurationManager.AppSettings["Host"];
+            smtp.EnableSsl = Convert.ToBoolean(ConfigurationManager.AppSettings["EnableSsl"]);
+            System.Net.NetworkCredential NetworkCred = new System.Net.NetworkCredential();
+            smtp.UseDefaultCredentials = false;
+            NetworkCred.UserName = ConfigurationManager.AppSettings["UserName"];
+            NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
+            smtp.Credentials = NetworkCred;
+            smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
+
+            smtp.Send(mailMessage);
+        }
+    }
+
+    private void SendHtmlFormattedEmailMCWithAttachment(string ToEmail, string subject, string body, string CcEmail = "", string MC_Transaction_ID = "")
+    {
+        using (MailMessage mailMessage = new MailMessage())
+        {
+            mailMessage.From = new MailAddress(ConfigurationManager.AppSettings["UserName"].ToString(), "P2P");
+            // mailMessage.From = new MailAddress("no-reply@ubl.com.pk","P2P");           
+            mailMessage.Subject = subject;
+            mailMessage.Body = body;
+            mailMessage.IsBodyHtml = true;
+            // mailMessage.Attachments.Add(new Attachment("~/Invoicing/InvoicePDF/" + attachmentTransaction_ID + ".pdf"));
+            mailMessage.To.Add(new MailAddress(ToEmail));
+            if (!String.IsNullOrEmpty(CcEmail))
             {
-                Byte[] bytes = File.ReadAllBytes(HttpContext.Current.Server.MapPath("~/Procurement/PurchaseOrderPdfReport/P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
-                mailMessage.Attachments.Add(new Attachment(new MemoryStream(bytes), "P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
+                string[] CCId = CcEmail.Split(';');
+
+                foreach (string CCEmail in CCId)
+                {
+                    mailMessage.CC.Add(new MailAddress(CCEmail)); //Adding Multiple CC email Id
+                }
+                //mailMessage.CC.Add(new MailAddress(CcEmail));
             }
+
+            //if (!String.IsNullOrEmpty(MC_Transaction_ID.Trim()))
+            //{
+            //    string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
+            //    int companyid = Convert.ToInt32(UserProfileInfo.GetProfile.CompanyID.ToString());
+            //    path += (companyid == 1 ? "PSL/MasterCataloguePDFReport/" : "HHL/MasterCataloguePDFReport/");
+
+            //    Byte[] bytes = File.ReadAllBytes((path + "P2P_MC_" + MC_Transaction_ID.ToString().Trim() + ".pdf"));
+            //    mailMessage.Attachments.Add(new Attachment(new MemoryStream(bytes), "P2P_MC_" + MC_Transaction_ID.ToString().Trim() + ".pdf"));
+            //}
 
             SmtpClient smtp = new SmtpClient();
             smtp.Host = ConfigurationManager.AppSettings["Host"];
@@ -449,9 +498,9 @@ public class EmailFormating
     {
         using (MailMessage mailMessage = new MailMessage())
         {
-            // mailMessage.From = new MailAddress("nodetesting2@gmail.com","P2P");
+            mailMessage.From = new MailAddress(ConfigurationManager.AppSettings["UserName"].ToString(), "P2P");
             // mailMessage.From = new MailAddress("no-reply@ubl.com.pk","P2P");
-            mailMessage.From = new MailAddress("p2p.tejari@hashoohotels.com", "P2P");
+
             mailMessage.Subject = subject;
             mailMessage.Body = body;
             mailMessage.IsBodyHtml = true;
@@ -468,7 +517,6 @@ public class EmailFormating
                 }
                 //mailMessage.CC.Add(new MailAddress(CcEmail));
             }
-
 
             SmtpClient smtp = new SmtpClient();
             smtp.Host = ConfigurationManager.AppSettings["Host"];
@@ -492,6 +540,12 @@ public class EmailFormating
     {
         string body = this.PopulateBodyRFQ(statments, FormIndex);
         SendHtmlFormattedEmailAward(SupplierInvoiceattachment, ToEmail, subject, body, CcEmail, attachmentTransaction_ID, Prefix);
+    }
+
+    public void SendSupplierMCEmail(string ToEmail, string subject, string[] statments, int FormIndex, string CcEmail = "", string MC_Transaction_ID = "", bool IsRerouting = false)
+    {
+        string body = this.PopulateBody(statments, FormIndex, IsRerouting);
+        SendHtmlFormattedEmailMCWithAttachment(ToEmail, subject, body, CcEmail, MC_Transaction_ID);
     }
 
     public void SendSupplierPOEmail(string ToEmail, string subject, string[] statments, int FormIndex, string CcEmail = "", string PO_Transaction_ID = "", bool IsRerouting = false)

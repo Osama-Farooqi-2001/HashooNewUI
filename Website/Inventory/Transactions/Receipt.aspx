@@ -27,7 +27,6 @@
     <div class="tbl-content" style="padding: 0px; width: auto;">
         <table style="width: 100%; position: relative; top: -20px;">
             <tr>
-
                 <td class="req-msg" colspan="10" align="right">
                     <span>Fields marked with * are mandatory</span>
                 </td>
@@ -1556,9 +1555,8 @@
         function SelectedDeptCode(source, eventArgs) {
 
             var evalue = eventArgs.get_value();
-            var DepID = document.getElementById('<% = hdnDepartmentID.ClientID%>');
+            var DepID = document.getElementById('<%=hdnDepartmentID.ClientID%>');
             DepID.value = evalue;
-
             var name = source._element.value.split(' | ');
             $("#hdnDepartmentID").val(name[0].trim());
             DepID.value = name[0].trim();

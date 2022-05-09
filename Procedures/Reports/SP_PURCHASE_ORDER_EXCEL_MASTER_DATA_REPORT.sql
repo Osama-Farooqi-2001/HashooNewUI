@@ -90,7 +90,7 @@ BEGIN
 	,   pom.import_Ref_no as 'RFQ No'
 	,	INV.Measurement_Type [UoM]
 	,	FORMAT(POID.Unit_Price, 'N') AS [Unit Price]
-	,	 FORMAT(CAST(((POID.Quantity * POID.Unit_Price) * POID.Tax_Rate /100) AS DECIMAL(18,2)) +  (Quantity * POID.Unit_Price), 'N0') AS [Total Price]
+	,	FORMAT(CAST(((POID.Quantity * POID.Unit_Price) * POID.Tax_Rate /100) AS DECIMAL(18,2)) +  (Quantity * POID.Unit_Price), 'N2') AS [Total Price]
 	,	CAST(ISNULL(POID.Tax_Rate,0.00) AS DECIMAL(18,2)) AS [GST %]
 	,	CAST(((POID.Quantity * POID.Unit_Price) * POID.Tax_Rate /100) AS DECIMAL(18,2)) AS [GST Amount]
 	,	SEPM.First_Name + CASE WHEN SEPM.Middle_Name IS NOT NULL OR SEPM.Middle_Name <> '' THEN ' ' ELSE SEPM.Middle_Name END + SEPM.Last_Name AS [Prepared By]
@@ -151,9 +151,9 @@ BEGIN
 
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
-						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
+						INNER JOIN PURCHASE_ORDER_MASTER d ON so.Transaction_ID = d.Purchase_Order_ID 
 						AND Form_ID = 82
-						GROUP BY Administrative_Material_Requisition_ID )
+						GROUP BY Purchase_Order_ID )
 		
 			SELECT 
 			[PO ID] 
@@ -218,9 +218,8 @@ BEGIN
 			INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = POID2.Item_ID
 			WHERE 1 = 1
 				  AND POID2.Purchase_Order_ID = POID.Purchase_Order_ID
-		) AS [Item / Article Name]
-	,	 SUM(CAST(((POID.Quantity * POID.Unit_Price) * POID.Tax_Rate /100) AS DECIMAL(18,2)) +  (Quantity * POID.Unit_Price))   AS [Total Price]
-	--,   FORMAT(POM.Total_Amount, 'N0') AS [Total Price]
+		) AS [Item / Article Name]	
+	,   FORMAT(POM.Total_Amount, 'N0') AS [Total Price]
 	,	SEPM.First_Name + CASE WHEN SEPM.Middle_Name IS NOT NULL OR SEPM.Middle_Name <> '' THEN ' ' ELSE SEPM.Middle_Name END + SEPM.Last_Name AS [Prepared By]
 	,	FORMAT(POM.Prepared_Date, 'dd/MM/yyyy') AS [Prepared Date]
 	,	CASE WHEN POM.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budget Status]
@@ -273,13 +272,13 @@ BEGIN
 	,            SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name,	POM.Prepared_Date
 	,	SBM.Branch_Name,POM.Is_Budgeted,POM.Is_Catalogue,SETY.Expenditure_Type_Name,AMTM.AMR_Type_Name
 	,   POM.Is_last_Approval,Sent_To,SSM.user_id,SSM.Supplier_Name,AMRR.Reason_Name,POID.Purchase_Order_ID
-	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No
+	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No, POM.Total_Amount
 		)
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
-						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
+						INNER JOIN PURCHASE_ORDER_MASTER d ON so.Transaction_ID = d.Purchase_Order_ID 
 						AND Form_ID = 82
-						GROUP BY Administrative_Material_Requisition_ID )
+						GROUP BY Purchase_Order_ID )
 
 			SELECT 
 			[PO ID] 

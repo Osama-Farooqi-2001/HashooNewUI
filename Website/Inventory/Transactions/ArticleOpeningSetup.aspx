@@ -1,10 +1,12 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" MaintainScrollPositionOnPostback="true"
     CodeFile="ArticleOpeningSetup.aspx.cs" Inherits="ArticleOpeningSetup" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="bodyContentPlaceHolder" runat="server">
     <style type="text/css">
         .hideGridColumn {
             display: none;
         }
+
         #ctl00_BodyContentPlaceHolder_ctl00 div:nth-child(3) {
             height: auto !important;
         }
@@ -245,12 +247,12 @@
 
                             </td>
 
-                            <td class="tdRight" style="padding-right: 10px;">Description
+                            <td class="tdRight" style="padding-right: 10px;">Description / Specifications 
                             </td>
                             <td>
                                 <asp:UpdatePanel ID="UpdatePanel8" runat="server">
                                     <ContentTemplate>
-                                        <asp:TextBox ID="txtDescription" runat="server" Visible="true"></asp:TextBox>
+                                        <asp:TextBox ID="txtDescription" runat="server" Visible="true"></asp:TextBox>                  
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
 
@@ -567,34 +569,35 @@
         </table>
     </asp:Panel>
     <ajaxToolkit:CollapsiblePanelExtender ID="cpeRouting" runat="server" CollapseControlID="pnlCollapsible_Routing"
-                    ExpandControlID="pnlCollapsible_Routing" TargetControlID="pnlRouting" ImageControlID="img_pnl_routing"
-                    Enabled="true" ExpandDirection="Vertical" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
-                    Collapsed="true" CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png">
-                </ajaxToolkit:CollapsiblePanelExtender>
-                <asp:Panel ID="pnlCollapsible_Routing" Visible="false" runat="server" CssClass="collapsible-header">
-                    <p class="p" style="cursor: pointer;">
-                        <asp:Image ID="img_pnl_routing" runat="server" ImageAlign="AbsMiddle" />
-                        Routing
-                <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" /></p>
-                </asp:Panel>
-                <asp:Panel ID="pnlRouting" runat="server">
-                    <br />
-                    <asp:UpdatePanel ID="UpdatePanel32" runat="server">
-                        <ContentTemplate>
-                            <asp:GridView ID="gvForwardSummary" Width="100%" runat="server" AutoGenerateSelectButton="false"
-                                AutoGenerateColumns="false" ShowFooter="false" SkinID="WithOutPaging">
-                                <Columns>
-                                    <asp:BoundField DataField="User_ID" HeaderText="Sent By"></asp:BoundField>
-                                    <asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
-                                    <asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy hh:mm:ss}" DataField="Sent_Date"
-                                        HeaderText="Sent Date"></asp:BoundField>
-                                    <asp:BoundField DataField="Sent_Comments" HeaderText="Comment" ControlStyle-CssClass="Charactor"></asp:BoundField>
-                                </Columns>
-                            </asp:GridView>
-                        </ContentTemplate>
-                    </asp:UpdatePanel>
-                    <br />
-                    </asp:Panel>
+        ExpandControlID="pnlCollapsible_Routing" TargetControlID="pnlRouting" ImageControlID="img_pnl_routing"
+        Enabled="true" ExpandDirection="Vertical" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
+        Collapsed="true" CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png">
+    </ajaxToolkit:CollapsiblePanelExtender>
+    <asp:Panel ID="pnlCollapsible_Routing" Visible="false" runat="server" CssClass="collapsible-header">
+        <p class="p" style="cursor: pointer;">
+            <asp:Image ID="img_pnl_routing" runat="server" ImageAlign="AbsMiddle" />
+            Routing
+                <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
+        </p>
+    </asp:Panel>
+    <asp:Panel ID="pnlRouting" runat="server">
+        <br />
+        <asp:UpdatePanel ID="UpdatePanel32" runat="server">
+            <ContentTemplate>
+                <asp:GridView ID="gvForwardSummary" Width="100%" runat="server" AutoGenerateSelectButton="false"
+                    AutoGenerateColumns="false" ShowFooter="false" SkinID="WithOutPaging">
+                    <Columns>
+                        <asp:BoundField DataField="User_ID" HeaderText="Sent By"></asp:BoundField>
+                        <asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
+                        <asp:BoundField HtmlEncode="False" DataFormatString="{0:dd/MM/yyyy hh:mm:ss}" DataField="Sent_Date"
+                            HeaderText="Sent Date"></asp:BoundField>
+                        <asp:BoundField DataField="Sent_Comments" HeaderText="Comment" ControlStyle-CssClass="Charactor"></asp:BoundField>
+                    </Columns>
+                </asp:GridView>
+            </ContentTemplate>
+        </asp:UpdatePanel>
+        <br />
+    </asp:Panel>
     <div class="clear">
     </div>
     <br />

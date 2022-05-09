@@ -1035,6 +1035,29 @@ namespace Procurement_Lib.DAL
             }
         }
 
+        public Result GetMCEmailPdfReport(string Transaction_ID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Transaction_ID", SqlDbType.VarChar).Value = Transaction_ID;
+                rst = objDataBase.FillDataSet("SP_BPO_PRINTABLE_MASTER_GET_REPORT", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+
+        }
+
         public Result SupplierApproval(int BPO_ID)
         {
             Result rst = new Result();
