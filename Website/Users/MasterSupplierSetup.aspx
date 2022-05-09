@@ -58,12 +58,12 @@
                     <div>
                         <asp:UpdatePanel ID="UpdatePanel1" runat="server">
                             <ContentTemplate>
-                                <asp:TextBox ID="txtCompany" runat="server" CssClass="Categorydd"
+                                <asp:TextBox ID="txtCompany" runat="server" Enabled="false" CssClass="Categorydd"
                                     Height="50px"></asp:TextBox>
                                 <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" ControlToValidate="txtCompany" ValidationGroup="Save"
                                     ErrorMessage="Please select Company" CssClass="error" Display="Dynamic" EnableClientScript="true"></asp:RequiredFieldValidator>
                                 <asp:Panel ID="PnlCust" runat="server" CssClass="PnlDesign">
-                                    <asp:CheckBoxList ID="cblCustomerList" runat="server" DataTextField="CompanyName" DataValueField="CompanyID" AutoPostBack="true" OnTextChanged="cblCustomerList_TextChanged">
+                                    <asp:CheckBoxList ID="cblCustomerList" runat="server" DataTextField="CompanyName" Enabled="false" DataValueField="CompanyID" AutoPostBack="true" OnTextChanged="cblCustomerList_TextChanged">
                                     </asp:CheckBoxList>
                                 </asp:Panel>
 
@@ -391,7 +391,7 @@
                 <tr>
                     <td class="tdRight">
                         <asp:Label ID="lblPassword" runat="server" Text="Password"></asp:Label>
-                        <span class="error">*</span>
+                        <span id="spnlblpassword" runat="server" class="error">*</span>
                     </td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtPassword" TextMode="Password" runat="server" ValidationGroup="editmember" Height="28px"></asp:TextBox>
@@ -404,7 +404,7 @@
                     </td>
                     <td class="tdRight">
                         <asp:Label ID="lblConfirmPassword" runat="server" Text="Confirm Password "></asp:Label>
-                        <span class="error">*</span>
+                        <span id="spnconfirmpassword" runat="server" class="error">*</span>
                     </td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtConfirmPassword" TextMode="Password" runat="server" ValidationGroup="editmember" Height="28px"></asp:TextBox>

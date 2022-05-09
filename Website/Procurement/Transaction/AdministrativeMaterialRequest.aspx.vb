@@ -266,6 +266,31 @@ Partial Class AdministrativeMaterialRequest
             ViewState("AMRItemDetailID") = 0
         End If
     End Sub
+    Public Sub LoadClosureAMRAttachmentDetail(ByVal dtClosureAMRAttachment As DataTable)
+        Me.gvClosureAttachment.Visible = True
+
+
+        If dtClosureAMRAttachment.Rows.Count = 0 Then
+            DetailSerialCount = dtClosureAMRAttachment.Rows.Count
+            dtClosureAMRAttachment.Rows.Add(dtClosureAMRAttachment.NewRow()) '; // add empty row
+            Me.gvClosureAttachment.DataSource = dtClosureAMRAttachment
+            Me.gvClosureAttachment.DataBind()
+            Me.gvClosureAttachment.Rows(0).Visible = False
+            Me.gvClosureAttachment.Rows(0).Controls.Clear()
+            Me.gvClosureAttachment.Rows(0).Cells.Clear()
+
+        Else
+            Me.gvClosureAttachment.DataSource = dtClosureAMRAttachment
+            Me.gvClosureAttachment.DataBind()
+
+        End If
+
+        ViewState("AMRAttachmentDetailID") = dtClosureAMRAttachment.Rows(dtClosureAMRAttachment.Rows.Count - 1)("AMR_Attachment_Detail_ID")
+
+        If ViewState("AMRAttachmentDetailID").ToString() = "" Then
+            ViewState("AMRAttachmentDetailID") = 0
+        End If
+    End Sub
     Public Sub LoadAMRAttachmentDetail(ByVal dtAMRAttachment As DataTable)
         Me.gvAttachmentDetail.Visible = True
 
@@ -480,6 +505,8 @@ Partial Class AdministrativeMaterialRequest
                 Response.Redirect("../default4.aspx", True)
             End If
 
+            Page.Form.Attributes.Add("enctype", "multipart/form-data")
+
             Me.SetControlsEnableStatus(False)
             Me.SetSignatoriesEnableStatus(False)
 
@@ -605,7 +632,7 @@ Partial Class AdministrativeMaterialRequest
                         mp1.Hide()
                         Panl1.Visible = False
                         PanelPRClone.Visible = False
-                        mpClone.Hide()                       
+                        mpClone.Hide()
 
                         ''Updated By Zuhair 23-11-2020, Bug Fixed: User Select Perishable Item and Major Group Selected and Items of Same Major Group Will Appear
                         If ddlPRType.SelectedValue = 10 And chkbx_IsPerishable.Checked = True Then
@@ -732,7 +759,13 @@ Partial Class AdministrativeMaterialRequest
                     PanelPRClone.Visible = False
                     isClosed.Visible = True
                     chkIsClosed.Visible = True
-                    chkIsClosed.Enabled = True
+
+                    If chkIsClosed.Checked = True Then
+                        chkIsClosed.Enabled = False
+                    Else
+                        chkIsClosed.Enabled = True
+                    End If
+
                     btnCalculateTotalPrice.Visible = False
 
                 ElseIf User.Identity.Name <> ViewState("PreparedByID").ToString And IsthislastApproval.Checked = False And rst1.ResultSet.Tables(0).Rows(0)("CheckValueinPRSetup") <> 0 And Me.ApprovalSequence_1.Text = 1 And Request.QueryString("SentTo") = User.Identity.Name Then
@@ -783,7 +816,7 @@ Partial Class AdministrativeMaterialRequest
                             Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = Rest.ResultSet.Tables(0)
                             Me.LoadAMRAttachmentDetail(Rest.ResultSet.Tables(0))
                             txtApprovals.Text = "Approve"
-                            btnSubmit.Visible = True                        
+                            btnSubmit.Visible = True
                             btnApproved.Visible = False
                             btnDisApproved.Visible = False
                             btnSentBack.Visible = True
@@ -811,6 +844,7 @@ Partial Class AdministrativeMaterialRequest
 
     End Sub
     Protected Sub LoadAMRData(ByVal ds As DataSet)
+
         Dim rst As Result
         If ds.Tables(0).Rows.Count > 0 Then
             ViewState("AMRID") = ds.Tables(0).Rows(0)("Administrative_Material_Requisition_ID")
@@ -853,6 +887,23 @@ Partial Class AdministrativeMaterialRequest
                 chkIsClosed.Enabled = False
                 chkIsClosed.Visible = True
                 isClosed.Visible = True
+
+                If ds.Tables(10).Rows.Count > 0 Then
+
+                    pnlCollapsible_AttachmentClosure.Visible = True
+                    pnlCollapsible_AttachmentClosureHeader.Visible = True
+
+                    Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable") = CreateAMRClosureAttachmentDetailTable()
+
+                    Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable") = ds.Tables(10)
+
+                    Me.LoadClosureAMRAttachmentDetail(ds.Tables(10))
+                    gvClosureAttachment.FooterRow.Visible = False
+                    gvClosureAttachment.Columns(0).Visible = False
+
+                End If
+
+
             Else
                 chkIsClosed.Enabled = False
                 chkIsClosed.Visible = False
@@ -1606,6 +1657,18 @@ Partial Class AdministrativeMaterialRequest
                         Return
                     End If
 
+                    For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
+
+                        Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
+                        Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
+
+                        If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
+                            lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
+                            Return
+                        End If
+
+                    Next
+
                     If DuplicateValues.ResultSet.Tables(0).Rows.Count > 0 Then
                         lblerror.Text = "Duplicate articles have been added wrongly, please enter an article at once."
                         lblerror.Focus()
@@ -1707,6 +1770,19 @@ Partial Class AdministrativeMaterialRequest
                         Return
                     End If
 
+                    If (chkIsClosed.Checked = False) Then
+                        For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
+
+                            Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
+                            Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
+
+                            If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
+                                lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
+                                Return
+                            End If
+
+                        Next
+                    End If
                     If DuplicateValues.IsSuccessful Then
                         If DuplicateValues.ResultSet.Tables(0).Rows.Count > 0 Then
                             lblerror.Text = "Please select a single item from a single supplier."
@@ -1716,7 +1792,14 @@ Partial Class AdministrativeMaterialRequest
                     End If
 
                     If (chkIsClosed.Checked = True) Then '' Closed PR Working If Procurment Department user PR want to Close''
-                        Dim Closed = Me.AMRBO.UpdatePRClosed(ViewState("AMRID"), AppUtility.GetEmployeeID, chkIsClosed.Checked)
+
+                        If CType(Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
+                            lblerror.Text = "Please add a closure attachment to continue."
+                            btnSaveasDraft.Visible = False
+                            Return
+                        End If
+
+                        Dim Closed = Me.AMRBO.UpdatePRClosed(ViewState("AMRID"), AppUtility.GetEmployeeID, chkIsClosed.Checked, Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable"))
                         txtSendTo.Text = Prepare_By_Employee_ID.Text
                         sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Is_Closed_Purchase_Request, False)
                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text + " has been closed successfully" + ".'); window.location.href='../../default4.aspx'", True)
@@ -2038,8 +2121,15 @@ Partial Class AdministrativeMaterialRequest
 
         For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
 
+            Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
+            Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
             If rst1.ResultSet.Tables(0).Rows(Convert.ToInt16(gvrItemCost.DataItemIndex))(6) = "Non-Budgeted" Then
                 gvrItemCost.Cells(22).ForeColor = System.Drawing.Color.Red
+            End If
+
+            If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
+                lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
+                Return
             End If
 
         Next
@@ -2049,6 +2139,7 @@ Partial Class AdministrativeMaterialRequest
 
                 Dim unitPrice As TextBox = DirectCast(gvr.FindControl("txtUnitPrice"), TextBox)
                 unitPrice.Enabled = True
+
             Next
         End If
 
@@ -2101,6 +2192,7 @@ Partial Class AdministrativeMaterialRequest
         gvItemDetail.FooterRow.Cells(11).HorizontalAlign = HorizontalAlign.Right
         gvItemDetail.FooterRow.Cells(13).Text = String.Format("{0:#,##0.##}", TotalValue)
         gvItemDetail.FooterRow.Cells(13).Font.Bold = True
+        lblerror.Text = String.Empty
     End Sub
     Protected Sub gvItemDetail_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs)
 
@@ -2138,6 +2230,19 @@ Partial Class AdministrativeMaterialRequest
 
         Return dt
 
+    End Function
+    Public Function CreateAMRClosureAttachmentDetailTable() As DataTable
+
+        Dim dt As New DataTable
+        dt.Columns.Add("AMR_Attachment_Detail_ID")
+        dt.Columns.Add("AdministrativeMaterialRequisitionID")
+        dt.Columns.Add("AMR_Attachment_Type_ID")
+        dt.Columns.Add("AMR_Attachment_Type_Name")
+        dt.Columns.Add("Attachment")
+        dt.Columns.Add("Transaction_ID")
+        dt.Columns.Add("Attachment_Ref_No")
+
+        Return dt
 
     End Function
     Protected Sub gvAttachmentDetail_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvAttachmentDetail.RowCommand
@@ -3419,6 +3524,7 @@ Partial Class AdministrativeMaterialRequest
     End Sub
     Protected Sub chkIsClosed_CheckedChanged(sender As Object, e As EventArgs)
         If (chkIsClosed.Checked = True) Then
+
             lblComment.Visible = True
             lblCommentValidatorSign.Visible = True
             txtSendingReason.Visible = True
@@ -3426,6 +3532,12 @@ Partial Class AdministrativeMaterialRequest
             chkbx_SentBackToInitiator.Visible = False
             lblSentBackToInitiator.Visible = False
             btnSentBackToIntitaor.Visible = False
+            ''Attachment For PR Closure
+            pnlCollapsible_AttachmentClosure.Visible = True
+            pnlCollapsible_AttachmentClosureHeader.Visible = True
+            Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable") = CreateAMRClosureAttachmentDetailTable()
+            Me.LoadClosureAMRAttachmentDetail(Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable"))
+            btnSaveasDraft.Visible = False
         Else
             lblComment.Visible = False
             lblCommentValidatorSign.Visible = False
@@ -3435,8 +3547,114 @@ Partial Class AdministrativeMaterialRequest
             chkbx_SentBackToInitiator.Visible = True
             lblSentBackToInitiator.Visible = True
             chkbx_SentBackToInitiator.Checked = False
+            ''Attachment For PR Closure
+            pnlCollapsible_AttachmentClosure.Visible = False
+            pnlCollapsible_AttachmentClosureHeader.Visible = False
+            Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable") = CreateAMRClosureAttachmentDetailTable()
+            Me.LoadClosureAMRAttachmentDetail(Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable"))
+            btnSaveasDraft.Visible = False
         End If
 
+    End Sub
+    Protected Sub gvClosureAttachment_RowDeleting(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewDeleteEventArgs) Handles gvClosureAttachment.RowDeleting
+
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable")
+        Dim companyid = UserProfileInfo.GetProfile.CompanyID.ToString()
+        Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+        path += IIf(companyid = 1, "PSL/AMRAttachment", "HHL/AMRAttachment")
+
+        'Dim SaveLocation As String = Server.MapPath("~/Procurement/AMRAttachment/") + dt.Rows(e.RowIndex)("Attachment").ToString
+        Dim SaveLocation As String = path & "\" & dt.Rows(e.RowIndex)("Attachment").ToString()
+        System.IO.File.Delete(SaveLocation)
+        dt.Rows(e.RowIndex).Delete()
+        dt.AcceptChanges()
+
+        Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable") = dt
+        LoadClosureAMRAttachmentDetail(dt)
+
+    End Sub
+    Protected Sub gvClosureAttachment_RowCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCommandEventArgs) Handles gvClosureAttachment.RowCommand
+        Dim fileName As String
+
+        If e.CommandName.Equals("Add") Then
+
+            'hdnAMRAttachment.Value = True
+
+            Dim ddlAMRAttachmentType As DropDownList = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("ddlAMRAttachmentTypeAdd"), DropDownList)
+            Dim rfvAMRAttachmentType As RequiredFieldValidator = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("rfvAMRAttachmentTypeAdd"), RequiredFieldValidator)
+            rfvAMRAttachmentType.Enabled = True
+
+            Dim fuClosureAttachmentAdd As FileUpload = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("fuClosureAttachmentAdd"), FileUpload)
+            Dim rfvClosureAttachmentAdd As RequiredFieldValidator = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("rfvClosureAttachmentAdd"), RequiredFieldValidator)
+            rfvClosureAttachmentAdd.Enabled = True
+
+            Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvClosureAttachment.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+            Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString()
+
+            If Page.IsValid = True Then
+                lblerror.Text = String.Empty
+                If fuClosureAttachmentAdd.HasFile Then
+                    Dim filesize = fuClosureAttachmentAdd.PostedFile.ContentLength
+                    Dim LengthValue As Integer = ConfigurationManager.AppSettings("AttachmentLimits")
+                    If filesize <= LengthValue Then
+                        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable")
+                        Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+                        path += IIf(companyid = 1, "PSL/AMRAttachment", "HHL/AMRAttachment")
+                        If Me.gvClosureAttachment.Rows(0).Visible = False Then
+                            dt.Rows.Clear()
+                        End If
+
+                        Dim dr As DataRow = dt.NewRow()
+
+                        dr("AMR_Attachment_Detail_ID") = ViewState("AMRAttachmentDetailID") + 1
+                        dr("AMR_Attachment_Type_ID") = ddlAMRAttachmentType.SelectedValue
+                        dr("AMR_Attachment_Type_Name") = ddlAMRAttachmentType.SelectedItem.Text
+                        dr("Attachment_Ref_No") = txtAttachmentRefNo.Text.Trim
+
+                        If fuClosureAttachmentAdd.HasFile Then
+                            fileName = fuClosureAttachmentAdd.FileName
+                            If Request.QueryString("OperationMode") = "Edit" Then
+                                fileName = String.Concat(txtTransactionID.Text.Trim & "-" & ViewState("AMRAttachmentDetailID") + 1 & "-" & fileName)
+                            Else
+                                fileName = String.Concat(ViewState("AMRAttachmentDetailID") + 1 & "-" & fileName)
+                            End If
+                            If Not Directory.Exists(path) Then
+                                Directory.CreateDirectory(path)
+                            End If
+                            Dim SaveLocation As String = path & "\" & fileName
+                            fuClosureAttachmentAdd.PostedFile.SaveAs(SaveLocation)
+                            ViewState("str") = ViewState("str") & "," & fileName
+                            dr("Attachment") = fileName
+                        End If
+                        dt.Rows.Add(dr)
+                        dt.AcceptChanges()
+
+                        ViewState("AMRAttachmentDetailID") = ViewState("AMRAttachmentDetailID") + 1
+                        Session(txtTransactionID.Text.Trim + "ClosureAttachmentDetailTable") = dt
+
+                        Dim CurrentUser As Result = AMRBO.GetApprovalSequenceAftertheApproval(lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Convert.ToDouble(ViewState("TotalPrice")), ApprovalSequence_1.Text, SecondLevelCategory.SelectedValue) '' get current level user and working for PM approval
+                        If (CurrentUser.ResultSet.Tables(0).Rows.Count > 0) Then
+                            If (CurrentUser.ResultSet.Tables(0).Rows(0)("is_Editable") = True And IsthislastApproval.Checked = False) Then
+                                btnSentBack.Visible = True
+                            End If
+                        End If
+
+                        Me.gvClosureAttachment.DataSource = dt
+                        Me.gvClosureAttachment.DataBind()
+                        Me.lblerror.Text = String.Empty
+                        btnSaveasDraft.Visible = False
+                    Else
+                        Me.lblerror.Text = "File size must be equals or less than 15MB"
+                        Exit Sub
+                    End If
+                Else
+                    lblerror.Text = "Please select a file to upload."
+                    '' Response.Write("<Script Language=JavaScript>alert('Please select a file to upload!')</Script>")
+                    Exit Sub
+                End If
+
+            End If
+        End If
     End Sub
     Protected Sub hlAttachmentView_Click(sender As Object, e As EventArgs)
         Dim lnk = CType(sender, LinkButton)
@@ -3738,6 +3956,18 @@ Partial Class AdministrativeMaterialRequest
                     Return
                 End If
 
+                For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
+
+                    Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
+                    Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
+
+                    If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
+                        lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
+                        Return
+                    End If
+
+                Next
+
                 If isCheckedbudgetnnonBudgeted.Text = 1 Then
                     lblerror.Text = "Please note Budget Status should be similar in a PR. Please enter item accordingly to proceed."
                     btnSubmit.Enabled = True
@@ -3822,6 +4052,18 @@ Partial Class AdministrativeMaterialRequest
                     lblerror.Text = "Please add an item to continue."
                     Return
                 End If
+
+                For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
+
+                    Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
+                    Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
+
+                    If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
+                        lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
+                        Return
+                    End If
+
+                Next
 
                 If DuplicateValues.IsSuccessful Then
                     If DuplicateValues.ResultSet.Tables(0).Rows.Count > 0 Then

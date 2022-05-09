@@ -633,8 +633,8 @@
                                             <asp:BoundField HeaderText="UoM" DataField="Measurement_Type" />
                                             <asp:BoundField HeaderText="Expenditure Type" DataField="ExpenseType" />
                                             <asp:BoundField HeaderText="Stock/Direct" DataField="Stock_Item" />
-                                            <asp:BoundField HeaderText="Serialized" DataField="Serialized"/>
-                                            <asp:BoundField HeaderText="Perishable" DataField="Perishable"/>
+                                            <asp:BoundField HeaderText="Serialized" DataField="Serialized" />
+                                            <asp:BoundField HeaderText="Perishable" DataField="Perishable" />
 
                                         </Columns>
                                         <EmptyDataRowStyle CssClass="emptyrow" />
@@ -926,6 +926,126 @@
 
                 </ContentTemplate>
             </asp:UpdatePanel>
+
+            <div class="clear">
+            </div>
+            <br />
+            <div id="DivHistory">
+
+                <asp:CollapsiblePanelExtender ID="cpeHistory" runat="server"
+                    CollapseControlID="pnlCollapsible_History"
+                    CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png" Enabled="True"
+                    ExpandControlID="pnlCollapsible_History"
+                    ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
+                    ImageControlID="imgHistory"
+                    Collapsed ="true"
+                    TargetControlID="pnlHistoryItems">
+                </asp:CollapsiblePanelExtender>
+
+                <asp:Panel ID="pnlCollapsible_History" runat="server" CssClass="collapsible-header">
+                    <p class="p" style="cursor: pointer;">
+                        <asp:Image ID="imgHistory" runat="server" ImageAlign="AbsMiddle" />
+                        Item / Article Revision
+                    <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
+                    </p>
+                </asp:Panel>
+
+                <asp:Panel ID="pnlHistoryItems" runat="server" CssClass="tbl-content-cms">
+                    <asp:UpdatePanel ID="UpdatePanel28" runat="server">
+                        <ContentTemplate>
+                            <asp:GridView ID="gv_History" runat="server" Width="100%" ShowFooter="False" SkinID="WithOutPaging" AllowPaging="false" AutoGenerateColumns="False"
+                                DataKeyNames="BPO_Detail_ID">
+                                <Columns>
+
+                                    <asp:TemplateField HeaderText="Article ID">
+                                        <FooterTemplate>
+                                            <asp:Label ID="lblitemID" runat="server" ClientIDMode="Static" Text='<%#Eval("Item_ID")%>'></asp:Label>
+                                        </FooterTemplate>
+                                        <ItemTemplate>
+                                            <asp:Label ID="lblitemID" runat="server" ClientIDMode="Static" Text='<%#Eval("Item_ID")%>'></asp:Label>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Version">
+                                        <ItemTemplate>
+                                            <%#Eval("Version")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Item / Article Name">
+                                        <ItemTemplate>
+                                            <%#Eval("Item_Name")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="UoM">
+                                        <ItemTemplate>
+                                            <%#Eval("Measurement_Type")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Description">
+                                        <ItemTemplate>
+                                            <asp:Label ID="Description" runat="server" Width="200px" placeholder="Description" Style="word-wrap: normal; word-break: break-all;" Text='<%#Eval("Description")%>'></asp:Label>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Expenditure Type">
+                                        <ItemTemplate>
+                                            <%#Eval("Expenditure_Type")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Stock Article" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
+                                        <ItemTemplate>
+                                            <%#Eval("Stock_Item")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Perishable" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
+                                        <ItemTemplate>
+                                            <%#Eval("Is_Perishable")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Serialized" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
+                                        <ItemTemplate>
+                                            <%#Eval("Is_Serialized")%>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Quantity">
+                                        <ItemTemplate>
+                                            <asp:TextBox ID="txtQty" Enabled="false" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Quantity"))%>' runat="server"></asp:TextBox>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Unit Price">
+                                        <ItemTemplate>
+                                            <asp:TextBox ID="txtUnitPrice" Enabled="false" SkinID="small-textbox" Text='<%#String.Format("{0:N}", Eval("Unit_Price"))%>' runat="server"></asp:TextBox>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Total Price">
+                                        <ItemTemplate>
+                                            <asp:TextBox ID="lblTotalPrice" SkinID="small-textbox" Enabled="false" Text='<%#String.Format("{0:N}", Eval("Total_Price"))%>' runat="server"></asp:TextBox>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Delivery Lead Time (Days)">
+                                        <ItemTemplate>
+                                            <asp:TextBox ID="txtDays" Enabled="false" SkinID="small-textbox" MaxLength="3" Text='<%#String.Format("{0:###}", Eval("TAT_Days"))%>' runat="server"></asp:TextBox>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                </Columns>
+                            </asp:GridView>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+
+                </asp:Panel>
+
+            </div>
 
             <div class="clear">
             </div>

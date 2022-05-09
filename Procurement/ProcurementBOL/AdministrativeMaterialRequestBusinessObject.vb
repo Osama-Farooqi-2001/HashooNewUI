@@ -1105,15 +1105,21 @@ Public Class AdministrativeMaterialRequestBusinessObject
         End Try
     End Function
 
-    Public Function UpdatePRClosed(ByVal PR_ID As Integer, ByVal Emplyee_ID As Integer, ByVal is_Closed As Boolean) As Result
+    Public Function UpdatePRClosed(ByVal PR_ID As Integer, ByVal Emplyee_ID As Integer, ByVal is_Closed As Boolean, ByVal dtClosureAMRItemDetail As DataTable) As Result
         Dim params As New ArrayList
         Dim con As SqlConnection = AMRDO.GetConnection()
         Try
 
             con.Open()
+
+            Dim AttachmentDetail = New SqlParameter("@AttachmentDetail", dtClosureAMRItemDetail)
+            AttachmentDetail.SqlDbType = SqlDbType.Structured
+
             params.Add(New SqlParameter("@PR_ID", PR_ID))
             params.Add(New SqlParameter("@p_IsClosed", is_Closed))
             params.Add(New SqlParameter("@p_LoginUser_ID", Emplyee_ID))
+            params.Add(AttachmentDetail)
+
             Dim rst As Result = AMRDO.UpdatePRClosed(params)
 
             If rst.IsSuccessful Then

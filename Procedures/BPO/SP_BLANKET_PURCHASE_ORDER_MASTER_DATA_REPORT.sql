@@ -169,6 +169,7 @@ DECLARE @PageSize   int
 	,	BPO.Validity_Date
 	,	SSM.Supplier_Name
 	,	ISNULL(SMDIST.Supplier_Name,'') AS Distributor
+	,	BPO.[Version] AS [Version Details]
 	
 		FROM 
 
@@ -278,6 +279,7 @@ DECLARE @PageSize   int
 	,	BPO.Effective_Date
 	,	BPO.Validity_Date
 	,	SSM.Supplier_Name	
+	,	BPO.[Version] AS [Version Details]
 	,	STUFF((
 				SELECT  ' | ' + SSM.Supplier_Name
 				FROM  BLANKET_PURCHASE_ORDER_MASTER dd

@@ -27,7 +27,7 @@ public partial class Inventory_Reports_InventoryAgingReport : System.Web.UI.Page
             ViewState["UserRights"] = value;
         }
     }
-    
+
     #endregion
 
     #region Procedures
@@ -120,7 +120,7 @@ public partial class Inventory_Reports_InventoryAgingReport : System.Web.UI.Page
         try
         {
             string sDate, eDate;
-            
+
             Session["startRowIndex"] = ViewState["startRowIndex"];
             Session["currentPageNumber"] = ViewState["currentPageNumber"];
 
@@ -160,8 +160,14 @@ public partial class Inventory_Reports_InventoryAgingReport : System.Web.UI.Page
                 eDate = string.Empty;
             }
 
+            if (Convert.ToDateTime(sDate) > Convert.ToDateTime(eDate))
+            {
+                LblError.Text = "From date must be greater than To date.";
+                return;
+            }
 
             Result rst = objIAG.GetInventoryAgingRptData(Convert.ToInt32(ddlOverGroup.SelectedValue), sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), Convert.ToInt32(ddlProperty.SelectedValue));
+
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -171,6 +177,8 @@ public partial class Inventory_Reports_InventoryAgingReport : System.Web.UI.Page
                     this.gvReport.DataBind();
                     return;
                 }
+
+                LblError.Text = string.Empty;
                 btnFirst.Visible = true;
                 btnPrevious.Visible = true;
                 btnNext.Visible = true;
@@ -304,7 +312,7 @@ public partial class Inventory_Reports_InventoryAgingReport : System.Web.UI.Page
             {
                 if (rst.ResultSet.Tables[0].Rows.Count > 0)
                 {
-                    GridViewExportUtil.Export(rst.ResultSet.Tables[0], "InventoryAgingReport.xls");
+                    GridViewExportUtil.Export(rst.ResultSet.Tables[0], "InventoryAgingReport - " + ddlOverGroup.SelectedItem.Text + " - " + ddlProperty.SelectedItem.Text + " - " + User.Identity.Name.ToString() + " - " + sDate + " - " + eDate + " .xls");
                 }
             }
         }
@@ -315,7 +323,7 @@ public partial class Inventory_Reports_InventoryAgingReport : System.Web.UI.Page
             return;
         }
     }
-    
+
     protected void ChangePage(object sender, CommandEventArgs e)
     {
         DataTable _dtTemp = (DataTable)Session["GVTransaction"];

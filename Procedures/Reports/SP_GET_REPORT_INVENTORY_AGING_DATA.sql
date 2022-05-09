@@ -114,13 +114,14 @@ DECLARE
 
 										UNION ALL
 
-										select 'F' as Type,Balance_Quantity,Balance_Quantity * isnull(Unit_Price,0) as TotalPrice,Item_ID ,Warehouse_ID from dbo.Financial_Year_Balance 
+										SELECT 'F' AS Type,Balance_Quantity,Balance_Quantity * isnull(Unit_Price,0) AS TotalPrice,Item_ID ,Warehouse_ID 
+										FROM dbo.MONTHLY_STOCK_DETAIL_BY_PROPERTY 
 									    WHERE Balance_Date BETWEEN @FysEndDate AND @ToDate AND Property_ID = @Property_ID
 									)
  
 				,CalculateUnit_Price AS(  Select (sum(Case When Type='F' Then Quantity Else 0 End) + Sum(Case When Type='R' Then Quantity Else 0 End)) - Sum(Case When Type='I' Then Quantity Else 0 End)  as Total_Quantity
 										   , (sum(Case When Type='F' Then TotalPrice Else 0 End) + Sum(Case When Type='R' Then TotalPrice Else 0 End)) - Sum(Case When Type='I' Then TotalPrice Else 0 End)  as Total_Price ,Item_ID,Warehouse_ID
-									 from Unit_Price_DATA Group by Item_ID,Warehouse_ID
+											from Unit_Price_DATA Group by Item_ID,Warehouse_ID
 									   )
 
 				,GetReceiptData AS (
@@ -196,6 +197,7 @@ DECLARE
 					CASE WHEN Inv_Holding > 730 THEN CAST(Closing_Stock AS VARCHAR) ELSE '' END AS Greater2Year
 					FROM
 					DATA
+					
 				)
 				,GetData as(select COUNT(*) AS Count,(SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize FROM FinalQuery ) 
 				

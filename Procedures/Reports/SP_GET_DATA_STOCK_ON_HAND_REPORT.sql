@@ -150,7 +150,7 @@ SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDI
                        ,GetAllissueance		AS (SELECT SUM(Quantity) Issue_Quantity ,Item_ID, SUM(Quantity * UnitPrice) AS IN_Total_Price
 											  from GetDetailAllissueance GROUP BY Item_ID)
 
-            ,FinalQuery AS(    select SBM.Branch_Name As Property
+            ,FinalQuery AS(    SELECT	SBM.Branch_Name As Property
 										,swm.Warehouse_Name as Store
 										,scm.Category_Name as Item_Group_Category
 										,inv.Item_ID  'Article ID'
@@ -203,7 +203,7 @@ SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDI
 								AND (swm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
 								AND (SBM.Branch_Id = @Property_ID OR @Property_ID = -1))
 																				                 
-				,GetData as(select COUNT(*) AS Count,(SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize FROM FinalQuery )
+				,GetData as(SELECT COUNT(*) AS Count,(SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize FROM FinalQuery )
 		
 					SELECT 
 					  Property
