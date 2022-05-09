@@ -147,6 +147,7 @@ AS
 			INNER JOIN EXPENSE_BUDGET_DETAIL ebd ON ebd.Expense_Budget_ID	=		edm.Expense_Budget_ID
 			WHERE 1=1
 			AND a.Administrative_Material_Requisition_ID					=		@AdministrativeMaterialRequestID
+			ORDER BY ivm.Name
 			 END
 			 
 			 ELSE
@@ -255,5 +256,6 @@ AS
 			INNER JOIN EXPENSE_BUDGET_DETAIL ebd ON ebd.Expense_Budget_ID	=		edm.Expense_Budget_ID
 			WHERE 1=1
 			AND a.Administrative_Material_Requisition_ID					=		@AdministrativeMaterialRequestID
+			ORDER BY ivm.Name
 			 END
    END --1

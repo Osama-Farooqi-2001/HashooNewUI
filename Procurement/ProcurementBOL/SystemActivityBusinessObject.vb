@@ -83,6 +83,19 @@ Public Class SystemActivityBusinessObject
 
     End Function
 
+    Public Function SentBackToPOInitiatorFromSupplier(ByVal AMRID As Long, ByVal User_To As String, ByVal sentTo As String, ByVal sentComments As String) As Result
+        Dim data As New ArrayList
+        Dim objCommand As New SqlCommand
+
+        data.Add(New SqlParameter("@p_POID", AMRID))
+        data.Add(New SqlParameter("@User_ID", User_To))
+        data.Add(New SqlParameter("@Sent_To", sentTo))
+        data.Add(New SqlParameter("@Sent_Comments", sentComments))
+
+        Return saDO.SentBackToPOInitiatorFromSupplier(data)
+
+    End Function
+
     Public Function UpdateStatusForCancelPR(ByVal AMRID As Long, ByVal User_To As String) As Result
         Dim data As New ArrayList
         Dim objCommand As New SqlCommand

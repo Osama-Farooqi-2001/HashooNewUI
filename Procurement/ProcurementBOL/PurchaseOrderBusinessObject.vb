@@ -1627,6 +1627,11 @@ Public Class PurchaseOrderBusinessObject
         Return PODO.UpdateUnClosedPR(params)
     End Function
 
+    Public Function DualApprovalCheckFromSupplier(ByVal POID As Integer) As Result
+
+        Return PODO.DualApprovalCheckFromSupplier(POID)
+
+    End Function
 
     Public Function UpdateMasterAccrued(ByVal arrAccrued As Dictionary(Of String, Boolean)) As Result
         Dim rst As Result
@@ -1662,6 +1667,12 @@ Public Class PurchaseOrderBusinessObject
     Public Function SentBackForPOInitiator(ByVal AMRID As Long, ByVal User_To As String, ByVal sentTo As String, ByVal sentComments As String) As Result
 
         Return saBO.SentBackForPOInitiator(AMRID, User_To, sentTo, sentComments)
+
+    End Function
+
+    Public Function SentBackToPOInitiatorFromSupplier(ByVal AMRID As Long, ByVal User_To As String, ByVal sentTo As String, ByVal sentComments As String) As Result
+
+        Return saBO.SentBackToPOInitiatorFromSupplier(AMRID, User_To, sentTo, sentComments)
 
     End Function
 
@@ -1741,8 +1752,6 @@ Public Class PurchaseOrderBusinessObject
         End Try
     End Function
 
-
-
     Private Function ForwardByUserSelection(ByVal UserID As String, ByVal AMRID As Long, ByVal FormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal Employee_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal Sent_To_Type As String, Optional ByVal RoutingReason As Integer = 0) As Result
         'If Me.IsApproved1Approved And Me.Approved1ByID = UserID Then
         Return saBO.InsertRecord(UserID, AMRID, FormID, Activity_Type_ID, Employee_ID, sentComments, Sent_To_Type, RoutingReason)
@@ -1760,14 +1769,18 @@ Public Class PurchaseOrderBusinessObject
         Return saBO.InsertRecord(userID, TransID, FormID, ActivityTypes.FORWARDED, sentTo, sentComments, Sent_Type)
     End Function
 
+    Public Function UpdatePRClosed(ByVal Purchase_Order_ID As Integer, ByVal Is_Closed As Boolean, ByVal Employee_ID As Integer, ByVal dtClosureAMRItemDetail As DataTable) As Result
 
-    Public Function UpdatePRClosed(ByVal Purchase_Order_ID As Integer, ByVal Is_Closed As Boolean, ByVal Employee_ID As Integer) As Result
         Dim params As New ArrayList
+
+        Dim AttachmentDetail = New SqlParameter("@AttachmentDetail", dtClosureAMRItemDetail)
+        AttachmentDetail.SqlDbType = SqlDbType.Structured
 
         params.Add(New SqlParameter("@Purchase_Order_ID", Purchase_Order_ID))
         params.Add(New SqlParameter("@p_IsClosed", Is_Closed))
         params.Add(New SqlParameter("@p_LoginUser_ID", Employee_ID))
 
+        params.Add(AttachmentDetail)
 
         Return PODO.UpdatePRClosed(params)
 

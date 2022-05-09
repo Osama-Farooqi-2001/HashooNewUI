@@ -32,7 +32,9 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_PO_RECEIVING_BALANCE_REPORT_DATA]
 		@FromDate		DATETIME = NULL,
 		@ToDate			DATETIME = NULL,
 		@StartRecord	INT,
-		@PendingAction	NVARCHAR(25)
+		@PendingAction	NVARCHAR(25),
+		@Supplier		INT,
+		@CategoryID		INT
 
 AS
 BEGIN
@@ -74,6 +76,39 @@ DECLARE
 											Item_ID
 										,	PO_Item_Detail_ID										
 										   )
+
+					, GetCategoryData AS(	 SELECT Category_ID
+											FROM SETUP_CATEGORY_MASTER
+											WHERE 1=1
+											 AND category_ID IN	(SELECT Category_ID
+																FROM SETUP_CATEGORY_MASTER
+																WHERE 1=1
+																AND Root_Category_ID IN (	SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE Root_Category_ID IN (
+
+																							SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE 1=1
+																							AND (Category_ID =  @CategoryID OR @CategoryID = 0)) )
+																						
+																							UNION ALL
+																						
+																							SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE Root_Category_ID  in (
+
+																							SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE 1=1
+																							AND (Category_ID =  @CategoryID OR @CategoryID = 0))  
+																						
+																							UNION ALL 
+																						
+																							SELECT Category_ID
+																							FROM SETUP_CATEGORY_MASTER
+																							WHERE (Category_ID =  @CategoryID OR @CategoryID = 0))
+								)
 				, GETPRDATA AS (
 				
 									SELECT
@@ -110,6 +145,7 @@ DECLARE
 								,	ISIM.Measurement_Type AS UoM
 								,	AMRR.Reason_Name AS [Pending Action]
 								,	PSAM.System_Activity_ID
+								,	SSM.Supplier_Name
 									 FROM
 									PURCHASE_ORDER_MASTER POM
 									INNER JOIN PURCHASE_ORDER_ITEM_DETAIL POID ON POID.Purchase_Order_ID = POM.Purchase_Order_ID
@@ -119,6 +155,9 @@ DECLARE
 									INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = POM.Branch_ID
 									INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM ON PSAM.Transaction_ID = POM.Purchase_Order_ID
 									INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
+									INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = POM.Supplier_ID
+									INNER JOIN SETUP_CATEGORY_MASTER MGC ON MGC.Category_ID = ISIM.Category_ID
+									INNER JOIN SETUP_CATEGORY_MASTER MG ON MG.Category_ID = MGC.Root_Category_ID
 									WHERE 1 = 1
 									AND POM.Status_ID <> 3
 									AND CONVERT(DATE, POM.Prepared_Date) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate)
@@ -126,7 +165,9 @@ DECLARE
 									AND (POM.Branch_ID = @Property OR @Property = -1)
 									AND (ISIM.Item_ID = @Item OR @Item = '-1')
 									AND (PSAM.Reason_ID = @PendingAction OR @PendingAction = '-1')
-
+									AND (POM.Supplier_ID = @Supplier OR @Supplier = '-1')
+									AND ((POM.over_Group_Category_ID IN (SELECT Category_ID FROM GetCategoryData))
+									OR (ISIM.Category_ID IN (SELECT Category_ID FROM GetCategoryData)) OR (MG.Category_ID IN (SELECT Category_ID FROM GetCategoryData)) )
 								 --GROUP BY POM.Transaction_ID, POM.Purchase_Order_ID, POM.Prepared_Date, ISIM.Item_ID, ISIM.Name, POID.Quantity, ISIM.Measurement_Type,grd.Rec_Quantity 
 				)
 				,	PRANDPO AS (
@@ -158,7 +199,8 @@ DECLARE
 				UoM,
 				[Pending Action],
 				gd.Count,
-				gd.PageSize
+				gd.PageSize,
+				Supplier_Name
 				FROM DATA dd 
 				
 				INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID

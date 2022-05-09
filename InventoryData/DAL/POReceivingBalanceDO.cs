@@ -44,7 +44,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPOBlncRptData(string POID, string FromDate, string ToDate, int StartRecord, int Property_ID, string Item, string PendingAction)
+        public Result GetPOBlncRptData(string POID, string FromDate, string ToDate, int StartRecord, int Property_ID, string Item, string PendingAction, string Supplier, int Root_Category_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -57,6 +57,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Item", SqlDbType.NVarChar).Value = Item;
                 objCommand.Parameters.Add("@PendingAction", SqlDbType.NVarChar).Value = PendingAction;
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = StartRecord;
+                objCommand.Parameters.Add("@Supplier", SqlDbType.NVarChar).Value = Supplier;
+                objCommand.Parameters.Add("@CategoryID", SqlDbType.Int).Value = Root_Category_ID;
                 rst = objDataBase.FillDataSet("SP_GET_REPORT_PO_RECEIVING_BALANCE_REPORT_DATA", objCommand);
                 return rst;
             }
@@ -68,7 +70,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPOBlncRptExcelData(string POID, string FromDate, string ToDate, int Property_ID, string Item, string PendingAction)
+        public Result GetPOBlncRptExcelData(string POID, string FromDate, string ToDate, int Property_ID, string Item, string PendingAction, string Supplier, int Root_Category_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -80,6 +82,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@ToDate", SqlDbType.NVarChar).Value = ToDate;
                 objCommand.Parameters.Add("@Item", SqlDbType.NVarChar).Value = Item;
                 objCommand.Parameters.Add("@PendingAction", SqlDbType.NVarChar).Value = PendingAction;
+                objCommand.Parameters.Add("@Supplier", SqlDbType.NVarChar).Value = Supplier;
+                objCommand.Parameters.Add("@CategoryID", SqlDbType.Int).Value = Root_Category_ID;
                 rst = objDataBase.FillDataSet("SP_GET_REPORT_EXCEL_PO_RECEIVING_BALANCE_REPORT_DATA", objCommand);
                 return rst;
             }
@@ -89,6 +93,35 @@ namespace InventoryData.DAL
                 rst.Message = ex.Message;
                 return rst;
             }
+        }
+
+        public Result GetCategoryData(int RootCategoryID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Root_Category_ID", SqlDbType.BigInt).Value = RootCategoryID;
+                rst = objDataBase.FillDataSet("SP_SETUP_CATEGORY_MASTER_GET", objCommand);
+                return rst;
+            }
+            catch (SqlException exs)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = exs.Message;
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+
         }
 
         #endregion

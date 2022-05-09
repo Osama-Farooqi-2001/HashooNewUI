@@ -31,18 +31,21 @@
                     </td>
 
 
-                    <td class="tdRight">From Date</td>
+                    <td class="tdRight">From Date<span class="error"> *</span></td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtFromDate" runat="server" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
                         <asp:Image ID="imgFromDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
                         <ajaxToolkit:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID="txtFromDate" Format="dd/MM/yyyy" PopupButtonID="imgFromDate"></ajaxToolkit:CalendarExtender>
+                        <asp:RequiredFieldValidator ID="rfvFromDate" runat="server" CssClass="error" ErrorMessage="From Date is required."
+                            ControlToValidate="txtFromDate" Display="Dynamic"></asp:RequiredFieldValidator>
                     </td>
-                    <td class="tdRight">To Date<span class="error">*</span></td>
+
+                    <td class="tdRight">To Date<span class="error"> *</span></td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtToDate" runat="server" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
                         <asp:Image ID="imgToDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
                         <ajaxToolkit:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID="txtToDate" Format="dd/MM/yyyy" PopupButtonID="imgToDate"></ajaxToolkit:CalendarExtender>
-                        <asp:RequiredFieldValidator ID="rfvToDate" runat="server" CssClass="error" ErrorMessage=" To Date is required."
+                        <asp:RequiredFieldValidator ID="rfvToDate" runat="server" CssClass="error" ErrorMessage="To Date is required."
                             ControlToValidate="txtToDate" Display="Dynamic"></asp:RequiredFieldValidator>
                     </td>
                 </tr>
@@ -62,28 +65,50 @@
             <div class="clear">
             </div>
             <div class="gridscroll">
-                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="100%" EmptyDataText="No Data Found!"
+                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="130%" EmptyDataText="No Data Found!"
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
-                        <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
-                        <asp:BoundField DataField="Item_Group" HeaderText="Item Group"></asp:BoundField>
-                        <asp:BoundField DataField="Article_ID" HeaderText="Article ID"></asp:BoundField>
-                        <asp:BoundField DataField="Items" HeaderText="Item / Article Name"></asp:BoundField>
-                        <asp:BoundField DataField="Closing_Stock" HeaderText="Closing (SOH) Qty" DataFormatString="{0:N2}"></asp:BoundField>
-                        <asp:BoundField DataField="Stock_Price" HeaderText="Closing (SOH) Total Value" DataFormatString="{0:N2}"></asp:BoundField>
-                        <asp:BoundField DataField="DateOfPurhcase" HeaderText="Date Of Purchase" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-                        <asp:BoundField DataField="RecQty" HeaderText="Rec Qty" DataFormatString="{0:N2}"></asp:BoundField>
-                        <asp:BoundField DataField="RecTotal" HeaderText="Receipt Total Value" DataFormatString="{0:N2}"></asp:BoundField>
-                        <asp:BoundField DataField="Receipt_ID" HeaderText="Receipt ID"></asp:BoundField>
-                        <asp:BoundField DataField="Inv_Holding" HeaderText="Inventory Holding Period" DataFormatString="{0:N0}"></asp:BoundField>
+
+                        <asp:BoundField DataField="Property" HeaderText="Property"></asp:BoundField>
+
+                        <asp:BoundField DataField="Item_Group_Category" HeaderText="Item Group"></asp:BoundField>
+
+                        <asp:BoundField DataField="Article ID" HeaderText="Article ID"></asp:BoundField>
+
+                        <asp:BoundField DataField="Article Name" HeaderText="Item / Article Name"></asp:BoundField>
+
+                        <asp:BoundField DataField="Avail_Balance" HeaderText="Closing (SOH) Qty" DataFormatString="{0:N2}"></asp:BoundField>
+
+                        <asp:BoundField DataField="Avail_Balance_Amount" HeaderText="Closing (SOH) Total Value" DataFormatString="{0:N2}"></asp:BoundField>
+
+                        <asp:BoundField DataField="PerUnitCost" HeaderText="Per Unit Cost" DataFormatString="{0:N2}"></asp:BoundField>
+
+                        <asp:BoundField DataField="Inv_Holding" HeaderText="Inventory Holding Period" DataFormatString="{0:N2}"></asp:BoundField>
+
                         <asp:BoundField DataField="LessThirty" HeaderText="<30" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="LessThirtyAmount" HeaderText="<30 Total Value" DataFormatString="{0:N2}"></asp:BoundField>
+
                         <asp:BoundField DataField="ThirtySixty" HeaderText="30-60" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="ThirtySixtyAmount" HeaderText="30-60 Total Value" DataFormatString="{0:N2}"></asp:BoundField>
+
                         <asp:BoundField DataField="SixtyNinty" HeaderText="60-90" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="SixtyNintyAmount" HeaderText="60-90 Total Value" DataFormatString="{0:N2}"></asp:BoundField>
+
                         <asp:BoundField DataField="Ninty1Twenty" HeaderText="90-120" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="Ninty1TwentyAmount" HeaderText="90-120 Total Value" DataFormatString="{0:N2}"></asp:BoundField>
+
                         <asp:BoundField DataField="OneTwenty1Eighty" HeaderText="120-180" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="OneTwenty1EightyAmount" HeaderText="120-180 Total Value" DataFormatString="{0:N2}"></asp:BoundField>
+
                         <asp:BoundField DataField="OneEighty3Sixty" HeaderText="180-360" DataFormatString="{0:N2}"></asp:BoundField>
-                        <asp:BoundField DataField="GreaterYear" HeaderText=">1 year" DataFormatString="{0:N2}"></asp:BoundField>
-                        <asp:BoundField DataField="Greater2Year" HeaderText=">2 year" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="OneEighty3SixtyAmount" HeaderText="180-360 Total Value" DataFormatString="{0:N2}"></asp:BoundField>
+
+                        <asp:BoundField DataField="GreaterYear" HeaderText=">1 Year" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="GreaterYearAmount" HeaderText=">1 Year Total Value" DataFormatString="{0:N2}"></asp:BoundField>
+
+                        <asp:BoundField DataField="Greater2Year" HeaderText=">2 Year" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="Greater2YearAmount" HeaderText=">2 Year Total Value" DataFormatString="{0:N2}"></asp:BoundField>
+
                     </Columns>
                     <EmptyDataRowStyle CssClass="emptyrow" />
                     <HeaderStyle CssClass="headerstyle2" />

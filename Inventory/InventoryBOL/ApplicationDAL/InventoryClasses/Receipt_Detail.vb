@@ -2538,7 +2538,7 @@ Public Class Receipt_Detail
             objCommand.Parameters.Add("@ExpType", SqlDbType.VarChar).Value = ExpType
             objCommand.Parameters.Add("@Post", SqlDbType.VarChar).Value = post
             objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
-            objCommand.Parameters.Add("@Checked", SqlDbType.VarChar).Value = CheckedBy
+            objCommand.Parameters.Add("@Checked", SqlDbType.Int).Value = CheckedBy
             objCommand.Parameters.Add("@MajorGroupCategory", SqlDbType.VarChar).Value = MajorGroupCategory
             objCommand.Parameters.Add("@IDsPost", SqlDbType.VarChar).Value = IDsPost
             rst = objDataBase.FillDataSet("SP_GET_REPORT_ISSUE_NOTE_LIST", objCommand)
@@ -2608,7 +2608,7 @@ Public Class Receipt_Detail
             objCommand.Parameters.Add("@ExpType", SqlDbType.VarChar).Value = ExpType
             objCommand.Parameters.Add("@Post", SqlDbType.VarChar).Value = post
             objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status
-            objCommand.Parameters.Add("@Checked", SqlDbType.VarChar).Value = CheckedBy
+            objCommand.Parameters.Add("@Checked", SqlDbType.Int).Value = CheckedBy
             objCommand.Parameters.Add("@MajorGroupCategory", SqlDbType.VarChar).Value = MajorGroupCategory
             objCommand.Parameters.Add("@IDsPost", SqlDbType.VarChar).Value = IDsPost
             rst = objDataBase.FillDataSet("SP_GET_REPORT_ISSUE_NOTE_LIST_EXCEL", objCommand)

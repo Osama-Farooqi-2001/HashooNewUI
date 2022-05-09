@@ -126,6 +126,7 @@ BEGIN
 		SBM.Branch_Name AS [Property]
 	,	BPO.Transaction_ID AS [Master Catalogue ID]
 	,	ISNULL(BPO.Parent_BPO_Ref,'') AS [Parent Ref No.]	
+	,	BPO.[Version] AS [Version Details]
 	,	SBMAP.Branch_Name AS [Prepared For]
 	,	BPO.Effective_Date AS [Effective Date]
 	,	BPO.Validity_Date AS [Expiry Date]
@@ -217,6 +218,7 @@ BEGIN
 		SBM.Branch_Name AS [Property]
 	,	BPO.Transaction_ID AS [Master Catalogue ID]
 	,	ISNULL(BPO.Parent_BPO_Ref,'') AS [Parent Ref No.]
+	,	BPO.[Version] AS [Version Details]
 	,	STUFF((
 				SELECT  ' | ' + BM.Branch_Name
 				FROM  BLANKET_PURCHASE_ORDER_BRANCH_MAPPING dd

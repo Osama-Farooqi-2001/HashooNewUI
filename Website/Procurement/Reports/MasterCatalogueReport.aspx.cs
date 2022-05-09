@@ -70,7 +70,6 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
         cblBranch.DataTextField = "Branch_Name";
         cblBranch.DataBind();
     }
-
     protected void cblBranch_TextChanged(object sender, EventArgs e)
     {
         List<string> values = new List<string>();
@@ -84,7 +83,6 @@ public partial class MasterCatalogueReport : System.Web.UI.Page
         }
         txtBranch.Text = String.Join(",", values.ToArray());
     }
-
     private int CalculateTotalPages(double totalrows)
     {
         return (Convert.ToInt32(Math.Ceiling(totalrows / pageSize)));

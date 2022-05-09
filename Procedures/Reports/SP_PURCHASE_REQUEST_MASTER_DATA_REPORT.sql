@@ -119,7 +119,8 @@ AND Form_Id = 330
 	,	INV.Measurement_Type
 	,	AMRID.Quantity
 	,	AMRID.Estimated_Unit_Price AS Unit_Price
-	,	AMR.Total_Price
+	,	FORMAT((AMRID.Quantity * AMRID.Estimated_Unit_Price), 'N2') AS [Total_Price]
+	--,	AMR.Total_Price
 	,	SDM.Name AS Department_Name
 	,	PSAM.System_Activity_ID
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = AMR.Is_Closed_By) AS Is_Closed_By

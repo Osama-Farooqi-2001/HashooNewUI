@@ -776,6 +776,11 @@ namespace Procurement_Lib.BAL
             return ACDO.GetSupplierDetails(Supplier_ID);
         }
 
+        public Result GetMCEmailPdfReport(string Transaction_ID)
+        {
+            return ACDO.GetMCEmailPdfReport(Transaction_ID);
+        }
+
         public Result SupplierApproval(int BPO_ID)
         {
             return ACDO.SupplierApproval(BPO_ID);

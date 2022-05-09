@@ -13,7 +13,6 @@ using System.Configuration;
 using System.IO;
 using System.Web.Security;
 
-
 public partial class ArticleOpeningSetup : System.Web.UI.Page
 {
     #region Declaration
@@ -1172,7 +1171,6 @@ public partial class ArticleOpeningSetup : System.Web.UI.Page
             ClearFileds();
         }
     }
-
 
     #endregion
 

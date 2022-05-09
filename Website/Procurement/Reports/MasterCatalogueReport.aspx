@@ -461,12 +461,13 @@
 
                         <asp:BoundField DataField="Parent BPO Ref No." HeaderText="Parent Ref No."></asp:BoundField>
 
+                        <asp:BoundField DataField="Version Details" HeaderText="Version Details"></asp:BoundField>
+
                         <asp:TemplateField HeaderText="Version">
                             <ItemTemplate>
                                 <a href='<%# "../../Procurement/Reports/MasterCatalogueChildReport.aspx?MCTransactionID=" + DataBinder.Eval(Container.DataItem, "Transaction_ID")%>'
                                     onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%>);"
                                     target="_blank">View Version</a>
-
                             </ItemTemplate>
                         </asp:TemplateField>
                         

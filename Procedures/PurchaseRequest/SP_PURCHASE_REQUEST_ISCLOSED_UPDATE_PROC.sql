@@ -23,8 +23,8 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_REQUEST_ISCLOSED_UPDATE]
 (
 	@PR_ID			bigint,
 	@p_IsClosed     bit,
-	@p_LoginUser_ID int	
-	 
+	@p_LoginUser_ID int,
+	@AttachmentDetail		ADMINISTRATIVE_MATERIAL_REQUISITION_ATTACHMENT_DETAIL READONLY
 	
 )
 
@@ -35,7 +35,7 @@ AS
 
 		BEGIN TRY
 		 BEGIN
-		   BEGIN Transaction
+		   BEGIN TRANSACTION
 				
 			BEGIN 			
 
@@ -45,7 +45,23 @@ AS
 			  ,   Is_Closed_Date = getdate()
 			  WHERE 1=1
 			  AND Administrative_Material_Requisition_ID = @PR_ID
-	
+				
+				INSERT INTO ADMINISTRATIVE_MATERIAL_REQUISITION_ATTACHMENT_DETAIL
+				(
+					Administrative_Material_Requisition_ID
+				,	AMR_Attachment_Type_ID
+				,	Attachment
+				,	Attachment_Ref_No
+				,	Is_Closure_Attachment
+
+				)
+				SELECT
+				@PR_ID
+			,	AMR_Attachment_Type_ID
+			,	Attachment
+			,	Attachment_Ref_No
+			,	1
+				FROM @AttachmentDetail
 			END	 
 		COMMIT TRANSACTION		
 

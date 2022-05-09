@@ -42,6 +42,7 @@ BEGIN
 		  DECLARE
 		  			@Supplier_ID INT = (SELECT DISTINCT Supplier_ID FROM SUPPLIER_DISTRIBUTOR_MAPPING WHERE 1=1 AND Supplier_ID IN (SELECT Supplier_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID))
 		  
+		  --Table 0
 		  SELECT 
 		  BPO_ID,
 		  Transaction_ID,
@@ -117,34 +118,36 @@ BEGIN
 		  Approval4Name = (SELECT	User_ID 
 									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 									WHERE User_ID = Approved4_By  
-						  )
+						  ),
+		  ISNULL(BPO.[Version],0) AS [Version]
 
-    FROM BLANKET_PURCHASE_ORDER_MASTER BPO
-	INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
-	WHERE BPO_ID = @BPO_ID
+		FROM BLANKET_PURCHASE_ORDER_MASTER BPO
+		INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
+		WHERE BPO_ID = @BPO_ID
 
-	SELECT
-	ROW_NUMBER() OVER(ORDER BY ISIM.Item_ID) AS SNO,
-	BPOID.BPO_Detail_ID,
-	ISIM.Item_ID,
-	Name AS Item_Name,
-	ISIM.Measurement_Type,
-	BPOID.Description,
-	SETT.Expenditure_Type_Name AS Expenditure_Type,
-	CASE WHEN ISIM.Is_Store_Item = 1 THEN 'Stock' ELSE 'Direct' END AS Stock_Item,
-	CASE WHEN ISIM.IsPerishable = 1 THEN 'Yes' ELSE 'No' END AS Is_Perishable,
-	CASE WHEN ISIM.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END AS Is_Serialized,
-	CAST(BPOID.Quantity AS DECIMAL(18,2)) AS Quantity,
-	CAST(BPOID.Unit_Price AS DECIMAL(18,2)) AS Unit_Price,
-	CAST(BPOID.Quantity * BPOID.Unit_Price AS DECIMAL(18,2)) AS Total_Price,
-	BPOID.TAT_Days,
-	CASE WHEN BPOID.Is_Active = 1 THEN 'Yes' ELSE 'No' END AS Is_Active,
-	@SumGrandTotal AS GrandTotal,
-	'UP' AS Flag
-	FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID
-	INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = BPOID.Item_ID
-	INNER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = ISIM.Expenditure_Type_ID
-	WHERE BPO_ID = @BPO_ID
+		--Table 1
+		SELECT
+		ROW_NUMBER() OVER(ORDER BY ISIM.Item_ID) AS SNO,
+		BPOID.BPO_Detail_ID,
+		ISIM.Item_ID,
+		Name AS Item_Name,
+		ISIM.Measurement_Type,
+		BPOID.Description,
+		SETT.Expenditure_Type_Name AS Expenditure_Type,
+		CASE WHEN ISIM.Is_Store_Item = 1 THEN 'Stock' ELSE 'Direct' END AS Stock_Item,
+		CASE WHEN ISIM.IsPerishable = 1 THEN 'Yes' ELSE 'No' END AS Is_Perishable,
+		CASE WHEN ISIM.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END AS Is_Serialized,
+		CAST(BPOID.Quantity AS DECIMAL(18,2)) AS Quantity,
+		CAST(BPOID.Unit_Price AS DECIMAL(18,2)) AS Unit_Price,
+		CAST(BPOID.Quantity * BPOID.Unit_Price AS DECIMAL(18,2)) AS Total_Price,
+		BPOID.TAT_Days,
+		CASE WHEN BPOID.Is_Active = 1 THEN 'Yes' ELSE 'No' END AS Is_Active,
+		@SumGrandTotal AS GrandTotal,
+		'UP' AS Flag
+		FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL BPOID
+		INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = BPOID.Item_ID
+		INNER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = ISIM.Expenditure_Type_ID
+		WHERE BPO_ID = @BPO_ID
 
 --	GROUP BY
 --	ISIM.Item_ID
@@ -164,6 +167,7 @@ BEGIN
 
 	IF @User_Type = 'S'
 	BEGIN
+			--Table 2
 			SELECT
 				ROW_NUMBER() OVER (ORDER BY BPOATT.BPO_Attachment_ID)  AS BPO_Attachment_ID			
 			,	BPOATT.BPO_Attachment_Type_ID
@@ -181,6 +185,7 @@ BEGIN
 	ELSE
 	
 	BEGIN
+			--Table 2
 			SELECT
 				ROW_NUMBER() OVER (ORDER BY BPO_Attachment_ID)  AS BPO_Attachment_ID			
 			,	BPOATT.BPO_Attachment_Type_ID
@@ -193,7 +198,7 @@ BEGIN
 			WHERE 1=1
 			AND BPO_ID = @BPO_ID
 	END
-
+			--Table 3
 			SELECT 
 			BPO_Special_Terms_Detail_ID
 		,	Special_Payment_Terms
@@ -202,6 +207,7 @@ BEGIN
 			FROM BLANKET_PURCHASE_ORDER_SPECIAL_TERMS
 			WHERE BPO_ID = @BPO_ID
 
+			--Table 4
 			SELECT
 			PSAM.User_ID
 		,	ISNULL(SEPM.User_ID,SSM.User_ID) AS [Sent_To]
@@ -216,6 +222,7 @@ BEGIN
 			AND ActivityType_ID <> 18
 			ORDER By Send_Date
 
+			--Table 5
 			SELECT 
 			'Contact Person: ' + Contact_Person AS Contact_Person
 			FROM setup_supplier_master SMM
@@ -223,6 +230,7 @@ BEGIN
 			WHERE 1=1
 			AND BPO_ID = @BPO_ID
 
+			--Table 6
 			SELECT 
 			'Phone: ' + Mobile_No AS Mobile_No
 			FROM setup_supplier_master SMM
@@ -230,6 +238,7 @@ BEGIN
 			WHERE 1=1
 			AND BPO_ID = @BPO_ID
 
+			--Table 7
 			SELECT 
 			'Email: ' + Email AS Email
 			FROM setup_supplier_master SMM
@@ -237,10 +246,12 @@ BEGIN
 			WHERE 1=1
 			AND BPO_ID = @BPO_ID
 
+			--Table 8
 			SELECT ISNULL(@Branch_ID,0) AS Branch_ID
 
 			IF @DistributorAllowed = 1
 			BEGIN
+				--Table 9
 				SELECT 
 				SDM.Distributor_ID
 			,	SSM.Supplier_Name
@@ -250,7 +261,7 @@ BEGIN
 				AND SDM.Supplier_ID IN (@Supplier_ID)
 			END
 
-
+			--Table 10
 			SELECT 
 			BPOM.Transaction_ID
 			
@@ -261,5 +272,27 @@ BEGIN
 			AND BPOM.Parent_BPO_Ref = @Transaction_ID
 			AND BPOM.Is_Active = 1
 			ORDER BY BPOM.Transaction_ID
+
+			--Table 11
+			SELECT 
+			BPOIH.BPO_Detail_ID,
+			ISIM.Item_ID,
+			Name AS Item_Name,
+			ISIM.Measurement_Type,
+			BPOIH.Description,
+			SETT.Expenditure_Type_Name AS Expenditure_Type,
+			CASE WHEN ISIM.Is_Store_Item = 1 THEN 'Stock' ELSE 'Direct' END AS Stock_Item,
+			CASE WHEN ISIM.IsPerishable = 1 THEN 'Yes' ELSE 'No' END AS Is_Perishable,
+			CASE WHEN ISIM.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END AS Is_Serialized,
+			CAST(BPOIH.Quantity AS DECIMAL(18,2)) AS Quantity,
+			CAST(BPOIH.Unit_Price AS DECIMAL(18,2)) AS Unit_Price,
+			CAST(BPOIH.Quantity * BPOIH.Unit_Price AS DECIMAL(18,2)) AS Total_Price,
+			BPOIH.TAT_Days,
+			BPOH.[Version] AS [Version]
+			FROM BLANKET_PURCHASE_ORDER_MASTER_HISTORY BPOH
+			INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL_HISTORY BPOIH ON BPOIH.BPO_History_ID = BPOH.BPO_History_ID
+			INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = BPOIH.Item_ID
+			INNER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = ISIM.Expenditure_Type_ID
+			WHERE BPOH.BPO_ID = @BPO_ID
 
 END

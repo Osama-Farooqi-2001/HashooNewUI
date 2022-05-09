@@ -13,6 +13,7 @@
                     <td colspan="4" class="tdCenter">
                         <asp:Label ID="LblError" runat="server" CssClass="error" Style="color: Red;"></asp:Label>
                         <asp:HiddenField ID="hdnItemID" runat="server" />
+                        <asp:HiddenField ID="hdnSupplierID" runat="server" />
                     </td>
                 </tr>
                 <tr>
@@ -28,19 +29,19 @@
                         <asp:TextBox ID="txtPOID" runat="server"></asp:TextBox>
                         <%--<asp:RequiredFieldValidator ID="rfvPOID" runat="server" ControlToValidate="txtPOID" ErrorMessage="PO ID is required."></asp:RequiredFieldValidator>--%>
                     </td>
-
-                    <td class="tdRight">Item / Article Name</td>
+                    <td class="tdRight">Supplier</td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtItemID" AutoPostBack="true" runat="server"></asp:TextBox>
-                        <asp:AutoCompleteExtender ID="aceItemID" runat="server" ServiceMethod="GetAllItemList"
-                            TargetControlID="txtItemID" CompletionListElementID="Div1" CompletionInterval="0"
+                        <asp:TextBox ID="txtSupplier" AutoPostBack="true" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceSupplier" runat="server" ServiceMethod="GetAllSupplierList"
+                            TargetControlID="txtSupplier" CompletionListElementID="DivSupplier" CompletionInterval="0"
                             EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
                             CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
-                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedItemListID">
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedSupplierListID">
                         </asp:AutoCompleteExtender>
-                        <div id="Div1">
+                        <div id="DivSupplier">
                         </div>
                     </td>
+
                 </tr>
                 <tr>
                     <td class="tdRight">From Date </td>
@@ -55,8 +56,18 @@
                         <asp:DropDownList ID="ddlPendingAction" runat="server">
                         </asp:DropDownList>
                     </td>
-                    <td></td>
-                    <td></td>
+                    <td class="tdRight">Item / Article Name</td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtItemID" AutoPostBack="true" runat="server"></asp:TextBox>
+                        <asp:AutoCompleteExtender ID="aceItemID" runat="server" ServiceMethod="GetAllItemList"
+                            TargetControlID="txtItemID" CompletionListElementID="Div1" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedItemListID">
+                        </asp:AutoCompleteExtender>
+                        <div id="Div1">
+                        </div>
+                    </td>
                 </tr>
                 <tr>
                     <td class="tdRight">To Date </td>
@@ -65,8 +76,17 @@
                         <asp:Image ID="imgToDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
                         <ajaxToolkit:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID="txtToDate" Format="dd/MM/yyyy" PopupButtonID="imgToDate"></ajaxToolkit:CalendarExtender>
                     </td>
-                    <td></td>
-                    <td></td>
+
+                    <td class="tdRight">Group/Category</td>
+                    <td class="tdLeft" colspan="0" valign="middle">
+                        <asp:UpdatePanel ID="Ajaxpanel12" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlRootCategoryID" runat="server">                                    
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                    
                     <td></td>
                     <td></td>
                 </tr>
@@ -97,6 +117,7 @@
                                     target="_parent"><%# DataBinder.Eval(Container.DataItem, "PO_ID")%></a>
                             </ItemTemplate>
                         </asp:TemplateField>
+                        <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
                         <asp:BoundField DataField="PO_Date" HeaderText="PO Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Article_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Items" HeaderText="Item / Article Name"></asp:BoundField>
@@ -144,5 +165,12 @@
             $("#<%=hdnItemID.ClientID%>").val(name[0].trim());
             $("#<%=txtItemID.ClientID%>").val(name[1].trim());
         }
+
+        function SelectedSupplierListID(source, eventArgs) {
+            var name = source._element.value.split(' | ');
+            $("#<%=hdnSupplierID.ClientID%>").val(name[0].trim());
+            $("#<%=txtSupplier.ClientID%>").val(name[1].trim());
+        }
+
     </script>
 </asp:Content>
