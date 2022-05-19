@@ -110,10 +110,23 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             {
                 txtToDate.Text = "";
             }
+
             if (txtItem.Text == "")
             {
-                hdnItems.Value = "";
+                if (string.IsNullOrEmpty(hdnItems.Value))
+                {
+                    ViewState["Items"] = "";
+                }
             }
+
+            else if (!string.IsNullOrEmpty(txtItem.Text))
+            {
+                if (!string.IsNullOrEmpty(hdnItems.Value))
+                {
+                    ViewState["Items"] = (ViewState["Items"] + string.Concat(",", hdnItems.Value));
+                }
+            }
+      
             if (txtSentTo.Text == "")
             {
                 hdnSentTo.Value = "";
@@ -138,7 +151,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             if ((this.txtFromDate.Text.Trim() != String.Empty))
             {
                 try
-                {                    
+                {
                     sDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
                 }
                 catch (Exception ex)
@@ -156,7 +169,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             if ((this.txtToDate.Text.Trim() != String.Empty))
             {
                 try
-                {                    
+                {
                     eDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).ToString();
                 }
                 catch (Exception ex)
@@ -173,7 +186,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value);
+            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value);
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -203,7 +216,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
                 setPages();
 
                 Session["GVTransaction"] = rst.ResultSet.Tables[0];
-                
+
                 if (this.ChkShowArticles.Checked)
                 {
                     this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = true;
@@ -344,6 +357,12 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             {
                 Response.Redirect("../default.aspx", true);
             }
+
+            ViewState["startRowIndex"] = 0;
+            ViewState["currentPageNumber"] = 0;
+
+            ViewState["Items"] = string.Empty;
+
             LoadStartUpData();
         }
     }
@@ -504,6 +523,55 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         Result rst = CBO.GetCrrBranchPerparedBy(Convert.ToInt32(ddlProperty.SelectedValue), 2);
         cblPrepared.DataSource = rst.ResultSet.Tables[0];
         cblPrepared.DataBind();
+    }
+
+    #endregion
+
+    #region PopUp
+
+    protected void btnPopup_Click(object sender, EventArgs e)
+    {
+        Result rst = CBO.ItemPopupPO(ViewState["Items"].ToString(), SOListID, Convert.ToInt32(ViewState["startRowIndexPopup"]), Convert.ToInt32(ddlProperty.SelectedValue));
+        if ((bool)rst.IsSuccessful)
+        {
+            txtItem.Text = string.Empty;
+            hdnItems.Value = string.Empty;
+            txtItem.Enabled = false;
+
+            MultiItemsPopup.DataSource = rst.ResultSet.Tables[0];
+            MultiItemsPopup.DataBind();
+
+            HttpContext.Current.Session["Items_Popup"] = rst.ResultSet.Tables[0];
+
+            mp1.Show();
+        }
+    }
+
+    protected void btnPopupSearch_Click(object sender, EventArgs e)
+    {
+        Result rst = CBO.ItemPopupSearchPO(hdnItemPopupSearch.Value);
+        if ((bool)rst.IsSuccessful)
+        {
+            MultiItemsPopup.DataSource = rst.ResultSet.Tables[0];
+            MultiItemsPopup.DataBind();
+            mp1.Show();
+        }
+    }
+
+    protected void AddnClose_Click(object sender, EventArgs e)
+    {
+        if (string.IsNullOrEmpty(txtItemsID.Text))
+        {
+            lblerror2.Text = "Please select any item to continue.";
+            mp1.Show();
+        }
+
+        if (!string.IsNullOrEmpty(txtItemsID.Text))
+        {
+            ViewState["Items"] = txtItemsID.Text;
+            txtItem.Text = txtItemsID.Text;
+            ChkShowArticles.Checked = true;
+        }
     }
 
     #endregion
@@ -783,5 +851,5 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
     }
 
     #endregion
-    
+
 }

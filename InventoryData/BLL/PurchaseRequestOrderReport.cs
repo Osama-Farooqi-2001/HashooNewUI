@@ -44,7 +44,17 @@ namespace InventoryData.BLL
             return ACDO.ItemPopup(Item_ID, Form_ID, Row_Index, Property_ID);
         }
 
+        public Result ItemPopupPO(string Item_ID, int Form_ID, int Row_Index, int Property_ID)
+        {
+            return ACDO.ItemPopupPO(Item_ID, Form_ID, Row_Index, Property_ID);
+        }
+
         public Result ItemPopupSearch(string Item_ID)
+        {
+            return ACDO.ItemPopupSearch(Item_ID);
+        }
+
+        public Result ItemPopupSearchPO(string Item_ID)
         {
             return ACDO.ItemPopupSearch(Item_ID);
         }

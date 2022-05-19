@@ -121,10 +121,15 @@
                         <asp:BoundField DataField="PO_Date" HeaderText="PO Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Article_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Items" HeaderText="Item / Article Name"></asp:BoundField>
-                        <asp:BoundField DataField="POqty" HeaderText="PO Quantity" DataFormatString="{0:N2}"></asp:BoundField>
-                        <asp:BoundField DataField="Receivingqty" HeaderText="Received Quantity" DataFormatString="{0:N2}"></asp:BoundField>
-                        <asp:BoundField DataField="PO_BalanaceQty" HeaderText="PO Balance Quantity" DataFormatString="{0:N2}"></asp:BoundField>
                         <asp:BoundField DataField="UoM" HeaderText="UoM"></asp:BoundField>
+                        <asp:BoundField DataField="Full_Name" HeaderText="Received By"></asp:BoundField>
+                        <asp:BoundField DataField="POqty" HeaderText="PO Quantity" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="Delivery_Date" HeaderText="Delivery Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="ReceivingQty" HeaderText="Received Quantity" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="PurchaseReturnQty" HeaderText="Purchase Return Quantity" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="Total_Receivingqty" HeaderText="Total Received Quantity" DataFormatString="{0:N2}"></asp:BoundField>
+                        <asp:BoundField DataField="Receipt_Date" HeaderText="Receiving Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="PO_BalanaceQty" HeaderText="PO Balance Quantity" DataFormatString="{0:N2}"></asp:BoundField>                        
                         <asp:BoundField DataField="Pending Action" HeaderText="Pending Action"></asp:BoundField>
                     </Columns>
                     <EmptyDataRowStyle CssClass="emptyrow" />

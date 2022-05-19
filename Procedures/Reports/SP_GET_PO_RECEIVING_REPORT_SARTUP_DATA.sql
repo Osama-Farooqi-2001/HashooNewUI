@@ -64,4 +64,8 @@ AS
 			WHERE 1=1
 			AND POM.Status_ID = 1
 			ORDER BY SSM.Supplier_Name
+
+			SELECT FORMAT(MAX(Start_Date),'dd/MM/yyyy') AS Fiscal_Start_Date, FORMAT(MAX(End_Date),'dd/MM/yyy') AS Fiscal_End_Date 
+			FROM SETUP_FINANCIAL_YEAR_MASTER
+			WHERE IsActive = 1
 	END

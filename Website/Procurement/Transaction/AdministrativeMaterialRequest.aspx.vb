@@ -1765,10 +1765,32 @@ Partial Class AdministrativeMaterialRequest
                         Return
                     End If
 
+                    If CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows.Count = 0 Then
+                        lblerror.Text = "Please calculate value before save."
+                        Return
+                    End If
+
                     If CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString) Then
                         lblerror.Text = "Please add an item to continue."
                         Return
                     End If
+
+                    If CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_Description").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_Description").ToString) Then
+                        lblerror.Text = "Please add Description / Specifications to continue."
+                        Return
+                    End If
+
+                    For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
+
+                        Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
+                        Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
+
+                        If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
+                            lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
+                            Return
+                        End If
+
+                    Next
 
                     If (chkIsClosed.Checked = False) Then
                         For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
@@ -1790,6 +1812,8 @@ Partial Class AdministrativeMaterialRequest
                             Return
                         End If
                     End If
+
+                    lblCommentValidatorSign.Text = String.Empty
 
                     If (chkIsClosed.Checked = True) Then '' Closed PR Working If Procurment Department user PR want to Close''
 
@@ -2022,6 +2046,19 @@ Partial Class AdministrativeMaterialRequest
                 Return
             End If
 
+
+            For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
+
+                Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
+                Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
+
+                If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
+                    lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
+                    Return
+                End If
+
+            Next
+
             If (tQuantityAdd.Text.Trim <> 0) Then
                 lblerror.Text = ""
 
@@ -2121,16 +2158,16 @@ Partial Class AdministrativeMaterialRequest
 
         For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
 
-            Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
-            Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
+            'Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
+            'Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
             If rst1.ResultSet.Tables(0).Rows(Convert.ToInt16(gvrItemCost.DataItemIndex))(6) = "Non-Budgeted" Then
                 gvrItemCost.Cells(22).ForeColor = System.Drawing.Color.Red
             End If
 
-            If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
-                lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
-                Return
-            End If
+            'If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
+            '    lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
+            '    Return
+            'End If
 
         Next
 
