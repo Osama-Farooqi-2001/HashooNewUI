@@ -34,15 +34,22 @@ CREATE PROCEDURE [dbo].[SP_GET_VALIDITEMS]
 	,	@EffectiveDate DATETIME
 	,	@Branch_Id NVARCHAR(MAX)
 	,	@Supplier_ID BIGINT
+	,	@BPO_ID	INT
 
 )
  
 AS 
 
-	DECLARE @BranchesList Table
+	DECLARE @BranchesList TABLE
 	(
-			 iSNo               int IDENTITY(1,1)
+			 iSNo               INT IDENTITY(1,1)
 		,    iBranchesName		NVARCHAR(MAX)
+	)
+
+	DECLARE @ItemList TABLE
+	(
+			 iSNo               INT IDENTITY(1,1)
+		,    iItemID			NVARCHAR(MAX)
 	)
 
 	BEGIN
@@ -56,17 +63,26 @@ AS
         WHERE LEN (STRING) > 0
             OPTION (MAXRECURSION 0)    
 
+		INSERT INTO @ItemList
+            (
+            iItemID
+            )
+        SELECT string 
+            FROM Value_Split(@ItemID, ',')
+        WHERE LEN (STRING) > 0
+            OPTION (MAXRECURSION 0)  
+
 	END
 
   
-     SELECT *
+     SELECT CM.Catalog_ID
 	 FROM SETUP_CATALOG_MASTER CM
 	 INNER JOIN SETUP_CATALOG_ITEM_DETAIL cmd ON CM.Catalog_ID = cmd.Catalog_ID AND CM.Is_Active = 1
 	 INNER JOIN SETUP_CATALOGUE_BRANCH_MAPPING BM ON CM.Catalog_ID = BM.Catalogue_ID
 	 WHERE 1=1
 	 --AND (Effective_Date between @EffectiveDate and @VALIDITYDATE OR Validity_Date between @VALIDITYDATE AND @EffectiveDate)
 	 AND (Effective_Date BETWEEN @EffectiveDate and @VALIDITYDATE OR Validity_Date between @EffectiveDate AND @VALIDITYDATE)
-	 AND cmd.Item_ID = @ItemID	 
+	 AND cmd.Item_ID IN (SELECT iItemID FROM @ItemList)
 	 AND CM.Supplier_ID = @Supplier_ID 
 	 AND CMD.ItemIsActive =1
 	 AND BM.Branch_ID IN (SELECT sbm.Branch_ID FROM @BranchesList bl

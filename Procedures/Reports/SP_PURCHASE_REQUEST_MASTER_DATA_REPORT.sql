@@ -75,7 +75,7 @@ AND Form_Id = 330
 		DECLARE @ItemsList Table
 				(
 						 iSNo               INT IDENTITY(1,1)
-					,    iItemID            NVARCHAR(250)
+					,    iItemID            NVARCHAR(MAX)
 				)
 
 		BEGIN

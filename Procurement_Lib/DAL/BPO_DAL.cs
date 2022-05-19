@@ -1076,6 +1076,24 @@ namespace Procurement_Lib.DAL
             }
         }
 
+        public Result SupplierApprovalRevision(int BPO_ID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@BPO_ID", SqlDbType.BigInt).Value = BPO_ID;
+                rst = objDataBase.ExecuteScalar("SP_BPO_SUPPLIER_APPROVAL_REVISION", objCommand, true);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
         public Result SupplierApprovalCheck(int BPO_ID)
         {
             Result rst = new Result();

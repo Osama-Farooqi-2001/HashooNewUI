@@ -62,11 +62,15 @@ DECLARE
                  ;WITH GetReceivingData AS (
 											SELECT 
 											SUM(rd.Quantity + ISNULL(Tolerance_Quantity,0.00) - ISNULL(rd.Rejected_Qty,0.00)) AS Rec_Quantity,Item_ID
-										,	PO_Item_Detail_ID										
+										,	PO_Item_Detail_ID
+										,	EPM.First_Name + ' ' + ISNULL(NULLIF(EPM.Middle_Name, '') + ' ', '') + '' + EPM.Last_Name AS Full_Name
+										,	RM.Receipt_Date
+										,	RM.Transaction_ID
 										    FROM RECEIPT_MASTER rm 
 										    INNER JOIN RECEIPT_DETAIL rd ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
 											INNER jOIN RECEIPT_SOURCE_DETAIL rsd on rsd.Receipt_Master_ID=  rm.Receipt_Master_ID
-											inner join PURCHASE_ORDER_MASTER pom on pom.Purchase_Order_ID = rsd.PO_ID
+											INNER JOIN PURCHASE_ORDER_MASTER pom on pom.Purchase_Order_ID = rsd.PO_ID
+											INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON EPM.Employee_ID = RM.Make_ID
 											WHERE 1=1
 											AND rm.Is_Active=  1											
 											AND rm.Branch_ID = @Property
@@ -74,13 +78,18 @@ DECLARE
 											AND (POM.Transaction_ID LIKE '%' + @POID + '%' OR @POID = '-1')
 											GROUP BY 
 											Item_ID
-										,	PO_Item_Detail_ID										
+										,	PO_Item_Detail_ID
+										,	EPM.First_Name
+										,	EPM.Middle_Name
+										,	EPM.Last_Name			
+										,	RM.Receipt_Date
+										,	RM.Transaction_ID
 										   )
 
-					, GetCategoryData AS(	 SELECT Category_ID
-											FROM SETUP_CATEGORY_MASTER
-											WHERE 1=1
-											 AND category_ID IN	(SELECT Category_ID
+					, GetCategoryData AS(		SELECT Category_ID
+												FROM SETUP_CATEGORY_MASTER
+												WHERE 1=1
+												AND category_ID IN	(SELECT Category_ID
 																FROM SETUP_CATEGORY_MASTER
 																WHERE 1=1
 																AND Root_Category_ID IN (	SELECT Category_ID
@@ -140,18 +149,23 @@ DECLARE
 								,	ISIM.Item_ID AS Article_ID
 								,	ISIM.Name AS Items
 								,	POID.Quantity AS POqty
-								,	ISNULL(grd.Rec_Quantity, 0.00) - ISNULL(PRD.PurchaseReturnQty,0.00) AS  Receivingqty
+								,	ISNULL(grd.Rec_Quantity, 0.00) AS ReceivingQty
+								,	ISNULL(PRD.PurchaseReturnQty,0.00) PurchaseReturnQty
+								,	ISNULL(grd.Rec_Quantity, 0.00) - ISNULL(PRD.PurchaseReturnQty,0.00) AS Total_Receivingqty
 								,	POID.Quantity - (ISNULL(grd.Rec_Quantity, 0.00) - ISNULL(PRD.PurchaseReturnQty,0.00)) AS PO_BalanaceQty
 								,	ISIM.Measurement_Type AS UoM
 								,	AMRR.Reason_Name AS [Pending Action]
 								,	PSAM.System_Activity_ID
 								,	SSM.Supplier_Name
-									 FROM
+								,	POM.Delivery_Date
+								,	grd.Full_Name
+								,	grd.Receipt_Date
+									FROM
 									PURCHASE_ORDER_MASTER POM
 									INNER JOIN PURCHASE_ORDER_ITEM_DETAIL POID ON POID.Purchase_Order_ID = POM.Purchase_Order_ID
 									INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = POID.Item_ID
 									LEFT JOIN GetReceivingData grd ON grd.Item_ID=  poid.Item_ID and poid.PO_Item_Detail_ID = grd.PO_Item_Detail_ID
-									LEFT JOIN GETPRDATA PRD ON PRD.Item_ID = ISIM.Item_ID
+									LEFT JOIN GETPRDATA PRD ON PRD.Item_ID = ISIM.Item_ID AND PRD.Receipt_Transaction_ID = GRD.Transaction_ID
 									INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = POM.Branch_ID
 									INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM ON PSAM.Transaction_ID = POM.Purchase_Order_ID
 									INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
@@ -194,13 +208,18 @@ DECLARE
 				Article_ID,
 				Items,
 				POqty,
-				Receivingqty,
+				Delivery_Date,
+				ReceivingQty,
+				PurchaseReturnQty,
+				Total_Receivingqty,
 				PO_BalanaceQty,
 				UoM,
 				[Pending Action],
 				gd.Count,
 				gd.PageSize,
-				Supplier_Name
+				Supplier_Name,
+				Full_Name,
+				Receipt_Date
 				FROM DATA dd 
 				
 				INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID

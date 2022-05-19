@@ -332,12 +332,14 @@ Partial Class PurchaseOrder
 
     End Sub
     Private Sub GenerateEmailPDF(ByVal Transaction_ID As String)
+
+        'Dim fPath = "D:\Abc.txt"
+        'Dim afile As New IO.StreamWriter(fPath, True)
         Dim rst As Result
         Dim FooterText = "", Logo1 = "", Logo2 As String = ""
         Try
-
             Dim reportPath As String
-            reportPath = Server.MapPath("~/Procurement/Reports/PurchaseOrderReport3.rpt")
+            reportPath = Server.MapPath("~/Procurement/Reports/POReport.rpt")
             'End If
             rptDocument = New ReportDocument()
             rptDocument.Load(reportPath)
@@ -361,7 +363,7 @@ Partial Class PurchaseOrder
                 rst.ResultSet.Tables(3).TableName = "SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT"
                 rst.ResultSet.Tables(4).TableName = "SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT"
                 rst.ResultSet.Tables(5).TableName = "SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT"
-
+                rst.ResultSet.Tables(6).TableName = "SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT"
                 rptDocument.SetDataSource(rst.ResultSet)
 
                 Dim CrExportOptions As ExportOptions
@@ -378,7 +380,7 @@ Partial Class PurchaseOrder
                 'CrDiskFileDestinationOptions.DiskFileName = Server.MapPath("~/Procurement/PuchaseOrderPdfReport/" + FileName + TransactionID + ".pdf")
                 If Directory.Exists(path) Then
 
-                    CrDiskFileDestinationOptions.DiskFileName = (path + FileName + TransactionID + ".pdf")
+                    CrDiskFileDestinationOptions.DiskFileName = (path + FileName + Transaction_ID + ".pdf")
 
                     CrExportOptions = rptDocument.ExportOptions
 
@@ -393,9 +395,9 @@ Partial Class PurchaseOrder
                         .FormatOptions = CrFormatTypeOptions
 
                     End With
-
+                    'afile.WriteLine("Start Export")
                     rptDocument.Export()
-
+                    'afile.WriteLine("END Export")
                 End If
 
                 Me.lblerror.Text = ""
@@ -409,6 +411,11 @@ Partial Class PurchaseOrder
             End If
 
         Catch ex As Exception
+            'afile.WriteLine(ex.InnerException)
+            'afile.WriteLine(ex.Message)
+            'afile.WriteLine(ex.ToString)
+            'afile.Close()
+
             Me.lblerror.Text = ex.ToString
             Me.rptDocument.Close()
             Me.rptDocument.Dispose()
@@ -1895,7 +1902,7 @@ Partial Class PurchaseOrder
                                     Else
                                         rst = Me.POBO.UpdateClosedPR(AppUtility.GetEmployeeID, ViewState("POID"))
 
-                                        ''GenerateEmailPDF(txtTransactionID.Text.Trim())
+                                        GenerateEmailPDF(txtTransactionID.Text.Trim())
 
                                         If rdbListedItems1.Checked = True Then
 
@@ -1915,17 +1922,17 @@ Partial Class PurchaseOrder
                                         End If
 
                                         Dim companyid As String = UserProfileInfo.GetProfile.CompanyID.ToString
-                                        'Dim path = Server.MapPath("~/Procurement/PurchaseOrderPdfReport/")
+                                        Dim path = Server.MapPath("~/Procurement/PurchaseOrderPdfReport/")
 
-                                        'Dim path = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
-                                        'path += IIf(companyid = 1, "PSL/PurchaseOrderPdfReport/", "HHL/PurchaseOrderPdfReport/")
+                                        Dim path1 = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
+                                        path1 += IIf(companyid = 1, "PSL/PurchaseOrderPdfReport/", "HHL/PurchaseOrderPdfReport/")
 
-                                        'Dim directory As New DirectoryInfo(path)
-                                        'For Each file As FileInfo In directory.GetFiles()
-                                        '    If file.Extension.ToLower().Equals(".pdf") Then
-                                        '        file.Delete()
-                                        '    End If
-                                        'Next
+                                        Dim directory As New DirectoryInfo(path)
+                                        For Each file As FileInfo In directory.GetFiles()
+                                            If file.Extension.ToLower().Equals(".pdf") Then
+                                                file.Delete()
+                                            End If
+                                        Next
 
                                     End If
                                 ElseIf Session("UserType") = "S" And Request.QueryString("SentTo") = User.Identity.Name Then

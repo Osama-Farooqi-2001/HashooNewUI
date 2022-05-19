@@ -786,6 +786,11 @@ namespace Procurement_Lib.BAL
             return ACDO.SupplierApproval(BPO_ID);
         }
 
+        public Result SupplierApprovalRevision(int BPO_ID)
+        {
+            return ACDO.SupplierApprovalRevision(BPO_ID);
+        }
+
         public Result SupplierApprovalCheck(int BPO_ID)
         {
             return ACDO.SupplierApprovalCheck(BPO_ID);

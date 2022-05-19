@@ -424,15 +424,15 @@ public class EmailFormating
                 //mailMessage.CC.Add(new MailAddress(CcEmail));
             }
 
-            //if (!String.IsNullOrEmpty(PO_Transaction_ID.Trim()))
-            //{
-            //    string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
-            //    int companyid = Convert.ToInt32(UserProfileInfo.GetProfile.CompanyID.ToString());
-            //    path += (companyid == 1 ? "PSL/PurchaseOrderPdfReport/" : "HHL/PurchaseOrderPdfReport/");
+            if (!String.IsNullOrEmpty(PO_Transaction_ID.Trim()))
+            {
+                string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
+                int companyid = Convert.ToInt32(UserProfileInfo.GetProfile.CompanyID.ToString());
+                path += (companyid == 1 ? "PSL/PurchaseOrderPdfReport/" : "HHL/PurchaseOrderPdfReport/");
 
-            //    Byte[] bytes = File.ReadAllBytes((path + "P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
-            //    mailMessage.Attachments.Add(new Attachment(new MemoryStream(bytes), "P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
-            //}
+                Byte[] bytes = File.ReadAllBytes((path + "P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
+                mailMessage.Attachments.Add(new Attachment(new MemoryStream(bytes), "P2P_PO_" + PO_Transaction_ID.ToString().Trim() + ".pdf"));
+            }
 
             SmtpClient smtp = new SmtpClient();
             smtp.Host = ConfigurationManager.AppSettings["Host"];
@@ -470,15 +470,15 @@ public class EmailFormating
                 //mailMessage.CC.Add(new MailAddress(CcEmail));
             }
 
-            //if (!String.IsNullOrEmpty(MC_Transaction_ID.Trim()))
-            //{
-            //    string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
-            //    int companyid = Convert.ToInt32(UserProfileInfo.GetProfile.CompanyID.ToString());
-            //    path += (companyid == 1 ? "PSL/MasterCataloguePDFReport/" : "HHL/MasterCataloguePDFReport/");
+            if (!String.IsNullOrEmpty(MC_Transaction_ID.Trim()))
+            {
+                string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
+                int companyid = Convert.ToInt32(UserProfileInfo.GetProfile.CompanyID.ToString());
+                path += (companyid == 1 ? "PSL/MasterCataloguePDFReport/" : "HHL/MasterCataloguePDFReport/");
 
-            //    Byte[] bytes = File.ReadAllBytes((path + "P2P_MC_" + MC_Transaction_ID.ToString().Trim() + ".pdf"));
-            //    mailMessage.Attachments.Add(new Attachment(new MemoryStream(bytes), "P2P_MC_" + MC_Transaction_ID.ToString().Trim() + ".pdf"));
-            //}
+                Byte[] bytes = File.ReadAllBytes((path + "P2P_MC_" + MC_Transaction_ID.ToString().Trim() + ".pdf"));
+                mailMessage.Attachments.Add(new Attachment(new MemoryStream(bytes), "P2P_MC_" + MC_Transaction_ID.ToString().Trim() + ".pdf"));
+            }
 
             SmtpClient smtp = new SmtpClient();
             smtp.Host = ConfigurationManager.AppSettings["Host"];

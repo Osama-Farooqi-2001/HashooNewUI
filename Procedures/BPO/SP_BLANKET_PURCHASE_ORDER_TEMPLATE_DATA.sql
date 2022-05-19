@@ -49,7 +49,8 @@ BEGIN
 	,	0.00 AS Total_Price
 	,	'' AS TAT_Days
 	,	'Yes' AS Is_Active
-		
+	,	'UP' AS Flag
+
 		FROM 
 
 		inventory_setup_item_master ISM

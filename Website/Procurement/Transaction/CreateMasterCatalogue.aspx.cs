@@ -597,6 +597,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 EffectiveDate.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Effective_Date"]);
                 ValidityTextBox.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Validity_Date"]);
                 txtRfqDate.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["RFQ_Date"]);
+                lbtCountofItems.Text = rst.ResultSet.Tables[1].Rows[0]["ItemsCount"].ToString();
 
                 if ((rst.ResultSet.Tables[0].Rows[0]["Created_By"].ToString() != ""))
                 {
@@ -1458,7 +1459,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         try
         {
             string reportPath;
-            reportPath = Server.MapPath("~/Procurement/Reports/MCPrint.rpt");
+            reportPath = Server.MapPath("~/Procurement/Reports/MCExportPDF.rpt");
             // End If
             rptDocument = new ReportDocument();
             rptDocument.Load(reportPath);
@@ -1504,14 +1505,6 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     withBlock.ExportFormatType = ExportFormatType.PortableDocFormat;
                     withBlock.DestinationOptions = CrDiskFileDestinationOptions;
                     withBlock.FormatOptions = CrFormatTypeOptions;
-
-                    //using (CrExportOptions)
-                    //{
-                    //    ExportFormatType.PortableDocFormat.DestinationOptions = CrFormatTypeOptions;
-                    //    ExportDestinationType.DiskFile.ExportFormatType = CrFormatTypeOptions;
-                    //    CrExportOptions.ExportDestinationType = CrFormatTypeOptions;
-                    //}
-
                     rptDocument.Export();
                 }
 
@@ -2343,6 +2336,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
                         dtItems.Columns.Remove("GrandTotal");
                         dtItems.Columns.Remove("Flag");
+                        dtItems.Columns.Remove("ItemsCount");
 
                         Result rstUpdate = CBO.UpdateRecord(dtItems, (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
 
@@ -2408,6 +2402,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
                                 dtItems.Columns.Remove("GrandTotal");
                                 dtItems.Columns.Remove("Flag");
+                                dtItems.Columns.Remove("ItemsCount");
 
                                 Result rstUpdate = CBO.UpdateRecord(dtItems, (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
 
@@ -2432,23 +2427,23 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 {
                                     Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(rstUpdate.Identity), FormID, Activity_Type_ID, Sent_To, txtSendingReasonEdit.Text, "S", RoutingReason);
 
-                                    //GenerateEmailPDF(txtBPOID.Text.Trim());
+                                    GenerateEmailPDF(txtBPOID.Text.Trim());
 
-                                    //PendingActionEmail = "Master Catalogue Accepted";
+                                    PendingActionEmail = "Master Catalogue Accepted";
                                     sendSupplierWithMCAttachmentMail(txtBPOID.Text, SenttoSupplier, Convert.ToBoolean(islastApproval.ResultSet.Tables[0].Rows[0][0]));
 
-                                    //int companyid = Convert.ToInt32(UserProfileInfo.GetProfile.CompanyID.ToString());
-                                    //string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
-                                    //path = (path + ((companyid == 1) ? "PSL/MasterCataloguePDFReport/" : "HHL/MasterCataloguePDFReport/"));
-                                    
-                                    //DirectoryInfo directory = new DirectoryInfo(path);
-                                    //foreach (FileInfo file in directory.GetFiles())
-                                    //{
-                                    //    if (file.Extension.ToLower().Equals(".pdf"))
-                                    //    {
-                                    //        file.Delete();
-                                    //    }
-                                    //}
+                                    int companyid = Convert.ToInt32(UserProfileInfo.GetProfile.CompanyID.ToString());
+                                    string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
+                                    path = (path + ((companyid == 1) ? "PSL/MasterCataloguePDFReport/" : "HHL/MasterCataloguePDFReport/"));
+
+                                    DirectoryInfo directory = new DirectoryInfo(path);
+                                    foreach (FileInfo file in directory.GetFiles())
+                                    {
+                                        if (file.Extension.ToLower().Equals(".pdf"))
+                                        {
+                                            file.Delete();
+                                        }
+                                    }
 
                                     //Supplier Auto Approval & Email Process
                                     //SupplierAutoApproval();
@@ -2613,6 +2608,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 var PendingPrice = bltotalprice.Text == "" ? "0" : bltotalprice.Text;
                 var totalvalue = Convert.ToDecimal(PendingPrice) + Convert.ToDecimal(lblCalculate.Text);
                 bltotalprice.Text = totalvalue.ToString();
+                var noofitem = Convert.ToInt32(lbtCountofItems.Text);
+                noofitem = noofitem + 1;
+                lbtCountofItems.Text = noofitem.ToString();
             }
         }
     }
@@ -2633,6 +2631,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         var DeletedTotal = hdnPreviousTotalVal.Value == string.Empty ? "0" : hdnPreviousTotalVal.Value;
         var totalvalue = Convert.ToDecimal(PendingPrice) - Convert.ToDecimal(DeletedTotal);
         bltotalprice.Text = totalvalue.ToString();
+
+        var noofitem = Convert.ToInt32(lbtCountofItems.Text);
+        noofitem = noofitem - 1;
+        lbtCountofItems.Text = noofitem.ToString();
 
         Session[txtBPOID.Text.Trim() + "BPOItemDetailGrid"] = dt;
         this.LoadCatalogItemDetail(dt);
@@ -2962,24 +2964,50 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + " has already been approved.\'); window.location.href=\'../../default4.aspx\'")), true);
                 return;
             }
-            Result rstSupplierApproval = CBO.SupplierApproval(Convert.ToInt32(ViewState["QueryString"]));
-            if ((bool)rstSupplierApproval.IsSuccessful)
-            {
-                txtSendTo.Text = ddlPreparedBy.SelectedValue;
-                RoutingReason = 25;
-                PendingActionEmail = "Master Catalogue Accepted";
-                Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(ViewState["QueryString"]), FormID, Activity_Type_ID, Convert.ToInt32(ddlSupplier.SelectedValue), txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
-                if (chkbx_Distributor.Checked)
-                {
-                    sendMail(txtBPOID.Text, DistributorAllowance, true);
-                }
-                else
-                {
-                    sendMail(txtBPOID.Text, AcceptedFromSupplier, true);
-                }
+            //if (txtVersion.Text != "0" && txtVersion.Text.Trim() != string.Empty)
+            //{
+            //    Result rstVersionApproval = CBO.SupplierApprovalRevision(Convert.ToInt32(ViewState["QueryString"]));
 
-                ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been approved.\'); window.location.href=\'../../default4.aspx\'"))), true);
-            }
+            //    if ((bool)rstVersionApproval.IsSuccessful)
+            //    {
+            //        txtSendTo.Text = ddlPreparedBy.SelectedValue;
+            //        RoutingReason = 25;
+            //        PendingActionEmail = "Master Catalogue Accepted";
+            //        Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(ViewState["QueryString"]), FormID, Activity_Type_ID, Convert.ToInt32(ddlSupplier.SelectedValue), txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
+            //        if (chkbx_Distributor.Checked)
+            //        {
+            //            sendMail(txtBPOID.Text, DistributorAllowance, true);
+            //        }
+            //        else
+            //        {
+            //            sendMail(txtBPOID.Text, AcceptedFromSupplier, true);
+            //        }
+
+            //        ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been approved.\'); window.location.href=\'../../default4.aspx\'"))), true);
+            //    }
+            //}
+            //else
+            //{
+                Result rstSupplierApproval = CBO.SupplierApproval(Convert.ToInt32(ViewState["QueryString"]));
+                if ((bool)rstSupplierApproval.IsSuccessful)
+                {
+                    txtSendTo.Text = ddlPreparedBy.SelectedValue;
+                    RoutingReason = 25;
+                    PendingActionEmail = "Master Catalogue Accepted";
+                    Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(ViewState["QueryString"]), FormID, Activity_Type_ID, Convert.ToInt32(ddlSupplier.SelectedValue), txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
+                    if (chkbx_Distributor.Checked)
+                    {
+                        sendMail(txtBPOID.Text, DistributorAllowance, true);
+                    }
+                    else
+                    {
+                        sendMail(txtBPOID.Text, AcceptedFromSupplier, true);
+                    }
+
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been approved.\'); window.location.href=\'../../default4.aspx\'"))), true);
+                }
+            //}
+            
         }
         else if (button.Text == "Disapprove")
         {
@@ -3252,6 +3280,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
                     dtRemoveGrandTotal.Columns.Remove("GrandTotal");
                     dtRemoveGrandTotal.Columns.Remove("Flag");
+                    dtRemoveGrandTotal.Columns.Remove("ItemsCount");
 
                     Result rstUpdateVersion = CBO.UpdateRecordVersion(dtRemoveGrandTotal, (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
 
@@ -3409,7 +3438,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     DataRow dr = dt.Rows[i];
                     if (dr["Total_Price"].ToString() != "0.00" || dr["Total_Price"].ToString() != "0" || dr["Total_Price"].ToString() != string.Empty)
                         dr["Total_Price"] = "0.00";
-                    bltotalprice.Text = "0.00";
+                    bltotalprice.Text = "0.00";                    
                 }
                 dt.AcceptChanges();
             }
@@ -3489,18 +3518,16 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     var PendingPrice = bltotalprice.Text == "" ? "0" : bltotalprice.Text;
                     var totalvalue = Convert.ToDecimal(PendingPrice) + Convert.ToDecimal(lblCalculate.Text);
                     bltotalprice.Text = totalvalue.ToString();
+                    var Count = dtCount + 1;
+                    lbtCountofItems.Text = Count.ToString();
                 }
 
                 if (dtItemDetails.Rows[dtCount][10].ToString().Trim() != "0" && dtItemDetails.Rows[dtCount][10].ToString().Trim() != string.Empty)
-                {
-                    
-
+                {                   
                     if (!Convert.ToString(ViewState["ITEMID"].ToString().Trim()).Trim().Contains(Convert.ToString(dtItemDetails.Rows[dtCount][2]).Trim()))
                     {
                         ViewState["ITEMID"] = (ViewState["ITEMID"] + string.Concat(",", dtItemDetails.Rows[dtCount][2]));
                     }
-
-                  
                 }
             }
 
@@ -3572,7 +3599,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             }
 
             DataTable DetailTable = (DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")];
-            DetailTable.Columns.Remove("Flag");
+            //DetailTable.Columns.Remove("Flag");
 
             Result CheckItemsStoreValidation = CBO.GetBulkUploadStoreValidations(Convert.ToInt32(ddlOverGroupCategory.SelectedValue), DetailTable);
             if ((bool)CheckItemsStoreValidation.IsSuccessful)
