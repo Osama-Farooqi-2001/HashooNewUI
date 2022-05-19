@@ -18,7 +18,7 @@ Where Transaction_ID=@Transaction_ID
 
 BEGIN
 	
-	SELECT PO_ID,Special_Terms 
+	SELECT PO_ID Purchase_Order_ID,Special_Terms 
 	FROM PURCHASE_ORDER_SPECIAL_TERMS
 	WHERE PO_ID = @Purchase_Order_ID
 	

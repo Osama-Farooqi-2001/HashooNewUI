@@ -16,7 +16,7 @@ Copyright (C) Microsoft Corporation. All rights reserved.
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProductVersion>10.0.30319</ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{5cae4a2f-18db-4a51-aec0-f3015a7c94ee}</ProjectGuid>
+    <ProjectGuid>{bc16da41-676b-42a6-8fe6-c243580852c0}</ProjectGuid>
     <SourceWebPhysicalPath>$(MSBuildThisFileDirectory)</SourceWebPhysicalPath>
     <SourceWebVirtualPath>/Website</SourceWebVirtualPath>
     <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
@@ -49,7 +49,6 @@ Copyright (C) Microsoft Corporation. All rights reserved.
     <ProjectReference Include="..\Financial_Integration\Financial_Integration.csproj">
       <Project>{511A7544-D48A-4953-8DEA-14502887B890}</Project>
       <Name>Financial_Integration</Name>
-    </ProjectReference>
     </ProjectReference>
     <ProjectReference Include="..\HumanResource\HumanResourceBOL\HumanResourceBOL.vbproj">
       <Project>{A512B5F9-7A13-4844-8AC3-A3336373788D}</Project>

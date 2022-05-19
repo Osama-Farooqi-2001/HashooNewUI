@@ -57,8 +57,7 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-412MNA6\SQLSERVER2016;Initial Catalog=PSL;User ID=sa;Password"& _ 
-            "=123")>  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=TF\TEJARIP2P;Initial Catalog=PSL;User ID=sa;Password=123")>  _
         Public ReadOnly Property ERPConnectionString() As String
             Get
                 Return CType(Me("ERPConnectionString"),String)
@@ -68,19 +67,7 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-412MNA6\SQLSERVER2016;Initial Catalog=PSL;User ID=sa;Password"& _ 
-            "=123")>  _
-        Public ReadOnly Property UBL_ERPConnectionString1() As String
-            Get
-                Return CType(Me("UBL_ERPConnectionString1"),String)
-            End Get
-        End Property
-        
-        <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
-         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
-         Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-412MNA6\SQLSERVER2016;Initial Catalog=PSL;User ID=sa;Password"& _ 
-            "=123")>  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=TF\TEJARIP2P;Initial Catalog=PSL;User ID=sa;Password=123")>  _
         Public ReadOnly Property ERPMembershipConnectionString() As String
             Get
                 Return CType(Me("ERPMembershipConnectionString"),String)
@@ -90,7 +77,7 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-412MNA6\SQLSERVER2016;Initial Catalog=PSL;User ID=sa;Password"& _ 
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-37JS8VD\SQLSERVER2017;Initial Catalog=PSL;User ID=sa;Password"& _ 
             "=123")>  _
         Public ReadOnly Property UBL_ERPConnectionString() As String
             Get
@@ -101,8 +88,18 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-412MNA6\SQLSERVER2016;Initial Catalog=PSL;User ID=sa;Password"& _ 
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-37JS8VD\SQLSERVER2017;Initial Catalog=PSL;User ID=sa;Password"& _ 
             "=123")>  _
+        Public ReadOnly Property UBL_ERPConnectionString1() As String
+            Get
+                Return CType(Me("UBL_ERPConnectionString1"),String)
+            End Get
+        End Property
+        
+        <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=TF\TEJARIP2P;Initial Catalog=PSL;User ID=sa;Password=123")>  _
         Public ReadOnly Property ConnectionString() As String
             Get
                 Return CType(Me("ConnectionString"),String)
@@ -112,7 +109,7 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-JFU61EO\MSSQL2017;Initial Catalog=PSL;User ID=sa")>  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=TF\TEJARIP2P;Initial Catalog=PSL;User ID=sa")>  _
         Public ReadOnly Property PSLConnectionString() As String
             Get
                 Return CType(Me("PSLConnectionString"),String)
@@ -122,8 +119,7 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-37JS8VD\SQLSERVER2017;Initial Catalog=PSL;User ID=sa;Password"& _ 
-            "=123")>  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=TF\TEJARIP2P;Initial Catalog=PSL;User ID=sa;Password=123")>  _
         Public ReadOnly Property ZPC() As String
             Get
                 Return CType(Me("ZPC"),String)

@@ -74,12 +74,13 @@
   <ItemGroup>
     <Compile Include="AdministrativeMaterialRequestBusinessObject.vb" />
     <Compile Include="ApplicationDAL\dsAMRReport.Designer.vb">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
       <DependentUpon>dsAMRReport.xsd</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
     </Compile>
     <Compile Include="ApplicationDAL\dsAMRReport.vb">
       <DependentUpon>dsAMRReport.xsd</DependentUpon>
+      <SubType>code</SubType>
     </Compile>
     <Compile Include="ApplicationDAL\dsCapexReport.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -104,6 +105,11 @@
     </Compile>
     <Compile Include="ApplicationDAL\dsPOReport.vb">
       <DependentUpon>dsPOReport.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ApplicationDAL\dsPurchaseOrderReport.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>dsPurchaseOrderReport.xsd</DependentUpon>
     </Compile>
     <Compile Include="ApplicationDAL\MasterCatalogueDataSet.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -181,12 +187,23 @@
       <DependentUpon>dsPOReport.xsd</DependentUpon>
     </None>
     <None Include="ApplicationDAL\dsPOReport.xsd">
-      <Generator>MSDataSetGenerator</Generator>
       <SubType>Designer</SubType>
+      <Generator>MSDataSetGenerator</Generator>
       <LastGenOutput>dsPOReport.Designer.vb</LastGenOutput>
     </None>
     <None Include="ApplicationDAL\dsPOReport.xss">
       <DependentUpon>dsPOReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsPurchaseOrderReport.xsc">
+      <DependentUpon>dsPurchaseOrderReport.xsd</DependentUpon>
+    </None>
+    <None Include="ApplicationDAL\dsPurchaseOrderReport.xsd">
+      <SubType>Designer</SubType>
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsPurchaseOrderReport.Designer.vb</LastGenOutput>
+    </None>
+    <None Include="ApplicationDAL\dsPurchaseOrderReport.xss">
+      <DependentUpon>dsPurchaseOrderReport.xsd</DependentUpon>
     </None>
     <None Include="ApplicationDAL\MasterCatalogueDataSet.xsc">
       <DependentUpon>MasterCatalogueDataSet.xsd</DependentUpon>
