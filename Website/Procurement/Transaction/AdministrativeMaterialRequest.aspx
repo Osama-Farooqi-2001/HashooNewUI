@@ -680,7 +680,8 @@
 
                                                 <ItemTemplate>
                                                     <asp:TextBox ID="txtItemDescription" runat="server" Text='<%#Container.DataItem("Item_Description")%>' TextMode="MultiLine"></asp:TextBox>
-
+                                                    <asp:RequiredFieldValidator ID="rfvItemDescriptionAdd" runat="server" ControlToValidate="txtItemDescription"
+                                                        ErrorMessage="Description / Specification is required" CssClass="error" Display="Dynamic" EnableClientScript="false"></asp:RequiredFieldValidator>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
 
@@ -960,11 +961,12 @@
                         ImageControlID="ClosureAttachment"
                         TargetControlID="pnlCollapsible_AttachmentClosure">
                     </asp:CollapsiblePanelExtender>
-                    <asp:Panel ID="pnlCollapsible_AttachmentClosureHeader" runat="server" CssClass="collapsible-header" Visible="false" >
+                    <asp:Panel ID="pnlCollapsible_AttachmentClosureHeader" runat="server" CssClass="collapsible-header" Visible="false">
                         <p class="p" style="cursor: pointer;">
                             <asp:Image ID="ClosureAttachment" runat="server" ImageAlign="AbsMiddle" />
                             Closure Attachment
-                            <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: -12px; width: 99.7%;" /></p>
+                            <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: -12px; width: 99.7%;" />
+                        </p>
                     </asp:Panel>
                     <asp:Panel ID="pnlCollapsible_AttachmentClosure" runat="server" CssClass="tbl-content-cms" Visible="false">
 
@@ -1026,7 +1028,7 @@
                                     </Columns>
                                 </asp:GridView>
                             </ContentTemplate>
-                            <Triggers>                         
+                            <Triggers>
                                 <asp:PostBackTrigger ControlID="gvClosureAttachment" />
                             </Triggers>
                         </asp:UpdatePanel>

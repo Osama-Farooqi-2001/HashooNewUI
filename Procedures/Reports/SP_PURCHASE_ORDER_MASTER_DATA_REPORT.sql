@@ -36,7 +36,7 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_MASTER_DATA_REPORT]
 ,	@ExpenditureType_ID		varchar(25)
 ,	@AMR_Type_ID			varchar(25)
 ,	@LastApproval			varchar(25)
-,	@Item_ID				varchar(25)
+,	@Item_ID				NVARCHAR(MAX)
 ,	@Last_Sent_To			varchar(25)
 ,	@Pending_Action			varchar(25)
 ,	@Supplier_ID			varchar(25)
@@ -70,6 +70,25 @@ AND Form_Id = 319
 		BEGIN
 			SELECT @To_Date = '1/1/2999'
 		END 
+
+		DECLARE @ItemsList Table
+				(
+						 iSNo               INT IDENTITY(1,1)
+					,    iItemID            NVARCHAR(MAX)
+				)
+
+		BEGIN
+
+		INSERT INTO @ItemsList
+        (
+            iItemID
+        )
+        SELECT string 
+        FROM Value_Split(@Item_ID, ',')
+        WHERE LEN (STRING) > 0
+        OPTION (MAXRECURSION 0)    
+		
+		END
 
 		IF @Show_Articles = 1
 		BEGIN
@@ -153,7 +172,7 @@ AND Form_Id = 319
 		AND (POM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (POM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CAST(POM.Is_last_Approval AS VARCHAR) = @LastApproval OR @LastApproval = '-1')
-		AND (POID.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+		AND (POID.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
 		AND (POM.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
@@ -272,7 +291,7 @@ AND Form_Id = 319
 		AND (POM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (POM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CAST(POM.Is_last_Approval AS VARCHAR) = @LastApproval OR @LastApproval = '-1')
-		AND (POID.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+		AND (POID.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
 		AND (POM.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)

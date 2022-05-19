@@ -56,6 +56,9 @@ public partial class Inventory_Reports_POReceivingBalanceReport : System.Web.UI.
         HttpContext.Current.Session["SupplierList"] = rst.ResultSet.Tables[4];
 
         fillddlRootCategoryID();
+
+        txtFromDate.Text = Convert.ToString(rst.ResultSet.Tables[5].Rows[0]["Fiscal_Start_Date"]);
+        txtToDate.Text = Convert.ToString(rst.ResultSet.Tables[5].Rows[0]["Fiscal_End_Date"]);
     }
 
     private void fillddlRootCategoryID()

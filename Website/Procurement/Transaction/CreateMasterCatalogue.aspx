@@ -43,22 +43,6 @@
                     </td>
                 </tr>
 
-                <%--                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td class="tdRight"></td>
-
-                    <td class="tdRight">
-                        <asp:Label ID="lblVersion" Text="Version" runat="server" Visible="false"></asp:Label>
-
-                        &nbsp;
-
-                        <asp:Label ID="txtVersion" runat="server" Visible="false"></asp:Label>
-                    </td>
-                </tr>--%>
-
                 <tr>
                     <td class="tdRight" style="width: 165px;">
                         <asp:Label ID="lblBPOID" Visible="false" runat="server">ID </asp:Label><span id="spanBPOID" runat="server" visible="false" class="error"> *</span>
@@ -272,6 +256,7 @@
                     <td>
                         <asp:Label ID="txtVersion" runat="server" Visible="false"></asp:Label>
                     </td>
+
                 </tr>
 
                 <tr>
@@ -912,14 +897,20 @@
                     <table>
                         <tr>
                             <td>
+                                <asp:Label ID="lblNoofItems" runat="server" Text="Total No. of Items: "></asp:Label>
+                            </td>
+                            <td>
+                               <strong> <asp:Label ID="lbtCountofItems" Text="0" runat="server"></asp:Label> </strong>
+                            </td>
+                            <td>
                                 <asp:Label ID="lblCalculate" runat="server" Visible="false"></asp:Label>
                                 <asp:HiddenField ID="hdnPreviousTotalVal" runat="server" />
                             </td>
-                            <td style="margin-left: 1230px; width: 64px; float: left;">
+                            <td style="margin-left: 1100px; width: 64px; float: left;">
                                 <asp:Label ID="lblGrandTotal" runat="server" Visible="true" Text="Grand Total"></asp:Label>
                             </td>
                             <td style="margin-right: -80px; float: right;">
-                                <asp:Label ID="bltotalprice" runat="server" Visible="true"></asp:Label>
+                                <strong><asp:Label ID="bltotalprice" runat="server" Visible="true"></asp:Label></strong>
                             </td>
                         </tr>
                     </table>

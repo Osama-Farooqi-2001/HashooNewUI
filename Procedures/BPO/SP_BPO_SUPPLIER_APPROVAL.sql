@@ -79,11 +79,6 @@ AS
 
 			BEGIN 
 
-				--IF @Supplier_Approval = 1
-				--BEGIN
-				--  RETURN CAST('The Master Catalogue has already been approved.' AS NVARCHAR(500));
-				--END
-
 				IF (@BPO_Distributor_Allowed = 0 OR @BPO_Distributor_Allowed = 1) AND @BPO_Branch_ID <> 1
 				BEGIN
 						IF EXISTS
@@ -794,7 +789,7 @@ AS
 			END	
 
 		COMMIT TRANSACTION		
-			--SELECT @BPO_Distributor_Allowed
+			
 		END
 		
 		END TRY

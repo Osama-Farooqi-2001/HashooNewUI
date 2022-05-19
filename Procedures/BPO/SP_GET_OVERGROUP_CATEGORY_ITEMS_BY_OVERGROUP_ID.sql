@@ -33,7 +33,7 @@ BEGIN
 
 SELECT 
 ISM.Item_ID,
-ISM.Item_ID + '  ---  ' + ISM.Name + '  ---  ' + ISM.Measurement_Type + '  ---  ' + ISM.Description + '  ---  ' + ET.Expenditure_Type_Name + '  ---  ' + CASE WHEN ISM.Is_Store_Item = 1 THEN 'Stock' ELSE 'Direct' END + '  ---  ' + CASE WHEN ISM.IsPerishable = 1 THEN 'Yes' ELSE 'No'END + '  ---  ' + CASE WHEN ISM.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END AS Item_Name
+ISM.Item_ID + '  ---  ' + ISM.Name + '  ---  ' + ISM.Measurement_Type + '  ---  ' + ISM.Description + '  ---  ' + ET.Expenditure_Type_Name + '  ---  ' + CASE WHEN ISM.Is_Store_Item = 1 THEN 'Stock' ELSE 'Direct' END + '  ---  ' + CASE WHEN ISM.IsPerishable = 1 THEN 'Yes' ELSE 'No'END + '  ---  ' + CASE WHEN ISM.Is_Serialized = 1 THEN 'Yes' ELSE 'No' END AS Item_Name, 'UP' AS Flag
 FROM INVENTORY_setup_item_master ISM
 INNER JOIN SETUP_EXPENDITURE_TYPE ET ON ET.Expenditure_Type_ID = ISM.Expenditure_Type_ID
 INNER JOIN SETUP_CATEGORY_MASTER IG ON IG.Category_ID = ISM.Category_ID
