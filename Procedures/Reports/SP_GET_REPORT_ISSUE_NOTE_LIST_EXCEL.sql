@@ -54,9 +54,9 @@ BEGIN
 								,	SUM(Quantity * Unit_Price) AS TotalStoreReturn
 								,	STRING_AGG(RM.Transaction_ID,' | ') AS StoreReturnIDs
 									FROM RECEIPT_DETAIL RD
-									LEFT JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
-									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID
-									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+									LEFT JOIN RECEIPT_MASTER (NOLOCK) RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
+									INNER JOIN INVENTORY_setup_item_master (NOLOCK) inv ON inv.Item_ID = RD.Item_ID
+									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE (NOLOCK) SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 									WHERE 1=1
 									AND (RM.DocumentTR_ID = 'Store Return')									
 									AND (RM.Origin_Type = 'D')
@@ -119,25 +119,25 @@ BEGIN
 											 ,		CASE WHEN IM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
 											 ,		CASE WHEN (IM.Checked_Date IS NOT NULL OR IM.Checked_Date <> '') THEN 1 ELSE 0 END AS CheckedByStatus
 													FROM ISSUE_MASTER IM													
-													LEFT JOIN ISSUE_DETAIL ID            ON ID.Transaction_ID = IM.Transaction_ID
-													INNER JOIN SETUP_BRANCH_MASTER SBM    ON SBM.Branch_ID = IM.Branch_ID
-													INNER JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = IM.Warehouse_ID
-													LEFT OUTER JOIN INVENTORY_setup_item_master INV ON INV.item_id= ID.Item_ID
-													INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = INV.Category_ID
+													LEFT JOIN ISSUE_DETAIL ID  (NOLOCK)          ON ID.Transaction_ID = IM.Transaction_ID
+													INNER JOIN SETUP_BRANCH_MASTER SBM (NOLOCK)    ON SBM.Branch_ID = IM.Branch_ID
+													INNER JOIN setup_warehouse_master SWM (NOLOCK) ON SWM.Warehouse_ID = IM.Warehouse_ID
+													LEFT OUTER JOIN INVENTORY_setup_item_master INV (NOLOCK) ON INV.item_id= ID.Item_ID
+													INNER JOIN SETUP_CATEGORY_MASTER SCM (NOLOCK) ON SCM.Category_ID = INV.Category_ID
 													INNER JOIN SETUP_CATEGORY_MASTER SCMM										ON			SCMM.Category_ID				=			SCM.Root_Category_ID
-													LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = INV.Expenditure_Type_ID
-													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON IM.Make_ID = SEPM.User_ID
-													INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2 ON SECM2.Employee_ID = SEPM.Employee_ID
-													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
-													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
-													LEFT OUTER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
-													LEFT OUTER JOIN mrr_master MRR ON MRR.Transaction_ID = IM.External_Ref_No1
-													LEFT OUTER JOIN Meal_Period_Master MPM ON MPM.Meal_Period_ID = MRR.Meal_Period_ID
-													LEFT OUTER JOIN Meal_Type MT ON MT.Meal_Type_ID = MRR.Meal_Type_ID
-													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN PSAM ON PSAM.Transaction_ID = IM.Transaction_ID AND Form_ID = 161
-													LEFT JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = IM.Receipt_Master_ID													
+													LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT (NOLOCK) ON SETT.Expenditure_Type_ID = INV.Expenditure_Type_ID
+													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM (NOLOCK) ON IM.Make_ID = SEPM.User_ID
+													INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2 (NOLOCK) ON SECM2.Employee_ID = SEPM.Employee_ID
+													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 (NOLOCK) ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
+													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2 (NOLOCK) ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
+													LEFT OUTER JOIN setup_supplier_master SSM (NOLOCK) ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
+													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER (NOLOCK) PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
+													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER (NOLOCK) HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
+													LEFT OUTER JOIN mrr_master (NOLOCK) MRR ON MRR.Transaction_ID = IM.External_Ref_No1
+													LEFT OUTER JOIN Meal_Period_Master (NOLOCK) MPM ON MPM.Meal_Period_ID = MRR.Meal_Period_ID
+													LEFT OUTER JOIN Meal_Type (NOLOCK) MT ON MT.Meal_Type_ID = MRR.Meal_Type_ID
+													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN (NOLOCK) PSAM ON PSAM.Transaction_ID = IM.Transaction_ID AND Form_ID = 161
+													LEFT JOIN RECEIPT_MASTER (NOLOCK) RM ON RM.Receipt_Master_ID = IM.Receipt_Master_ID													
 													LEFT JOIN SR S ON S.Item_ID = ID.Item_ID AND S.Issue_Note_Transaction_ID = IM.Transaction_ID
 													WHERE 1=1
 													AND (CAST(ISNULL(IM.posted_in_gl, 0) AS NVARCHAR) = @Post OR @Post = '-1')
@@ -272,9 +272,9 @@ BEGIN
 								,	ISNULL(RM.Issue_Note_Transaction_ID,0) AS Issue_Note_Transaction_ID
 								,	STRING_AGG(RM.Transaction_ID,' | ') AS StoreReturnIDs
 									FROM RECEIPT_DETAIL RD
-									LEFT JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
-									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID
-									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+									LEFT JOIN RECEIPT_MASTER (NOLOCK) RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
+									INNER JOIN INVENTORY_setup_item_master (NOLOCK) inv ON inv.Item_ID = RD.Item_ID
+									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE (NOLOCK) SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 									WHERE 1=1
 									AND (RM.DocumentTR_ID = 'Store Return')									
 									AND (RM.Origin_Type = 'D')
@@ -333,21 +333,21 @@ BEGIN
 											 ,		CASE WHEN IM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS [Status]
 											 ,		CASE WHEN (IM.Checked_Date IS NOT NULL OR IM.Checked_Date <> '') THEN 1 ELSE 0 END AS CheckedByStatus
 													FROM ISSUE_MASTER IM
-													LEFT JOIN ISSUE_DETAIL ID            ON ID.Transaction_ID = IM.Transaction_ID
-													INNER JOIN SETUP_BRANCH_MASTER SBM    ON SBM.Branch_ID = IM.Branch_ID
-													INNER JOIN setup_warehouse_master SWM ON SWM.Warehouse_ID = IM.Warehouse_ID													
-													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON IM.Make_ID = SEPM.User_ID
-													INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2 ON SECM2.Employee_ID = SEPM.Employee_ID
-													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
-													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
-													LEFT OUTER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			=		IM.Issue_ID		AND		IM.Issue_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			=		IM.Issue_ID		AND		IM.Issue_Type = 'B'
-													LEFT OUTER JOIN mrr_master MRR ON MRR.Transaction_ID = IM.External_Ref_No1
-													LEFT OUTER JOIN Meal_Period_Master MPM ON MPM.Meal_Period_ID = MRR.Meal_Period_ID
-													LEFT OUTER JOIN Meal_Type MT ON MT.Meal_Type_ID = MRR.Meal_Type_ID
-													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN PSAM ON PSAM.Transaction_ID = IM.Transaction_ID AND Form_ID = 161
-													LEFT JOIN receipt_Master rm ON rm.receipt_master_id = IM.receipt_master_id
+													LEFT JOIN ISSUE_DETAIL ID  (NOLOCK)          ON ID.Transaction_ID = IM.Transaction_ID
+													INNER JOIN SETUP_BRANCH_MASTER SBM (NOLOCK)   ON SBM.Branch_ID = IM.Branch_ID
+													INNER JOIN setup_warehouse_master (NOLOCK) SWM ON SWM.Warehouse_ID = IM.Warehouse_ID													
+													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER (NOLOCK) SEPM ON IM.Make_ID = SEPM.User_ID
+													INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER (NOLOCK) SECM2 ON SECM2.Employee_ID = SEPM.Employee_ID
+													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER (NOLOCK) SEPM2 ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
+													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER (NOLOCK) SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
+													LEFT OUTER JOIN setup_supplier_master (NOLOCK) SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
+													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER (NOLOCK) PSL					ON		PSL.Branch_ID			=		IM.Issue_ID		AND		IM.Issue_Type = 'B'
+													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER (NOLOCK) HHL					ON		HHL.Branch_ID			=		IM.Issue_ID		AND		IM.Issue_Type = 'B'
+													LEFT OUTER JOIN mrr_master (NOLOCK) MRR ON MRR.Transaction_ID = IM.External_Ref_No1
+													LEFT OUTER JOIN Meal_Period_Master (NOLOCK) MPM ON MPM.Meal_Period_ID = MRR.Meal_Period_ID
+													LEFT OUTER JOIN Meal_Type (NOLOCK) MT ON MT.Meal_Type_ID = MRR.Meal_Type_ID
+													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN (NOLOCK) PSAM ON PSAM.Transaction_ID = IM.Transaction_ID AND Form_ID = 161
+													LEFT JOIN receipt_Master (NOLOCK) rm ON rm.receipt_master_id = IM.receipt_master_id
 													LEFT JOIN SR S ON S.Issue_Note_Transaction_ID = IM.Transaction_ID AND ID.Item_ID = S.Item_ID
 													WHERE 1=1
 													AND (CAST(ISNULL(IM.posted_in_gl, 0) AS NVARCHAR) = @Post OR @Post = '-1')
@@ -405,7 +405,7 @@ BEGIN
 													)
 													
 									,	ISS_NOTE AS (	SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
-														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN so 
+														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN  so 
 														INNER JOIN ISSUE_MASTER d
 														ON so.Transaction_ID = d.Transaction_ID 
 														AND Form_ID = 161 

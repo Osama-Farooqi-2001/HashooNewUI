@@ -57,13 +57,14 @@ BEGIN
 								,	IM.Receipt_Transaction_ID
 								,	SUM(ID.Quantity * ID.UnitPrice) AS PurchaseReturnTotal
 								,	STRING_AGG(IM.Transaction_ID, ' | ') AS PurchaseReturnIDs
+								,	ID.Receipt_Item_Detail_ID AS Receipt_Detail_ID
 									FROM ISSUE_DETAIL ID
 									INNER JOIN ISSUE_MASTER IM (NOLOCK) ON IM.Transaction_ID = ID.Transaction_ID
 									INNER JOIN INVENTORY_setup_item_master inv (NOLOCK) ON inv.Item_ID = ID.Item_ID
 									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT (NOLOCK) ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 									INNER JOIN setup_warehouse_master swm (NOLOCK) ON swm.Warehouse_ID = IM.Warehouse_ID	
 									INNER JOIN RECEIPT_MASTER RM (NOLOCK) ON RM.Transaction_ID = IM.Receipt_Transaction_ID
-									INNER JOIN RECEIPT_DETAIL RD (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID
+									INNER JOIN RECEIPT_DETAIL RD (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID AND RD.ID = ID.Receipt_Item_Detail_ID
 									WHERE 1=1
 									AND (IM.Document_ID = 7)
 									AND (IM.Is_Active = 1)
@@ -94,7 +95,7 @@ BEGIN
 											(@Inv_Generated = '-1')
 											)									
 									AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
-									GROUP BY ID.Item_ID, IM.Receipt_Transaction_ID
+									GROUP BY ID.Item_ID, IM.Receipt_Transaction_ID, ID.Receipt_Item_Detail_ID
 								)
 
 								, DATA AS(
@@ -186,7 +187,7 @@ BEGIN
 										INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM (NOLOCK) ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
 										LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR (NOLOCK) ON PSAM.Reason_ID = AMRR.Reason_ID 
 										LEFT JOIN SETUP_DEPARTMENT_MASTER SDM (NOLOCK) ON SDM.Department_ID = POM.PR_Department_ID
-										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID
+										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID AND RND.Receipt_Detail_ID = RD.ID
 										WHERE 1=1
                         				AND rm.DocumentTR_ID <> 'Store Return'
 										AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')

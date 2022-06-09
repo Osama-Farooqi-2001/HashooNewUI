@@ -2882,6 +2882,7 @@ Partial Class PurchaseOrder
                 lblerror.Text = "Order Quantity must not be greater than Un-Ordered Quantity."
                 lblerror.Visible = True
                 btnSubmit.Visible = False
+                btnSaveasDraft.Visible = False
                 Return
             Else
                 If (Quantity.Text.Trim <> 0) Then
