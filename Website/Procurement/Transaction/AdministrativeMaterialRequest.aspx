@@ -306,6 +306,24 @@
                         </td>
 
                     </tr>
+                    
+                    <tr>
+                        <td class="tdRight">
+                            <asp:Label ID="lblCERType" runat="server" Visible="false"> CER Type <span class="error">*</span> </asp:Label>
+                        </td>
+
+                        <td>
+                            <asp:DropDownList ID="ddlCERType" AutoPostBack="True" runat="server" Visible="false"> 
+                                <asp:ListItem Text="--Select--"  Value=""/> 
+                                <asp:ListItem Text="Normal" Value="1"/> 
+                                <asp:ListItem Text="Urgent" Value="2"/> 
+                                <asp:ListItem Text="Emergency" Value="3"/> 
+                                <asp:ListItem Text="EXPOST Facto" Value="4"/> 
+                            </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="rfvddlCERType" runat="server" ControlToValidate="ddlCERType"
+                                ErrorMessage="CER Type is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
+                        </td>
+                    </tr>
                     <tr>
                         <td class="tdRight">
                             <asp:Label ID="lblStatus" runat="server"> Status <span class="error">*</span> </asp:Label>

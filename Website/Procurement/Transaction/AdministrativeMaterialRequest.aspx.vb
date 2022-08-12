@@ -319,7 +319,7 @@ Partial Class AdministrativeMaterialRequest
     Public Sub LoadItemCostEstimationDetail(ByVal dtItemCost As DataTable)
         Me.gvItemCostEstimation.Visible = True
 
-        If dtItemCost.Rows(0)(1).ToString <> "" Or dtItemCost.Rows(0)(1).ToString <> "0" Then
+        If dtItemCost.Rows(0)(1).ToString <> "" Or (dtItemCost.Rows(0)(1).ToString <> "0" And dtItemCost.Rows(0)(1).ToString <> "") Then
             ViewState("TotalPrice") = Convert.ToDouble(dtItemCost.Rows(0)("Total_Price"))
             Me.gvItemCostEstimation.DataSource = dtItemCost
             Me.gvItemCostEstimation.DataBind()
@@ -356,6 +356,19 @@ Partial Class AdministrativeMaterialRequest
     Public Function fillddlAMRAttachmentType() As DataTable
         Return CType(Session("AMRAttachmentTypeTable"), DataTable)
     End Function
+    'hussain alter method
+    'Protected Function GetMDYDate(ByVal dt As String) As DateTime
+    '    'dt = dt.Split(" ")(0) 'fixing for date and time e.g. "11-12-2022 06:50 PM"
+    '    'fixing format issue dd-MM-yyyy
+    '    Dim sp() As String
+    '    If dt.Contains("/") Then
+    '        sp = dt.Split("/")
+    '    ElseIf dt.Contains("-") Then
+    '        sp = dt.Split("-")
+    '    End If
+    '    'end code fixing
+    '    Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
+    'End Function
     Protected Function GetMDYDate(ByVal dt As String) As DateTime
         Dim sp() As String = dt.Split("/")
         Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
@@ -551,6 +564,9 @@ Partial Class AdministrativeMaterialRequest
                         Me.ddlPRType.DataTextField = "AMR_Type_Name"
                         Me.ddlPRType.DataBind()
                         ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
+
+                        'hussain ali : code for generating cer type dd
+                        'PopulateCERTypeDD() 'it's hard coded now
 
                         Dim rnd As New Random()
                         Me.txtTransactionID.Text = "newAMR" + rnd.Next(1000, 99999999).ToString()
@@ -798,6 +814,7 @@ Partial Class AdministrativeMaterialRequest
 
                 ddlPRType.Enabled = False
 
+
                 Dim CurrentUser As Result = AMRBO.GetApprovalSequenceAftertheApproval(lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Convert.ToDouble(ViewState("TotalPrice")), ApprovalSequence_1.Text, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue)) '' get current level user and working for PM approval
                 If (CurrentUser.ResultSet.Tables(0).Rows.Count > 0) Then
                     If (CurrentUser.ResultSet.Tables(0).Rows(0)("is_Editable") = True And IsthislastApproval.Checked = False) Then
@@ -834,6 +851,10 @@ Partial Class AdministrativeMaterialRequest
                     End If
                 End If
 
+                'for CER type selected val
+                Dim cerType As Integer = rst.ResultSet.Tables(0).Rows(0)("CER_Type_Id")
+                GetCERType(cerType)
+                'end CER type code
             End If
 
             ViewState("startRowIndex") = 0
@@ -863,6 +884,9 @@ Partial Class AdministrativeMaterialRequest
             Me.txtTransactionDate.Text = Format(ds.Tables(0).Rows(0)("Transaction_Date"), "dd/MM/yyyy")
 
             ddlExpenseType.SelectedValue = ds.Tables(0).Rows(0)("Expenditure_Type_ID")
+
+            GetCERType()
+
             Me.txtTotalValue.Text = ds.Tables(0).Rows(0)("Total_Price")
             Me.lblGrandtotal.Visible = False
             Me.txtgrandtotal.Visible = False
@@ -1110,7 +1134,7 @@ Partial Class AdministrativeMaterialRequest
             ViewState("Item_ID") = ds.Tables(1).Rows(0)("Item_ID").ToString()
             Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = ds.Tables(1)
             rst = Me.AMRBO.LoadItemCostEstimationDetail(ViewState("AMRID"), lblPropertyID.Text, hdnDepartmentCode.Value)
-            If ds.Tables(1).Rows.Count = 1 Then
+            If ds.Tables(1).Rows.Count = 1 and rst.ResultSet.Tables(0).Rows.Count >0 Then
 
                 Me.gvItemDetail.ShowFooter = True
                 gvItemDetail.DataSource = rst.ResultSet.Tables(0)
@@ -1132,11 +1156,11 @@ Partial Class AdministrativeMaterialRequest
 
             End If
             For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
-
-                If rst.ResultSet.Tables(0).Rows(Convert.ToInt16(gvrItemCost.DataItemIndex))(7) = "Non-Budgeted" Then
-                    gvrItemCost.Cells(22).ForeColor = System.Drawing.Color.Red
+                If Not IsDBNull(rst.ResultSet.Tables(0).Rows(Convert.ToInt16(gvrItemCost.DataItemIndex))(7)) Then
+                    If rst.ResultSet.Tables(0).Rows(Convert.ToInt16(gvrItemCost.DataItemIndex))(7) = "Non-Budgeted" Then
+                        gvrItemCost.Cells(22).ForeColor = System.Drawing.Color.Red
+                    End If
                 End If
-
             Next
             Me.gvForwardSummary.Visible = True
             Me.gvForwardSummary.DataSource = ds.Tables(3)
@@ -1626,6 +1650,8 @@ Partial Class AdministrativeMaterialRequest
 
         Dim rst As Result
         Dim rstSupervisor As Result
+        Dim cerType As Integer
+        cerType = 0
         Try
             If Request.QueryString("OperationMode") = "Add" Then
                 Me.SetMasterValidatorsEnableStatus(True)
@@ -1701,7 +1727,11 @@ Partial Class AdministrativeMaterialRequest
                             Exit Sub
                         End If
 
-                        rst = Me.AMRBO.InsertRecord(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, Me.txtSendingReason.Text, RoutingReason, Me.lblPropertyID.Text.Trim, Me.rdbListedItems.Checked, ddlExpenseType.SelectedValue, Me.rbdisbudgted.Checked, txtTotalValue.Text.Trim, Activity_Type_ID, lblDepartmentID.Text, txtComment.Text)
+                        If ddlPRType.SelectedValue = 8 Then
+                            cerType = ddlCERType.SelectedValue
+                        End If
+
+                        rst = Me.AMRBO.InsertRecord(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, Me.txtSendingReason.Text, RoutingReason, Me.lblPropertyID.Text.Trim, Me.rdbListedItems.Checked, ddlExpenseType.SelectedValue, Me.rbdisbudgted.Checked, txtTotalValue.Text.Trim, Activity_Type_ID, lblDepartmentID.Text, txtComment.Text, cerType)
                         If rst.IsSuccessful Then
                             Dim rst2 As Result = AMRBO.GetAMRTransactionID(rst.Identity, "PR")
                             Dim strTransactionID As String
@@ -3075,6 +3105,8 @@ Partial Class AdministrativeMaterialRequest
             Dim rst1 As Result = AMRBO.GET_SELECTED_ITEM_LIST(rdbListedItems.Checked, txtItemsID.Text, ddlExpenseType.SelectedValue, lblPropertyID.Text, hdnDepartmentCode.Value, txtSupplierIDs.Text, txtCatalogIDs.Text, txtCatalogItemDetailIDs.Text, 0, ViewState("AMRID"))
             ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
 
+            GetCERType()
+
             Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
             LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
             If (rdbListedItems.Checked = False) Then
@@ -3483,6 +3515,9 @@ Partial Class AdministrativeMaterialRequest
                 Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
                 LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
                 ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
+
+                GetCERType()
+
                 Dim rst2 As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
                 HttpContext.Current.Session("Items") = rst2.ResultSet.Tables(1)
             ElseIf (PrType <> 0) Then
@@ -3494,6 +3529,9 @@ Partial Class AdministrativeMaterialRequest
                 chkbx_IsPerishable.Visible = False
                 lblPerishable.Visible = False
                 ddlExpenseType.SelectedValue = rst.ResultSet.Tables(1).Rows(0)("Expenditure_Type_ID")
+
+                GetCERType()
+
                 chkbx_IsPerishable.Checked = False
                 Dim rst1 As Result = AMRBO.GET_SELECTED_ITEM_LIST(rdbListedItems.Checked, ViewState("ITEMID"), ddlExpenseType.SelectedValue, lblPropertyID.Text, hdnDepartmentCode.Value, txtSupplierIDs.Text, txtCatalogIDs.Text, txtCatalogItemDetailIDs.Text, 1, ViewState("AMRID"))
                 Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
@@ -3719,6 +3757,8 @@ Partial Class AdministrativeMaterialRequest
                     Dim rst1 As Result = AMRBO.GET_SELECTED_ITEM_LIST(rdbListedItems.Checked, ViewState("ITEMID"), ddlExpenseType.SelectedValue, lblPropertyID.Text, hdnDepartmentCode.Value, txtSupplierIDs.Text, txtCatalogIDs.Text, txtCatalogItemDetailIDs.Text, 1, ViewState("AMRID"))
                     ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
 
+                    GetCERType()
+
                     txtItemSearch.Text = String.Empty
                     hdnItemSearch.Value = String.Empty
                     Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
@@ -3770,6 +3810,8 @@ Partial Class AdministrativeMaterialRequest
             Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
             LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
             ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
+
+            GetCERType()
 
             HttpContext.Current.Session("Items") = rst1.ResultSet.Tables(1)
 
@@ -3849,7 +3891,7 @@ Partial Class AdministrativeMaterialRequest
         Else
             MaterialRequiredDate()
         End If
-
+        GetCERType()
     End Sub
     Private Sub ExpenseType(ByVal exp As Integer)
         If (ddlExpenseType.SelectedValue = 1) Then
@@ -3862,7 +3904,38 @@ Partial Class AdministrativeMaterialRequest
             ddlPRType.SelectedValue = 8
 
         End If
+        GetCERType()
     End Sub
+    'hussain 5-apr-22
+    Private Sub PopulateCERTypeDD()
+        Dim rst2 As Result = AMRBO.GetCerType(True)
+        Me.ddlCERType.DataSource = rst2.ResultSet.Tables(0)
+        Me.ddlCERType.DataValueField = "AMR_Cer_Type_ID"
+        Me.ddlCERType.DataTextField = "AMR_Cer_Type_Name"
+        Me.ddlCERType.DataBind()
+        ddlCERType.Items.Insert(0, New ListItem("-- Select --", ""))
+    End Sub
+    Private Sub GetCERType(Optional ByVal cerTypeDefVal As Integer = 0)
+        If (ddlCERType.Items.Count < 2) Then
+            'PopulateCERTypeDD() 'it's hard coded now
+        End If
+        If (ddlExpenseType.SelectedValue = 1) Then
+            lblCERType.Visible = True
+            ddlCERType.Visible = True
+            rfvddlCERType.Enabled = True  'validation
+        Else
+            lblCERType.Visible = False
+            ddlCERType.Visible = False
+            ddlCERType.SelectedIndex = 0
+            rfvddlCERType.Enabled = False  'validation
+        End If
+        If cerTypeDefVal <> 0 Then
+            ddlCERType.SelectedValue = cerTypeDefVal
+            ddlCERType.Enabled = False
+        End If
+
+    End Sub
+    'hussain 5-apr-22
     Private Sub MaterialRequiredDate()
         If (ddlExpenseType.SelectedItem.Text = "CAPEX" And ddlExpenseType.SelectedItem.Text <> "") Then
             Dim rst2 As Result = AMRBO.GetPrType(True)
@@ -3938,6 +4011,8 @@ Partial Class AdministrativeMaterialRequest
     Protected Sub btnSaveasDraft_Click(sender As Object, e As EventArgs)
 
         Dim rst As Result
+        Dim cerType As Integer
+        cerType = 0
         If Request.QueryString("OperationMode") = "Add" Then
             Me.SetMasterValidatorsEnableStatus(True)
             If (chkbx_IsPerishable.Checked = True) Then
@@ -3987,8 +4062,11 @@ Partial Class AdministrativeMaterialRequest
                     AMRBO.IsSaveMode = False
                     AMRBO.IsDraftMode = True
                     RoutingReason = 24
+                    If ddlPRType.SelectedValue = 8 Then
+                        cerType = ddlCERType.SelectedValue
+                    End If
 
-                    rst = Me.AMRBO.InsertRecord(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, RoutingReason, Me.lblPropertyID.Text.Trim, Me.rdbListedItems.Checked, ddlExpenseType.SelectedValue, Me.rbdisbudgted.Checked, txtTotalValue.Text.Trim, Activity_Type_ID, lblDepartmentID.Text, txtComment.Text)
+                    rst = Me.AMRBO.InsertRecord(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, RoutingReason, Me.lblPropertyID.Text.Trim, Me.rdbListedItems.Checked, ddlExpenseType.SelectedValue, Me.rbdisbudgted.Checked, txtTotalValue.Text.Trim, Activity_Type_ID, lblDepartmentID.Text, txtComment.Text, cerType)
                     If rst.IsSuccessful Then
                         Dim rst2 As Result = AMRBO.GetAMRTransactionID(rst.Identity, "PR")
                         Dim strTransactionID As String

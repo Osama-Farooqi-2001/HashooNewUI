@@ -1066,7 +1066,7 @@ Public Class PurchaseOrderBusinessObject
     Public Function GetExistsUserInApprovalWorkflowSetup(ByVal Branch_ID As Integer, ByVal Iscatalogue As Boolean, ByVal Isbudgeted As Boolean, ByVal Expenditure_type_id As Integer, ByVal Amr_Type_ID As Integer, ByVal Employee_ID As Integer, ByVal PR_ID As Integer, ByVal Prepared_By_ID As String) As Result
         Return PODO.GetExistsUserInApprovalWorkflowSetup(Branch_ID, Iscatalogue, Isbudgeted, Expenditure_type_id, Amr_Type_ID, Employee_ID, Prepared_By_ID, PR_ID)
     End Function
-    Public Function InsertRecord(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal dtPOTermsDetail As DataTable, ByVal Transaction_ID As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal OverGroupCategory_ID As Integer, ByVal Category_name As String, ByVal Source_Transaction_ID As String, ByVal Department_ID As Integer, ByVal dtSpecialPODetail As DataTable) As Result
+    Public Function InsertRecord(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal dtPOTermsDetail As DataTable, ByVal Transaction_ID As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal OverGroupCategory_ID As Integer, ByVal Category_name As String, ByVal Source_Transaction_ID As String, ByVal Department_ID As Integer, ByVal dtSpecialPODetail As DataTable, Optional ByVal cerType As Integer = 0) As Result
         Dim params As New ArrayList
         Dim con As SqlConnection = PODO.GetConnection()
         Try
@@ -1111,6 +1111,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@Department_ID", Department_ID))
             params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
+            params.Add(New SqlParameter("@cerType", cerType))
 
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)

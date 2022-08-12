@@ -869,6 +869,11 @@ Public Class AdministrativeMaterialRequestBusinessObject
     Public Function GetPrType(ByVal is_Catalog As Boolean) As Result
         Return AMRDO.GetPrType(is_Catalog)
     End Function
+    'hussain added on 5-Aug-22
+    Public Function GetCerType(ByVal is_Catalog As Boolean) As Result
+        Return AMRDO.GetCerType(is_Catalog)
+    End Function
+    'end my code (hussain 5-Aug-22)
 
     Public Function GET_SELECTED_ITEM_LIST(ByVal is_Catalog As Boolean, ByVal ItemIds As String, ByVal Expenditure_type As String, ByVal Property_ID As Integer, ByVal Department_ID As Integer, ByVal SupplierIDs As String, ByVal CatalogIDs As String, ByVal Catalog_Item_Detail_ID As String, ByVal AddItemButtonID As Integer, ByVal AMRID As Integer) As Result
         Return AMRDO.GET_SELECTED_ITEM_LIST(is_Catalog, ItemIds, Expenditure_type, Property_ID, Department_ID, SupplierIDs, CatalogIDs, Catalog_Item_Detail_ID, AddItemButtonID, AMRID)
@@ -944,7 +949,7 @@ Public Class AdministrativeMaterialRequestBusinessObject
     End Function
 
     ''Public Function InsertRecord(ByVal dtAMRItemDetail As DataTable, ByVal dtOutsourceServiceDetail As DataTable, ByVal userID As String, ByVal AMRFormID As Integer, ByVal sentTo As String, ByVal sentComments As String) As Result
-    Public Function InsertRecord(ByVal dtAMRItemDetail As DataTable, ByVal dtAMRAttachmentDetail As DataTable, ByVal userID As String, ByVal AMRFormID As Integer, ByVal sentTo As Integer, ByVal sentComments As String, ByVal RoutingReason As Integer, ByVal BranchID As Integer, ByVal isCatalog As Boolean, ByVal Expense_Type_ID As Integer, ByVal is_Budgeted As Boolean, ByVal Total_Price As Decimal, ByVal Activity_Type_ID As Integer, ByVal Department_Id As String, ByVal Comments As String) As Result
+    Public Function InsertRecord(ByVal dtAMRItemDetail As DataTable, ByVal dtAMRAttachmentDetail As DataTable, ByVal userID As String, ByVal AMRFormID As Integer, ByVal sentTo As Integer, ByVal sentComments As String, ByVal RoutingReason As Integer, ByVal BranchID As Integer, ByVal isCatalog As Boolean, ByVal Expense_Type_ID As Integer, ByVal is_Budgeted As Boolean, ByVal Total_Price As Decimal, ByVal Activity_Type_ID As Integer, ByVal Department_Id As String, ByVal Comments As String, ByVal CER_Type_ID As Integer) As Result
 
         Dim params As New ArrayList
         Dim con As SqlConnection = AMRDO.GetConnection()
@@ -973,6 +978,7 @@ Public Class AdministrativeMaterialRequestBusinessObject
             params.Add(New SqlParameter("@Comments", Comments))
             params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
+            params.Add(New SqlParameter("@cerTypeId", CER_Type_ID))
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)
             Dim rst As Result = AMRDO.InsertMasterRecord(params)
