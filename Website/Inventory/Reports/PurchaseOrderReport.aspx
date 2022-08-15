@@ -92,14 +92,14 @@
                     <td class="tdRight">Expenditure Type
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlExpenditure" runat="server">
+                        <asp:DropDownList ID="ddlExpenditure" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
 
                     <td class="tdRight">PO Type
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlPRType" runat="server">
+                        <asp:DropDownList ID="ddlPRType" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
 
@@ -250,6 +250,21 @@
                     <td class="tdLeft">
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" /></td>
                 </tr>
+                <tr>
+                        <td class="tdRight">
+                            <asp:Label ID="lblCERType" runat="server" Visible="false"> CER Type </asp:Label>
+                        </td>
+
+                        <td>
+                            <asp:DropDownList ID="ddlCERType" runat="server" Visible="false"> 
+                                <asp:ListItem Text="All"  Value=""/> 
+                                <asp:ListItem Text="Normal" Value="1"/> 
+                                <asp:ListItem Text="Urgent" Value="2"/> 
+                                <asp:ListItem Text="Emergency" Value="3"/> 
+                                <asp:ListItem Text="EXPOST Facto" Value="4"/> 
+                            </asp:DropDownList>
+                        </td>
+                    </tr>
             </table>
             <table id="tblbutton" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
@@ -282,6 +297,7 @@
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="Expenditure_Type_Name" HeaderText="Exp Type"></asp:BoundField>
                         <asp:BoundField DataField="AMR_Type_Name" HeaderText="PO Type"></asp:BoundField>
+                        <asp:BoundField DataField="Cer_Type_Name" HeaderText="CER Type"></asp:BoundField>
                         <asp:BoundField DataField="Import_Ref_No" HeaderText="RFQ No."></asp:BoundField>
                         <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
 

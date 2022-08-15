@@ -172,8 +172,12 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             }
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
-
-            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value);
+            int cerType = 0;
+            if (!string.IsNullOrEmpty(ddlCERType.SelectedValue))
+            {
+                cerType = Convert.ToInt32(ddlCERType.SelectedValue);
+            }
+            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value,cerType);
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -453,8 +457,12 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         }
 
         showItems = ChkShowArticles.Checked == true ? 1 : 0;
-
-        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value);
+        int cerType = 0;
+        if (!string.IsNullOrEmpty(ddlCERType.SelectedValue))
+        {
+            cerType = Convert.ToInt32(ddlCERType.SelectedValue);
+        }
+        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value,cerType);
         if ((bool)rst.IsSuccessful)
         {
             if ((rst.ResultSet.Tables[0].Rows.Count > 0))
@@ -783,5 +791,21 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
     }
 
     #endregion
-    
+    protected void ddlPRType_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        showHideCerType();
+    }
+    private void showHideCerType()
+    {
+        if (ddlExpenditure.SelectedValue == "1" && ddlPRType.SelectedValue == "8")
+        {
+            ddlCERType.Visible = true;
+            lblCERType.Visible = true;
+        }
+        else
+        {
+            ddlCERType.Visible = false;
+            lblCERType.Visible = false;
+        }
+    }
 }

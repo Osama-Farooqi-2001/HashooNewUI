@@ -75,14 +75,14 @@
                     <td class="tdRight">Expenditure Type
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlExpenditure" runat="server">
+                        <asp:DropDownList ID="ddlExpenditure" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
 
                     <td class="tdRight">PR Type
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlPRType" runat="server">
+                        <asp:DropDownList ID="ddlPRType" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
 
@@ -249,7 +249,20 @@
                         </asp:DropDownList>
                     </td>
 
-                </tr>
+                        <td class="tdRight">
+                            <asp:Label ID="lblCERType" runat="server" Visible="false"> CER Type </asp:Label>
+                        </td>
+
+                        <td>
+                            <asp:DropDownList ID="ddlCERType" runat="server" Visible="false"> 
+                                <asp:ListItem Text="All"  Value=""/> 
+                                <asp:ListItem Text="Normal" Value="1"/> 
+                                <asp:ListItem Text="Urgent" Value="2"/> 
+                                <asp:ListItem Text="Emergency" Value="3"/> 
+                                <asp:ListItem Text="EXPOST Facto" Value="4"/> 
+                            </asp:DropDownList>
+                        </td>
+                    </tr>
             </table>
 
             <table cellpadding="0" cellspacing="0" width="100%" border="0">
@@ -451,6 +464,7 @@
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:BoundField DataField="AMR_Type_Name" HeaderText="PR Type"></asp:BoundField>
+                        <asp:BoundField DataField="CER_Type_Name" HeaderText="CER Type"></asp:BoundField>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="Department_Name" HeaderText="Department"></asp:BoundField>
                         <asp:BoundField DataField="Is_Catalogue" HeaderText="Catalogue"></asp:BoundField>
