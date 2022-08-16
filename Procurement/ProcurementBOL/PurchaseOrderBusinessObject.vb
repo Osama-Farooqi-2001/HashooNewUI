@@ -1111,7 +1111,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@Department_ID", Department_ID))
             params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
-            params.Add(New SqlParameter("@cerType", cerType))
+            params.Add(New SqlParameter("@cerType", cerType)) 'hussain code for cer type Aug-22
 
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)

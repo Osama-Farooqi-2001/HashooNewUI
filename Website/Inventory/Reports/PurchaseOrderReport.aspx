@@ -250,6 +250,7 @@
                     <td class="tdLeft">
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" /></td>
                 </tr>
+                <%--hussain code for cer type Aug-22--%>
                 <tr>
                         <td class="tdRight">
                             <asp:Label ID="lblCERType" runat="server" Visible="false"> CER Type </asp:Label>

@@ -172,6 +172,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             }
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
+            //hussain code for cer type Aug-22
             int cerType = 0;
             if (!string.IsNullOrEmpty(ddlCERType.SelectedValue))
             {
@@ -457,6 +458,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         }
 
         showItems = ChkShowArticles.Checked == true ? 1 : 0;
+        //hussain code for cer type Aug-22
         int cerType = 0;
         if (!string.IsNullOrEmpty(ddlCERType.SelectedValue))
         {
@@ -791,6 +793,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
     }
 
     #endregion
+    //hussain code for cer type Aug-22
     protected void ddlPRType_SelectedIndexChanged(object sender, EventArgs e)
     {
         showHideCerType();

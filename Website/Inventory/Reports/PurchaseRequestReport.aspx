@@ -248,7 +248,7 @@
                             <asp:ListItem Text="No" Value="0"></asp:ListItem>
                         </asp:DropDownList>
                     </td>
-
+                    <%--hussain code for cer type Aug-22--%>
                         <td class="tdRight">
                             <asp:Label ID="lblCERType" runat="server" Visible="false"> CER Type </asp:Label>
                         </td>

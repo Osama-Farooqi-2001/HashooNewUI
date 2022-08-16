@@ -148,7 +148,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = startRecord;
                 objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
-                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = CerType;
+                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = CerType; //hussain code for cer type Aug-22
                 rst = objDataBase.FillDataSet("SP_PURCHASE_REQUEST_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -187,7 +187,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Show_Articles", SqlDbType.Int).Value = ShowItems;
                 objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
-                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType;
+                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType; //hussain code for cer type Aug-22
                 rst = objDataBase.FillDataSet("SP_PURCHASE_REQUEST_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -227,7 +227,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
                 objCommand.Parameters.Add("@MajorGroup", SqlDbType.NVarChar).Value = MajorGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
-                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType;
+                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType; //hussain code for cer type Aug-22
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -265,7 +265,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
                 objCommand.Parameters.Add("@MajorGroup", SqlDbType.NVarChar).Value = MajorGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
-                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType;
+                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType; //hussain code for cer type Aug-22
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }

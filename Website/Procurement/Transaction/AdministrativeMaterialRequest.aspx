@@ -306,7 +306,7 @@
                         </td>
 
                     </tr>
-                    
+                    <%--hussain code for cer type Aug-22--%>
                     <tr>
                         <td class="tdRight">
                             <asp:Label ID="lblCERType" runat="server" Visible="false"> CER Type <span class="error">*</span> </asp:Label>

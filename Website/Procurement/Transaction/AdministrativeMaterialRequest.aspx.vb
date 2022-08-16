@@ -850,9 +850,12 @@ Partial Class AdministrativeMaterialRequest
                         End If
                     End If
                 End If
-
+                'hussain code for cer type Aug-22
                 'for CER type selected val
-                Dim cerType As Integer = rst.ResultSet.Tables(0).Rows(0)("CER_Type_Id")
+                Dim cerType As Integer = 0
+                If rst.ResultSet.Tables(0).Columns.Contains("CER_Type_Id") Then
+                    cerType = rst.ResultSet.Tables(0).Rows(0)("CER_Type_Id")
+                End If
                 GetCERType(cerType)
                 'end CER type code
             End If
@@ -884,7 +887,7 @@ Partial Class AdministrativeMaterialRequest
             Me.txtTransactionDate.Text = Format(ds.Tables(0).Rows(0)("Transaction_Date"), "dd/MM/yyyy")
 
             ddlExpenseType.SelectedValue = ds.Tables(0).Rows(0)("Expenditure_Type_ID")
-
+            'hussain code for cer type Aug-22
             GetCERType()
 
             Me.txtTotalValue.Text = ds.Tables(0).Rows(0)("Total_Price")
@@ -1726,7 +1729,7 @@ Partial Class AdministrativeMaterialRequest
                             lblerror.Text = "P2P Profile of next level supervisor is not available or may not be active, hence PR cannot be generated."
                             Exit Sub
                         End If
-
+                        'hussain code for cer type Aug-22
                         If ddlPRType.SelectedValue = 8 Then
                             cerType = ddlCERType.SelectedValue
                         End If
@@ -3104,7 +3107,7 @@ Partial Class AdministrativeMaterialRequest
             ViewState("ITEMID") = txtItemsID.Text
             Dim rst1 As Result = AMRBO.GET_SELECTED_ITEM_LIST(rdbListedItems.Checked, txtItemsID.Text, ddlExpenseType.SelectedValue, lblPropertyID.Text, hdnDepartmentCode.Value, txtSupplierIDs.Text, txtCatalogIDs.Text, txtCatalogItemDetailIDs.Text, 0, ViewState("AMRID"))
             ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
-
+            'hussain code for cer type Aug-22
             GetCERType()
 
             Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
@@ -3515,7 +3518,7 @@ Partial Class AdministrativeMaterialRequest
                 Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
                 LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
                 ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
-
+                'hussain code for cer type Aug-22
                 GetCERType()
 
                 Dim rst2 As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
@@ -3529,7 +3532,7 @@ Partial Class AdministrativeMaterialRequest
                 chkbx_IsPerishable.Visible = False
                 lblPerishable.Visible = False
                 ddlExpenseType.SelectedValue = rst.ResultSet.Tables(1).Rows(0)("Expenditure_Type_ID")
-
+                'hussain code for cer type Aug-22
                 GetCERType()
 
                 chkbx_IsPerishable.Checked = False
@@ -3756,7 +3759,7 @@ Partial Class AdministrativeMaterialRequest
                     ViewState("ITEMID") += String.Concat(",", hdnItemSearch.Value)
                     Dim rst1 As Result = AMRBO.GET_SELECTED_ITEM_LIST(rdbListedItems.Checked, ViewState("ITEMID"), ddlExpenseType.SelectedValue, lblPropertyID.Text, hdnDepartmentCode.Value, txtSupplierIDs.Text, txtCatalogIDs.Text, txtCatalogItemDetailIDs.Text, 1, ViewState("AMRID"))
                     ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
-
+                    'hussain code for cer type Aug-22
                     GetCERType()
 
                     txtItemSearch.Text = String.Empty
@@ -3810,7 +3813,7 @@ Partial Class AdministrativeMaterialRequest
             Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
             LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
             ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
-
+            'hussain code for cer type Aug-22
             GetCERType()
 
             HttpContext.Current.Session("Items") = rst1.ResultSet.Tables(1)
@@ -3891,7 +3894,7 @@ Partial Class AdministrativeMaterialRequest
         Else
             MaterialRequiredDate()
         End If
-        GetCERType()
+        GetCERType() 'hussain code for cer type Aug-22
     End Sub
     Private Sub ExpenseType(ByVal exp As Integer)
         If (ddlExpenseType.SelectedValue = 1) Then
@@ -3904,8 +3907,9 @@ Partial Class AdministrativeMaterialRequest
             ddlPRType.SelectedValue = 8
 
         End If
-        GetCERType()
+        GetCERType() 'hussain code for cer type Aug-22
     End Sub
+    'hussain code for cer type Aug-22
     'hussain 5-apr-22
     Private Sub PopulateCERTypeDD()
         Dim rst2 As Result = AMRBO.GetCerType(True)
@@ -3935,7 +3939,7 @@ Partial Class AdministrativeMaterialRequest
         End If
 
     End Sub
-    'hussain 5-apr-22
+    'end hussain 5-apr-22
     Private Sub MaterialRequiredDate()
         If (ddlExpenseType.SelectedItem.Text = "CAPEX" And ddlExpenseType.SelectedItem.Text <> "") Then
             Dim rst2 As Result = AMRBO.GetPrType(True)
@@ -4062,6 +4066,7 @@ Partial Class AdministrativeMaterialRequest
                     AMRBO.IsSaveMode = False
                     AMRBO.IsDraftMode = True
                     RoutingReason = 24
+                    'hussain code for cer type Aug-22
                     If ddlPRType.SelectedValue = 8 Then
                         cerType = ddlCERType.SelectedValue
                     End If

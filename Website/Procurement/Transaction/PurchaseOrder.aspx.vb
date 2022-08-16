@@ -760,6 +760,7 @@ Partial Class PurchaseOrder
                     End If
                 End If
                 ddlPRType.Enabled = False
+                'hussain code for cer type Aug-22
                 ddlCERType.Enabled = False 'disabled for edit
                 Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = CreateAMRAttachmentDetailTable()
                 Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = rst.ResultSet.Tables(9)
@@ -875,7 +876,7 @@ Partial Class PurchaseOrder
             lblBudgeted.Visible = True
             Budgeted.Visible = True
             txtPRType.Text = ddlPRType.SelectedItem.Text + ","
-
+            'hussain code for cer type Aug-22
             ' for CER type
             Dim cerType As Integer
             cerType = 0
@@ -1619,7 +1620,7 @@ Partial Class PurchaseOrder
                         lblerror.Text = "Please select payment terms before save."
                         btnSubmit.Enabled = True
                     Else
-
+                        'hussain code for cer type Aug-22
                         If ddlPRType.SelectedValue = 8 Then
                             cerType = ddlCERType.SelectedValue
                         End If
@@ -2590,7 +2591,7 @@ Partial Class PurchaseOrder
                 Dim rst As Result = POBO.GetPOItemDetailData(hdnSupplierId.Value, txtTransaction_ID.Text, chkShowNonCataloguePR.Checked, ViewState("POID"))
 
                 If rst.IsSuccessful Then
-
+                    'hussain code for cer type Aug-22
                     ' for Cer type assign value as per generated PR
                     If rst.ResultSet.Tables(0).Columns.Contains("CER_Type_Id") Then
                         cerType = rst.ResultSet.Tables(0).Rows(0)("CER_Type_Id")
@@ -2646,7 +2647,7 @@ Partial Class PurchaseOrder
                     Me.lblerror.Text = rst.Message
                 End If
             End If
-
+            'hussain code for cer type Aug-22
             ' for CER type
             GetCERType(cerType)
 
@@ -3840,7 +3841,7 @@ Partial Class PurchaseOrder
                     lblerror.Text = "Please select payment terms before save."
                     btnSubmit.Enabled = True
                 Else
-
+                    'hussain code for cer type Aug-22
                     If ddlPRType.SelectedValue = 8 Then
                         cerType = ddlCERType.SelectedValue
                     End If
@@ -4053,6 +4054,7 @@ Partial Class PurchaseOrder
         End If
 
     End Sub
+    'hussain code for cer type Aug-22
     'hussain 5-apr-22
     Private Sub GetCERType(Optional ByVal cerTypeDefVal As Integer = 0)
         If (ddlPRType.SelectedValue = 8) Then
