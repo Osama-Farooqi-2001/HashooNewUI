@@ -1,3 +1,20 @@
+/*
+*******************************************************************************
+
+-- Description / Purpose: -- Create procedure CER Type DD values
+
+HA = Hussain Ali
+
+
+<ChangeLog>
+
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______		_____________________________________         
+   001		 12-08-2022       HA              created           
+</ChangeLog>
+
+*******************************************************************************
+*/
 create PROCEDURE [dbo].[SP_AMR_CER_TYPE_BY_DATA] 
 @Is_Catalog as bit  -- prepared by user
 AS

@@ -12,13 +12,15 @@ GO
 -- Description / Purpose: -- Create procedure to Purchase Order Master Report Data.
 
 MO = Muhammad Owais
-
+HA = Hussain Ali
 
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
-   001       31-08-2019       MO			  Created.                  
+   001       31-08-2019       MO			  Created.  
+   002		 12-08-2022       HA              Updated  (for CER Type changes)
+
 
 </ChangeLog>
 
@@ -47,6 +49,7 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT]
 ,	@OverGroup				NVARCHAR(50)
 ,	@MajorGroup				NVARCHAR(50)
 ,	@ItemGroup				NVARCHAR(50)
+,   @CerTypeId              INT
 
 AS
 BEGIN
@@ -110,6 +113,8 @@ BEGIN
 	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
 	,	PSAM.System_Activity_ID
+	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
+	,   CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0))
 	
 		FROM 
 
@@ -147,6 +152,7 @@ BEGIN
 		AND (CAST(IG.Category_ID AS NVARCHAR) = @ItemGroup OR @ItemGroup = '-1' OR @ItemGroup = '')
 		AND (POM.Status_ID = @Status OR @Status = '-1')
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+		AND (isnull(POM.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(POM.CER_Type_Id,0) else @CerTypeId end)
 		)
 
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
@@ -161,6 +167,7 @@ BEGIN
 		,	[Property]
 		,	[Exp Type]
 		,	[PO Type]
+		,   [CER_Type_Name] as [CER Type]
 		,	[Supplier]
 		,	[Over Group]
 		,	[Major Group]
@@ -236,6 +243,8 @@ BEGIN
 	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
 	,	PSAM.System_Activity_ID
 	,   pom.import_Ref_no as 'RFQ No'
+	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
+	,   CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0))
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM
@@ -267,12 +276,13 @@ BEGIN
 		AND (CAST(POM.Is_Closed AS VARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (POM.Status_ID = @Status OR @Status = '-1')
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+		AND (isnull(POM.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(POM.CER_Type_Id,0) else @CerTypeId end)
 		GROUP BY POM.Transaction_ID
 	,	         POM.Purchase_Order_ID
 	,            SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name,	POM.Prepared_Date
 	,	SBM.Branch_Name,POM.Is_Budgeted,POM.Is_Catalogue,SETY.Expenditure_Type_Name,AMTM.AMR_Type_Name
 	,   POM.Is_last_Approval,Sent_To,SSM.user_id,SSM.Supplier_Name,AMRR.Reason_Name,POID.Purchase_Order_ID
-	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No, POM.Total_Amount
+	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No, POM.Total_Amount,POM.CER_Type_Id
 		)
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
@@ -286,6 +296,7 @@ BEGIN
 		,	[Property]
 		,	[Exp Type]
 		,	[PO Type]
+		,   [CER_Type_Name] as [CER Type]
 		,	[Supplier]		
 		,	[Item / Article Name]		
 		,	[Total Price]

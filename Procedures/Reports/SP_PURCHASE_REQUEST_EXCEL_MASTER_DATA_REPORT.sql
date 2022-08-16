@@ -12,13 +12,15 @@ GO
 -- Description / Purpose: -- Create procedure to Purchase Request Master Report Data.
 
 MO = Muhammad Owais
-
+HA = Hussain Ali
 
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
-   001       30-08-2019       MO			  Created.                  
+   001       30-08-2019       MO			  Created.
+   002		 12-08-2022       HA              Updated  (for CER Type changes)
+
 
 </ChangeLog>
 
@@ -48,7 +50,7 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_REQUEST_EXCEL_MASTER_DATA_REPORT]
 ,	@Show_Articles			BIT
 ,	@OverGroup				NVARCHAR(50)
 ,	@ItemGroup				NVARCHAR(50)
-
+,	@CerTypeId			    INT=0
 AS
 BEGIN
 
@@ -123,6 +125,8 @@ BEGIN
 	,	AMR.Is_Closed_Date AS [Closed Date]
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status
 	,	PSAM.System_Activity_ID
+	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
+	,   CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0))
 
 		FROM 
 
@@ -162,6 +166,7 @@ BEGIN
 		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')
 		AND (AMR.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
+		AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
 		)
 
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
@@ -173,6 +178,7 @@ BEGIN
 			SELECT 
 			[PR ID] 
 		,	[PR Type]
+		,   [CER_Type_Name] as [CER Type]
 		,	Property
 		,	Department
 		,	Catalogue
@@ -247,6 +253,8 @@ BEGIN
 	,	AMR.Is_Closed_Date AS [Closed Date]
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status
 	,	PSAM.System_Activity_ID
+	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
+	,   CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0))
 	
 		FROM 
 
@@ -282,6 +290,7 @@ BEGIN
 		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')
 		AND (AMR.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
+		AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
 		)
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so 
@@ -292,6 +301,7 @@ BEGIN
 			SELECT 
 			[PR ID] 
 		,	[PR Type]
+		,   [CER_Type_Name] as [CER Type]
 		,	Property
 		,	Department
 		,	Catalogue

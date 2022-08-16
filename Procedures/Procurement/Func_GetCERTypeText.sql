@@ -13,11 +13,20 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
--- =============================================
--- Author:		Hussain Ali
--- Create date: 15-08-2022
--- Description:	Get CER Type Text
--- =============================================
+/*
+*******************************************************************************
+
+-- Description / Purpose: -- Create function to show Cer Type Text
+HA = Hussain Ali
+
+
+<ChangeLog>
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______		_____________________________________
+   001       16-08-2022       AA			  Created.
+</ChangeLog>
+*******************************************************************************
+*/
 CREATE FUNCTION GetCERTypeText
 (
 	-- Add the parameters for the function here

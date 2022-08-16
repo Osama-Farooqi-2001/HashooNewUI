@@ -12,14 +12,14 @@ GO
 -- Description / Purpose: -- Create procedure to Purchase Request Master Report Data.
 
 MO = Muhammad Owais
-
+HA = Hussain Ali
 
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
    001       30-08-2018       MO			  Created.                  
-
+   002		 12-08-2022       HA              Updated  (for CER Type changes)
 </ChangeLog>
 
 *******************************************************************************
@@ -49,6 +49,7 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_REQUEST_MASTER_DATA_REPORT]
 ,	@Show_Articles			BIT
 ,	@OverGroup				NVARCHAR(50)
 ,	@ItemGroup				NVARCHAR(50)
+,	@CerTypeId			    INT=0
 
 AS
 BEGIN
@@ -125,6 +126,8 @@ AND Form_Id = 330
 	,	PSAM.System_Activity_ID
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = AMR.Is_Closed_By) AS Is_Closed_By
 	,	AMR.Is_Closed_Date
+	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
+	,   CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0)) 
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status_ID
 	,             stuff((
 															SELECT  ' | ' + scm.Transaction_ID
@@ -175,6 +178,7 @@ AND Form_Id = 330
 		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')
 		AND (AMR.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
+		AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
 		)
 		,	PRANDPO AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d
@@ -237,6 +241,8 @@ AND Form_Id = 330
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = AMR.Is_Closed_By) AS Is_Closed_By
 	,	AMR.Is_Closed_Date
 	,	PSAM.System_Activity_ID
+	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
+	,   CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0)) 
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status_ID
 	,             stuff((
 															SELECT  ' | ' + scm.Transaction_ID
@@ -281,6 +287,7 @@ AND Form_Id = 330
 		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')
 		AND (AMR.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
+		AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
 		)
 
 		,	PRANDPO AS (		SELECT Max(so.System_Activity_ID) AS System_Activity_ID 

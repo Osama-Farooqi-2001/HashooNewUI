@@ -3883,7 +3883,7 @@ Partial Class AdministrativeMaterialRequest
         End If
     End Sub
     Protected Sub ddlExpenseType_SelectedIndexChanged(sender As Object, e As EventArgs)
-        If (ddlExpenseType.SelectedValue = 1) Then
+        If (ddlExpenseType.SelectedValue = "1") Then
             Dim rst1 As Result = AMRBO.GetPrType(True)
             Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
             Me.ddlPRType.DataValueField = "AMR_Type_ID"
@@ -3923,7 +3923,7 @@ Partial Class AdministrativeMaterialRequest
         If (ddlCERType.Items.Count < 2) Then
             'PopulateCERTypeDD() 'it's hard coded now
         End If
-        If (ddlExpenseType.SelectedValue = 1) Then
+        If (ddlExpenseType.SelectedValue = "1") Then
             lblCERType.Visible = True
             ddlCERType.Visible = True
             rfvddlCERType.Enabled = True  'validation
