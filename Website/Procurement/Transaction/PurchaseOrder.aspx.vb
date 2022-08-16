@@ -1819,6 +1819,12 @@ Partial Class PurchaseOrder
                             'Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
                             'Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
 
+                            'fixing the issue for save after draft
+                            If dtItemDetails.Columns.Contains("CER_Type_Id") Then
+                                dtItemDetails.Columns.Remove("CER_Type_Id")
+                            End If
+
+
                             rstVersion = Me.POBO.UpdateRecordVersion(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, Convert.ToInt32(AppUtility.GetEmployeeID), ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtTransaction_ID.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), txtOverGroupCategory.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
                             If rstVersion.IsSuccessful Then
                                 RemoveSession()
