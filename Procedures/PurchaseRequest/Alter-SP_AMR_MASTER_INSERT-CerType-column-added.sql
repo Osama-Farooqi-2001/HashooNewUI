@@ -1,3 +1,25 @@
+USE [PSL]
+GO
+/****** Object:  StoredProcedure [dbo].[SP_AMR_MASTER_GET_DATA]    Script Date: 10-Aug-22 1:44:14 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+/*
+*******************************************************************************
+
+-- Description / Purpose: -- Create procedure to insert PO
+AA = Azhar Ayub
+
+
+<ChangeLog>
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______		_____________________________________
+   001       20-10-2017       AA			  Created.
+   002		 12-08-2022       HA              Updated
+</ChangeLog>
+*******************************************************************************
+*/
 ALTER PROCEDURE [dbo].[SP_AMR_MASTER_INSERT] 
 (
 	@Administrative_Material_Requisition_ID bigint = NULL OUTPUT,
