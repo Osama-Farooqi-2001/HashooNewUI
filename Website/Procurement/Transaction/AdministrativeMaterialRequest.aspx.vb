@@ -3914,6 +3914,24 @@ Partial Class AdministrativeMaterialRequest
 
         End If
     End Sub
+    Sub getNonMarketListItems()
+        lblPerishable.Visible = False
+        chkbx_IsPerishable.Visible = False
+        chkbx_IsPerishable.Checked = False
+        AddItems.Enabled = True
+        txtItemSearch.Enabled = True
+        btnSearchItem.Enabled = True
+        SecondLevelCategory.Enabled = True
+
+        Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
+        LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
+
+        ''Show Non Perishable Items in Search Box
+        Dim CategoryCode As Result
+        CategoryCode = AMRBO.GetItemSearchCatNonCat(rdbListedItems.Checked, User.Identity.Name, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
+        HttpContext.Current.Session("Items") = CategoryCode.ResultSet.Tables(0)
+    End Sub
+
     Protected Sub ddlExpenseType_SelectedIndexChanged(sender As Object, e As EventArgs)
         If (ddlExpenseType.SelectedValue = "1") Then
             Dim rst1 As Result = AMRBO.GetPrType(True)
@@ -3923,6 +3941,11 @@ Partial Class AdministrativeMaterialRequest
             Me.ddlPRType.DataBind()
             ddlPRType.Enabled = False
             ddlPRType.SelectedValue = 8
+            'fixing for additional bug if market list is selected first then it should be reverted to non market list (HA)
+            If lblPerishable.Visible Then
+                getNonMarketListItems()
+            End If
+
         Else
             MaterialRequiredDate()
         End If
