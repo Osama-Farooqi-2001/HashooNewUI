@@ -12,12 +12,14 @@ GO
 -- Description / Purpose: -- Create procedure to Search PR Clone By Item.
 
 ZA = Zuhair Ali
+HA = Hussain Ali
 
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
-   001       20-10-2017       ZA			  Created.                  
+   001       20-10-2017       ZA			  Created. 
+   002       17-08-2022       HA			  Updated (for Cer Type).
 
 </ChangeLog>
 
@@ -81,7 +83,9 @@ BEGIN --1
 ,	CM.Validity_Date
 ,	AMRID.Catalog_ID
 ,	AMRID.Catalog_Item_Detail_ID
-	
+,   AMRM.AMR_Type_ID
+,	isnull(AMRM.CER_Type_Id,0) as CER_Type_Id
+
 	FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm
 	INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL AMRID	ON	amrm.Administrative_Material_Requisition_ID			=		AMRID.Administrative_Material_Requisition_ID
 	LEFT JOIN SETUP_CATEGORY_MASTER SCM									ON	amrm.Category_ID									=		SCM.Category_ID
@@ -133,6 +137,9 @@ BEGIN --1
 ,	'' AS Validity_Date
 ,	'' AS Catalog_ID
 ,	'' AS Catalog_Item_Detail_ID
+,   AMRM.AMR_Type_ID
+,	isnull(AMRM.CER_Type_Id,0) as CER_Type_Id
+
 	FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm
 	INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL AMRID	ON	amrm.Administrative_Material_Requisition_ID			=		AMRID.Administrative_Material_Requisition_ID
 	LEFT JOIN SETUP_CATEGORY_MASTER SCM									ON	amrm.Category_ID									=		SCM.Category_ID

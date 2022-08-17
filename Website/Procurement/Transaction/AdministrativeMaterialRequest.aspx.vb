@@ -3426,6 +3426,10 @@ Partial Class AdministrativeMaterialRequest
     End Sub
     Protected Sub btnPRTemplateClone_Click(sender As Object, e As EventArgs)
         rfvsecondlevel.Enabled = False
+
+        'CER type is not required for clone
+        rfvddlCERType.Enabled = False
+
         Page.Validate("AddItem")
         If (Page.IsValid = True) Then
             hdnItemID.Value = String.Empty
@@ -3486,6 +3490,34 @@ Partial Class AdministrativeMaterialRequest
             rst = AMRBO.PRCloneByPRID(Convert.ToInt32(txthdnPRID.Text.Trim))
             txtMaterialRequiredDate.Text = rst.ResultSet.Tables(0).Rows(0)("Material_Required_Date").ToString()
             ViewState("ITEMID") = String.Empty
+
+            'for PR type  (HA)
+            If rst.ResultSet.Tables(1).Columns.Contains("AMR_Type_ID") Then
+                If rst.ResultSet.Tables(1).Rows(0)("AMR_Type_ID") <> 0 Then
+
+                    Dim selectedVal As Integer = rst.ResultSet.Tables(1).Rows(0)("AMR_Type_ID")
+                    'if item not in the list then add it
+                    If ddlPRType.Items.FindByValue(selectedVal) Is Nothing Then
+                        Dim rst1 As Result = AMRBO.GetPrType(True)
+                        ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+                        ddlPRType.DataValueField = "AMR_Type_ID"
+                        ddlPRType.DataTextField = "AMR_Type_Name"
+                        ddlPRType.DataBind()
+                    End If
+
+                    ddlPRType.SelectedValue = selectedVal
+                    If ddlPRType.SelectedValue = "8" Then
+                        ddlPRType.Enabled = False
+                    End If
+
+                End If
+            End If
+            'for cer type (HA)
+            If rst.ResultSet.Tables(1).Columns.Contains("CER_Type_Id") Then
+                If rst.ResultSet.Tables(1).Rows(0)("CER_Type_Id") <> 0 Then
+                    ddlCERType.SelectedValue = rst.ResultSet.Tables(1).Rows(0)("CER_Type_Id")
+                End If
+            End If
 
             If rst.ResultSet.Tables(0).Rows(0)("Is_Catalog") = "Yes" Then
                 rdbListedItems.Checked = True
