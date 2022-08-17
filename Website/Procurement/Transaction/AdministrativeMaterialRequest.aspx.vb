@@ -1730,7 +1730,7 @@ Partial Class AdministrativeMaterialRequest
                             Exit Sub
                         End If
                         'hussain code for cer type Aug-22
-                        If ddlPRType.SelectedValue = 8 Then
+                        If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
                             cerType = ddlCERType.SelectedValue
                         End If
 
@@ -4067,7 +4067,7 @@ Partial Class AdministrativeMaterialRequest
                     AMRBO.IsDraftMode = True
                     RoutingReason = 24
                     'hussain code for cer type Aug-22
-                    If ddlPRType.SelectedValue = 8 Then
+                    If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
                         cerType = ddlCERType.SelectedValue
                     End If
 

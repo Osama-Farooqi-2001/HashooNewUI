@@ -12,13 +12,14 @@ GO
 -- Description / Purpose: -- Create procedure to Update PO Version.
 
 ZA = Zuhair Ali
-
+HA = Hussain Ali
 
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
-   001       09-02-2018       ZA			  Created.   
+   001       09-02-2018       ZA			  Created.
+   002       17-08-2022       HA			  Updated (adding CerType).
                   
 </ChangeLog>
 
@@ -181,7 +182,7 @@ AS
 					,	Version
 					,	Request_For_Department_ID
 					,	Request_For_Department
-				 
+				    ,	CER_Type_Id
 					)
 
 					SELECT
@@ -262,7 +263,7 @@ AS
 					,	Version
 					,	Request_For_Department_ID
 					,	Request_For_Department
-					 
+					,   CER_Type_Id
 						FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER
 						WHERE 1=1
 						AND Administrative_Material_Requisition_ID = @Administrative_Material_Requisition_ID
