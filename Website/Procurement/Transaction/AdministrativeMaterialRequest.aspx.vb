@@ -3941,15 +3941,15 @@ Partial Class AdministrativeMaterialRequest
             Me.ddlPRType.DataBind()
             ddlPRType.Enabled = False
             ddlPRType.SelectedValue = 8
-            'fixing for additional bug if market list is selected first then it should be reverted to non market list (HA)
-            If lblPerishable.Visible Then
-                getNonMarketListItems()
-            End If
 
         Else
             MaterialRequiredDate()
         End If
         GetCERType() 'hussain code for cer type Aug-22
+        'fixing for additional bug if market list is selected first then it should be reverted to non market list (HA)
+        If lblPerishable.Visible And ddlPRType.SelectedValue <> "10" Then
+            getNonMarketListItems()
+        End If
     End Sub
     Private Sub ExpenseType(ByVal exp As Integer)
         If (ddlExpenseType.SelectedValue = 1) Then
