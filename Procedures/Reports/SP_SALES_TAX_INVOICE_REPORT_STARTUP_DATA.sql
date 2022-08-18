@@ -80,8 +80,7 @@ BEGIN
 
 	 SELECT DISTINCT SEPM.Employee_ID, SEPM.First_Name + '' + CASE WHEN SEPM.Middle_Name IS NULL OR SEPM.Middle_Name = '' THEN ' ' ELSE SEPM.Middle_Name END + '' + SEPM.Last_Name AS Employee_Name, SEPM.User_ID
 		FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM
-		INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR PSAM ON PSAM.Sent_To = SEPM.Employee_ID
-		WHERE PSAM.Form_ID = 159
+		INNER JOIN ERPMembership.dbo.aspnet_CustomProfile SS ON ss.UserName = SEPM.User_ID AND ss.User_Type = 'E'
 		ORDER BY Employee_Name
 
 END

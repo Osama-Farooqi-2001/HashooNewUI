@@ -253,6 +253,7 @@
                         <asp:BoundField DataField="Paid" HeaderText="Paid"></asp:BoundField>
                         <asp:BoundField DataField="Paid_Date" HeaderText="Approval 2 / Payment Date"></asp:BoundField>
                         <asp:BoundField DataField="Reason_Name" HeaderText="Pending Action"></asp:BoundField>
+                        <asp:BoundField DataField="Sent_To_User" HeaderText="Last Sent To"></asp:BoundField>
                     </Columns>
                     <EmptyDataRowStyle CssClass="emptyrow" />
                     <HeaderStyle CssClass="headerstyle2" />
