@@ -4063,7 +4063,7 @@ Partial Class PurchaseOrder
     'hussain code for cer type Aug-22
     'hussain 5-apr-22
     Private Sub GetCERType(Optional ByVal cerTypeDefVal As Integer = 0)
-        If (ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "") Then
+        If (ddlPRType.SelectedValue = "8") Then
             lblCERType.Visible = True
             ddlCERType.Visible = True
             rfvddlCERType.Enabled = True  'validation
