@@ -56,6 +56,7 @@ Partial Class Invoicing_Reports_SalesTaxInvoiceReportEmployee
 
         Session("UserName") = rst.ResultSet.Tables(1)
         Session("ItemALL") = rst.ResultSet.Tables(4)
+        Session("LastSentTo") = rst.ResultSet.Tables(8)
 
         ddlStore.DataSource = rst.ResultSet.Tables(7)
         ddlStore.DataValueField = "Warehouse_ID"
@@ -107,6 +108,11 @@ Partial Class Invoicing_Reports_SalesTaxInvoiceReportEmployee
             eDate = String.Empty
         End If
 
+        If txtSentTo.Text = "" Then
+            hdnSentTo.Value = ""
+        End If
+
+
         If (Me.txtDueDate.Text.Trim <> String.Empty) Then
             Try
                 ToDueDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(Me.txtDueDate.Text)).ToString
@@ -134,9 +140,11 @@ Partial Class Invoicing_Reports_SalesTaxInvoiceReportEmployee
 
         showItems = IIf(ChkShowArticles.Checked = True, 1, 0)
 
-        Dim rst As Result = _objDataDetail.GetSalesTaxInvoiceReport(Convert.ToInt32(ViewState("startRowIndex").ToString()), InvID, POID, RecID, ddlProperty.SelectedValue, ddlItemGroup.SelectedValue, Item, Supplier, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue, sDate, eDate, ViewState("Status"), User.Identity.Name, ddlStore.SelectedValue, showItems, FromDueDate, ToDueDate, InvoiceNo)
+        Dim rst As Result = _objDataDetail.GetSalesTaxInvoiceReport(Convert.ToInt32(ViewState("startRowIndex").ToString()), InvID, POID, RecID, ddlProperty.SelectedValue, ddlItemGroup.SelectedValue, Item, Supplier, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue, sDate, eDate, ViewState("Status"), User.Identity.Name, ddlStore.SelectedValue, showItems, FromDueDate, ToDueDate, InvoiceNo, hdnSentTo.Value)
         If CBool(rst.IsSuccessful) Then
             If rst.ResultSet.Tables.Count = 0 Or rst.ResultSet.Tables(0).Rows.Count = 0 Then
+                gvList.DataSource = Nothing
+                gvList.DataBind()
                 Return
             End If
             btnFirst.Visible = True
@@ -371,7 +379,7 @@ Partial Class Invoicing_Reports_SalesTaxInvoiceReportEmployee
         InvoiceNo = IIf(Not String.IsNullOrEmpty(txtInvoiceNo.Text.Trim()), txtInvoiceNo.Text.Trim(), "-1")
 
         Dim rst As Result
-        rst = _objDataDetail.GetSalesTaxInvoiceReportExcel(InvID, POID, RecID, ddlProperty.SelectedValue, ddlItemGroup.SelectedValue, Item, Supplier, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue, sDate, eDate, ViewState("Status"), User.Identity.Name, showItems, ddlStore.SelectedValue, FromDueDate, ToDueDate, InvoiceNo)
+        rst = _objDataDetail.GetSalesTaxInvoiceReportExcel(InvID, POID, RecID, ddlProperty.SelectedValue, ddlItemGroup.SelectedValue, Item, Supplier, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue, sDate, eDate, ViewState("Status"), User.Identity.Name, showItems, ddlStore.SelectedValue, FromDueDate, ToDueDate, InvoiceNo, hdnSentTo.Value)
         If CBool(rst.IsSuccessful) Then
             If rst.ResultSet.Tables.Count = 0 Then
                 Return
@@ -653,6 +661,34 @@ Partial Class Invoicing_Reports_SalesTaxInvoiceReportEmployee
             For Each dvr As DataRowView In dv
                 If (indx <= count) Then
                     suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Item_ID").ToString() + " | " + dvr("Name").ToString(), dvr("Item_ID").ToString()))
+                    indx = (indx + 1)
+                End If
+
+            Next
+        End If
+
+        Return suggestions.ToArray
+    End Function
+    'Added for Last Sent to filter (HA)
+    <System.Web.Script.Services.ScriptMethod(), _
+     System.Web.Services.WebMethod()> _
+    Public Shared Function GetSentToList(ByVal prefixText As String, ByVal count As Integer) As String()
+        Dim dt As DataTable = Nothing
+        Dim dv As DataView = Nothing
+        Dim suggestions As List(Of String) = New List(Of String)
+        dt = CType(HttpContext.Current.Session("LastSentTo"), DataTable)
+        If (Not (dt) Is Nothing) Then
+            dv = dt.Copy.DefaultView
+            dv.RowFilter = ("Employee_Name like  '%" _
+                        + (prefixText + ("%'")))
+            dv.Sort = "Employee_Name ASC"
+            Dim c As String = prefixText
+            Dim Num As Double = 0
+            Dim isNum As Boolean = Double.TryParse(c, Num)
+            Dim indx As Integer = 0
+            For Each dvr As DataRowView In dv
+                If (indx <= count) Then
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Employee_ID").ToString() + " | " + dvr("Employee_Name").ToString(), dvr("Employee_Name").ToString()))
                     indx = (indx + 1)
                 End If
 

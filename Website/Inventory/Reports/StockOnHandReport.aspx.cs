@@ -196,7 +196,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
         ddlWarehouse.DataValueField = "Warehouse_ID";
         ddlWarehouse.DataTextField = "Warehouse_Name";
         ddlWarehouse.DataBind();
-        ddlWarehouse.Items.Insert(0, new ListItem("All", "-1"));
+        ddlWarehouse.Items.Insert(0, new ListItem("All", ""));
 
         ddlItemGroup.DataSource = rst.ResultSet.Tables[1];
         ddlItemGroup.DataValueField = "Category_ID";

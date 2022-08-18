@@ -17,7 +17,7 @@ HA = Hussain Ali
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
    001       27-005-2019       MO			  Created.      
-   002       16-18-2022        HA             Updated. removing these from pending action DD (27,24,30,25,26,29,28)             
+   002       16-18-2022        HA             Updated. -> task 448 -> Removal of Unnecessary Fields in AR Report             
 </ChangeLog>
 *******************************************************************************
 */
@@ -52,7 +52,7 @@ BEGIN
 	SELECT Reason_ID, Reason_Name 
 	FROM ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS
 	WHERE 1 = 1
-	AND Reason_ID NOT IN (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,27,24,30,25,26,29,28)
+	AND AR_Routing=1 --Reason_ID NOT IN (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21)
 	ORDER BY Reason_Name
 
 END

@@ -42,13 +42,14 @@
                 </tr>
                 <tr>
 
-                    <td class="tdRight">Store
+                    <td class="tdRight">Store <span class="error">*  </span>
                     </td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="Ajaxpanel23" runat="server">
                             <ContentTemplate>
                                 <asp:DropDownList ID="ddlWarehouse" runat="server">
                                 </asp:DropDownList>
+                                <asp:RequiredFieldValidator ID="rfvWarehouse" runat="server" ControlToValidate="ddlWarehouse" ErrorMessage="Store is required."></asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>

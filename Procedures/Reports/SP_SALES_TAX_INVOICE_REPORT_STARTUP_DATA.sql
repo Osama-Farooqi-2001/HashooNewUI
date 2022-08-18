@@ -13,14 +13,15 @@ GO
 
 ZA = Zuhair Ali
 MO = Muhammad Owais
-
+HA = Hussain Ali
 
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
    001       23-05-2019       MO			Script Created.                  
-
+   002       16-18-2022       HA            Updated. -> task 452 -> Removal of Unnecessary Fields in PA Report
+   003       16-18-2022       HA            Updated. -> task 451 -> Last Sent To filter in PA Report
 </ChangeLog>
 
 *******************************************************************************
@@ -67,7 +68,7 @@ BEGIN
 	 SELECT Reason_ID, Reason_Name 
 	 FROM ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS
 	 WHERE 1 = 1
-	 AND Reason_ID NOT IN (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22)
+	 AND PA_Routing=1 --Reason_ID NOT IN (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22)
 	 ORDER BY Reason_Name
 
 	 SELECT 
@@ -76,6 +77,12 @@ BEGIN
 	 FROM setup_warehouse_master
 	 WHERE 1=1
 	 AND IsActive = 1 
+
+	 SELECT DISTINCT SEPM.Employee_ID, SEPM.First_Name + '' + CASE WHEN SEPM.Middle_Name IS NULL OR SEPM.Middle_Name = '' THEN ' ' ELSE SEPM.Middle_Name END + '' + SEPM.Last_Name AS Employee_Name, SEPM.User_ID
+		FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM
+		INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR PSAM ON PSAM.Sent_To = SEPM.Employee_ID
+		WHERE PSAM.Form_ID = 159
+		ORDER BY Employee_Name
 
 END
 

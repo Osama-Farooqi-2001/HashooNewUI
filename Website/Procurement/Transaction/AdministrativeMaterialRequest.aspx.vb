@@ -3118,7 +3118,7 @@ Partial Class AdministrativeMaterialRequest
                     unitPrice.Enabled = True
                 Next
             End If
-            ExpenseType(ddlExpenseType.SelectedValue)
+            ExpenseType()
             MaterialRequiredDate()
         End If
     End Sub
@@ -3793,6 +3793,7 @@ Partial Class AdministrativeMaterialRequest
                     ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
                     'hussain code for cer type Aug-22
                     GetCERType()
+                    'ddlExpenseType_SelectedIndexChanged(sender, New EventArgs())
 
                     txtItemSearch.Text = String.Empty
                     hdnItemSearch.Value = String.Empty
@@ -3812,7 +3813,7 @@ Partial Class AdministrativeMaterialRequest
                     ViewState("ITEMID") += String.Concat(",", hdnItemSearch.Value)
                     Dim rst1 As Result = AMRBO.GET_SELECTED_ITEM_LIST(rdbListedItems.Checked, ViewState("ITEMID"), ddlExpenseType.SelectedValue, lblPropertyID.Text, hdnDepartmentCode.Value, txtSupplierIDs.Text, txtCatalogIDs.Text, txtCatalogItemDetailIDs.Text, 1, ViewState("AMRID"))
                     ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
-                    ExpenseType(ddlExpenseType.SelectedValue)
+                    ExpenseType()
                     Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
                     txtItemSearch.Text = String.Empty
                     hdnItemSearch.Value = String.Empty
@@ -3933,6 +3934,9 @@ Partial Class AdministrativeMaterialRequest
     End Sub
 
     Protected Sub ddlExpenseType_SelectedIndexChanged(sender As Object, e As EventArgs)
+       ExpenseType()
+    End Sub
+    Private Sub ExpenseType()
         If (ddlExpenseType.SelectedValue = "1") Then
             Dim rst1 As Result = AMRBO.GetPrType(True)
             Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
@@ -3950,19 +3954,6 @@ Partial Class AdministrativeMaterialRequest
         If lblPerishable.Visible And ddlPRType.SelectedValue <> "10" Then
             getNonMarketListItems()
         End If
-    End Sub
-    Private Sub ExpenseType(ByVal exp As Integer)
-        If (ddlExpenseType.SelectedValue = 1) Then
-            Dim rst1 As Result = AMRBO.GetPrType(True)
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Enabled = False
-            ddlPRType.SelectedValue = 8
-
-        End If
-        GetCERType() 'hussain code for cer type Aug-22
     End Sub
     'hussain code for cer type Aug-22
     'hussain 5-apr-22
