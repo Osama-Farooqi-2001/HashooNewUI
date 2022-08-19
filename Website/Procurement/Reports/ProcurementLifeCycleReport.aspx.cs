@@ -203,9 +203,9 @@ public partial class Procurement_Reports_ProcurementLifecycleReport : System.Web
 
             int DaysCount = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).Day - Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).Day;
 
-            if (DaysCount > 7)
+            if (DaysCount > 30)
             {
-                LblError.Text = "Please select date range in between seven-07 days.";
+                LblError.Text = "Please select date range in between thirty-30 days.";
                 return;
             }
 
