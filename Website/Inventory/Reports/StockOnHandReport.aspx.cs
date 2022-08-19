@@ -246,6 +246,18 @@ public partial class StockOnHandReport : System.Web.UI.Page
         fillGridView1();
     }
 
+    protected void getStartEndDate()
+    {
+        var now = DateTime.Now;
+        var first = new DateTime(now.Year, now.Month, 1);
+        var last = first.AddMonths(1).AddDays(-1);
+
+        FromDateCalender.StartDate = first;
+        FromDateCalender.EndDate = last;
+
+        ToDateCalender.StartDate = first;
+        ToDateCalender.EndDate = last;
+    }
     #endregion
 
     #region Events
@@ -265,6 +277,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
         var rst1 = new Result();
         try
         {
+            getStartEndDate();
             if (!Page.IsPostBack)
             {
                 Session["UserName"] = User.Identity.Name;
