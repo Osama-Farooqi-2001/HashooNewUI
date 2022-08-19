@@ -5,7 +5,23 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+/*
+*******************************************************************************
 
+-- Description / Purpose: -- Create procedure for Payment advice startup data.
+
+HA = Hussain Ali
+
+<ChangeLog>
+
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______		_____________________________________
+   001       19-08-2022       HA			Updated. -> task 447 -> Pending Action filter in AR Report                 
+ 
+</ChangeLog>
+
+*******************************************************************************
+*/
 CREATE PROCEDURE [dbo].[SP_GET_ARTICLE_OPENING_REQUEST_REPORT_LIST]
 		@Property_ID		NVARCHAR(25)
 ,		@Article_Opening_ID NVARCHAR(25)
@@ -17,6 +33,7 @@ CREATE PROCEDURE [dbo].[SP_GET_ARTICLE_OPENING_REQUEST_REPORT_LIST]
 ,		@Last_Approved		NVARCHAR(25)
 ,		@StartRecord		INT
 ,		@Active				NVARCHAR(25)
+,		@PendingAction		NVARCHAR(25)
 AS 
 BEGIN
 
@@ -92,7 +109,9 @@ AND Form_Id = 337
 													AND (AOD.Over_Group_ID = @Over_Group OR @Over_Group = '-1')
 													AND (AOM.Department_ID = @Department OR @Department = '-1')
 													AND (CAST(ISNULL(AOM.IsActive,0) AS NVARCHAR) = @Active OR @Active = '-1')
-													AND (CAST(ISNULL(AOM.LastApproved,0) AS NVARCHAR) = @Last_Approved OR @Last_Approved = '-1'))
+													AND (CAST(ISNULL(AOM.LastApproved,0) AS NVARCHAR) = @Last_Approved OR @Last_Approved = '-1')
+													AND (CAST(ISNULL(AMRR.Reason_ID,0) AS NVARCHAR) = @PendingAction OR @PendingAction = '-1')
+													)
 									
 									,	ARR AS		(	
 														
