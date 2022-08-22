@@ -424,7 +424,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
         ddlWarehouse.DataTextField = "Warehouse_Name";
         ddlWarehouse.DataValueField = "Warehouse_ID";
         ddlWarehouse.DataBind();
-        this.ddlWarehouse.Items.Insert(0, new ListItem(" All ", "-1"));
+        this.ddlWarehouse.Items.Insert(0, new ListItem(" Select ", "-1"));
     }
 
     #endregion
