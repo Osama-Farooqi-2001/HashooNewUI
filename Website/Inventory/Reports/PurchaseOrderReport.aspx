@@ -300,6 +300,12 @@
                         <asp:BoundField DataField="AMR_Type_Name" HeaderText="PO Type"></asp:BoundField>
                         <asp:BoundField DataField="Cer_Type_Name" HeaderText="CER Type"></asp:BoundField>
                         <asp:BoundField DataField="Import_Ref_No" HeaderText="RFQ No."></asp:BoundField>
+                        <asp:BoundField DataField="RFQ_Date" HeaderText="RFQ Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="RFQType_Name" HeaderText="RFQ Type"></asp:BoundField>
+                        <asp:BoundField DataField="Delivery_Terms" HeaderText="Delivery Terms"></asp:BoundField>
+                        <asp:BoundField DataField="Delivery_Date" HeaderText="Delivery Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="Bidding_Process" HeaderText="Competitive Bidding"></asp:BoundField>
+                        <asp:BoundField DataField="Payment_Terms" HeaderText="Payment Terms"></asp:BoundField>
                         <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
 
                         <asp:BoundField DataField="OverGroup" HeaderText="Over Group"></asp:BoundField>

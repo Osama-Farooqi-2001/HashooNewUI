@@ -69,6 +69,7 @@ Partial Class PurchaseOrder
         Me.btnLoadItems.Enabled = status
         Me.imgRFQDate.Visible = status
         Me.ddlPaymentTerms.Enabled = status
+        Me.txtPaymentTerms.Enabled = status
         Me.ddlCompetitiveBidding.Enabled = status
         Me.ddlDeliveryTerms.Enabled = status
         Me.ddlRFQType.Enabled = status
@@ -845,6 +846,9 @@ Partial Class PurchaseOrder
             Me.ddlRFQType.SelectedValue = ds.Tables(0).Rows(0)("RFQType_ID")
             Me.ddlPaymentTerms.SelectedValue = ds.Tables(0).Rows(0)("Payment_Terms_ID")
 
+            Me.txtPaymentTerms.Text = ds.Tables(0).Rows(0)("Payment_Terms_Description") 'HA added code for Payment_Terms_Description 22-Aug-22
+            showHidePaymentTermsText()
+
             If Not IsDBNull(ds.Tables(0).Rows(0)("RFQ_Date")) Then
                 Me.txtRFQDate.Text = Format(ds.Tables(0).Rows(0)("RFQ_Date"), "dd/MM/yyyy")
             End If
@@ -1365,6 +1369,8 @@ Partial Class PurchaseOrder
         POBO.CompetitiveBidding = ddlCompetitiveBidding.SelectedValue
         POBO.DeliveryTerms = ddlDeliveryTerms.SelectedValue
         POBO.PaymentTerms = ddlPaymentTerms.SelectedValue
+
+        POBO.Payment_Terms_Description = Me.txtPaymentTerms.Text.Trim ' HA added on 22-Aug-22 for Payment_Terms_Description
 
         If rbIsApprovedBySupplier.SelectedValue = "False" Then
             POBO.StatusID = 3
@@ -4672,5 +4678,27 @@ Partial Class PurchaseOrder
 
 #End Region
 
+
+    Protected Sub ddlPaymentTerms_SelectedIndexChanged(sender As Object, e As EventArgs)
+        showHidePaymentTermsText()
+    End Sub
+
+    Private Sub showHidePaymentTermsText()
+        Dim ddlPaymentTermsSelectedVal As String = ddlPaymentTerms.SelectedValue
+        If ddlPaymentTermsSelectedVal = "2" Or ddlPaymentTermsSelectedVal = "13" Then ' if type is "Other" / "Advance"
+            txtPaymentTerms.Visible = True
+        Else
+            txtPaymentTerms.Visible = False
+            txtPaymentTerms.Text = ""
+        End If
+
+        ' Enable / Disable based on dd
+        If ddlPaymentTerms.Enabled Then
+            txtPaymentTerms.Enabled = True
+        Else
+            txtPaymentTerms.Enabled = False
+        End If
+
+    End Sub
 
 End Class

@@ -122,7 +122,7 @@ Public Class PurchaseOrderBusinessObject
     Private _CRC_Code As String
     Private _Order_For As Long
     Private _Send_To_Vendor As Boolean
-
+    Private _Payment_Terms_Description As String
 
 #End Region
 
@@ -947,6 +947,14 @@ Public Class PurchaseOrderBusinessObject
         End Set
     End Property
 
+    Public Property Payment_Terms_Description() As String
+        Get
+            Return _Payment_Terms_Description
+        End Get
+        Set(ByVal value As String)
+            _Payment_Terms_Description = value
+        End Set
+    End Property
 
 #End Region
 
@@ -1112,6 +1120,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
             params.Add(New SqlParameter("@cerType", cerType)) 'hussain code for cer type Aug-22
+            params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description)) 'hussain code for Payment_Terms_Description Aug-22
 
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)
@@ -1205,6 +1214,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
             params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
+            params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1335,6 +1345,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
             'End If
+            params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1480,6 +1491,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
             params.Add(New SqlParameter("@Transaction_IDs", SourceDetailIDs))
             'End If
+            params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))

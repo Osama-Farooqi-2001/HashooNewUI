@@ -400,8 +400,9 @@
                 <td class="tdLeft" style="width: 625px;">
                     <asp:UpdatePanel ID="UpdatePanel58" runat="server">
                         <ContentTemplate>
-                            <asp:DropDownList ID="ddlPaymentTerms" runat="server">
+                            <asp:DropDownList ID="ddlPaymentTerms" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPaymentTerms_SelectedIndexChanged">
                             </asp:DropDownList>
+                            <asp:TextBox ID="txtPaymentTerms" MaxLength="200" placeholder="Payment Terms" runat="server" Visible="false"></asp:TextBox>
 
                             <asp:RequiredFieldValidator ID="rfvPaymentTerms" runat="server" ControlToValidate="ddlPaymentTerms" InitialValue="0"
                                 ErrorMessage="Payment Terms is required." CssClass="error" EnableClientScript="true" ValidationGroup="valSUpplier"></asp:RequiredFieldValidator>
