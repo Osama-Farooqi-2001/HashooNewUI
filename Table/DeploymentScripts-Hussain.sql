@@ -2,7 +2,7 @@
 
 --update BLANKET_PURCHASE_ORDER_PAYMENT_TERMS set Payment_Terms='Cash Against Documents' where Payment_Code='CAD'
 --ALTER TABLE PURCHASE_ORDER_MASTER
---ADD  Payment_Terms_Description varchar(200);
+--ADD  Payment_Terms_Description varchar(500);
 
 ----17-08-22
 
