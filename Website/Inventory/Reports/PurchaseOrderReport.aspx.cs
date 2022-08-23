@@ -73,6 +73,8 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         ddlPRType.DataBind();
         ddlPRType.Items.Insert(0, new ListItem("All", "-1"));
 
+        PopulateCERTypeDD();
+        
         HttpContext.Current.Session["Supplier"] = rst.ResultSet.Tables[6];
         HttpContext.Current.Session["LastSentTo"] = rst.ResultSet.Tables[7];
         HttpContext.Current.Session["OverGroupCategory"] = rst.ResultSet.Tables[9];
@@ -802,13 +804,21 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
     {
         if (ddlExpenditure.SelectedValue == "1" && ddlPRType.SelectedValue == "8")
         {
-            ddlCERType.Visible = true;
-            lblCERType.Visible = true;
+            ddlCERType.Enabled = true;
         }
         else
         {
-            ddlCERType.Visible = false;
-            lblCERType.Visible = false;
+            ddlCERType.SelectedValue = "";
+            ddlCERType.Enabled = false;
         }
+    }
+    private void PopulateCERTypeDD()
+    {
+        Result rst2 = CBO.GetCerType();
+        this.ddlCERType.DataSource = rst2.ResultSet.Tables[0];
+        this.ddlCERType.DataValueField = "AMR_SUB_Type_ID";
+        this.ddlCERType.DataTextField = "AMR_SUB_Type_Name";
+        this.ddlCERType.DataBind();
+        ddlCERType.Items.Insert(0, new ListItem("All", ""));
     }
 }

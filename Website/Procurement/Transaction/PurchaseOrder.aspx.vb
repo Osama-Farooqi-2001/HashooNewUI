@@ -4068,7 +4068,18 @@ Partial Class PurchaseOrder
     End Sub
     'hussain code for cer type Aug-22
     'hussain 5-apr-22
+    Private Sub PopulateCERTypeDD()
+        Dim rst2 As Result = AMRBO.GetCerType()
+        Me.ddlCERType.DataSource = rst2.ResultSet.Tables(0)
+        Me.ddlCERType.DataValueField = "AMR_SUB_Type_ID"
+        Me.ddlCERType.DataTextField = "AMR_SUB_Type_Name"
+        Me.ddlCERType.DataBind()
+        ddlCERType.Items.Insert(0, New ListItem("-- Select --", ""))
+    End Sub
     Private Sub GetCERType(Optional ByVal cerTypeDefVal As Integer = 0)
+        If (ddlCERType.Items.Count < 2) Then
+            PopulateCERTypeDD()
+        End If
         If (ddlPRType.SelectedValue = "8") Then
             lblCERType.Visible = True
             ddlCERType.Visible = True

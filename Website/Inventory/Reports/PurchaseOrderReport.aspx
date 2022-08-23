@@ -142,14 +142,16 @@
                         <div id="Div3">
                         </div>
                     </td>
+                    
+                <%--hussain code for cer type Aug-22--%>
+                    <td class="tdRight">
+                            <asp:Label ID="lblCERType" runat="server"> CER Type </asp:Label>
+                        </td>
 
-                    <td class="tdRight">Pending Action
-                    </td>
-                    <td class="tdLeft">
-                        <asp:DropDownList ID="ddlPendingAction" runat="server">
-                        </asp:DropDownList>
-                    </td>
-
+                        <td>
+                            <asp:DropDownList ID="ddlCERType" runat="server" Enabled="false"> 
+                            </asp:DropDownList>
+                        </td>
                     <td class="tdRight">Supplier
                     </td>
                     <td class="tdLeft">
@@ -250,21 +252,13 @@
                     <td class="tdLeft">
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" /></td>
                 </tr>
-                <%--hussain code for cer type Aug-22--%>
                 <tr>
-                        <td class="tdRight">
-                            <asp:Label ID="lblCERType" runat="server" Visible="false"> CER Type </asp:Label>
-                        </td>
-
-                        <td>
-                            <asp:DropDownList ID="ddlCERType" runat="server" Visible="false"> 
-                                <asp:ListItem Text="All"  Value=""/> 
-                                <asp:ListItem Text="Normal" Value="1"/> 
-                                <asp:ListItem Text="Urgent" Value="2"/> 
-                                <asp:ListItem Text="Emergency" Value="3"/> 
-                                <asp:ListItem Text="EXPOST Facto" Value="4"/> 
-                            </asp:DropDownList>
-                        </td>
+                    <td class="tdRight">Pending Action
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlPendingAction" runat="server">
+                        </asp:DropDownList>
+                    </td>  
                     </tr>
             </table>
             <table id="tblbutton" cellpadding="0" cellspacing="0" width="100%">

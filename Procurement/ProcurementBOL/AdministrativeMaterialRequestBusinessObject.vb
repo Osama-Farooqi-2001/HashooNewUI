@@ -870,8 +870,8 @@ Public Class AdministrativeMaterialRequestBusinessObject
         Return AMRDO.GetPrType(is_Catalog)
     End Function
     'hussain code for cer type Aug-22
-    Public Function GetCerType(ByVal is_Catalog As Boolean) As Result
-        Return AMRDO.GetCerType(is_Catalog)
+    Public Function GetCerType(Optional ByVal TypeID As Integer = 8) As Result
+        Return AMRDO.GetCerType(TypeID)
     End Function
     'end my code (hussain Aug-22)
 

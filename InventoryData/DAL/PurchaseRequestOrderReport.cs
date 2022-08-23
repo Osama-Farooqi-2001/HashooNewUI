@@ -946,5 +946,23 @@ namespace InventoryData.DAL
         }
 
         #endregion
+
+        public Result GetCerType(int ArmType=8)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@AMRTypeID", ArmType);
+                rst = objDataBase.FillDataSet("SP_AMR_SUB_TYPE_BY_DATA", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
     }
 }

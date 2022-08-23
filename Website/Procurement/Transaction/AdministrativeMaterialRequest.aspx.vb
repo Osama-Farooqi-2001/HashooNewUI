@@ -566,7 +566,7 @@ Partial Class AdministrativeMaterialRequest
                         ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
 
                         'hussain ali : code for generating cer type dd
-                        'PopulateCERTypeDD() 'it's hard coded now
+                        PopulateCERTypeDD()
 
                         Dim rnd As New Random()
                         Me.txtTransactionID.Text = "newAMR" + rnd.Next(1000, 99999999).ToString()
@@ -3790,10 +3790,13 @@ Partial Class AdministrativeMaterialRequest
 
                     ViewState("ITEMID") += String.Concat(",", hdnItemSearch.Value)
                     Dim rst1 As Result = AMRBO.GET_SELECTED_ITEM_LIST(rdbListedItems.Checked, ViewState("ITEMID"), ddlExpenseType.SelectedValue, lblPropertyID.Text, hdnDepartmentCode.Value, txtSupplierIDs.Text, txtCatalogIDs.Text, txtCatalogItemDetailIDs.Text, 1, ViewState("AMRID"))
-                    ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
-                    'hussain code for cer type Aug-22
-                    GetCERType()
-                    'ddlExpenseType_SelectedIndexChanged(sender, New EventArgs())
+                    'fixing the issue where expense type is already locked no need to re change expense type
+                    If ddlExpenseType.Enabled Then
+                        ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
+                        'hussain code for cer type Aug-22
+                        GetCERType()
+                        'ddlExpenseType_SelectedIndexChanged(sender, New EventArgs())
+                    End If
 
                     txtItemSearch.Text = String.Empty
                     hdnItemSearch.Value = String.Empty
@@ -3812,8 +3815,10 @@ Partial Class AdministrativeMaterialRequest
                 Else
                     ViewState("ITEMID") += String.Concat(",", hdnItemSearch.Value)
                     Dim rst1 As Result = AMRBO.GET_SELECTED_ITEM_LIST(rdbListedItems.Checked, ViewState("ITEMID"), ddlExpenseType.SelectedValue, lblPropertyID.Text, hdnDepartmentCode.Value, txtSupplierIDs.Text, txtCatalogIDs.Text, txtCatalogItemDetailIDs.Text, 1, ViewState("AMRID"))
-                    ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
-                    ExpenseType()
+                    If ddlExpenseType.Enabled Then
+                        ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
+                        ExpenseType()
+                    End If
                     Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst1.ResultSet.Tables(0)
                     txtItemSearch.Text = String.Empty
                     hdnItemSearch.Value = String.Empty
@@ -3958,23 +3963,23 @@ Partial Class AdministrativeMaterialRequest
     'hussain code for cer type Aug-22
     'hussain 5-apr-22
     Private Sub PopulateCERTypeDD()
-        Dim rst2 As Result = AMRBO.GetCerType(True)
+        Dim rst2 As Result = AMRBO.GetCerType()
         Me.ddlCERType.DataSource = rst2.ResultSet.Tables(0)
-        Me.ddlCERType.DataValueField = "AMR_Cer_Type_ID"
-        Me.ddlCERType.DataTextField = "AMR_Cer_Type_Name"
+        Me.ddlCERType.DataValueField = "AMR_SUB_Type_ID"
+        Me.ddlCERType.DataTextField = "AMR_SUB_Type_Name"
         Me.ddlCERType.DataBind()
         ddlCERType.Items.Insert(0, New ListItem("-- Select --", ""))
     End Sub
     Private Sub GetCERType(Optional ByVal cerTypeDefVal As Integer = 0)
         If (ddlCERType.Items.Count < 2) Then
-            'PopulateCERTypeDD() 'it's hard coded now
+            PopulateCERTypeDD()
         End If
         If (ddlExpenseType.SelectedValue = "1") Then
-            lblCERType.Visible = True
+            'lblCERType.Visible = True
             ddlCERType.Visible = True
             rfvddlCERType.Enabled = True  'validation
         Else
-            lblCERType.Visible = False
+            'lblCERType.Visible = False
             ddlCERType.Visible = False
             ddlCERType.SelectedIndex = 0
             rfvddlCERType.Enabled = False  'validation

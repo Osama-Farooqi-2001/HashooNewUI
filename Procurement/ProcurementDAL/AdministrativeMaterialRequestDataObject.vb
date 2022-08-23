@@ -109,12 +109,12 @@ Public Class AdministrativeMaterialRequestDataObject
 
     End Function
     'hussain code for cer type Aug-22
-    Public Function GetCerType(ByVal Is_Catalog As Boolean) As Result
+    Public Function GetCerType(Optional ByVal TypeID As Integer = 8) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
-            objCommand.Parameters.Add("@Is_Catalog", SqlDbType.Bit).Value = Is_Catalog
-            rst = objDataBase.FillDataSet("SP_AMR_CER_TYPE_BY_DATA", objCommand)
+            objCommand.Parameters.Add("@AMRTypeID", SqlDbType.Int).Value = TypeID
+            rst = objDataBase.FillDataSet("SP_AMR_SUB_TYPE_BY_DATA", objCommand)
 
             Return rst
 

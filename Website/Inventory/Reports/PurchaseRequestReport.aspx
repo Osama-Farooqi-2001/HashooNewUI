@@ -85,16 +85,16 @@
                         <asp:DropDownList ID="ddlPRType" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
+                    
+                    <%--hussain code for cer type Aug-22--%>
+                        <td class="tdRight">
+                            <asp:Label ID="lblCERType" runat="server"> CER Type </asp:Label>
+                        </td>
 
-                    <td class="tdRight">Final Approval
-                    </td>
-                    <td class="tdLeft">
-                        <asp:DropDownList ID="ddlLastApproved" runat="server">
-                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
-                            <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
-                            <asp:ListItem Text="Not Approved" Value="0"></asp:ListItem>
-                        </asp:DropDownList>
-                    </td>
+                        <td>
+                            <asp:DropDownList ID="ddlCERType" runat="server" Enabled="false"> 
+                            </asp:DropDownList>
+                        </td>
                 </tr>
                 <tr>
                     <td class="tdRight">Article
@@ -248,20 +248,15 @@
                             <asp:ListItem Text="No" Value="0"></asp:ListItem>
                         </asp:DropDownList>
                     </td>
-                    <%--hussain code for cer type Aug-22--%>
-                        <td class="tdRight">
-                            <asp:Label ID="lblCERType" runat="server" Visible="false"> CER Type </asp:Label>
-                        </td>
-
-                        <td>
-                            <asp:DropDownList ID="ddlCERType" runat="server" Visible="false"> 
-                                <asp:ListItem Text="All"  Value=""/> 
-                                <asp:ListItem Text="Normal" Value="1"/> 
-                                <asp:ListItem Text="Urgent" Value="2"/> 
-                                <asp:ListItem Text="Emergency" Value="3"/> 
-                                <asp:ListItem Text="EXPOST Facto" Value="4"/> 
-                            </asp:DropDownList>
-                        </td>
+                    <td class="tdRight">Final Approval
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlLastApproved" runat="server">
+                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                            <asp:ListItem Text="Not Approved" Value="0"></asp:ListItem>
+                        </asp:DropDownList>
+                    </td>
                     </tr>
             </table>
 

@@ -252,5 +252,12 @@ namespace InventoryData.BLL
             return ACDO.GetArticleUsingByPropertiesReport(_strRecord, Warehouse_ID, Property_ID, Form_ID, Is_ExcelDownload);
         }
         #endregion
+
+        #region GetCerType
+        public Result GetCerType(int ArmType = 8)
+        {
+            return ACDO.GetCerType(ArmType);
+        }
+        #endregion
     }
 }

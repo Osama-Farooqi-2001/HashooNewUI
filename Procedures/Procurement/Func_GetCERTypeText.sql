@@ -23,7 +23,7 @@ HA = Hussain Ali
 <ChangeLog>
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
-   001       16-08-2022       AA			  Created.
+   001       16-08-2022       HA			  Created.
 </ChangeLog>
 *******************************************************************************
 */
@@ -39,29 +39,9 @@ BEGIN
 	DECLARE @ResultVar varchar(30)
 
 	-- Add the T-SQL statements to compute the return value here
-	if @CerType=1
-	begin
-	set @ResultVar='Normal'
-	end
-	else if @CerType=2
-	begin
-	set @ResultVar='Urgent'
-	end 
-	else if @CerType=3
-	begin
-	set @ResultVar='Emergency'
-	end 
-	else if @CerType=4
-	begin
-	set @ResultVar='EXPOST Facto'
-	end 
-	else
-	begin
-	set @ResultVar=' '
-	end
+	set @ResultVar=(select AMR_SUB_Type_Name from SETUP_AMR_SUB_TYPE_MASTER where AMR_SUB_Type_ID=@CerType)
 	-- Return the result of the function
-	RETURN @ResultVar
+	RETURN isnull(@ResultVar,'')
 
 END
 GO
-

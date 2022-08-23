@@ -1,3 +1,10 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_AMR_SUB_TYPE_BY_DATA'), N'IsProcedure') = 1
+DROP PROCEDURE SP_AMR_SUB_TYPE_BY_DATA
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 /*
 *******************************************************************************
 
@@ -15,26 +22,15 @@ _________    ___________    _______		_____________________________________
 
 *******************************************************************************
 */
-create PROCEDURE [dbo].[SP_AMR_CER_TYPE_BY_DATA] 
-@Is_Catalog as bit  -- prepared by user
+create PROCEDURE [dbo].[SP_AMR_SUB_TYPE_BY_DATA] 
+@AMRTypeID as int =8  -- by default get values for CER (8)
 AS
 BEGIN
-
-          IF @Is_Catalog = 1
-
-
-			SELECT AMR.AMR_CER_Type_ID,AMR.AMR_CER_Type_Name
-		    FROM SETUP_AMR_CER_TYPE_MASTER AMR
+			SELECT AMR.AMR_SUB_Type_ID,AMR.AMR_SUB_Type_Name
+		    FROM SETUP_AMR_SUB_TYPE_MASTER AMR
 			WHERE 1=1
-			AND Show_InCatalogue = @Is_Catalog
-			ORDER BY AMR.AMR_CER_Type_ID ASC
-
-		  ELSE
-
-		  SELECT AMR_CER_Type_ID,AMR_CER_Type_Name
-		    FROM SETUP_CER_AMR_CER_TYPE_MASTER
-			WHERE 1=1
-		   AND Show_InNonCatalogue = 1
-			 ORDER BY AMR_CER_Type_ID ASC
+			AND AMR_Type_ID = @AMRTypeID
+			AND Is_Active=1
+			ORDER BY AMR.AMR_SUB_Type_ID ASC
 			 
 END
