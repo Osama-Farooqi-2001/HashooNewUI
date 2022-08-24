@@ -3893,7 +3893,9 @@ Partial Class AdministrativeMaterialRequest
             txtItemSearch.Enabled = True
             btnSearchItem.Enabled = True
             SecondLevelCategory.Enabled = False
-
+            'fixing if there is item already added through capex then unset it (HA)
+            unsetAlreadyAddedItems()
+            ' end my code fixing
             ''Show Perishable Items in Search Box
             Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
             Dim rst1 As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
@@ -3942,6 +3944,7 @@ Partial Class AdministrativeMaterialRequest
        ExpenseType()
     End Sub
     Private Sub ExpenseType()
+        unsetAlreadyAddedItems()
         If (ddlExpenseType.SelectedValue = "1") Then
             Dim rst1 As Result = AMRBO.GetPrType(True)
             Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
@@ -3958,6 +3961,18 @@ Partial Class AdministrativeMaterialRequest
         'fixing for additional bug if market list is selected first then it should be reverted to non market list (HA)
         If lblPerishable.Visible And ddlPRType.SelectedValue <> "10" Then
             getNonMarketListItems()
+        End If
+    End Sub
+
+    Private Sub unsetAlreadyAddedItems()
+        If ddlPRType.SelectedItem.Text = "Market List" And ddlExpenseType.SelectedValue = "2" Then
+            SecondLevelCategory.SelectedValue = ""
+            ' now removing already added items from details gridview
+            Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
+
+            LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
+            txtItemsID.Text = String.Empty
+            ViewState("ITEMID") = String.Empty
         End If
     End Sub
     'hussain code for cer type Aug-22
@@ -3992,6 +4007,8 @@ Partial Class AdministrativeMaterialRequest
     End Sub
     'end hussain 5-apr-22
     Private Sub MaterialRequiredDate()
+        Dim ddlPrSelectedVal As String = ddlPRType.SelectedValue
+
         If (ddlExpenseType.SelectedItem.Text = "CAPEX" And ddlExpenseType.SelectedItem.Text <> "") Then
             Dim rst2 As Result = AMRBO.GetPrType(True)
             Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
@@ -4024,6 +4041,10 @@ Partial Class AdministrativeMaterialRequest
             Me.ddlPRType.DataBind()
 
             ddlPRType.Enabled = False
+        End If
+        'selected value for market value
+        If ddlPrSelectedVal = "10" And ddlExpenseType.SelectedValue = "2" Then
+            ddlPRType.SelectedValue = ddlPrSelectedVal
         End If
     End Sub
     Protected Sub txtMaterialRequiredDate_TextChanged(sender As Object, e As EventArgs)

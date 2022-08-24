@@ -470,9 +470,12 @@
                         <ContentTemplate>
                             <asp:DropDownList ID="ddlPRType" runat="server" Enabled="false" Visible="false">
                             </asp:DropDownList>
-                        </ContentTemplate>
-                    </asp:UpdatePanel>
-
+                            <asp:DropDownList ID="ddlCERType" AutoPostBack="True" runat="server" Visible="false">  
+                            </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="rfvddlCERType" runat="server" ControlToValidate="ddlCERType"
+                                ErrorMessage="CER Type is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
+                    </ContentTemplate>
+                </asp:UpdatePanel>
                 </td>
                 <td class="tdRight">
                     <asp:UpdatePanel ID="UpdatePanel17" runat="server">
@@ -490,7 +493,7 @@
                 </td>
             </tr>
             <%--hussain code for cer type Aug-22--%>
-            <tr>
+            <%--<tr>
                         <td class="tdRight">
                 <asp:UpdatePanel runat="server">
                     <ContentTemplate>
@@ -508,7 +511,7 @@
                     </ContentTemplate>
                 </asp:UpdatePanel>
                         </td>
-                    </tr>
+                    </tr>--%>
             <tr>
                 <td class="tdRight">
                     <asp:Label ID="lblStatus" runat="server" Font-Size="11px"> Status <span class="error">*</span> </asp:Label>

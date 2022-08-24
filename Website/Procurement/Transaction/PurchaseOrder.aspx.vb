@@ -4081,11 +4081,11 @@ Partial Class PurchaseOrder
             PopulateCERTypeDD()
         End If
         If (ddlPRType.SelectedValue = "8") Then
-            lblCERType.Visible = True
+            'lblCERType.Visible = True
             ddlCERType.Visible = True
             rfvddlCERType.Enabled = True  'validation
         Else
-            lblCERType.Visible = False
+            'lblCERType.Visible = False
             ddlCERType.Visible = False
             ddlCERType.SelectedIndex = 0
             rfvddlCERType.Enabled = False  'validation
