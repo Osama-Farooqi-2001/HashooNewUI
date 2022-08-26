@@ -35,7 +35,7 @@ AS
 		BEGIN
 
 		SELECT Supplier_ID as GeneralTermID,CAST(sct.Description + ' ' + CAST(sct.CreaditDays AS NVARCHAR(MAX)) + ' ' + 'days.' AS NVARCHAR(MAX)) AS PO_Payment_Term_Description, 0 AS Checked,1 AS tEnabled
-		FROM setup_supplier_master ssm
+		FROM PURCHASE_ORDER_SUPPLIER_DETAILS ssm
 		INNER JOIN SETUP_CREDIT_TERMS  sct ON ssm.Credit_Term_ID = sct.CreditTermID 
 		WHERE 1=1
 		AND Supplier_ID = @p_Supplier_ID
@@ -83,7 +83,7 @@ AS
 		BEGIN
 
 					SELECT Supplier_ID as GeneralTermID,CAST(sct.Description + ' ' + CAST(sct.CreaditDays AS NVARCHAR(MAX)) + ' ' + 'days.' AS NVARCHAR(MAX)) AS PO_Payment_Term_Description, 0 AS Checked,1 AS tEnabled
-					FROM setup_supplier_master ssm
+					FROM PURCHASE_ORDER_SUPPLIER_DETAILS ssm
 					INNER JOIN SETUP_CREDIT_TERMS sct ON ssm.Credit_Term_ID = sct.CreditTermID 
 					WHERE 1=1
 					AND CAST(sct.Description + ' ' + CAST(sct.CreaditDays AS NVARCHAR(MAX)) + ' ' + 'days.' AS NVARCHAR(MAX)) not in (select Description from SETUP_MAPPING_PO_TERMS_DETAIL WHere PURCHASE_ORDER_ID = @p_PO_ID) 

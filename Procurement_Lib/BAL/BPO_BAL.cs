@@ -18,6 +18,7 @@ namespace Procurement_Lib.BAL
         #region Declaration
         BPO_DAL ACDO = new BPO_DAL(Connections.Procurement);
         private SqlDataAccessLayer objDataBase;
+#endregion
 
         #region BPO Master
 
@@ -466,6 +467,13 @@ namespace Procurement_Lib.BAL
             set { _F_Code = value; }
         }
 
+        private bool _Is_Date_Revision;
+        public bool Is_Date_Revision 
+        {
+            get { return _Is_Date_Revision; }
+            set { _Is_Date_Revision = value; }
+        }
+
         private string _BPO_Created_By;
         public string BPO_Created_By
         {
@@ -500,8 +508,6 @@ namespace Procurement_Lib.BAL
             get { return _BPO_Is_Active; }
             set { _BPO_Is_Active = value; }
         }
-
-        #endregion
 
         #endregion
 
@@ -613,6 +619,7 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Reason_BPO_One_Time", Reason_BPO_One_Time));
                 Params.Add(new SqlParameter("@Competitive_Bidding_ID", Competitive_Bidding_ID));
                 Params.Add(new SqlParameter("@RFQType_ID", RFQType_ID));
+                Params.Add(new SqlParameter("@Is_Date_Revision", Is_Date_Revision));
                 Params.Add(new SqlParameter("@Subject", Subject));
                 Params.Add(new SqlParameter("@Modified_By", Modified_By));
                 Params.Add(new SqlParameter("@Is_Draft_Saved", Is_Draft_Saved));
@@ -687,6 +694,7 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Competitive_Bidding_ID", Competitive_Bidding_ID));
                 Params.Add(new SqlParameter("@RFQType_ID", RFQType_ID));
                 Params.Add(new SqlParameter("@Subject", Subject));
+                Params.Add(new SqlParameter("@Is_Date_Revision", Is_Date_Revision));
                 Params.Add(new SqlParameter("@Modified_By", Modified_By));
                 Params.Add(new SqlParameter("@Is_Draft_Saved", Is_Draft_Saved));
                 Params.Add(new SqlParameter("@Is_Final_Saved", Is_Final_Saved));
@@ -796,9 +804,9 @@ namespace Procurement_Lib.BAL
             return ACDO.SupplierApprovalCheck(BPO_ID);
         }
 
-        public Result GetApprovalSequence(string User_ID, int Approval_Sequence, string BPO_ID, int Overgroup_ID, bool One_Time, bool Is_Last_Approved)
+        public Result GetApprovalSequence(string User_ID, int Approval_Sequence, string BPO_ID, int Overgroup_ID, bool One_Time, bool Is_Last_Approved, bool DateRevision)
         {
-            return ACDO.GetApprovalSequence(User_ID, Approval_Sequence, BPO_ID, Overgroup_ID, One_Time, Is_Last_Approved);
+            return ACDO.GetApprovalSequence(User_ID, Approval_Sequence, BPO_ID, Overgroup_ID, One_Time, Is_Last_Approved, DateRevision);
         }
 
         public Result InsertProcurementActivities(string userID, int transactionID, int formID, int activityType, int sentTo, string sentComments, string sentToType, int RoutingReason)
@@ -947,7 +955,6 @@ namespace Procurement_Lib.BAL
             }
         }
 
-
         public Result UpdateCancelBPO(string BPOID, string Comments)
         {
             ArrayList data = new ArrayList();
@@ -1025,140 +1032,6 @@ namespace Procurement_Lib.BAL
         {
             return ACDO.GetMappingData(BPO_ID, Company_ID, Employee_ID, User_Type);
         }
-
-        #region Workflow
-
-        public Result Get2ndLevelMappingData(int PRCatgeoryApproval_Id)
-        {
-            return ACDO.Get2ndLevelMappingData(PRCatgeoryApproval_Id);
-        }
-
-        public Result fillddlCategoryCode()
-        {
-            return ACDO.fillddlCategoryCode();
-        }
-
-        public Result fillddlFunctionalCode(int Branch_Id, bool IsHOAuthority)
-        {
-            return ACDO.fillddlFunctionalCode(Branch_Id, IsHOAuthority);
-        }
-
-        public Result GetPropertyData(int CompanyId)
-        {
-            return ACDO.GetPropertyData(CompanyId);
-        }
-
-        public Result GetddlBranches(int CompanyId, int Employee_ID, string User_Type)
-        {
-            return ACDO.GetddlBranches(CompanyId, Employee_ID, User_Type);
-        }
-
-        public Result LoadBranches()
-        {
-            return ACDO.LoadBranches();
-        }
-
-        public Result GetddlAddMoreBranches(string BPO_ID)
-        {
-            return ACDO.GetddlAddMoreBranches(BPO_ID);
-        }
-
-        public Result GetData(int Property_ID)
-        {
-            return ACDO.GetData(Property_ID);
-        }
-
-        public Result UpdateWorkflowRecord()
-        {
-            ArrayList Params = new ArrayList();
-            SqlConnection con = ACDO.GetConnection();
-            try
-            {
-                Params.Add(new SqlParameter("@BPO_Workflow_ID", BPO_Workflow_ID));
-                Params.Add(new SqlParameter("@Overgroup_ID", BPO_Overgroup_ID));
-                Params.Add(new SqlParameter("@Property_ID", Workflow_Branch_ID));
-                Params.Add(new SqlParameter("@Approval_Sequence", Approval_Sequence));
-                Params.Add(new SqlParameter("@Is_Last_Approval", _Is_Last_Approval));
-                Params.Add(new SqlParameter("@Is_HO_Authority", Is_HO_Authority));
-                Params.Add(new SqlParameter("@F_Code", F_Code));
-                Params.Add(new SqlParameter("@Is_One_Time", Is_One_Time));
-                Params.Add(new SqlParameter("@Modified_By", BPO_Modified_By));
-                Params.Add(new SqlParameter("@Is_Active", BPO_Is_Active));
-                con.Open();
-
-                Result rst = ACDO.UpdateWorkflowRecord(Params);
-                if ((bool)rst.IsSuccessful)
-                {
-                    con.Close();
-                    return rst;
-                }
-                else
-                {
-
-                    con.Close();
-                    return rst;
-                }
-
-            }
-            catch (Exception ex)
-            {
-                Result rst = new Result();
-                rst.IsSuccessful = false;
-                rst.Message = ex.Message;
-                con.Close();
-                return rst;
-            }
-            finally
-            {
-                con.Close();
-            }
-        }
-
-        public Result InsertWorkflowRecord()
-        {
-            ArrayList Params = new ArrayList();
-            SqlConnection con = ACDO.GetConnection();
-            try
-            {
-                Params.Add(new SqlParameter("@Overgroup_ID", BPO_Overgroup_ID));
-                Params.Add(new SqlParameter("@Property_ID", Workflow_Branch_ID));
-                Params.Add(new SqlParameter("@Approval_Sequence", Approval_Sequence));
-                Params.Add(new SqlParameter("@Is_Last_Approval", _Is_Last_Approval));
-                Params.Add(new SqlParameter("@Is_HO_Authority", Is_HO_Authority));
-                Params.Add(new SqlParameter("@F_Code", F_Code));
-                Params.Add(new SqlParameter("@Is_One_Time", Is_One_Time));
-                Params.Add(new SqlParameter("@Created_By", BPO_Created_By));
-                con.Open();
-
-                Result rst = ACDO.InsertWorkflowRecord(Params);
-                if ((bool)rst.IsSuccessful)
-                {
-                    con.Close();
-                    return rst;
-                }
-                else
-                {
-
-                    con.Close();
-                    return rst;
-                }
-
-            }
-            catch (Exception ex)
-            {
-                Result rst = new Result();
-                rst.IsSuccessful = false;
-                rst.Message = ex.Message;
-                con.Close();
-                return rst;
-            }
-            finally
-            {
-                con.Close();
-            }
-        }
-
-        #endregion
 
         private Int64 _ModifiedByIDDetail;
         public Int64 ModifiedByIDDetail
@@ -1259,7 +1132,6 @@ namespace Procurement_Lib.BAL
             return ACDO.GetValidDateValueWithMultipleItems(EffectiveDate, ItemID, ValidityDate, Branch_Id, Supplier_ID, BPO_ID, One_Time);
         }
 
-
         public Result GetCatalogMappingData(int Catalog_ID, int Company_ID)
         {
             return ACDO.GetCatalogMappingData(Catalog_ID, Company_ID);
@@ -1320,6 +1192,142 @@ namespace Procurement_Lib.BAL
 
         #endregion
 
+        #region Workflow
+
+        public Result Get2ndLevelMappingData(int PRCatgeoryApproval_Id)
+        {
+            return ACDO.Get2ndLevelMappingData(PRCatgeoryApproval_Id);
+        }
+
+        public Result fillddlCategoryCode()
+        {
+            return ACDO.fillddlCategoryCode();
+        }
+
+        public Result fillddlFunctionalCode(int Branch_Id, bool IsHOAuthority)
+        {
+            return ACDO.fillddlFunctionalCode(Branch_Id, IsHOAuthority);
+        }
+
+        public Result GetPropertyData(int CompanyId)
+        {
+            return ACDO.GetPropertyData(CompanyId);
+        }
+
+        public Result GetddlBranches(int CompanyId, int Employee_ID, string User_Type)
+        {
+            return ACDO.GetddlBranches(CompanyId, Employee_ID, User_Type);
+        }
+
+        public Result LoadBranches()
+        {
+            return ACDO.LoadBranches();
+        }
+
+        public Result GetddlAddMoreBranches(string BPO_ID)
+        {
+            return ACDO.GetddlAddMoreBranches(BPO_ID);
+        }
+
+        public Result GetData(int Property_ID, int DateRevsion)
+        {
+            return ACDO.GetData(Property_ID, DateRevsion);
+        }
+
+        public Result UpdateWorkflowRecord()
+        {
+            ArrayList Params = new ArrayList();
+            SqlConnection con = ACDO.GetConnection();
+            try
+            {
+                Params.Add(new SqlParameter("@BPO_Workflow_ID", BPO_Workflow_ID));
+                Params.Add(new SqlParameter("@Overgroup_ID", BPO_Overgroup_ID));
+                Params.Add(new SqlParameter("@Property_ID", Workflow_Branch_ID));
+                Params.Add(new SqlParameter("@Approval_Sequence", Approval_Sequence));
+                Params.Add(new SqlParameter("@Is_Last_Approval", _Is_Last_Approval));
+                Params.Add(new SqlParameter("@Is_HO_Authority", Is_HO_Authority));
+                Params.Add(new SqlParameter("@F_Code", F_Code));
+                Params.Add(new SqlParameter("@Is_One_Time", Is_One_Time));
+                Params.Add(new SqlParameter("@Modified_By", BPO_Modified_By));
+                Params.Add(new SqlParameter("@Is_Date_Revision", Is_Date_Revision));
+                Params.Add(new SqlParameter("@Is_Active", BPO_Is_Active));
+                con.Open();
+
+                Result rst = ACDO.UpdateWorkflowRecord(Params);
+                if ((bool)rst.IsSuccessful)
+                {
+                    con.Close();
+                    return rst;
+                }
+                else
+                {
+
+                    con.Close();
+                    return rst;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Result rst = new Result();
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                con.Close();
+                return rst;
+            }
+            finally
+            {
+                con.Close();
+            }
+        }
+
+        public Result InsertWorkflowRecord()
+        {
+            ArrayList Params = new ArrayList();
+            SqlConnection con = ACDO.GetConnection();
+            try
+            {
+                Params.Add(new SqlParameter("@Overgroup_ID", BPO_Overgroup_ID));
+                Params.Add(new SqlParameter("@Property_ID", Workflow_Branch_ID));
+                Params.Add(new SqlParameter("@Approval_Sequence", Approval_Sequence));
+                Params.Add(new SqlParameter("@Is_Last_Approval", _Is_Last_Approval));
+                Params.Add(new SqlParameter("@Is_HO_Authority", Is_HO_Authority));
+                Params.Add(new SqlParameter("@F_Code", F_Code));
+                Params.Add(new SqlParameter("@Is_One_Time", Is_One_Time));
+                Params.Add(new SqlParameter("@Is_Date_Revision", Is_Date_Revision));
+                Params.Add(new SqlParameter("@Created_By", BPO_Created_By));
+                con.Open();
+
+                Result rst = ACDO.InsertWorkflowRecord(Params);
+                if ((bool)rst.IsSuccessful)
+                {
+                    con.Close();
+                    return rst;
+                }
+                else
+                {
+
+                    con.Close();
+                    return rst;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Result rst = new Result();
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                con.Close();
+                return rst;
+            }
+            finally
+            {
+                con.Close();
+            }
+        }
+
+        #endregion
+
         #region Printable Report
 
         public Result GetBPOPrintReport(string TransactionID)
@@ -1333,7 +1341,6 @@ namespace Procurement_Lib.BAL
         }
 
         #endregion
-
 
         #region Master Catalogue Child Report
 

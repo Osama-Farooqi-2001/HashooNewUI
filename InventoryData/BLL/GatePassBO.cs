@@ -104,9 +104,9 @@ namespace InventoryData.BLL
             return GPDO.InsertMasterRecord(Property_ID, GatePassDate, Department_ID, IsReturnable, requiredForID, requiredType, makeID, Reason_ID, Company_ID, SourceDetail, ItemDetail, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, ExpectedReturndate,  ActualReturnDate);
         }
 
-        public Result GetItemAllData()
+        public Result GetItemAllData(string Property_ID)
         {
-            return GPDO.GetItemAllData();
+            return GPDO.GetItemAllData(Property_ID);
         }
 
         public Result GetGatePassReport(int GatePass_ID)

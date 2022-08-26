@@ -116,27 +116,55 @@ Partial Class WebInventory_issue
     'End Sub
     Private Sub fillDDL()
 
-        Dim _ds As DataSet = _objDataDetail.GetStartupData(User.Identity.Name)
+        If Request.QueryString("OperationMode") = "Add" Then
 
-        fillddlDocumentID(_ds.Tables(0))
-        fillddlWarehouseID(_ds.Tables(1))
+            Dim _ds As DataSet = _objDataDetail.GetStartupData(User.Identity.Name)
 
-        If Session("DSNature") Is Nothing Then
-            Session("DSNature") = _ds.Tables(3)
+            fillddlDocumentID(_ds.Tables(0))
+            fillddlWarehouseID(_ds.Tables(1))
+
+            If Session("DSNature") Is Nothing Then
+                Session("DSNature") = _ds.Tables(3)
+            End If
+
+            fillddlIssueType()
+            fillddlMealPeriod(_ds.Tables(4))
+            fillddlMealType(_ds.Tables(5))
+
+            Session("IssuanceSupplier") = _ds.Tables(8)
+            Session("IssuanceProperty") = _ds.Tables(9)
+            Session("IssuanceDepart") = _ds.Tables(11)
+            HttpContext.Current.Session("EmployeeList") = _ds.Tables(2)
+            Session("OriginDepart") = _ds.Tables(6)
+            fillddlExpenseType(_ds.Tables(7))
+            hdnProperty_ID.Value = _ds.Tables(10).Rows(0)("Branch_Id").ToString()
+
+        ElseIf Request.QueryString("OperationMode") = "Edit" Then
+
+            Dim _ds As DataSet = _objDataDetail.GetOnEditStartupData(txtTransactionID.Text.Trim)
+
+            fillddlDocumentID(_ds.Tables(0))
+            fillddlWarehouseID(_ds.Tables(1))
+
+            If Session("DSNature") Is Nothing Then
+                Session("DSNature") = _ds.Tables(3)
+            End If
+
+            fillddlIssueType()
+            fillddlMealPeriod(_ds.Tables(4))
+            fillddlMealType(_ds.Tables(5))
+
+            Session("IssuanceSupplier") = _ds.Tables(8)
+            Session("IssuanceProperty") = _ds.Tables(9)
+            Session("IssuanceDepart") = _ds.Tables(11)
+            HttpContext.Current.Session("EmployeeList") = _ds.Tables(2)
+            Session("OriginDepart") = _ds.Tables(6)
+            fillddlExpenseType(_ds.Tables(7))
+            hdnProperty_ID.Value = _ds.Tables(10).Rows(0)("Branch_Id").ToString()
+
         End If
-
-        fillddlIssueType()
-        fillddlMealPeriod(_ds.Tables(4))
-        fillddlMealType(_ds.Tables(5))
-
-        Session("IssuanceSupplier") = _ds.Tables(8)
-        Session("IssuanceProperty") = _ds.Tables(9)
-        Session("IssuanceDepart") = _ds.Tables(11)
-        HttpContext.Current.Session("EmployeeList") = _ds.Tables(2)
-        Session("OriginDepart") = _ds.Tables(6)
-        fillddlExpenseType(_ds.Tables(7))
-        hdnProperty_ID.Value = _ds.Tables(10).Rows(0)("Branch_Id").ToString()
        
+
     End Sub
     Private Sub fillddlMealPeriod(ByVal _myTable As DataTable)
 
@@ -2370,7 +2398,7 @@ Partial Class WebInventory_issue
     End Sub
     Protected Sub txtItemSearch_TextChanged(sender As Object, e As EventArgs)
         If Not String.IsNullOrEmpty(txtItemSearch.Text) Then
-            Dim rst As Result = _objDataDetail.GetIssuanceDetailasperDeparmentbyItemID(hdnItemSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), hdnOriginDepart.Value, AppUtility.GetEmployeeID)
+            Dim rst As Result = _objDataDetail.GetIssuanceDetailasperDeparmentbyItemID(hdnItemSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), hdnOriginDepart.Value, AppUtility.GetEmployeeID, "0")
             If (rst.ResultSet.Tables(0).Rows.Count() > 0) Then
                 lblnopqty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("Current_Month_Opening_Stock")))
                 lblnQty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("Issue_Quantity")))

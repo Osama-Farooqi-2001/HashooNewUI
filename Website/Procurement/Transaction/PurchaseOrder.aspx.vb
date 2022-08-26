@@ -2877,6 +2877,33 @@ Partial Class PurchaseOrder
 
             Dim txtOrderedQuantity As TextBox = DirectCast(gvr.FindControl("txtOrderedQuantity"), TextBox)
 
+            'If CDbl(Unit_Price.Text.Trim) = 0.0 Then
+
+            '    dt.Rows(gvr.RowIndex)("NET_Amount") = (Quantity.Text.Trim * Unit_Price.Text.Trim)
+            '    dt.Rows(gvr.RowIndex)("TotalPer") = 0
+            '    dt.Rows(gvr.RowIndex)("TotalTaxValue") = 0
+            '    dt.Rows(gvr.RowIndex)("Unit_Price") = (Unit_Price.Text.Trim)
+            '    dt.Rows(gvr.RowIndex)("Total_Amount") = 0
+            '    'dt.AcceptChanges()
+
+            '    'Session(txtTransactionID.Text.Trim + "POItemDetailTable") = dt
+            '    'fillGVItemDetail(Session(txtTransactionID.Text.Trim + "POItemDetailTable"))
+
+            '    'If chkShowNonCataloguePR.Checked = False Then
+            '    '    Unit_Price.Enabled = False
+            '    'Else
+            '    '    Unit_Price.Enabled = True
+            '    'End If
+
+            '    lblerror.Text = "Unit price must be greater than 0."
+
+            '    lblerror.Visible = True
+            '    btnSubmit.Visible = False
+            '    btnSaveasDraft.Visible = False
+
+            '    Return
+            'End If
+
             If (CInt(Quantity.Text.Trim) > CInt(Un_order_Qty.Text.Trim)) And CInt(Un_order_Qty.Text.Trim) <> 0 Then
 
                 lblerror.Text = "Order Quantity must not be greater than Un-Ordered Quantity."

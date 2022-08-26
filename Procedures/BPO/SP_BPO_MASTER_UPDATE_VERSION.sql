@@ -58,6 +58,8 @@ CREATE PROCEDURE [dbo].[SP_BPO_MASTER_UPDATE_VERSION]
 	@Is_Last_Approved			BIT,
 	@RFQType_ID					INT,
 
+	@Is_Date_Revision			BIT,
+
 	@AttachmentDetail			BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL	READONLY,
 	@ItemDetails				BLANKET_PURCHASE_ORDER_ITEM_DETAIL			READONLY,
 	@SpecialTerms				BLANKET_PURCHASE_ORDER_SPECIAL_TERMS		READONLY	
@@ -87,7 +89,6 @@ AS
 						 iSNo               INT IDENTITY(1,1)
 					,    iBranchesName		NVARCHAR(MAX)
 					)
-
 
 					INSERT INTO @BranchesList
                     (
@@ -162,6 +163,7 @@ AS
 			  ,	[BPO_One_Time]
 			  ,	[Parent_BPO_Ref]
 			  ,	[Reason_BPO_One_Time]
+			  , [Date_Revision]
 			  ,	[Created_By]
 			  ,	[Created_Date]
 			  ,	[Modified_By]
@@ -210,6 +212,7 @@ AS
 			  ,	[BPO_One_Time]
 			  ,	[Parent_BPO_Ref]
 			  ,	[Reason_BPO_One_Time]
+			  , [Date_Revision]
 			  ,	[Created_By]
 			  ,	[Created_Date]
 			  ,	[Modified_By]
@@ -340,6 +343,7 @@ AS
 				[BPO_One_Time]				=			@BPO_One_Time,
 				[Parent_BPO_Ref]			=			@Parent_BPO_Ref,
 				[Reason_BPO_One_Time]		=			@Reason_BPO_One_Time,
+				[Date_Revision]				=			@Is_Date_Revision,
 				[Modified_By]				=			@Modified_By,
 				[Modified_Date]				=			GETDATE(),
 				[Is_Distributor_Allowed]	=			@Allow_Distributors,
@@ -422,8 +426,7 @@ AS
 			END
 
 			BEGIN
-							
-							  
+
 								DELETE BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL
 								WHERE 1=1
 								AND	[BPO_ID] = @BPO_ID

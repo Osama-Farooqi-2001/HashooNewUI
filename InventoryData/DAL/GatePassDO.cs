@@ -182,7 +182,6 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@ActualReturnDate", SqlDbType.DateTime).Value = ActualReturnDate;
                 objCommand.Parameters.Add("@ExpectedReturndate", SqlDbType.DateTime).Value = ExpectedReturndate;
 
-
                 objCommand.Parameters.Add("@Gatepass_Source_Detail", SqlDbType.Structured).Value = SourceDetail;
                 objCommand.Parameters.Add("@Gatepass_Item_Detail", SqlDbType.Structured).Value = ItemDetail;
                 rst = objDataBase.ExecuteScalar("SP_GATE_PASS_MASTER_INSERT", objCommand, false);
@@ -285,12 +284,13 @@ namespace InventoryData.DAL
             }
 
         }
-        public Result GetItemAllData()
+        public Result GetItemAllData(string Property_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
+                objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Convert.ToInt32(Property_ID);
                 rst = objDataBase.FillDataSet("SP_ITEM_DETAIL_DATA_GATE_PASS", objCommand);
                 return rst;
             }

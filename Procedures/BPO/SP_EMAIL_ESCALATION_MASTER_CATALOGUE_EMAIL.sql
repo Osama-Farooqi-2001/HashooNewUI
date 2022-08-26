@@ -48,7 +48,10 @@ DECLARE @Form_ID int,
 		@Maker_Email varchar(max),
 		@link nvarchar(max),
 		@Expiry_Days INT,
-		@Expiry_Alert INT
+		@Expiry_Alert INT,
+		@Prepared_From_Property NVARCHAR(50),
+		@Prepared_For_Property NVARCHAR(MAX),
+		@OverGroup NVARCHAR(25)
 
 SET @link = ' <br> URL: <a href=https://p2p.hashoohotels.com/Procurement/Reports/MasterCatalogueReport.aspx</a> <br> ' -- For Test
 
@@ -65,7 +68,10 @@ DECLARE @EmailTableCatalogue TABLE
 	   [Prepared_Date] NVARCHAR(30),
 	   [Maker_Email] varchar(max),
 	   [Expiry_Days] NVARCHAR(10),
-	   [Expiry_Alert] NVARCHAR(10)
+	   [Expiry_Alert] NVARCHAR(10),
+	   [Prepared_From_Property] NVARCHAR(50),
+	   [Prepared_For_Property] NVARCHAR(MAX),
+	   [OverGroup] NVARCHAR(25)
 )
 
 SELECT 
@@ -76,9 +82,9 @@ SELECT
 FROM EMAIL_ESCALATION_MASTER
 Where Form_ID = 390 And Action = 'Warning'
   
-INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Effective_Date],[Validity_Date],[Quotation_ID],[Prepared_By_Name],[Prepared_Date],[Maker_Email],[Expiry_Days],[Expiry_Alert])
+INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Effective_Date],[Validity_Date],[Quotation_ID],[Prepared_By_Name],[Prepared_Date],[Maker_Email],[Expiry_Days],[Expiry_Alert], [Prepared_From_Property], [Prepared_For_Property], OverGroup)
 (				
-	SELECT 
+	SELECT DISTINCT
 	SCM.Transaction_ID,
 	SCM.Subject,
 	(SSM.Supplier_Name) As Supplier_Name,	
@@ -103,7 +109,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 											AND EPM.IsActive = 1
 						
 									)
-				AND ECM.F_Code IN (10,199)
+				AND ECM.F_Code IN (10,199,202)
 				AND EPM.IsActive = 1
 	))
 										
@@ -115,15 +121,30 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 							LEFT JOIN [PSL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON ECM.Employee_ID = EPM.Employee_ID
 							WHERE 1 = 1
 							AND EPM.IsActive = 1							
-							AND ECM.F_Code IN (SELECT F_Code FROM [PSL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = SCM.Branch_ID AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1 and IsActive = 1)
+							AND ECM.F_Code IN (SELECT F_Code FROM [PSL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = SCM.Branch_ID AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1)
 	)) 
 	END
 	AS Maker_Email,
 	DATEDIFF(DAY,GETDATE(),SCM.Validity_Date),
-	SCM.Expiry_Alert
+	SCM.Expiry_Alert,
+	SBM.Branch_Name
+	,	stuff((
+															SELECT ' | ' + BM.Branch_Name
+															FROM [PSL].dbo.BLANKET_PURCHASE_ORDER_BRANCH_MAPPING dd
+															LEFT JOIN [PSL].dbo.BLANKET_PURCHASE_ORDER_MASTER BPO ON BPO.BPO_ID = dd.BPO_ID
+															INNER JOIN [PSL].dbo.SETUP_BRANCH_MASTER BM ON BM.Branch_ID = dd.Property_ID
+															WHERE 1=1
+															AND BPO.BPO_ID = SCM.BPO_ID
+															AND SCM.Is_Active = 1
+															ORDER BY BPO.Transaction_ID
+															FOR XML PATH('')
+															  ),1,1,'') AS [Prepared For]
+	,CM.Category_Name
 	 
 	FROM [PSL].dbo.BLANKET_PURCHASE_ORDER_MASTER SCM
 	INNER JOIN [PSL].dbo.setup_supplier_master SSM ON SSM.Supplier_ID = SCM.Supplier_ID
+	INNER JOIN [PSL].dbo.SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = SCM.Branch_ID
+	INNER JOIN [PSL].dbo.SETUP_CATEGORY_MASTER CM ON CM.Category_ID = SCM.OverGroup_Category_ID
 	WHERE 1=1
 	AND SCM.Is_Active = 1
 	AND DATEDIFF(DAY,GETDATE(),SCM.Validity_Date) > 0
@@ -132,7 +153,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 
 	UNION ALL
 
-	SELECT 
+	SELECT DISTINCT
 	SCM.Transaction_ID,
 	SCM.Subject,
 	(SSM.Supplier_Name) As Supplier_Name,	
@@ -157,7 +178,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 											AND EPM.IsActive = 1
 						
 									)
-				AND ECM.F_Code IN (10,199)
+				AND ECM.F_Code IN (10,199,202)
 				AND EPM.IsActive = 1
 	))
 										
@@ -169,15 +190,30 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 							LEFT JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON ECM.Employee_ID = EPM.Employee_ID
 							WHERE 1 = 1
 							AND EPM.IsActive = 1							
-							AND ECM.F_Code IN (SELECT F_Code FROM [HHL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = SCM.Branch_ID AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1 and IsActive = 1) 
+							AND ECM.F_Code IN (SELECT F_Code FROM [HHL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = SCM.Branch_ID AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1)
 	)) 
 	END
 	AS Maker_Email,
 	DATEDIFF(DAY,GETDATE(),SCM.Validity_Date),
-	SCM.Expiry_Alert
+	SCM.Expiry_Alert,
+	SBM.Branch_Name
+	,	stuff((
+															SELECT ' | ' + BM.Branch_Name
+															FROM [HHL].dbo.BLANKET_PURCHASE_ORDER_BRANCH_MAPPING dd
+															LEFT JOIN [HHL].dbo.BLANKET_PURCHASE_ORDER_MASTER BPO ON BPO.BPO_ID = dd.BPO_ID
+															INNER JOIN [HHL].dbo.SETUP_BRANCH_MASTER BM ON BM.Branch_ID = dd.Property_ID
+															WHERE 1=1
+															AND BPO.BPO_ID = SCM.BPO_ID
+															AND SCM.Is_Active = 1
+															ORDER BY BPO.Transaction_ID
+															FOR XML PATH('')
+															  ),1,1,'') AS [Prepared For]
+	,CM.Category_Name
 	 
 	FROM [HHL].dbo.BLANKET_PURCHASE_ORDER_MASTER SCM
 	INNER JOIN [HHL].dbo.setup_supplier_master SSM ON SSM.Supplier_ID = SCM.Supplier_ID
+	INNER JOIN [HHL].dbo.SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = SCM.Branch_ID
+	INNER JOIN [HHL].dbo.SETUP_CATEGORY_MASTER CM ON CM.Category_ID = SCM.OverGroup_Category_ID
 	WHERE 1=1
 	AND SCM.Is_Active = 1
 	AND DATEDIFF(DAY,GETDATE(),SCM.Validity_Date) > 0
@@ -199,12 +235,15 @@ BEGIN
 			@Prepared_Date = Prepared_Date,
 			@Maker_Email = Maker_Email,
 			@Expiry_Days = Expiry_Days,
-			@Expiry_Alert = Expiry_Alert
+			@Expiry_Alert = Expiry_Alert,
+			@Prepared_From_Property = Prepared_From_Property,
+			@Prepared_For_Property = Prepared_For_Property,
+			@OverGroup = OverGroup
 
 		FROM @EmailTableCatalogue WHERE SNO=@Index;
 		
         SET @Subject2 = @Subject		
-        SET @Body2 =  'Respected User, <br><br> ' + @Body + '<br><br> Expiry Alert: '+ CAST(@Expiry_Alert AS NVARCHAR(10)) + ' <br> Expired After '+ CAST(@Expiry_Days AS NVARCHAR(10)) + ' Days.' + '<br><br>  MC ID: ' + @MC_ID + ' <br> Subject: '+ @MC_Title +' <br>Supplier: '+ @Supplier_Name + '<br> Effective Date: '+ CAST(@Effective_Date AS NVARCHAR(30)) +' <br>Expiry Date: '+ CAST(@Validity_Date AS NVARCHAR(30)) +' <br> RFQ/Quotation Ref. No.: '+ @Quotation_ID + '<br> Prepared By: '+ @Prepared_By_Name + '<br> Prepared Date: '+ CAST(@Prepared_Date AS NVARCHAR(30)) +'<br><br> Please click following link to view details of master catalogue:<br>' + @link + '<br> For further assistance, you may also contact us at below support numbers. <br><br> Tejari Team <br><br><i> This is a system generated notification please do not respond to this message. </i> <br> Tejari Helpline <br> Lahore: +92 42 36311 848 <br> Karachi: +92 21 32271 841–4 <br> Islamabad: +92 51 4573 238-41 <br> Email: support.tejari@zahdangroup.com'
+        SET @Body2 =  'Respected User, <br><br> ' + @Body + '<br><br> Expiry Alert: '+ CAST(@Expiry_Alert AS NVARCHAR(10)) + ' <br> Expired After '+ CAST(@Expiry_Days AS NVARCHAR(10)) + ' Days.' + '<br><br>  MC ID: ' + @MC_ID + ' <br> Prepared From Property: '+ @Prepared_From_Property + ' <br> Prepared For Property: '+ @Prepared_For_Property + ' <br> Subject: '+ @MC_Title + ' <br>Over Group: '+ @OverGroup + ' <br>Supplier: '+ @Supplier_Name + '<br> Effective Date: '+ CAST(@Effective_Date AS NVARCHAR(30)) +' <br>Expiry Date: '+ CAST(@Validity_Date AS NVARCHAR(30)) +' <br> RFQ/Quotation Ref. No.: '+ @Quotation_ID + '<br> Prepared By: '+ @Prepared_By_Name + '<br> Prepared Date: '+ CAST(@Prepared_Date AS NVARCHAR(30)) +'<br><br> Please click following link to view details of master catalogue:<br>' + @link + '<br> For further assistance, you may also contact us at below support numbers. <br><br> Tejari Team <br><br><i> This is a system generated notification please do not respond to this message. </i> <br> Tejari Helpline <br> Lahore: +92 42 36311 848 <br> Karachi: +92 21 32271 841–4 <br> Islamabad: +92 51 4573 238-41 <br> Email: support.tejari@zahdangroup.com'
         EXEC [msdb].[dbo].[sp_send_dbmail] @profile_name = 'P2PEmailConfiq', @recipients = @Maker_Email, @subject = @Subject2 , @body = @Body2 ,@body_format = 'HTML'
               
         SET @err = @@ERROR

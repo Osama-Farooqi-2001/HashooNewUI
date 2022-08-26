@@ -64,7 +64,7 @@ BEGIN
 									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT (NOLOCK) ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 									INNER JOIN setup_warehouse_master swm (NOLOCK) ON swm.Warehouse_ID = IM.Warehouse_ID	
 									INNER JOIN RECEIPT_MASTER RM (NOLOCK) ON RM.Transaction_ID = IM.Receipt_Transaction_ID
-									INNER JOIN RECEIPT_DETAIL RD (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID AND RD.ID = ID.Receipt_Item_Detail_ID
+									INNER JOIN RECEIPT_DETAIL RD (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID OR RD.ID = ID.Receipt_Item_Detail_ID
 									WHERE 1=1
 									AND (IM.Document_ID = 7)
 									AND (IM.Is_Active = 1)
@@ -108,7 +108,7 @@ BEGIN
 								 ,	    STISM.Transaction_ID AS [Payment Advice ID]
 								 ,		CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Name FROM SETUP_DEPARTMENT_MASTER 
 																	   WHERE Department_ID = rm.Origin_ID)
-									   WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_Name FROM setup_supplier_master
+									   WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_Name FROM RECEIPT_MASTER_SUPPLIER_DETAILS
 																	   WHERE Supplier_ID = rm.Origin_ID)
 									   WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_Name FROM setup_warehouse_master
 																		WHERE Warehouse_ID = rm.Origin_ID)
@@ -151,6 +151,7 @@ BEGIN
 								 --,		IIF(AMRR.Reason_Name = 'Approval 3', 'Receiving', AMRR.Reason_Name) AS [Pending Action]
 								 ,      CASE WHEN rm.is_CLosed = 1 THEN 'Yes' ELSE 'No' ENd as [Closed]
 								 ,      rd.Source_Transaction_ID AS [PO ID]
+								 ,		POM.Import_Ref_No AS [RFQ No.]
 								 ,		SDM.Name AS 'PO Department'
 								 ,		PSAM.System_Activity_ID
 								 ,      CASE WHEN (rm.posted_in_gl)=1
@@ -187,7 +188,7 @@ BEGIN
 										INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM (NOLOCK) ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
 										LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR (NOLOCK) ON PSAM.Reason_ID = AMRR.Reason_ID 
 										LEFT JOIN SETUP_DEPARTMENT_MASTER SDM (NOLOCK) ON SDM.Department_ID = POM.PR_Department_ID
-										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID AND RND.Receipt_Detail_ID = RD.ID
+										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID OR RND.Receipt_Detail_ID = RD.ID
 										WHERE 1=1
                         				AND rm.DocumentTR_ID <> 'Store Return'
 										AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')
@@ -203,7 +204,7 @@ BEGIN
 										AND (RM.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
 										AND (RM.Origin_ID = CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
 																	   WHERE Name = @Origin)
-																 WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
+																 WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_ID FROM RECEIPT_MASTER_SUPPLIER_DETAILS
 																	   WHERE Supplier_Name = @Origin)
 															   WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_ID FROM setup_warehouse_master
 																	   WHERE Warehouse_Name = @Origin)
@@ -280,6 +281,7 @@ BEGIN
 									,	[Warranty Period]
 									,	[Closed]
 									,	[PO ID]
+									,	[RFQ No.]
 									,	[PO Department]
 									,	dd.System_Activity_ID
 									,	dd.System_Activity_ID AS System_Activity_ID1
@@ -356,7 +358,7 @@ BEGIN
 								 ,	    STISM.Transaction_ID AS [Payment Advice ID]
 								 ,		CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Name FROM SETUP_DEPARTMENT_MASTER 
 																	   WHERE Department_ID = rm.Origin_ID)
-										WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_Name FROM setup_supplier_master
+										WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_Name FROM RECEIPT_MASTER_SUPPLIER_DETAILS
 																	   WHERE Supplier_ID = rm.Origin_ID)
 										WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_Name FROM setup_warehouse_master
 																		WHERE Warehouse_ID = rm.Origin_ID)
@@ -408,6 +410,7 @@ BEGIN
 															Order BY scm.Transaction_ID
 															for xml path('')
 															  ),1,1,'') AS [PO ID]
+								,		POM.Import_Ref_No AS [RFQ No.]
 								,		SDM.Name AS 'PO Department'
 								,		PSAM.System_Activity_ID
 								,		CASE WHEN (rm.posted_in_gl)=1
@@ -458,7 +461,7 @@ BEGIN
 										AND (rm.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
 										AND (rm.Origin_ID = CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
 																	   WHERE Name = @Origin)
-																 WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
+																 WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_ID FROM RECEIPT_MASTER_SUPPLIER_DETAILS
 																	   WHERE Supplier_Name = @Origin)
 															   WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_ID FROM setup_warehouse_master
 																	   WHERE Warehouse_Name = @Origin)
@@ -527,6 +530,7 @@ BEGIN
 									,	[Warranty Period]
 									,	[Closed]
 									,	[PO ID]
+									,	[RFQ No.]
 									,	[PO Department]
 									,	dd.System_Activity_ID
 									,	dd.System_Activity_ID AS System_Activity_ID1

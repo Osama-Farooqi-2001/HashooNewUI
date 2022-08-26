@@ -504,6 +504,21 @@ Public Class Issue_Detail
         End Try
     End Function
 
+    Public Function GetOnEditStartupData(ByVal _Transaction_ID As String) As DataSet
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
+        Dim _ds As DataSet
+        Try
+            param.Add("Transaction_ID")
+            paramValues.Add(_Transaction_ID)
+            _ds = objDataBase.FillDataSet("SP_ISSUE_MASTER_ON_EDIT_STARTUP_DATA", param, paramValues)
+            Return _ds
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
 
     Public Function GetReceiptData(ByVal Employeeid As Integer, ByVal SupplierID As Integer, ByVal IssueDate As DateTime) As DataSet
         Dim param As New ArrayList
@@ -1773,7 +1788,7 @@ Public Class Issue_Detail
         End Try
     End Function
 
-    Public Function GetIssuanceDetailasperDeparmentbyItemID(ByVal Item_ID As String, ByVal WareHouse_ID As Integer, ByVal Issue_Date As DateTime, ByVal Department_ID As Integer, ByVal Employee_ID As Integer) As Result
+    Public Function GetIssuanceDetailasperDeparmentbyItemID(ByVal Item_ID As String, ByVal WareHouse_ID As Integer, ByVal Issue_Date As DateTime, ByVal Department_ID As Integer, ByVal Employee_ID As Integer, ByVal Receipt_Item_Detail_ID As Integer) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Dim param As New ArrayList
@@ -1791,9 +1806,14 @@ Public Class Issue_Detail
 
             param.Add("@Employee_ID")
             paramValues.Add(Employee_ID)
+
             param.Add("@Item_ID")
             paramValues.Add(Item_ID)
-            rst = objDataBase.FillResultDataSet("[SP_GET_ITEM_AS_PER_DEPARTMENT_ISSUANCE_BY_ITEM_ID]", param, paramValues)
+
+            param.Add("@Receipt_Item_Detail_ID")
+            paramValues.Add(Receipt_Item_Detail_ID)
+
+            rst = objDataBase.FillResultDataSet("SP_GET_ITEM_AS_PER_DEPARTMENT_ISSUANCE_BY_ITEM_ID", param, paramValues)
             Return rst
         Catch exs As SqlException
             rst.IsSuccessful = False

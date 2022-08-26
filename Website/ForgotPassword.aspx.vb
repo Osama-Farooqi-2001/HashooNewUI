@@ -76,6 +76,7 @@ Partial Class ForgotPassword
             Exit Sub
         End Try
     End Sub
+
     Protected Sub SendEmail()
         Try
             Dim statements(12) As String
@@ -110,7 +111,6 @@ Partial Class ForgotPassword
             Exit Sub
         End Try
     End Sub
-
 
     Protected Function CheckCounts(ByVal UserID As String) As Integer
         Dim count As Integer = SCUPBO.CheckDailyCount(DateTime.Now.ToString("yyyy-MM-dd"), UserID)

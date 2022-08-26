@@ -1,0 +1,57 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_SUPPLIER_GET_EMAIL'), N'IsProcedure') = 1
+DROP PROCEDURE SP_SUPPLIER_GET_EMAIL
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+/*
+*******************************************************************************
+
+-- Description / Purpose: -- Create procedure to Get Email Details
+
+AA = Azhar Ayub
+ZA = Zuhair Ali
+
+<ChangeLog>
+
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______		_____________________________________
+   001       03-08-2022		  ZA			  Created.                  
+
+</ChangeLog>
+
+*******************************************************************************
+*/
+
+CREATE PROCEDURE [dbo].[SP_SUPPLIER_GET_EMAIL] 
+
+	@Send_to				VARCHAR(20)
+,	@Prepared_By			VARCHAR(20)
+,	@OrderFor				BIGINT
+,	@Branch_Id				INT
+,	@Transaction_ID			VARCHAR(25)
+
+AS
+		DECLARE @p_SecondaryEmail NVARCHAR(MAX) = (SELECT ISNULL(Secondary_Email,'') FROM setup_supplier_master WHERE 1=1 AND Supplier_ID = @OrderFor)
+
+		SELECT 
+		Email
+	,	USER_ID 
+		FROM SETUP_EMPLOYEE_PERSONAL_MASTER 
+		WHERE 1=1
+		AND Employee_ID = @Send_to
+
+		SELECT 
+		Email
+	,	USER_ID 
+		FROM SETUP_EMPLOYEE_PERSONAL_MASTER 
+		WHERE 1=1
+		AND User_ID = @Prepared_By
+
+		SELECT 
+		Email + ';' + @p_SecondaryEmail AS Email
+	,	USER_ID 
+		FROM setup_supplier_master 
+		WHERE 1=1
+		AND supplier_id = @OrderFor

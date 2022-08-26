@@ -108,7 +108,7 @@ BEGIN
 													INNER	JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2 ON SECM2.Employee_ID = SEPM.Employee_ID
 													LEFT	JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
 													LEFT	JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
-													LEFT	JOIN setup_supplier_master SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
+													LEFT	JOIN ISSUE_MASTER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
 													LEFT	OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
 													LEFT	OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
 													 
@@ -128,7 +128,7 @@ BEGIN
 													
 																		WHEN @Issue_Type = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
 																									 WHERE Department_ID = @Issue_To)
-																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
+																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM ISSUE_MASTER_SUPPLIER_DETAILS
 																									WHERE Supplier_ID = @Issue_To)
 																		WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID))
 																		WHEN @Issue_Type = 'E' THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
@@ -217,7 +217,7 @@ BEGIN
 													INNER	JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2 ON SECM2.Employee_ID = SEPM.Employee_ID
 													LEFT	JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
 													LEFT	JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
-													LEFT	JOIN setup_supplier_master SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
+													LEFT	JOIN ISSUE_MASTER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
 													LEFT	OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
 													LEFT	OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
 													 
@@ -237,7 +237,7 @@ BEGIN
 													
 																		WHEN @Issue_Type = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
 																									 WHERE Department_ID = @Issue_To)
-																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
+																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM ISSUE_MASTER_SUPPLIER_DETAILS
 																									WHERE Supplier_ID = @Issue_To)
 																		WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID))
 																		WHEN @Issue_Type = 'E' THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER

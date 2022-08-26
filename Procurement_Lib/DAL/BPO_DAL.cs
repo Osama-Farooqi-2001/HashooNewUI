@@ -774,13 +774,14 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetData(int Property_ID)
+        public Result GetData(int Property_ID, int DateRevsion)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
+                objCommand.Parameters.Add("@Date_Revision", SqlDbType.Int).Value = DateRevsion;
                 rst = objDataBase.FillDataSet("SP_GET_BPO_WORKFLOW_DATA", objCommand);
                 return rst;
             }
@@ -903,7 +904,7 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetApprovalSequence(string User_ID, int Approval_Sequence, string BPO_ID, int Overgroup_ID, bool One_Time, bool Is_Last_Approved)
+        public Result GetApprovalSequence(string User_ID, int Approval_Sequence, string BPO_ID, int Overgroup_ID, bool One_Time, bool Is_Last_Approved, bool DateRevision)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -915,6 +916,7 @@ namespace Procurement_Lib.DAL
                 objCommand.Parameters.Add("@p_Overgroup_ID", SqlDbType.Int).Value = Overgroup_ID;
                 objCommand.Parameters.Add("@p_One_Time", SqlDbType.Bit).Value = One_Time;
                 objCommand.Parameters.Add("@p_Is_Last_Approved", SqlDbType.Bit).Value = Is_Last_Approved;
+                objCommand.Parameters.Add("@p_DateRevision", SqlDbType.Bit).Value = DateRevision;
                 rst = objDataBase.FillDataSet("SP_GET_F_CODE_FOR_BPO_APPROVAL", objCommand);
                 return rst;
             }

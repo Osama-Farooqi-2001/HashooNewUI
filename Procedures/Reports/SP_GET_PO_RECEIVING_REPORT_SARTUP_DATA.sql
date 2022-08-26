@@ -59,7 +59,7 @@ AS
 			SELECT DISTINCT
 			SSM.Supplier_ID
 	,		SSM.Supplier_Name
-			FROM setup_supplier_master SSM
+			FROM PURCHASE_ORDER_SUPPLIER_DETAILS SSM
 			INNER JOIN PURCHASE_ORDER_MASTER POM ON POM.Supplier_ID = SSM.Supplier_ID
 			WHERE 1=1
 			AND POM.Status_ID = 1

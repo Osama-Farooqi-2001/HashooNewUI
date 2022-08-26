@@ -82,6 +82,7 @@ AND Form_Id = 390
 											 ,      ISNULL((SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To),SSM.Supplier_Name) AS Sent_To
 											 ,      CASE WHEN BOM.Is_Active =  1 THEN 'Yes' Else 'No' End as Status_Name
 											 ,		CASE WHEN BOM.Is_Distributor_Allowed = 1 THEN 'Yes' ELSE 'No' END AS Is_Distributor_Allowed
+											 ,		CASE WHEN BOM.Date_Revision = 1 THEN 'Yes' ELSE 'No' END AS Is_Date_Revision
 											 ,		AMRR.Reason_Name AS [Pending Action]
 													FROM BLANKET_PURCHASE_ORDER_MASTER BOM
 													INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL BOD						ON BOD.BPO_ID = BOM.BPO_ID
