@@ -1423,7 +1423,8 @@ Public Class SalesTaxInvoiceBusinessObject
                                           ByVal _ShowArticles As Integer,
                                           ByVal _FromDueDate As String,
                                           ByVal _ToDueDate As String,
-                                          ByVal _InvoiceNo As String) As Result
+                                          ByVal _InvoiceNo As String,
+                                          ByVal _LastSentTo As String) As Result
 
         Return SalesTaxInvoiceDO.GetSalesTaxInvoiceReport(_strRecord,
                                                         _SalesTaxInvoiceTransactionID,
@@ -1443,7 +1444,8 @@ Public Class SalesTaxInvoiceBusinessObject
                                                         _ShowArticles,
                                                         _FromDueDate,
                                                         _ToDueDate,
-                                                        _InvoiceNo)
+                                                        _InvoiceNo,
+                                                        _LastSentTo)
     End Function
 
     Public Function GetSalesTaxInvoiceReportExcel(ByVal _SalesTaxInvoiceTransactionID As String,
@@ -1463,7 +1465,8 @@ Public Class SalesTaxInvoiceBusinessObject
                                           ByVal _Store_ID As String,
                                           ByVal _FromDueDate As String,
                                           ByVal _ToDueDate As String,
-                                          ByVal _InvoiceNo As String) As Result
+                                          ByVal _InvoiceNo As String,
+                                          ByVal _LastSentTo As String) As Result
         Return SalesTaxInvoiceDO.GetSalesTaxInvoiceReportExcel(_SalesTaxInvoiceTransactionID,
                                                         _POID,
                                                         _ReceiptID,
@@ -1481,7 +1484,8 @@ Public Class SalesTaxInvoiceBusinessObject
                                                         _Store_ID,
                                                         _FromDueDate,
                                                         _ToDueDate,
-                                                        _InvoiceNo)
+                                                        _InvoiceNo,
+                                                        _LastSentTo)
     End Function
 
 

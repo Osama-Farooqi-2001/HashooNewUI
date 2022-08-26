@@ -285,9 +285,9 @@ namespace InventoryData.BLL
             return AODO.GetReportStartUpData(userid);
         }
 
-        public Result GetArticleOpeningReportList(string propertyid, string articleID, string department, string UserName, string fromDate, string toDate, string Overgroup, int startRecord, string active, string LastApproved)
+        public Result GetArticleOpeningReportList(string propertyid, string articleID, string department, string UserName, string fromDate, string toDate, string Overgroup, int startRecord, string active, string LastApproved, string PendingAction)
         {
-            return AODO.GetArticleOpeningReportList(propertyid, articleID, department, UserName, fromDate, toDate, Overgroup, startRecord, active, LastApproved);
+            return AODO.GetArticleOpeningReportList(propertyid, articleID, department, UserName, fromDate, toDate, Overgroup, startRecord, active, LastApproved, PendingAction);
         }
 
         public Result GetArticleOpeningReportExportList(string propertyid, string articleID, string department, string UserName, string fromDate, string toDate, string Overgroup, string active, string LastApproved)

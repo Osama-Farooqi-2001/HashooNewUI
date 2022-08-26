@@ -77,6 +77,8 @@ public partial class PurchaseRequestReport : System.Web.UI.Page
         ddlPRType.DataBind();
         ddlPRType.Items.Insert(0, new ListItem("All", "-1"));
 
+        PopulateCERTypeDD();
+
         if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) == 1)
         {
             ChkShowArticles.Checked = true;
@@ -309,8 +311,13 @@ public partial class PurchaseRequestReport : System.Web.UI.Page
             }
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
-
-            Result rst = CBO.GetPRReport(hdnPreparedBy.Value, sDate, eDate, ddlDepartment.SelectedValue, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, hdnCategory.Value, ddlPendingAction.SelectedValue, ddlClosed.SelectedValue, ddlStatus.SelectedValue, txtPRID.Text, ddlPOGenerated.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnItemGroup.Value);
+            //hussain code for cer type Aug-22
+            int cerType = 0;
+            if (!string.IsNullOrEmpty(ddlCERType.SelectedValue))
+            {
+                cerType =Convert.ToInt32(ddlCERType.SelectedValue);
+            }
+            Result rst = CBO.GetPRReport(hdnPreparedBy.Value, sDate, eDate, ddlDepartment.SelectedValue, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, hdnCategory.Value, ddlPendingAction.SelectedValue, ddlClosed.SelectedValue, ddlStatus.SelectedValue, txtPRID.Text, ddlPOGenerated.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnItemGroup.Value, cerType);
 
             if ((bool)rst.IsSuccessful)
             {
@@ -588,8 +595,13 @@ public partial class PurchaseRequestReport : System.Web.UI.Page
         }
 
         showItems = ChkShowArticles.Checked == true ? 1 : 0;
-
-        Result rst = CBO.GetPRReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlDepartment.SelectedValue, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, hdnCategory.Value, ddlPendingAction.SelectedValue, ddlClosed.SelectedValue, ddlStatus.SelectedValue, txtPRID.Text, ddlPOGenerated.SelectedValue, showItems, hdnOverGroup.Value, hdnItemGroup.Value);
+        //hussain code for cer type Aug-22
+        int cerType = 0;
+        if (!string.IsNullOrEmpty(ddlCERType.SelectedValue))
+        {
+            cerType = Convert.ToInt32(ddlCERType.SelectedValue);
+        }
+        Result rst = CBO.GetPRReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlDepartment.SelectedValue, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, hdnCategory.Value, ddlPendingAction.SelectedValue, ddlClosed.SelectedValue, ddlStatus.SelectedValue, txtPRID.Text, ddlPOGenerated.SelectedValue, showItems, hdnOverGroup.Value, hdnItemGroup.Value, cerType);
 
         if ((bool)rst.IsSuccessful)
         {
@@ -925,5 +937,31 @@ public partial class PurchaseRequestReport : System.Web.UI.Page
     }
 
     #endregion
+    //hussain code for cer type Aug-22
+    protected void ddlPRType_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        showHideCerType();
+    }
+    private void showHideCerType()
+    {
+        if (ddlExpenditure.SelectedValue=="1" && ddlPRType.SelectedValue == "8")
+        {
+              ddlCERType.Enabled = true;
+        }
+        else
+        {
+            ddlCERType.SelectedValue = "";
+            ddlCERType.Enabled = false;
+        }
+    }
 
+    private void PopulateCERTypeDD()
+    {
+        Result rst2 = CBO.GetCerType();
+        this.ddlCERType.DataSource = rst2.ResultSet.Tables[0];
+        this.ddlCERType.DataValueField = "AMR_SUB_Type_ID";
+        this.ddlCERType.DataTextField = "AMR_SUB_Type_Name";
+        this.ddlCERType.DataBind();
+        ddlCERType.Items.Insert(0, new ListItem("All", ""));
+    }
 }

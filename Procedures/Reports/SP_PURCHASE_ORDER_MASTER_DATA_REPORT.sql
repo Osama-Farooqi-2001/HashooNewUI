@@ -12,13 +12,15 @@ GO
 -- Description / Purpose: -- Create procedure to Purchase Order Master Report Data.
 
 ZA = Zuhair Ali
-
+HA = Hussain Ali
 
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
-   001       23-05-2018       ZA			  Created.                  
+   001       23-05-2018       ZA			  Created.  
+   002		 12-08-2022       HA              Updated  (for CER Type changes)
+   003		 22-08-2022       HA              Updated  (task 476)
 
 </ChangeLog>
 
@@ -48,7 +50,7 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_MASTER_DATA_REPORT]
 ,	@OverGroup				NVARCHAR(50)
 ,	@MajorGroup				NVARCHAR(50)
 ,	@ItemGroup				NVARCHAR(50)
-
+,	@CerTypeId			    INT=0
 AS
 BEGIN
 
@@ -100,6 +102,24 @@ AND Form_Id = 319
 	,	SEPM.First_Name + CASE WHEN SEPM.Middle_Name IS NOT NULL OR SEPM.Middle_Name <> '' THEN ' ' ELSE SEPM.Middle_Name END + SEPM.Last_Name AS Prepared_By
 	,	POM.Prepared_Date
 	,	POM.Import_Ref_No
+	-- fields added bu HA 22-8-22
+	,	POM.RFQ_Date
+	,	POM.Delivery_Date
+	,(SELECT RFQType_Name FROM BLANKET_PURCHASE_ORDER_RFQ_TYPE
+							WHERE RFQType_ID=POM.RFQType_ID AND Is_Active = 1) as RFQType_Name
+	,(SELECT Delivery_Code + ' - ' + Delivery_Terms 
+							FROM BLANKET_PURCHASE_ORDER_DELIVERY_TERMS
+							WHERE Delivery_Terms_ID=POM.Delivery_Terms_ID
+							AND Is_Active = 1)	AS Delivery_Terms
+	,(SELECT	Bidding_Code + ' - ' + Bidding_Process 
+							FROM BLANKET_PURCHASE_ORDER_COMPETITIVE_BIDDING
+							WHERE Competitive_Bidding_ID=POM.Competitive_Bidding_ID
+							AND Is_Active = 1) AS Bidding_Process
+	,(SELECT Payment_Code + ' - ' + Payment_Terms 
+							FROM BLANKET_PURCHASE_ORDER_PAYMENT_TERMS
+							WHERE Payment_Terms_ID=POM.Payment_Terms_ID
+							AND Is_Active = 1) AS Payment_Terms
+    -------------------------------
 	,	SBM.Branch_Name
 	,	CASE WHEN POM.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS Is_Budgeted
 	,	CASE WHEN POM.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Is_Catalogue
@@ -145,6 +165,8 @@ AND Form_Id = 319
 															  ),1,1,'')   as PR_Transaction_ID
 	,	PSAM.Send_Date as Sent_To_Date
 	,	PSAM.System_Activity_ID
+	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
+	,   CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0))
 
 		FROM 
 
@@ -182,6 +204,7 @@ AND Form_Id = 319
 		AND (CAST(IG.Category_ID AS NVARCHAR) = @ItemGroup OR @ItemGroup = '-1' OR @ItemGroup = '')
 		AND (POM.Status_ID = @Status OR @Status = '-1')
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+		AND (isnull(POM.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(POM.CER_Type_Id,0) else @CerTypeId end)
 		)
 		,	PRANDPO AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
@@ -217,6 +240,24 @@ AND Form_Id = 319
 	,	SEPM.First_Name + CASE WHEN SEPM.Middle_Name IS NOT NULL OR SEPM.Middle_Name <> '' THEN ' ' ELSE SEPM.Middle_Name END + SEPM.Last_Name AS Prepared_By
 	,	POM.Prepared_Date
 	,	POM.Import_Ref_No
+	-- fields added bu HA 22-8-22
+	,	POM.RFQ_Date
+	,	POM.Delivery_Date
+	,(SELECT RFQType_Name FROM BLANKET_PURCHASE_ORDER_RFQ_TYPE
+							WHERE RFQType_ID=POM.RFQType_ID AND Is_Active = 1) as RFQType_Name
+	,(SELECT Delivery_Code + ' - ' + Delivery_Terms 
+							FROM BLANKET_PURCHASE_ORDER_DELIVERY_TERMS
+							WHERE Delivery_Terms_ID=POM.Delivery_Terms_ID
+							AND Is_Active = 1)	AS Delivery_Terms
+	,(SELECT	Bidding_Code + ' - ' + Bidding_Process 
+							FROM BLANKET_PURCHASE_ORDER_COMPETITIVE_BIDDING
+							WHERE Competitive_Bidding_ID=POM.Competitive_Bidding_ID
+							AND Is_Active = 1) AS Bidding_Process
+	,(SELECT Payment_Code + ' - ' + Payment_Terms 
+							FROM BLANKET_PURCHASE_ORDER_PAYMENT_TERMS
+							WHERE Payment_Terms_ID=POM.Payment_Terms_ID
+							AND Is_Active = 1) AS Payment_Terms
+    -------------------------------
 	,	SBM.Branch_Name
 	,	CASE WHEN POM.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS Is_Budgeted
 	,	CASE WHEN POM.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Is_Catalogue
@@ -267,6 +308,8 @@ AND Form_Id = 319
 															  ),1,1,'')   as PR_Transaction_ID
 	,  PSAM.Send_Date as Sent_To_Date
 	,  PSAM.System_Activity_ID
+	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
+	,   CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0)) 
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM
@@ -298,13 +341,15 @@ AND Form_Id = 319
 		AND (CAST(POM.Is_Closed AS VARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (POM.Status_ID = @Status OR @Status = '-1')
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+		AND (isnull(POM.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(POM.CER_Type_Id,0) else @CerTypeId end)
 
 		GROUP BY POM.Transaction_ID
 	,	         POM.Purchase_Order_ID
 	,            SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name,	POM.Prepared_Date
 	,	SBM.Branch_Name,POM.Is_Budgeted,POM.Is_Catalogue,SETY.Expenditure_Type_Name,AMTM.AMR_Type_Name
 	,   POM.Is_last_Approval,Sent_To,SSM.user_id,SSM.Supplier_Name,AMRR.Reason_Name,POID.Purchase_Order_ID
-	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No
+	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No,POM.CER_Type_Id
+	,   POM.RFQ_Date,POM.Delivery_Date,POM.RFQType_ID,POM.Delivery_Terms_ID,POM.Competitive_Bidding_ID,POM.Payment_Terms_ID
 		)
 		,	PRANDPO AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 

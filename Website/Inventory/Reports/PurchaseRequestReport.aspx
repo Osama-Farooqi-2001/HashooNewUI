@@ -75,26 +75,26 @@
                     <td class="tdRight">Expenditure Type
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlExpenditure" runat="server">
+                        <asp:DropDownList ID="ddlExpenditure" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
 
                     <td class="tdRight">PR Type
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlPRType" runat="server">
+                        <asp:DropDownList ID="ddlPRType" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
+                    
+                    <%--hussain code for cer type Aug-22--%>
+                        <td class="tdRight">
+                            <asp:Label ID="lblCERType" runat="server"> CER Type </asp:Label>
+                        </td>
 
-                    <td class="tdRight">Final Approval
-                    </td>
-                    <td class="tdLeft">
-                        <asp:DropDownList ID="ddlLastApproved" runat="server">
-                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
-                            <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
-                            <asp:ListItem Text="Not Approved" Value="0"></asp:ListItem>
-                        </asp:DropDownList>
-                    </td>
+                        <td>
+                            <asp:DropDownList ID="ddlCERType" runat="server" Enabled="false"> 
+                            </asp:DropDownList>
+                        </td>
                 </tr>
                 <tr>
                     <td class="tdRight">Article
@@ -248,8 +248,16 @@
                             <asp:ListItem Text="No" Value="0"></asp:ListItem>
                         </asp:DropDownList>
                     </td>
-
-                </tr>
+                    <td class="tdRight">Final Approval
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlLastApproved" runat="server">
+                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                            <asp:ListItem Text="Not Approved" Value="0"></asp:ListItem>
+                        </asp:DropDownList>
+                    </td>
+                    </tr>
             </table>
 
             <table cellpadding="0" cellspacing="0" width="100%" border="0">
@@ -451,6 +459,7 @@
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:BoundField DataField="AMR_Type_Name" HeaderText="PR Type"></asp:BoundField>
+                        <asp:BoundField DataField="CER_Type_Name" HeaderText="CER Type"></asp:BoundField>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="Department_Name" HeaderText="Department"></asp:BoundField>
                         <asp:BoundField DataField="Is_Catalogue" HeaderText="Catalogue"></asp:BoundField>

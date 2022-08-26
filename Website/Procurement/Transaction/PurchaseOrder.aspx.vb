@@ -69,6 +69,7 @@ Partial Class PurchaseOrder
         Me.btnLoadItems.Enabled = status
         Me.imgRFQDate.Visible = status
         Me.ddlPaymentTerms.Enabled = status
+        Me.txtPaymentTerms.Enabled = status
         Me.ddlCompetitiveBidding.Enabled = status
         Me.ddlDeliveryTerms.Enabled = status
         Me.ddlRFQType.Enabled = status
@@ -767,6 +768,8 @@ Partial Class PurchaseOrder
                     End If
                 End If
                 ddlPRType.Enabled = False
+                'hussain code for cer type Aug-22
+                ddlCERType.Enabled = False 'disabled for edit
                 Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = CreateAMRAttachmentDetailTable()
                 Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = rst.ResultSet.Tables(9)
                 Me.fillGVAttachmentDetail(Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"))
@@ -850,6 +853,9 @@ Partial Class PurchaseOrder
             Me.ddlRFQType.SelectedValue = ds.Tables(0).Rows(0)("RFQType_ID")
             Me.ddlPaymentTerms.SelectedValue = ds.Tables(0).Rows(0)("Payment_Terms_ID")
 
+            Me.txtPaymentTerms.Text = ds.Tables(0).Rows(0)("Payment_Terms_Description") 'HA added code for Payment_Terms_Description 22-Aug-22
+            showHidePaymentTermsText()
+
             If Not IsDBNull(ds.Tables(0).Rows(0)("RFQ_Date")) Then
                 Me.txtRFQDate.Text = Format(ds.Tables(0).Rows(0)("RFQ_Date"), "dd/MM/yyyy")
             End If
@@ -875,11 +881,20 @@ Partial Class PurchaseOrder
             rdbListedItems1.Visible = True
             rdbUnListedItems2.Visible = True
             ddlPRType.Visible = True
+
             ddlPRType.Enabled = False
             lblPoType.Visible = True
             lblBudgeted.Visible = True
             Budgeted.Visible = True
             txtPRType.Text = ddlPRType.SelectedItem.Text + ","
+            'hussain code for cer type Aug-22
+            ' for CER type
+            Dim cerType As Integer
+            cerType = 0
+            If ds.Tables(0).Columns.Contains("CER_Type_Id") Then
+                cerType = ds.Tables(0).Rows(0)("CER_Type_Id")
+            End If
+            GetCERType(cerType)
 
             If chkIsClosed.Checked = False And IsthislastApproval.Checked = True Then
                 Me.rfvImportRefNo.Enabled = False
@@ -1362,6 +1377,8 @@ Partial Class PurchaseOrder
         POBO.DeliveryTerms = ddlDeliveryTerms.SelectedValue
         POBO.PaymentTerms = ddlPaymentTerms.SelectedValue
 
+        POBO.Payment_Terms_Description = Me.txtPaymentTerms.Text.Trim ' HA added on 22-Aug-22 for Payment_Terms_Description
+
         If rbIsApprovedBySupplier.SelectedValue = "False" Then
             POBO.StatusID = 3
         Else
@@ -1554,7 +1571,8 @@ Partial Class PurchaseOrder
             Dim rstSameDepartments = POBO.GetCheckSameDepartments(txtTransaction_ID.Text, txtDepartment_ID.Text)
             Dim DepartmentID As Integer
             DepartmentID = rstSameDepartments.ResultSet.Tables(0).Rows(0)("iDepartmentID").ToString()
-
+            Dim cerType As Integer
+            cerType = 0
             ''To Save Current PO Special Terms
             Dim dtPaymentTerms As DataTable
 
@@ -1615,8 +1633,13 @@ Partial Class PurchaseOrder
                         lblerror.Text = "Please select payment terms before save."
                         btnSubmit.Enabled = True
                     Else
+                        'hussain code for cer type Aug-22
+                        If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                            cerType = ddlCERType.SelectedValue
+                        End If
+
                         Dim strTransactionID As String
-                        rst = Me.POBO.InsertRecord(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, SentTo, Me.txtSendingReason.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), Me.txtTransaction_ID.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtOvergroupcategory_ID.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
+                        rst = Me.POBO.InsertRecord(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, SentTo, Me.txtSendingReason.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), Me.txtTransaction_ID.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtOvergroupcategory_ID.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")), cerType)
                         If rst.IsSuccessful Then
 
                             Dim rst2 As Result = AMRBO.GetAMRTransactionID(rst.Identity, "PO")
@@ -1808,6 +1831,12 @@ Partial Class PurchaseOrder
 
                             'Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
                             'Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
+
+                            'fixing the issue for save after draft
+                            If dtItemDetails.Columns.Contains("CER_Type_Id") Then
+                                dtItemDetails.Columns.Remove("CER_Type_Id")
+                            End If
+
 
                             rstVersion = Me.POBO.UpdateRecordVersion(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, Convert.ToInt32(AppUtility.GetEmployeeID), ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtTransaction_ID.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), txtOverGroupCategory.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
                             If rstVersion.IsSuccessful Then
@@ -2552,6 +2581,7 @@ Partial Class PurchaseOrder
             rdbListedItems1.Visible = True
             rdbUnListedItems2.Visible = True
             ddlPRType.Visible = True
+
             lblPoType.Visible = True
             lblBudgeted.Visible = True
             Budgeted.Visible = True
@@ -2572,11 +2602,21 @@ Partial Class PurchaseOrder
             ExpenditureTypeName.Text = Expense_Type
             ItemTypeID.Text = Expense_Type_ID
             txtOvergroupcategory_ID.Text = rst1.ResultSet.Tables(0).Rows(0)("Category_ID")
+
+            Dim cerType = 0
+
             If (txtTransaction_ID.Text <> "") Then
 
                 Dim rst As Result = POBO.GetPOItemDetailData(hdnSupplierId.Value, txtTransaction_ID.Text, chkShowNonCataloguePR.Checked, ViewState("POID"))
 
                 If rst.IsSuccessful Then
+                    'hussain code for cer type Aug-22
+                    ' for Cer type assign value as per generated PR
+                    If rst.ResultSet.Tables(0).Columns.Contains("CER_Type_Id") Then
+                        cerType = rst.ResultSet.Tables(0).Rows(0)("CER_Type_Id")
+                        'now removing the extra column from DB (we are not saving this in the DB)
+                        rst.ResultSet.Tables(0).Columns.Remove("CER_Type_Id")
+                    End If
 
                     Session(txtTransactionID.Text.Trim + "POItemDetailTable") = CreatePOSourceItemDetailTable()
                     Session(txtTransactionID.Text.Trim + "POItemDetailTable") = rst.ResultSet.Tables(0)
@@ -2619,14 +2659,18 @@ Partial Class PurchaseOrder
                         Me.lblerror.Text = ""
                         btnSubmit.Visible = True
                     End If
+
+
                 Else
                     Me.lblerror.Visible = True
                     Me.lblerror.Text = rst.Message
                 End If
             End If
+            'hussain code for cer type Aug-22
+            ' for CER type
+            GetCERType(cerType)
 
         End If
-
     End Sub
     Protected Sub fillGVItemDetail(ByVal dt As DataTable)
 
@@ -3795,7 +3839,8 @@ Partial Class PurchaseOrder
 
         ''To Save Current PO Special Terms
         Dim dtPaymentTerms As DataTable
-
+        Dim cerType As Integer
+        cerType = 0
         For Each gvr As GridViewRow In gvSpecialTerms.Rows
 
             Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")) = CreatePOTermsandConditionsTable()
@@ -3843,8 +3888,13 @@ Partial Class PurchaseOrder
                     lblerror.Text = "Please select payment terms before save."
                     btnSubmit.Enabled = True
                 Else
+                    'hussain code for cer type Aug-22
+                    If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                        cerType = ddlCERType.SelectedValue
+                    End If
+
                     Dim strTransactionID As String
-                    rst = Me.POBO.InsertRecord(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), Me.txtTransaction_ID.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtOvergroupcategory_ID.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
+                    rst = Me.POBO.InsertRecord(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), Me.txtTransaction_ID.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtOvergroupcategory_ID.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")), cerType)
                     If rst.IsSuccessful Then
 
                         Dim rst2 As Result = AMRBO.GetAMRTransactionID(rst.Identity, "PO")
@@ -4051,7 +4101,37 @@ Partial Class PurchaseOrder
         End If
 
     End Sub
+    'hussain code for cer type Aug-22
+    'hussain 5-apr-22
+    Private Sub PopulateCERTypeDD()
+        Dim rst2 As Result = AMRBO.GetCerType()
+        Me.ddlCERType.DataSource = rst2.ResultSet.Tables(0)
+        Me.ddlCERType.DataValueField = "AMR_SUB_Type_ID"
+        Me.ddlCERType.DataTextField = "AMR_SUB_Type_Name"
+        Me.ddlCERType.DataBind()
+        ddlCERType.Items.Insert(0, New ListItem("-- Select --", ""))
+    End Sub
+    Private Sub GetCERType(Optional ByVal cerTypeDefVal As Integer = 0)
+        If (ddlCERType.Items.Count < 2) Then
+            PopulateCERTypeDD()
+        End If
+        If (ddlPRType.SelectedValue = "8") Then
+            'lblCERType.Visible = True
+            ddlCERType.Visible = True
+            rfvddlCERType.Enabled = True  'validation
+        Else
+            'lblCERType.Visible = False
+            ddlCERType.Visible = False
+            ddlCERType.SelectedIndex = 0
+            rfvddlCERType.Enabled = False  'validation
+        End If
+        If cerTypeDefVal <> 0 Then
+            ddlCERType.SelectedValue = cerTypeDefVal
+            'ddlCERType.Enabled = False
+        End If
 
+    End Sub
+    'hussain 5-apr-22
 #End Region
 
 #Region "PR Work Flow Approval Settings"
@@ -4644,5 +4724,27 @@ Partial Class PurchaseOrder
 
 #End Region
 
+
+    Protected Sub ddlPaymentTerms_SelectedIndexChanged(sender As Object, e As EventArgs)
+        showHidePaymentTermsText()
+    End Sub
+
+    Private Sub showHidePaymentTermsText()
+        Dim ddlPaymentTermsSelectedVal As String = ddlPaymentTerms.SelectedValue
+        If ddlPaymentTermsSelectedVal = "2" Or ddlPaymentTermsSelectedVal = "13" Then ' if type is "Other" / "Advance"
+            txtPaymentTerms.Visible = True
+        Else
+            txtPaymentTerms.Visible = False
+            txtPaymentTerms.Text = ""
+        End If
+
+        ' Enable / Disable based on dd
+        If ddlPaymentTerms.Enabled Then
+            txtPaymentTerms.Enabled = True
+        Else
+            txtPaymentTerms.Enabled = False
+        End If
+
+    End Sub
 
 End Class
