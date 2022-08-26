@@ -385,34 +385,6 @@
             </tr>
 
             <tr>
-                <td class="tdRight">Subject
-                </td>
-                <td class="tdLeft">
-                    <asp:UpdatePanel ID="UpdatePanel7" runat="server">
-                        <ContentTemplate>
-                            <asp:TextBox ID="txtComment" runat="server" Enabled="True" Width="500px" TextMode="SingleLine"></asp:TextBox>
-                        </ContentTemplate>
-                    </asp:UpdatePanel>
-                </td>
-
-                <td class="tdRight">Payment Terms <span class="error">*</span>
-                </td>
-                <td class="tdLeft" style="width: 625px;">
-                    <asp:UpdatePanel ID="UpdatePanel58" runat="server">
-                        <ContentTemplate>
-                            <asp:DropDownList ID="ddlPaymentTerms" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPaymentTerms_SelectedIndexChanged">
-                            </asp:DropDownList>
-                            <asp:TextBox ID="txtPaymentTerms" MaxLength="500" placeholder="Payment Terms" runat="server" Visible="false"></asp:TextBox>
-
-                            <asp:RequiredFieldValidator ID="rfvPaymentTerms" runat="server" ControlToValidate="ddlPaymentTerms" InitialValue="0"
-                                ErrorMessage="Payment Terms is required." CssClass="error" EnableClientScript="true" ValidationGroup="valSUpplier"></asp:RequiredFieldValidator>
-                        </ContentTemplate>
-                    </asp:UpdatePanel>
-                </td>
-
-            </tr>
-
-            <tr>
 
                 <td class="tdRight">
                     <asp:UpdatePanel ID="UpdatePanel40" runat="server">
@@ -492,6 +464,34 @@
                     </asp:UpdatePanel>
                 </td>
             </tr>
+            <tr>
+                <td class="tdRight">Subject
+                </td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel ID="UpdatePanel7" runat="server">
+                        <ContentTemplate>
+                            <asp:TextBox ID="txtComment" runat="server" Enabled="True" Width="500px" TextMode="SingleLine"></asp:TextBox>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </td>
+
+                <td class="tdRight">Payment Terms <span class="error">*</span>
+                </td>
+                <td class="tdLeft" style="width: 625px;">
+                    <asp:UpdatePanel ID="UpdatePanel58" runat="server">
+                        <ContentTemplate>
+                            <asp:DropDownList ID="ddlPaymentTerms" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPaymentTerms_SelectedIndexChanged">
+                            </asp:DropDownList>
+                            <asp:TextBox ID="txtPaymentTerms" MaxLength="500" placeholder="Payment Terms" runat="server" Visible="false"></asp:TextBox>
+
+                            <asp:RequiredFieldValidator ID="rfvPaymentTerms" runat="server" ControlToValidate="ddlPaymentTerms" InitialValue="0"
+                                ErrorMessage="Payment Terms is required." CssClass="error" EnableClientScript="true" ValidationGroup="valSUpplier"></asp:RequiredFieldValidator>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </td>
+
+            </tr>
+
             <%--hussain code for cer type Aug-22--%>
             <%--<tr>
                         <td class="tdRight">
