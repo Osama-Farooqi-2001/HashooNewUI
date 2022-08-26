@@ -26,7 +26,7 @@ DECLARE
 
     SET @MonthStartDate	= DATEADD(MONTH, DATEDIFF(MONTH, 0, @BalanceDate) , 0) 
 	SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, @BalanceDate), 0)))
-	   SELECT 'Receipt Note' as Type ,Transaction_ID as 'Transaction ID'
+	   SELECT 'Receipt Note' as Type ,rm.Transaction_ID as 'Transaction ID'
 	   ,Convert(date,Receipt_Date)as 'Transaction Date'
 	   ,ssm.supplier_name as 'Supplier / Department'
 	   ,swm.warehouse_name as Store,sbm.Branch_name as Property
@@ -39,7 +39,7 @@ DECLARE
 	   AND CONVERT(DATE,RECEIPT_DATE) BETWEEN CONVERT(DATE,@MonthStartDate) AND CONVERT(DATE,@MonthEndDate)
 	   AND RM.Branch_ID =@Property_ID
 	   AND rm.warehouse_ID=  @Warehouse_id
-	   AND (Approved2_By is  null OR Approved2_By = '')
+	   AND (rm.Approved2_By is  null OR rm.Approved2_By = '')
 	   
 	   UNION ALL
 	   SELECT 'Issue Note' as Type,Transaction_ID as 'Transaction ID',Convert(date,Issue_Date)as 'Transaction Date',sdm.Name as 'Supplier / Department'

@@ -31,10 +31,10 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 		@Company_ID						BIGINT,
 		@Reason_ID						BIGINT,
 		@Created_ID						BIGINT,
-		@ActualReturnDate               Datetime = null,
-		@ExpectedReturndate             Datetime ,
-		@Gatepass_Source_Detail   GATEPASS_SOURCE_DETAIL Readonly,
-		@Gatepass_Item_Detail   GATE_PASS_DETAIL Readonly
+		@ActualReturnDate               DATETIME = NULL,
+		@ExpectedReturndate             DATETIME = NULL,
+		@Gatepass_Source_Detail			GATEPASS_SOURCE_DETAIL	READONLY,
+		@Gatepass_Item_Detail			GATE_PASS_DETAIL		READONLY
 	)
 
 	AS

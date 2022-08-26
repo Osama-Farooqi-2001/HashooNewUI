@@ -2390,7 +2390,7 @@ Partial Class WebInventory_issue
     End Sub
     Protected Sub txtItemSearch_TextChanged(sender As Object, e As EventArgs)
         If Not String.IsNullOrEmpty(txtItemSearch.Text) Then
-            Dim rst As Result = _objDataDetail.GetIssuanceDetailasperDeparmentbyItemID(hdnItemSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), hdnOriginDepart.Value, AppUtility.GetEmployeeID)
+            Dim rst As Result = _objDataDetail.GetIssuanceDetailasperDeparmentbyItemID(hdnItemSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), hdnOriginDepart.Value, AppUtility.GetEmployeeID, hdnReceiptItemDetailID.Value)
             If (rst.ResultSet.Tables(0).Rows.Count() > 0) Then
                 lblnopqty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("Current_Month_Opening_Stock")))
                 lblnQty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("Issue_Quantity")))

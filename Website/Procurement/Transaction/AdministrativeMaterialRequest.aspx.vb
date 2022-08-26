@@ -57,6 +57,7 @@ Partial Class AdministrativeMaterialRequest
 #Region "Procedure"
 
     Public Sub LoadStartupData(ByVal UserID As String)
+
         Dim rst As Result = AMRBO.GetStartUpData(UserID)
 
         If rst.IsSuccessful Then
@@ -936,6 +937,7 @@ Partial Class AdministrativeMaterialRequest
             ViewState("StatusID") = Me.ddlStatus.SelectedValue
 
             If Not IsDBNull(ds.Tables(0).Rows(0)("Prepared_By_ID")) Then
+
                 ViewState("Prepared_ID") = ds.Tables(0).Rows(0)("Prepared_ID")
                 ViewState("PreparedByID") = ds.Tables(0).Rows(0)("Prepared_By_ID")
                 Me.ddlPreparedBy.Items.Clear()
@@ -1096,6 +1098,7 @@ Partial Class AdministrativeMaterialRequest
             Else
                 Me.lblApproved10FA.Text = "Approval 10 By " + AppUtility.GetEmployeeDesignation()
             End If
+
             If UtilityMethods.IsRightAllowed(Session("UserRights"), AMRFormID, "CanEdit") And User.Identity.Name = Me.ddlPreparedBy.SelectedValue And Me.ddlApproved1By.Items.Count = 0 And Request.QueryString("SentTo") = User.Identity.Name Then
 
                 Me.LoadDetailStartupData()
@@ -1702,6 +1705,7 @@ Partial Class AdministrativeMaterialRequest
                         End If
 
                         rst = Me.AMRBO.InsertRecord(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, Me.txtSendingReason.Text, RoutingReason, Me.lblPropertyID.Text.Trim, Me.rdbListedItems.Checked, ddlExpenseType.SelectedValue, Me.rbdisbudgted.Checked, txtTotalValue.Text.Trim, Activity_Type_ID, lblDepartmentID.Text, txtComment.Text)
+
                         If rst.IsSuccessful Then
                             Dim rst2 As Result = AMRBO.GetAMRTransactionID(rst.Identity, "PR")
                             Dim strTransactionID As String
@@ -1805,6 +1809,7 @@ Partial Class AdministrativeMaterialRequest
 
                         Next
                     End If
+
                     If DuplicateValues.IsSuccessful Then
                         If DuplicateValues.ResultSet.Tables(0).Rows.Count > 0 Then
                             lblerror.Text = "Please select a single item from a single supplier."
@@ -1902,7 +1907,6 @@ Partial Class AdministrativeMaterialRequest
                             Me.lblerror.Text = rstVersion.Message
                             Return
                         End If
-
 
                     Else '' For Approval Updated and sent next level
 

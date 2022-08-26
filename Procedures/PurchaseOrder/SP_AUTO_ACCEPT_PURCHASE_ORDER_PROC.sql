@@ -40,12 +40,12 @@ BEGIN
 
 	SELECT ssm.User_ID,pom.Purchase_Order_ID,82,4,GETDATE(),ssm.Supplier_ID,GETDATE(),16,'S', 'Auto: Supplier Approval'
 	FROM HHL.dbo.PURCHASE_ORDER_MASTER POM
-	INNER JOIN HHL.dbo.setup_supplier_master ssm ON pom.Supplier_ID= ssm.Supplier_ID
+	INNER JOIN HHL.dbo.PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON pom.Supplier_ID= ssm.Supplier_ID
 	WHERE 1=1
-	AND Is_last_Approval = 1
+	AND POM.Is_last_Approval = 1
 	AND Status_ID = 1
 	AND IsSupplierApproved  IS NULL
-	AND DATEDIFF(SECOND, ISNULL(Approved2_Date,ISNULL(Approved3_Date,Approved4_Date)), GETDATE()) / 3600.0 >= 48
+	AND DATEDIFF(SECOND, ISNULL(POM.Approved2_Date,ISNULL(POM.Approved3_Date,POM.Approved4_Date)), GETDATE()) / 3600.0 >= 48
 	AND AMR_TYPE_ID <> 10
 	AND Branch_ID <> 1
 
@@ -65,7 +65,7 @@ BEGIN
 	INSERT INTO HHL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
 	SELECT ssm.User_ID,BPO.BPO_ID,390,0,GETDATE(),BPO.Supplier_ID,GETDATE(),25,'S', 'Auto: Supplier Approval'
 	FROM HHL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPO
-	INNER JOIN HHL.dbo.setup_supplier_master ssm ON BPO.Supplier_ID = ssm.Supplier_ID
+	INNER JOIN HHL.dbo.BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON BPO.Supplier_ID = ssm.Supplier_ID
 	WHERE 1=1
 	AND ISNULL(BPO.Is_Last_Approved,0) = 1
 	AND BPO.Is_Active = 1
@@ -117,12 +117,12 @@ BEGIN
 
 	SELECT ssm.User_ID,pom.Purchase_Order_ID,82,4,GETDATE(),ssm.Supplier_ID,GETDATE(),16,'S', 'Auto: Supplier Approval'
 	FROM PSL.DBO.PURCHASE_ORDER_MASTER pom
-	INNER JOIN setup_supplier_master ssm on pom.Supplier_ID= ssm.Supplier_ID
+	INNER JOIN PURCHASE_ORDER_SUPPLIER_DETAILS ssm on pom.Supplier_ID= ssm.Supplier_ID
 	WHERE 1=1
-	AND Is_last_Approval = 1
+	AND pom.Is_last_Approval = 1
 	AND Status_ID = 1
 	AND IsSupplierApproved  IS NULL
-	AND DATEDIFF(SECOND, ISNULL(Approved2_Date,ISNULL(Approved3_Date,Approved4_Date)), GETDATE()) / 3600.0 >= 48
+	AND DATEDIFF(SECOND, ISNULL(pom.Approved2_Date,ISNULL(pom.Approved3_Date,pom.Approved4_Date)), GETDATE()) / 3600.0 >= 48
 	AND AMR_TYPE_ID <> 10
 	AND Branch_ID <> 1
 
@@ -142,7 +142,7 @@ BEGIN
 	INSERT INTO PSL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
 	SELECT ssm.User_ID,BPO.BPO_ID,390,0,GETDATE(),BPO.Supplier_ID,GETDATE(),25,'S', 'Auto: Supplier Approval'
 	FROM PSL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPO
-	INNER JOIN PSL.dbo.setup_supplier_master ssm ON BPO.Supplier_ID = ssm.Supplier_ID
+	INNER JOIN PSL.dbo.BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON BPO.Supplier_ID = ssm.Supplier_ID
 	WHERE 1=1
 	AND ISNULL(BPO.Is_Last_Approved,0) = 1
 	AND BPO.Is_Active = 1

@@ -78,7 +78,6 @@ DECLARE @BranchType nvarchar(100)
 								AND isbudgeted			=	@p_Isbudgeted
 								AND expenditure_type_id =	@p_Expenditure_type_id
 								AND sph.Is_Active		=	1 
-								AND sepm.IsActive		=	1
 								AND sph.amr_Type_ID		=	@p_Amr_Type_ID
 								AND Approval_Sequence	=	@p_Approval_Sequence
 								AND padmwc.Category_ID  =   @Major_Group_Category_ID 
@@ -159,7 +158,10 @@ DECLARE @BranchType nvarchar(100)
 							INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 							LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
 							 WHERE 1=1
-								AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
+							 AND sepm.Branch_Id = CASE WHEN sph.IsHOAuthority = 1  
+							         THEN 1
+									 ELSE @p_Branch_ID END
+							--	AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
 							AND iscatalogue			=	@p_Iscatalogue
 							AND isbudgeted			=	@p_Isbudgeted
 							AND expenditure_type_id =	@p_Expenditure_type_id
@@ -179,7 +181,7 @@ DECLARE @BranchType nvarchar(100)
 					  ,ftm.Designation 
 					  ,Is_Editable
 				   FROM SETUP_PRAPPROVAL_HIERARCHY sph
-					INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID			
+					INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID		 and sph.Branch_ID = @p_Branch_ID			
 					LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code 
 					INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 					LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
@@ -203,7 +205,7 @@ DECLARE @BranchType nvarchar(100)
 					  ,ftm.Designation
 					  ,Is_Editable
 				FROM SETUP_PRAPPROVAL_HIERARCHY sph
-				 INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID  
+				 INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID and sph.Branch_ID = @p_Branch_ID
 				 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code 
 				 INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 				 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID

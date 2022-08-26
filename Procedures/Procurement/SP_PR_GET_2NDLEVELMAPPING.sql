@@ -39,7 +39,7 @@ AS
 	FROM SETUP_PR_SECONDLEVELMAPPING SCM
 	INNER JOIN SETUP_CATEGORY_MASTER sbm ON sbm.Category_ID = SCM.Category_ID
 	WHERE 1=1
-	
+	AND SCM.Is_Active = 1
 	AND SCM.PRCategoryApproval_Id = @PRCatgeoryApproval_Id
 	  
 	UNION ALL
@@ -64,6 +64,7 @@ AS
 				FROM SETUP_PR_SECONDLEVELMAPPING t 
 				WHERE 1=1 
 				AND t.PRCategoryApproval_Id = @PRCatgeoryApproval_Id
+				AND t.Is_Active = 1
 			)
 
 	ORDER BY Category_Name ASC

@@ -224,7 +224,6 @@ Partial Class SetupEmployeeRoles
             ElseIf ddlRoles.SelectedValue = "0" Then
                 lblError.Text = "Role is required."
              
-
             Else
                 Dim rst As Result = RoleBO.InsertEmployeeRolesbyEmployee(ddlRoles.SelectedValue, Users, ddlUserType.SelectedValue, User.Identity.Name)
                 If rst.IsSuccessful Then

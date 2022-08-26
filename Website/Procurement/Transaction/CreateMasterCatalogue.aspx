@@ -37,9 +37,22 @@
                                 <asp:TextBox ID="txtPaymentTerm" Visible="false" runat="server"></asp:TextBox>
                                 <asp:TextBox ID="Prepare_By_Employee_ID" Visible="false" runat="server"></asp:TextBox>
                                 <asp:RadioButton ID="IsthislastApproval" Visible="false" runat="server"></asp:RadioButton>
+                                <asp:CheckBox ID="chkbx_Is_LastApproval" Visible="false" runat="server"></asp:CheckBox>
                             </ContentTemplate>
                         </asp:UpdatePanel>
+
                         <asp:HiddenField ID="hdnItemID" runat="server" />
+
+                    </td>
+                </tr>
+
+                <tr id="RevisionType" runat="server" >
+                    <td class="tdRight">
+                        <asp:Label ID="lblIsDateRevsion" Text="Revision Type" runat="server">   </asp:Label>&nbsp;
+                    </td>
+                    <td class="tdLeft" style="padding-bottom:10px;">
+                        <asp:RadioButton ID="rdbDateRevision" Text="Date Revision" runat="server" GroupName="A" AutoPostBack="true" OnCheckedChanged="rdbDateRevision_CheckedChanged"/>
+                        <asp:RadioButton ID="rdbFullRevision" Text="Full Revision" runat="server" GroupName="A" AutoPostBack="true" OnCheckedChanged="rdbFullRevision_CheckedChanged"/>
                     </td>
                 </tr>
 
@@ -900,7 +913,9 @@
                                 <asp:Label ID="lblNoofItems" runat="server" Text="Total No. of Items: "></asp:Label>
                             </td>
                             <td>
-                               <strong> <asp:Label ID="lbtCountofItems" Text="0" runat="server"></asp:Label> </strong>
+                                <strong>
+                                    <asp:Label ID="lbtCountofItems" Text="0" runat="server"></asp:Label>
+                                </strong>
                             </td>
                             <td>
                                 <asp:Label ID="lblCalculate" runat="server" Visible="false"></asp:Label>
@@ -910,7 +925,8 @@
                                 <asp:Label ID="lblGrandTotal" runat="server" Visible="true" Text="Grand Total"></asp:Label>
                             </td>
                             <td style="margin-right: -80px; float: right;">
-                                <strong><asp:Label ID="bltotalprice" runat="server" Visible="true"></asp:Label></strong>
+                                <strong>
+                                    <asp:Label ID="bltotalprice" runat="server" Visible="true"></asp:Label></strong>
                             </td>
                         </tr>
                     </table>
@@ -929,7 +945,7 @@
                     ExpandControlID="pnlCollapsible_History"
                     ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
                     ImageControlID="imgHistory"
-                    Collapsed ="true"
+                    Collapsed="true"
                     TargetControlID="pnlHistoryItems">
                 </asp:CollapsiblePanelExtender>
 

@@ -33,6 +33,7 @@ CREATE PROCEDURE [dbo].[SP_GET_F_CODE_FOR_BPO_APPROVAL]
  ,	@p_Overgroup_ID			NVARCHAR(50)
  ,	@p_One_Time				BIT
  ,	@p_Is_Last_Approved		BIT
+ ,	@p_DateRevision			BIT
 )
  
 AS
@@ -48,7 +49,7 @@ AS
 
 			SELECT 
 			sepm.Employee_ID 
-	,		sepm.First_Name + CASE WHEN Middle_Name = '' OR Middle_Name IS NULL THEN ' ' ELSE +' '+ Middle_Name +' ' END + Last_Name as Employee_Name
+	,		sepm.First_Name + CASE WHEN Middle_Name = '' OR Middle_Name IS NULL THEN ' ' ELSE +' '+ Middle_Name +' ' END + Last_Name + ' (' + ftm.Designation + ') ' as Employee_Name
 	,		srah.Is_Last_Approval
 	,		ftm.Designation
 	,		sepm.Email
@@ -63,6 +64,7 @@ AS
 			AND Is_Active = 1
 			AND srah.Overgroup_ID = @p_Overgroup_ID
 			AND srah.Is_One_Time = @p_One_Time
+			AND srah.Is_Date_Revision = @p_DateRevision
 			AND sepm.isactive = 1
 
 			END
@@ -73,7 +75,7 @@ AS
 
 			SELECT 
 			sepm.Employee_ID 
-	,		sepm.First_Name + CASE WHEN Middle_Name = '' OR Middle_Name IS NULL THEN ' ' ELSE +' '+ Middle_Name +' ' END + Last_Name as Employee_Name
+	,		sepm.First_Name + CASE WHEN Middle_Name = '' OR Middle_Name IS NULL THEN ' ' ELSE +' '+ Middle_Name +' ' END + Last_Name + ' (' + ftm.Designation + ') ' as Employee_Name
 	,		srah.Is_Last_Approval
 	,		ftm.Designation
 	,		sepm.Email		  
@@ -87,6 +89,7 @@ AS
 			AND Approval_Sequence = @p_Approval_Sequence
 			AND Is_Active = 1
 			AND srah.Is_One_Time = @p_One_Time
+			AND srah.Is_Date_Revision = @p_DateRevision
 			AND sepm.isactive = 1
 
 			END

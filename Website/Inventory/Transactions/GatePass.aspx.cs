@@ -1811,7 +1811,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         List<string> suggestions = new List<string>();
 
         GatePassBO objMRR = new GatePassBO();
-        dt = objMRR.GetItemAllData().ResultSet.Tables[0];
+        dt = objMRR.GetItemAllData(AppUtility.GetEmployeeBranchID).ResultSet.Tables[0];
         if ((!(dt == null) || (dt.Rows.Count == 0)))
         {
             dv = dt.Copy().DefaultView;

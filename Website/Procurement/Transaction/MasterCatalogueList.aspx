@@ -91,6 +91,7 @@
                         <asp:BoundField DataField="BPO_One_Time" HeaderText="One Time" />
                         <asp:BoundField DataField="Parent_BPO_Ref" HeaderText="Parent Ref No." />
                         
+                        <asp:BoundField DataField="Is_Date_Revision" HeaderText="Date Revision" />
 
                         <asp:BoundField DataField="Subject" HeaderText="Subject" />
                         <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By" />

@@ -35,6 +35,7 @@ CREATE PROCEDURE [dbo].[SP_BPO_WORKFLOW_MASTER_INSERT]
 	@Is_HO_Authority		BIT,	
 	@F_Code					INT,
 	@Is_One_Time			BIT,
+	@Is_Date_Revision		BIT,
 	@Created_By				NVARCHAR(100)
 	
 )
@@ -59,6 +60,7 @@ BEGIN --1
 					,	Is_HO_Authority
 					,	F_Code
 					,	Is_One_Time
+					,	Is_Date_Revision
 					,	Created_By
 					,	Created_Date
 					,	Is_Active
@@ -73,6 +75,7 @@ BEGIN --1
 					,	@Is_HO_Authority
 					,	@F_Code
 					,	@Is_One_Time
+					,	@Is_Date_Revision
 					,	@Created_By
 					,	GETDATE()
 					,	1

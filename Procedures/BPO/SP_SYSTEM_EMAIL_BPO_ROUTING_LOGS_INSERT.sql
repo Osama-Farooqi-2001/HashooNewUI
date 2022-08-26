@@ -53,7 +53,7 @@ BEGIN
 		(
 			case @Sent_To_Type 
 			when 'E' then  (select Employee_ID from SETUP_EMPLOYEE_PERSONAL_MASTER where Email =  Rtrim(ltrim(@Sent_By_Email)))
-			when 'S' then  (select Supplier_ID from setup_supplier_master where Email =  Rtrim(ltrim(@Sent_By_Email)))	  
+			when 'S' then  (select Supplier_ID from BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS where Email =  Rtrim(ltrim(@Sent_By_Email)))	  
 			end
 		),
 		getdate(),

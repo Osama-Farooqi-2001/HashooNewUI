@@ -39,6 +39,15 @@
         </siteMapNode>
       </siteMapNode>
 
+      <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Supplier" description="" roles="*" >
+          <siteMapNode url="~/Supplier/Transaction/MasterSupplierSetup.aspx?OperationMode=Add" title="Create Supplier Request"  description="" roles="*" formID="25"/>
+          
+          <siteMapNode url="~/Supplier/Transaction/SupplierIDSCOA.aspx" title="Supplier COA Code"  description="" roles="*" formID="399"/>
+          <siteMapNode url="~/Supplier/Transaction/SupplierRequestList.aspx" title="Pending Supplier List"  description="" roles="*" formID="400"/>
+        </siteMapNode>
+      </siteMapNode>
+
       <siteMapNode url="" title="&lt;span class='fa fa-list-alt fa-3x'&gt;&lt;/span&gt;" description="">
         <siteMapNode url="" title="Invoice" description="" roles="*" >
           <siteMapNode url="~/Invoicing/Transaction/SalesTaxInvoiceList.aspx" title="Pending Payment Advice" description="" FormID ="117" ></siteMapNode>
@@ -120,7 +129,7 @@
         <siteMapNode url="" title="Catalogue Report" description="" roles="*" >
           <siteMapNode url="~/Inventory/Reports/CatalogReport.aspx" title="Catalogue Report" description="" roles="*" FormID ="168" />
           <siteMapNode url="~/EmployeeReport.aspx" title="Employee Report" description="" roles="*" FormID ="270" />
-          <siteMapNode url="~/Users/MasterSupplierSetupReport.aspx" title="Supplier Report" description="" roles="*" FormID ="276" />
+          <siteMapNode url="~/Supplier/Reports/MasterSupplierSetupReport.aspx" title="Supplier Report" description="" roles="*" FormID ="276" />
         </siteMapNode>
       </siteMapNode>
 
@@ -209,13 +218,7 @@
         </siteMapNode>
       </siteMapNode>
 
-
-
-
     </siteMapNode>
-
-
-
 
     <siteMapNode url="" title="Settings" description="" roles="*">
       <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
@@ -237,6 +240,7 @@
           <siteMapNode url="~/Inventory/Setups/SetupPaymentAdviceWorkflow.aspx" title="Payment Advice Workflow" description="" roles="*" formID="380"/>
           <siteMapNode url="~/Inventory/Setups/SetupArticleWorkflow.aspx" title="Article Workflow" description="" roles="*" formID="381"/>
           <siteMapNode url="~/Inventory/Transactions/InventoryMonthlyClosing.aspx" title="Stock Closing Month" description="" roles="*" formID="383"/>
+          <siteMapNode url="~/Supplier/Workflow/SupplierApprovalWorkflow.aspx" title="Supplier Approval Workflow"  description="" roles="*" formID="398"/>
         </siteMapNode>
       </siteMapNode>
 
@@ -252,8 +256,6 @@
         </siteMapNode>
       </siteMapNode>
 
-
-
       <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
         <siteMapNode url="" title="Item Management" description="" roles="*" >
           <siteMapNode url="~/inventory/setups/SetupCategory.aspx" title="Category"  description=""    roles="*" formID="167"/>
@@ -263,13 +265,7 @@
           <siteMapNode url="~/inventory/setups/SetupInventoryItemReorderLevel.aspx" title="Item Stock Level" description="" roles="*" formID="339"/>
         </siteMapNode>
       </siteMapNode>
-      <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
-        <siteMapNode url="" title="Supplier" description="" roles="*" >
-          <siteMapNode url="~/Users/MasterSupplierSetup.aspx" title="Supplier"  description=""    roles="*" formID="25"/>
-
-        </siteMapNode>
-      </siteMapNode>
-
+      
       <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
         <siteMapNode url="" title="Role" description="" roles="*" >
           <siteMapNode url="~/users/SetupResetPassword.aspx" title="Reset Password"  description="" roles="*" formID="298"/>
@@ -280,6 +276,7 @@
           <siteMapNode url="~/Users/SetupEmployeeCompany.aspx" title="Employee Company"  description="" roles="*" FormID ="312" />
         </siteMapNode>
       </siteMapNode>
+      
       <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
         <siteMapNode url="" title="Financial Integration" description="" roles="*" >
           <siteMapNode url="~/FinancialIntegration/ItemGroupMappingWIthCOA.aspx" title="Item Category and COA Mapping" description="" FormID ="357"></siteMapNode>
@@ -288,6 +285,9 @@
           <siteMapNode url="~/FinancialIntegration/SetupTaxWithCOA.aspx" title="Tax and COA Mapping" description="" FormID ="355"></siteMapNode>
         </siteMapNode>
       </siteMapNode>
+    
     </siteMapNode>
+  
   </siteMapNode>
+
 </siteMap>

@@ -104,6 +104,7 @@ AS
 							FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
 							WHERE 1=1
 							AND BPO_ID = @BPO_ID
+							ORDER BY Item_ID
 
 							INSERT INTO @CatalogData
 							(
@@ -117,6 +118,7 @@ AS
 							INNER JOIN SETUP_CATALOG_MASTER CM ON CM.Catalog_ID = CID.Catalog_ID
 							WHERE 1=1
 							AND CM.BPO_ID = @BPO_ID
+							ORDER BY Item_ID
 
 							INSERT INTO SETUP_CATALOG_MASTER_HISTORY
 							(
@@ -453,6 +455,7 @@ AS
 							FROM BLANKET_PURCHASE_ORDER_ITEM_DETAIL
 							WHERE 1=1
 							AND BPO_ID = @BPO_ID
+							ORDER BY Item_ID
 
 							INSERT INTO @CatalogData
 							(
@@ -466,6 +469,7 @@ AS
 							INNER JOIN SETUP_CATALOG_MASTER CM ON CM.Catalog_ID = CID.Catalog_ID
 							WHERE 1=1
 							AND CM.BPO_ID = @BPO_ID
+							ORDER BY Item_ID
 
 							INSERT INTO SETUP_CATALOG_MASTER_HISTORY
 							(

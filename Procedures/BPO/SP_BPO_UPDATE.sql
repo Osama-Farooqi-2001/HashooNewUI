@@ -76,6 +76,8 @@ CREATE PROCEDURE [dbo].[SP_BPO_UPDATE]
 	@Approved4_Date				DATETIME = NULL,
 	@IsApproved4Approved		BIT = NULL,
 
+	@Is_Date_Revision			BIT,
+
 	@AttachmentDetail			BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL	READONLY,
 	@ItemDetails				BLANKET_PURCHASE_ORDER_ITEM_DETAIL			READONLY,
 	@SpecialTerms				BLANKET_PURCHASE_ORDER_SPECIAL_TERMS		READONLY	
@@ -149,7 +151,9 @@ AS
 							[Is_Draft_Saved]					=		@Is_Draft_Saved,
 							[BPO_One_Time]						=		@BPO_One_Time,
 							[Parent_BPO_Ref]					=		@Parent_BPO_Ref,
+
 							[Reason_BPO_One_Time]				=		@Reason_BPO_One_Time,
+							[Date_Revision]						=		@Is_Date_Revision,
 
 							[Modified_By]						=		@Modified_By,
 							[Modified_Date]						=		GETDATE(),
