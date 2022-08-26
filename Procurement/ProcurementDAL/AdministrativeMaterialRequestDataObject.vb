@@ -108,6 +108,25 @@ Public Class AdministrativeMaterialRequestDataObject
         End Try
 
     End Function
+    'hussain code for cer type Aug-22
+    Public Function GetCerType(Optional ByVal TypeID As Integer = 8) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@AMRTypeID", SqlDbType.Int).Value = TypeID
+            rst = objDataBase.FillDataSet("SP_AMR_SUB_TYPE_BY_DATA", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        End Try
+
+    End Function
+    'end my code (hussain Aug-22)
 
     Public Function GET_SELECTED_ITEM_LIST(ByVal Is_Catalog As Boolean, ByVal ItemIds As String, ByVal Expenditure_Type As String, ByVal Property_ID As Integer, ByVal Department_ID As Integer, ByVal SupplierIDs As String, ByVal CatalogIDs As String, ByVal CatalogItemDetailIDs As String, ByVal AddItemButtonID As Integer, ByVal AMRID As Integer) As Result
         Dim rst As New Result

@@ -10,12 +10,14 @@ GO
 
 -- Description / Purpose: -- Create procedure to insert PO
 AA = Azhar Ayub
-
+HA = Hussain ALi
 
 <ChangeLog>
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
-   001       20-10-2017       AA			  Created.                  
+   001       20-10-2017       AA			  Created.
+   002       24-08-2022       HA			  Updated.   
+
 </ChangeLog>
 *******************************************************************************
 */
@@ -36,58 +38,63 @@ AS
 	  ,AMRID.AMR_Item_Detail_ID
       ,AMRID.Administrative_Material_Requisition_ID
       ,AMRID.Item_ID
-      ,AMRID.Item_Description
 	  ,SIM.Name 'Item_Name'
+      ,AMRID.Item_Description
 	  ,AMRID.Quantity
-	  ,SIM.Measurement_Type
       ,AMRID.Purpose_ID
 	  ,SPM.Purpose_Name
       ,AMRID.Department_Detail_ID
       ,NULL as 'Dept_Name'
-	  ,SEPM.Employee_ID
 	  ,SEPM.User_ID
 	  ,SEPM.First_Name + ' ' + ISNULL(NULLIF(SEPM.Middle_Name, '') + ' ', '') + '' + SEPM.Last_Name  AS User_Name 
+	  ,	'' AS OrderForDetail --this is added new HA 
 	  ,AMRID.Payment_Mode_ID
 	  ,''  Payment_Mode_Name 
-	  ,SSM.Supplier_ID
-	  ,SSM.Supplier_Name
-	  ,'' AS Catalog_ID
-	  ,'' AS Catalog_Item_Detail_ID
-	  ,'' AS Effective_Date
-	  ,'' AS Validity_Date
 	  ,(Case When Estimated_Unit_Price = 0 Then SIM.Standard_Price Else Estimated_Unit_Price End) 'Estimated_Unit_Price'
-	  ,Payment_Terms		
-	 ,(Case When Estimated_Unit_Price = 0 Then SIM.Standard_Price * AMRID.Quantity Else Estimated_Unit_Price * AMRID.Quantity End) AS 'Total_Price'
 	 ,Sales_Tax_Perc 'Estimated_Sales_Tax_Perc'
 	 ,(Case When Estimated_Unit_Price = 0 Then ((SIM.Standard_Price * AMRID.Quantity) * Sales_Tax_Perc )/100  Else Estimated_Unit_Price * ((AMRID.Quantity) * Sales_Tax_Perc )/100 End) AS 'Estimated_Sales_Tax_Amount'
+	  ,Payment_Terms	
+	  ,	'' AS Available_Quantity	 --this is added new HA   
+	  ,SIM.Measurement_Type
+	 ,SIM.Expenditure_Type_ID 
+	 ,SETM.Expenditure_Type_Name
+	  ,	'0' AS PHF_Available_Quantity  --this is added new HA 
+	 ,AMRID.BudgetHead_Name 
+	  ,SEPM.Employee_ID
+	 ,(Case When Estimated_Unit_Price = 0 Then SIM.Standard_Price * AMRID.Quantity Else Estimated_Unit_Price * AMRID.Quantity End) AS 'Total_Price'
 	 ,(Case When Estimated_Unit_Price = 0 Then SIM.Standard_Price * AMRID.Quantity Else Estimated_Unit_Price * AMRID.Quantity End)
 	  + (Case When Estimated_Unit_Price = 0 Then ( (SIM.Standard_Price * AMRID.Quantity) * Sales_Tax_Perc) / 100  
 	  Else Estimated_Unit_Price * ((AMRID.Quantity) * Sales_Tax_Perc )/100 End) as Net_Total_Price
-	 ,SIM.Expenditure_Type_ID 
-	 ,SETM.Expenditure_Type_Name
-	 ,AMRID.BudgetHead_Name 
-	 ,AMRID.Expense_Budget_ID
 	 ,AMRID.[Tag_Number]
 	 ,[Capex_Ref_No]
 	 ,0 'PervItemID'
 	 ,NULL 'PervItemName'
-	 ,NULL 'Serial_No'
-	 ,CONVERT(varchar,0) 'PervItemUnitPrice'
 	 ,CONVERT(varchar,GETDATE(),105) 'DOP'
+	 ,CONVERT(varchar,0) 'PervItemUnitPrice'
+	 ,	AMRID.Acc_Dep   --this is added new HA 
 	 ,AMRID.Book_Value 'Book_Value'
-	 ,(SELECT Branch_Code FROM Setup_Employee_Personal_Master WHERE Employee_ID = SEPM.Employee_ID) as OrderForBranch
-	 ,ItemType = SETM.Expenditure_Type_ID
-	 ,scm.Category_Name as Category_Name
+	 ,NULL 'Serial_No'
 	 ,Estimated_Unit_Price as Unit_Price
-	 ,SETM.Expenditure_Type_Name as ExpenditureTypeName
+	 ,AMRID.Expense_Budget_ID
+	 ,scm.Category_Name as Category_Name
 	 ,SIM.Category_ID
+	 ,ItemType = SETM.Expenditure_Type_ID
+	  ,SSM.Supplier_ID
+	  ,SSM.Supplier_Name
+	  ,'' AS Effective_Date
+	  ,'' AS Validity_Date	
+	  ,'' AS Catalog_ID
+	  ,'' AS Catalog_Item_Detail_ID
 	 ,'' as BudgetHead
 	 ,'' as BudgetedStatus
 	 ,0 as budgetedValueBefore
 	 ,0 as ItemTotalPrice
 	 ,0 as budgetedValueAfter
-	 ,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(AMRID.Item_ID, GETDATE())) AS Stock
 	 ,AMRID.Fix_Asset_Code
+	 --following are other values, commented by new HA 
+	 --,(SELECT Branch_Code FROM Setup_Employee_Personal_Master WHERE Employee_ID = SEPM.Employee_ID) as OrderForBranch
+	 --,SETM.Expenditure_Type_Name as ExpenditureTypeName
+	 --,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(AMRID.Item_ID, GETDATE())) AS Stock
 	FROM [ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL] AMRID
     INNER JOIN  ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMRM  ON AMRM.Administrative_Material_Requisition_ID = AMRID.Administrative_Material_Requisition_ID   
 	INNER JOIN dbo.INVENTORY_Setup_Item_Master SIM               ON SIM.Item_ID = AMRID.Item_ID

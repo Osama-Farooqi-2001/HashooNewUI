@@ -159,7 +159,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPRReport(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, int startRecord, string OverGroup, string ItemGroup)
+        public Result GetPRReport(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, int startRecord, string OverGroup, string ItemGroup,int CerType=0)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -187,6 +187,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = startRecord;
                 objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
+                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = CerType; //hussain code for cer type Aug-22
                 rst = objDataBase.FillDataSet("SP_PURCHASE_REQUEST_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -198,7 +199,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPRReportExcel(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, string OverGroup, string ItemGroup)
+        public Result GetPRReportExcel(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, string OverGroup, string ItemGroup, int cerType=0)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -225,6 +226,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Show_Articles", SqlDbType.Int).Value = ShowItems;
                 objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
+                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType; //hussain code for cer type Aug-22
                 rst = objDataBase.FillDataSet("SP_PURCHASE_REQUEST_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -237,7 +239,7 @@ namespace InventoryData.DAL
         }
 
 
-        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup)
+        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup,int cerType=0)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -264,6 +266,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
                 objCommand.Parameters.Add("@MajorGroup", SqlDbType.NVarChar).Value = MajorGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
+                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType; //hussain code for cer type Aug-22
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -275,7 +278,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup)
+        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup, int cerType = 0)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -301,6 +304,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@OverGroup", SqlDbType.NVarChar).Value = OverGroup;
                 objCommand.Parameters.Add("@MajorGroup", SqlDbType.NVarChar).Value = MajorGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
+                objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType; //hussain code for cer type Aug-22
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -981,5 +985,23 @@ namespace InventoryData.DAL
         }
 
         #endregion
+
+        public Result GetCerType(int ArmType=8)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@AMRTypeID", ArmType);
+                rst = objDataBase.FillDataSet("SP_AMR_SUB_TYPE_BY_DATA", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
     }
 }

@@ -12,12 +12,13 @@ GO
 -- Description / Purpose: -- Create procedure to Update PO As Draft
 AA = Azhar Ayub
 ZU = ZUHAIR ALI
+HA = Hussain Ali
 
 <ChangeLog>
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
    001       09-12-2021       ZA			  Created.    
-   
+   002       22-08-2022       HA			  Updated. (for payment Text)   
 </ChangeLog>
 *******************************************************************************
 */
@@ -77,7 +78,8 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_MASTER_UPDATE_DRAFT]
 	@p_PURCHASE_ORDER_ITEM_DETAIL			PURCHASE_ORDER_ITEM_DETAIL			READONLY,
 	@p_PURCHASE_ORDER_ATTACHMENT_DETAIL		PURCHASE_ORDER_ATTACHMENT_DETAIL	READONLY,
 	@Payment_Term_Details					PURCHASE_ORDER_PO_TERMS_DETAIL		READONLY,
-	@p_PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	READONLY
+	@p_PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	READONLY,
+	@PaymentTermsDescription													VARCHAR(200) = NULL
 	
 )
 
@@ -167,7 +169,8 @@ AS
 				[Delivery_Terms_ID]			=			@DeliveryTerms,
 				[Payment_Terms_ID]			=			@PaymentTerms,
 				[IsDraftMode]				=			@IsDraftMode,
-				[IsSaveMode]				=			@IsSaveMode
+				[IsSaveMode]				=			@IsSaveMode,
+				[Payment_Terms_Description]	=           @PaymentTermsDescription
 
 				WHERE 1=1
 				AND	[Purchase_Order_ID]		=	@Purchase_Order_ID

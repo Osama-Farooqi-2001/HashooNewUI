@@ -296,6 +296,13 @@
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfvddlPRType" runat="server" ControlToValidate="ddlPRType"
                                 ErrorMessage="PR Type is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
+
+                            
+                            <asp:DropDownList ID="ddlCERType" AutoPostBack="True" runat="server" Visible="false"> 
+                            </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="rfvddlCERType" runat="server" ControlToValidate="ddlCERType"
+                                ErrorMessage="CER Type is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
+
                         </td>
                         <td class="tdRight">
                             <asp:Label ID="lblBudgeted" runat="server" Text="Budgeted" Visible="false"></asp:Label>
@@ -306,6 +313,19 @@
                         </td>
 
                     </tr>
+                    <%--hussain code for cer type Aug-22--%>
+                    <%--<tr>
+                        <td class="tdRight">
+                            <asp:Label ID="lblCERType" runat="server" Visible="false"> CER Type <span class="error">*</span> </asp:Label>
+                        </td>
+
+                        <td>
+                            <asp:DropDownList ID="ddlCERType" AutoPostBack="True" runat="server" Visible="false"> 
+                            </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="rfvddlCERType" runat="server" ControlToValidate="ddlCERType"
+                                ErrorMessage="CER Type is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
+                        </td>
+                    </tr>--%>
                     <tr>
                         <td class="tdRight">
                             <asp:Label ID="lblStatus" runat="server"> Status <span class="error">*</span> </asp:Label>

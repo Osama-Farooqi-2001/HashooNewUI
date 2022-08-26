@@ -135,7 +135,7 @@ public partial class ArticleRequestReport : System.Web.UI.Page
 
             TransactionID = !string.IsNullOrEmpty(txtArticleRequestID.Text) ? txtArticleRequestID.Text : "-1";
 
-            rst = AOBO.GetArticleOpeningReportList(ddlProperty.SelectedValue, TransactionID, "-1", User.Identity.Name, FromDate, ToDate, ddlOverGroup.SelectedValue, Convert.ToInt32(ViewState["startRowIndex"]), ddlStatus.SelectedValue, ddlLastApproved.SelectedValue);
+            rst = AOBO.GetArticleOpeningReportList(ddlProperty.SelectedValue, TransactionID, "-1", User.Identity.Name, FromDate, ToDate, ddlOverGroup.SelectedValue, Convert.ToInt32(ViewState["startRowIndex"]), ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, ddlPendingAction.SelectedValue);
 
             if ((rst.ResultSet.Tables[0].Rows.Count == 0))
             {

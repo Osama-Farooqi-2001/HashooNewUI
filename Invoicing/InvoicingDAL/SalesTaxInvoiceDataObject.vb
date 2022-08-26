@@ -1135,7 +1135,8 @@ Public Class SalesTaxInvoiceDataObject
                                           ByVal _ShowArticles As Integer,
                                           ByVal _FromDueDate As String,
                                           ByVal _ToDueDate As String,
-                                          ByVal _InvoiceNo As String) As Result
+                                          ByVal _InvoiceNo As String,
+                                          ByVal _LastSentTo As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
@@ -1158,6 +1159,7 @@ Public Class SalesTaxInvoiceDataObject
             objCommand.Parameters.Add("@From_Due_Date", SqlDbType.VarChar).Value = _FromDueDate
             objCommand.Parameters.Add("@To_Due_Date", SqlDbType.VarChar).Value = _ToDueDate
             objCommand.Parameters.Add("@Invoice_No", SqlDbType.VarChar).Value = _InvoiceNo
+            objCommand.Parameters.Add("@LastSentTo", SqlDbType.VarChar).Value = _LastSentTo
             rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_REPORT", objCommand)
             Return rst
 
@@ -1185,7 +1187,8 @@ Public Class SalesTaxInvoiceDataObject
                                           ByVal _Store_ID As String,
                                           ByVal _FromDueDate As String,
                                           ByVal _ToDueDate As String,
-                                          ByVal _InvoiceNo As String) As Result
+                                          ByVal _InvoiceNo As String,
+                                          ByVal _LastSentTo As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
@@ -1207,6 +1210,7 @@ Public Class SalesTaxInvoiceDataObject
             objCommand.Parameters.Add("@From_Due_Date", SqlDbType.VarChar).Value = _FromDueDate
             objCommand.Parameters.Add("@To_Due_Date", SqlDbType.VarChar).Value = _ToDueDate
             objCommand.Parameters.Add("@Invoice_No", SqlDbType.VarChar).Value = _InvoiceNo
+            objCommand.Parameters.Add("@LastSentTo", SqlDbType.VarChar).Value = _LastSentTo
 
             rst = objDataBase.FillDataSet("SP_SALES_TAX_INVOICE_REPORT_EXCEL", objCommand)
             Return rst

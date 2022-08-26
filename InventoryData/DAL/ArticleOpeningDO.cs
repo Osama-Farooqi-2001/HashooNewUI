@@ -449,7 +449,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetArticleOpeningReportList(string propertyid, string articleID, string department, string UserName, string fromDate, string toDate, string Overgroup, int startRecord, string active, string LastApproved)
+        public Result GetArticleOpeningReportList(string propertyid, string articleID, string department, string UserName, string fromDate, string toDate, string Overgroup, int startRecord, string active, string LastApproved,string PendingAction)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -465,6 +465,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Last_Approved", SqlDbType.NVarChar).Value = LastApproved;
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = startRecord;
                 objCommand.Parameters.Add("@Active", SqlDbType.NVarChar).Value = active;
+                objCommand.Parameters.Add("@PendingAction", SqlDbType.NVarChar).Value = PendingAction;
                 rst = objDataBase.FillDataSet("SP_GET_ARTICLE_OPENING_REQUEST_REPORT_LIST", objCommand);
                 return rst;
             }

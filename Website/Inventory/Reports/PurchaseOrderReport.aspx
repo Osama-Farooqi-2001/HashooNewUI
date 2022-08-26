@@ -93,14 +93,14 @@
                     <td class="tdRight">Expenditure Type
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlExpenditure" runat="server">
+                        <asp:DropDownList ID="ddlExpenditure" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
 
                     <td class="tdRight">PO Type
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlPRType" runat="server">
+                        <asp:DropDownList ID="ddlPRType" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
                         </asp:DropDownList>
                     </td>
 
@@ -149,14 +149,16 @@
                         <div id="Div3">
                         </div>
                     </td>
+                    
+                <%--hussain code for cer type Aug-22--%>
+                    <td class="tdRight">
+                            <asp:Label ID="lblCERType" runat="server"> CER Type </asp:Label>
+                        </td>
 
-                    <td class="tdRight">Pending Action
-                    </td>
-                    <td class="tdLeft">
-                        <asp:DropDownList ID="ddlPendingAction" runat="server">
-                        </asp:DropDownList>
-                    </td>
-
+                        <td>
+                            <asp:DropDownList ID="ddlCERType" runat="server" Enabled="false"> 
+                            </asp:DropDownList>
+                        </td>
                 </tr>
                 <tr>
 
@@ -262,6 +264,14 @@
                     <td class="tdLeft">
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" /></td>
                 </tr>
+                <tr>
+                    <td class="tdRight">Pending Action
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlPendingAction" runat="server">
+                        </asp:DropDownList>
+                    </td>  
+                    </tr>
             </table>
 
             <table cellpadding="0" cellspacing="0" width="100%" border="0">
@@ -412,7 +422,14 @@
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="Expenditure_Type_Name" HeaderText="Exp Type"></asp:BoundField>
                         <asp:BoundField DataField="AMR_Type_Name" HeaderText="PO Type"></asp:BoundField>
+                        <asp:BoundField DataField="Cer_Type_Name" HeaderText="CER Type"></asp:BoundField>
                         <asp:BoundField DataField="Import_Ref_No" HeaderText="RFQ No."></asp:BoundField>
+                        <asp:BoundField DataField="RFQ_Date" HeaderText="RFQ Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="RFQType_Name" HeaderText="RFQ Type"></asp:BoundField>
+                        <asp:BoundField DataField="Delivery_Terms" HeaderText="Delivery Terms"></asp:BoundField>
+                        <asp:BoundField DataField="Delivery_Date" HeaderText="Delivery Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="Bidding_Process" HeaderText="Competitive Bidding"></asp:BoundField>
+                        <asp:BoundField DataField="Payment_Terms" HeaderText="Payment Terms"></asp:BoundField>
                         <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
 
                         <asp:BoundField DataField="OverGroup" HeaderText="Over Group"></asp:BoundField>
