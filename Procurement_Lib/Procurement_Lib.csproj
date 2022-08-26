@@ -50,6 +50,8 @@
     <Compile Include="BAL\PRApproval2ndLevelCategoryBAL.cs" />
     <Compile Include="BAL\POApprovalHierarchyBAL.cs" />
     <Compile Include="BAL\POKIPIBO.cs" />
+    <Compile Include="BAL\SupplierIDSCOAMappingBAL.cs" />
+    <Compile Include="BAL\SupplierApprovalWorkflowBAL.cs" />
     <Compile Include="BAL\ProcrementCategoriesAssignedBAL.cs" />
     <Compile Include="BAL\PRKIPIBO.cs" />
     <Compile Include="BAL\PRApprovalHierarchyBAL.cs" />
@@ -64,6 +66,8 @@
     <Compile Include="DAL\PRApproval2ndLevelCategoryDAL.cs" />
     <Compile Include="DAL\POApprovalHierarchyDAL.cs" />
     <Compile Include="DAL\POKIPIDAL.cs" />
+    <Compile Include="DAL\SupplierIDSCOAMappingDAL.cs" />
+    <Compile Include="DAL\SupplierApprovalWorkflowDAL.cs" />
     <Compile Include="DAL\ProcurementCategoriesAssignedDAL.cs" />
     <Compile Include="DAL\PRKIPIDAL.cs" />
     <Compile Include="DAL\PRApprovalHierarchyDAL.cs" />

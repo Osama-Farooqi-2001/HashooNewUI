@@ -70,10 +70,12 @@ public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.
         this.ddlApprovalSequence.SelectedValue = "0";
         this.ddlFunctionalCode.SelectedValue = "0";
         this.ddlOverGroupID.SelectedValue = "0";
+        this.ddlDateRevision.SelectedValue = "-1";
         this.chkbx_IsLastApproved.Checked = false;
         this.chkbx_IsActive.Checked = true;
         this.chkbx_IsHoAuthority.Checked = false;
         this.chkbx_OneTime.Checked = false;
+        this.chkbx_DateRevision.Checked = false;
     }
 
     private void setEnableControls(Boolean status)
@@ -151,12 +153,13 @@ public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.
                     BPO.Is_HO_Authority = this.chkbx_IsHoAuthority.Checked;
                     BPO.Is_One_Time = this.chkbx_OneTime.Checked;
                     BPO.F_Code = Convert.ToInt32(this.ddlFunctionalCode.SelectedValue);
+                    BPO.Is_Date_Revision = this.chkbx_DateRevision.Checked;
                     BPO.BPO_Created_By = User.Identity.Name;
 
                     rst = BPO.InsertWorkflowRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlProperty.SelectedValue));
+                        Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlProperty.SelectedValue), Convert.ToInt32(this.chkbx_DateRevision.Checked == true ? 1 : 0));
                         this.gv_BPOWorkflow.Visible = true;
                         this.gv_BPOWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_BPOWorkflow.DataBind();
@@ -176,6 +179,7 @@ public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.
                     BPO.Is_HO_Authority = this.chkbx_IsHoAuthority.Checked;
                     BPO.Is_One_Time = this.chkbx_OneTime.Checked;
                     BPO.F_Code = Convert.ToInt32(this.ddlFunctionalCode.SelectedValue);
+                    BPO.Is_Date_Revision = this.chkbx_DateRevision.Checked;
                     BPO.BPO_Modified_By = User.Identity.Name;
                     BPO.BPO_Is_Active = this.chkbx_IsActive.Checked;
 
@@ -188,7 +192,7 @@ public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.
                         rst = BPO.UpdateWorkflowRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlProperty.SelectedValue));
+                            Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlProperty.SelectedValue), Convert.ToInt32(this.chkbx_DateRevision.Checked == true ? 1 : 0));
                             this.gv_BPOWorkflow.Visible = true;
                             this.gv_BPOWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_BPOWorkflow.DataBind();
@@ -218,7 +222,7 @@ public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.
         else
         {
             lblerror.Text = string.Empty;
-            Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlSearchProperty.SelectedValue));
+            Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlSearchProperty.SelectedValue), Convert.ToInt32(this.ddlDateRevision.SelectedValue));
             this.gv_BPOWorkflow.Visible = true;
             this.gv_BPOWorkflow.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_BPOWorkflow.DataBind();
@@ -255,7 +259,8 @@ public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.
         this.chkbx_OneTime.Checked = row.Cells[9].Text == "Yes" ? true : false;
         this.chkbx_IsLastApproved.Checked = row.Cells[10].Text == "Yes" ? true : false;
         this.chkbx_IsHoAuthority.Checked = row.Cells[11].Text.Trim() == "Yes" ? true : false;
-        this.chkbx_IsActive.Checked = row.Cells[16].Text.Trim() == "Yes" ? true : false;
+        this.chkbx_DateRevision.Checked = row.Cells[12].Text.Trim() == "Yes" ? true : false;
+        this.chkbx_IsActive.Checked = row.Cells[17].Text.Trim() == "Yes" ? true : false;
         this.btnSave.Text = "Update";
     }
 

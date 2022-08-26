@@ -6,6 +6,7 @@ using System.Configuration;
 using System.Net.Mail;
 using System.Web;
 using Modules.Common;
+using System.Net;
 
 /// <summary>
 /// Summary description for EmailFormating
@@ -357,6 +358,51 @@ public class EmailFormating
 
         }
 
+        if (FormIndex == 13)//Supplier
+        {
+
+            using (StreamReader reader = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailPage/SupplierEmail.html")))
+            {
+                body = reader.ReadToEnd();
+            }
+
+            body = body.Replace("{Statement_0}", statments[0] == string.Empty ? "" : statments[0]);
+            body = body.Replace("{Statement_1}", statments[1] == string.Empty ? "" : statments[1]);
+            body = body.Replace("{Statement_2}", statments[2] == string.Empty ? "" : statments[2]);
+            body = body.Replace("{Statement_3}", statments[3] == string.Empty ? "" : statments[3]);
+            body = body.Replace("{Statement_4}", statments[4] == string.Empty ? "" : statments[4]);
+            body = body.Replace("{Statement_5}", statments[5] == string.Empty ? "" : statments[5]);
+            body = body.Replace("{Statement_6}", statments[6] == string.Empty ? "" : statments[6]);
+            body = body.Replace("{Statement_7}", statments[7] == string.Empty ? "" : statments[7]);
+            body = body.Replace("{Statement_8}", statments[8] == string.Empty ? "" : statments[8]);
+            body = body.Replace("{Statement_9}", statments[9] == string.Empty ? "" : statments[9]);
+            body = body.Replace("{Statement_10}", statments[10] == string.Empty ? "" : statments[10]);
+            body = body.Replace("{Statement_11}", statments[11] == string.Empty ? "" : statments[11]);
+            body = body.Replace("{Statement_12}", statments[12] == string.Empty ? "" : statments[12]);
+            body = body.Replace("{Statement_13}", statments[13] == string.Empty ? "" : statments[13]);
+            body = body.Replace("{Statement_14}", statments[14] == string.Empty ? "" : statments[14]);
+            body = body.Replace("{Statement_15}", statments[15] == string.Empty ? "" : statments[15]);
+            body = body.Replace("{Statement_16}", statments[16] == string.Empty ? "" : statments[16]);
+        }
+
+        if (FormIndex == 14)
+        {
+            using (StreamReader reader = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailPage/SupplierCredentials.html")))
+            {
+                body = reader.ReadToEnd();
+            }
+            body = body.Replace("{Statement_0}", statments[0] == string.Empty ? "" : statments[0]);
+            body = body.Replace("{Statement_1}", statments[1] == string.Empty ? "" : statments[1]);
+            body = body.Replace("{Statement_2}", statments[2] == string.Empty ? "" : statments[2]);
+            body = body.Replace("{Statement_3}", statments[3] == string.Empty ? "" : statments[3]);
+            body = body.Replace("{Statement_4}", statments[4] == string.Empty ? "" : statments[4]);
+            body = body.Replace("{Statement_5}", statments[5] == string.Empty ? "" : statments[5]);
+            body = body.Replace("{Statement_6}", statments[6] == string.Empty ? "" : statments[6]);
+            body = body.Replace("{Statement_7}", statments[7] == string.Empty ? "" : statments[7]);
+            body = body.Replace("{Statement_8}", statments[8] == string.Empty ? "" : statments[8]);
+            body = body.Replace("{Statement_9}", statments[9] == string.Empty ? "" : statments[9]);
+        }
+
         return body;
     }
 
@@ -370,6 +416,7 @@ public class EmailFormating
             mailMessage.Body = body;
             mailMessage.IsBodyHtml = true;
             mailMessage.To.Add(new MailAddress(ToEmail));
+
             if (!String.IsNullOrEmpty(CcEmail))
             {
                 string[] CCId = CcEmail.Split(';');
@@ -390,7 +437,7 @@ public class EmailFormating
             NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
             smtp.Credentials = NetworkCred;
             smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
-
+            System.Net.ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             smtp.Send(mailMessage);
         }
     }
@@ -400,6 +447,47 @@ public class EmailFormating
         string body = this.PopulateBody(statments, FormIndex, IsRerouting);
         SendHtmlFormattedEmail(ToEmail, subject, body, CcEmail, attachmentTransaction_ID, SupplierInvoiceattachment, Prefix);
     }
+
+    public void SendSupplierEmailWithAttachment(string ToEmail, string subject, string[] statments, int FormIndex, string CcEmail = "", string attachmentTransaction_ID = "", string SupplierInvoiceattachment = "", string Prefix = "", bool IsRerouting = false)
+    {
+        string body = this.PopulateBody(statments, FormIndex, IsRerouting);
+        SendHtmlFormattedEmailSupplierWithAttachment(ToEmail, subject, body);
+    }
+
+    private void SendHtmlFormattedEmailSupplierWithAttachment(string ToEmail, string subject, string body)
+    {
+
+        using (MailMessage mailMessage = new MailMessage())
+        {
+            mailMessage.From = new MailAddress(ConfigurationManager.AppSettings["UserName"].ToString(), "P2P");
+            // mailMessage.From = new MailAddress("no-reply@ubl.com.pk","P2P");            
+            mailMessage.Subject = subject;
+            mailMessage.Body = body;
+            mailMessage.IsBodyHtml = true;
+            // mailMessage.Attachments.Add(new Attachment("~/Invoicing/InvoicePDF/" + attachmentTransaction_ID + ".pdf"));
+            mailMessage.To.Add(new MailAddress(ToEmail));
+
+            string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
+            int companyid = Convert.ToInt32(UserProfileInfo.GetProfile.CompanyID.ToString());
+            path += (companyid == 1 ? "PSL/SupplierUserGuideAttachment/" : "HHL/SupplierUserGuideAttachment/");
+
+            Byte[] bytes = File.ReadAllBytes((path + "Supplier Guide for PO & Master Catalogue.pdf"));
+            mailMessage.Attachments.Add(new Attachment(new MemoryStream(bytes), "Supplier Guide for PO & Master Catalogue.pdf"));
+
+            SmtpClient smtp = new SmtpClient();
+            smtp.Host = ConfigurationManager.AppSettings["Host"];
+            smtp.EnableSsl = Convert.ToBoolean(ConfigurationManager.AppSettings["EnableSsl"]);
+            System.Net.NetworkCredential NetworkCred = new System.Net.NetworkCredential();
+            smtp.UseDefaultCredentials = false;
+            NetworkCred.UserName = ConfigurationManager.AppSettings["UserName"];
+            NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
+            smtp.Credentials = NetworkCred;
+            smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
+
+            smtp.Send(mailMessage);
+        }
+    }
+
 
     private void SendHtmlFormattedEmailPOWithAttachment(string ToEmail, string subject, string body, string CcEmail = "", string PO_Transaction_ID = "")
     {
@@ -443,7 +531,7 @@ public class EmailFormating
             NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
             smtp.Credentials = NetworkCred;
             smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
-
+            System.Net.ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             smtp.Send(mailMessage);
         }
     }
@@ -489,7 +577,7 @@ public class EmailFormating
             NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
             smtp.Credentials = NetworkCred;
             smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
-
+            System.Net.ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             smtp.Send(mailMessage);
         }
     }
@@ -527,7 +615,7 @@ public class EmailFormating
             NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
             smtp.Credentials = NetworkCred;
             smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
-
+            System.Net.ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             smtp.Send(mailMessage);
         }
     }

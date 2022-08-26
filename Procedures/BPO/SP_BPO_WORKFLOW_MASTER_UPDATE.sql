@@ -36,6 +36,7 @@ CREATE PROCEDURE [dbo].[SP_BPO_WORKFLOW_MASTER_UPDATE]
 	@F_Code					INT,
 	@Is_One_Time			BIT,
 	@Modified_By			NVARCHAR(100),
+	@Is_Date_Revision		BIT,
 	@Is_Active				BIT
 	
 )
@@ -61,6 +62,7 @@ BEGIN --1
 					,	Is_HO_Authority		=		@Is_HO_Authority
 					,	F_Code				=		@F_Code
 					,	Is_One_Time			=		@Is_One_Time
+					,	Is_Date_Revision	=		@Is_Date_Revision
 					,	Modified_By			=		@Modified_By
 					,	Modified_Date		=		GETDATE()
 					,	Is_Active			=		@Is_Active

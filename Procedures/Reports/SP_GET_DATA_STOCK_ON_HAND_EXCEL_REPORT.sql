@@ -63,8 +63,8 @@ END
 									 ,	SUM(((rd.Quantity + ISNULL(rd.Tolerance_Quantity,0)) * rd.Unit_Price)) AS Re_Total_Price 
 									 ,   rm.warehouse_id
 									 FROM CURRENT_BALANCE cb 
-									 INNER JOIN RECEIPT_MASTER rm ON rm.Transaction_ID  = cb.transaction_ID
-									 INNER JOIN RECEIPT_DETAIL rd ON rd.Receipt_Master_ID = rm.Receipt_Master_ID and cb.Item_ID =  rd.Item_ID
+									 INNER JOIN RECEIPT_MASTER (NOLOCK) rm ON rm.Transaction_ID  = cb.transaction_ID
+									 INNER JOIN RECEIPT_DETAIL (NOLOCK) rd ON rd.Receipt_Master_ID = rm.Receipt_Master_ID and cb.Item_ID =  rd.Item_ID
 									 WHERE 1=1  
 									 AND CONVERT(DATE,rm.Receipt_Date) BETWEEN convert(date, @MonthStartDate) AND convert(date, @MOnthendDate)
 									 AND rm.is_active = 1
@@ -78,15 +78,14 @@ END
 													SELECT
 													SUM(ID.Quantity) AS PurchaseReturnQty
 												,	ID.Item_ID
-												--,	IM.Receipt_Transaction_ID
 												,	SUM(ID.Quantity * ID.UnitPrice) AS PurchaseReturnTotal
 													FROM ISSUE_DETAIL ID
-													INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = ID.Transaction_ID
-													INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = ID.Item_ID
-													LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
-													INNER JOIN setup_warehouse_master swm ON swm.Warehouse_ID = IM.Warehouse_ID	
-													LEFT JOIN RECEIPT_MASTER RM ON RM.Transaction_ID = IM.Receipt_Transaction_ID
-													LEFT JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID
+													INNER JOIN ISSUE_MASTER (NOLOCK) IM ON IM.Transaction_ID = ID.Transaction_ID
+													INNER JOIN INVENTORY_setup_item_master (NOLOCK) inv ON inv.Item_ID = ID.Item_ID
+													LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE (NOLOCK) SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+													INNER JOIN setup_warehouse_master (NOLOCK) swm ON swm.Warehouse_ID = IM.Warehouse_ID	
+													LEFT JOIN RECEIPT_MASTER (NOLOCK) RM ON RM.Transaction_ID = IM.Receipt_Transaction_ID
+													LEFT JOIN RECEIPT_DETAIL (NOLOCK) RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID AND RD.ID = ID.Receipt_Item_Detail_ID
 													WHERE 1=1
 													AND CONVERT(DATE,IM.Issue_Date) BETWEEN convert(date, @MonthStartDate) AND convert(date, @MOnthendDate)
 													AND (IM.Document_ID = 7)
@@ -94,7 +93,7 @@ END
 													AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 													AND (IM.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
 													AND (IM.Branch_ID = @Property_ID OR @Property_ID = -1)
-													GROUP BY ID.Item_ID--, IM.Receipt_Transaction_ID
+													GROUP BY ID.Item_ID
 
 												)
 		, StoreReturnQty	 AS
@@ -104,10 +103,10 @@ END
 								,	RD.Item_ID
 								,	SUM(Quantity * Unit_Price) AS TotalStoreReturn
 									FROM RECEIPT_DETAIL RD
-									INNER JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
-									INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = RD.Item_ID
-									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
-									LEFT JOIN ISSUE_MASTER IM ON IM.Transaction_ID = RM.Issue_Note_Transaction_ID									
+									INNER JOIN RECEIPT_MASTER (NOLOCK) RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
+									INNER JOIN INVENTORY_setup_item_master (NOLOCK) inv ON inv.Item_ID = RD.Item_ID
+									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE (NOLOCK) SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+									LEFT JOIN ISSUE_MASTER (NOLOCK) IM ON IM.Transaction_ID = RM.Issue_Note_Transaction_ID									
 									WHERE 1=1
 									AND (RM.DocumentTR_ID = 'Store Return')									
 									AND (RM.Origin_Type = 'D')
@@ -115,7 +114,7 @@ END
 									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
 									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')
 									AND (RM.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
-									AND CONVERT(DATE,RM.Receipt_Date) BETWEEN convert(date, @MonthStartDate) AND convert(date, @MOnthendDate)
+									AND CONVERT(DATE,RM.Receipt_Date) BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE, @MOnthendDate)
 									GROUP BY RD.Item_ID
 
 							  )
@@ -123,8 +122,8 @@ END
     ,GetDetailAllissueance AS (
 											 SELECT DISTINCT id.*-- SUM(id.Quantity) Issue_Quantity ,cb.Item_ID, SUM(id.Quantity * id.UnitPrice) AS IN_Total_Price
 											 FROM current_Balance cb 
-											 INNER JOIN ISSUE_MASTER rm ON rm.Transaction_ID  = cb.transaction_ID
-											 INNER JOIN ISSUE_DETAIL id ON id.Transaction_ID = rm.Transaction_ID and cb.Item_ID=  id.Item_ID
+											 INNER JOIN ISSUE_MASTER (NOLOCK) rm ON rm.Transaction_ID  = cb.transaction_ID
+											 INNER JOIN ISSUE_DETAIL (NOLOCK) id ON id.Transaction_ID = rm.Transaction_ID and cb.Item_ID=  id.Item_ID
 											 WHERE 1=1  
 											 AND CONVERT(DATE,rm.Issue_Date) BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE, @MOnthendDate)
 											 AND rm.is_active = 1
@@ -170,14 +169,14 @@ END
 										,CASE WHEN inv.Is_Store_Item = 1 THEN 'Yes' ELSE 'No' END AS Stock_Item
 										,SETT.Expenditure_Type_Name AS Exp_Type
 
-								FROM INVENTORY_setup_item_master inv 
-								LEFT JOIN MONTHLY_STOCK_DETAIL_BY_PROPERTY msdp  ON msdp.Item_ID = inv.Item_ID and convert(date,msdp.Balance_Date) between convert(date, @MonthStartDate) AND convert(date, @MOnthendDate) and Property_ID = @Property_ID and msdp.Warehouse_ID = @WareHouse_ID
-								FULL OUTER JOIN GetAllReceiving rc			     ON rc.Item_ID = inv.Item_ID
-								FULL OUTER JOIN GetAllissueance rm1				 ON rm1.Item_ID = ISNULL(inv.Item_ID,ISNULL(inv.item_id,rc.Item_ID))
-								LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT		 ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
-								LEFT JOIN SETUP_CATEGORY_MASTER scm				 ON scm.category_ID = inv.Category_ID
-								LEFT JOIN setup_warehouse_master swm			 ON swm.Warehouse_ID = ISNULL(msdp.Warehouse_ID,rc.warehouse_id)
-								INNER JOIN SETUP_BRANCH_MASTER SBM				 ON SBM.Branch_ID = @Property_ID
+								FROM INVENTORY_setup_item_master (NOLOCK) inv 
+								LEFT JOIN MONTHLY_STOCK_DETAIL_BY_PROPERTY (NOLOCK) msdp  ON msdp.Item_ID = inv.Item_ID and convert(date,msdp.Balance_Date) between convert(date, @MonthStartDate) AND convert(date, @MOnthendDate) and Property_ID = @Property_ID and msdp.Warehouse_ID = @WareHouse_ID
+								FULL OUTER JOIN GetAllReceiving rc	 (NOLOCK)		     ON rc.Item_ID = inv.Item_ID
+								FULL OUTER JOIN GetAllissueance rm1	 (NOLOCK)			 ON rm1.Item_ID = ISNULL(inv.Item_ID,ISNULL(inv.item_id,rc.Item_ID))
+								LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT	 (NOLOCK)	 ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+								LEFT JOIN SETUP_CATEGORY_MASTER scm			 (NOLOCK)	 ON scm.category_ID = inv.Category_ID
+								LEFT JOIN setup_warehouse_master swm		 (NOLOCK)	 ON swm.Warehouse_ID = ISNULL(msdp.Warehouse_ID,rc.warehouse_id)
+								INNER JOIN SETUP_BRANCH_MASTER SBM			 (NOLOCK)	 ON SBM.Branch_ID = @Property_ID
 								LEFT JOIN GetPurchaseReturnQty PRQ				 ON PRQ.Item_ID = inv.Item_ID
 								LEFT JOIN StoreReturnQty SRQ					 ON SRQ.Item_ID = inv.Item_ID
 								WHERE 1=1

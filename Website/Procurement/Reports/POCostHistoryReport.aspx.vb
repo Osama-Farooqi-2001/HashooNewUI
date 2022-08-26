@@ -23,8 +23,6 @@ Partial Class POCostHistoryReport
 
         If rst.IsSuccessful Then
 
-
-
             Me.ddlOutsourceService.DataSource = rst.ResultSet.Tables(1)
             Me.ddlOutsourceService.DataValueField = "Outsource_Service_ID"
             Me.ddlOutsourceService.DataTextField = "Outsource_Service_Name"

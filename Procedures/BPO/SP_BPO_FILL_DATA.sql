@@ -45,8 +45,8 @@ BEGIN
 		  
 		  --Table 0
 		  SELECT 
-		  BPO_ID,
-		  Transaction_ID,
+		  BPO.BPO_ID,
+		  BPO.Transaction_ID,
 		  Branch_ID,		  
 		  OverGroup_Category_ID,
 		  CreditTermID,		
@@ -75,56 +75,58 @@ BEGIN
 		  Designation_Approval_1 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
 									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
 									ON stm.F_Code = ssm.F_Code
-									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = Approved1_By ),
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = BPO.Approved1_By ),
 		  Designation_Approval_2 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
 									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
 									ON stm.F_Code = ssm.F_Code
-									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = Approved2_By ),
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = BPO.Approved2_By ),
 		  Designation_Approval_3 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
 									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
 									ON stm.F_Code = ssm.F_Code
-									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = Approved3_By ),
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = BPO.Approved3_By ),
 		  Designation_Approval_4 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
 									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
 									ON stm.F_Code = ssm.F_Code
-									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = Approved4_By ),
-		  Approved1_By,
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = BPO.Approved4_By ),
+		  BPO.Approved1_By,
 		  Approved1_By_Date,
 		  ISNULL(Is_Approved1,0) AS Is_Approved1,
-		  Approved2_By,
+		  BPO.Approved2_By,
 		  Approved2_By_Date,
 		  ISNULL(Is_Approved2,0) AS Is_Approved2,
-		  Approved3_By,
+		  BPO.Approved3_By,
 		  Approved3_By_Date,
 		  ISNULL(Is_Approved3,0) AS Is_Approved3,
-		  Approved4_By,
+		  BPO.Approved4_By,
 		  Approved4_By_Date,
 		  ISNULL(Is_Approved4,0) AS Is_Approved4,
 		  ISNULL(Is_Distributor_Allowed,0) AS Is_Distributor_Allowed,
 		  [Version],
 		  [Is_Active],
+		  [Date_Revision],
+		  ISNULL(BPO.[Is_Last_Approved],0) AS Is_Last_Approved,
 
 		  Approval1Name = (SELECT	User_ID 
 									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
-									WHERE User_ID = Approved1_By  
+									WHERE User_ID = BPO.Approved1_By  
 						  ),
 		  Approval2Name = (SELECT	User_ID 
 									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
-									WHERE User_ID = Approved2_By  
+									WHERE User_ID = BPO.Approved2_By  
 						  ),
 		  Approval3Name = (SELECT	User_ID 
 									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
-									WHERE User_ID = Approved3_By  
+									WHERE User_ID = BPO.Approved3_By  
 						  ),
 		  Approval4Name = (SELECT	User_ID 
 									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
-									WHERE User_ID = Approved4_By  
+									WHERE User_ID = BPO.Approved4_By  
 						  ),
-		  ISNULL(BPO.[Version],0) AS [Version]
+		ISNULL(BPO.[Version],0) AS [Version]
 
 		FROM BLANKET_PURCHASE_ORDER_MASTER BPO
-		INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
-		WHERE BPO_ID = @BPO_ID
+		INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = BPO.Supplier_ID
+		WHERE BPO.BPO_ID = @BPO_ID
 
 		--Table 1
 		SELECT
@@ -217,9 +219,9 @@ BEGIN
 		,	[Sent_Comments]
 			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO PSAM
 			LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = PSAM.Sent_To AND PSAM.Sent_To_Type = 'E'
-			LEFT JOIN setup_supplier_master SSM ON SSM.Supplier_ID = PSAM.Sent_To AND PSAM.Sent_To_Type = 'S'
+			LEFT JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = PSAM.Sent_To AND PSAM.Sent_To_Type = 'S'
 			WHERE 1=1
-			AND [Transaction_ID] = @BPO_ID
+			AND PSAM.[Transaction_ID] = @BPO_ID
 			AND [Form_ID] = 390
 			AND ActivityType_ID <> 18
 			ORDER By Send_Date
@@ -227,26 +229,26 @@ BEGIN
 			--Table 5
 			SELECT 
 			'Contact Person: ' + Contact_Person AS Contact_Person
-			FROM setup_supplier_master SMM
+			FROM BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SMM
 			INNER JOIN BLANKET_PURCHASE_ORDER_MASTER BPO ON BPO.Supplier_ID = SMM.Supplier_ID
 			WHERE 1=1
-			AND BPO_ID = @BPO_ID
+			AND BPO.BPO_ID = @BPO_ID
 
 			--Table 6
 			SELECT 
 			'Phone: ' + Mobile_No AS Mobile_No
-			FROM setup_supplier_master SMM
+			FROM BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SMM
 			INNER JOIN BLANKET_PURCHASE_ORDER_MASTER BPO ON BPO.Supplier_ID = SMM.Supplier_ID
 			WHERE 1=1
-			AND BPO_ID = @BPO_ID
+			AND BPO.BPO_ID = @BPO_ID
 
 			--Table 7
 			SELECT 
 			'Email: ' + Email AS Email
-			FROM setup_supplier_master SMM
+			FROM BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SMM
 			INNER JOIN BLANKET_PURCHASE_ORDER_MASTER BPO ON BPO.Supplier_ID = SMM.Supplier_ID
 			WHERE 1=1
-			AND BPO_ID = @BPO_ID
+			AND BPO.BPO_ID = @BPO_ID
 
 			--Table 8
 			SELECT ISNULL(@Branch_ID,0) AS Branch_ID
@@ -269,7 +271,7 @@ BEGIN
 			
 		,	SSM.Supplier_Name
 			FROM BLANKET_PURCHASE_ORDER_MASTER BPOM
-			INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPOM.Supplier_ID
+			INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = BPOM.Supplier_ID
 			WHERE 1=1
 			AND BPOM.Parent_BPO_Ref = @Transaction_ID
 			AND BPOM.Is_Active = 1

@@ -122,6 +122,17 @@
                     <tr>
                         <td></td>
                         <td></td>
+                        <td class="tdRight">
+                            <label for="chkIsDateExtended">Date Revision</label>
+                        </td>
+                        <td class="tdLeft">
+                            <asp:CheckBox ID="chkbx_DateRevision" runat="server" />
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td></td>
+                        <td></td>
                         <td class="tdRight" style="padding-top: 5px">
                             <label for="chkIsActive">Active</label>
                         </td>
@@ -154,6 +165,16 @@
                             </asp:DropDownList>
                         </td>
 
+                        <td class="tdRight">Date Revision 
+                        </td>
+                        <td class="tdLeft">
+                            <asp:DropDownList ID="ddlDateRevision" runat="server">
+                                <asp:ListItem Text="--All--" Value="-1" Selected="True"></asp:ListItem>
+                                <asp:ListItem Text="Yes" Value="1"></asp:ListItem>
+                                <asp:ListItem Text="No" Value="0"></asp:ListItem>
+                            </asp:DropDownList>
+                        </td>
+
                         <td class="tdRight"></td>
                         <td>
                             <asp:Button ID="btnFind" AccessKey="F" runat="server" OnClick="btnFind_Click" CssClass="button" Text="View"></asp:Button>
@@ -170,21 +191,22 @@
 
                             <asp:BoundField DataField="Branch_Name" HeaderText="Property" />
                             <asp:BoundField DataField="Approval_Sequence" HeaderText="Approval Sequence" />
-                            
+
                             <asp:BoundField DataField="Overgroup_ID" HeaderText="Overgroup_ID" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
-                            <asp:BoundField DataField="Overgroup_Category" HeaderText="Over Group"/>
+                            <asp:BoundField DataField="Overgroup_Category" HeaderText="Over Group" />
 
                             <asp:BoundField DataField="Functional_Code" HeaderText="Functional Code" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
 
                             <asp:BoundField DataField="Designation" HeaderText="Designation" />
                             <asp:BoundField DataField="Is_One_Time" HeaderText="One Time" />
                             <asp:BoundField DataField="IsLastApproved" HeaderText="Last Approved" />
-                            <asp:BoundField DataField="IsHOAuthority" HeaderText="Head Office Authority" />
 
+                            <asp:BoundField DataField="IsHOAuthority" HeaderText="Head Office Authority" />
+                            <asp:BoundField DataField="Is_Date_Revision" HeaderText="Date Revision" />
                             <asp:BoundField DataField="Created_By" HeaderText="Created By" />
+
                             <asp:BoundField DataField="Created_Date" HeaderText="Created Date" DataFormatString="{0:dd/MM/yyyy}" />
                             <asp:BoundField DataField="Modified_By" HeaderText="Modified By" />
-
                             <asp:BoundField DataField="Modified_Date" HeaderText="Modified Date" DataFormatString="{0:dd/MM/yyyy}" />
                             <asp:BoundField DataField="Is_Active" HeaderText="Active" />
 

@@ -36,7 +36,7 @@ BEGIN
 			 FROM RECEIPT_MASTER rm
 			 INNER JOIN RECEIPT_DETAIL rd          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
 			 INNER JOIN SETUP_BRANCH_MASTER sbm    ON sbm.Branch_ID = rm.Branch_ID
-             INNER JOIN setup_supplier_master ssm  ON ssm.Supplier_ID = rm.Origin_ID
+             INNER JOIN RECEIPT_MASTER_SUPPLIER_DETAILS ssm  ON ssm.Supplier_ID = rm.Origin_ID
 			 INNER JOIN setup_warehouse_master swm ON swm.Warehouse_ID = rm.Warehouse_ID
 			 INNER JOIN RECEIPT_SOURCE_DETAIL psd  ON psd.Receipt_Master_ID = rm.Receipt_Master_ID
 			 INNER JOIN PURCHASE_ORDER_MASTER pom  ON pom.Purchase_Order_ID = psd.PO_ID

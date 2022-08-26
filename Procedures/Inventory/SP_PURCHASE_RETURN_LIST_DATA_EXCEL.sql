@@ -81,7 +81,7 @@ INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2 ON SECM2.Employee_ID = u3.Employe
 LEFT JOIN setup_employee_personal_master ITO ON ITO.Employee_ID = r.Issue_ID
 LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = r.Issue_ID
 LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = SECM2.Department_Id
-LEFT OUTER JOIN	setup_supplier_master SSM ON SSM.Supplier_ID = r.Issue_ID
+LEFT OUTER JOIN	ISSUE_MASTER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = r.Issue_ID
 LEFT JOIN receipt_Master rm ON rm.receipt_master_id = r.receipt_master_id
 --'+ @SQLTABLE +'  
 

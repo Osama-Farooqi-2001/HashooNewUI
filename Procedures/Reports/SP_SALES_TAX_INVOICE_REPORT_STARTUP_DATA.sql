@@ -38,7 +38,7 @@ BEGIN
 	 Order by Branch_Name
 	
 	 SELECT DISTINCT Supplier_ID,Supplier_Name FROM SALES_TAX_INVOICE_MASTER STIM
-	 INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = STIM.Customer_ID
+	 INNER JOIN SALES_TAX_INVOICE_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = STIM.Customer_ID
 	 WHERE 1 = 1
 		  AND SSM.IsActive = 1
 	 ORDER BY 2

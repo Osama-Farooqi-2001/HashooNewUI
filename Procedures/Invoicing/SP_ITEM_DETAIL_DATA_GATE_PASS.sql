@@ -24,19 +24,24 @@ _________    ___________    _______		_____________________________________
 */
 
 CREATE PROCEDURE [dbo].[SP_ITEM_DETAIL_DATA_GATE_PASS] 
-
+	@Property_ID	INT
 AS
 
 BEGIN
 
-	SELECT 
+	SELECT DISTINCT
 		   ISIM.Item_ID + ' | ' + ISIM.Name + ' | ' + ISIM.Description + ' | ' + '0' + ' | ' + ISIM.Measurement_Type AS Item,
 		   ISIM.Name AS Item_Name,
 		   ISIM.Item_ID
 
-	FROM	INVENTORY_setup_item_master ISIM 
+	FROM		INVENTORY_setup_item_master ISIM
+	INNER JOIN	RECEIPT_DETAIL RD ON RD.Item_ID = ISIM.Item_ID
+	INNER JOIN	RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
+
 	WHERE	1=1
 	AND		ISIM.Is_Active = 1
+	AND		(RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
+	AND		RM.Branch_ID = @Property_ID
 	ORDER BY 
 			Item_ID
 		,	Name

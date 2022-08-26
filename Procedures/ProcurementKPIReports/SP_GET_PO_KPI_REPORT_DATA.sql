@@ -99,7 +99,7 @@ AND Form_Id = 352
 							FROM PURCHASE_ORDER_MASTER SD
 							INNER JOIN SETUP_AMR_TYPE_MASTER SM on SD.AMR_Type_ID = SM.AMR_Type_ID
 							INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM ON PSAM.Transaction_ID = SD.Purchase_Order_ID AND Form_ID = 82
-							LEFT JOIN  setup_supplier_master SSM ON SD.Supplier_ID = SSM.Supplier_ID 
+							LEFT JOIN  PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SD.Supplier_ID = SSM.Supplier_ID 
 							INNER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = SD.Branch_ID
 							LEFT JOIN CTELastApprovedDate LAPP ON LAPP.Purchase_Order_ID = SD.Purchase_Order_ID
 							LEFT JOIN PURCHASE_ORDER_SOURCE_DETAIL POSD ON POSD.Purchase_Order_ID = SD.Purchase_Order_ID

@@ -56,7 +56,7 @@ BEGIN
 				   INNER JOIN SETUP_CATEGORY_MASTER scmm       ON scmm.Category_ID = istm.Category_ID
 				   INNER JOIN SETUP_CATALOGUE_BRANCH_MAPPING sbm ON sbm.Catalogue_ID = scm.Catalog_ID AND sbm.Branch_ID = @p_Branch_ID AND GETDATE() BETWEEN scm.Effective_Date AND scm.Validity_Date  
 				   INNER JOIN SETUP_EXPENDITURE_TYPE sett      ON sett.Expenditure_Type_ID = istm.Expenditure_Type_ID
-				   LEFT JOIN EXPENSE_BUDGET_MASTER ebm        ON ebm.Category_ID  = scmm.Category_ID AND sbm.IsActive = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND Approved1_Date IS NOT NULL AND GetDate() Between ebm.Start_Date AND ebm.End_Date
+				   LEFT JOIN EXPENSE_BUDGET_MASTER ebm        ON ebm.Category_ID  = scmm.Category_ID AND sbm.IsActive = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND ebm.Approved1_Date IS NOT NULL AND GetDate() Between ebm.Start_Date AND ebm.End_Date
 				  WHERE 1=1
 				  AND istm.Is_Active = 1
 				  AND scm.Is_Active = 1
@@ -74,7 +74,7 @@ BEGIN
 				   INNER JOIN SETUP_CATALOGUE_BRANCH_MAPPING sbm ON sbm.Catalogue_ID = scm.Catalog_ID AND sbm.Branch_ID = @p_Branch_ID AND GETDATE() BETWEEN scm.Effective_Date AND scm.Validity_Date  
 				   INNER JOIN SETUP_CATEGORY_MASTER scmm       ON scmm.Category_ID = istm.Category_ID
 				   INNER JOIN SETUP_EXPENDITURE_TYPE sett      ON sett.Expenditure_Type_ID = istm.Expenditure_Type_ID
-				   LEFT  JOIN EXPENSE_BUDGET_MASTER ebm        ON ebm.Category_ID  = scmm.Category_ID AND sbm.IsActive = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND Approved1_Date IS NOT NULL  AND GetDate() Between ebm.Start_Date AND ebm.End_Date
+				   LEFT  JOIN EXPENSE_BUDGET_MASTER ebm        ON ebm.Category_ID  = scmm.Category_ID AND sbm.IsActive = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND ebm.Approved1_Date IS NOT NULL  AND GetDate() Between ebm.Start_Date AND ebm.End_Date
 				  WHERE 1=1
 				  AND istm.Is_Active = 1
 				   AND scm.Is_Active = 1
@@ -125,7 +125,7 @@ BEGIN
 				   INNER JOIN SETUP_CATEGORY_MASTER scmm       ON scmm.Category_ID = istm.Category_ID
 				   INNER JOIN SETUP_CATALOGUE_BRANCH_MAPPING sbm ON sbm.Catalogue_ID = scm.Catalog_ID AND sbm.Branch_ID = @p_Branch_ID AND GETDATE() BETWEEN scm.Effective_Date AND scm.Validity_Date  
 				   INNER JOIN SETUP_EXPENDITURE_TYPE sett      ON sett.Expenditure_Type_ID = istm.Expenditure_Type_ID
-				   LEFT JOIN EXPENSE_BUDGET_MASTER ebm        ON ebm.Category_ID  = scmm.Category_ID AND sbm.IsActive = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND Approved1_Date IS NOT NULL AND GetDate() Between ebm.Start_Date AND ebm.End_Date
+				   LEFT JOIN EXPENSE_BUDGET_MASTER ebm        ON ebm.Category_ID  = scmm.Category_ID AND sbm.IsActive = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND ebm.Approved1_Date IS NOT NULL AND GetDate() Between ebm.Start_Date AND ebm.End_Date
 				  WHERE 1=1
 				  AND istm.Is_Active = 1
 				  AND scmm.Root_Category_ID = @Category_Id
@@ -144,7 +144,7 @@ BEGIN
 				   INNER JOIN SETUP_CATALOGUE_BRANCH_MAPPING sbm ON sbm.Catalogue_ID = scm.Catalog_ID AND sbm.Branch_ID = @p_Branch_ID AND GETDATE() BETWEEN scm.Effective_Date AND scm.Validity_Date  
 				   INNER JOIN SETUP_CATEGORY_MASTER scmm       ON scmm.Category_ID = istm.Category_ID
 				   INNER JOIN SETUP_EXPENDITURE_TYPE sett      ON sett.Expenditure_Type_ID = istm.Expenditure_Type_ID
-				   LEFT  JOIN EXPENSE_BUDGET_MASTER ebm        ON ebm.Category_ID  = scmm.Category_ID AND sbm.IsActive = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND Approved1_Date IS NOT NULL  AND GetDate() Between ebm.Start_Date AND ebm.End_Date
+				   LEFT  JOIN EXPENSE_BUDGET_MASTER ebm        ON ebm.Category_ID  = scmm.Category_ID AND sbm.IsActive = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND ebm.Approved1_Date IS NOT NULL  AND GetDate() Between ebm.Start_Date AND ebm.End_Date
 				  WHERE 1=1
 				  AND istm.Is_Active = 1
 				  AND scmm.Root_Category_ID = @Category_Id

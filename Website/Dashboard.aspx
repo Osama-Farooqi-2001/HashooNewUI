@@ -261,6 +261,7 @@
                     <div class="line"></div>
                     <div class="m-siteSprite arrow"></div>
                 </div>
+
                 <ul id="something">
                     <li class="Active">
                         <asp:UpdatePanel runat="server">
@@ -270,6 +271,7 @@
                         </asp:UpdatePanel>
                     </li>
                 </ul>
+
             </div>
 
             <asp:UpdatePanel ID="upgvMyBucketPendingTransactionsList" runat="server" ClientIDMode="Static">

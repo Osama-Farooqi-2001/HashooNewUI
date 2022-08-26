@@ -105,10 +105,22 @@ WHERE	Employee_ID= @Employee_ID
 											AND (IM.Warehouse_ID = @WareHouse_ID)
 											AND (IM.Branch_ID = @Property_ID)
 											AND (IM.Receipt_Transaction_ID = @ReceiptID)
+											AND (ID.Receipt_Item_Detail_ID = @Receipt_Item_Detail_ID)
 											GROUP BY ID.Item_ID
 										)
 
-	 ,GetReceiptQty AS(select sum(Quantity) as Quantity,Item_ID from RECEIPT_MASTER rm inner join RECEIPT_DETAIL rd on rd.Receipt_Master_ID = rm.Receipt_Master_ID where Transaction_ID = @ReceiptID AND RD.ID = @Receipt_Item_Detail_ID GROUP BY Item_ID)
+	 ,GetReceiptQty AS(
+	 
+											SELECT 
+											SUM(Quantity) AS Quantity
+										,	Item_ID 										
+											FROM RECEIPT_MASTER rm 
+											INNER JOIN RECEIPT_DETAIL rd on rd.Receipt_Master_ID = rm.Receipt_Master_ID 
+											WHERE 1=1
+											AND (Transaction_ID = @ReceiptID)
+											AND (RD.ID = @Receipt_Item_Detail_ID)
+											GROUP BY Item_ID
+						)
 
 		SELECT	DISTINCT
 				CB.Item_ID
@@ -123,7 +135,7 @@ WHERE	Employee_ID= @Employee_ID
 		INNER JOIN INVENTORY_setup_item_master inv ON inv.Item_ID = CB.Item_ID
 		LEFT JOIN GetFinancialYearQuantityData GFYD ON GFYD.Item_ID = CB.Item_ID
 		LEFT JOIN GetCurrentBalanceQuantity GCBQ ON GCBQ.Item_ID = CB.Item_ID
-		LEFT JOIN GetReceiptQty dd on dd.Item_ID = cb.Item_ID
+		LEFT JOIN GetReceiptQty dd ON dd.Item_ID = cb.Item_ID
 		LEFT JOIN GetPreviousQty GPQ ON GPQ.Item_ID = inv.Item_ID
 		WHERE 1=1
 		AND CB.Warehouse_ID = @WareHouse_ID				

@@ -25,7 +25,7 @@ namespace SecurityCS.DAL
             return objDataBase.Connection;
         }
 
-        public Result GETMSSR_Report(int RowIndex, int Pagesize, string supplierName, string Supplier_COA_Code, string NTNo, string User_ID)
+        public Result GETMSSR_Report(int RowIndex, int Pagesize, string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -37,6 +37,15 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.AddWithValue("@Supplier_COA_Code", Supplier_COA_Code);
                 objCommand.Parameters.AddWithValue("@NTNo", NTNo);
                 objCommand.Parameters.AddWithValue("@User_ID", User_ID);
+                objCommand.Parameters.AddWithValue("@PrimaryEmail", PrimaryEmail);
+                objCommand.Parameters.AddWithValue("@TransactionId", TransactionId);
+                objCommand.Parameters.AddWithValue("@Status", Status);
+                objCommand.Parameters.AddWithValue("@LastApproved", LastApproved);
+                objCommand.Parameters.AddWithValue("@PreparedBy", PreparedBy);
+                objCommand.Parameters.AddWithValue("@LastSentTo", LastSentTo);
+                objCommand.Parameters.AddWithValue("@FromDate", FromDate);
+                objCommand.Parameters.AddWithValue("@ToDate", ToDate);
+                objCommand.Parameters.AddWithValue("@PendingAction", PendingAction);
                 rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT", objCommand);
                 return rst;
             }
@@ -48,17 +57,13 @@ namespace SecurityCS.DAL
             }
         }
 
-        public Result GETMSSRReportExcel(string supplierName, string Supplier_COA_Code, string NTNo, string User_ID)
+        public Result GetStartUpReportData()
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
-                objCommand.Parameters.AddWithValue("@supplierName", supplierName == string.Empty ? null : supplierName);
-                objCommand.Parameters.AddWithValue("@Supplier_COA_Code", Supplier_COA_Code);
-                objCommand.Parameters.AddWithValue("@NTNo", NTNo);
-                objCommand.Parameters.AddWithValue("@User_ID", User_ID);
-                rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT_EXCEL", objCommand);
+                rst = objDataBase.FillDataSet("SP_SUPPLIER_REQUEST_MASTER_STARTUP_DATA_REPORT", objCommand);
                 return rst;
             }
             catch (SqlException ex)
@@ -68,6 +73,76 @@ namespace SecurityCS.DAL
                 return rst;
             }
         }
+
+        public Result GETMSSRReportExcel(string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@supplierName", supplierName == string.Empty ? null : supplierName);
+                objCommand.Parameters.AddWithValue("@Supplier_COA_Code", Supplier_COA_Code);
+                objCommand.Parameters.AddWithValue("@NTNo", NTNo);
+                objCommand.Parameters.AddWithValue("@User_ID", User_ID);
+                objCommand.Parameters.AddWithValue("@PrimaryEmail", PrimaryEmail);
+                objCommand.Parameters.AddWithValue("@TransactionId", TransactionId);
+                objCommand.Parameters.AddWithValue("@Status", Status);
+                objCommand.Parameters.AddWithValue("@LastApproved", LastApproved);
+                objCommand.Parameters.AddWithValue("@PreparedBy", PreparedBy);
+                objCommand.Parameters.AddWithValue("@LastSentTo", LastSentTo);
+                objCommand.Parameters.AddWithValue("@FromDate", FromDate);
+                objCommand.Parameters.AddWithValue("@ToDate", ToDate);
+                objCommand.Parameters.AddWithValue("@PendingAction", PendingAction);
+                rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT_EXCEL", objCommand);
+
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetChildSupplierReport(string SPTransaction_ID, string Status)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@SPTransaction_ID", SqlDbType.NVarChar).Value = (SPTransaction_ID == "" ? "-1" : SPTransaction_ID);
+                objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = (Status == "" ? "-1" : Status);
+                rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_HISTORY_REPORT", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetChildSupplierReportExcel(string SPTransaction_ID, string Status)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@SPTransaction_ID", SqlDbType.NVarChar).Value = (SPTransaction_ID == "" ? "-1" : SPTransaction_ID);
+                objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = (Status == "" ? "-1" : Status);
+                rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT_EXCEL", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
         #endregion
     }
 }
