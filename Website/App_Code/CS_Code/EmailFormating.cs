@@ -6,6 +6,7 @@ using System.Configuration;
 using System.Net.Mail;
 using System.Web;
 using Modules.Common;
+using System.Net;
 
 /// <summary>
 /// Summary description for EmailFormating
@@ -390,7 +391,8 @@ public class EmailFormating
             NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
             smtp.Credentials = NetworkCred;
             smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
-
+            //System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls;
+            System.Net.ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             smtp.Send(mailMessage);
         }
     }
@@ -443,7 +445,7 @@ public class EmailFormating
             NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
             smtp.Credentials = NetworkCred;
             smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
-
+            System.Net.ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             smtp.Send(mailMessage);
         }
     }
@@ -489,7 +491,7 @@ public class EmailFormating
             NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
             smtp.Credentials = NetworkCred;
             smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
-
+            System.Net.ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             smtp.Send(mailMessage);
         }
     }
@@ -527,7 +529,7 @@ public class EmailFormating
             NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
             smtp.Credentials = NetworkCred;
             smtp.Port = int.Parse(ConfigurationManager.AppSettings["Port"]);
-
+            System.Net.ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             smtp.Send(mailMessage);
         }
     }
