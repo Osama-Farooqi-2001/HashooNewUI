@@ -239,7 +239,8 @@ namespace InventoryData.DAL
         }
 
 
-        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup,int cerType=0)
+        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup,int cerType=0
+            , string RfqNo = "", string RfqDate = "", string DeliveryTerm = "", string DeliveryDate = "", string RfqType = "", string CompetitiveBidding = "", string PaymentTerms = "")
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -267,6 +268,15 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@MajorGroup", SqlDbType.NVarChar).Value = MajorGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
                 objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType; //hussain code for cer type Aug-22
+                //hussain code for terms 31-Aug-22
+                objCommand.Parameters.Add("@RfqNo", SqlDbType.NVarChar).Value = RfqNo;
+                objCommand.Parameters.Add("@RfqDate", SqlDbType.NVarChar).Value = RfqDate;
+                objCommand.Parameters.Add("@DeliveryTerm", SqlDbType.NVarChar).Value = DeliveryTerm;
+                objCommand.Parameters.Add("@DeliveryDate", SqlDbType.NVarChar).Value = DeliveryDate;
+                objCommand.Parameters.Add("@RfqType", SqlDbType.NVarChar).Value = RfqType;
+                objCommand.Parameters.Add("@CompetitiveBidding", SqlDbType.NVarChar).Value = CompetitiveBidding;
+                objCommand.Parameters.Add("@PaymentTerms", SqlDbType.NVarChar).Value = PaymentTerms;
+
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -278,7 +288,8 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup, int cerType = 0)
+        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup, int cerType = 0
+            , string RfqNo = "", string RfqDate = "", string DeliveryTerm = "", string DeliveryDate = "", string RfqType = "", string CompetitiveBidding = "", string PaymentTerms = "")
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -305,6 +316,14 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@MajorGroup", SqlDbType.NVarChar).Value = MajorGroup;
                 objCommand.Parameters.Add("@ItemGroup", SqlDbType.NVarChar).Value = ItemGroup;
                 objCommand.Parameters.Add("@CerTypeId", SqlDbType.Int).Value = cerType; //hussain code for cer type Aug-22
+                //hussain code for terms 31-Aug-22
+                objCommand.Parameters.Add("@RfqNo", SqlDbType.NVarChar).Value = RfqNo;
+                objCommand.Parameters.Add("@RfqDate", SqlDbType.NVarChar).Value = RfqDate;
+                objCommand.Parameters.Add("@DeliveryTerm", SqlDbType.NVarChar).Value = DeliveryTerm;
+                objCommand.Parameters.Add("@DeliveryDate", SqlDbType.NVarChar).Value = DeliveryDate;
+                objCommand.Parameters.Add("@RfqType", SqlDbType.NVarChar).Value = RfqType;
+                objCommand.Parameters.Add("@CompetitiveBidding", SqlDbType.NVarChar).Value = CompetitiveBidding;
+                objCommand.Parameters.Add("@PaymentTerms", SqlDbType.NVarChar).Value = PaymentTerms;
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }

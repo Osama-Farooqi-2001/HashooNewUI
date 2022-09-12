@@ -1,3 +1,8 @@
+----08-09-22
+
+--ALTER TABLE [PURCHASE_ORDER_MASTER_HISTORY]
+--ADD CER_Type_Id int;
+
 ----22-08-22
 
 --update BLANKET_PURCHASE_ORDER_PAYMENT_TERMS set Payment_Terms='Cash Against Documents' where Payment_Code='CAD'

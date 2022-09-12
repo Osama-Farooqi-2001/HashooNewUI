@@ -697,7 +697,11 @@ Partial Class PurchaseOrder
                 Dim _ID As String
                 gvAttachmentDetail.Columns(1).Visible = False
                 gvAttachmentDetail.Columns(2).Visible = False
-                lbtnRef.Visible = True
+                'lbtnRef.Visible = True
+                ' HA added a button for supplier print
+                hideFieldsForSupplier()
+
+
 
                 _TransactionID = Request.QueryString("POTransactionID")
 
@@ -853,8 +857,11 @@ Partial Class PurchaseOrder
             Me.ddlRFQType.SelectedValue = ds.Tables(0).Rows(0)("RFQType_ID")
             Me.ddlPaymentTerms.SelectedValue = ds.Tables(0).Rows(0)("Payment_Terms_ID")
 
-            Me.txtPaymentTerms.Text = ds.Tables(0).Rows(0)("Payment_Terms_Description") 'HA added code for Payment_Terms_Description 22-Aug-22
-            showHidePaymentTermsText()
+            If ds.Tables(0).Columns.Contains("Payment_Terms_Description") And Not IsDBNull(ds.Tables(0).Rows(0)("Payment_Terms_Description")) Then 'HA added code for Payment_Terms_Description 22-Aug-22
+                Me.txtPaymentTerms.Text = ds.Tables(0).Rows(0)("Payment_Terms_Description")
+                showHidePaymentTermsText()
+            End If
+
 
             If Not IsDBNull(ds.Tables(0).Rows(0)("RFQ_Date")) Then
                 Me.txtRFQDate.Text = Format(ds.Tables(0).Rows(0)("RFQ_Date"), "dd/MM/yyyy")
@@ -1100,7 +1107,7 @@ Partial Class PurchaseOrder
 
             Dim rst2 As Result = POBO.GetExistsUserInApprovalWorkflowSetup(txtBranch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, AppUtility.GetEmployeeID, ViewState("POID"), User.Identity.Name)
             If ViewState("PreparedByID") = User.Identity.Name And rst2.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And User.Identity.Name = Request.QueryString("SentTo") And ds.Tables(0).Rows(0)("Status_ID") <> 3 Then
-
+                
                 Dim rst1 As Result = POBO.GetPOSourceTransactionData(hdnSupplierId.Value, AppUtility.GetEmployeeID, chkShowNonCataloguePR.Checked, User.Identity.Name, ViewState("POID"))
                 Me.gvPOSourceDetail.DataSource = rst1.ResultSet.Tables(0)
                 Me.gvPOSourceDetail.DataBind()
@@ -1838,7 +1845,12 @@ Partial Class PurchaseOrder
                             End If
 
 
-                            rstVersion = Me.POBO.UpdateRecordVersion(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, Convert.ToInt32(AppUtility.GetEmployeeID), ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtTransaction_ID.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), txtOverGroupCategory.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
+                            'HA for update expType,Potype and cerType
+                            If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                                cerType = ddlCERType.SelectedValue
+                            End If
+
+                            rstVersion = Me.POBO.UpdateRecordVersion(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, POFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, Convert.ToInt32(AppUtility.GetEmployeeID), ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, txtTransaction_ID.Text, Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), txtOverGroupCategory.Text, spilitedValue(0), TransacSilitedValue(0), DepartmentID, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")), cerType)
                             If rstVersion.IsSuccessful Then
                                 RemoveSession()
                                 rst = AMRBO.InsertDataProcurementActivityMaster(txtTransactionID.Text.Trim, User.Identity.Name, 24, 17, "")
@@ -1908,7 +1920,12 @@ Partial Class PurchaseOrder
 
                             End If
 
-                            rst = Me.POBO.UpdateRecord(User.Identity.Name, POFormID, SentTo, Me.txtSendingReason.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, Session("UserType"), spilitedValue(0), TransacSilitedValue(0), DepartmentID)
+                            'HA for update expType,Potype and cerType
+                            If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                                cerType = ddlCERType.SelectedValue
+                            End If
+
+                            rst = Me.POBO.UpdateRecord(User.Identity.Name, POFormID, SentTo, Me.txtSendingReason.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, Session("UserType"), spilitedValue(0), TransacSilitedValue(0), DepartmentID, cerType)
 
                             Dim rst3 As Result = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), spilitedValue(0), TransacSilitedValue(0))
                             If (rst3.ResultSet.Tables(0).Rows.Count > 0) Then
@@ -3296,8 +3313,9 @@ Partial Class PurchaseOrder
             MailBody(15) = "Routed to: "
             MailBody(16) = RoutedName
 
+            ' Commented by HA (5-Sep-22) req from zuhair... this comment should not visible to supplier
             MailBody(17) = "Comment: "
-            MailBody(18) = Me.txtSendingReason.Text
+            MailBody(18) = "" 'Me.txtSendingReason.Text
 
             MailBody(19) = "Subject:"
             MailBody(20) = txtComment.Text
@@ -3424,6 +3442,11 @@ Partial Class PurchaseOrder
 
         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('../Reports/PurchaseOrderReport.aspx?POTransID=" & Me.txtTransactionID.Text.Trim & "')", True)
     End Sub
+
+    Private Sub lbtnPrintSupplier_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles lbtnPrintSupplier.Click
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('../Reports/PurchaseOrderReport.aspx?POTransID=" & Me.txtTransactionID.Text.Trim & "&forSP=1')", True)
+    End Sub
+
     Function sendSupplierEmail(ToEmail As String, subject As String, TransactionID As String, dt As DataTable, Optional ByVal CcEmail As String = Nothing) As Integer
         Try
             Dim MailBody(19) As String
@@ -4005,7 +4028,12 @@ Partial Class PurchaseOrder
                     Dim dtItemDetails As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
                     dtItemDetails.Columns.Remove("PO_ID")
 
-                    rst = Me.POBO.UpdateDraftRecord(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), User.Identity.Name, POFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, Session("UserType"), spilitedValue(0), TransacSilitedValue(0), DepartmentID, txtTransaction_ID.Text.Trim, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")))
+                    'HA for update expType,Potype and cerType
+                    If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                        cerType = ddlCERType.SelectedValue
+                    End If
+
+                    rst = Me.POBO.UpdateDraftRecord(dtItemDetails, Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"), User.Identity.Name, POFormID, AppUtility.GetEmployeeID, "Save as Draft: " + Me.txtSendingReason.Text, AppUtility.GetEmployeeID, ddlPRType.SelectedValue, ItemTypeID.Text, Budgeted.Checked, rdbListedItems1.Checked, RoutingReason, txtTotalValue.Text, lblOwn_Branch_ID.Text, Activity_Type_ID, Session("UserType"), spilitedValue(0), TransacSilitedValue(0), DepartmentID, txtTransaction_ID.Text.Trim, Session((txtTransactionID.Text.Trim + "POSpecialPaymentTermsDetail")), cerType)
 
                     '' To Update The Statuses of PR(s) As Per The Policy.
                     Dim RstUpdatePRStatus As Result = AMRBO.UpdatePRStatus(txtTransactionID.Text.Trim)
@@ -4132,6 +4160,24 @@ Partial Class PurchaseOrder
 
     End Sub
     'hussain 5-apr-22
+
+    ' HA added a button for supplier print
+    Private Sub hideFieldsForSupplier()
+        If Session("UserType") = "S" And Request.QueryString("SentTo") = User.Identity.Name Then
+            lbtnPrintSupplier.Visible = True
+            ' hidding rfq type and competitive bidding for supplier
+            lblRFQType.Visible = False
+            ddlRFQType.Visible = False
+            rfvRFQType.Enabled = False
+
+            lblCompetitiveBidding.Visible = False
+            ddlCompetitiveBidding.Visible = False
+            rfvCompetitiveBidding.Visible = False
+        Else
+            lbtnRef.Visible = True
+        End If
+    End Sub
+
 #End Region
 
 #Region "PR Work Flow Approval Settings"

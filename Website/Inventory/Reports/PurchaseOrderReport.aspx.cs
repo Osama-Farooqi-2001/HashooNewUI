@@ -91,13 +91,40 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             ChkShowArticles.Checked = false;
             ddlLastApproved.SelectedValue = "-1";
         }
+
+        // HA code for dropsowns added for terms (31-Aug-22)
+        ddlCompetitiveBidding.DataSource = rst.ResultSet.Tables[12];
+        ddlCompetitiveBidding.DataValueField = "Competitive_Bidding_ID";
+        ddlCompetitiveBidding.DataTextField = "Bidding_Process";
+        ddlCompetitiveBidding.DataBind();
+        ddlCompetitiveBidding.Items.Insert(0, new ListItem("--Select--", ""));
+
+        ddlDeliveryTerms.DataSource = rst.ResultSet.Tables[13];
+        ddlDeliveryTerms.DataValueField = "Delivery_Terms_ID";
+        ddlDeliveryTerms.DataTextField = "Delivery_Terms";
+        ddlDeliveryTerms.DataBind();
+        ddlDeliveryTerms.Items.Insert(0, new ListItem("--Select--", ""));
+
+        ddlPaymentTerms.DataSource = rst.ResultSet.Tables[14];
+        ddlPaymentTerms.DataValueField = "Payment_Terms_ID";
+        ddlPaymentTerms.DataTextField = "Payment_Terms";
+        ddlPaymentTerms.DataBind();
+        ddlPaymentTerms.Items.Insert(0, new ListItem("--Select--", ""));
+
+        ddlRFQType.DataSource = rst.ResultSet.Tables[15];
+        ddlRFQType.DataValueField = "RFQType_ID";
+        ddlRFQType.DataTextField = "RFQType_Name";
+        ddlRFQType.DataBind();
+        ddlRFQType.Items.Insert(0, new ListItem("--Select--", ""));
+        // HA End code (31-Aug-22)
+
     }
 
     private void fillGVList()
     {
         try
         {
-            string sDate, eDate = string.Empty;
+            string sDate, eDate,rDate,dDate = string.Empty;
             int showItems = 0;
 
             if (txtPreparedBy.Text == "")
@@ -186,6 +213,42 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
                 eDate = string.Empty;
             }
 
+            if (!string.IsNullOrEmpty(txtRFQDate.Text))
+            {
+                try
+                {
+                    rDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtRFQDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+            }
+            else
+            {
+                rDate = string.Empty;
+            }
+
+            if (!string.IsNullOrEmpty(txtDeliveryDate.Text))
+            {
+                try
+                {
+                    dDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtDeliveryDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+            }
+            else
+            {
+                dDate = string.Empty;
+            }
+
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
             //hussain code for cer type Aug-22
             int cerType = 0;
@@ -193,7 +256,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             {
                 cerType = Convert.ToInt32(ddlCERType.SelectedValue);
             }
-            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value,cerType);
+            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value,cerType,txtImportRefNo.Text,rDate,ddlDeliveryTerms.SelectedValue,dDate,ddlRFQType.SelectedValue,ddlCompetitiveBidding.SelectedValue,ddlPaymentTerms.SelectedValue);
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -398,11 +461,13 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         ViewState["startRowIndex"] = 0;
         ViewState["currentPageNumber"] = 0;
         this.fillGVList();
+        // fornt end function called after grid view HA
+        //ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "tmp", "<script type='text/javascript'>setTimeout(function () {showpnlSignatoriesPanel()},1000);</script>", false);
     }
 
     protected void btnExcel_Click(object sender, ImageClickEventArgs e)
     {
-        string sDate, eDate = string.Empty;
+        string sDate, eDate, rDate, dDate = string.Empty;
         int showItems = 0;
 
         if (txtPreparedBy.Text == "")
@@ -478,6 +543,42 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             eDate = string.Empty;
         }
 
+        if (!string.IsNullOrEmpty(txtRFQDate.Text))
+        {
+            try
+            {
+                rDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtRFQDate.Text)).ToString();
+            }
+            catch (Exception ex)
+            {
+                this.LblError.Text = "Invalid Date format!";
+                this.LblError.Visible = true;
+                return;
+            }
+        }
+        else
+        {
+            rDate = string.Empty;
+        }
+
+        if (!string.IsNullOrEmpty(txtDeliveryDate.Text))
+        {
+            try
+            {
+                dDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtDeliveryDate.Text)).ToString();
+            }
+            catch (Exception ex)
+            {
+                this.LblError.Text = "Invalid Date format!";
+                this.LblError.Visible = true;
+                return;
+            }
+        }
+        else
+        {
+            dDate = string.Empty;
+        }
+
         showItems = ChkShowArticles.Checked == true ? 1 : 0;
         //hussain code for cer type Aug-22
         int cerType = 0;
@@ -485,7 +586,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         {
             cerType = Convert.ToInt32(ddlCERType.SelectedValue);
         }
-        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value,cerType);
+        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
         if ((bool)rst.IsSuccessful)
         {
             if ((rst.ResultSet.Tables[0].Rows.Count > 0))

@@ -100,13 +100,15 @@ public partial class StockOnHandReport : System.Web.UI.Page
         try
         {
             string FromDate = null, ToDate = null, item = string.Empty;
+            DateTime toDate, fromDate;
             Result rst;
 
             if ((this.txtFromDate.Text.Trim() != String.Empty))
             {
                 try
                 {
-                    FromDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
+                    fromDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text));
+                    FromDate = fromDate.ToString();
                 }
                 catch (Exception ex)
                 {
@@ -117,14 +119,16 @@ public partial class StockOnHandReport : System.Web.UI.Page
             }
             else
             {
-                FromDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(DateTime.Now.ToString("MM/dd/yyyy"))).ToString();
+                fromDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(DateTime.Now.ToString("MM/dd/yyyy")));
+                FromDate = fromDate.ToString();
             }
 
             if ((this.txtToDate.Text.Trim() != String.Empty))
             {
                 try
                 {
-                    ToDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).ToString();
+                    toDate= Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text));
+                    ToDate = toDate.ToString();
                 }
                 catch (Exception ex)
                 {
@@ -135,7 +139,29 @@ public partial class StockOnHandReport : System.Web.UI.Page
             }
             else
             {
-                ToDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(DateTime.Now.ToString("MM/dd/yyyy"))).ToString();
+                toDate=Convert.ToDateTime(UtilityMethods.GetMDYFormat(DateTime.Now.ToString("MM/dd/yyyy")));
+                ToDate = toDate.ToString();
+            }
+
+            //code for date limit (Added by HA 29-Aug-22)
+            TimeSpan DateDiff = toDate - fromDate;
+            int DaysCount = DateDiff.Days;
+            if (DaysCount < 0)
+            {
+                lblerror.Text = "(To Date) should be greater than (From Date)";
+                this.lblerror.Visible = true;
+                return;
+            }
+            else if (DaysCount > 30)
+            {
+                lblerror.Text = "Please select date range within one month.";
+                this.lblerror.Visible = true;
+                return;
+            }
+            else
+            {
+                this.lblerror.Visible = false;
+                lblerror.Text = "";
             }
 
             item = (!string.IsNullOrEmpty(this.txtItem.Text) ? this.txtItem.Text.Substring(Convert.ToInt32(this.txtItem.Text.IndexOf("-- ") + 2)).Trim() : "-1");
@@ -196,7 +222,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
         ddlWarehouse.DataValueField = "Warehouse_ID";
         ddlWarehouse.DataTextField = "Warehouse_Name";
         ddlWarehouse.DataBind();
-        ddlWarehouse.Items.Insert(0, new ListItem("All", ""));
+        ddlWarehouse.Items.Insert(0, new ListItem("Select", ""));
 
         ddlItemGroup.DataSource = rst.ResultSet.Tables[1];
         ddlItemGroup.DataValueField = "Category_ID";
@@ -216,7 +242,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
         ddlProperty.DataValueField = "Branch_ID";
         ddlProperty.DataTextField = "Branch_Name";
         ddlProperty.DataBind();
-        ddlProperty.Items.Insert(0, new ListItem("All", "-1"));
+        ddlProperty.Items.Insert(0, new ListItem("Select", ""));
         ddlProperty.SelectedValue = rst.ResultSet.Tables[5].Rows[0]["Branch_ID"].ToString();
     }
 
@@ -277,7 +303,6 @@ public partial class StockOnHandReport : System.Web.UI.Page
         var rst1 = new Result();
         try
         {
-            getStartEndDate();
             if (!Page.IsPostBack)
             {
                 Session["UserName"] = User.Identity.Name;
@@ -360,13 +385,15 @@ public partial class StockOnHandReport : System.Web.UI.Page
         try
         {
             string FromDate = null, ToDate = null, item = string.Empty;
+            DateTime toDate, fromDate;
             Result rst;
             
             if ((this.txtFromDate.Text.Trim() != String.Empty))
             {
                 try
                 {
-                    FromDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
+                    fromDate = UtilityMethods.GetMDYFormat(this.txtFromDate.Text);
+                    FromDate = Convert.ToDateTime(fromDate).ToString();
                 }
                 catch (Exception ex)
                 {
@@ -377,14 +404,16 @@ public partial class StockOnHandReport : System.Web.UI.Page
             }
             else
             {
-                FromDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(DateTime.Now.ToString("dd/MM/yyyy"))).ToString();
+                fromDate = UtilityMethods.GetMDYFormat(DateTime.Now.ToString("dd/MM/yyyy"));
+                FromDate = Convert.ToDateTime(fromDate).ToString();
             }
 
             if ((this.txtToDate.Text.Trim() != String.Empty))
             {
                 try
                 {
-                    ToDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).ToString();
+                    toDate = UtilityMethods.GetMDYFormat(this.txtToDate.Text);
+                    ToDate = Convert.ToDateTime(toDate).ToString();
                 }
                 catch (Exception ex)
                 {
@@ -395,7 +424,29 @@ public partial class StockOnHandReport : System.Web.UI.Page
             }
             else
             {
-                ToDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(DateTime.Now.ToString("dd/MM/yyyy"))).ToString();
+                toDate = UtilityMethods.GetMDYFormat(DateTime.Now.ToString("dd/MM/yyyy"));
+                ToDate = Convert.ToDateTime(toDate).ToString();
+            }
+
+            //code for date limit (Added by HA 29-Aug-22)
+            TimeSpan DateDiff = toDate - fromDate;
+            int DaysCount = DateDiff.Days;
+            if (DaysCount < 0)
+            {
+                lblerror.Text = "(To Date) should be greater than (From Date)";
+                this.lblerror.Visible = true;
+                return;
+            }
+            else if (DaysCount > 30)
+            {
+                lblerror.Text = "Please select date range within one month.";
+                this.lblerror.Visible = true;
+                return;
+            }
+            else
+            {
+                this.lblerror.Visible = false;
+                lblerror.Text = "";
             }
 
             item = (!string.IsNullOrEmpty(this.txtItem.Text) ? this.txtItem.Text.Substring(Convert.ToInt32(this.txtItem.Text.IndexOf("-- ") + 2)).Trim() : "-1");
@@ -424,7 +475,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
         ddlWarehouse.DataTextField = "Warehouse_Name";
         ddlWarehouse.DataValueField = "Warehouse_ID";
         ddlWarehouse.DataBind();
-        this.ddlWarehouse.Items.Insert(0, new ListItem(" Select ", "-1"));
+        this.ddlWarehouse.Items.Insert(0, new ListItem(" Select ", ""));
     }
 
     #endregion

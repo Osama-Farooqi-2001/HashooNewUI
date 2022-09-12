@@ -21,7 +21,7 @@ _________    ___________    _______		_____________________________________
    001       31-08-2019       MO			  Created.  
    002		 12-08-2022       HA              Updated  (for CER Type changes)
    003		 22-08-2022       HA              Updated  (task 476)
-
+   004		 31-08-2022       HA              Updated  filter values for terms
 </ChangeLog>
 
 *******************************************************************************
@@ -50,6 +50,14 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT]
 ,	@MajorGroup				NVARCHAR(50)
 ,	@ItemGroup				NVARCHAR(50)
 ,   @CerTypeId              INT
+--HA term filter values
+,	@RfqNo			        varchar(100)=null
+,	@RfqDate			    DATETIME=null
+,	@DeliveryTerm			INT=null
+,	@DeliveryDate			DATETIME=null
+,	@RfqType			    INT=null
+,	@CompetitiveBidding		INT=null
+,	@PaymentTerms			INT=null
 
 AS
 BEGIN
@@ -171,6 +179,14 @@ BEGIN
 		AND (POM.Status_ID = @Status OR @Status = '-1')
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
 		AND (isnull(POM.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(POM.CER_Type_Id,0) else @CerTypeId end)
+		--HA term filter values
+		AND (POM.Import_Ref_No = @RfqNo OR @RfqNo = '' OR @RfqNo IS NULL)
+		AND (cast(POM.RFQ_Date as date) = cast(@RfqDate as date) OR @RfqDate = '' OR @RfqDate IS NULL)
+		AND (POM.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm= '' OR @DeliveryTerm IS NULL)
+		AND (cast(POM.Delivery_Date as date) = cast(@DeliveryDate as date) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
+		AND (POM.RFQType_ID = @RfqType OR @RfqType = '' OR @RfqType IS NULL)
+		AND (POM.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding = '' OR @CompetitiveBidding IS NULL)
+		AND (POM.Payment_Terms_ID = @PaymentTerms OR @PaymentTerms = '' OR @PaymentTerms IS NULL)
 		)
 
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
@@ -313,6 +329,14 @@ BEGIN
 		AND (POM.Status_ID = @Status OR @Status = '-1')
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
 		AND (isnull(POM.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(POM.CER_Type_Id,0) else @CerTypeId end)
+		--HA term filter values
+		AND (POM.Import_Ref_No = @RfqNo OR @RfqNo = '' OR @RfqNo IS NULL)
+		AND (cast(POM.RFQ_Date as date) = cast(@RfqDate as date) OR @RfqDate = '' OR @RfqDate IS NULL)
+		AND (POM.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm= '' OR @DeliveryTerm IS NULL)
+		AND (cast(POM.Delivery_Date as date) = cast(@DeliveryDate as date) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
+		AND (POM.RFQType_ID = @RfqType OR @RfqType = '' OR @RfqType IS NULL)
+		AND (POM.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding = '' OR @CompetitiveBidding IS NULL)
+		AND (POM.Payment_Terms_ID = @PaymentTerms OR @PaymentTerms = '' OR @PaymentTerms IS NULL)
 		GROUP BY POM.Transaction_ID
 	,	         POM.Purchase_Order_ID
 	,            SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name,	POM.Prepared_Date

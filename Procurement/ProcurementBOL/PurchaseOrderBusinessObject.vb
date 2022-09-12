@@ -1183,7 +1183,7 @@ Public Class PurchaseOrderBusinessObject
         End Try
     End Function
 
-    Public Function UpdateRecordVersion(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal Transaction_IDs As String, ByVal dtPOTermsDetail As DataTable, ByVal Over_Group_Category_ID As String, ByVal Category_Name As String, ByVal Source_transaction_ID As String, ByVal Department_ID As Integer, ByVal dtSpecialPODetail As DataTable) As Result
+    Public Function UpdateRecordVersion(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal Transaction_IDs As String, ByVal dtPOTermsDetail As DataTable, ByVal Over_Group_Category_ID As String, ByVal Category_Name As String, ByVal Source_transaction_ID As String, ByVal Department_ID As Integer, ByVal dtSpecialPODetail As DataTable, Optional ByVal cerType As Integer = 0) As Result
         '' Above  ByVal dtPOOutsourceServiceCostDetail As DataTable Pass 
         Dim params As New ArrayList
         Dim con As SqlConnection = PODO.GetConnection()
@@ -1215,6 +1215,11 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
             params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description))
+
+            'HA for update expType,Potype and cerType
+            params.Add(New SqlParameter("@ExpenditureTypeID", Expensetype_ID))
+            params.Add(New SqlParameter("@POTypeId", AMRTYPE_ID))
+            params.Add(New SqlParameter("@CERTypeId", cerType))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1314,7 +1319,7 @@ Public Class PurchaseOrderBusinessObject
         End Try
     End Function
 
-    Public Function UpdateRecord(ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal UserType As String, ByVal Category_Name As String, ByVal Transaction_ID As String, ByVal Department_ID As Integer) As Result
+    Public Function UpdateRecord(ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal UserType As String, ByVal Category_Name As String, ByVal Transaction_ID As String, ByVal Department_ID As Integer, Optional ByVal cerType As Integer = 0) As Result
         '' Above  ByVal dtPOOutsourceServiceCostDetail As DataTable Pass 
         Dim params As New ArrayList
         Dim con As SqlConnection = PODO.GetConnection()
@@ -1346,6 +1351,11 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
             'End If
             params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description))
+
+            'HA for update expType,Potype and cerType
+            params.Add(New SqlParameter("@ExpenditureTypeID", Expensetype_ID))
+            params.Add(New SqlParameter("@POTypeId", AMRTYPE_ID))
+            params.Add(New SqlParameter("@CERTypeId", cerType))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1459,7 +1469,7 @@ Public Class PurchaseOrderBusinessObject
         End Try
     End Function
 
-    Public Function UpdateDraftRecord(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal dtPOTermsDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal UserType As String, ByVal Category_Name As String, ByVal Transaction_ID As String, ByVal Department_ID As Integer, ByVal SourceDetailIDs As String, ByVal dtSpecialPODetail As DataTable) As Result
+    Public Function UpdateDraftRecord(ByVal dtPOItemDetail As DataTable, ByVal dtPOAttachmentDetail As DataTable, ByVal dtPOTermsDetail As DataTable, ByVal userID As String, ByVal POFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal LoginUser_ID As Integer, ByVal AMRTYPE_ID As Integer, ByVal Expensetype_ID As Integer, ByVal Budgeted As Boolean, ByVal is_Catalog As Boolean, ByVal RoutingReason As Integer, ByVal PO_Total_Value As Decimal, ByVal Branch_ID As Integer, ByVal Activity_Type_ID As Integer, ByVal UserType As String, ByVal Category_Name As String, ByVal Transaction_ID As String, ByVal Department_ID As Integer, ByVal SourceDetailIDs As String, ByVal dtSpecialPODetail As DataTable, Optional ByVal cerType As Integer = 0) As Result
         '' Above  ByVal dtPOOutsourceServiceCostDetail As DataTable Pass 
         Dim params As New ArrayList
         Dim con As SqlConnection = PODO.GetConnection()
@@ -1492,6 +1502,11 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@Transaction_IDs", SourceDetailIDs))
             'End If
             params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description))
+
+            'HA for update expType,Potype and cerType
+            params.Add(New SqlParameter("@ExpenditureTypeID", Expensetype_ID))
+            params.Add(New SqlParameter("@POTypeId", AMRTYPE_ID))
+            params.Add(New SqlParameter("@CERTypeId", cerType))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))

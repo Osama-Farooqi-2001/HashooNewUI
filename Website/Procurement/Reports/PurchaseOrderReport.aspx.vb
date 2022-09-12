@@ -19,20 +19,28 @@ Partial Class PurchaseOrderReport
     End Sub
 
     Private Sub ConfigureCrystalReports()
+        Dim hideSupplierFields As Boolean = False
+
         Dim rst As Result
         Dim FooterText = "", Logo1 = "", Logo2 As String = ""
         Try
-             
+
             Dim reportPath As String
-            
+
             reportPath = Server.MapPath("PurchaseOrderReport3.rpt")
             rptDocument = New ReportDocument()
             rptDocument.Load(reportPath)
 
             Dim POID As String
-
+            Dim forSP As String
             POID = Request.QueryString("POTransID")
-           
+            'for supplier
+            forSP = Request.QueryString("forSP")
+            If Not String.IsNullOrEmpty(forSP) And forSP = "1" Then
+                hideSupplierFields = True
+            End If
+
+
             Dim POBO As PurchaseOrderBusinessObject = New PurchaseOrderBusinessObject()
             Dim objCompany As New Procurement.ProcurementBOL.PurchaseOrderReportBusinessObject
             rst = objCompany.Company_Footer(UserProfileInfo.GetProfile.CompanyName)
@@ -78,7 +86,7 @@ Partial Class PurchaseOrderReport
                 If LogoExists(Logo1, logoimage) Then
                     row("LOGO1") = logoimage
                 Else
-                    row.SetLOGO1Null()
+                    row.SetLogo1Null()
                 End If
 
                 dt.Rows.Add(row)
@@ -98,6 +106,23 @@ Partial Class PurchaseOrderReport
                 ''End of Set Parameter
 
                 'Me.CRVPOReport.ParameterFieldInfo = myParams
+
+
+                'HA code to hide 2 field dynamically
+
+                Dim myParams As ParameterFields = New ParameterFields()
+                'Start of Set Parameter
+                Dim myParam As ParameterField = New ParameterField()
+                Dim myDiscreteValue As ParameterDiscreteValue = New ParameterDiscreteValue()
+                myParam.ParameterFieldName = "hideSupplierFields"
+                myDiscreteValue.Value = hideSupplierFields
+                myParam.CurrentValues.Add(myDiscreteValue)
+                myParams.Add(myParam)
+                'End of Set Parameter
+
+                Me.CRVPOReport.ParameterFieldInfo = myParams
+
+
                 rptDocument.SetDataSource(rst.ResultSet)
                 Me.CRVPOReport.ReportSource = rptDocument
                 '  CRVPOReport.DataBind()

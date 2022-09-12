@@ -69,14 +69,14 @@ namespace InventoryData.BLL
             return ACDO.GetPRReportExcel(PreparedBy, FromDate, ToDate, Department_ID, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, Category, PendingAction, IsClosed, Status_ID, PRID, POGenerated, ShowItems, OverGroup, ItemGroup,cerType);
         }
 
-        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup,int cerType=0)
+        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup, int cerType = 0, string RfqNo = "", string RfqDate = "", string DeliveryTerm = "", string DeliveryDate = "", string RfqType = "", string CompetitiveBidding = "", string PaymentTerms = "")
         {
-            return ACDO.GetPOReport(PreparedBy, FromDate, ToDate, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, PendingAction, Supplier, IsClosed, POID, Status, ShowItems, startReceord, OverGroup, MajorGroup, ItemGroup,cerType);
+            return ACDO.GetPOReport(PreparedBy, FromDate, ToDate, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, PendingAction, Supplier, IsClosed, POID, Status, ShowItems, startReceord, OverGroup, MajorGroup, ItemGroup,cerType, RfqNo ,RfqDate ,DeliveryTerm ,DeliveryDate ,RfqType ,CompetitiveBidding ,PaymentTerms );
         }
 
-        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup,int cerType=0)
+        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup, int cerType = 0, string RfqNo = "", string RfqDate = "", string DeliveryTerm = "", string DeliveryDate = "", string RfqType = "", string CompetitiveBidding = "", string PaymentTerms = "")
         {
-            return ACDO.GetPOReportExcel(PreparedBy, FromDate, ToDate, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, PendingAction, Supplier, IsClosed, POID, Status, ShowItems, OverGroup, MajorGroup, ItemGroup,cerType);
+            return ACDO.GetPOReportExcel(PreparedBy, FromDate, ToDate, Property_ID, Budgeted, Catalogue, ExpenditureType, PRType, LastApproved, Item, SentTo, PendingAction, Supplier, IsClosed, POID, Status, ShowItems, OverGroup, MajorGroup, ItemGroup, cerType, RfqNo, RfqDate, DeliveryTerm, DeliveryDate, RfqType, CompetitiveBidding, PaymentTerms);
         }
 
         #endregion
