@@ -43,6 +43,26 @@ namespace Procurement_Lib.DAL
             }
         }
 
+        public Result GetExistingCOACode(int Supplier_ID, string supplier_coa_code)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@Supplier_ID", Supplier_ID);
+                objCommand.Parameters.AddWithValue("@supplier_coa_code", supplier_coa_code);
+
+                rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_IDS_COA_MAPPING_EXISTING_DATA", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
         public Result GetGridSupplierRootData(int Supplier_ID)
         {
             Result rst = new Result();

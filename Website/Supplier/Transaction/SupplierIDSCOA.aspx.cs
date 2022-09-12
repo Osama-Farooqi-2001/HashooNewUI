@@ -124,18 +124,28 @@ public partial class Supplier_SupplierCOA : System.Web.UI.Page
                 TextBox txtSupplier_COA_Code = (TextBox)row.FindControl("txtSupplier_COA_Code");
                 TextBox txtSupplier_ID = (TextBox)row.FindControl("txtSupplier_ID");
                 TextBox txt_SupplierCOA_Code = (TextBox)row.FindControl("txt_SupplierCOA_Code");
-
-                if (txtSupplier_COA_Code.Text != "")
+                if (txt_SupplierCOA_Code.Text != txtSupplier_COA_Code.Text)
                 {
-                    if (txt_SupplierCOA_Code.Text != txtSupplier_COA_Code.Text)
+                    if (txtSupplier_COA_Code.Text != "")
                     {
+
+                        Result rst = SUBB.GetExistingCOACode(Convert.ToInt32(ddlSupplier.SelectedValue), txtSupplier_COA_Code.Text.Trim());
+
+                        if (rst.ResultSet.Tables[0].Rows.Count > 0)
+                        {
+                            lblError.Text = "Supplier COA Code already exists with " + Convert.ToString(rst.ResultSet.Tables[0].Rows[0][0]) + "";
+                            return;
+                        }
+
                         Result rst2 = this.SUBB.InsertSupplierTableData(Convert.ToInt32(txtSupplier_ID.Text), txtSupplier_COA_Code.Text, User.Identity.Name);
                         if ((bool)rst2.IsSuccessful == true)
                         {
-                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The record has been updated successfully.\'); window.location.href='SupplierIDSCOA.aspx'"), true);                   
+                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The record has been updated successfully.\'); window.location.href='SupplierIDSCOA.aspx'"), true);
                         }
+
                     }
                 }
+              
             }
         }
         catch (Exception ex)

@@ -161,8 +161,6 @@ public partial class Inventory_Reports_InventoryAgingReport : System.Web.UI.Page
                 eDate = string.Empty;
             }
 
-       
-
             Result rst = objIAG.GetInventoryAgingRptData(Convert.ToInt32(ddlOverGroup.SelectedValue), sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), Convert.ToInt32(ddlProperty.SelectedValue));
 
             if ((bool)rst.IsSuccessful)

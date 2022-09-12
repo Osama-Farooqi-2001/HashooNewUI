@@ -726,6 +726,24 @@ Public Class SupplierDataObject
 
     End Function
 
+    Public Function DualApprovalCheck(ByVal Transaction_ID As String, ByVal ApprovalSequence As Integer, ByVal Branch_ID As Integer, ByVal Employee_ID As Integer) As Result
+        Dim rst As Result = New Result
+        Dim objCommand As SqlCommand = New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = Transaction_ID
+            objCommand.Parameters.Add("@Approval_Sequence", SqlDbType.Int).Value = ApprovalSequence
+            objCommand.Parameters.Add("@Branch_ID", SqlDbType.Int).Value = Branch_ID
+            objCommand.Parameters.Add("@Employee_ID", SqlDbType.Int).Value = Employee_ID
+            rst = objDataBase.FillDataSet("SP_DUAL_APPROVAL_CHECK", objCommand)
+            Return rst
+        Catch ex As SqlException
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        End Try
+
+    End Function
+
     Public Function CheckValidations(ByVal NTRNo As String, ByVal CNIC As String, ByVal OperationMode As String, ByVal Supplier_Id As Integer) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
@@ -828,6 +846,7 @@ Public Class SupplierDataObject
     '        ex.ToString()
     '    End Try
     'End Function
+
     Public Function getSupplier(ByVal _strFilter As String) As Result
         Dim rst As New Result
         Dim ds As New DataSet
@@ -837,6 +856,24 @@ Public Class SupplierDataObject
 
             objCommand.Parameters.Add("@p_Suppliername", SqlDbType.NVarChar).Value = _strFilter
             rst = objDataBase.FillDataSet("SP_GET_SUPPLIER_DATA_EXISTS", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+
+    End Function
+
+    Public Function getSupplierUserId(ByVal _strFilter As String) As Result
+        Dim rst As New Result
+        Dim ds As New DataSet
+
+        Try
+            Dim objCommand As New SqlCommand
+
+            objCommand.Parameters.Add("@p_SupplierUserId", SqlDbType.NVarChar).Value = _strFilter
+            rst = objDataBase.FillDataSet("SP_GET_SUPPLIER_USERID_DATA_EXISTS", objCommand)
 
             Return rst
 

@@ -500,7 +500,18 @@ public class EmailFormating
             mailMessage.Body = body;
             mailMessage.IsBodyHtml = true;
             // mailMessage.Attachments.Add(new Attachment("~/Invoicing/InvoicePDF/" + attachmentTransaction_ID + ".pdf"));
-            mailMessage.To.Add(new MailAddress(ToEmail));
+
+            if (!String.IsNullOrEmpty(ToEmail))
+            {
+                string[] CCId = ToEmail.Split(';');
+
+                foreach (string CCEmail in CCId)
+                {
+                    mailMessage.To.Add(new MailAddress(CCEmail)); //Adding Multiple To email Id
+                }
+            }
+
+            //mailMessage.To.Add(new MailAddress(ToEmail));
             if (!String.IsNullOrEmpty(CcEmail))
             {
                 string[] CCId = CcEmail.Split(';');
@@ -546,7 +557,19 @@ public class EmailFormating
             mailMessage.Body = body;
             mailMessage.IsBodyHtml = true;
             // mailMessage.Attachments.Add(new Attachment("~/Invoicing/InvoicePDF/" + attachmentTransaction_ID + ".pdf"));
-            mailMessage.To.Add(new MailAddress(ToEmail));
+
+            if (!String.IsNullOrEmpty(ToEmail))
+            {
+                string[] CCId = ToEmail.Split(';');
+
+                foreach (string CCEmail in CCId)
+                {
+                    mailMessage.To.Add(new MailAddress(CCEmail)); //Adding Multiple To email Id
+                }
+            }
+
+            //mailMessage.To.Add(new MailAddress(ToEmail));
+
             if (!String.IsNullOrEmpty(CcEmail))
             {
                 string[] CCId = CcEmail.Split(';');

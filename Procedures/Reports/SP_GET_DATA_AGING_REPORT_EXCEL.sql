@@ -48,59 +48,64 @@ BEGIN
 			1 = 1
 			AND Form_Id = 338
 			
-			SET @MonthStartDate	= DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@FromDate,GETDATE())) , 0) 
-			SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@FromDate,GETDATE())), 0)))
+			SET @MonthStartDate	= DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@ToDate,GETDATE())) , 0) 
+			SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@ToDate,GETDATE())), 0))) 
 
-			SELECT @EndDate = End_Date ,@StartDate = Start_Date FROM Setup_Financial_Year_Master
-			WHERE @FromDate BETWEEN Start_Date AND End_Date
-
-			IF @StartDate = @FromDate
-				BEGIN
-				SET @FromDate = @FromDate + ' 00:00:00'
-				END
-			ELSE
-				BEGIN
-				SET @FromDate = (@FromDate -1) + ' 23:59:59'
-				END
-
-					   ;WITH GetAllReceiving AS 
+			 
+			 ;WITH GetInventoryHoldingOpening as (select MIN(Balance_Date) as  balanceDate , Item_ID
+																	   from FINANCIAL_YEAR_BALANCE
+																	   where Property_ID= @Property_ID
+																	   and Warehouse_ID =@WareHouse_ID
+																	   and Balance_Quantity <> 0
+																	   GROUP  by Item_ID)
+								
+				,InventoryHoldingDays as (select ISNULL(DATEDIFF(dd, MIN(ISNULL(op.balanceDate,Receipt_Date)), @ToDate),0) AS InventoryHolding ,rdd.Item_ID
+														from GetInventoryHoldingOpening op
+														FULL OUTER JOIN RECEIPT_DETAIL rdd on rdd.Item_ID = op.Item_ID
+														LEFT JOIN RECEIPT_MASTER  rmm on rmm.Receipt_Master_ID = rdd.Receipt_Master_ID
+														LEFT JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rmm.Transaction_ID and cb.Item_ID =  rdd.Item_ID 
+														 
+														where 1=1
+														AND (rmm.Branch_ID = @Property_ID OR @Property_ID = -1)
+														AND (rmm.Is_Active = 1)
+														--and rdd.Item_ID=  '02-01-01-0020'
+														AND (rmm.Checked_By IS NOT NULL OR rmm.Checked_By <> '')
+														AND (rmm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
+														AND rmm.DocumenttR_id <> 'Store Return'
+														GROUP BY rdd.Item_ID	)					                                    
+					  ,  GetAllReceiving AS 
 											(
 
 												SELECT 
 												SUM(rd.Quantity + ISNULL(Tolerance_Quantity,0)) Receiving, cb.Item_ID,
 												SUM(((rd.Quantity + ISNULL(rd.Tolerance_Quantity,0)) * rd.Unit_Price)) AS Re_Total_Price 
 											 ,  RM.Warehouse_ID
-											 ,	SUM(ISNULL(DATEDIFF(dd, RM.Receipt_Date, @ToDate),0)) AS InventoryHolding
+											-- , (			select ISNULL(DATEDIFF(dd, MIN(rmm.Receipt_Date), @ToDate),0) AS InventoryHolding 
+											--			   from RECEIPT_MASTER rmm 
+											--			inner join RECEIPT_DETAIL rdd on rdd.Receipt_Master_ID = rmm.Receipt_Master_ID --and rdd.Item_ID = rd.Item_ID
+											--			where 1=1
+											--			AND (rmm.Branch_ID = @Property_ID OR @Property_ID = -1)
+											--			AND (rmm.Is_Active = 1)
+											--			AND (rmm.Checked_By IS NOT NULL OR rmm.Checked_By <> '')
+											--			AND (rmm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
+											--			AND rmm.DocumenttR_id <> 'Store Return'
+
+											--)		as InventoryHolding	
+											-- ,	MIN(ISNULL(DATEDIFF(dd, RM.Receipt_Date, @ToDate),0)) AS InventoryHolding
 												FROM CURRENT_BALANCE cb 
 												INNER JOIN RECEIPT_MASTER RM ON RM.Transaction_ID  = cb.transaction_ID
 												INNER JOIN RECEIPT_DETAIL rd ON rd.Receipt_Master_ID = rm.Receipt_Master_ID and cb.Item_ID =  rd.Item_ID
 												WHERE 1=1  
-												AND CONVERT(DATE,RM.Receipt_Date) BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE, @MOnthendDate)
+												AND CONVERT(DATE,RM.Receipt_Date) BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE, @ToDate)
 												AND (RM.Branch_ID = @Property_ID OR @Property_ID = -1)
 												AND (RM.Is_Active = 1)
 												AND (RM.Checked_By IS NOT NULL OR RM.Checked_By <> '')
 												AND (cb.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
 												AND RM.DocumenttR_id <> 'Store Return'
-												GROUP BY cb.Item_ID,rm.warehouse_id
+												GROUP BY cb.Item_ID,rm.warehouse_id,rd.Item_ID)
 
-											 --SELECT 
-												--SUM(rd.Quantity + ISNULL(Tolerance_Quantity,0)) Receiving, cb.Item_ID,
-												--SUM(((rd.Quantity + ISNULL(rd.Tolerance_Quantity,0)) * rd.Unit_Price)) AS Re_Total_Price 
-											 --,  RM.Warehouse_ID
-											 --,	RM.Receipt_Date
-											 --FROM CURRENT_BALANCE cb 
-											 --INNER JOIN RECEIPT_MASTER RM ON RM.Transaction_ID  = cb.transaction_ID
-											 --INNER JOIN RECEIPT_DETAIL rd ON rd.Receipt_Master_ID = rm.Receipt_Master_ID and cb.Item_ID =  rd.Item_ID
-											 --WHERE 1=1  
-											 --AND CONVERT(DATE,RM.Receipt_Date) BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE, @MOnthendDate)
-											 --AND (RM.Branch_ID = @Property_ID OR @Property_ID = -1)
-											 --AND (RM.Is_Active = 1)
-											 --AND (RM.Checked_By IS NOT NULL OR RM.Checked_By <> '')
-											 --AND (cb.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
-											 --AND RM.DocumenttR_id <> 'Store Return'
-											 --GROUP BY cb.Item_ID,rm.warehouse_id, RM.Receipt_Date
-
-										   )
+										   
+					  
 					  ,GetPurchaseReturnQty AS (
 													SELECT
 													SUM(ID.Quantity) AS PurchaseReturnQty
@@ -115,15 +120,15 @@ BEGIN
 													LEFT JOIN RECEIPT_MASTER RM ON RM.Transaction_ID = IM.Receipt_Transaction_ID
 													LEFT JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID
 													WHERE 1=1
-													 AND CONVERT(DATE,IM.Issue_Date) BETWEEN convert(date, @MonthStartDate) AND convert(date, @MOnthendDate)
+													 AND CONVERT(DATE,IM.Issue_Date) BETWEEN convert(date, @MonthStartDate) AND convert(date, @ToDate)
 													AND (IM.Document_ID = 7)
 													AND (IM.Is_Active = 1)
 													AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 													AND (IM.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
 													AND (IM.Branch_ID = @Property_ID OR @Property_ID = -1)
-													GROUP BY ID.Item_ID--, IM.Receipt_Transaction_ID
+													GROUP BY ID.Item_ID)--, IM.Receipt_Transaction_ID
 
-												)
+												
 					, StoreReturnQty	 AS
 												  (
 														SELECT
@@ -142,7 +147,7 @@ BEGIN
 														AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
 														AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')
 														AND (RM.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
-														AND CONVERT(DATE,RM.Receipt_Date) BETWEEN convert(date, @MonthStartDate) AND convert(date, @MOnthendDate)
+														AND CONVERT(DATE,RM.Receipt_Date) BETWEEN convert(date, @MonthStartDate) AND convert(date, @ToDate)
 														GROUP BY RD.Item_ID
 
 												  )
@@ -154,7 +159,7 @@ BEGIN
 												INNER JOIN ISSUE_MASTER rm ON rm.Transaction_ID  = cb.transaction_ID
 												INNER JOIN ISSUE_DETAIL id ON id.Transaction_ID = rm.Transaction_ID and cb.Item_ID=  id.Item_ID
 												WHERE 1=1  
-												AND CONVERT(DATE,rm.Issue_Date) Between  convert(date, @MonthStartDate) AND convert(date, @MOnthendDate)
+												AND CONVERT(DATE,rm.Issue_Date) Between  convert(date, @MonthStartDate) AND convert(date, @ToDate)
 												AND rm.is_active = 1
 												AND rm.Document_ID <> 7
 												AND (rm.Branch_ID = @Property_ID OR @Property_ID = -1)
@@ -185,9 +190,10 @@ BEGIN
 
 										,CASE WHEN inv.Is_Store_Item = 1 THEN 'Yes' ELSE 'No' END AS Stock_Item
 										,SETT.Expenditure_Type_Name AS Exp_Type
-										,rc.InventoryHolding
-										,ISNULL(msdp.Balance_Quantity,0) + (ISNULL(rc.Receiving,0.00) - ISNULL(PRQ.PurchaseReturnQty,0.00)) - (ISNULL(rm1.Issue_Quantity,0.00) - ISNULL(SRQ.StoreReturnQty,0.00)) AS AvailableBalance
-										,(ISNULL(msdp.Balance_Quantity,0) * ISNULL(msdp.Unit_Price,0)) + (ISNULL(rc.Re_Total_Price,0.00) - ISNULL(PRQ.PurchaseReturnTotal,0.00)) - (ISNULL(rm1.IN_Total_Price,0.00) - ISNULL(SRQ.TotalStoreReturn,0.00)) AS AvailableBalanceAmount
+										,f.InventoryHolding
+										,(ISNULL(msdp.Balance_Quantity,0) + ISNULL(rc.Receiving,0.00) +  ISNULL(SRQ.StoreReturnQty,0.00)) - (ISNULL(PRQ.PurchaseReturnQty,0.00) + ISNULL(rm1.Issue_Quantity,0.00)) AS AvailableBalance
+										,(ISNULL(msdp.Balance_Quantity,0) * (ISNULL(msdp.Unit_Price,0)) + ISNULL(rc.Re_Total_Price,0.00) + ISNULL(SRQ.TotalStoreReturn,0.00)) - (ISNULL(PRQ.PurchaseReturnTotal,0.00) + ISNULL(rm1.IN_Total_Price,0.00)) AS AvailableBalanceAmount
+
 
 										FROM INVENTORY_setup_item_master inv 
 										LEFT JOIN MONTHLY_STOCK_DETAIL_BY_PROPERTY msdp  ON msdp.Item_ID = inv.Item_ID	AND  CONVERT(DATE,msdp.Balance_Date)  
@@ -205,6 +211,7 @@ BEGIN
 										INNER JOIN SETUP_BRANCH_MASTER SBM				 ON SBM.Branch_ID = @Property_ID
 										LEFT JOIN GetPurchaseReturnQty PRQ				 ON PRQ.Item_ID = inv.Item_ID
 										LEFT JOIN StoreReturnQty SRQ					 ON SRQ.Item_ID = inv.Item_ID
+										LEFT JOIN InventoryHoldingDays f on f.Item_ID = inv.Item_ID
 										WHERE 1=1
 										AND inv.Name <> ''
 										AND inv.Is_Active = 1
@@ -266,9 +273,7 @@ BEGIN
 					 ,CASE WHEN InventoryHolding > 730 THEN CAST(CAST((AvailableBalance) * PerUnitCost AS DECIMAL(18,2)) AS VARCHAR) ELSE '' END AS [>2 Year Total Value]
 
 					 FROM AvailableBalanceData 
-					 WHERE 1 = 1  
-
-					 AND (AvailableBalance > 0)
-					 --GROUP BY Property, Item_Group_Category, [Article ID], [Article Name], PerUnitCost, InventoryHolding
+					 WHERE 1 = 1   
+					 AND (AvailableBalance > 0) 
 					 ORDER BY Item_Group_Category,[Article Name]
 END

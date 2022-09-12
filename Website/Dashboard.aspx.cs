@@ -381,6 +381,13 @@ public partial class Dashboard : System.Web.UI.Page
                 hlnkNextLevelActionTrans.NavigateUrl = "~/Inventory/Transactions/ArticleOpeningList.aspx?Status=NextLevelAction";
             }
 
+            if (hlnk.Text == "Supplier Request")
+            {
+                Count.NavigateUrl = "~/Supplier/Transaction/SupplierRequestList.aspx";
+                hlnkCompletedOnPreparedByTrans.NavigateUrl = "~/Supplier/Transaction/SupplierRequestList.aspx?Status=Completed";
+                hlnkNextLevelActionTrans.NavigateUrl = "~/Supplier/Transaction/SupplierRequestList.aspx?Status=NextLevelAction";
+            }
+
             if (Session["UserType"] == "S")
             {                
                 if (hlnk.Text == "Master Catalogue")
