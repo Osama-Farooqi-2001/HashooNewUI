@@ -4009,15 +4009,21 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
     protected void rdbDateRevision_CheckedChanged(object sender, EventArgs e)
     {
-        EnableDisableDateRevision();
-        rdbDateRevision.Enabled = false;
-        rdbFullRevision.Enabled = false;
+        if (ddlPreparedBy.SelectedValue == User.Identity.Name)
+        {
+            EnableDisableDateRevision();
+            rdbDateRevision.Enabled = false;
+            rdbFullRevision.Enabled = false;
+        }
     }
     protected void rdbFullRevision_CheckedChanged(object sender, EventArgs e)
     {
-        EnableDisableFullRevision();
-        rdbDateRevision.Enabled = false;
-        rdbFullRevision.Enabled = false;
+        if (ddlPreparedBy.SelectedValue == User.Identity.Name)
+        {
+            EnableDisableFullRevision();
+            rdbDateRevision.Enabled = false;
+            rdbFullRevision.Enabled = false;
+        }
     }
 
     #endregion

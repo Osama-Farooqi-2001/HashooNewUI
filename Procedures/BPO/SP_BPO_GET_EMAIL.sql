@@ -35,7 +35,7 @@ AS
 		DECLARE @Is_Last_Approved BIT = (SELECT ISNULL(Is_Last_Approved,0) FROM BLANKET_PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID)
 		DECLARE @Branch_ID INT = (SELECT Branch_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID)
 		DECLARE @BPO_ID INT = (SELECT BPO_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID)
-		DECLARE @p_SecondaryEmail NVARCHAR(MAX) = (SELECT ISNULL(Secondary_Email,'') FROM BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS WHERE 1=1 AND BPO_ID = @BPO_ID)
+		--DECLARE @p_SecondaryEmail NVARCHAR(MAX) = (SELECT ISNULL(Secondary_Email,'') FROM BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS WHERE 1=1 AND BPO_ID = @BPO_ID)
 
 		IF @Is_Last_Approved = 0
 		
@@ -82,7 +82,7 @@ AS
 			AND EPM.IsActive = 1
 
 			SELECT
-			SSM.Supplier_Name,SSM.Email +';'+ @p_SecondaryEmail, '' AS CC, SBM.Branch_Name
+			SSM.Supplier_Name,SSM.Email +';'+ ISNULL(SSM.Secondary_Email,''), '' AS CC, SBM.Branch_Name
 			FROM BLANKET_PURCHASE_ORDER_MASTER BPOM
 			INNER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = BPOM.Branch_ID
 			INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = BPOM.Supplier_ID
@@ -113,7 +113,7 @@ AS
 			AND EPM.IsActive = 1
 
 			SELECT
-			SSM.Supplier_Name,SSM.Email +';'+ @p_SecondaryEmail, '' AS CC, SBM.Branch_Name
+			SSM.Supplier_Name,SSM.Email +';'+ ISNULL(SSM.Secondary_Email,''), '' AS CC, SBM.Branch_Name
 			FROM BLANKET_PURCHASE_ORDER_MASTER BPOM
 			INNER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = BPOM.Branch_ID
 			INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = BPOM.Supplier_ID

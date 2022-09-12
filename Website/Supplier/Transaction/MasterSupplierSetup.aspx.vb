@@ -908,6 +908,7 @@ Partial Class MasterSupplierSetup
         Me.txtAccountNumber.Enabled = Status
         Me.txtIBAN.Enabled = Status
         Me.ddlBranchCity.Enabled = Status
+        Me.gvAttachmentDetail.ShowFooter = Status
 
     End Sub
 
@@ -1283,7 +1284,7 @@ Partial Class MasterSupplierSetup
         filldllCreditterm()
         ValidityDate.Text = ""
         imgImage.ImageUrl() = ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & "default.png"
-        Me.FillgvDetails()
+        'Me.FillgvDetails()
         Me.cpeSupplierDetails.Collapsed = True
         Me.cpeSupplierDetails.ClientState = "true"
         GridView1.DataSource = Nothing
@@ -1372,6 +1373,7 @@ Partial Class MasterSupplierSetup
     End Sub
 
     Public Sub LoadDistributorDetail(ByVal dtDistributorDetail As DataTable)
+
         Me.gvDistributor.Visible = True
         If dtDistributorDetail.Rows.Count = 0 Then
             dtDistributorDetail.Rows.Add(dtDistributorDetail.NewRow())
@@ -1389,6 +1391,7 @@ Partial Class MasterSupplierSetup
         If String.IsNullOrEmpty(ViewState("DistributorDetailID").ToString()) Then
             ViewState("DistributorDetailID") = 0
         End If
+
     End Sub
 
     Public Sub LoadSupplierDetail(ByVal dtLoadCatalogItemDetail As DataTable)
@@ -1425,7 +1428,7 @@ Partial Class MasterSupplierSetup
             _objData = New SupplierBusinessObject
 
             If Not Page.IsPostBack Then
-
+                'btnFind_Click(btnFind, Nothing)
                 Session("UserName") = User.Identity.Name
                 ViewState("str") = ""
 
@@ -1521,6 +1524,7 @@ Partial Class MasterSupplierSetup
 
                             If Request.QueryString("SentTo") <> ddlPreparedBy.SelectedValue Then
                                 gvAttachmentDetail.Columns(0).Visible = False
+                                gvDistributor.Columns(0).Visible = False
                                 gvAttachmentDetail.ShowFooter = False
                                 gvDistributor.ShowFooter = False
                             End If
@@ -1618,9 +1622,7 @@ Partial Class MasterSupplierSetup
 
                             End If
 
-                            Dim rstCheckinWorkflow = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, ViewState("SUPLID"), User.Identity.Name)
-
-                            If (ddlPreparedBy.SelectedValue = User.Identity.Name And Me.IsthislastApproval.Checked = True And rstCheckinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 0 And Request.QueryString("SentTo") = User.Identity.Name) Then
+                            If (ddlPreparedBy.SelectedValue = User.Identity.Name And Me.IsthislastApproval.Checked = True And Request.QueryString("SentTo") = User.Identity.Name) Then
 
                                 If (Not chkIsActive.Checked) Then
 
@@ -1656,7 +1658,8 @@ Partial Class MasterSupplierSetup
 
                                     gvSupplier.ShowFooter = False
                                 End If
-
+                            ElseIf (ddlPreparedBy.SelectedValue = User.Identity.Name And Me.IsthislastApproval.Checked = False And Request.QueryString("SentTo") = User.Identity.Name) Then
+                                btnSave.Visible = True
                             End If
 
                         Else
@@ -1666,7 +1669,205 @@ Partial Class MasterSupplierSetup
                         End If
 
                     End If
-                    
+
+                    If Request.QueryString("OperationMode") = "Edit" And User.Identity.Name <> Request.QueryString("SentTo") And Request.QueryString("PreparedBy") = User.Identity.Name Then
+
+                        Dim rst As New Result
+                        Dim url As String = HttpContext.Current.Request.Url.AbsoluteUri.ToString()   ''Request.Url.ToString()
+
+                        txtTransactionID.Visible = True
+                        lblTransaction_Id.Visible = True
+
+                        gvAttachmentDetail.Columns(1).Visible = False
+                        gvAttachmentDetail.Columns(2).Visible = False
+
+                        LoadStartupData()
+
+                        Dim rstSupplierLoadData As New Result
+                        rstSupplierLoadData = _objData.LoadSupplierData(CType(Request.QueryString("SUPPID"), Integer))
+
+                        If rstSupplierLoadData.IsSuccessful Then
+
+                            LoadSupplierData(rstSupplierLoadData.ResultSet)
+
+                            If Not ViewState("isForwardOnly") = 1 Then
+                                LoadSignatories()
+                            End If
+
+                            If (Not chkIsActive.Checked) Then
+
+                                Me.SetControlsEnableStatus(False)
+                                Me.SetSignatoriesEnableStatus(False)
+
+                                btnApproved.Visible = False
+                                btnSentBack.Visible = False
+                                btnDisApproved.Visible = False
+                                btnSaveasDraft.Visible = False
+
+                                btnReset.Visible = False
+                                btnRevision.Visible = False
+
+                            End If
+
+                            Dim rstCheckinWorkflow = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, ViewState("SUPLID"), User.Identity.Name)
+
+                            If (ddlPreparedBy.SelectedValue = User.Identity.Name And Me.IsthislastApproval.Checked = True And rstCheckinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 0 And Request.QueryString("SentTo") = User.Identity.Name) Then
+
+                                If (Not chkIsActive.Checked) Then
+
+                                    Me.SetControlsEnableStatus(False)
+                                    Me.SetSignatoriesEnableStatus(False)
+
+                                    btnApproved.Visible = False
+                                    btnSentBack.Visible = False
+                                    btnDisApproved.Visible = False
+                                    btnSaveasDraft.Visible = False
+
+                                    btnReset.Visible = False
+                                    btnRevision.Visible = False
+
+                                Else
+
+                                    Me.SetControlsEnableStatus(True)
+                                    Me.SetSignatoriesEnableStatus(True)
+
+                                    btnSave.Visible = False
+                                    btnSaveasDraft.Visible = False
+                                    btnApproved.Visible = False
+                                    btnSentBack.Visible = False
+                                    btnDisApproved.Visible = False
+
+                                    User_IDTextBox.Enabled = False
+                                    txtSupplierName.Enabled = False
+                                    txtNTRNo.Enabled = False
+                                    txtCNICNo.Enabled = False
+
+                                    btnReset.Visible = False
+                                    btnRevision.Visible = False
+
+                                    gvSupplier.ShowFooter = False
+                                End If
+                            Else
+                                Me.SetControlsEnableStatus(False)
+                                Me.SetSignatoriesEnableStatus(False)
+
+                                btnApproved.Visible = False
+                                btnSentBack.Visible = False
+                                btnDisApproved.Visible = False
+                                btnSaveasDraft.Visible = False
+
+                                btnReset.Visible = False
+                                btnRevision.Visible = False
+                                gvAttachmentDetail.Columns(0).Visible = False
+                                gvDistributor.Columns(0).Visible = False
+                            End If
+
+                        Else
+                            Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page.')</Script>")
+                            Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                            Exit Sub
+                        End If
+
+                    End If
+
+                    If Request.QueryString("OperationMode") = "Edit" And User.Identity.Name <> Request.QueryString("SentTo") And Request.QueryString("PreparedBy") <> User.Identity.Name Then
+
+                        Dim rst As New Result
+                        Dim url As String = HttpContext.Current.Request.Url.AbsoluteUri.ToString()   ''Request.Url.ToString()
+
+                        txtTransactionID.Visible = True
+                        lblTransaction_Id.Visible = True
+
+                        gvAttachmentDetail.Columns(1).Visible = False
+                        gvAttachmentDetail.Columns(2).Visible = False
+
+                        LoadStartupData()
+
+                        Dim rstSupplierLoadData As New Result
+                        rstSupplierLoadData = _objData.LoadSupplierData(CType(Request.QueryString("SUPPID"), Integer))
+
+                        If rstSupplierLoadData.IsSuccessful Then
+
+                            LoadSupplierData(rstSupplierLoadData.ResultSet)
+
+                            If Not ViewState("isForwardOnly") = 1 Then
+                                LoadSignatories()
+                            End If
+
+                            If (Not chkIsActive.Checked) Then
+
+                                Me.SetControlsEnableStatus(False)
+                                Me.SetSignatoriesEnableStatus(False)
+
+                                btnApproved.Visible = False
+                                btnSentBack.Visible = False
+                                btnDisApproved.Visible = False
+                                btnSaveasDraft.Visible = False
+
+                                btnReset.Visible = False
+                                btnRevision.Visible = False
+
+                            End If
+
+                            Dim rstCheckinWorkflow = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, ViewState("SUPLID"), User.Identity.Name)
+
+                            If (ddlPreparedBy.SelectedValue = User.Identity.Name And Me.IsthislastApproval.Checked = True And rstCheckinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 0 And Request.QueryString("SentTo") = User.Identity.Name) Then
+
+                                If (Not chkIsActive.Checked) Then
+
+                                    Me.SetControlsEnableStatus(False)
+                                    Me.SetSignatoriesEnableStatus(False)
+
+                                    btnApproved.Visible = False
+                                    btnSentBack.Visible = False
+                                    btnDisApproved.Visible = False
+                                    btnSaveasDraft.Visible = False
+
+                                    btnReset.Visible = False
+                                    btnRevision.Visible = False
+
+                                Else
+
+                                    Me.SetControlsEnableStatus(True)
+                                    Me.SetSignatoriesEnableStatus(True)
+
+                                    btnSave.Visible = False
+                                    btnSaveasDraft.Visible = False
+                                    btnApproved.Visible = False
+                                    btnSentBack.Visible = False
+                                    btnDisApproved.Visible = False
+
+                                    User_IDTextBox.Enabled = False
+                                    txtSupplierName.Enabled = False
+                                    txtNTRNo.Enabled = False
+                                    txtCNICNo.Enabled = False
+
+                                    btnReset.Visible = False
+                                    btnRevision.Visible = False
+
+                                    gvSupplier.ShowFooter = False
+                                End If
+                            Else
+                                Me.SetControlsEnableStatus(False)
+                                Me.SetSignatoriesEnableStatus(False)
+
+                                btnApproved.Visible = False
+                                btnSentBack.Visible = False
+                                btnDisApproved.Visible = False
+                                btnSaveasDraft.Visible = False
+
+                                btnReset.Visible = False
+                                btnRevision.Visible = False
+                            End If
+
+                        Else
+                            Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page.')</Script>")
+                            Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                            Exit Sub
+                        End If
+
+                    End If
+
                 End If
 
             End If
@@ -1809,7 +2010,7 @@ Partial Class MasterSupplierSetup
                     End If
 
                     If (Me.User_IDTextBox.Text <> String.Empty) Then
-                        If Not Membership.GetUser(Me.User_IDTextBox.Text) Is Nothing Then
+                        If (getSupplierUserId(Me.User_IDTextBox.Text)) = False Then
                             lblError.Text = "User ID already exists."
                             Exit Sub
                         End If
@@ -1993,6 +2194,16 @@ Partial Class MasterSupplierSetup
 
                     If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                         lblError.Text = "Please add a attachment to continue."
+                        btnSaveasDraft.Visible = False
+                        Return
+                    End If
+
+                    Dim DualApprovalCheck As Result
+                    DualApprovalCheck = _objData.DualApprovalCheck(txtTransactionID.Text, _objData.ApprovalSequence, lbl_Property_ID.Text, AppUtility.GetEmployeeID)
+
+                    If DualApprovalCheck.ResultSet.Tables(0).Rows(0)("VAL").ToString() = "0" Then
+                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Supplier Request ID: " + txtTransactionID.Text.Trim + " has already been approved.'); window.location.href='../../default4.aspx'", True)
+                        btnSave.Visible = False
                         btnSaveasDraft.Visible = False
                         Return
                     End If
@@ -2722,6 +2933,21 @@ Partial Class MasterSupplierSetup
             lblError.Text = ex.ToString
         End Try
     End Function
+
+    Private Function getSupplierUserId(ByVal _SupplierUserId As String) As Boolean
+        Dim _myTable As Result
+        Try
+            _myTable = _objData.getSupplierUserId(_SupplierUserId)
+            If _myTable.ResultSet.Tables(0).Rows.Count > 0 Then
+                Return False
+            Else
+                Return True
+            End If
+            Return False
+        Catch ex As Exception
+            lblError.Text = ex.ToString
+        End Try
+    End Function
     Protected Sub btnReset_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnReset.Click
         Response.Redirect("MasterSupplierSetup.aspx?OperationMode=Add")
     End Sub
@@ -2786,104 +3012,104 @@ Partial Class MasterSupplierSetup
         End If
 
     End Sub
-    Protected Sub GridView1_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles GridView1.SelectedIndexChanged
+    'Protected Sub GridView1_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles GridView1.SelectedIndexChanged
 
-        Dim rst As New Result
+    '    Dim rst As New Result
 
-        btnSave.Text = "Update"
-        Dim row As GridViewRow = GridView1.SelectedRow
-        Me.txtSupplierID.Text = row.Cells(1).Text
-        Me.txtSupplierName.Text = row.Cells(2).Text
+    '    btnSave.Text = "Update"
+    '    Dim row As GridViewRow = GridView1.SelectedRow
+    '    Me.txtSupplierID.Text = row.Cells(1).Text
+    '    Me.txtSupplierName.Text = row.Cells(2).Text
 
-        Me.txtContactPerson1.Text = row.Cells(3).Text.Trim
-        Me.txtContactPerson2.Text = row.Cells(4).Text.Trim
-        Me.txtDesignation.Text = row.Cells(5).Text.Trim
-        Me.txtCNICNo.Text = row.Cells(6).Text.Trim
+    '    Me.txtContactPerson1.Text = row.Cells(3).Text.Trim
+    '    Me.txtContactPerson2.Text = row.Cells(4).Text.Trim
+    '    Me.txtDesignation.Text = row.Cells(5).Text.Trim
+    '    Me.txtCNICNo.Text = row.Cells(6).Text.Trim
 
-        Me.txtAddress1.Text = row.Cells(7).Text.Trim
-        Me.txtAddress2.Text = row.Cells(8).Text.Trim
-        Me.txtAddress3.Text = row.Cells(9).Text.Trim
-        Me.ddlCity.SelectedValue = row.Cells(38).Text.Trim
+    '    Me.txtAddress1.Text = row.Cells(7).Text.Trim
+    '    Me.txtAddress2.Text = row.Cells(8).Text.Trim
+    '    Me.txtAddress3.Text = row.Cells(9).Text.Trim
+    '    Me.ddlCity.SelectedValue = row.Cells(38).Text.Trim
 
-        Me.txtPhoneNo.Text = row.Cells(13).Text.Trim
-        Me.txtFaxNo.Text = row.Cells(14).Text.Trim
-        Me.txtMobileNo.Text = row.Cells(15).Text.Trim
-        Me.txtEmail.Text = row.Cells(16).Text.Trim
-        Me.txtPostalCode.Text = row.Cells(17).Text.Trim
+    '    Me.txtPhoneNo.Text = row.Cells(13).Text.Trim
+    '    Me.txtFaxNo.Text = row.Cells(14).Text.Trim
+    '    Me.txtMobileNo.Text = row.Cells(15).Text.Trim
+    '    Me.txtEmail.Text = row.Cells(16).Text.Trim
+    '    Me.txtPostalCode.Text = row.Cells(17).Text.Trim
 
-        Me.txtURL.Text = row.Cells(18).Text.Trim
-        Me.txtNTRNo.Text = row.Cells(19).Text.Trim
-        Me.txtSalesTaxNo.Text = row.Cells(20).Text.Trim
+    '    Me.txtURL.Text = row.Cells(18).Text.Trim
+    '    Me.txtNTRNo.Text = row.Cells(19).Text.Trim
+    '    Me.txtSalesTaxNo.Text = row.Cells(20).Text.Trim
 
-        Me.DropDownListBusinessNature.SelectedValue = row.Cells(36).Text.Trim ''end me
-        Me.ddlSupplierType.SelectedValue = row.Cells(39).Text
+    '    Me.DropDownListBusinessNature.SelectedValue = row.Cells(36).Text.Trim ''end me
+    '    Me.ddlSupplierType.SelectedValue = row.Cells(39).Text
 
-        Me.chkTaxExempt.Checked = IIf(row.Cells(25).Text = "Yes", True, False)
-        Me.txtTECertificateNo.Text = row.Cells(23).Text.Trim
-        Me.txtTEExpiryDate.Text = row.Cells(24).Text.Trim
+    '    Me.chkTaxExempt.Checked = IIf(row.Cells(25).Text = "Yes", True, False)
+    '    Me.txtTECertificateNo.Text = row.Cells(23).Text.Trim
+    '    Me.txtTEExpiryDate.Text = row.Cells(24).Text.Trim
 
-        Me.chkIsActive.Checked = IIf(row.Cells(33).Text = "Yes", True, False)
+    '    Me.chkIsActive.Checked = IIf(row.Cells(33).Text = "Yes", True, False)
 
-        Me.ddlVendorCategoryID.SelectedValue = IIf(row.Cells(40).Text.Trim() <> "0", row.Cells(40).Text.Trim, "")
-        Me.ddlVendorTypeID.SelectedValue = IIf(row.Cells(39).Text.Trim() <> "0", row.Cells(39).Text.Trim, "") ''row.Cells(29).Text.Trim
-        Me.ddlResgistrationStatusID.SelectedValue = IIf(row.Cells(37).Text.Trim() <> "0", row.Cells(37).Text.Trim, "") '' row.Cells(31).Text.Trim
-        Me.User_IDTextBox.Text = row.Cells(31).Text.Trim.ToLower()
-        Me.CredittermList.SelectedValue = IIf(row.Cells(35).Text.Trim() <> "0", row.Cells(35).Text.Trim, "") 'row.Cells(34).Text.Trim
-        Me.ValidityDate.Text = String.Format("{0:yyyy-MM-dd}", row.Cells(30).Text.Trim)
+    '    Me.ddlVendorCategoryID.SelectedValue = IIf(row.Cells(40).Text.Trim() <> "0", row.Cells(40).Text.Trim, "")
+    '    Me.ddlVendorTypeID.SelectedValue = IIf(row.Cells(39).Text.Trim() <> "0", row.Cells(39).Text.Trim, "") ''row.Cells(29).Text.Trim
+    '    Me.ddlResgistrationStatusID.SelectedValue = IIf(row.Cells(37).Text.Trim() <> "0", row.Cells(37).Text.Trim, "") '' row.Cells(31).Text.Trim
+    '    Me.User_IDTextBox.Text = row.Cells(31).Text.Trim.ToLower()
+    '    Me.CredittermList.SelectedValue = IIf(row.Cells(35).Text.Trim() <> "0", row.Cells(35).Text.Trim, "") 'row.Cells(34).Text.Trim
+    '    Me.ValidityDate.Text = String.Format("{0:yyyy-MM-dd}", row.Cells(30).Text.Trim)
 
-        If String.IsNullOrWhiteSpace(User_IDTextBox.Text.Trim.ToLower()) Then
+    '    If String.IsNullOrWhiteSpace(User_IDTextBox.Text.Trim.ToLower()) Then
 
-            User_IDTextBox.Enabled = True
+    '        User_IDTextBox.Enabled = True
 
-            lblPassword.Visible = True
-            lblConfirmPassword.Visible = True
-            txtPassword.Visible = True
-            txtConfirmPassword.Visible = True
-            spnlblpassword.Visible = True
-            spnconfirmpassword.Visible = True
-        Else
+    '        lblPassword.Visible = True
+    '        lblConfirmPassword.Visible = True
+    '        txtPassword.Visible = True
+    '        txtConfirmPassword.Visible = True
+    '        spnlblpassword.Visible = True
+    '        spnconfirmpassword.Visible = True
+    '    Else
 
-            User_IDTextBox.Enabled = False
+    '        User_IDTextBox.Enabled = False
 
-            lblPassword.Visible = False
-            lblConfirmPassword.Visible = False
-            txtPassword.Visible = False
-            txtConfirmPassword.Visible = False
-            spnlblpassword.Visible = False
-            spnconfirmpassword.Visible = False
-        End If
+    '        lblPassword.Visible = False
+    '        lblConfirmPassword.Visible = False
+    '        txtPassword.Visible = False
+    '        txtConfirmPassword.Visible = False
+    '        spnlblpassword.Visible = False
+    '        spnconfirmpassword.Visible = False
+    '    End If
 
-        rst = _objData.SelectCompanyRecord(1, row.Cells(31).Text.Trim)
+    '    rst = _objData.SelectCompanyRecord(1, row.Cells(31).Text.Trim)
 
-        Dim values As List(Of String) = New List(Of String)()
+    '    Dim values As List(Of String) = New List(Of String)()
 
-        For Value As Integer = 0 To 1
+    '    For Value As Integer = 0 To 1
 
-            Dim a = rst.ResultSet.Tables(0).Rows(Value).Item(2)
-            If a = 1 Then
-                values.Add(rst.ResultSet.Tables(0).Rows(Value).Item(1))
-                cblCustomerList.Items(Value).Selected = True
-            Else
-                cblCustomerList.Items(Value).Selected = False
-            End If
-        Next
-        Dim str As String = String.Join(",", values.ToArray())
-        txtCompany.Text = str
+    '        Dim a = rst.ResultSet.Tables(0).Rows(Value).Item(2)
+    '        If a = 1 Then
+    '            values.Add(rst.ResultSet.Tables(0).Rows(Value).Item(1))
+    '            cblCustomerList.Items(Value).Selected = True
+    '        Else
+    '            cblCustomerList.Items(Value).Selected = False
+    '        End If
+    '    Next
+    '    Dim str As String = String.Join(",", values.ToArray())
+    '    txtCompany.Text = str
 
 
-        If row.Cells(34).Text IsNot Nothing And row.Cells(34).Text <> "" Then
-            If (File.Exists(Server.MapPath(ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & row.Cells(34).Text))) Then
-                imgImage.ImageUrl() = ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & row.Cells(33).Text
-            Else
-                imgImage.ImageUrl() = ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & "default.png"
-            End If
-        Else
-            imgImage.ImageUrl() = ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & "default.png"
-        End If
-        Me.FillgvDetails(txtSupplierID.Text)
-        Me.FillDistributorsDetails(txtSupplierID.Text)
+    '    If row.Cells(34).Text IsNot Nothing And row.Cells(34).Text <> "" Then
+    '        If (File.Exists(Server.MapPath(ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & row.Cells(34).Text))) Then
+    '            imgImage.ImageUrl() = ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & row.Cells(33).Text
+    '        Else
+    '            imgImage.ImageUrl() = ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & "default.png"
+    '        End If
+    '    Else
+    '        imgImage.ImageUrl() = ConfigurationManager.AppSettings("SupplierLogoImage").ToString() & "default.png"
+    '    End If
+    '    Me.FillgvDetails(txtSupplierID.Text)
+    '    Me.FillDistributorsDetails(txtSupplierID.Text)
 
-    End Sub
+    'End Sub
     Function CreateUser(ByVal UserID As String, ByVal Password As String, ByVal FullName As String, ByVal Email As String, ByVal CompanyID As Integer, ByVal IsActive As Boolean) As Boolean
         Dim newUser As MembershipUser = Nothing
         Try
