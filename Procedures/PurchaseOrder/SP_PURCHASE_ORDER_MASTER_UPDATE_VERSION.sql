@@ -20,7 +20,9 @@ HA = Hussain Ali
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
    001       10-03-2018       ZA			  Created.     
-   002       22-08-2022       HA			  Updated. (for payment Text)                
+   002       22-08-2022       HA			  Updated. (for payment Text)   
+   003       08-09-2022       HA			  Updated. (for update expType,Potype and cerType)
+                
 </ChangeLog>
 
 *******************************************************************************
@@ -83,6 +85,10 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_MASTER_UPDATE_VERSION]
 	@Payment_Term_Details					PURCHASE_ORDER_PO_TERMS_DETAIL		READONLY,
 	@p_PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	READONLY,
 	@PaymentTermsDescription													VARCHAR(200) = NULL
+	--HA for update expType,Potype and cerType
+	,@ExpenditureTypeID			INT = NULL
+	,@POTypeId					INT = NULL
+	,@CERTypeId					INT = NULL
 )
 
 AS
@@ -238,6 +244,7 @@ AS
 			,	Delivery_Terms_ID
 			,	Payment_Terms_ID
 			,	Competitive_Bidding_ID
+			,   CER_Type_Id
 			)
 
 			SELECT
@@ -312,6 +319,8 @@ AS
 			,	Delivery_Terms_ID
 			,	Payment_Terms_ID
 			,	Competitive_Bidding_ID
+			,   CER_Type_Id
+
 				FROM PURCHASE_ORDER_MASTER
 				WHERE 1=1
 				AND Purchase_Order_ID = @Purchase_Order_ID
@@ -407,6 +416,11 @@ AS
 				[IsSaveMode]				=			@IsSaveMode,
 				[IsDraftMode]				=			@IsDraftMode,
 				[Payment_Terms_Description]	=           @PaymentTermsDescription
+				
+				--HA for update expType,Potype and cerType
+				,[PURCHASE_ORDER_MASTER].Expenditure_Type_ID=@ExpenditureTypeID
+				,[PURCHASE_ORDER_MASTER].AMR_TYPE_ID=@POTypeId
+				,[PURCHASE_ORDER_MASTER].CER_Type_Id=@CERTypeId
 
 			WHERE 1=1
 			AND	[Purchase_Order_ID]			=	@Purchase_Order_ID

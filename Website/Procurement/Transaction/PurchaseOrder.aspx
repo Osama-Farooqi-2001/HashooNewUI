@@ -130,6 +130,16 @@
                     </asp:UpdatePanel>
                 </td>
             </tr>
+            <tr>
+
+                <td colspan="4">
+                    <asp:UpdatePanel ID="UpdatePanel64" runat="server">
+                        <ContentTemplate>
+                            <asp:LinkButton ID="lbtnPrintSupplier" runat="server" Visible="false">Print PO for Supplier</asp:LinkButton>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
 
             <tr>
                 <td>
@@ -337,7 +347,7 @@
                     </asp:UpdatePanel>
                 </td>
 
-                <td class="tdRight">RFQ Type <span class="error">*</span>
+                <td class="tdRight"> <asp:Label ID="lblRFQType" runat="server"> RFQ Type <span class="error">*</span>  </asp:Label> 
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel61" runat="server">
@@ -369,7 +379,7 @@
                     </asp:UpdatePanel>
                 </td>
 
-                <td class="tdRight">Competitive Bidding <span class="error">*</span>
+                <td class="tdRight"><asp:Label ID="lblCompetitiveBidding" runat="server"> Competitive Bidding <span class="error">*</span>  </asp:Label>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel60" runat="server">
