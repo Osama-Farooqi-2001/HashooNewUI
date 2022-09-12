@@ -31,12 +31,12 @@
                     </td>
 
 
-                    <td class="tdRight">From Date<span class="error"> *</span></td>
+                    <td class="tdRight" style="display:none;">From Date<span class="error"> *</span></td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtFromDate" runat="server" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
-                        <asp:Image ID="imgFromDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
+                        <asp:TextBox ID="txtFromDate" runat="server" Visible="false" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
+                        <asp:Image ID="imgFromDate" runat="server" Visible="false" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
                         <ajaxToolkit:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID="txtFromDate" Format="dd/MM/yyyy" PopupButtonID="imgFromDate"></ajaxToolkit:CalendarExtender>
-                        <asp:RequiredFieldValidator ID="rfvFromDate" runat="server" CssClass="error" ErrorMessage="From Date is required."
+                        <asp:RequiredFieldValidator ID="rfvFromDate" runat="server" Visible="false" Enabled ="false" CssClass="error" ErrorMessage="From Date is required."
                             ControlToValidate="txtFromDate" Display="Dynamic"></asp:RequiredFieldValidator>
                     </td>
 

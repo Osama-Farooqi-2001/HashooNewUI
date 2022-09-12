@@ -213,7 +213,7 @@ public partial class Procurement_Reports_ProcurementLifecycleReport : System.Web
             }
             else if (DaysCount > 30)
             {
-                LblError.Text = "Please select date range in between thirty-30 days.";
+                LblError.Text = "Please select date range within one month.";
                 return;
             }
             else
@@ -404,12 +404,24 @@ public partial class Procurement_Reports_ProcurementLifecycleReport : System.Web
                 ItemArticle = hdnItemArticle.Value;
             }
 
-            int DaysCount = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).Day - Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).Day;
+            DateTime toDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text));
+            DateTime fromDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text));
 
-            if (DaysCount > 7)
+            TimeSpan DateDiff = toDate - fromDate;
+            int DaysCount = DateDiff.Days;
+            if (DaysCount < 0)
             {
-                LblError.Text = "Please select date range in between seven-07 days.";
+                LblError.Text = "(To Date) should be greater than (From Date)";
                 return;
+            }
+            else if (DaysCount > 30)
+            {
+                LblError.Text = "Please select date range within one month.";
+                return;
+            }
+            else
+            {
+                LblError.Text = "";
             }
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;

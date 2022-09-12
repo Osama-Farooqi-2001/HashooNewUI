@@ -119,28 +119,29 @@ public partial class Inventory_Reports_InventoryAgingReport : System.Web.UI.Page
     {
         try
         {
-            string sDate, eDate;
+            string sDate = string.Empty;
+            string eDate;
 
             Session["startRowIndex"] = ViewState["startRowIndex"];
             Session["currentPageNumber"] = ViewState["currentPageNumber"];
 
-            if ((this.txtFromDate.Text.Trim() != String.Empty))
-            {
-                try
-                {
-                    sDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
-                }
-                catch (Exception ex)
-                {
-                    this.LblError.Text = "Invalid From Date format!";
-                    this.LblError.Visible = true;
-                    return;
-                }
-            }
-            else
-            {
-                sDate = string.Empty;
-            }
+            //if ((this.txtFromDate.Text.Trim() != String.Empty))
+            //{
+            //    try
+            //    {
+            //        sDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        this.LblError.Text = "Invalid From Date format!";
+            //        this.LblError.Visible = true;
+            //        return;
+            //    }
+            //}
+            //else
+            //{
+            //    sDate = string.Empty;
+            //}
 
             if ((this.txtToDate.Text.Trim() != String.Empty))
             {
@@ -158,12 +159,6 @@ public partial class Inventory_Reports_InventoryAgingReport : System.Web.UI.Page
             else
             {
                 eDate = string.Empty;
-            }
-
-            if (Convert.ToDateTime(sDate) > Convert.ToDateTime(eDate))
-            {
-                LblError.Text = "From date must be greater than To date.";
-                return;
             }
 
             Result rst = objIAG.GetInventoryAgingRptData(Convert.ToInt32(ddlOverGroup.SelectedValue), sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), Convert.ToInt32(ddlProperty.SelectedValue));

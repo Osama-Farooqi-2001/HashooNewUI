@@ -545,7 +545,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
         this.gvAttachmentDetail.Columns[0].Visible = _value;
         this.gvAttachmentDetail.ShowFooter = _value;
-        this.gvAttachmentDetail.FooterRow.Visible = _value;
+        if (gvAttachmentDetail.FooterRow != null) // fixing issue (Object reference not set to an instance of an object.) by HA
+        {
+            this.gvAttachmentDetail.FooterRow.Visible = _value;
+        }
         //this.gvAttachmentDetail.Enabled = _value;
 
         this.gvSpecialTerms.Columns[0].Visible = _value;
@@ -1041,8 +1044,12 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 ViewState["ITEMID"] = (ViewState["ITEMID"] + string.Concat(",", lblitemID.Text));
             }
         }
-
-        Result rstOvergroup = CBO.GetItemsByOvergroupID(Convert.ToInt32(ddlOverGroupCategory.SelectedValue));
+        int OverGroupCategorySelectedValue = 0; // fixing the error (Input string was not in a correct format.) by HA
+        if (!string.IsNullOrEmpty(ddlOverGroupCategory.SelectedValue ))
+        {
+            OverGroupCategorySelectedValue = Convert.ToInt32(ddlOverGroupCategory.SelectedValue);
+        }
+        Result rstOvergroup = CBO.GetItemsByOvergroupID(OverGroupCategorySelectedValue);
         if (Convert.ToBoolean(rstOvergroup.IsSuccessful))
         {
             HttpContext.Current.Session["Item_Detail"] = rstOvergroup.ResultSet.Tables[0];
@@ -1299,7 +1306,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             gvAttachmentDetail.ShowFooter = true;
             gvSpecialTerms.Enabled = true;
             txtQuotationID.Enabled = true;
-            lbtnRef.Visible = true;
+            //lbtnRef.Visible = true;
+            // HA added a button for supplier print
+            hideFieldsForSupplier();
             ddlRFQType.Enabled = true;
             txtAddMoreBranches.Enabled = true;
             btnRevision.Visible = true;
@@ -1518,8 +1527,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             MailBody[6] = Supplier;
             MailBody[7] = "Routed to: ";
             MailBody[8] = RoutedName;
+            
+            // Commented by HA (5-Sep-22) req from zuhair... this comment should not visible to supplier
             MailBody[9] = "Comment: ";
-            MailBody[10] = this.txtSendingReasonEdit.Text;
+            MailBody[10] = ""; //this.txtSendingReasonEdit.Text;
+            
             MailBody[11] = "Subject:";
             MailBody[12] = txtSubject.Text;
             MailBody[13] = "Send By: ";
@@ -1739,7 +1751,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                             {
                                 if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name == Request.QueryString["SentTo"])
                                 {
-                                    lbtnRef.Visible = true;
+                                    //lbtnRef.Visible = true;
+                                    // HA added a button for supplier print
+                                    hideFieldsForSupplier();
                                     RevisionType.Visible = false;
                                     fillData();
                                     LoadSignatories();
@@ -1781,7 +1795,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 {
                                     gvBPOItemDetail.Columns[10].Visible = false;
                                     gvBPOItemDetail.Columns[12].Visible = false;
-                                    lbtnRef.Visible = true;
+                                    //lbtnRef.Visible = true;
+                                    // HA added a button for supplier print
+                                    hideFieldsForSupplier();
                                     lblGrandTotal.Visible = false;
                                     bltotalprice.Visible = false;
                                     fillData();
@@ -1813,6 +1829,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 else if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name != Request.QueryString["SentTo"])
                                 {
                                     lbtnRef.Visible = false;
+                                    lbtnPrintSupplier.Visible = false;
                                     fillData();
                                     LoadSignatories();
 
@@ -1950,6 +1967,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name != Request.QueryString["SentTo"])
         {
             lbtnRef.Visible = false;
+            lbtnPrintSupplier.Visible = false;
             if (ddlPreparedBy.SelectedValue == User.Identity.Name)
             {
                 if (chkbx_OneTime.Checked)
@@ -4001,25 +4019,56 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         }
         else if (((Session["UserType"] == "S") && (Request.QueryString["SentTo"] == User.Identity.Name)))
         {
-            lbtnRef.Visible = true;
+            //lbtnRef.Visible = true;
+            // HA added a button for supplier print
+            hideFieldsForSupplier();
         }
 
         ScriptManager.RegisterStartupScript(this.Page, this.GetType(), (new Guid().ToString()), ("window.open(\'../Reports/MasterCataloguePrint.aspx?BPOID=" + (this.txtBPOID.Text.Trim() + "\')")), true);
     }
+    protected void lbtnPrintSupplier_Click(object sender, EventArgs e)
+    {
+        ScriptManager.RegisterStartupScript(this.Page, this.GetType(), (new Guid().ToString()), ("window.open(\'../Reports/MasterCataloguePrint.aspx?BPOID=" + (this.txtBPOID.Text.Trim() + "&forSP=1\')")), true);
+    }
 
     protected void rdbDateRevision_CheckedChanged(object sender, EventArgs e)
     {
-        EnableDisableDateRevision();
-        rdbDateRevision.Enabled = false;
-        rdbFullRevision.Enabled = false;
+        if (ddlPreparedBy.SelectedValue == User.Identity.Name)
+        {
+            EnableDisableDateRevision();
+            rdbDateRevision.Enabled = false;
+            rdbFullRevision.Enabled = false;
+        }
     }
     protected void rdbFullRevision_CheckedChanged(object sender, EventArgs e)
     {
-        EnableDisableFullRevision();
-        rdbDateRevision.Enabled = false;
-        rdbFullRevision.Enabled = false;
+        if (ddlPreparedBy.SelectedValue == User.Identity.Name)
+        {
+            EnableDisableFullRevision();
+            rdbDateRevision.Enabled = false;
+            rdbFullRevision.Enabled = false;
+        }
     }
+    // HA added a button for supplier print
+    protected void hideFieldsForSupplier()
+    {
+        if (Session["UserType"]!=null && (Session["UserType"].ToString() == "S") && (Request.QueryString["SentTo"] == User.Identity.Name))
+        {
+            lbtnPrintSupplier.Visible = true;
+            // hidding rfq type and competitive bidding for supplier
+            lblRFQType.Visible = false;
+            ddlRFQType.Visible = false;
+            rfvRFQType.Enabled = false;
 
+            lblCompetitiveBidding.Visible = false;
+            ddlCompetitiveBidding.Visible = false;
+            rfvCompetitiveBidding.Visible = false;
+        }
+        else
+        {
+            lbtnRef.Visible = true;
+        }
+    }
     #endregion
 
     #region Popup

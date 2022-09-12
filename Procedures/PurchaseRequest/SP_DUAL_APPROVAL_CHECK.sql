@@ -651,6 +651,159 @@ select @Sent_TO   =  Sent_To
 
 END
 
+IF @Type = 'SP'
+
+BEGIN
+
+	SELECT @Sent_TO   =  Sent_To
+	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
+	WHERE System_Activity_ID = (
+								SELECT MAX(System_Activity_ID)
+								FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
+								WHERE 1=1
+								AND Transaction_ID = (SELECT Supplier_ID FROM setup_supplier_master WHERE Transaction_ID = @Transaction_ID)
+								AND Form_ID = 25
+							   )
+
+	IF @Sent_TO = @Employee_ID
+	BEGIN
+		SELECT 1 AS VAL
+		RETURN
+	END
+
+	ELSE
+	BEGIN
+		SELECT 0 AS VAL
+		RETURN
+	END
+
+	IF @Approval_Sequence = 1
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM setup_supplier_master 
+						WHERE 1=1
+						AND (Approved1_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
+
+	IF @Approval_Sequence = 2
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM setup_supplier_master 
+						WHERE 1=1
+						AND (Approved2_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
+
+	IF @Approval_Sequence = 3
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM setup_supplier_master 
+						WHERE 1=1
+						AND (Approved3_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
+
+	IF @Approval_Sequence = 4
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM setup_supplier_master 
+						WHERE 1=1
+						AND (Approved4_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
+
+	IF @Approval_Sequence = 5
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM setup_supplier_master 
+						WHERE 1=1
+						AND (Approved5_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
+
+	IF @Approval_Sequence = 6
+	BEGIN
+			
+		IF EXISTS (		
+						SELECT Transaction_ID 
+						FROM setup_supplier_master 
+						WHERE 1=1
+						AND (Approved6_By IS NULL)
+						AND Transaction_ID = @Transaction_ID
+					)
+		BEGIN
+			SELECT 1 AS VAL
+		END
+
+		ELSE
+		BEGIN
+			SELECT 0 AS VAL
+		END
+			
+	END
+
+END
 
 IF @Type = 'MC'
 

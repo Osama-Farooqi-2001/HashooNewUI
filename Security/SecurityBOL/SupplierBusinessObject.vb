@@ -1507,6 +1507,10 @@ Public Class SupplierBusinessObject
         Return supplierDO.CheckValidations(NTRNo, CNICNo, OperationMode, SupplierID)
     End Function
 
+    Public Function DualApprovalCheck(ByVal Transaction_ID As String, ByVal ApprovalSequence As Integer, ByVal Branch_ID As Integer, ByVal Employee_ID As Integer) As Result
+        Return supplierDO.DualApprovalCheck(Transaction_ID, ApprovalSequence, Branch_ID, Employee_ID)
+    End Function
+
     Public Function GetApprovalSequenceAftertheApproval(ByVal Property_Id As Integer, ByVal User_Id As String, ByVal ApprovalSequence As Integer) As Result
         Return supplierDO.GetApprovalSequenceAftertheApproval(Property_Id, User_Id, ApprovalSequence)
     End Function
@@ -1694,6 +1698,19 @@ Public Class SupplierBusinessObject
             ex.ToString()
         End Try
     End Function
+
+    Public Function getSupplierUserId(ByVal _SupplierUserId As String) As Result
+        Dim tempDataTable As New Result
+        Try
+            tempDataTable = supplierDO.getSupplierUserId(_SupplierUserId)
+
+            Return tempDataTable
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
     Public Function GetBranchID(ByVal _BranchName As String) As DataTable
         Dim tempDataTable As New DataTable
         Try

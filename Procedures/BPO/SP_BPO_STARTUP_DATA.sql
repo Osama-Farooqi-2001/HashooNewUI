@@ -41,6 +41,7 @@ BEGIN
 		AND SSM.IsActive = 1
 		AND SSM.User_ID IS NOT NULL
 		AND (SSM.COA_ID IS NOT NULL OR SSM.COA_ID <> '')
+		AND SSM.IsSupplierApproved = 1
 		ORDER BY 2
 
 		IF @Branch_ID = 1

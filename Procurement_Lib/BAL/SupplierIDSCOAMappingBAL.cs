@@ -28,6 +28,11 @@ namespace Procurement_Lib.BAL
             return PRDAL.GetGridSupplierRootData(Supplier_ID);
         }
 
+        public Result GetExistingCOACode(int Supplier_ID, string supplier_coa_code)
+        {
+            return PRDAL.GetExistingCOACode(Supplier_ID, supplier_coa_code);
+        }
+
         public Result InsertSupplierTableData(int supplier_id, string supplier_coa_code, string Prepared_By_ID)
         {
             return PRDAL.InsertSupplierTableData(supplier_id, supplier_coa_code, Prepared_By_ID);

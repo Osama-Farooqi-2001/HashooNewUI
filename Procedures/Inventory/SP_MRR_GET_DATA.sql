@@ -32,7 +32,7 @@ DECLARE @StoreID int ,
 
 	SELECT 
 		  Issue_Request_ID,
-		  Transaction_ID,
+		  mm.Transaction_ID,
 		  (
 			SELECT Branch_Name 
 			FROM SETUP_BRANCH_MASTER 
@@ -81,13 +81,13 @@ DECLARE @StoreID int ,
 			WHERE User_ID = Approved_By 
 		  ) AS Approved_Name,
 		  Approved_Date,
-		  Approved2_By,
+		  mm.Approved2_By,
 		  (
 			SELECT (First_Name + ' ' + ISNULL(NULLIF (Middle_Name, '') + ' ', '') + '' + Last_Name) 
 			FROM SETUP_EMPLOYEE_PERSONAL_MASTER
-			WHERE User_ID = Approved2_By 
+			WHERE User_ID = mm.Approved2_By 
 		  ) AS Approved2_Name,
-		  Approved2_Date
+		  mm.Approved2_Date
 		  ,Designation_Approval_1 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
 									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
 									ON stm.F_Code = ssm.F_Code
@@ -99,7 +99,7 @@ DECLARE @StoreID int ,
 	      ,Designation_Approval_3 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
 									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
 									ON stm.F_Code = ssm.F_Code
-									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = Approved2_By )
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = mm.Approved2_By )
 		  ,Is_LastApproval
 		  ,Is_Closed
 		  ,'' AS Req_Department_Name

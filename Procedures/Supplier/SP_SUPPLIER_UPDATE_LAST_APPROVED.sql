@@ -37,6 +37,8 @@ BEGIN --1
 		UPDATE setup_supplier_master
 		SET Is_Last_Approval = 1
 		,	Last_Approved_Date = GETDATE()
+		,	IsSupplierApproved = 1
+		,	IsSupplierApprovedDate = GETDATE()
 		WHERE 1=1
 		AND Supplier_ID = @p_SupplierID
 
