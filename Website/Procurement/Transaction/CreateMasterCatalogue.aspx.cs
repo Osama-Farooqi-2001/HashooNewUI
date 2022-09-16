@@ -1124,6 +1124,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         fupBulkUpload.Visible = false;
                         bpopopup.Hide();
                         Panl1.Visible = false;
+                        if (rdbDateRevision.Checked == true)
+                        {
+                            imgEffectiveDate.Visible = false;    
+                        }                        
                         txtBranch.Enabled = false;
                     }
                     else
@@ -1332,8 +1336,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         Result rstValidateRevision = CBO.GetRevisionValidations(txtBPOID.Text.Trim(), User.Identity.Name);
         if ((bool)rstValidateRevision.IsSuccessful)
         {
-            gvAttachmentDetail.Columns[0].Visible = false;
-            gvAttachmentDetail.FooterRow.Visible = false;
+            //gvAttachmentDetail.Columns[0].Visible = false;
+            //gvAttachmentDetail.FooterRow.Visible = false;
             gvBPOItemDetail.Columns[0].Visible = false;
             gvBPOItemDetail.Columns[1].Visible = false;
             gvBPOItemDetail.FooterRow.Visible = false;
@@ -1343,7 +1347,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             txtDeliveryTerms.Enabled = false;
             ddlCompetitiveBidding.Enabled = false;
             imgValidityDate.Visible = true;
-            imgEffectiveDate.Visible = true;
+            //imgEffectiveDate.Visible = true;
             imgRfqDate.Visible = false;
             txtSubject.Enabled = false;
             btnAddItemArticle.Visible = false;
@@ -1357,8 +1361,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             txtExpiryAlert.Enabled = false;
             Panl1.Visible = false;
             gvBPOItemDetail.ShowFooter = false;
-            gvAttachmentDetail.ShowFooter = false;
-            gvAttachmentDetail.Columns[0].Visible = false;
+            //gvAttachmentDetail.ShowFooter = false;
+            //gvAttachmentDetail.Columns[0].Visible = false;
             gvSpecialTerms.Enabled = false;
             txtQuotationID.Enabled = false;
             ddlRFQType.Enabled = false;
@@ -1909,8 +1913,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                                         gvBPOItemDetail.FooterRow.Visible = false;
                                                         gvSpecialTerms.ShowFooter = false;
                                                         gvSpecialTerms.Enabled = false;
-                                                        gvAttachmentDetail.Columns[0].Visible = false;
-                                                        gvAttachmentDetail.ShowFooter = false;
+                                                        //gvAttachmentDetail.Columns[0].Visible = false;
+                                                        //gvAttachmentDetail.ShowFooter = false;
                                                         imgEffectiveDate.Visible = false;
                                                         imgValidityDate.Visible = false;
                                                         imgRfqDate.Visible = false;

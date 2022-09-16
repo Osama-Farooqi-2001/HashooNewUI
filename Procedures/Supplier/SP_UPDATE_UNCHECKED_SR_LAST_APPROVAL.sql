@@ -26,7 +26,7 @@ _________    ___________    _______		_____________________________________
 CREATE PROCEDURE [dbo].[SP_UPDATE_UNCHECKED_SR_LAST_APPROVAL]
 (
 
-  @p_SR_ID             INT
+  @p_SupplierID             INT
   
 )
  
@@ -62,6 +62,6 @@ AS
 	 ,		IsApproved_6 = NULL
 			
 			WHERE 1=1
-			AND Supplier_ID = @p_SR_ID
+			AND Supplier_ID = @p_SupplierID
 
    END --1

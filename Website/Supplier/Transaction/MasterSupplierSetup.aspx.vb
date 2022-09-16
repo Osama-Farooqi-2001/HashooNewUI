@@ -1428,7 +1428,7 @@ Partial Class MasterSupplierSetup
             _objData = New SupplierBusinessObject
 
             If Not Page.IsPostBack Then
-                'btnFind_Click(btnFind, Nothing)
+
                 Session("UserName") = User.Identity.Name
                 ViewState("str") = ""
 
@@ -4386,6 +4386,5 @@ Partial Class MasterSupplierSetup
     End Sub
 
 #End Region
-
 
 End Class

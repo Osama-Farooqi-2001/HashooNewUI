@@ -82,7 +82,7 @@ AS
 			AND EPM.IsActive = 1
 
 			SELECT
-			SSM.Supplier_Name,SSM.Email +';'+ ISNULL(SSM.Secondary_Email,''), '' AS CC, SBM.Branch_Name
+			SSM.Supplier_Name,CASE WHEN SSM.Secondary_Email IS NULL OR SSM.Secondary_Email = '' THEN SSM.Email ELSE SSM.Email +';'+ ISNULL(SSM.Secondary_Email,'') END AS Email, '' AS CC, SBM.Branch_Name
 			FROM BLANKET_PURCHASE_ORDER_MASTER BPOM
 			INNER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = BPOM.Branch_ID
 			INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = BPOM.Supplier_ID
@@ -113,7 +113,7 @@ AS
 			AND EPM.IsActive = 1
 
 			SELECT
-			SSM.Supplier_Name,SSM.Email +';'+ ISNULL(SSM.Secondary_Email,''), '' AS CC, SBM.Branch_Name
+			SSM.Supplier_Name,CASE WHEN SSM.Secondary_Email IS NULL OR SSM.Secondary_Email = '' THEN SSM.Email ELSE SSM.Email +';'+ ISNULL(SSM.Secondary_Email,'') END AS Email, '' AS CC, SBM.Branch_Name
 			FROM BLANKET_PURCHASE_ORDER_MASTER BPOM
 			INNER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = BPOM.Branch_ID
 			INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = BPOM.Supplier_ID
