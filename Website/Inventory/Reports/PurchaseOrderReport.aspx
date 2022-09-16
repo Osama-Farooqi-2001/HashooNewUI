@@ -260,11 +260,6 @@
                 </tr>
 
                 <tr>
-                    <td class="tdRight"></td>
-                    <td class="tdLeft">
-                        <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" /></td>
-                </tr>
-                <tr>
                     <td class="tdRight">Pending Action
                     </td>
                     <td class="tdLeft">
@@ -291,7 +286,7 @@
                                         </asp:DropDownList>
                                     </td>
                                 </tr>
-                                <tr>
+                <tr>
 
                                     <td class="tdRight">Competitive Bidding
                                     </td>
@@ -326,6 +321,11 @@
                                         </asp:CalendarExtender>
                                     </td>
                                 </tr>
+                <tr>
+                    <td class="tdRight"></td>
+                    <td class="tdLeft">
+                        <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" /></td>
+                </tr>
                 <%--<tr>
                     <td colspan="8">
                         <ajaxToolkit:CollapsiblePanelExtender ID="cpeSignatories" runat="server" CollapseControlID="pnlCollapsible_signatories"
