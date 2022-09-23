@@ -566,9 +566,6 @@ Partial Class AdministrativeMaterialRequest
                         Me.ddlPRType.DataBind()
                         ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
 
-                        'hussain ali : code for generating cer type dd
-                        PopulateCERTypeDD()
-
                         Dim rnd As New Random()
                         Me.txtTransactionID.Text = "newAMR" + rnd.Next(1000, 99999999).ToString()
                         Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
@@ -618,9 +615,6 @@ Partial Class AdministrativeMaterialRequest
                     Me.ddlPRType.DataTextField = "AMR_Type_Name"
                     Me.ddlPRType.DataBind()
 
-                    'hussain ali : code for generating cer type dd
-                    PopulateCERTypeDD()
-
                     Me.LoadAMRData(rst.ResultSet)
 
                     If Not ViewState("isForwardOnly") = 1 Then
@@ -644,6 +638,7 @@ Partial Class AdministrativeMaterialRequest
                         mpClone.Hide()
                         btnGeneratePO.Visible = False
                         btnSaveasDraft.Visible = False
+                        ddlCERType.Enabled = False
                     Else
                         lblAddItem.Visible = False
                         txtItemSearch.Visible = False
@@ -653,6 +648,7 @@ Partial Class AdministrativeMaterialRequest
                         mp1.Hide()
                         Panl1.Visible = False
                         PanelPRClone.Visible = False
+                        ddlCERType.Enabled = False
                         mpClone.Hide()
 
                         ''Updated By Zuhair 23-11-2020, Bug Fixed: User Select Perishable Item and Major Group Selected and Items of Same Major Group Will Appear
@@ -682,6 +678,11 @@ Partial Class AdministrativeMaterialRequest
                     mp1.Hide()
                     mpClone.Hide()
                     AddItems.Visible = False
+                    If ddlCERType.SelectedIndex = 0 Then
+                        ddlCERType.Enabled = True
+                        rfvddlCERType.Enabled = True
+                    End If
+
                     Panl1.Visible = False
                     PanelPRClone.Visible = False
 
@@ -890,7 +891,7 @@ Partial Class AdministrativeMaterialRequest
             End If
             Me.txtTransactionID.Text = ds.Tables(0).Rows(0)("Transaction_ID")
             Me.txtTransactionDate.Text = Format(ds.Tables(0).Rows(0)("Transaction_Date"), "dd/MM/yyyy")
-
+            Me.ddlPRType.SelectedValue = ds.Tables(0).Rows(0)("AMR_Type_ID")
             ddlExpenseType.SelectedValue = ds.Tables(0).Rows(0)("Expenditure_Type_ID")
 
             'commented on 22-Sep-22
@@ -898,11 +899,13 @@ Partial Class AdministrativeMaterialRequest
 
             'hussain code for cer type 22-Sep-22
             'for CER type selected val
-            Dim cerType As Integer = 0
-            If ds.Tables(0).Columns.Contains("CER_Type_Id") Then
-                cerType = ds.Tables(0).Rows(0)("CER_Type_Id")
+
+            If ddlPRType.SelectedValue = AMRTypeMaster.CER Then
+                'hussain ali : code for generating cer type dd
+                PopulateCERTypeDD()
+                GetCERType(ds.Tables(0).Rows(0)("CER_Type_Id"))
             End If
-            GetCERType(cerType)
+
             'end CER type code
 
             Me.txtTotalValue.Text = ds.Tables(0).Rows(0)("Total_Price")
@@ -912,7 +915,7 @@ Partial Class AdministrativeMaterialRequest
             Me.ShowGrandTotal.Visible = False
             ShowGrandTotal.Text = String.Format("{0:#,##0.##}", ds.Tables(0).Rows(0)("Total_Price"))
             Me.SecondLevelCategory.SelectedValue = ds.Tables(0).Rows(0)("Category_Id")
-            Me.ddlPRType.SelectedValue = ds.Tables(0).Rows(0)("AMR_Type_ID")
+
             Me.IsthislastApproval.Checked = ds.Tables(0).Rows(0)("Is_last_Approval")
             Me.hdnDepartmentCode.Value = ds.Tables(0).Rows(0)("Department_ID")
             Me.txtDepartment.Text = ds.Tables(0).Rows(0)("Name")
@@ -1154,7 +1157,7 @@ Partial Class AdministrativeMaterialRequest
             ViewState("Item_ID") = ds.Tables(1).Rows(0)("Item_ID").ToString()
             Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = ds.Tables(1)
             rst = Me.AMRBO.LoadItemCostEstimationDetail(ViewState("AMRID"), lblPropertyID.Text, hdnDepartmentCode.Value)
-            If ds.Tables(1).Rows.Count = 1 and rst.ResultSet.Tables(0).Rows.Count >0 Then
+            If ds.Tables(1).Rows.Count = 1 And rst.ResultSet.Tables(0).Rows.Count > 0 Then
 
                 Me.gvItemDetail.ShowFooter = True
                 gvItemDetail.DataSource = rst.ResultSet.Tables(0)
@@ -1673,6 +1676,7 @@ Partial Class AdministrativeMaterialRequest
         Dim cerType As Integer
         cerType = 0
         Try
+           
             If Request.QueryString("OperationMode") = "Add" Then
                 Me.SetMasterValidatorsEnableStatus(True)
                 If (chkbx_IsPerishable.Checked = True) Then
@@ -1680,6 +1684,7 @@ Partial Class AdministrativeMaterialRequest
                 End If
                 btnSubmit.Enabled = False
                 btnSaveasDraft.Enabled = False
+
                 Page.Validate("AddItem")
                 If Page.IsValid = True Then
 
@@ -1795,6 +1800,14 @@ Partial Class AdministrativeMaterialRequest
             End If
 
             If Request.QueryString("OperationMode") = "Edit" Then
+
+                If ddlPRType.SelectedValue = AMRTypeMaster.CER Then
+                    If ddlCERType.SelectedIndex = 0 Then
+                        rfvddlCERType.Enabled = True
+                        lblerror.Text = "CER Type is required."
+                        Return
+                    End If
+                End If
 
                 Me.SetMasterValidatorsEnableStatus(True)
                 If Page.IsValid = True Then
@@ -1933,7 +1946,7 @@ Partial Class AdministrativeMaterialRequest
                             Next
                         End If
 
-                        rstVersion = Me.AMRBO.UpdateRecordVersion(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, RoutingReason, lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Me.txtTotalValue.Text, AMRBO.ApprovalSequence, Me.IsthislastApproval.Checked, Activity_Type_ID, txtComment.Text)
+                        rstVersion = Me.AMRBO.UpdateRecordVersion(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, RoutingReason, lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Me.txtTotalValue.Text, AMRBO.ApprovalSequence, Me.IsthislastApproval.Checked, Activity_Type_ID, txtComment.Text, ddlCERType.SelectedValue)
 
                         If rstVersion.IsSuccessful Then '' PR Update Creator
                             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", ApprovalActionTxt, False)
@@ -3567,12 +3580,7 @@ Partial Class AdministrativeMaterialRequest
 
                 End If
             End If
-            'for cer type (HA)
-            If rst.ResultSet.Tables(1).Columns.Contains("CER_Type_Id") Then
-                If rst.ResultSet.Tables(1).Rows(0)("CER_Type_Id") <> 0 Then
-                    ddlCERType.SelectedValue = rst.ResultSet.Tables(1).Rows(0)("CER_Type_Id")
-                End If
-            End If
+           
 
             If rst.ResultSet.Tables(0).Rows(0)("Is_Catalog") = "Yes" Then
                 rdbListedItems.Checked = True
@@ -3606,6 +3614,15 @@ Partial Class AdministrativeMaterialRequest
                 LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
                 ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
                 'hussain code for cer type Aug-22
+
+                'for cer type (HA)
+                If rst.ResultSet.Tables(1).Columns.Contains("CER_Type_Id") Then
+                    If rst.ResultSet.Tables(1).Rows(0)("CER_Type_Id") <> 0 Then
+                        ddlCERType.SelectedValue = rst.ResultSet.Tables(1).Rows(0)("CER_Type_Id")
+
+                    End If
+                End If
+
                 GetCERType()
 
                 Dim rst2 As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
@@ -3941,6 +3958,7 @@ Partial Class AdministrativeMaterialRequest
 
     End Sub
     Protected Sub ddlPRType_SelectedIndexChanged(sender As Object, e As EventArgs)
+
         If (ddlPRType.SelectedItem.Text = "Market List") Then
             lblPerishable.Visible = True
             chkbx_IsPerishable.Visible = True
@@ -3978,6 +3996,7 @@ Partial Class AdministrativeMaterialRequest
         End If
     End Sub
     Sub getNonMarketListItems()
+
         lblPerishable.Visible = False
         chkbx_IsPerishable.Visible = False
         chkbx_IsPerishable.Checked = False
@@ -3993,10 +4012,11 @@ Partial Class AdministrativeMaterialRequest
         Dim CategoryCode As Result
         CategoryCode = AMRBO.GetItemSearchCatNonCat(rdbListedItems.Checked, User.Identity.Name, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
         HttpContext.Current.Session("Items") = CategoryCode.ResultSet.Tables(0)
+
     End Sub
 
     Protected Sub ddlExpenseType_SelectedIndexChanged(sender As Object, e As EventArgs)
-       ExpenseType()
+        ExpenseType()
     End Sub
     Private Sub ExpenseType()
         unsetAlreadyAddedItems()
@@ -4009,10 +4029,19 @@ Partial Class AdministrativeMaterialRequest
             ddlPRType.Enabled = False
             ddlPRType.SelectedValue = 8
 
+            'hussain ali : code for generating cer type dd
+            PopulateCERTypeDD()
+            GetCERType() 'hussain code for cer type Aug-22
+
         Else
             MaterialRequiredDate()
+            ''Below Condition is to Hide if Expense Type is Opex While Adding an Item (By Zuhair)
+            PopulateCERTypeDD()
+            ddlCERType.Visible = False
+            ddlCERType.SelectedIndex = 0
+            rfvddlCERType.Enabled = False
         End If
-        GetCERType() 'hussain code for cer type Aug-22
+
         'fixing for additional bug if market list is selected first then it should be reverted to non market list (HA)
         If lblPerishable.Visible And ddlPRType.SelectedValue <> "10" Then
             getNonMarketListItems()
