@@ -577,6 +577,24 @@ Partial Class PurchaseOrder
 
     End Function
 
+    Private Sub showHidePaymentTermsText()
+        Dim ddlPaymentTermsSelectedVal As String = ddlPaymentTerms.SelectedValue
+        If ddlPaymentTermsSelectedVal = "2" Or ddlPaymentTermsSelectedVal = "13" Then ' if type is "Other" / "Advance"
+            txtPaymentTerms.Visible = True
+        Else
+            txtPaymentTerms.Visible = False
+            txtPaymentTerms.Text = ""
+        End If
+
+        ' Enable / Disable based on dd
+        If ddlPaymentTerms.Enabled Then
+            txtPaymentTerms.Enabled = True
+        Else
+            txtPaymentTerms.Enabled = False
+        End If
+
+    End Sub
+
 #End Region
 
 #Region "Events"
@@ -701,8 +719,6 @@ Partial Class PurchaseOrder
                 ' HA added a button for supplier print
                 hideFieldsForSupplier()
 
-
-
                 _TransactionID = Request.QueryString("POTransactionID")
 
                 If _TransactionID <> Nothing Then
@@ -785,7 +801,6 @@ Partial Class PurchaseOrder
             End If
         End If
     End Sub
-
     Public Function CreateAMRAttachmentDetailTable() As DataTable
 
         Dim dt As New DataTable
@@ -800,7 +815,6 @@ Partial Class PurchaseOrder
 
 
     End Function
-
     Public Function CreatePOClosureAttachmentDetailTable() As DataTable
 
         Dim dt As New DataTable
@@ -813,7 +827,6 @@ Partial Class PurchaseOrder
         Return dt
 
     End Function
-
     Public Function CreatePoTermDetailTable() As DataTable
 
         Dim dt As New DataTable
@@ -1729,8 +1742,6 @@ Partial Class PurchaseOrder
 
                 Me.SetMasterValidatorsEnableStatus(True)
                 Page.Validate()
-
-
 
                 If Page.IsValid = True Then
 
@@ -2686,7 +2697,6 @@ Partial Class PurchaseOrder
             'hussain code for cer type Aug-22
             ' for CER type
             GetCERType(cerType)
-
         End If
     End Sub
     Protected Sub fillGVItemDetail(ByVal dt As DataTable)
@@ -4178,6 +4188,9 @@ Partial Class PurchaseOrder
         End If
     End Sub
 
+    Protected Sub ddlPaymentTerms_SelectedIndexChanged(sender As Object, e As EventArgs)
+        showHidePaymentTermsText()
+    End Sub
 #End Region
 
 #Region "PR Work Flow Approval Settings"
@@ -4769,28 +4782,5 @@ Partial Class PurchaseOrder
     End Function
 
 #End Region
-
-
-    Protected Sub ddlPaymentTerms_SelectedIndexChanged(sender As Object, e As EventArgs)
-        showHidePaymentTermsText()
-    End Sub
-
-    Private Sub showHidePaymentTermsText()
-        Dim ddlPaymentTermsSelectedVal As String = ddlPaymentTerms.SelectedValue
-        If ddlPaymentTermsSelectedVal = "2" Or ddlPaymentTermsSelectedVal = "13" Then ' if type is "Other" / "Advance"
-            txtPaymentTerms.Visible = True
-        Else
-            txtPaymentTerms.Visible = False
-            txtPaymentTerms.Text = ""
-        End If
-
-        ' Enable / Disable based on dd
-        If ddlPaymentTerms.Enabled Then
-            txtPaymentTerms.Enabled = True
-        Else
-            txtPaymentTerms.Enabled = False
-        End If
-
-    End Sub
 
 End Class

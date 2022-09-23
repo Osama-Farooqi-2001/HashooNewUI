@@ -33,6 +33,29 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             ViewState["UserRights"] = value;
         }
     }
+
+    private void showHideCerType()
+    {
+        if (ddlExpenditure.SelectedValue == "1" && ddlPRType.SelectedValue == "8")
+        {
+            ddlCERType.Enabled = true;
+        }
+        else
+        {
+            ddlCERType.SelectedValue = "";
+            ddlCERType.Enabled = false;
+        }
+    }
+    private void PopulateCERTypeDD()
+    {
+        Result rst2 = CBO.GetCerType();
+        this.ddlCERType.DataSource = rst2.ResultSet.Tables[0];
+        this.ddlCERType.DataValueField = "AMR_SUB_Type_ID";
+        this.ddlCERType.DataTextField = "AMR_SUB_Type_Name";
+        this.ddlCERType.DataBind();
+        ddlCERType.Items.Insert(0, new ListItem("All", ""));
+    }
+
     private void LoadStartUpData()
     {
         Result rst = CBO.GetStartUpPOReportData(Convert.ToInt32(AppUtility.GetEmployeeID));
@@ -74,7 +97,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         ddlPRType.Items.Insert(0, new ListItem("All", "-1"));
 
         PopulateCERTypeDD();
-        
+
         HttpContext.Current.Session["Supplier"] = rst.ResultSet.Tables[6];
         HttpContext.Current.Session["LastSentTo"] = rst.ResultSet.Tables[7];
         HttpContext.Current.Session["OverGroupCategory"] = rst.ResultSet.Tables[9];
@@ -124,7 +147,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
     {
         try
         {
-            string sDate, eDate,rDate,dDate = string.Empty;
+            string sDate, eDate, rDate, dDate = string.Empty;
             int showItems = 0;
 
             if (txtPreparedBy.Text == "")
@@ -155,7 +178,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
                     ViewState["Items"] = (ViewState["Items"] + string.Concat(",", hdnItems.Value));
                 }
             }
-      
+
             if (txtSentTo.Text == "")
             {
                 hdnSentTo.Value = "";
@@ -256,7 +279,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             {
                 cerType = Convert.ToInt32(ddlCERType.SelectedValue);
             }
-            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value,cerType,txtImportRefNo.Text,rDate,ddlDeliveryTerms.SelectedValue,dDate,ddlRFQType.SelectedValue,ddlCompetitiveBidding.SelectedValue,ddlPaymentTerms.SelectedValue);
+            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -435,6 +458,12 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
 
             LoadStartUpData();
         }
+    }
+
+    //hussain code for cer type Aug-22
+    protected void ddlPRType_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        showHideCerType();
     }
 
     protected void cblPrepared_TextChanged(object sender, EventArgs e)
@@ -964,30 +993,6 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
     }
 
     #endregion
-    //hussain code for cer type Aug-22
-    protected void ddlPRType_SelectedIndexChanged(object sender, EventArgs e)
-    {
-        showHideCerType();
-    }
-    private void showHideCerType()
-    {
-        if (ddlExpenditure.SelectedValue == "1" && ddlPRType.SelectedValue == "8")
-        {
-            ddlCERType.Enabled = true;
-        }
-        else
-        {
-            ddlCERType.SelectedValue = "";
-            ddlCERType.Enabled = false;
-        }
-    }
-    private void PopulateCERTypeDD()
-    {
-        Result rst2 = CBO.GetCerType();
-        this.ddlCERType.DataSource = rst2.ResultSet.Tables[0];
-        this.ddlCERType.DataValueField = "AMR_SUB_Type_ID";
-        this.ddlCERType.DataTextField = "AMR_SUB_Type_Name";
-        this.ddlCERType.DataBind();
-        ddlCERType.Items.Insert(0, new ListItem("All", ""));
-    }
+
+
 }

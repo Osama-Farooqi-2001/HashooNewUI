@@ -39,6 +39,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     private BPO_BAL CBO;
     ReportDocument rptDocument = new ReportDocument();
     string Routing = string.Empty;
+    string ExpiryDate = string.Empty;
     int RoutingReason;
     int Activity_Type_ID;
     int Sent_To = 0;
@@ -597,10 +598,19 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 chkbx_OneTime.Enabled = false;
                 btnCancel.Text = "Cancel";
 
+                if (ExpiryDate == string.Empty)
+                {
+                    ValidityTextBox.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Validity_Date"]);
+                }
+                else
+                {
+                    ValidityTextBox.Text = ExpiryDate;
+                }
+                
                 chkbx_Is_LastApproval.Checked = Convert.ToBoolean(rst.ResultSet.Tables[0].Rows[0]["Is_Last_Approved"]);
                 txtBPOID.Text = rst.ResultSet.Tables[0].Rows[0]["Transaction_ID"].ToString();
                 EffectiveDate.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Effective_Date"]);
-                ValidityTextBox.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Validity_Date"]);
+                //ValidityTextBox.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Validity_Date"]);
                 txtRfqDate.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["RFQ_Date"]);
                 lbtCountofItems.Text = rst.ResultSet.Tables[1].Rows[0]["ItemsCount"].ToString();
 
@@ -1346,7 +1356,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             ddlDeliveryTerms.Enabled = false;
             txtDeliveryTerms.Enabled = false;
             ddlCompetitiveBidding.Enabled = false;
-            imgValidityDate.Visible = true;
+            imgValidityDate.Visible = true;            
             //imgEffectiveDate.Visible = true;
             imgRfqDate.Visible = false;
             txtSubject.Enabled = false;
@@ -2001,7 +2011,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         if ((chkIsActive.Checked != false))
                         {
                             btnCancelBPO.Visible = true;
-
+                            if (!string.IsNullOrEmpty(ExpiryDate))
+                            {
+                                ValidityTextBox.Text = ExpiryDate;
+                            }
+                            
                             chkbx_OneTime.Enabled = false;
                             gvBPOItemDetail.Columns[1].Visible = false;
                             gvBPOItemDetail.ShowFooter = false;
@@ -4053,6 +4067,12 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             rdbFullRevision.Enabled = false;
         }
     }
+
+    protected void ValidityTextBox_TextChanged(object sender, EventArgs e)
+    {
+        ExpiryDate = ValidityTextBox.Text;
+    }
+
     // HA added a button for supplier print
     protected void hideFieldsForSupplier()
     {

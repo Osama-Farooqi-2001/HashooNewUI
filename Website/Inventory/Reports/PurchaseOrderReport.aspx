@@ -267,60 +267,60 @@
                         </asp:DropDownList>
                     </td>
                     <%--term filters from here--%>
-                                    <td class="tdRight">RFQ No
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:TextBox ID="txtImportRefNo" runat="server"></asp:TextBox>
-                                    </td>
-                                    <td class="tdRight">RFQ Type
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:DropDownList ID="ddlRFQType" runat="server">
-                                        </asp:DropDownList>
-                                    </td>
+                    <td class="tdRight">RFQ No
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtImportRefNo" runat="server"></asp:TextBox>
+                    </td>
+                    <td class="tdRight">RFQ Type
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlRFQType" runat="server">
+                        </asp:DropDownList>
+                    </td>
 
-                                    <td class="tdRight">Delivery Term
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:DropDownList ID="ddlDeliveryTerms" runat="server">
-                                        </asp:DropDownList>
-                                    </td>
-                                </tr>
+                    <td class="tdRight">Delivery Terms
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlDeliveryTerms" runat="server">
+                        </asp:DropDownList>
+                    </td>
+                </tr>
                 <tr>
 
-                                    <td class="tdRight">Competitive Bidding
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:DropDownList ID="ddlCompetitiveBidding" runat="server">
-                                        </asp:DropDownList>
-                                    </td>
+                    <td class="tdRight">Competitive Bidding
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlCompetitiveBidding" runat="server">
+                        </asp:DropDownList>
+                    </td>
 
-                                    <td class="tdRight">Payment terms
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:DropDownList ID="ddlPaymentTerms" runat="server">
-                                        </asp:DropDownList>
-                                    </td>
-                                    <td class="tdRight">Delivery Date
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:TextBox ID="txtDeliveryDate" runat="server" SkinID="small-textbox" />
-                                        <asp:Image ID="imgtxtDeliveryDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
-                                        <asp:CalendarExtender ID="txtDeliveryDate_CalendarExtender" Format="dd/MM/yyyy"
-                                            runat="server" Enabled="True" TargetControlID="txtDeliveryDate" PopupButtonID="imgtxtDeliveryDate">
-                                        </asp:CalendarExtender>
-                                    </td>
+                    <td class="tdRight">Payment Terms
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlPaymentTerms" runat="server">
+                        </asp:DropDownList>
+                    </td>
+                    <td class="tdRight">Delivery Date
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtDeliveryDate" runat="server" SkinID="small-textbox" />
+                        <asp:Image ID="imgtxtDeliveryDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                        <asp:CalendarExtender ID="txtDeliveryDate_CalendarExtender" Format="dd/MM/yyyy"
+                            runat="server" Enabled="True" TargetControlID="txtDeliveryDate" PopupButtonID="imgtxtDeliveryDate">
+                        </asp:CalendarExtender>
+                    </td>
 
-                                    <td class="tdRight">RFQ Date
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:TextBox ID="txtRFQDate" runat="server" SkinID="small-textbox" />
-                                        <asp:Image ID="imgRFQDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
-                                        <asp:CalendarExtender ID="txtRFQDate_CalendarExtender1" Format="dd/MM/yyyy"
-                                            runat="server" Enabled="True" TargetControlID="txtRFQDate" PopupButtonID="imgRFQDate">
-                                        </asp:CalendarExtender>
-                                    </td>
-                                </tr>
+                    <td class="tdRight">RFQ Date
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtRFQDate" runat="server" SkinID="small-textbox" />
+                        <asp:Image ID="imgRFQDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                        <asp:CalendarExtender ID="txtRFQDate_CalendarExtender1" Format="dd/MM/yyyy"
+                            runat="server" Enabled="True" TargetControlID="txtRFQDate" PopupButtonID="imgRFQDate">
+                        </asp:CalendarExtender>
+                    </td>
+                </tr>
                 <tr>
                     <td class="tdRight"></td>
                     <td class="tdLeft">
@@ -704,7 +704,7 @@
     function cancelClick() {
         $find('modalbehavior').hide();
     }
-        //HA fixing the panel issue manually
+    //HA fixing the panel issue manually
     //$(document).on('click', '.collapsible-header', function () {
     //    showpnlSignatoriesPanel();
     //});
