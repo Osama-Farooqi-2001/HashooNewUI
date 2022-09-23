@@ -415,7 +415,18 @@ public class EmailFormating
             mailMessage.Subject = subject;
             mailMessage.Body = body;
             mailMessage.IsBodyHtml = true;
-            mailMessage.To.Add(new MailAddress(ToEmail));
+
+            if (!String.IsNullOrEmpty(ToEmail))
+            {
+                string[] CCId = ToEmail.Split(';');
+
+                foreach (string CCEmail in CCId)
+                {
+                    mailMessage.To.Add(new MailAddress(CCEmail)); //Adding Multiple To email Id
+                }
+            }
+
+            //mailMessage.To.Add(new MailAddress(ToEmail));
 
             if (!String.IsNullOrEmpty(CcEmail))
             {
@@ -487,7 +498,6 @@ public class EmailFormating
             smtp.Send(mailMessage);
         }
     }
-
 
     private void SendHtmlFormattedEmailPOWithAttachment(string ToEmail, string subject, string body, string CcEmail = "", string PO_Transaction_ID = "")
     {

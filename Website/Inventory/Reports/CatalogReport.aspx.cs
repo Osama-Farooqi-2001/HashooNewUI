@@ -163,7 +163,6 @@ public partial class CatalogReport : System.Web.UI.Page
         }
     }
 
-
     #endregion
 
     #region "Events"

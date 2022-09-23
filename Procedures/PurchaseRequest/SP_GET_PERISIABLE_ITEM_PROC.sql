@@ -104,7 +104,7 @@ BEGIN
 				   INNER JOIN SETUP_CATEGORY_MASTER scmm       ON scmm.Category_ID = istm.Category_ID
 				   INNER JOIN SETUP_EXPENDITURE_TYPE see       ON see.Expenditure_Type_ID = istm.Expenditure_Type_ID
 				   INNER JOIN SETUP_CATALOGUE_BRANCH_MAPPING sbm ON sbm.Catalogue_ID = scm.Catalog_ID AND sbm.Branch_ID = @p_branch_ID AND GETDATE() BETWEEN scm.Effective_Date  AND  scm.Validity_Date
-				   LEFT JOIN EXPENSE_BUDGET_MASTER ebm         ON ebm.Category_ID  = scmm.Category_ID AND ebm.Is_Active = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND Approved1_Date IS NOT NULL AND GetDate() Between ebm.Start_Date AND ebm.End_Date
+				   LEFT JOIN EXPENSE_BUDGET_MASTER ebm         ON ebm.Category_ID  = scmm.Category_ID AND ebm.Is_Active = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND EBM.Approved1_By_ID IS NOT NULL AND  EBM.Approved1_Date IS NOT NULL AND GetDate() Between ebm.Start_Date AND ebm.End_Date
 				   LEFT JOIN EXPENSE_BUDGET_DETAIL edd         ON edd.Expense_Budget_ID  = ebm.Expense_Budget_ID
 				   LEFT JOIN SETUP_ITEM_STOCK_LEVEL_MASTER SLM ON SLM.Item_ID = scid.Item_ID AND SLM.Property_ID = @p_branch_ID
 				  WHERE 1=1
@@ -213,7 +213,7 @@ BEGIN
 					   LEFT JOIN SETUP_CATEGORY_MASTER scmm       ON scmm.Category_ID = scm.Category_ID
 					   LEFT JOIN SETUP_EXPENDITURE_TYPE see       ON see.Expenditure_Type_ID = scm.Expenditure_Type_ID
 					   LEFT JOIN setup_supplier_master ssm        ON ssm.Supplier_ID  = poid.Supplier_ID
-					   LEFT JOIN EXPENSE_BUDGET_MASTER ebm         ON ebm.Category_ID  = scmm.Category_ID AND ebm.Is_Active = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND Approved1_By_ID IS NOT NULL AND Approved1_Date IS NOT NULL AND GetDate() Between ebm.Start_Date AND ebm.End_Date
+					   LEFT JOIN EXPENSE_BUDGET_MASTER ebm         ON ebm.Category_ID  = scmm.Category_ID AND ebm.Is_Active = 1 AND ebm.Department_ID = @p_Department_ID AND ebm.Branch_ID = @p_branch_ID AND EBM.Approved1_By_ID IS NOT NULL AND EBM.Approved1_Date IS NOT NULL AND GetDate() Between ebm.Start_Date AND ebm.End_Date
 				       LEFT JOIN EXPENSE_BUDGET_DETAIL edd         ON edd.Expense_Budget_ID  = ebm.Expense_Budget_ID
 					   LEFT JOIN SETUP_ITEM_STOCK_LEVEL_MASTER SLM ON SLM.Item_ID = poid.Item_ID AND SLM.Property_ID = @p_branch_ID
 					  WHERE 1=1

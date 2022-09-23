@@ -127,7 +127,7 @@ AND Form_Id = 330
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = AMR.Is_Closed_By) AS Is_Closed_By
 	,	AMR.Is_Closed_Date
 	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
-	,   CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0)) 
+	,   isnull(SASTM.AMR_SUB_Type_Name,'')CER_Type_Name --CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0)) 
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status_ID
 	,             stuff((
 															SELECT  ' | ' + scm.Transaction_ID
@@ -157,6 +157,7 @@ AND Form_Id = 330
 		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON AMR.Prepared_By_ID = SEPM.User_ID
 		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR PSAM ON AMR.Administrative_Material_Requisition_ID = PSAM.Transaction_ID AND Form_ID = 102
 		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
+		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
 
 		WHERE 1=1
 
@@ -242,7 +243,7 @@ AND Form_Id = 330
 	,	AMR.Is_Closed_Date
 	,	PSAM.System_Activity_ID
 	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
-	,   CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0)) 
+	,   isnull(SASTM.AMR_SUB_Type_Name,'')CER_Type_Name --CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0)) 
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status_ID
 	,             stuff((
 															SELECT  ' | ' + scm.Transaction_ID
@@ -268,6 +269,7 @@ AND Form_Id = 330
 		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON AMR.Prepared_By_ID = SEPM.User_ID
 		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR PSAM ON AMR.Administrative_Material_Requisition_ID = PSAM.Transaction_ID AND Form_ID = 102
 		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
+		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
 
 		WHERE 1=1
 

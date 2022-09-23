@@ -39,16 +39,19 @@ DECLARE @ContactPerson	NVARCHAR(200)
 			FROM setup_supplier_master
 			WHERE 1=1
 			AND Supplier_ID = @Supplier_ID
+			AND IsSupplierApproved = 1
 
 			SELECT @ContactNumber = 'Contact Number: ' + Mobile_No
 			FROM setup_supplier_master
 			WHERE 1=1
 			AND Supplier_ID = @Supplier_ID
+			AND IsSupplierApproved = 1
 
 			SELECT @Email = 'Email: ' + Email
 			FROM setup_supplier_master
 			WHERE 1=1
 			AND Supplier_ID = @Supplier_ID
+			AND IsSupplierApproved = 1
 
 			SELECT @ContactPerson AS Contact_Person
 
@@ -62,3 +65,4 @@ DECLARE @ContactPerson	NVARCHAR(200)
 			INNER JOIN SUPPLIER_DISTRIBUTOR_MAPPING SDM ON SDM.Supplier_ID = SMM.Supplier_ID
 			WHERE 1=1
 			AND SMM.Supplier_ID = @Supplier_ID
+			AND IsSupplierApproved = 1

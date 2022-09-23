@@ -45,23 +45,23 @@
 
                     </td>
                 </tr>
-                <tr>
+                <%--<tr>
                     <td colspan="4">
 
                         <asp:UpdatePanel ID="UpdatePanel30" runat="server">
                             <ContentTemplate>
-                                <asp:LinkButton ID="lbtnPrintSupplier" runat="server" Visible="false" OnClick="lbtnPrintSupplier_Click">Print MC for Supplier</asp:LinkButton>
+                                <asp:LinkButton ID="lbtnPrintSupplier" runat="server" Visible="false" OnClick="lbtnPrintSupplier_Click">Print</asp:LinkButton>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
-                </tr>
-                <tr id="RevisionType" runat="server" >
+                </tr>--%>
+                <tr id="RevisionType" runat="server">
                     <td class="tdRight">
                         <asp:Label ID="lblIsDateRevsion" Text="Revision Type" runat="server">   </asp:Label>&nbsp;
                     </td>
-                    <td class="tdLeft" style="padding-bottom:10px;">
-                        <asp:RadioButton ID="rdbDateRevision" Text="Date Revision" runat="server" GroupName="A" AutoPostBack="true" OnCheckedChanged="rdbDateRevision_CheckedChanged"/>
-                        <asp:RadioButton ID="rdbFullRevision" Text="Full Revision" runat="server" GroupName="A" AutoPostBack="true" OnCheckedChanged="rdbFullRevision_CheckedChanged"/>
+                    <td class="tdLeft" style="padding-bottom: 10px;">
+                        <asp:RadioButton ID="rdbDateRevision" Text="Date Revision" runat="server" GroupName="A" AutoPostBack="true" OnCheckedChanged="rdbDateRevision_CheckedChanged" />
+                        <asp:RadioButton ID="rdbFullRevision" Text="Full Revision" runat="server" GroupName="A" AutoPostBack="true" OnCheckedChanged="rdbFullRevision_CheckedChanged" />
                     </td>
                 </tr>
 
@@ -104,7 +104,7 @@
                     <td style="width: 385px;">
                         <asp:UpdatePanel ID="UpdatePanel6" runat="server">
                             <ContentTemplate>
-                                <asp:TextBox ID="ValidityTextBox" Enabled="false" runat="server" MaxLength="10" SkinID="small-textbox"
+                                <asp:TextBox ID="ValidityTextBox" Enabled="false" runat="server" MaxLength="10" OnTextChanged="ValidityTextBox_TextChanged" AutoPostBack="true" SkinID="small-textbox"
                                     ReadOnly="false"></asp:TextBox>
                                 <asp:Image ID="imgValidityDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
                                 <ajaxToolkit:CalendarExtender ID="ValidityCalender" CssClass="MyCalendar" runat="server"
@@ -362,7 +362,8 @@
 
                 <tr>
 
-                    <td class="tdRight"><asp:Label ID="lblCompetitiveBidding" runat="server" Visible="true">Competitive Bidding <span class="error">*</span></asp:Label>
+                    <td class="tdRight">
+                        <asp:Label ID="lblCompetitiveBidding" runat="server" Visible="true">Competitive Bidding <span class="error">*</span></asp:Label>
                     </td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel12" runat="server">
@@ -388,7 +389,8 @@
 
                 <tr>
 
-                    <td class="tdRight"> <asp:Label ID="lblRFQType" runat="server" Visible="true"> RFQ Type <span class="error">*</span></asp:Label>
+                    <td class="tdRight">
+                        <asp:Label ID="lblRFQType" runat="server" Visible="true"> RFQ Type <span class="error">*</span></asp:Label>
                     </td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel27" runat="server">

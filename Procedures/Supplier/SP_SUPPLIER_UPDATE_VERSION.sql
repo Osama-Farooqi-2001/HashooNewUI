@@ -367,7 +367,39 @@ AS
 						,	[Versioning]					=		@Version
 
 						WHERE 1=1
-						AND	Supplier_ID = @p_SupplierID							
+						AND	Supplier_ID = @p_SupplierID			
+						
+
+						 UPDATE setup_supplier_master
+						 SET	Is_Last_Approval = 0
+						 ,		Last_Approved_Date = NULL
+	 
+						 ,		Approved1_By = NULL
+						 ,		Approved1_Date = NULL
+						 ,		IsApproved_1 = NULL
+
+						 ,		Approved2_By = NULL
+						 ,		Approved2_Date = NULL
+						 ,		IsApproved_2 = NULL
+
+						 ,		Approved3_By = NULL
+						 ,		Approved3_Date = NULL
+						 ,		IsApproved_3 = NULL
+
+						 ,		Approved4_By = NULL
+						 ,		Approved4_Date = NULL
+						 ,		IsApproved_4 = NULL
+
+						 ,		Approved5_By = NULL
+						 ,		Approved5_Date = NULL
+						 ,		IsApproved_5 = NULL
+
+						 ,		Approved6_By = NULL
+						 ,		Approved6_Date = NULL
+						 ,		IsApproved_6 = NULL
+			
+								WHERE 1=1
+								AND Supplier_ID = @p_SupplierID
 						
 						END --Setup Supplier
 

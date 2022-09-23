@@ -1,3 +1,7 @@
+----19-09-22
+
+--update BLANKET_PURCHASE_ORDER_PAYMENT_TERMS set Payment_Code='ADV',Payment_Terms='ADV IN PO' where Payment_Code='PIA'
+
 ----08-09-22
 
 --ALTER TABLE [PURCHASE_ORDER_MASTER_HISTORY]
@@ -5,9 +9,8 @@
 
 ----22-08-22
 
---update BLANKET_PURCHASE_ORDER_PAYMENT_TERMS set Payment_Terms='Cash Against Documents' where Payment_Code='CAD'
 --ALTER TABLE PURCHASE_ORDER_MASTER
---ADD  Payment_Terms_Description varchar(500);
+--ADD  Payment_Terms_Description nvarchar(500);
 
 ----17-08-22
 
