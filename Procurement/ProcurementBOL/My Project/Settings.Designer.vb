@@ -125,6 +125,28 @@ Namespace My
                 Return CType(Me("ZPC"),String)
             End Get
         End Property
+        
+        <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-DBG7TE7\MSSQLSERVER2019;Initial Catalog=PSL;Integrated Securi"& _ 
+            "ty=True")>  _
+        Public ReadOnly Property PSLConnectionString1() As String
+            Get
+                Return CType(Me("PSLConnectionString1"),String)
+            End Get
+        End Property
+        
+        <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Data Source=DESKTOP-DBG7TE7\MSSQLSERVER2019;Initial Catalog=PSL;Persist Security "& _ 
+            "Info=True;User ID=sa")>  _
+        Public ReadOnly Property PSLHussainDB() As String
+            Get
+                Return CType(Me("PSLHussainDB"),String)
+            End Get
+        End Property
     End Class
 End Namespace
 

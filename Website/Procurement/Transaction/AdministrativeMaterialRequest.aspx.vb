@@ -617,6 +617,10 @@ Partial Class AdministrativeMaterialRequest
                     Me.ddlPRType.DataValueField = "AMR_Type_ID"
                     Me.ddlPRType.DataTextField = "AMR_Type_Name"
                     Me.ddlPRType.DataBind()
+
+                    'hussain ali : code for generating cer type dd
+                    PopulateCERTypeDD()
+
                     Me.LoadAMRData(rst.ResultSet)
 
                     If Not ViewState("isForwardOnly") = 1 Then
@@ -851,14 +855,14 @@ Partial Class AdministrativeMaterialRequest
                         End If
                     End If
                 End If
-                'hussain code for cer type Aug-22
-                'for CER type selected val
-                Dim cerType As Integer = 0
-                If rst.ResultSet.Tables(0).Columns.Contains("CER_Type_Id") Then
-                    cerType = rst.ResultSet.Tables(0).Rows(0)("CER_Type_Id")
-                End If
-                GetCERType(cerType)
-                'end CER type code
+                ''commented on 22-Sep-22
+                ''for CER type selected val
+                'Dim cerType As Integer = 0
+                'If rst.ResultSet.Tables(0).Columns.Contains("CER_Type_Id") Then
+                '    cerType = rst.ResultSet.Tables(0).Rows(0)("CER_Type_Id")
+                'End If
+                'GetCERType(cerType)
+                ''end CER type code
             End If
 
             ViewState("startRowIndex") = 0
@@ -888,8 +892,18 @@ Partial Class AdministrativeMaterialRequest
             Me.txtTransactionDate.Text = Format(ds.Tables(0).Rows(0)("Transaction_Date"), "dd/MM/yyyy")
 
             ddlExpenseType.SelectedValue = ds.Tables(0).Rows(0)("Expenditure_Type_ID")
-            'hussain code for cer type Aug-22
-            GetCERType()
+
+            'commented on 22-Sep-22
+            'GetCERType()
+
+            'hussain code for cer type 22-Sep-22
+            'for CER type selected val
+            Dim cerType As Integer = 0
+            If ds.Tables(0).Columns.Contains("CER_Type_Id") Then
+                cerType = ds.Tables(0).Rows(0)("CER_Type_Id")
+            End If
+            GetCERType(cerType)
+            'end CER type code
 
             Me.txtTotalValue.Text = ds.Tables(0).Rows(0)("Total_Price")
             Me.lblGrandtotal.Visible = False
@@ -4027,9 +4041,9 @@ Partial Class AdministrativeMaterialRequest
         ddlCERType.Items.Insert(0, New ListItem("-- Select --", ""))
     End Sub
     Private Sub GetCERType(Optional ByVal cerTypeDefVal As Integer = 0)
-        If (ddlCERType.Items.Count < 2) Then
-            PopulateCERTypeDD()
-        End If
+        'If (ddlCERType.Items.Count < 2) Then
+        '    PopulateCERTypeDD()
+        'End If
         If (ddlExpenseType.SelectedValue = "1") Then
             'lblCERType.Visible = True
             ddlCERType.Visible = True

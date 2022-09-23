@@ -40,33 +40,33 @@ Partial Public Class dsPurchaseOrderReport
     Private tableSP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT As SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTDataTable
     
     Private tableBuyeLogo As BuyeLogoDataTable
-
+    
     Private _schemaSerializationMode As Global.System.Data.SchemaSerializationMode = Global.System.Data.SchemaSerializationMode.IncludeSchema
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Sub New()
-        MyBase.New()
-        Me.BeginInit()
-        Me.InitClass()
+        MyBase.New
+        Me.BeginInit
+        Me.InitClass
         Dim schemaChangedHandler As Global.System.ComponentModel.CollectionChangeEventHandler = AddressOf Me.SchemaChanged
         AddHandler MyBase.Tables.CollectionChanged, schemaChangedHandler
         AddHandler MyBase.Relations.CollectionChanged, schemaChangedHandler
-        Me.EndInit()
+        Me.EndInit
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Sub New(ByVal info As Global.System.Runtime.Serialization.SerializationInfo, ByVal context As Global.System.Runtime.Serialization.StreamingContext)
-        MyBase.New(info, context, False)
-        If (Me.IsBinarySerialized(info, context) = True) Then
-            Me.InitVars(False)
+        MyBase.New(info, context, false)
+        If (Me.IsBinarySerialized(info, context) = true) Then
+            Me.InitVars(false)
             Dim schemaChangedHandler1 As Global.System.ComponentModel.CollectionChangeEventHandler = AddressOf Me.SchemaChanged
             AddHandler Me.Tables.CollectionChanged, schemaChangedHandler1
             AddHandler Me.Relations.CollectionChanged, schemaChangedHandler1
             Return
         End If
-        Dim strSchema As String = CType(info.GetValue("XmlSchema", GetType(String)), String)
+        Dim strSchema As String = CType(info.GetValue("XmlSchema", GetType(String)),String)
         If (Me.DetermineSchemaSerializationMode(info, context) = Global.System.Data.SchemaSerializationMode.IncludeSchema) Then
             Dim ds As Global.System.Data.DataSet = New Global.System.Data.DataSet()
             ds.ReadXmlSchema(New Global.System.Xml.XmlTextReader(New Global.System.IO.StringReader(strSchema)))
@@ -100,8 +100,8 @@ Partial Public Class dsPurchaseOrderReport
             Me.Locale = ds.Locale
             Me.CaseSensitive = ds.CaseSensitive
             Me.EnforceConstraints = ds.EnforceConstraints
-            Me.Merge(ds, False, Global.System.Data.MissingSchemaAction.Add)
-            Me.InitVars()
+            Me.Merge(ds, false, Global.System.Data.MissingSchemaAction.Add)
+            Me.InitVars
         Else
             Me.ReadXmlSchema(New Global.System.Xml.XmlTextReader(New Global.System.IO.StringReader(strSchema)))
         End If
@@ -110,152 +110,152 @@ Partial Public Class dsPurchaseOrderReport
         AddHandler MyBase.Tables.CollectionChanged, schemaChangedHandler
         AddHandler Me.Relations.CollectionChanged, schemaChangedHandler
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_PURCHASE_ORDER_MASTER_GET_REPORT() As SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT() As SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT() As SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT() As SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT() As SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT() As SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT() As SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTDataTable
         Get
             Return Me.tableSP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property BuyeLogo() As BuyeLogoDataTable
         Get
             Return Me.tableBuyeLogo
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.BrowsableAttribute(True), _
-     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Visible)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.BrowsableAttribute(true),  _
+     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Visible)>  _
     Public Overrides Property SchemaSerializationMode() As Global.System.Data.SchemaSerializationMode
         Get
             Return Me._schemaSerializationMode
         End Get
-        Set(value As Global.System.Data.SchemaSerializationMode)
+        Set
             Me._schemaSerializationMode = value
         End Set
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)>  _
     Public Shadows ReadOnly Property Tables() As Global.System.Data.DataTableCollection
         Get
             Return MyBase.Tables
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)>  _
     Public Shadows ReadOnly Property Relations() As Global.System.Data.DataRelationCollection
         Get
             Return MyBase.Relations
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Sub InitializeDerivedDataSet()
-        Me.BeginInit()
-        Me.InitClass()
-        Me.EndInit()
+        Me.BeginInit
+        Me.InitClass
+        Me.EndInit
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Overrides Function Clone() As Global.System.Data.DataSet
-        Dim cln As dsPurchaseOrderReport = CType(MyBase.Clone, dsPurchaseOrderReport)
-        cln.InitVars()
+        Dim cln As dsPurchaseOrderReport = CType(MyBase.Clone,dsPurchaseOrderReport)
+        cln.InitVars
         cln.SchemaSerializationMode = Me.SchemaSerializationMode
         Return cln
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Function ShouldSerializeTables() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Function ShouldSerializeRelations() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Sub ReadXmlSerializable(ByVal reader As Global.System.Xml.XmlReader)
         If (Me.DetermineSchemaSerializationMode(reader) = Global.System.Data.SchemaSerializationMode.IncludeSchema) Then
-            Me.Reset()
+            Me.Reset
             Dim ds As Global.System.Data.DataSet = New Global.System.Data.DataSet()
             ds.ReadXml(reader)
             If (Not (ds.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT")) Is Nothing) Then
@@ -288,89 +288,89 @@ Partial Public Class dsPurchaseOrderReport
             Me.Locale = ds.Locale
             Me.CaseSensitive = ds.CaseSensitive
             Me.EnforceConstraints = ds.EnforceConstraints
-            Me.Merge(ds, False, Global.System.Data.MissingSchemaAction.Add)
-            Me.InitVars()
+            Me.Merge(ds, false, Global.System.Data.MissingSchemaAction.Add)
+            Me.InitVars
         Else
             Me.ReadXml(reader)
-            Me.InitVars()
+            Me.InitVars
         End If
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Function GetSchemaSerializable() As Global.System.Xml.Schema.XmlSchema
         Dim stream As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
         Me.WriteXmlSchema(New Global.System.Xml.XmlTextWriter(stream, Nothing))
         stream.Position = 0
         Return Global.System.Xml.Schema.XmlSchema.Read(New Global.System.Xml.XmlTextReader(stream), Nothing)
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Friend Overloads Sub InitVars()
-        Me.InitVars(True)
+        Me.InitVars(true)
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Friend Overloads Sub InitVars(ByVal initTable As Boolean)
-        Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT"), SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable)
-        If (initTable = True) Then
+        Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_MASTER_GET_REPORT"),SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.InitVars()
+                Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.InitVars
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT"), SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTDataTable)
-        If (initTable = True) Then
+        Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT"),SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT.InitVars()
+                Me.tableSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT.InitVars
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT"), SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable)
-        If (initTable = True) Then
+        Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT"),SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT.InitVars()
+                Me.tableSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT.InitVars
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT"), SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable)
-        If (initTable = True) Then
+        Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT"),SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT.InitVars()
+                Me.tableSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT.InitVars
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT"), SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTDataTable)
-        If (initTable = True) Then
+        Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT"),SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT.InitVars()
+                Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT.InitVars
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT"), SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable)
-        If (initTable = True) Then
+        Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT"),SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT.InitVars()
+                Me.tableSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT.InitVars
             End If
         End If
-        Me.tableSP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT"), SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTDataTable)
-        If (initTable = True) Then
+        Me.tableSP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT = CType(MyBase.Tables("SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT"),SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT) Is Nothing) Then
-                Me.tableSP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT.InitVars()
+                Me.tableSP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT.InitVars
             End If
         End If
-        Me.tableBuyeLogo = CType(MyBase.Tables("BuyeLogo"), BuyeLogoDataTable)
-        If (initTable = True) Then
+        Me.tableBuyeLogo = CType(MyBase.Tables("BuyeLogo"),BuyeLogoDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableBuyeLogo) Is Nothing) Then
-                Me.tableBuyeLogo.InitVars()
+                Me.tableBuyeLogo.InitVars
             End If
         End If
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Sub InitClass()
         Me.DataSetName = "dsPurchaseOrderReport"
         Me.Prefix = ""
         Me.Namespace = "http://tempuri.org/dsPurchaseOrderReport.xsd"
-        Me.EnforceConstraints = True
+        Me.EnforceConstraints = true
         Me.SchemaSerializationMode = Global.System.Data.SchemaSerializationMode.IncludeSchema
         Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT = New SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable()
         MyBase.Tables.Add(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT)
@@ -389,65 +389,65 @@ Partial Public Class dsPurchaseOrderReport
         Me.tableBuyeLogo = New BuyeLogoDataTable()
         MyBase.Tables.Add(Me.tableBuyeLogo)
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_MASTER_GET_REPORT() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORT() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORT() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORT() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeBuyeLogo() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Sub SchemaChanged(ByVal sender As Object, ByVal e As Global.System.ComponentModel.CollectionChangeEventArgs)
         If (e.Action = Global.System.ComponentModel.CollectionChangeAction.Remove) Then
-            Me.InitVars()
+            Me.InitVars
         End If
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Shared Function GetTypedDataSetSchema(ByVal xs As Global.System.Xml.Schema.XmlSchemaSet) As Global.System.Xml.Schema.XmlSchemaComplexType
         Dim ds As dsPurchaseOrderReport = New dsPurchaseOrderReport()
         Dim type As Global.System.Xml.Schema.XmlSchemaComplexType = New Global.System.Xml.Schema.XmlSchemaComplexType()
@@ -460,203 +460,205 @@ Partial Public Class dsPurchaseOrderReport
         If xs.Contains(dsSchema.TargetNamespace) Then
             Dim s1 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
             Dim s2 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
-            Try
+            Try 
                 Dim schema As Global.System.Xml.Schema.XmlSchema = Nothing
                 dsSchema.Write(s1)
                 Dim schemas As Global.System.Collections.IEnumerator = xs.Schemas(dsSchema.TargetNamespace).GetEnumerator
                 Do While schemas.MoveNext
-                    schema = CType(schemas.Current, Global.System.Xml.Schema.XmlSchema)
+                    schema = CType(schemas.Current,Global.System.Xml.Schema.XmlSchema)
                     s2.SetLength(0)
                     schema.Write(s2)
                     If (s1.Length = s2.Length) Then
                         s1.Position = 0
                         s2.Position = 0
-
-                        Do While ((s1.Position <> s1.Length) _
+                        
+                        Do While ((s1.Position <> s1.Length)  _
                                     AndAlso (s1.ReadByte = s2.ReadByte))
-
-
+                            
+                            
                         Loop
                         If (s1.Position = s1.Length) Then
                             Return type
                         End If
                     End If
-
+                    
                 Loop
             Finally
                 If (Not (s1) Is Nothing) Then
-                    s1.Close()
+                    s1.Close
                 End If
                 If (Not (s2) Is Nothing) Then
-                    s2.Close()
+                    s2.Close
                 End If
             End Try
         End If
         xs.Add(dsSchema)
         Return type
     End Function
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_MASTER_GET_REPORTRowChangeEvent)
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_SOURCE_DETAIL_GET_REPORTRowChangeEvent)
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_ITEM_DETAIL_GET_REPORTRowChangeEvent)
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_OUTSOURCE_SERVICE_DETAIL_GET_REPORTRowChangeEvent)
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORTRowChangeEvent)
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORTRowChangeEvent)
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORTRowChangeEvent)
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub BuyeLogoRowChangeEventHandler(ByVal sender As Object, ByVal e As BuyeLogoRowChangeEvent)
-
+    
     '''<summary>
     '''Represents the strongly named DataTable class.
     '''</summary>
-    <Global.System.Serializable(), _
-     Global.System.Xml.Serialization.XmlSchemaProviderAttribute("GetTypedTableSchema")> _
+    <Global.System.Serializable(),  _
+     Global.System.Xml.Serialization.XmlSchemaProviderAttribute("GetTypedTableSchema")>  _
     Partial Public Class SP_PURCHASE_ORDER_MASTER_GET_REPORTDataTable
         Inherits Global.System.Data.TypedTableBase(Of SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-
+        
         Private columnPurchase_Order_ID As Global.System.Data.DataColumn
-
+        
         Private columnTransaction_ID As Global.System.Data.DataColumn
-
+        
         Private columnTransaction_Date As Global.System.Data.DataColumn
-
+        
         Private columnComment As Global.System.Data.DataColumn
-
+        
         Private columnSupplier_ID As Global.System.Data.DataColumn
-
+        
         Private columnSupplier_Name As Global.System.Data.DataColumn
-
+        
         Private columnCurrency_ID As Global.System.Data.DataColumn
-
+        
         Private columnDelivery_Date As Global.System.Data.DataColumn
-
+        
         Private columnComment1 As Global.System.Data.DataColumn
-
+        
         Private columnSubject As Global.System.Data.DataColumn
-
+        
         Private columnNote_For_Advance_Cheque_Note As Global.System.Data.DataColumn
-
+        
         Private columnStatus_ID As Global.System.Data.DataColumn
-
+        
         Private columnOther_Charges As Global.System.Data.DataColumn
-
+        
         Private columnTotal_Amount As Global.System.Data.DataColumn
-
+        
         Private columnExpected_Receipt_Date As Global.System.Data.DataColumn
-
+        
         Private columnImport_Ref_No As Global.System.Data.DataColumn
-
+        
         Private columnPrepared_By_ID As Global.System.Data.DataColumn
-
+        
         Private columnContact_Person As Global.System.Data.DataColumn
-
+        
         Private columnAddress1 As Global.System.Data.DataColumn
-
+        
         Private columnPhone_No As Global.System.Data.DataColumn
-
+        
         Private columnEmail As Global.System.Data.DataColumn
-
+        
         Private columnSales_Tax_No As Global.System.Data.DataColumn
-
+        
         Private columnNTR_No As Global.System.Data.DataColumn
-
+        
         Private columnUser_ID As Global.System.Data.DataColumn
-
+        
         Private columnSTax_Wth_Hold As Global.System.Data.DataColumn
-
+        
         Private columnWHT_Rate As Global.System.Data.DataColumn
-
+        
         Private columnCRC_No As Global.System.Data.DataColumn
-
+        
         Private columnOrder_From_PR As Global.System.Data.DataColumn
-
+        
         Private columnOrder_For_Name As Global.System.Data.DataColumn
-
+        
         Private columnOrder_For_Email As Global.System.Data.DataColumn
-
+        
         Private columnOrder_For_Phone As Global.System.Data.DataColumn
-
+        
         Private columnSend_To_Vendor As Global.System.Data.DataColumn
-
+        
         Private columnDeliver_To As Global.System.Data.DataColumn
-
+        
         Private columnDeliver_To_Address As Global.System.Data.DataColumn
-
+        
         Private columnDeliver_To_Email As Global.System.Data.DataColumn
-
+        
         Private columnDeliver_To_Phone As Global.System.Data.DataColumn
-
+        
         Private columnPrepared_By_Email As Global.System.Data.DataColumn
-
+        
         Private columnPrepared_By_Phone As Global.System.Data.DataColumn
-
+        
         Private columnDeliverto_EMP_Name As Global.System.Data.DataColumn
-
+        
         Private columnPrepared_EMP_Name As Global.System.Data.DataColumn
-
+        
         Private columnEmail1 As Global.System.Data.DataColumn
-
+        
         Private columnPrepared_Date As Global.System.Data.DataColumn
-
+        
         Private columnPrepared_Comment As Global.System.Data.DataColumn
-
+        
         Private columnModified_By_ID As Global.System.Data.DataColumn
-
+        
         Private columnModified_Emp_Name As Global.System.Data.DataColumn
-
+        
         Private columnModified_Date As Global.System.Data.DataColumn
-
+        
         Private columnStatus_Changed_By_ID As Global.System.Data.DataColumn
-
+        
         Private columnStatus_Changed_EMP_Name As Global.System.Data.DataColumn
-
+        
         Private columnStatus_Changed_Date As Global.System.Data.DataColumn
-
+        
         Private columnStatus_Name As Global.System.Data.DataColumn
-
+        
         Private columnSymbol As Global.System.Data.DataColumn
-
+        
         Private columnIs_Catalogue As Global.System.Data.DataColumn
-
+        
         Private columnIs_Budgeted As Global.System.Data.DataColumn
-
+        
         Private columnExpensduretype As Global.System.Data.DataColumn
-
+        
         Private columnPOType As Global.System.Data.DataColumn
-
+        
         Private columnCompanySalesTax As Global.System.Data.DataColumn
-
+        
         Private columnCompanyNTNO As Global.System.Data.DataColumn
-
+        
         Private columnPOSTATUS As Global.System.Data.DataColumn
-
+        
         Private columnDeliveryTerms As Global.System.Data.DataColumn
-
+        
         Private columnCompetitiveBidding As Global.System.Data.DataColumn
-
+        
         Private columnPaymentTerms As Global.System.Data.DataColumn
-
+        
         Private columnRFQType_Name As Global.System.Data.DataColumn
-
+        
         Private columnRFQ_Date As Global.System.Data.DataColumn
-
+        
         Private columnRFQNo As Global.System.Data.DataColumn
-
+        
         Private columnPropertID As Global.System.Data.DataColumn
+        
+        Private columnPaymentTermsDescription As Global.System.Data.DataColumn
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
@@ -1214,6 +1216,14 @@ Partial Public Class dsPurchaseOrderReport
         End Property
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property PaymentTermsDescriptionColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPaymentTermsDescription
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
          Global.System.ComponentModel.Browsable(False)> _
         Public ReadOnly Property Count() As Integer
@@ -1314,9 +1324,10 @@ Partial Public Class dsPurchaseOrderReport
                     ByVal RFQType_Name As String, _
                     ByVal RFQ_Date As Date, _
                     ByVal RFQNo As String, _
-                    ByVal PropertID As Integer) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+                    ByVal PropertID As Integer, _
+                    ByVal PaymentTermsDescription As String) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
             Dim rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow = CType(Me.NewRow, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-            Dim columnValuesArray() As Object = New Object() {Nothing, Transaction_ID, Transaction_Date, Comment, Supplier_ID, Supplier_Name, Currency_ID, Delivery_Date, Comment1, Subject, Note_For_Advance_Cheque_Note, Status_ID, Other_Charges, Total_Amount, Expected_Receipt_Date, Import_Ref_No, Prepared_By_ID, Contact_Person, Address1, Phone_No, Email, Sales_Tax_No, NTR_No, User_ID, STax_Wth_Hold, WHT_Rate, CRC_No, Order_From_PR, Order_For_Name, Order_For_Email, Order_For_Phone, Send_To_Vendor, Deliver_To, Deliver_To_Address, Deliver_To_Email, Deliver_To_Phone, Prepared_By_Email, Prepared_By_Phone, Deliverto_EMP_Name, Prepared_EMP_Name, Email1, Prepared_Date, Prepared_Comment, Modified_By_ID, Modified_Emp_Name, Modified_Date, Status_Changed_By_ID, Status_Changed_EMP_Name, Status_Changed_Date, Status_Name, Symbol, Is_Catalogue, Is_Budgeted, Expensduretype, POType, CompanySalesTax, CompanyNTNO, POSTATUS, DeliveryTerms, CompetitiveBidding, PaymentTerms, RFQType_Name, RFQ_Date, RFQNo, PropertID}
+            Dim columnValuesArray() As Object = New Object() {Nothing, Transaction_ID, Transaction_Date, Comment, Supplier_ID, Supplier_Name, Currency_ID, Delivery_Date, Comment1, Subject, Note_For_Advance_Cheque_Note, Status_ID, Other_Charges, Total_Amount, Expected_Receipt_Date, Import_Ref_No, Prepared_By_ID, Contact_Person, Address1, Phone_No, Email, Sales_Tax_No, NTR_No, User_ID, STax_Wth_Hold, WHT_Rate, CRC_No, Order_From_PR, Order_For_Name, Order_For_Email, Order_For_Phone, Send_To_Vendor, Deliver_To, Deliver_To_Address, Deliver_To_Email, Deliver_To_Phone, Prepared_By_Email, Prepared_By_Phone, Deliverto_EMP_Name, Prepared_EMP_Name, Email1, Prepared_Date, Prepared_Comment, Modified_By_ID, Modified_Emp_Name, Modified_Date, Status_Changed_By_ID, Status_Changed_EMP_Name, Status_Changed_Date, Status_Name, Symbol, Is_Catalogue, Is_Budgeted, Expensduretype, POType, CompanySalesTax, CompanyNTNO, POSTATUS, DeliveryTerms, CompetitiveBidding, PaymentTerms, RFQType_Name, RFQ_Date, RFQNo, PropertID, PaymentTermsDescription}
             rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow.ItemArray = columnValuesArray
             Me.Rows.Add(rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
             Return rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow
@@ -1410,6 +1421,7 @@ Partial Public Class dsPurchaseOrderReport
             Me.columnRFQ_Date = MyBase.Columns("RFQ_Date")
             Me.columnRFQNo = MyBase.Columns("RFQNo")
             Me.columnPropertID = MyBase.Columns("PropertID")
+            Me.columnPaymentTermsDescription = MyBase.Columns("PaymentTermsDescription")
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -1545,6 +1557,8 @@ Partial Public Class dsPurchaseOrderReport
             MyBase.Columns.Add(Me.columnRFQNo)
             Me.columnPropertID = New Global.System.Data.DataColumn("PropertID", GetType(Integer), Nothing, Global.System.Data.MappingType.Element)
             MyBase.Columns.Add(Me.columnPropertID)
+            Me.columnPaymentTermsDescription = New Global.System.Data.DataColumn("PaymentTermsDescription", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPaymentTermsDescription)
             Me.Constraints.Add(New Global.System.Data.UniqueConstraint("Constraint1", New Global.System.Data.DataColumn() {Me.columnPurchase_Order_ID}, True))
             Me.columnPurchase_Order_ID.AutoIncrement = True
             Me.columnPurchase_Order_ID.AutoIncrementSeed = -1
@@ -1630,6 +1644,7 @@ Partial Public Class dsPurchaseOrderReport
             Me.columnPaymentTerms.MaxLength = 553
             Me.columnRFQType_Name.MaxLength = 250
             Me.columnRFQNo.MaxLength = 50
+            Me.columnPaymentTermsDescription.MaxLength = 500
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -5293,6 +5308,22 @@ Partial Public Class dsPurchaseOrderReport
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property PaymentTermsDescription() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PaymentTermsDescriptionColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'PaymentTermsDescription' in table 'SP_PURCHASE_ORDER_MASTER" & _
+                            "_GET_REPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PaymentTermsDescriptionColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Function IsCommentNull() As Boolean
             Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn)
         End Function
@@ -5913,6 +5944,18 @@ Partial Public Class dsPurchaseOrderReport
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Sub SetPropertIDNull()
             Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PropertIDColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPaymentTermsDescriptionNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PaymentTermsDescriptionColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPaymentTermsDescriptionNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PaymentTermsDescriptionColumn) = Global.System.Convert.DBNull
         End Sub
     End Class
 
@@ -7873,6 +7916,7 @@ Namespace dsPurchaseOrderReportTableAdapters
             tableMapping.ColumnMappings.Add("RFQ_Date", "RFQ_Date")
             tableMapping.ColumnMappings.Add("RFQNo", "RFQNo")
             tableMapping.ColumnMappings.Add("PropertID", "PropertID")
+            tableMapping.ColumnMappings.Add("PaymentTermsDescription", "PaymentTermsDescription")
             Me._adapter.TableMappings.Add(tableMapping)
         End Sub
         

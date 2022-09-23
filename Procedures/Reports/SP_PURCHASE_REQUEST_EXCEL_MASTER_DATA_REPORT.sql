@@ -126,7 +126,7 @@ BEGIN
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status
 	,	PSAM.System_Activity_ID
 	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
-	,   CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0))
+	,   isnull(SASTM.AMR_SUB_Type_Name,'')CER_Type_Name --CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0))
 
 		FROM 
 
@@ -145,6 +145,7 @@ BEGIN
 		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON AMR.Prepared_By_ID = SEPM.User_ID
 		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR PSAM ON AMR.Administrative_Material_Requisition_ID = PSAM.Transaction_ID AND Form_ID = 102
 		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
+		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
 
 		WHERE 1=1
 
@@ -166,7 +167,8 @@ BEGIN
 		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')
 		AND (AMR.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
-		AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
+		AND (AMR.CER_Type_Id = @CerTypeId OR @CerTypeId = 0 OR @CerTypeId is null)
+		--AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
 		)
 
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
@@ -254,7 +256,7 @@ BEGIN
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status
 	,	PSAM.System_Activity_ID
 	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
-	,   CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0))
+	,   isnull(SASTM.AMR_SUB_Type_Name,'')CER_Type_Name -- CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0))
 	
 		FROM 
 
@@ -271,7 +273,7 @@ BEGIN
 		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON AMR.Prepared_By_ID = SEPM.User_ID
 		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR PSAM ON AMR.Administrative_Material_Requisition_ID = PSAM.Transaction_ID AND Form_ID = 102
 		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
-
+		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
 		WHERE 1=1
 
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
@@ -290,7 +292,8 @@ BEGIN
 		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')
 		AND (AMR.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
-		AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
+		AND (AMR.CER_Type_Id = @CerTypeId OR @CerTypeId = 0 OR @CerTypeId is null)
+		--AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
 		)
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so 

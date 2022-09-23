@@ -149,6 +149,10 @@ Partial Class PurchaseOrder
             Me.ddlPRType.DataTextField = "AMR_Type_Name"
 
             Me.ddlPRType.DataBind()
+
+            'HA code to generate cer type dd
+            PopulateCERTypeDD()
+
             lblOwn_Branch_ID.Text = rst.ResultSet.Tables(5).Rows(0)("Branch_Id")
             txtBranch_name.Text = rst.ResultSet.Tables(5).Rows(0)("Branch_Name")
 
@@ -1572,7 +1576,7 @@ Partial Class PurchaseOrder
             Me.rfvImportRefNo.Enabled = True
 
             Me.rfvComment.Enabled = False
-            btnSubmit.Enabled = False
+
             SentTo = User.Identity.Name
 
             Dim rstSameDepartments = POBO.GetCheckSameDepartments(txtTransaction_ID.Text, txtDepartment_ID.Text)
@@ -1609,7 +1613,7 @@ Partial Class PurchaseOrder
                 Me.SetMasterValidatorsEnableStatus(True)
                 Page.Validate()
                 If Page.IsValid = True Then
-
+                    btnSubmit.Enabled = False
                     PopulateBusinessObject(Me.POBO)
 
                     POBO.IsDraftMode = False
@@ -1694,13 +1698,15 @@ Partial Class PurchaseOrder
                             Return
                         End If
                     End If
+                    'Else
+                    'btnSubmit.Enabled = True 'button disabled issue
                 End If
             End If
 
             If Request.QueryString("OperationMode") = "Edit" Then
 
                 PageValidator()
-
+                btnSubmit.Enabled = False
                 If ViewState("isForwardOnly") = 1 Then
                     If Request.QueryString("POID") Is Nothing Then
                         Response.Write("<Script Language=JavaScript>alert('Couldn't find PO ID in Query String.')</Script>")
@@ -4140,9 +4146,9 @@ Partial Class PurchaseOrder
         ddlCERType.Items.Insert(0, New ListItem("-- Select --", ""))
     End Sub
     Private Sub GetCERType(Optional ByVal cerTypeDefVal As Integer = 0)
-        If (ddlCERType.Items.Count < 2) Then
-            PopulateCERTypeDD()
-        End If
+        'If (ddlCERType.Items.Count < 2) Then
+        '    PopulateCERTypeDD()
+        'End If
         If (ddlPRType.SelectedValue = "8") Then
             'lblCERType.Visible = True
             ddlCERType.Visible = True
@@ -4174,6 +4180,10 @@ Partial Class PurchaseOrder
             ddlCompetitiveBidding.Visible = False
             rfvCompetitiveBidding.Visible = False
         Else
+            If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then ' show this for PO initiator
+                lbtnPrintSupplier.Visible = True
+                lbtnPrintSupplier.Text = "Print PO for Supplier"
+            End If
             lbtnRef.Visible = True
         End If
     End Sub
@@ -4777,7 +4787,7 @@ Partial Class PurchaseOrder
 
     Private Sub showHidePaymentTermsText()
         Dim ddlPaymentTermsSelectedVal As String = ddlPaymentTerms.SelectedValue
-        If ddlPaymentTermsSelectedVal = "2" Or ddlPaymentTermsSelectedVal = "13" Then ' if type is "Other" / "Advance"
+        If ddlPaymentTermsSelectedVal = PaymentTerms.ADVPayment Or ddlPaymentTermsSelectedVal = PaymentTerms.Other Then ' if type is "Other" / "Advance"
             txtPaymentTerms.Visible = True
         Else
             txtPaymentTerms.Visible = False
