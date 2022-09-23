@@ -2702,16 +2702,20 @@ Partial Public Class dsPOReport
         Private columnPOSTATUS As Global.System.Data.DataColumn
         
         Private columnDeliveryTerms As Global.System.Data.DataColumn
-
+        
         Private columnCompetitiveBidding As Global.System.Data.DataColumn
-
+        
         Private columnPaymentTerms As Global.System.Data.DataColumn
-
+        
         Private columnRFQType_Name As Global.System.Data.DataColumn
-
+        
         Private columnRFQ_Date As Global.System.Data.DataColumn
-
+        
         Private columnRFQNo As Global.System.Data.DataColumn
+        
+        Private columnPaymentTermsDescription As Global.System.Data.DataColumn
+
+        Private columnPropertID As Global.System.Data.DataColumn
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
@@ -3261,6 +3265,22 @@ Partial Public Class dsPOReport
         End Property
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property PaymentTermsDescriptionColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPaymentTermsDescription
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property PropertIDColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnPropertID
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
          Global.System.ComponentModel.Browsable(False)> _
         Public ReadOnly Property Count() As Integer
@@ -3360,9 +3380,11 @@ Partial Public Class dsPOReport
                     ByVal PaymentTerms As String, _
                     ByVal RFQType_Name As String, _
                     ByVal RFQ_Date As Date, _
-                    ByVal RFQNo As String) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
+                    ByVal RFQNo As String, _
+                    ByVal PaymentTermsDescription As String, _
+                    ByVal PropertID As Integer) As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow
             Dim rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow As SP_PURCHASE_ORDER_MASTER_GET_REPORTRow = CType(Me.NewRow, SP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
-            Dim columnValuesArray() As Object = New Object() {Nothing, Transaction_ID, Transaction_Date, Comment, Supplier_ID, Supplier_Name, Currency_ID, Delivery_Date, Comment1, Subject, Note_For_Advance_Cheque_Note, Status_ID, Other_Charges, Total_Amount, Expected_Receipt_Date, Import_Ref_No, Prepared_By_ID, Contact_Person, Address1, Phone_No, Email, Sales_Tax_No, NTR_No, User_ID, STax_Wth_Hold, WHT_Rate, CRC_No, Order_From_PR, Order_For_Name, Order_For_Email, Order_For_Phone, Send_To_Vendor, Deliver_To, Deliver_To_Address, Deliver_To_Email, Deliver_To_Phone, Prepared_By_Email, Prepared_By_Phone, Deliverto_EMP_Name, Prepared_EMP_Name, Email1, Prepared_Date, Prepared_Comment, Modified_By_ID, Modified_Emp_Name, Modified_Date, Status_Changed_By_ID, Status_Changed_EMP_Name, Status_Changed_Date, Status_Name, Symbol, Is_Catalogue, Is_Budgeted, Expensduretype, POType, CompanySalesTax, CompanyNTNO, POSTATUS, DeliveryTerms, CompetitiveBidding, PaymentTerms, RFQType_Name, RFQ_Date, RFQNo}
+            Dim columnValuesArray() As Object = New Object() {Nothing, Transaction_ID, Transaction_Date, Comment, Supplier_ID, Supplier_Name, Currency_ID, Delivery_Date, Comment1, Subject, Note_For_Advance_Cheque_Note, Status_ID, Other_Charges, Total_Amount, Expected_Receipt_Date, Import_Ref_No, Prepared_By_ID, Contact_Person, Address1, Phone_No, Email, Sales_Tax_No, NTR_No, User_ID, STax_Wth_Hold, WHT_Rate, CRC_No, Order_From_PR, Order_For_Name, Order_For_Email, Order_For_Phone, Send_To_Vendor, Deliver_To, Deliver_To_Address, Deliver_To_Email, Deliver_To_Phone, Prepared_By_Email, Prepared_By_Phone, Deliverto_EMP_Name, Prepared_EMP_Name, Email1, Prepared_Date, Prepared_Comment, Modified_By_ID, Modified_Emp_Name, Modified_Date, Status_Changed_By_ID, Status_Changed_EMP_Name, Status_Changed_Date, Status_Name, Symbol, Is_Catalogue, Is_Budgeted, Expensduretype, POType, CompanySalesTax, CompanyNTNO, POSTATUS, DeliveryTerms, CompetitiveBidding, PaymentTerms, RFQType_Name, RFQ_Date, RFQNo, PaymentTermsDescription, PropertID}
             rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow.ItemArray = columnValuesArray
             Me.Rows.Add(rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow)
             Return rowSP_PURCHASE_ORDER_MASTER_GET_REPORTRow
@@ -3455,6 +3477,8 @@ Partial Public Class dsPOReport
             Me.columnRFQType_Name = MyBase.Columns("RFQType_Name")
             Me.columnRFQ_Date = MyBase.Columns("RFQ_Date")
             Me.columnRFQNo = MyBase.Columns("RFQNo")
+            Me.columnPaymentTermsDescription = MyBase.Columns("PaymentTermsDescription")
+            Me.columnPropertID = MyBase.Columns("PropertID")
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -3588,6 +3612,10 @@ Partial Public Class dsPOReport
             MyBase.Columns.Add(Me.columnRFQ_Date)
             Me.columnRFQNo = New Global.System.Data.DataColumn("RFQNo", GetType(String), Nothing, Global.System.Data.MappingType.Element)
             MyBase.Columns.Add(Me.columnRFQNo)
+            Me.columnPaymentTermsDescription = New Global.System.Data.DataColumn("PaymentTermsDescription", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPaymentTermsDescription)
+            Me.columnPropertID = New Global.System.Data.DataColumn("PropertID", GetType(Integer), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnPropertID)
             Me.Constraints.Add(New Global.System.Data.UniqueConstraint("Constraint1", New Global.System.Data.DataColumn() {Me.columnPurchase_Order_ID}, True))
             Me.columnPurchase_Order_ID.AutoIncrement = True
             Me.columnPurchase_Order_ID.AutoIncrementSeed = -1
@@ -3673,6 +3701,8 @@ Partial Public Class dsPOReport
             Me.columnPaymentTerms.MaxLength = 553
             Me.columnRFQType_Name.MaxLength = 250
             Me.columnRFQNo.MaxLength = 50
+            Me.columnPaymentTermsDescription.MaxLength = 500
+            Me.columnPropertID.ReadOnly = True
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -6643,6 +6673,38 @@ Partial Public Class dsPOReport
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property PaymentTermsDescription() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PaymentTermsDescriptionColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'PaymentTermsDescription' in table 'SP_PURCHASE_ORDER_MASTER" & _
+                            "_GET_REPORT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PaymentTermsDescriptionColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property PropertID() As Integer
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PropertIDColumn), Integer)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'PropertID' in table 'SP_PURCHASE_ORDER_MASTER_GET_REPORT' i" & _
+                            "s DBNull.", e)
+                End Try
+            End Get
+            Set(value As Integer)
+                Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PropertIDColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Function IsCommentNull() As Boolean
             Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.CommentColumn)
         End Function
@@ -7251,6 +7313,30 @@ Partial Public Class dsPOReport
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Sub SetRFQNoNull()
             Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.RFQNoColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPaymentTermsDescriptionNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PaymentTermsDescriptionColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPaymentTermsDescriptionNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PaymentTermsDescriptionColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsPropertIDNull() As Boolean
+            Return Me.IsNull(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PropertIDColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetPropertIDNull()
+            Me(Me.tableSP_PURCHASE_ORDER_MASTER_GET_REPORT.PropertIDColumn) = Global.System.Convert.DBNull
         End Sub
     End Class
 
@@ -8645,6 +8731,8 @@ Namespace dsPOReportTableAdapters
             tableMapping.ColumnMappings.Add("RFQType_Name", "RFQType_Name")
             tableMapping.ColumnMappings.Add("RFQ_Date", "RFQ_Date")
             tableMapping.ColumnMappings.Add("RFQNo", "RFQNo")
+            tableMapping.ColumnMappings.Add("PaymentTermsDescription", "PaymentTermsDescription")
+            tableMapping.ColumnMappings.Add("PropertID", "PropertID")
             Me._adapter.TableMappings.Add(tableMapping)
         End Sub
 
@@ -8750,20 +8838,20 @@ Namespace dsPOReportTableAdapters
                 Return Me._connection
             End Get
             Set(value As Global.System.Data.SqlClient.SqlConnection)
-                Me._connection = value
+                Me._connection = Value
                 If (Not (Me.Adapter.InsertCommand) Is Nothing) Then
-                    Me.Adapter.InsertCommand.Connection = value
+                    Me.Adapter.InsertCommand.Connection = Value
                 End If
                 If (Not (Me.Adapter.DeleteCommand) Is Nothing) Then
-                    Me.Adapter.DeleteCommand.Connection = value
+                    Me.Adapter.DeleteCommand.Connection = Value
                 End If
                 If (Not (Me.Adapter.UpdateCommand) Is Nothing) Then
-                    Me.Adapter.UpdateCommand.Connection = value
+                    Me.Adapter.UpdateCommand.Connection = Value
                 End If
                 Dim i As Integer = 0
                 Do While (i < Me.CommandCollection.Length)
                     If (Not (Me.CommandCollection(i)) Is Nothing) Then
-                        CType(Me.CommandCollection(i), Global.System.Data.SqlClient.SqlCommand).Connection = value
+                        CType(Me.CommandCollection(i), Global.System.Data.SqlClient.SqlCommand).Connection = Value
                     End If
                     i = (i + 1)
                 Loop
@@ -8788,7 +8876,7 @@ Namespace dsPOReportTableAdapters
                 Return Me._clearBeforeFill
             End Get
             Set(value As Boolean)
-                Me._clearBeforeFill = value
+                Me._clearBeforeFill = Value
             End Set
         End Property
 

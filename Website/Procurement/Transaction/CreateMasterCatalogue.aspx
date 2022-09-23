@@ -45,16 +45,16 @@
 
                     </td>
                 </tr>
-                <tr>
+                <%--<tr>
                     <td colspan="4">
 
                         <asp:UpdatePanel ID="UpdatePanel30" runat="server">
                             <ContentTemplate>
-                                <asp:LinkButton ID="lbtnPrintSupplier" runat="server" Visible="false" OnClick="lbtnPrintSupplier_Click">Print MC for Supplier</asp:LinkButton>
+                                <asp:LinkButton ID="lbtnPrintSupplier" runat="server" Visible="false" OnClick="lbtnPrintSupplier_Click">Print</asp:LinkButton>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
-                </tr>
+                </tr>--%>
                 <tr id="RevisionType" runat="server">
                     <td class="tdRight">
                         <asp:Label ID="lblIsDateRevsion" Text="Revision Type" runat="server">   </asp:Label>&nbsp;

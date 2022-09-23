@@ -51,13 +51,13 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT]
 ,	@ItemGroup				NVARCHAR(50)
 ,   @CerTypeId              INT
 --HA term filter values
-,	@RfqNo			        varchar(100)=null
+,	@RfqNo			        NVARCHAR(50)
 ,	@RfqDate			    DATETIME=null
-,	@DeliveryTerm			INT=null
+,	@DeliveryTerm			NVARCHAR(50)
 ,	@DeliveryDate			DATETIME=null
-,	@RfqType			    INT=null
-,	@CompetitiveBidding		INT=null
-,	@PaymentTerms			INT=null
+,	@RfqType			    NVARCHAR(50)
+,	@CompetitiveBidding		NVARCHAR(50)
+,	@PaymentTerms			NVARCHAR(50)
 
 AS
 BEGIN
@@ -102,20 +102,10 @@ BEGIN
 	-- fields added bu HA 22-8-22
 	,	FORMAT(POM.RFQ_Date, 'dd/MM/yyyy') AS RFQ_Date
 	,	FORMAT(POM.Delivery_Date, 'dd/MM/yyyy') AS Delivery_Date
-	,(SELECT RFQType_Name FROM BLANKET_PURCHASE_ORDER_RFQ_TYPE
-							WHERE RFQType_ID=POM.RFQType_ID AND Is_Active = 1) as RFQType_Name
-	,(SELECT Delivery_Code + ' - ' + Delivery_Terms 
-							FROM BLANKET_PURCHASE_ORDER_DELIVERY_TERMS
-							WHERE Delivery_Terms_ID=POM.Delivery_Terms_ID
-							AND Is_Active = 1)	AS Delivery_Terms
-	,(SELECT	Bidding_Code + ' - ' + Bidding_Process 
-							FROM BLANKET_PURCHASE_ORDER_COMPETITIVE_BIDDING
-							WHERE Competitive_Bidding_ID=POM.Competitive_Bidding_ID
-							AND Is_Active = 1) AS Bidding_Process
-	,(SELECT Payment_Code + ' - ' + Payment_Terms 
-							FROM BLANKET_PURCHASE_ORDER_PAYMENT_TERMS
-							WHERE Payment_Terms_ID=POM.Payment_Terms_ID
-							AND Is_Active = 1) AS Payment_Terms
+	,(BPORT.RFQType_Name) as RFQType_Name
+	,(BPODT.Delivery_Code + ' - ' + BPODT.Delivery_Terms )	AS Delivery_Terms
+	,(BPOCB.Bidding_Code + ' - ' + BPOCB.Bidding_Process ) AS Bidding_Process
+	,(BPOPT.Payment_Code + ' - ' + BPOPT.Payment_Terms ) AS Payment_Terms
     -------------------------------
 	,	INV.Measurement_Type [UoM]
 	,	FORMAT(POID.Unit_Price, 'N') AS [Unit Price]
@@ -140,7 +130,7 @@ BEGIN
 	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
 	,	PSAM.System_Activity_ID
 	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
-	,   CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0))
+	,   isNull(SASTM.AMR_SUB_Type_Name,'') as CER_Type_Name -- CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0)) 
 	
 		FROM 
 
@@ -158,7 +148,13 @@ BEGIN
 		LEFT JOIN   ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR	ON PSAM.Reason_ID = AMRR.Reason_ID 
 		LEFT JOIN  setup_supplier_master SSM									ON POM.Supplier_ID = SSM.Supplier_ID 
 		--LEFT JOIN  PURCHASE_ORDER_SUPPLIER_DETAILS SSM							ON POM.Supplier_ID = SSM.Supplier_ID 
-		 
+		 -- HA sub query to joins
+		LEFT JOIN BLANKET_PURCHASE_ORDER_RFQ_TYPE BPORT                         ON POM.RFQType_ID=BPORT.RFQType_ID AND BPORT.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_DELIVERY_TERMS BPODT                   ON POM.Delivery_Terms_ID=BPODT.Delivery_Terms_ID AND BPODT.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_COMPETITIVE_BIDDING BPOCB              ON POM.Competitive_Bidding_ID=BPOCB.Competitive_Bidding_ID AND BPOCB.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_PAYMENT_TERMS BPOPT                    ON POM.Payment_Terms_ID=BPOPT.Payment_Terms_ID AND BPOPT.Is_Active = 1
+		LEFT JOIN SETUP_AMR_SUB_TYPE_MASTER SASTM                               ON (isNull(POM.CER_Type_Id,0))=SASTM.AMR_SUB_Type_ID
+		-- 
 		WHERE 1=1
 		AND PSAM.Form_ID = 82
 		AND (POM.Prepared_By_ID IN (SELECT string FROM dbo.Value_Split(@Prepared_By, ',')) OR @Prepared_By = '' OR @Prepared_By IS NULL)
@@ -181,13 +177,13 @@ BEGIN
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
 		AND (isnull(POM.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(POM.CER_Type_Id,0) else @CerTypeId end)
 		--HA term filter values
-		AND (POM.Import_Ref_No = @RfqNo OR @RfqNo = '' OR @RfqNo IS NULL)
+		AND (POM.Import_Ref_No = @RfqNo OR @RfqNo = '')
 		AND (cast(POM.RFQ_Date as date) = cast(@RfqDate as date) OR @RfqDate = '' OR @RfqDate IS NULL)
-		AND (POM.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm= '' OR @DeliveryTerm IS NULL)
+		AND (POM.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
 		AND (cast(POM.Delivery_Date as date) = cast(@DeliveryDate as date) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
-		AND (POM.RFQType_ID = @RfqType OR @RfqType = '' OR @RfqType IS NULL)
-		AND (POM.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding = '' OR @CompetitiveBidding IS NULL)
-		AND (POM.Payment_Terms_ID = @PaymentTerms OR @PaymentTerms = '' OR @PaymentTerms IS NULL)
+		AND (POM.RFQType_ID = @RfqType OR @RfqType ='-1')
+		AND (POM.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
+		AND (POM.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
 		)
 
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
@@ -254,20 +250,10 @@ BEGIN
 	-- fields added bu HA 22-8-22
 	,	FORMAT(POM.RFQ_Date, 'dd/MM/yyyy') AS RFQ_Date
 	,	FORMAT(POM.Delivery_Date, 'dd/MM/yyyy') AS Delivery_Date
-	,(SELECT RFQType_Name FROM BLANKET_PURCHASE_ORDER_RFQ_TYPE
-							WHERE RFQType_ID=POM.RFQType_ID AND Is_Active = 1) as RFQType_Name
-	,(SELECT Delivery_Code + ' - ' + Delivery_Terms 
-							FROM BLANKET_PURCHASE_ORDER_DELIVERY_TERMS
-							WHERE Delivery_Terms_ID=POM.Delivery_Terms_ID
-							AND Is_Active = 1)	AS Delivery_Terms
-	,(SELECT	Bidding_Code + ' - ' + Bidding_Process 
-							FROM BLANKET_PURCHASE_ORDER_COMPETITIVE_BIDDING
-							WHERE Competitive_Bidding_ID=POM.Competitive_Bidding_ID
-							AND Is_Active = 1) AS Bidding_Process
-	,(SELECT Payment_Code + ' - ' + Payment_Terms 
-							FROM BLANKET_PURCHASE_ORDER_PAYMENT_TERMS
-							WHERE Payment_Terms_ID=POM.Payment_Terms_ID
-							AND Is_Active = 1) AS Payment_Terms
+	,(BPORT.RFQType_Name) as RFQType_Name
+	,(BPODT.Delivery_Code + ' - ' + BPODT.Delivery_Terms )	AS Delivery_Terms
+	,(BPOCB.Bidding_Code + ' - ' + BPOCB.Bidding_Process ) AS Bidding_Process
+	,(BPOPT.Payment_Code + ' - ' + BPOPT.Payment_Terms ) AS Payment_Terms
     -------------------------------
 	,	SSM.Supplier_Name AS [Supplier]
 	,	'' AS [Over Group]
@@ -297,7 +283,7 @@ BEGIN
 	,	PSAM.System_Activity_ID
 	,   pom.import_Ref_no as 'RFQ No'
 	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
-	,   CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0))
+	,   isNull(SASTM.AMR_SUB_Type_Name,'') as CER_Type_Name -- CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0)) 
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM
@@ -312,7 +298,13 @@ BEGIN
 		LEFT JOIN   ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR	ON PSAM.Reason_ID = AMRR.Reason_ID 
 		LEFT JOIN  setup_supplier_master SSM									ON POM.Supplier_ID = SSM.Supplier_ID 
 		--LEFT JOIN  PURCHASE_ORDER_SUPPLIER_DETAILS SSM							ON POM.Supplier_ID = SSM.Supplier_ID 
-		 
+		-- HA sub query to joins
+		LEFT JOIN BLANKET_PURCHASE_ORDER_RFQ_TYPE BPORT                         ON POM.RFQType_ID=BPORT.RFQType_ID AND BPORT.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_DELIVERY_TERMS BPODT                   ON POM.Delivery_Terms_ID=BPODT.Delivery_Terms_ID AND BPODT.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_COMPETITIVE_BIDDING BPOCB              ON POM.Competitive_Bidding_ID=BPOCB.Competitive_Bidding_ID AND BPOCB.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_PAYMENT_TERMS BPOPT                    ON POM.Payment_Terms_ID=BPOPT.Payment_Terms_ID AND BPOPT.Is_Active = 1
+		LEFT JOIN SETUP_AMR_SUB_TYPE_MASTER SASTM                               ON (isNull(POM.CER_Type_Id,0))=SASTM.AMR_SUB_Type_ID
+		--  
 		WHERE 1=1
 		AND PSAM.Form_ID = 82
 		AND (POM.Prepared_By_ID IN (SELECT string FROM dbo.Value_Split(@Prepared_By, ',')) OR @Prepared_By = '' OR @Prepared_By IS NULL)
@@ -332,13 +324,13 @@ BEGIN
 		AND (POM.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
 		AND (isnull(POM.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(POM.CER_Type_Id,0) else @CerTypeId end)
 		--HA term filter values
-		AND (POM.Import_Ref_No = @RfqNo OR @RfqNo = '' OR @RfqNo IS NULL)
+		AND (POM.Import_Ref_No = @RfqNo OR @RfqNo = '')
 		AND (cast(POM.RFQ_Date as date) = cast(@RfqDate as date) OR @RfqDate = '' OR @RfqDate IS NULL)
-		AND (POM.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm= '' OR @DeliveryTerm IS NULL)
+		AND (POM.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
 		AND (cast(POM.Delivery_Date as date) = cast(@DeliveryDate as date) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
-		AND (POM.RFQType_ID = @RfqType OR @RfqType = '' OR @RfqType IS NULL)
-		AND (POM.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding = '' OR @CompetitiveBidding IS NULL)
-		AND (POM.Payment_Terms_ID = @PaymentTerms OR @PaymentTerms = '' OR @PaymentTerms IS NULL)
+		AND (POM.RFQType_ID = @RfqType OR @RfqType ='-1')
+		AND (POM.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
+		AND (POM.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
 		GROUP BY POM.Transaction_ID
 	,	         POM.Purchase_Order_ID
 	,            SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name,	POM.Prepared_Date
@@ -346,6 +338,8 @@ BEGIN
 	,   POM.Is_last_Approval,Sent_To,SSM.user_id,SSM.Supplier_Name,AMRR.Reason_Name,POID.Purchase_Order_ID
 	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No, POM.Total_Amount,POM.CER_Type_Id
 	,   POM.RFQ_Date,POM.Delivery_Date,POM.RFQType_ID,POM.Delivery_Terms_ID,POM.Competitive_Bidding_ID,POM.Payment_Terms_ID
+	,   BPORT.RFQType_Name,BPODT.Delivery_Code,BPODT.Delivery_Terms,BPOCB.Bidding_Code,BPOCB.Bidding_Process,BPOPT.Payment_Code
+	,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name
 		)
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
@@ -360,17 +354,16 @@ BEGIN
 		,	[Exp Type]
 		,	[PO Type]
 		,   [CER_Type_Name] as [CER Type]
-		,	[Supplier]		
-		,	[Item / Article Name]		
-		,	[Total Price]
 		,   [RFQ No]
-
 		,   [RFQ_Date] as [RFQ Date]
 		,   [RFQType_Name] as [RFQ Type]
 		,   [Delivery_Terms] as [Delivery Terms]
 		,   [Delivery_Date] as [Delivery Date]
 		,   [Bidding_Process] as [Competitive Bidding]
 		,   [Payment_Terms] as [Payment Terms]
+		,	[Supplier]		
+		,	[Item / Article Name]		
+		,	[Total Price]
 		
 		,	[Prepared By]
 		,	[Prepared Date]

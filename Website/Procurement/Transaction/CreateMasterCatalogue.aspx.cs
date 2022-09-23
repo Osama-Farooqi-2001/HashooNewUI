@@ -1843,7 +1843,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 else if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name != Request.QueryString["SentTo"])
                                 {
                                     lbtnRef.Visible = false;
-                                    lbtnPrintSupplier.Visible = false;
+                                    //lbtnPrintSupplier.Visible = false;
                                     fillData();
                                     LoadSignatories();
 
@@ -1981,7 +1981,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name != Request.QueryString["SentTo"])
         {
             lbtnRef.Visible = false;
-            lbtnPrintSupplier.Visible = false;
+            //lbtnPrintSupplier.Visible = false;
             if (ddlPreparedBy.SelectedValue == User.Identity.Name)
             {
                 if (chkbx_OneTime.Checked)
@@ -4044,10 +4044,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
         ScriptManager.RegisterStartupScript(this.Page, this.GetType(), (new Guid().ToString()), ("window.open(\'../Reports/MasterCataloguePrint.aspx?BPOID=" + (this.txtBPOID.Text.Trim() + "\')")), true);
     }
-    protected void lbtnPrintSupplier_Click(object sender, EventArgs e)
-    {
-        ScriptManager.RegisterStartupScript(this.Page, this.GetType(), (new Guid().ToString()), ("window.open(\'../Reports/MasterCataloguePrint.aspx?BPOID=" + (this.txtBPOID.Text.Trim() + "&forSP=1\')")), true);
-    }
+    //protected void lbtnPrintSupplier_Click(object sender, EventArgs e)
+    //{
+    //    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), (new Guid().ToString()), ("window.open(\'../Reports/MasterCataloguePrint.aspx?BPOID=" + (this.txtBPOID.Text.Trim() + "&forSP=1\')")), true);
+    //}
 
     protected void rdbDateRevision_CheckedChanged(object sender, EventArgs e)
     {
@@ -4078,7 +4078,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     {
         if (Session["UserType"]!=null && (Session["UserType"].ToString() == "S") && (Request.QueryString["SentTo"] == User.Identity.Name))
         {
-            lbtnPrintSupplier.Visible = true;
+            //lbtnPrintSupplier.Visible = true;
             // hidding rfq type and competitive bidding for supplier
             lblRFQType.Visible = false;
             ddlRFQType.Visible = false;
@@ -4090,6 +4090,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         }
         else
         {
+            //if (Session["UserType"] != null && (Session["UserType"].ToString() == "E") && (Request.QueryString["SentTo"] == User.Identity.Name)) // show this for MC initiator
+            //{
+            //   lbtnPrintSupplier.Visible = true;
+            //   lbtnPrintSupplier.Text = "Print MC for Supplier";
+            //}
             lbtnRef.Visible = true;
         }
     }

@@ -120,25 +120,25 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         ddlCompetitiveBidding.DataValueField = "Competitive_Bidding_ID";
         ddlCompetitiveBidding.DataTextField = "Bidding_Process";
         ddlCompetitiveBidding.DataBind();
-        ddlCompetitiveBidding.Items.Insert(0, new ListItem("--Select--", ""));
+        ddlCompetitiveBidding.Items.Insert(0, new ListItem("All", "-1"));
 
         ddlDeliveryTerms.DataSource = rst.ResultSet.Tables[13];
         ddlDeliveryTerms.DataValueField = "Delivery_Terms_ID";
         ddlDeliveryTerms.DataTextField = "Delivery_Terms";
         ddlDeliveryTerms.DataBind();
-        ddlDeliveryTerms.Items.Insert(0, new ListItem("--Select--", ""));
+        ddlDeliveryTerms.Items.Insert(0, new ListItem("All", "-1"));
 
         ddlPaymentTerms.DataSource = rst.ResultSet.Tables[14];
         ddlPaymentTerms.DataValueField = "Payment_Terms_ID";
         ddlPaymentTerms.DataTextField = "Payment_Terms";
         ddlPaymentTerms.DataBind();
-        ddlPaymentTerms.Items.Insert(0, new ListItem("--Select--", ""));
+        ddlPaymentTerms.Items.Insert(0, new ListItem("All", "-1"));
 
         ddlRFQType.DataSource = rst.ResultSet.Tables[15];
         ddlRFQType.DataValueField = "RFQType_ID";
         ddlRFQType.DataTextField = "RFQType_Name";
         ddlRFQType.DataBind();
-        ddlRFQType.Items.Insert(0, new ListItem("--Select--", ""));
+        ddlRFQType.Items.Insert(0, new ListItem("All", "-1"));
         // HA End code (31-Aug-22)
 
     }
