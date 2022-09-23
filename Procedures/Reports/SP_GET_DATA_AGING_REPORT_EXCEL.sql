@@ -52,27 +52,27 @@ BEGIN
 			SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@ToDate,GETDATE())), 0))) 
 
 			 
-			 ;WITH GetInventoryHoldingOpening as (select MIN(Balance_Date) as  balanceDate , Item_ID
+			 ;WITH GetInventoryHoldingOpening as (select MIN(Balance_Date) as  balanceDate , Item_ID,Property_ID,Warehouse_ID
 																	   from FINANCIAL_YEAR_BALANCE
 																	   where Property_ID= @Property_ID
 																	   and Warehouse_ID =@WareHouse_ID
 																	   and Balance_Quantity <> 0
-																	   GROUP  by Item_ID)
+																	   GROUP  by Item_ID,Property_ID,Warehouse_ID)
 								
-				,InventoryHoldingDays as (select ISNULL(DATEDIFF(dd, MIN(ISNULL(op.balanceDate,Receipt_Date)), @ToDate),0) AS InventoryHolding ,rdd.Item_ID
+				,InventoryHoldingDays as (select ISNULL(DATEDIFF(dd, MIN(ISNULL(op.balanceDate,Receipt_Date)), @ToDate),0) AS InventoryHolding ,ISNULL(rdd.Item_ID,op.Item_ID) Item_ID
 														from GetInventoryHoldingOpening op
 														FULL OUTER JOIN RECEIPT_DETAIL rdd on rdd.Item_ID = op.Item_ID
-														LEFT JOIN RECEIPT_MASTER  rmm on rmm.Receipt_Master_ID = rdd.Receipt_Master_ID
+														LEFT JOIN RECEIPT_MASTER  rmm on rmm.Receipt_Master_ID = rdd.Receipt_Master_ID and rmm.Is_Active = 1 and rmm.DocumenttR_id <> 'Store Return'
 														LEFT JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rmm.Transaction_ID and cb.Item_ID =  rdd.Item_ID 
 														 
 														where 1=1
-														AND (rmm.Branch_ID = @Property_ID OR @Property_ID = -1)
-														AND (rmm.Is_Active = 1)
+														AND (ISNULL(op.Property_ID,rmm.Branch_ID) = @Property_ID OR @Property_ID = -1)
+														AND (ISNULL(rmm.Is_Active,-1) = 1)
 														--and rdd.Item_ID=  '02-01-01-0020'
-														AND (rmm.Checked_By IS NOT NULL OR rmm.Checked_By <> '')
-														AND (rmm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
-														AND rmm.DocumenttR_id <> 'Store Return'
-														GROUP BY rdd.Item_ID	)					                                    
+														AND (ISNULL(rmm.Checked_By,-1) IS NOT NULL OR ISNULL(rmm.Checked_By,-1) <> '')
+														AND (ISNULL(op.Warehouse_ID,rmm.Warehouse_ID) = @WareHouse_ID OR @WareHouse_ID = '-1')
+														--AND ISNULL(rmm.DocumenttR_id,-1) <> 'Store Return'
+														GROUP BY rdd.Item_ID,op.Item_ID	)					                                    
 					  ,  GetAllReceiving AS 
 											(
 
