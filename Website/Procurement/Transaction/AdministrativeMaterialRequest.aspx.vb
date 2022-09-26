@@ -1801,7 +1801,7 @@ Partial Class AdministrativeMaterialRequest
 
             If Request.QueryString("OperationMode") = "Edit" Then
 
-                If ddlPRType.SelectedValue = AMRTypeMaster.CER Then
+                If ddlPRType.SelectedValue = AMRTypeMaster.CER And ddlPreparedBy.SelectedValue = Request.QueryString("SentTo") And ddlPreparedBy.SelectedValue = User.Identity.Name Then
                     If ddlCERType.SelectedIndex = 0 Then
                         rfvddlCERType.Enabled = True
                         lblerror.Text = "CER Type is required."

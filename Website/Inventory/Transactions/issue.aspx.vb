@@ -116,7 +116,7 @@ Partial Class WebInventory_issue
     'End Sub
     Private Sub fillDDL()
 
-        If Request.QueryString("OperationMode") = "Add" Then
+        If Request.QueryString("OperationMode") = "Add" Or Request.QueryString("OperationMode") = "Auto" Or Request.QueryString("OperationMode") = "DIN" Then
 
             Dim _ds As DataSet = _objDataDetail.GetStartupData(User.Identity.Name)
 
@@ -1188,7 +1188,6 @@ Partial Class WebInventory_issue
                 ddlMealType.SelectedValue = IIf(_myTable.Rows(0).IsNull("Meal_Type_ID"), "", _myTable.Rows(0)("Meal_Type_ID"))
                 ddlExpenseType.Visible = True
                 lblExpenseTupe.Visible = True
-
                 ddlDocumentID.SelectedValue = IIf(_myTable.Rows(0).IsNull("document_ID"), 2, _myTable.Rows(0)("document_ID"))
                 txtIssueDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Issue_Date"))
                 hdnIssueDate.Value = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Issue_Date"))
