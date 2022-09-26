@@ -115,7 +115,6 @@
     <Compile Include="SetupChangeUserPasswordBusinessObject.vb" />
     <Compile Include="SetupResetPasswordBO.vb" />
     <Compile Include="SetupTechnicalAssessmentRoutingBO.vb" />
-    <Compile Include="SupplierBusinessObject.vb" />
     <Compile Include="SystemActivityBusinessObject.vb" />
     <Compile Include="TaskRecurrenceBusinessObject.vb" />
     <Compile Include="TransactionsApprovalStatusChangeBusinessObject.vb" />
