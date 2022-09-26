@@ -1016,7 +1016,7 @@ Public Class AdministrativeMaterialRequestBusinessObject
         Return params
     End Function
 
-    Public Function UpdateRecordVersion(ByVal dtAMRItemDetail As DataTable, ByVal dtAMRAttachmentDetail As DataTable, ByVal userID As String, ByVal AMRFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal RoutingReason As Integer, ByVal Branch_ID As Integer, ByVal Is_Catalog As Boolean, ByVal is_budgeted As Boolean, ByVal Expence_type_ID As Integer, ByVal PR_Type_ID As Integer, ByVal PR_Total_Value As Decimal, ByVal Approval_Sequence As Integer, ByVal Is_lastApproval As Boolean, ByVal Activity_Type_ID As Integer, ByVal Comments As String) As Result
+    Public Function UpdateRecordVersion(ByVal dtAMRItemDetail As DataTable, ByVal dtAMRAttachmentDetail As DataTable, ByVal userID As String, ByVal AMRFormID As Integer, ByVal sentTo As String, ByVal sentComments As String, ByVal RoutingReason As Integer, ByVal Branch_ID As Integer, ByVal Is_Catalog As Boolean, ByVal is_budgeted As Boolean, ByVal Expence_type_ID As Integer, ByVal PR_Type_ID As Integer, ByVal PR_Total_Value As Decimal, ByVal Approval_Sequence As Integer, ByVal Is_lastApproval As Boolean, ByVal Activity_Type_ID As Integer, ByVal Comments As String, ByVal CERType As Integer) As Result
         Dim params As New ArrayList
         Dim con As SqlConnection = AMRDO.GetConnection()
         Try
@@ -1071,6 +1071,7 @@ Public Class AdministrativeMaterialRequestBusinessObject
             params.Add(New SqlParameter("@p_Is_Budgeted", is_budgeted))
             params.Add(New SqlParameter("@p_Total_Price", PR_Total_Value))
             params.Add(New SqlParameter("@Comments", Comments))
+            params.Add(New SqlParameter("@CERType", CERType))
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)
 
@@ -1279,7 +1280,7 @@ Public Class AdministrativeMaterialRequestBusinessObject
 
                     If IsDraftMode = True Then
                         Employee_ID = sentTo
-                    ElseIf IsSaveMode = True Then                        
+                    ElseIf IsSaveMode = True Then
                         Employee_ID = rst.ResultSet.Tables(0).Rows(0)(2)
                     End If
 

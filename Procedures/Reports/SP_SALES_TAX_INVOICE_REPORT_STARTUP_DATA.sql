@@ -78,10 +78,10 @@ BEGIN
 	 WHERE 1=1
 	 AND IsActive = 1 
 
-	 SELECT DISTINCT SEPM.Employee_ID, SEPM.First_Name + '' + CASE WHEN SEPM.Middle_Name IS NULL OR SEPM.Middle_Name = '' THEN ' ' ELSE SEPM.Middle_Name END + '' + SEPM.Last_Name AS Employee_Name, SEPM.User_ID
-		FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM
-		INNER JOIN ERPMembership.dbo.aspnet_CustomProfile SS ON ss.UserName = SEPM.User_ID AND ss.User_Type = 'E'
-		ORDER BY Employee_Name
+	SELECT DISTINCT SEPM.Employee_ID, SEPM.First_Name + '' + CASE WHEN SEPM.Middle_Name IS NULL OR SEPM.Middle_Name = '' THEN ' ' ELSE SEPM.Middle_Name END + '' + SEPM.Last_Name AS Employee_Name, SEPM.User_ID
+	FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM
+	INNER JOIN SALES_TAX_INVOICE_MASTER SS ON ss.Prepared_By_ID = SEPM.User_ID
+	ORDER BY Employee_Name
 
 END
 

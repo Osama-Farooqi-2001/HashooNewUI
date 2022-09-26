@@ -135,7 +135,7 @@
                 <td colspan="4">
                     <asp:UpdatePanel ID="UpdatePanel64" runat="server">
                         <ContentTemplate>
-                            <asp:LinkButton ID="lbtnPrintSupplier" runat="server" Visible="false">Print PO for Supplier</asp:LinkButton>
+                            <asp:LinkButton ID="lbtnPrintSupplier" runat="server" Visible="false">Print</asp:LinkButton>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>

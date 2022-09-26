@@ -75,7 +75,7 @@ AS
 		,GETDATE()
 		,@Sent_Comments
 		,10
-		,@Sent_To_Type
+		,'E'
 		)
 
 		UPDATE BLANKET_PURCHASE_ORDER_MASTER

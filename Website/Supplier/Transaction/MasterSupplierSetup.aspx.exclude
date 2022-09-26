@@ -98,7 +98,7 @@
                             </asp:UpdatePanel>
                         </td>
                         <td class="tdLeft">
-                            <asp:Button ID="btnFind" AccessKey="F" runat="server" CssClass="button" Text="View" OnClick="btnFind_Click" OnClientClick="return false;"></asp:Button>
+                            <asp:Button ID="btnFind" AccessKey="F" runat="server" CssClass="button" Text="View" OnClick="btnFind_Click"></asp:Button>
                         </td>
                     </tr>
                 </table>

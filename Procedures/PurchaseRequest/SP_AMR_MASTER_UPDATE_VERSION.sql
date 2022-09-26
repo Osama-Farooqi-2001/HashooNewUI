@@ -64,6 +64,7 @@ CREATE PROCEDURE [dbo].[SP_AMR_MASTER_UPDATE_VERSION]
 	@Comments								Nvarchar(Max),
 	@IsDraftMode							BIT,
 	@IsSaveMode								BIT,
+	@CERType								INT,
 	@ItemDetails							ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL ReadOnly,
 	@AttachmentDetail						ADMINISTRATIVE_MATERIAL_REQUISITION_ATTACHMENT_DETAIL ReadOnly
 )
@@ -366,7 +367,8 @@ AS
 						[Total_Price]                   = @p_Total_Price,
 						Comment                         = @Comments,
 						[IsSaveMode]					= @IsSaveMode,
-						[IsDraftMode]					= @IsDraftMode
+						[IsDraftMode]					= @IsDraftMode,
+						[CER_Type_Id]					= @CERType
 
 						WHERE 1=1
 						AND	[Administrative_Material_Requisition_ID] = @Administrative_Material_Requisition_ID							

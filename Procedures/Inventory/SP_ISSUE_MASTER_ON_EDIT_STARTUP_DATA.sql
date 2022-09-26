@@ -45,8 +45,7 @@ AS
 	where branch_id =  @branch_ID 
 	order by 2 
 
- 
-SELECT [USER_ID],First_Name + ' ' + ISNULL(NULLIF(Middle_Name, '') + ' ', '') + '' + Last_Name AS EMP_Name
+	SELECT [USER_ID],First_Name + ' ' + ISNULL(NULLIF(Middle_Name, '') + ' ', '') + '' + Last_Name AS EMP_Name
 	FROM [SETUP_EMPLOYEE_PERSONAL_MASTER]
 	WHERE IsActive=1 And USER_ID in (select distinct User_ID from SECURITY_EMPLOYEE_ROLES SER
 	INNER JOIN SECURITY_ROLE_RIGHTS SRR
