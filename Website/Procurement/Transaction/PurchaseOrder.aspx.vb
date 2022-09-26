@@ -763,6 +763,9 @@ Partial Class PurchaseOrder
                         Me.SetControlsEnableStatus(True)
                         Me.btnLoadItems.Visible = True
                         Me.btnCalculate.Visible = True
+                        If ddlPRType.SelectedValue = AMRTypeMaster.CER And ddlPreparedBy.SelectedValue = Request.QueryString("SentTo") And Session("UserType") = "E" And ddlPreparedBy.SelectedValue = User.Identity.Name Then
+                            ddlCERType.Enabled = True
+                        End If
                         'Me.txtSupplier.Enabled = True
                         Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = rst.ResultSet.Tables(9)
 
@@ -772,7 +775,8 @@ Partial Class PurchaseOrder
                         Me.gvPOSourceDetail.Columns(0).Visible = False
                         Me.gvPOSourceDetail.Columns(1).Visible = True
                         Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = CreateAMRAttachmentDetailTable()
-
+                        'hussain code for cer type Aug-22
+                        ddlCERType.Enabled = False 'disabled for edit
                     End If
 
                     If Not ViewState("isForwardOnly") = 1 Then
@@ -789,8 +793,7 @@ Partial Class PurchaseOrder
                     End If
                 End If
                 ddlPRType.Enabled = False
-                'hussain code for cer type Aug-22
-                ddlCERType.Enabled = False 'disabled for edit
+
                 Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = CreateAMRAttachmentDetailTable()
                 Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = rst.ResultSet.Tables(9)
                 Me.fillGVAttachmentDetail(Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"))
@@ -1629,6 +1632,12 @@ Partial Class PurchaseOrder
 
             If Request.QueryString("OperationMode") = "Add" Then
 
+                rfvddlCERType.Enabled = False
+
+                If ddlPRType.SelectedValue = AMRTypeMaster.CER Then
+                    rfvddlCERType.Enabled = True
+                End If
+
                 Me.SetMasterValidatorsEnableStatus(True)
                 Page.Validate()
 
@@ -1728,7 +1737,7 @@ Partial Class PurchaseOrder
             If Request.QueryString("OperationMode") = "Edit" Then
 
                 PageValidator()
-                btnSubmit.Enabled = False
+
                 If ViewState("isForwardOnly") = 1 Then
                     If Request.QueryString("POID") Is Nothing Then
                         Response.Write("<Script Language=JavaScript>alert('Couldn't find PO ID in Query String.')</Script>")
@@ -1737,6 +1746,12 @@ Partial Class PurchaseOrder
 
                     rst = Me.POBO.InsertForwardRecord(User.Identity.Name, Request.QueryString("POID"), POFormID, SentTo, Me.txtSendingReason.Text, "E")
 
+                End If
+
+                rfvddlCERType.Enabled = False
+
+                If ddlPRType.SelectedValue = AMRTypeMaster.CER And ddlPreparedBy.SelectedValue = Request.QueryString("SentTo") And Session("UserType") = "E" And ddlPreparedBy.SelectedValue = User.Identity.Name Then
+                    rfvddlCERType.Enabled = True
                 End If
 
                 If rbIsApprovedBySupplier.SelectedValue = "False" Then
@@ -1759,6 +1774,8 @@ Partial Class PurchaseOrder
                 Page.Validate()
 
                 If Page.IsValid = True Then
+
+                    btnSubmit.Enabled = False
 
                     If (chkIsClosed.Checked = True) Then '' Closed PR Working If Procurment Department user PR want to Close''
 
