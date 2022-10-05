@@ -597,6 +597,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 ddlOverGroupCategory.Enabled = false;
                 chkbx_OneTime.Enabled = false;
                 btnCancel.Text = "Cancel";
+                lbtnRef.Visible = true;
 
                 if (ExpiryDate == string.Empty)
                 {
@@ -1320,7 +1321,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             gvAttachmentDetail.ShowFooter = true;
             gvSpecialTerms.Enabled = true;
             txtQuotationID.Enabled = true;
-            //lbtnRef.Visible = true;
+            lbtnRef.Visible = true;
             // HA added a button for supplier print
             hideFieldsForSupplier();
             ddlRFQType.Enabled = true;
@@ -1765,7 +1766,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                             {
                                 if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name == Request.QueryString["SentTo"])
                                 {
-                                    //lbtnRef.Visible = true;
+                                    lbtnRef.Visible = true;
                                     // HA added a button for supplier print
                                     hideFieldsForSupplier();
                                     RevisionType.Visible = false;
@@ -1809,7 +1810,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 {
                                     gvBPOItemDetail.Columns[10].Visible = false;
                                     gvBPOItemDetail.Columns[12].Visible = false;
-                                    //lbtnRef.Visible = true;
+                                    lbtnRef.Visible = true;
                                     // HA added a button for supplier print
                                     hideFieldsForSupplier();
                                     lblGrandTotal.Visible = false;
@@ -1842,7 +1843,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 }
                                 else if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name != Request.QueryString["SentTo"])
                                 {
-                                    lbtnRef.Visible = false;
+                                    lbtnRef.Visible = true;
                                     //lbtnPrintSupplier.Visible = false;
                                     fillData();
                                     LoadSignatories();
@@ -1980,7 +1981,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         }
         if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name != Request.QueryString["SentTo"])
         {
-            lbtnRef.Visible = false;
+            lbtnRef.Visible = true;
             //lbtnPrintSupplier.Visible = false;
             if (ddlPreparedBy.SelectedValue == User.Identity.Name)
             {
@@ -4095,7 +4096,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             //   lbtnPrintSupplier.Visible = true;
             //   lbtnPrintSupplier.Text = "Print MC for Supplier";
             //}
-            lbtnRef.Visible = true;
+            //lbtnRef.Visible = true;
         }
     }
     #endregion

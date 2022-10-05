@@ -347,7 +347,8 @@
                     </asp:UpdatePanel>
                 </td>
 
-                <td class="tdRight"> <asp:Label ID="lblRFQType" runat="server"> RFQ Type <span class="error">*</span>  </asp:Label> 
+                <td class="tdRight">
+                    <asp:Label ID="lblRFQType" runat="server"> RFQ Type <span class="error">*</span>  </asp:Label>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel61" runat="server">
@@ -379,7 +380,8 @@
                     </asp:UpdatePanel>
                 </td>
 
-                <td class="tdRight"><asp:Label ID="lblCompetitiveBidding" runat="server"> Competitive Bidding <span class="error">*</span>  </asp:Label>
+                <td class="tdRight">
+                    <asp:Label ID="lblCompetitiveBidding" runat="server"> Competitive Bidding <span class="error">*</span>  </asp:Label>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel60" runat="server">
@@ -452,12 +454,12 @@
                         <ContentTemplate>
                             <asp:DropDownList ID="ddlPRType" runat="server" Enabled="false" Visible="false">
                             </asp:DropDownList>
-                            <asp:DropDownList ID="ddlCERType" AutoPostBack="True" runat="server" Visible="false">  
+                            <asp:DropDownList ID="ddlCERType" AutoPostBack="True" runat="server" Visible="false">
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfvddlCERType" runat="server" ControlToValidate="ddlCERType"
                                 ErrorMessage="CER Type is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
-                    </ContentTemplate>
-                </asp:UpdatePanel>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
                 </td>
                 <td class="tdRight">
                     <asp:UpdatePanel ID="UpdatePanel17" runat="server">
@@ -969,7 +971,7 @@
                             <asp:GridView ID="gvClosureAttachment" runat="server" AutoGenerateColumns="false"
                                 AutoGenerateSelectButton="false" DataKeyNames="PO_Attachment_Detail_ID"
                                 OnRowDeleting="gvClosureAttachment_RowDeleting"
-                                ShowFooter="true" Width="100%"
+                                ShowFooter="true" Width="100%" AllowPaging="false"
                                 SkinID="WithOutPaging">
                                 <Columns>
 
@@ -1061,7 +1063,7 @@
             <asp:GridView ID="gvAttachmentDetail" runat="server" AutoGenerateColumns="false"
                 AutoGenerateSelectButton="false" DataKeyNames="PO_Attachment_Detail_ID"
                 OnRowDeleting="gvAttachmentDetail_RowDeleting"
-                ShowFooter="true" Width="100%"
+                ShowFooter="true" Width="100%" AllowPaging="false"
                 SkinID="WithOutPaging">
                 <Columns>
 
@@ -1689,8 +1691,11 @@
             }
             else {
 
-                var RemoveTransaction_ID = Transaction_ID.replace(GetSelectedValue, '');
+                var RemoveTransaction_ID = Transaction_ID.replace(GetSelectedValue + ',', '');
                 $("#<%=txtTransaction_ID.ClientID%>").val(RemoveTransaction_ID)
+
+<%--                var RemoveTransaction_ID = Transaction_ID.replace(GetSelectedValue, '');
+                $("#<%=txtTransaction_ID.ClientID%>").val(RemoveTransaction_ID)--%>
 
                 var RemoveExpenseType = ExpenseType.replace(txtExpenseType, '');
                 $("#<%=txtExpenseType.ClientID%>").val(RemoveExpenseType)
@@ -1707,8 +1712,11 @@
                 var RemoveBranch_ID = Branch_ID.replace(txtBranchID, '');
                 $("#<%=txtBranch_ID.ClientID%>").val(RemoveBranch_ID)
 
-                var OverGroupCategory_ID = OverGroupCategory.replace(txtBranchIoverGrpCat, '');
+                var OverGroupCategory_ID = OverGroupCategory.replace(txtBranchIoverGrpCat + ',', '');
                 $("#<%=txtOverGroupCategory.ClientID%>").val(OverGroupCategory_ID)
+
+<%--                var OverGroupCategory_ID = OverGroupCategory.replace(txtBranchIoverGrpCat, '');
+                $("#<%=txtOverGroupCategory.ClientID%>").val(OverGroupCategory_ID)--%>
 
                 var Department_ID = Department_ID.replace(txtDepartmentID, '');
                 $("#<%=txtDepartment_ID.ClientID%>").val(Department_ID)

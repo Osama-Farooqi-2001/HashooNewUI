@@ -1946,7 +1946,7 @@ Partial Class AdministrativeMaterialRequest
                             Next
                         End If
 
-                        rstVersion = Me.AMRBO.UpdateRecordVersion(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, RoutingReason, lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Me.txtTotalValue.Text, AMRBO.ApprovalSequence, Me.IsthislastApproval.Checked, Activity_Type_ID, txtComment.Text, ddlCERType.SelectedValue)
+                        rstVersion = Me.AMRBO.UpdateRecordVersion(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, RoutingReason, lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Me.txtTotalValue.Text, AMRBO.ApprovalSequence, Me.IsthislastApproval.Checked, Activity_Type_ID, txtComment.Text, IIf(ddlCERType.SelectedValue = "", 0, ddlCERType.SelectedValue))
 
                         If rstVersion.IsSuccessful Then '' PR Update Creator
                             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", ApprovalActionTxt, False)
@@ -4127,7 +4127,9 @@ Partial Class AdministrativeMaterialRequest
             ddlPRType.Enabled = False
         End If
         'selected value for market value
-        If ddlPrSelectedVal = "10" And ddlExpenseType.SelectedValue = "2" Then
+        If ddlPrSelectedVal = AMRTypeMaster.MarketList Then
+            ddlPRType.SelectedValue = ddlPrSelectedVal
+        Else
             ddlPRType.SelectedValue = ddlPrSelectedVal
         End If
     End Sub
