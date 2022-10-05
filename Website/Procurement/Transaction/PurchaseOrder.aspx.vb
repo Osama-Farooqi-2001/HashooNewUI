@@ -3024,6 +3024,20 @@ Partial Class PurchaseOrder
                 btnSaveasDraft.Visible = False
                 Return
             Else
+                If (Quantity.Text.Trim = 0) Then
+                    lblerror.Text = "Order quantity should not be zero."
+                    lblerror.Visible = True
+                    btnSubmit.Visible = False
+                    btnSaveasDraft.Visible = False
+                    Return
+                End If
+                If (Unit_Price.Text.Trim = 0) Then
+                    lblerror.Text = "Unit Price should not be zero."
+                    lblerror.Visible = True
+                    btnSubmit.Visible = False
+                    btnSaveasDraft.Visible = False
+                    Return
+                End If
                 If (Quantity.Text.Trim <> 0) Then
 
                     lblerror.Text = ""

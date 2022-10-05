@@ -14,5 +14,4 @@ Public Enum PaymentTerms As Integer
 End Enum
 
 Public Enum AMRTypeMaster As Integer
-    CER = 8
-End Enum
+    CER = 8    MarketList = 10    Normal = 1End EnumPublic Enum ExpenditureType As Integer    CAPEX = 1    OPEX = 2End Enum

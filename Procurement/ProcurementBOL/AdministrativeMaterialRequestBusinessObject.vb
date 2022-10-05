@@ -1611,9 +1611,9 @@ Public Class AdministrativeMaterialRequestBusinessObject
         Return AMRDO.GetCostValuationGrid(dtAMRItemDetail, BudgetdornonBudgetd, Property_ID, Department_ID)
     End Function
 
-    Public Function GetDuplicateValues(ByVal dtAMRItemDetail As DataTable) As Result
+    Public Function GetDuplicateValues(ByVal dtAMRItemDetail As DataTable, ByVal isMarketValue As Integer) As Result
 
-        Return AMRDO.GetDuplicateValues(dtAMRItemDetail)
+        Return AMRDO.GetDuplicateValues(dtAMRItemDetail, isMarketValue)
 
     End Function
 

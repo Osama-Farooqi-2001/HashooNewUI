@@ -716,7 +716,7 @@
                                             <asp:TemplateField HeaderText="Quantity">
 
                                                 <ItemTemplate>
-                                                    <asp:TextBox ID="txtItemQuantityAdd" Width="100px" runat="server" Text='<%# Container.DataItem("Quantity")%>' SkinID="small-textboxNumeric"></asp:TextBox>
+                                                    <asp:TextBox ID="txtItemQuantityAdd" Width="100px" runat="server" Text='<%# String.Format("{0:#,##0.##}",Container.DataItem("Quantity"))%>' SkinID="small-textboxNumeric"></asp:TextBox>
                                                     <asp:RequiredFieldValidator ID="rfvItemQuantityAdd" runat="server" ControlToValidate="txtItemQuantityAdd"
                                                         ErrorMessage="Quantity is required" CssClass="error" Display="Dynamic" EnableClientScript="false"></asp:RequiredFieldValidator>
                                                     <asp:FilteredTextBoxExtender ID="fteItemQuantityAdd" runat="server" TargetControlID="txtItemQuantityAdd"

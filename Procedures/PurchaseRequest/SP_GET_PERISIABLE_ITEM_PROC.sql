@@ -94,7 +94,8 @@ BEGIN
 					,0 as budgetedValueBefore
 					,0 as ItemTotalPrice
 					,0 as budgetedValueAfter
-					,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(scid.Item_ID, GETDATE())) AS Stock
+					--,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(scid.Item_ID, GETDATE())) AS Stock
+					,0 AS Stock
 					,'' Fix_Asset_Code 
 					 
 				  FROM SETUP_CATALOG_MASTER scm
@@ -205,7 +206,8 @@ BEGIN
 						,0 as budgetedValueBefore
 						,0 as ItemTotalPrice
 						,0 as budgetedValueAfter
-						,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(poid.Item_ID, GETDATE())) AS Stock
+						--,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(poid.Item_ID, GETDATE())) AS Stock
+						,0 AS Stock
 						,'' as Fix_Asset_Code 
 					    
 					  FROM Inventory_setup_Item_master scm
