@@ -263,6 +263,9 @@ AND Form_Id = 330
 		INNER JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL AMRID ON AMR.Administrative_Material_Requisition_ID = AMRID.Administrative_Material_Requisition_ID
 		INNER JOIN	SETUP_EXPENDITURE_TYPE SETY ON AMR.Expenditure_Type_ID = SETY.Expenditure_Type_ID
 		LEFT JOIN	SETUP_CATEGORY_MASTER SCM ON AMR.Category_Id = SCM.Category_Id
+		INNER JOIN	INVENTORY_setup_item_master INV ON INV.Item_ID = AMRID.Item_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER IG ON IG.Category_ID = INV.Category_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER OG ON OG.Category_ID = SCM.Root_Category_ID
 		INNER JOIN	SETUP_DEPARTMENT_MASTER SDM ON AMR.Request_For_Department_ID = SDM.Department_ID
 		INNER JOIN	SETUP_AMR_TYPE_MASTER AMTM ON AMR.AMR_TYPE_ID = AMTM.AMR_Type_ID
 		INNER JOIN	SETUP_BRANCH_MASTER SBM ON AMR.BranchID = SBM.Branch_ID
@@ -285,6 +288,8 @@ AND Form_Id = 330
 		AND (AMRID.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
 		AND (CAST(AMR.Category_Id AS NVARCHAR) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
+		AND (CAST(OG.Category_ID AS NVARCHAR) = @OverGroup OR @OverGroup = '' OR @OverGroup IS NULL)
+		AND (CAST(IG.Category_ID AS NVARCHAR) = @ItemGroup OR @ItemGroup = '' OR @ItemGroup IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
 		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')

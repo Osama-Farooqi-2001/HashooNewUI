@@ -29,6 +29,7 @@ CREATE PROCEDURE [dbo].[SP_PR_CHECK_CATALOGUE_DUPLICATE_VALUE]
 
 (	
 	@ItemDetails          ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL READONLY
+	,@isMarketValue       int=0
 )
 
 AS	
@@ -44,5 +45,16 @@ GROUP BY
     Item_ID
 HAVING 
     COUNT(Item_ID) > 1
+
+
+if @isMarketValue = 1
+begin
+ declare @Items nvarchar(max)
+set @Items=null
+select @Items=coalesce(@Items +',','')+istm.Name from @ItemDetails AMRID
+inner join Inventory_setup_Item_master istm on AMRID.Item_ID=istm.Item_ID
+where istm.IsPerishable<>1
+select @Items as ItemsList
+end
 
 END
