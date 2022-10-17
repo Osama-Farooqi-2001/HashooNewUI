@@ -1018,9 +1018,9 @@ namespace Procurement_Lib.BAL
             return ACDO.InsertEmailLogs(data);
         }
 
-        public Result BPOListData(string status, string BPO_ID, string UserName, int startRecord)
+        public Result BPOListData(string status, string BPO_ID, string UserName, int startRecord, string SupplierName)
         {
-            return ACDO.BPOListData(status, BPO_ID, UserName, startRecord);
+            return ACDO.BPOListData(status, BPO_ID, UserName, startRecord, SupplierName);
         }
 
         public Result GetBPORequestData(int BPO_ID, string User_Type, string User_ID)
