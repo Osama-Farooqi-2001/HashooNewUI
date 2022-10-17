@@ -13,13 +13,14 @@ GO
 
 AA = Azhar Ayub
 ZA = Zuhair Ali
+HA = Hussain Ali
 
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
    001       16-04-2021       ZA			  Created.                  
-
+   002       13-10-2022       HA			  Update for Distributor.    
 </ChangeLog>
 
 *******************************************************************************
@@ -305,4 +306,6 @@ BEGIN
 			INNER JOIN SETUP_EXPENDITURE_TYPE SETT ON SETT.Expenditure_Type_ID = ISIM.Expenditure_Type_ID
 			WHERE BPOH.BPO_ID = @BPO_ID
 
+			--Table 12 Added by HA for checking Is_Distributor_Allowed
+			select ISNULL(Is_Distributor_Allowed,0) as Is_Distributor_Allowed from BLANKET_PURCHASE_ORDER_MASTER where Transaction_ID =  (select top 1 Parent_BPO_Ref from BLANKET_PURCHASE_ORDER_MASTER where BPO_ID = @BPO_ID)
 END

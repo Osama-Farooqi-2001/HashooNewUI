@@ -38,6 +38,13 @@
                             </asp:DropDownList>
                         </td>
                         <td class="tdRight">
+                            <asp:Label ID="lblSupplier" runat="server" Text="Supplier Name"></asp:Label>
+                        </td>
+                        <td class="tdLeft">
+                            <asp:TextBox ID="txtSupplier" runat="server">
+                            </asp:TextBox>
+                        </td>
+                        <td class="tdRight">
                             <asp:Label ID="lblBPOListID" runat="server" Text="Master Catalogue ID"></asp:Label>
                         </td>
                         <td class="tdLeft">

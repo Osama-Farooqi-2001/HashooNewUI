@@ -11,6 +11,7 @@ CREATE PROCEDURE [dbo].[SP_GET_BPO_PENDING_LIST]
 ,		@BPO_List_ID		NVARCHAR(50)
 ,		@UserName			NVARCHAR(50)
 ,		@StartRecord		INT
+,		@SupplierName       NVARCHAR(50)
 
 AS 
 BEGIN
@@ -104,7 +105,8 @@ AND Form_Id = 390
 																						GROUP BY Transaction_ID
 																					)						
 													AND (BOM.Branch_ID = @Branch_ID OR @Branch_ID = -1)
-													AND (BOM.Transaction_ID LIKE '%' + @BPO_List_ID + '%' OR @BPO_List_ID = '-1')												
+													AND (BOM.Transaction_ID LIKE '%' + @BPO_List_ID + '%' OR @BPO_List_ID = '-1')
+													AND (SSM.Supplier_Name LIKE '%' + @SupplierName + '%' OR @SupplierName = '-1')														
 													AND (
 														(@Status = '1' AND PSAM.Sent_To = @Employee_ID AND BOM.Is_Active = 1 AND PSAM.Transaction_ID = BOM.BPO_ID)
 														OR 
