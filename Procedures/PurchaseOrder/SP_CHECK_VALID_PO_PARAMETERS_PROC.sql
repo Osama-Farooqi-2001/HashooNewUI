@@ -63,13 +63,12 @@ AS
 		
    BEGIN TRY
 	  BEGIN
-		BEGIN Transaction
+		BEGIN TRANSACTION
 		        
-		 
 		        BEGIN
 				
 
-				INSERT INTO @OverGroupCategory
+					INSERT INTO @OverGroupCategory
                          (
                             iOverGroupCategory
 						 
@@ -139,10 +138,9 @@ AS
 			 --LEFT JOIN SETUP_CATEGORY_MASTER cm ON cm.Category_ID = scm.Category_ID
 			 INNER JOIN SETUP_AMR_TYPE_MASTER  amm ON amm.AMR_Type_Name = pt.iPRType
 			 INNER JOIN SETUP_EXPENDITURE_TYPE  ext ON ext.Expenditure_Type_Name = et.iExpense_Type
-			Commit Transaction	
-
-					 
 			 
+			 COMMIT TRANSACTION
+
 			END	
 		END TRY
 BEGIN CATCH

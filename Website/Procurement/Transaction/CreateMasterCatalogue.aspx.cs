@@ -50,7 +50,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     string EmailSentToName = string.Empty;
     string CompanyName;
     bool EmailLastApproved = false;
-    string ApprovalActionTxt = "A Master Catalogue is pending in your bucket for necessary approvaGetBPORequestDatal. Details are as follows:";
+    string ApprovalActionTxt = "A Master Catalogue is pending in your bucket for necessary approval. Details are as follows:";
     string Sentbackfromapprovalauthority = "Your Master Catalogue has been sent back by approval authority for necessary action. Details are as follows:";
     string Disapprovedfromapprovalauthorit = "Your Master Catalogue has been disapproved and cancelled by approval authority. Details are as follows:";
     string SentbackfromSupplier = "Your Master Catalogue has been sent back by supplier for modification. Details are as follows:";

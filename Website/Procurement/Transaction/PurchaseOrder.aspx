@@ -1645,6 +1645,8 @@
 
         function onclickChkTrunsactionID(s, e) {
 
+            debugger;
+
             var Transaction_ID = $("#<%=txtTransaction_ID.ClientID%>").val();
             var ExpenseType = $("#<%=txtExpenseType.ClientID%>").val();
             var Budgeted = $("#<%=txtBudgeted.ClientID%>").val();
@@ -1691,11 +1693,8 @@
             }
             else {
 
-                var RemoveTransaction_ID = Transaction_ID.replace(GetSelectedValue + ',', '');
+                var RemoveTransaction_ID = Transaction_ID.replace(GetSelectedValue, '');
                 $("#<%=txtTransaction_ID.ClientID%>").val(RemoveTransaction_ID)
-
-<%--                var RemoveTransaction_ID = Transaction_ID.replace(GetSelectedValue, '');
-                $("#<%=txtTransaction_ID.ClientID%>").val(RemoveTransaction_ID)--%>
 
                 var RemoveExpenseType = ExpenseType.replace(txtExpenseType, '');
                 $("#<%=txtExpenseType.ClientID%>").val(RemoveExpenseType)
@@ -1712,11 +1711,8 @@
                 var RemoveBranch_ID = Branch_ID.replace(txtBranchID, '');
                 $("#<%=txtBranch_ID.ClientID%>").val(RemoveBranch_ID)
 
-                var OverGroupCategory_ID = OverGroupCategory.replace(txtBranchIoverGrpCat + ',', '');
+                var OverGroupCategory_ID = OverGroupCategory.replace(txtBranchIoverGrpCat, '');
                 $("#<%=txtOverGroupCategory.ClientID%>").val(OverGroupCategory_ID)
-
-<%--                var OverGroupCategory_ID = OverGroupCategory.replace(txtBranchIoverGrpCat, '');
-                $("#<%=txtOverGroupCategory.ClientID%>").val(OverGroupCategory_ID)--%>
 
                 var Department_ID = Department_ID.replace(txtDepartmentID, '');
                 $("#<%=txtDepartment_ID.ClientID%>").val(Department_ID)

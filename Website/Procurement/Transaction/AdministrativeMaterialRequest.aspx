@@ -270,8 +270,8 @@
                                 <ContentTemplate>
                                     <asp:DropDownList ID="ddlExpenseType" OnSelectedIndexChanged="ddlExpenseType_SelectedIndexChanged" AutoPostBack="true" runat="server">
                                     </asp:DropDownList>
-                                    <%--<asp:RequiredFieldValidator ID="rfvExpenseType" runat="server" CssClass="error" ErrorMessage="Expenditure Type is required."
-                                            ControlToValidate="ddlExpenseType">*</asp:RequiredFieldValidator>--%>
+    <%--                                <asp:RequiredFieldValidator ID="rfvExpenseType" runat="server" CssClass="error" ErrorMessage="Expenditure Type is required."
+                                            ControlToValidate="ddlExpenseType" ValidationGroup="Save"></asp:RequiredFieldValidator>--%>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>

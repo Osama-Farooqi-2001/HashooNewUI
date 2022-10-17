@@ -1651,6 +1651,7 @@ Partial Class PurchaseOrder
 
                     Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
                     Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
+                    'rst1 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), IIf(spilitedValue(0) = String.Empty, spilitedValue(1), spilitedValue(0)), IIf(TransacSilitedValue(0) = String.Empty, TransacSilitedValue(1), TransacSilitedValue(0)))
                     rst1 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), spilitedValue(0), TransacSilitedValue(0))
                     If (rst1.ResultSet.Tables(0).Rows.Count = 0) Then '' Check condition for next level user
                         lblerror.Text = "Next level approval authority of PO is not defined in PO Workflow Setup, please contact Helpdesk to proceed further."
@@ -1676,7 +1677,7 @@ Partial Class PurchaseOrder
                         btnSubmit.Enabled = True
                     Else
                         'hussain code for cer type Aug-22
-                        If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                        If ddlPRType.SelectedValue = AMRTypeMaster.CER And ddlCERType.SelectedValue <> "" Then
                             cerType = ddlCERType.SelectedValue
                         End If
 
@@ -1964,7 +1965,7 @@ Partial Class PurchaseOrder
                             End If
 
                             'HA for update expType,Potype and cerType
-                            If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                            If ddlPRType.SelectedValue = AMRTypeMaster.CER And ddlCERType.SelectedValue <> "" Then
                                 cerType = ddlCERType.SelectedValue
                             End If
 
@@ -2975,6 +2976,7 @@ Partial Class PurchaseOrder
         Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
         Dim TotalValue As Decimal
         Dim TotalTax As Decimal
+        Dim SumofOrderedQty As Integer
         For Each gvr As GridViewRow In gvPOItemDetail.Rows
 
             Dim Quantity As TextBox = DirectCast(gvr.FindControl("txtItemQuantityEdit"), TextBox)
@@ -3024,13 +3026,16 @@ Partial Class PurchaseOrder
                 btnSaveasDraft.Visible = False
                 Return
             Else
-                If (Quantity.Text.Trim = 0) Then
-                    lblerror.Text = "Order quantity should not be zero."
-                    lblerror.Visible = True
-                    btnSubmit.Visible = False
-                    btnSaveasDraft.Visible = False
-                    Return
-                End If
+
+                'If (Quantity.Text.Trim = 0) Then
+                '    lblerror.Text = "Order quantity should not be zero."
+                '    lblerror.Visible = True
+                '    btnSubmit.Visible = False
+                '    btnSaveasDraft.Visible = False
+                '    Return
+                'End If
+
+
                 If (Unit_Price.Text.Trim = 0) Then
                     lblerror.Text = "Unit Price should not be zero."
                     lblerror.Visible = True
@@ -3038,6 +3043,7 @@ Partial Class PurchaseOrder
                     btnSaveasDraft.Visible = False
                     Return
                 End If
+
                 If (Quantity.Text.Trim <> 0) Then
 
                     lblerror.Text = ""
@@ -3064,6 +3070,8 @@ Partial Class PurchaseOrder
                 TotalTaxcalc = ((Convert.ToDecimal((Quantity.Text.Trim * Unit_Price.Text.Trim)) + Convert.ToDecimal(txttotalamount.Text)))
                 txtTaxValue.Text = TotalTaxcalc
 
+
+
                 dt.Rows(gvr.RowIndex)("Ordered_Quantity") = Quantity.Text.Trim
                 dt.Rows(gvr.RowIndex)("Total_Amount") = (Quantity.Text.Trim * Unit_Price.Text.Trim)
                 dt.Rows(gvr.RowIndex)("NET_Amount") = (Quantity.Text.Trim * Unit_Price.Text.Trim)
@@ -3082,6 +3090,7 @@ Partial Class PurchaseOrder
 
                 'Unit_Price()
                 'TotalValue += (Quantity.Text.Trim * Unit_Price.Text.Trim) + Totalcalc
+                SumofOrderedQty += Quantity.Text.Trim
                 TotalValue += TotalTaxcalc
 
                 Dim dr = dt.Select("SNO=" + ViewState("SNO"))
@@ -3117,6 +3126,21 @@ Partial Class PurchaseOrder
         gvPOItemDetail.FooterRow.Cells(16).HorizontalAlign = HorizontalAlign.Right
         txtGrossValue.Visible = False
         txtGrossValue.Text = String.Format("{0:#,##0.##}", TotalValue)
+
+        If SumofOrderedQty = 0 Then
+            lblerror.Text = "Order quantity should not be zero."
+            lblerror.Visible = True
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+            Return
+        ElseIf SumofOrderedQty > 0 Then
+            lblerror.Text = ""
+            lblerror.Visible = False
+            If (Session("UserType") = "E") Then
+                btnSubmit.Visible = True
+                btnSaveasDraft.Visible = True
+            End If
+        End If
 
     End Sub
 
@@ -3953,6 +3977,12 @@ Partial Class PurchaseOrder
 
         If Request.QueryString("OperationMode") = "Add" Then
 
+            rfvddlCERType.Enabled = False
+
+            If ddlPRType.SelectedValue = AMRTypeMaster.CER Then
+                rfvddlCERType.Enabled = True
+            End If
+
             Me.SetMasterValidatorsEnableStatus(True)
             Page.Validate()
             If Page.IsValid = True Then
@@ -3968,6 +3998,11 @@ Partial Class PurchaseOrder
 
                 Dim dtItemDetails As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
                 dtItemDetails.Columns.Remove("PO_ID")
+
+                'fixing the issue for save after draft
+                If dtItemDetails.Columns.Contains("CER_Type_Id") Then
+                    dtItemDetails.Columns.Remove("CER_Type_Id")
+                End If
 
                 Dim spilitedValue As String() = txtOverGroupCategory.Text.Split(",")
                 Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
@@ -4034,6 +4069,13 @@ Partial Class PurchaseOrder
         End If
 
         If Request.QueryString("OperationMode") = "Edit" Then
+
+            rfvddlCERType.Enabled = False
+
+            If ddlPRType.SelectedValue = AMRTypeMaster.CER And ddlPreparedBy.SelectedValue = Request.QueryString("SentTo") And Session("UserType") = "E" And ddlPreparedBy.SelectedValue = User.Identity.Name Then
+                rfvddlCERType.Enabled = True
+            End If
+
             PageValidator()
 
             Me.rfvImportRefNo.Enabled = False
@@ -4093,8 +4135,13 @@ Partial Class PurchaseOrder
                     Dim dtItemDetails As DataTable = Session(txtTransactionID.Text.Trim + "POItemDetailTable")
                     dtItemDetails.Columns.Remove("PO_ID")
 
+                    'fixing the issue for save after draft
+                    If dtItemDetails.Columns.Contains("CER_Type_Id") Then
+                        dtItemDetails.Columns.Remove("CER_Type_Id")
+                    End If
+
                     'HA for update expType,Potype and cerType
-                    If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                    If ddlPRType.SelectedValue = AMRTypeMaster.CER And ddlCERType.SelectedValue <> "" Then
                         cerType = ddlCERType.SelectedValue
                     End If
 

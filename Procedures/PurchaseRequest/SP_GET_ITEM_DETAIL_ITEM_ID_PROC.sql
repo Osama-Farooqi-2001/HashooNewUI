@@ -127,7 +127,7 @@ AS
 					,Item_Description			= scid.Description
 					,ItemType					= see.Expenditure_Type_ID
 					,Expenditure_Type_Name		= see.Expenditure_Type_Name
-					,Quantity					= ISNULL(AMRID.Quantity,SLM.Reorder_Level)
+					,Quantity					= ISNULL(ISNULL(AMRID.Quantity,0),ISNULL(SLM.Reorder_Level,0))
 					,Purpose_ID					= 0
 					,Purpose_Name				= null
 					,Department_Detail_ID		= 0
@@ -177,7 +177,8 @@ AS
 					,0 as budgetedValueBefore
 					,0 as ItemTotalPrice
 					,0 as budgetedValueAfter
-					,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(scid.Item_ID, GETDATE())) AS Stock
+					,0 AS Stock
+					--,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(scid.Item_ID, GETDATE())) AS Stock
 					,'' AS Fix_Asset_Code					
 				  FROM SETUP_CATALOG_MASTER scm
 				   INNER JOIN SETUP_CATALOG_ITEM_DETAIL scid   ON scm.Catalog_ID   = scid.Catalog_ID AND scid.ItemIsActive = 1
@@ -212,7 +213,7 @@ AS
 					,Item_Description     =  scid.Description
 					,ItemType        = see.Expenditure_Type_ID
 					,Expenditure_Type_Name  = see.Expenditure_Type_Name
-					,Quantity        = ISNULL(AMRID.Quantity,SLM.Reorder_Level)
+					,Quantity       = ISNULL(ISNULL(AMRID.Quantity,0),ISNULL(SLM.Reorder_Level,0))
 					,Purpose_ID   = 0
 					,Purpose_Name = null
 					,Department_Detail_ID = 0
@@ -262,7 +263,8 @@ AS
 					,0 as budgetedValueBefore
 					,0 as ItemTotalPrice
 					,0 as budgetedValueAfter
-					,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(scid.Item_ID, GETDATE())) AS Stock
+					,0 AS Stock
+					--,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(scid.Item_ID, GETDATE())) AS Stock
 					,'' AS Fix_Asset_Code					
 				  FROM SETUP_CATALOG_MASTER scm
 				   INNER JOIN SETUP_CATALOG_ITEM_DETAIL scid   ON scm.Catalog_ID   = scid.Catalog_ID AND scid.ItemIsActive = 1
@@ -319,7 +321,7 @@ AS
 						,Item_Description     = scm.Description
 						,ItemType        = see.Expenditure_Type_ID
 						,Expenditure_Type_Name  = see.Expenditure_Type_Name
-						,Quantity        = ISNULL(AMRID.Quantity,SLM.Reorder_Level)
+						,Quantity        = ISNULL(ISNULL(AMRID.Quantity,0),ISNULL(SLM.Reorder_Level,0))
 						,Purpose_ID   = 0
 						,Purpose_Name = null
 						,Department_Detail_ID = 0
@@ -369,7 +371,8 @@ AS
 						,0 as budgetedValueBefore
 						,0 as ItemTotalPrice
 						,0 as budgetedValueAfter
-						,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(poid.Item_ID, GETDATE())) AS Stock
+						,0 AS Stock
+						--,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(poid.Item_ID, GETDATE())) AS Stock
 						,'' AS Fix_Asset_Code
 						FROM Inventory_setup_Item_master scm
 						LEFT JOIN GetlastUnitPriceAndSupplierName poid			ON		poid.Item_ID				=	scm.Item_ID
