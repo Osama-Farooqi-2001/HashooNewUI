@@ -48,7 +48,7 @@ BEGIN
 
 	INSERT INTO HHL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
 
-	SELECT ssm.User_ID,pom.Purchase_Order_ID,82,4,GETDATE(),ssm.Supplier_ID,GETDATE(),16,'S', 'Auto: Supplier Approval'
+	SELECT ssm.User_ID,pom.Purchase_Order_ID,82,4,GETDATE(),ssm.Supplier_ID,GETDATE(),16,'S', 'Auto Approval: Supplier Approval'
 	FROM HHL.dbo.PURCHASE_ORDER_MASTER POM
 	INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = POM.Supplier_ID
 	--INNER JOIN HHL.dbo.PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON pom.Supplier_ID= ssm.Supplier_ID
@@ -86,27 +86,28 @@ BEGIN
 	AND Branch_ID <> 1
 
 -- Master Catalogue HHL Start Acceptance
-	;WITH GetLastApprovalHHLMCSendDate AS (
-										SELECT MAX(Send_Date) AS SendDate, POPSAM.Transaction_ID
-										FROM PSL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO POPSAM
-										INNER JOIN PSL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPOM on BPOM.BPO_ID = POPSAM.Transaction_ID
-										WHERE 1=1
-										AND Reason_ID = 28							
-										AND BPOM.Is_Last_Approved = 1
-										GROUP BY POPSAM.Transaction_ID
-									)
+	--;WITH GetLastApprovalHHLMCSendDate AS (
+	--									SELECT MAX(Send_Date) AS SendDate, POPSAM.Transaction_ID
+	--									FROM HHL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO POPSAM
+	--									INNER JOIN HHL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPOM on BPOM.BPO_ID = POPSAM.Transaction_ID
+	--									WHERE 1=1
+	--									AND ISNULL(BPOM.Is_Last_Approved,0) = 1
+	--									AND BPOM.Is_Active = 1
+	--									AND BPOM.Supplier_Acceptance IS NULL
+	--									GROUP BY POPSAM.Transaction_ID
+	--								)
 
-	INSERT INTO HHL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
-	SELECT ssm.User_ID,BPO.BPO_ID,390,0,GETDATE(),BPO.Supplier_ID,GETDATE(),25,'S', 'Auto: Supplier Approval'
-	FROM HHL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPO
-	INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
-	--INNER JOIN HHL.dbo.BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON BPO.Supplier_ID = ssm.Supplier_ID
-	LEFT JOIN GetLastApprovalHHLMCSendDate GLAHHLMC ON GLAHHLMC.Transaction_ID = BPO.BPO_ID
-	WHERE 1=1
-	AND ISNULL(BPO.Is_Last_Approved,0) = 1
-	AND BPO.Is_Active = 1
-	AND BPO.Supplier_Acceptance IS NULL
-	AND DATEDIFF(SECOND, GLAHHLMC.SendDate, GETDATE()) / 3600.0 >= 48
+	--INSERT INTO HHL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
+	--SELECT ssm.User_ID,BPO.BPO_ID,390,0,GETDATE(),BPO.Supplier_ID,GETDATE(),25,'S', 'Auto Approval: Supplier Approval'
+	--FROM HHL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPO
+	--INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
+	----INNER JOIN HHL.dbo.BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON BPO.Supplier_ID = ssm.Supplier_ID
+	--LEFT JOIN GetLastApprovalHHLMCSendDate GLAHHLMC ON GLAHHLMC.Transaction_ID = BPO.BPO_ID
+	--WHERE 1=1
+	--AND ISNULL(BPO.Is_Last_Approved,0) = 1
+	--AND BPO.Is_Active = 1
+	--AND BPO.Supplier_Acceptance IS NULL
+	--AND DATEDIFF(SECOND, GLAHHLMC.SendDate, GETDATE()) / 3600.0 >= 48
 
 	DECLARE @BPO_IDS_HHL TABLE
 	(
@@ -119,8 +120,9 @@ BEGIN
 											FROM HHL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO POPSAM
 											INNER JOIN HHL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPOM on BPOM.BPO_ID = POPSAM.Transaction_ID
 											WHERE 1=1
-											AND Reason_ID = 28							
-											AND BPOM.Is_Last_Approved = 1
+											AND ISNULL(BPOM.Is_Last_Approved,0) = 1
+											AND BPOM.Is_Active = 1
+											AND BPOM.Supplier_Acceptance IS NULL
 											GROUP BY POPSAM.Transaction_ID
 										  )
 
@@ -152,13 +154,20 @@ BEGIN
 								
 				EXEC [HHL].dbo.SP_BPO_SUPPLIER_APPROVAL @BPOID_HHL
 
+				INSERT INTO HHL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
+				SELECT ssm.User_ID,@BPOID_HHL,390,0,GETDATE(),BPO.Supplier_ID,GETDATE(),25,'S', 'Auto Approval: Supplier Approval'
+				FROM HHL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPO
+				INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID				
+				WHERE 1=1
+				AND BPO.BPO_ID = @BPOID_HHL
+				
 				SET @Index_HHL = @Index_HHL + 1
 
 			END -- WHILE END
 
 	END -- IF COUNT END
 
--- Master Catalogue HHL End Acceptance
+	-- Master Catalogue HHL End Acceptance
 
 	;WITH GetLastApprovalPSLPOSendDate AS (
 											SELECT MAX(Send_Date) AS SendDate, POPSAM.Transaction_ID
@@ -171,7 +180,7 @@ BEGIN
 										  )
 	INSERT INTO PSL.DBO.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
 
-	SELECT ssm.User_ID,pom.Purchase_Order_ID,82,4,GETDATE(),ssm.Supplier_ID,GETDATE(),16,'S', 'Auto: Supplier Approval'
+	SELECT ssm.User_ID,pom.Purchase_Order_ID,82,4,GETDATE(),ssm.Supplier_ID,GETDATE(),16,'S', 'Auto Approval: Supplier Approval'
 	FROM PSL.DBO.PURCHASE_ORDER_MASTER pom
 	INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = POM.Supplier_ID
 	--INNER JOIN PURCHASE_ORDER_SUPPLIER_DETAILS ssm on pom.Supplier_ID= ssm.Supplier_ID
@@ -209,27 +218,28 @@ BEGIN
 
 -- Master Catalogue PSL Start Acceptance
 
-	;WITH GetLastApprovalPSLMCSendDate AS (
-											SELECT MAX(Send_Date) AS SendDate, POPSAM.Transaction_ID
-											FROM PSL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO POPSAM
-											INNER JOIN PSL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPOM on BPOM.BPO_ID = POPSAM.Transaction_ID
-											WHERE 1=1
-											AND Reason_ID = 28							
-											AND BPOM.Is_Last_Approved = 1
-											GROUP BY POPSAM.Transaction_ID
-										  )
+	--;WITH GetLastApprovalPSLMCSendDate AS (
+	--										SELECT MAX(Send_Date) AS SendDate, POPSAM.Transaction_ID
+	--										FROM PSL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO POPSAM
+	--										INNER JOIN PSL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPOM on BPOM.BPO_ID = POPSAM.Transaction_ID
+	--										WHERE 1=1
+	--										AND ISNULL(BPOM.Is_Last_Approved,0) = 1
+	--										AND BPOM.Is_Active = 1
+	--										AND BPOM.Supplier_Acceptance IS NULL
+	--										GROUP BY POPSAM.Transaction_ID
+	--									  )
 
-	INSERT INTO PSL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
-	SELECT ssm.User_ID,BPO.BPO_ID,390,0,GETDATE(),BPO.Supplier_ID,GETDATE(),25,'S', 'Auto: Supplier Approval'
-	FROM PSL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPO
-	INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
-	--INNER JOIN PSL.dbo.BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON BPO.Supplier_ID = ssm.Supplier_ID
-	LEFT JOIN GetLastApprovalPSLMCSendDate GLAPSLMC ON GLAPSLMC.Transaction_ID = BPO.BPO_ID
-	WHERE 1=1
-	AND ISNULL(BPO.Is_Last_Approved,0) = 1
-	AND BPO.Is_Active = 1
-	AND BPO.Supplier_Acceptance IS NULL
-	AND DATEDIFF(SECOND, GLAPSLMC.SendDate, GETDATE()) / 3600.0 >= 48
+	--INSERT INTO PSL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
+	--SELECT ssm.User_ID,BPO.BPO_ID,390,0,GETDATE(),BPO.Supplier_ID,GETDATE(),25,'S', 'Auto Approval: Supplier Approval'
+	--FROM PSL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPO
+	--INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
+	----INNER JOIN PSL.dbo.BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON BPO.Supplier_ID = ssm.Supplier_ID
+	--LEFT JOIN GetLastApprovalPSLMCSendDate GLAPSLMC ON GLAPSLMC.Transaction_ID = BPO.BPO_ID
+	--WHERE 1=1
+	--AND ISNULL(BPO.Is_Last_Approved,0) = 1
+	--AND BPO.Is_Active = 1
+	--AND BPO.Supplier_Acceptance IS NULL
+	--AND DATEDIFF(SECOND, GLAPSLMC.SendDate, GETDATE()) / 3600.0 >= 48
 
 	DECLARE @BPO_IDS_PSL TABLE
 	(
@@ -242,8 +252,9 @@ BEGIN
 											FROM PSL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO POPSAM
 											INNER JOIN PSL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPOM on BPOM.BPO_ID = POPSAM.Transaction_ID
 											WHERE 1=1
-											AND Reason_ID = 28							
-											AND BPOM.Is_Last_Approved = 1
+											AND ISNULL(BPOM.Is_Last_Approved,0) = 1
+											AND BPOM.Is_Active = 1
+											AND BPOM.Supplier_Acceptance IS NULL
 											GROUP BY POPSAM.Transaction_ID
 										)
 
@@ -275,6 +286,13 @@ BEGIN
 				SELECT @BPOID_PSL = CAST(BPO_ID_PSL AS INT) FROM @BPO_IDS_PSL WHERE 1=1 AND iSNo = @Index_PSL
 				
 				EXEC [PSL].dbo.SP_BPO_SUPPLIER_APPROVAL @BPOID_PSL
+
+				INSERT INTO PSL.dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO(User_ID,Transaction_ID,Form_ID,ActivityType_ID,Activity_Date,Sent_To,Send_Date,Reason_ID,Sent_To_Type, Sent_Comments)
+				SELECT ssm.User_ID,@BPOID_PSL,390,0,GETDATE(),BPO.Supplier_ID,GETDATE(),25,'S', 'Auto Approval: Supplier Approval'
+				FROM PSL.dbo.BLANKET_PURCHASE_ORDER_MASTER BPO
+				INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
+				WHERE 1=1
+				AND BPO.BPO_ID = @BPOID_PSL
 
 				SET @Index_PSL = @Index_PSL + 1
 

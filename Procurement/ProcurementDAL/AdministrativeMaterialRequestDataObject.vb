@@ -2074,14 +2074,13 @@ Public Class AdministrativeMaterialRequestDataObject
         End Try
     End Function
 
-    Public Function GetDuplicateValues(ByVal dtAMRItemDetail As DataTable) As Result
+    Public Function GetDuplicateValues(ByVal dtAMRItemDetail As DataTable, ByVal isMarketValue As Integer) As Result
         Dim rst As New Result
-        Dim param As New ArrayList
-        Dim paramValues As New ArrayList
+       Dim objCommand As New SqlCommand
         Try
-            param.Add("@ItemDetails")
-            paramValues.Add(dtAMRItemDetail)
-            rst = objDataBase.FillDataSet("SP_PR_CHECK_CATALOGUE_DUPLICATE_VALUE", param, paramValues)
+            objCommand.Parameters.Add("@ItemDetails", SqlDbType.Structured).Value = dtAMRItemDetail
+            objCommand.Parameters.Add("@isMarketValue", SqlDbType.Int).Value = isMarketValue
+            rst = objDataBase.FillDataSet("SP_PR_CHECK_CATALOGUE_DUPLICATE_VALUE", objCommand)
 
             Return rst
 

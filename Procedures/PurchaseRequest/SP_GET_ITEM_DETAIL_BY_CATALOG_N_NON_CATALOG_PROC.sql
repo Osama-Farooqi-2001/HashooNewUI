@@ -96,7 +96,7 @@ AS
 	 --,SETM.Expenditure_Type_Name as ExpenditureTypeName
 	 --,(SELECT dbo.GET_ITEM_OB_PR_QUANTITY(AMRID.Item_ID, GETDATE())) AS Stock
 	FROM [ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL] AMRID
-    INNER JOIN  ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMRM  ON AMRM.Administrative_Material_Requisition_ID = AMRID.Administrative_Material_Requisition_ID   
+    INNER JOIN  ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMRM  ON AMRM.Administrative_Material_Requisition_ID = AMRID.Administrative_Material_Requisition_ID   and AMRID.Administrative_Material_Requisition_ID=@p_PRID
 	INNER JOIN dbo.INVENTORY_Setup_Item_Master SIM               ON SIM.Item_ID = AMRID.Item_ID
 	INNER JOIN setup_amr_purpose_master SPM					     ON SPM.Purpose_ID = AMRID.Purpose_ID
 	LEFT  JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM               ON SEPM.Employee_ID = AMRID.Employee_ID
@@ -106,7 +106,7 @@ AS
    WHERE 1=1
 	AND AMRID.Administrative_Material_Requisition_ID = @p_PRID
 	AND Is_Catalog      = @p_CATALOG
-	AND scm.Root_Category_ID = @p_Category_ID
+	AND (scm.Root_Category_ID = @p_Category_ID or @p_Category_ID=0)
 	ORDER By SIM.Name
 			 
 			 

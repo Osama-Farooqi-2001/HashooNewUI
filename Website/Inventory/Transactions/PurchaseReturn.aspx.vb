@@ -2785,6 +2785,10 @@ Partial Class WebInventory_issue
         End If
 
     End Sub
+    Protected Sub txtIssueDate_TextChanged(sender As Object, e As EventArgs)
+        Dim _ds1 As DataSet = _objDataDetail.GetReceiptData(AppUtility.GetEmployeeID, IIf(hdnOriginDepart.Value = "", 0, hdnOriginDepart.Value), GetMDYDate(txtIssueDate.Text))
+        Session("ReceiptList") = _ds1.Tables(0)
+    End Sub
 
 #End Region
 
@@ -3133,8 +3137,4 @@ Partial Class WebInventory_issue
     End Function
 #End Region
 
-    Protected Sub txtIssueDate_TextChanged(sender As Object, e As EventArgs)
-        Dim _ds1 As DataSet = _objDataDetail.GetReceiptData(AppUtility.GetEmployeeID, IIf(hdnOriginDepart.Value = "", 0, hdnOriginDepart.Value), GetMDYDate(txtIssueDate.Text))
-        Session("ReceiptList") = _ds1.Tables(0)
-    End Sub
 End Class
