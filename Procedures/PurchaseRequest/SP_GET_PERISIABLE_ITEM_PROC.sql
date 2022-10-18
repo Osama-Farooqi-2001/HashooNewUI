@@ -41,7 +41,7 @@ BEGIN
 				     AMR_Item_Detail_ID = 0
 					,Item_ID       = scid.Item_ID
 					,Item_Name     = istm.Name
-					,Item_Description     = scid.Description
+					,Item_Description     = CASE WHEN scid.Description IS NULL OR scid.Description = '' THEN istm.Name ELSE scid.Description END
 					,ItemType        = see.Expenditure_Type_ID
 					,Expenditure_Type_Name  = see.Expenditure_Type_Name
 					,Quantity        = ISNULL(SLM.Reorder_Level,0)
@@ -138,14 +138,15 @@ BEGIN
 											   --INNER JOIN setup_supplier_master ssm        ON ssm.Supplier_ID  = pom.Supplier_ID
 											   INNER JOIN INVENTORY_setup_item_master inst ON inst.Item_ID = orid.Item_ID
 											  WHERE  1=1
-											  AND Branch_ID = 1
+											  AND Branch_ID = @p_branch_ID
 											 GROUP BY  inst.Item_ID--,pom.Supplier_ID,ssm.Supplier_name
 									  ),
 			GetlastUnitPriceAndSupplierName as (Select Unit_price,ssm.Supplier_ID,Supplier_name,poid.Item_ID
 			                                       FROM  PURCHASE_ORDER_ITEM_DETAIL poid
 												   INNER JOIN PURCHASE_ORDER_MASTER pom ON poid.Purchase_Order_ID = pom.Purchase_Order_ID
 												   INNER JOIN GetUnit_PricebyMax_Item sss ON poid.po_Item_Detail_ID = sss.po_Item_Detail_ID
-												   INNER JOIN setup_supplier_master ssm        ON ssm.Supplier_ID  = pom.Supplier_ID)
+												   INNER JOIN setup_supplier_master ssm        ON ssm.Supplier_ID  = pom.Supplier_ID
+												   AND POM.Branch_ID = @p_branch_ID)
 
 
 		  		SELECT TOP 115
@@ -153,9 +154,10 @@ BEGIN
 						 AMR_Item_Detail_ID = 0
 						,Item_ID       = scm.Item_ID
 						,Item_Name     = scm.Name--.Description
-						,Item_Description     = scm.Description
+						,Item_Description     = CASE WHEN scm.Description IS NULL OR scm.Description = '' THEN scm.Name ELSE scm.Description END
 						,ItemType        = see.Expenditure_Type_ID
 						,Expenditure_Type_Name  = see.Expenditure_Type_Name
+						--,Quantity        = ISNULL(SLM.Reorder_Level,0)
 						,Quantity        = ISNULL(SLM.Reorder_Level,0)
 						,Purpose_ID   = 0
 						,Purpose_Name = null

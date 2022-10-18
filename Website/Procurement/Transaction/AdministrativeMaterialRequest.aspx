@@ -14,7 +14,7 @@
     <div class="tbl-content" style="padding: 0px; width: auto;">
         <asp:UpdatePanel runat="server">
             <ContentTemplate>
-
+                
                 <table style="width: 100%; position: relative; top: -18px;">
                     <tr>
                         <td class="req-msg" colspan="10" align="right">
@@ -270,8 +270,8 @@
                                 <ContentTemplate>
                                     <asp:DropDownList ID="ddlExpenseType" OnSelectedIndexChanged="ddlExpenseType_SelectedIndexChanged" AutoPostBack="true" runat="server">
                                     </asp:DropDownList>
-                                    <%--<asp:RequiredFieldValidator ID="rfvExpenseType" runat="server" CssClass="error" ErrorMessage="Expenditure Type is required."
-                                            ControlToValidate="ddlExpenseType">*</asp:RequiredFieldValidator>--%>
+    <%--                                <asp:RequiredFieldValidator ID="rfvExpenseType" runat="server" CssClass="error" ErrorMessage="Expenditure Type is required."
+                                            ControlToValidate="ddlExpenseType" ValidationGroup="Save"></asp:RequiredFieldValidator>--%>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -992,7 +992,7 @@
 
                         <asp:UpdatePanel ID="UpdatePanel42" runat="server">
                             <ContentTemplate>
-                                <asp:GridView ID="gvClosureAttachment" runat="server" Width="100%" ShowFooter="True"
+                                <asp:GridView ID="gvClosureAttachment" runat="server" Width="100%" ShowFooter="True" AllowPaging="false" SkinID="WithOutPaging"
                                     DataKeyNames="AMR_Attachment_Detail_ID" AutoGenerateColumns="False" CssClass="Marginsetting">
                                     <Columns>
                                         <asp:TemplateField>
@@ -1078,7 +1078,7 @@
                         <br />--%>
                         <asp:UpdatePanel ID="asdf" runat="server">
                             <ContentTemplate>
-                                <asp:GridView ID="gvAttachmentDetail" runat="server" Width="100%" ShowFooter="True"
+                                <asp:GridView ID="gvAttachmentDetail" runat="server" Width="100%" ShowFooter="True" AllowPaging="false" SkinID="WithOutPaging"
                                     DataKeyNames="AMR_Attachment_Detail_ID" AutoGenerateColumns="False" CssClass="Marginsetting">
                                     <Columns>
                                         <asp:TemplateField>

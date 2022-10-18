@@ -79,7 +79,7 @@
           <!--Changes by Owais-->
           <siteMapNode url="~/Inventory/Transactions/mrrList.aspx" title="Pending IR" description="" FormID ="158" ></siteMapNode>
           
-          <siteMapNode url="~/Inventory/Transactions/Issue.aspx" title="Create Issue Note" description="" FormID ="161" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/Issue.aspx?OperationMode=Add" title="Create Issue Note" description="" FormID ="161" ></siteMapNode>
           <siteMapNode url="~/Inventory/Transactions/Issuelist.aspx" title="Pending Issue Note" description="" FormID ="161" ></siteMapNode>
 
 
