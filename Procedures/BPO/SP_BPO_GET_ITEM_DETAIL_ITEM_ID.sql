@@ -70,6 +70,7 @@ AS
 						,	Total_Price				=	ISNULL(BPOID.Total_Price,0.00)
 						,	TAT_Days				=	ISNULL(BPOID.TAT_Days,0.00)
 						,	Is_Active				=	'Yes'
+						,   Flag					=	'CU'
 						FROM Inventory_setup_Item_master scm						
 						LEFT JOIN SETUP_CATEGORY_MASTER scmm					ON		scmm.Category_ID			=	scm.Category_ID
 						LEFT JOIN SETUP_EXPENDITURE_TYPE see					ON		see.Expenditure_Type_ID		=	scm.Expenditure_Type_ID

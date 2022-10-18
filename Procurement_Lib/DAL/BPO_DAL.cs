@@ -412,7 +412,7 @@ namespace Procurement_Lib.DAL
 
         }
 
-        public Result BPOListData(string status, string BPO_ID, string UserName, int startRecord)
+        public Result BPOListData(string status, string BPO_ID, string UserName, int startRecord, string SupplierName)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -422,6 +422,7 @@ namespace Procurement_Lib.DAL
                 objCommand.Parameters.Add("@UserName", SqlDbType.NVarChar).Value = UserName;
                 objCommand.Parameters.Add("@Status", SqlDbType.NVarChar).Value = status;
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = startRecord;
+                objCommand.Parameters.Add("@SupplierName", SqlDbType.NVarChar).Value = SupplierName;
 
                 rst = objDataBase.FillDataSet("SP_GET_BPO_PENDING_LIST", objCommand);
                 return rst;

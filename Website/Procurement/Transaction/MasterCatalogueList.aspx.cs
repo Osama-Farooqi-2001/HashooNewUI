@@ -94,7 +94,7 @@ public partial class MasterCatalogueList : System.Web.UI.Page
     {
         try
         {
-            string FromDate = null, ToDate = null, TransactionID;
+            string FromDate = null, ToDate = null, TransactionID,SupplierName;
             Result rst;
 
             if (!string.IsNullOrEmpty(Request.QueryString["Status"]))
@@ -141,8 +141,9 @@ public partial class MasterCatalogueList : System.Web.UI.Page
             }
 
             TransactionID = !string.IsNullOrEmpty(txtBPOID.Text) ? txtBPOID.Text : "-1";
+            SupplierName = !string.IsNullOrEmpty(txtSupplier.Text) ? txtSupplier.Text : "-1";
 
-            rst = BPOBAL.BPOListData(ddlStatus.SelectedValue,TransactionID, User.Identity.Name, Convert.ToInt32(ViewState["startRowIndex"]));
+            rst = BPOBAL.BPOListData(ddlStatus.SelectedValue, TransactionID, User.Identity.Name, Convert.ToInt32(ViewState["startRowIndex"]), SupplierName);
 
             if ((rst.ResultSet.Tables[0].Rows.Count == 0))
             {

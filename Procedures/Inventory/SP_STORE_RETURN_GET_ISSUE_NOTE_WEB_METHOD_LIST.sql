@@ -33,5 +33,6 @@ AS
 	AND (Issue_ID = @OriginTypeID)
 	AND Issue_Type = 'D'
 	AND Document_ID = 3
+	AND ISNULL(Is_IDs_Posted,0) = 0
 	AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@FirstDateofMonth) AND CONVERT(DATE,@Return_Date)
 	ORDER BY Transaction_ID

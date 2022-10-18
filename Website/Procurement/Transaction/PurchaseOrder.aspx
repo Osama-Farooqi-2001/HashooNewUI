@@ -347,7 +347,8 @@
                     </asp:UpdatePanel>
                 </td>
 
-                <td class="tdRight"> <asp:Label ID="lblRFQType" runat="server"> RFQ Type <span class="error">*</span>  </asp:Label> 
+                <td class="tdRight">
+                    <asp:Label ID="lblRFQType" runat="server"> RFQ Type <span class="error">*</span>  </asp:Label>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel61" runat="server">
@@ -379,7 +380,8 @@
                     </asp:UpdatePanel>
                 </td>
 
-                <td class="tdRight"><asp:Label ID="lblCompetitiveBidding" runat="server"> Competitive Bidding <span class="error">*</span>  </asp:Label>
+                <td class="tdRight">
+                    <asp:Label ID="lblCompetitiveBidding" runat="server"> Competitive Bidding <span class="error">*</span>  </asp:Label>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel60" runat="server">
@@ -452,12 +454,12 @@
                         <ContentTemplate>
                             <asp:DropDownList ID="ddlPRType" runat="server" Enabled="false" Visible="false">
                             </asp:DropDownList>
-                            <asp:DropDownList ID="ddlCERType" AutoPostBack="True" runat="server" Visible="false">  
+                            <asp:DropDownList ID="ddlCERType" AutoPostBack="True" runat="server" Visible="false">
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfvddlCERType" runat="server" ControlToValidate="ddlCERType"
                                 ErrorMessage="CER Type is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
-                    </ContentTemplate>
-                </asp:UpdatePanel>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
                 </td>
                 <td class="tdRight">
                     <asp:UpdatePanel ID="UpdatePanel17" runat="server">
@@ -969,7 +971,7 @@
                             <asp:GridView ID="gvClosureAttachment" runat="server" AutoGenerateColumns="false"
                                 AutoGenerateSelectButton="false" DataKeyNames="PO_Attachment_Detail_ID"
                                 OnRowDeleting="gvClosureAttachment_RowDeleting"
-                                ShowFooter="true" Width="100%"
+                                ShowFooter="true" Width="100%" AllowPaging="false"
                                 SkinID="WithOutPaging">
                                 <Columns>
 
@@ -1061,7 +1063,7 @@
             <asp:GridView ID="gvAttachmentDetail" runat="server" AutoGenerateColumns="false"
                 AutoGenerateSelectButton="false" DataKeyNames="PO_Attachment_Detail_ID"
                 OnRowDeleting="gvAttachmentDetail_RowDeleting"
-                ShowFooter="true" Width="100%"
+                ShowFooter="true" Width="100%" AllowPaging="false"
                 SkinID="WithOutPaging">
                 <Columns>
 
@@ -1642,6 +1644,8 @@
         }
 
         function onclickChkTrunsactionID(s, e) {
+
+            debugger;
 
             var Transaction_ID = $("#<%=txtTransaction_ID.ClientID%>").val();
             var ExpenseType = $("#<%=txtExpenseType.ClientID%>").val();

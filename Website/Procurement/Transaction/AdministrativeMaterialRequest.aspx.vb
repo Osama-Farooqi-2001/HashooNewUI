@@ -574,6 +574,8 @@ Partial Class AdministrativeMaterialRequest
                         Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = CreateAMRAttachmentDetailTable()
                         Me.LoadAMRAttachmentDetail(Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"))
 
+                        HttpContext.Current.Session("Items") = Nothing
+
                     Else
                         ' No Prepare right
                         Response.Write("<Script Language=JavaScript>alert('You aren't allowed to create a PR!')</Script>")
@@ -652,7 +654,7 @@ Partial Class AdministrativeMaterialRequest
                         mpClone.Hide()
 
                         ''Updated By Zuhair 23-11-2020, Bug Fixed: User Select Perishable Item and Major Group Selected and Items of Same Major Group Will Appear
-                        If ddlPRType.SelectedValue = 10 And chkbx_IsPerishable.Checked = True Then
+                        If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList And chkbx_IsPerishable.Checked = True Then
                             SecondLevelCategory.Enabled = False
                             AddItems.Enabled = False
                             Dim rstPerishable As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
@@ -687,7 +689,7 @@ Partial Class AdministrativeMaterialRequest
                     PanelPRClone.Visible = False
 
                     ''Updated By Zuhair 23-11-2020, Bug Fixed: User Select Perishable Item and Major Group Selected and Items of Same Major Group Will Appear
-                    If ddlPRType.SelectedValue = 10 And chkbx_IsPerishable.Checked = True Then
+                    If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList And chkbx_IsPerishable.Checked = True Then
                         SecondLevelCategory.Enabled = False
                         AddItems.Enabled = False
                         Dim rstPerishable As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
@@ -716,7 +718,7 @@ Partial Class AdministrativeMaterialRequest
                     btnCalculateTotalPrice.Visible = True
 
                     ''Updated By Zuhair 23-11-2020, Bug Fixed: User Select Perishable Item and Major Group Selected and Items of Same Major Group Will Appear
-                    If ddlPRType.SelectedValue = 10 And chkbx_IsPerishable.Checked = True Then
+                    If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList And chkbx_IsPerishable.Checked = True Then
                         SecondLevelCategory.Enabled = False
                         AddItems.Enabled = False
                         Dim rstPerishable As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
@@ -900,7 +902,7 @@ Partial Class AdministrativeMaterialRequest
             'hussain code for cer type 22-Sep-22
             'for CER type selected val
 
-            If ddlPRType.SelectedValue = AMRTypeMaster.CER Then
+            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.CER Then
                 'hussain ali : code for generating cer type dd
                 PopulateCERTypeDD()
                 GetCERType(ds.Tables(0).Rows(0)("CER_Type_Id"))
@@ -922,7 +924,7 @@ Partial Class AdministrativeMaterialRequest
             Me.Prepare_By_Employee_ID.Text = ds.Tables(0).Rows(0)("Prepare_By_Employee_ID")
             Me.chkIsClosed.Checked = ds.Tables(0).Rows(0)("Is_Closed")
             txtComment.Text = ds.Tables(0).Rows(0)("Comment")
-            If (ddlPRType.SelectedItem.Text = "Market List") Then
+            If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList) Then
                 chkbx_IsPerishable.Visible = True
                 chkbx_IsPerishable.Enabled = False
                 lblPerishable.Visible = True
@@ -1676,20 +1678,36 @@ Partial Class AdministrativeMaterialRequest
         Dim cerType As Integer
         cerType = 0
         Try
-           
+
             If Request.QueryString("OperationMode") = "Add" Then
+
                 Me.SetMasterValidatorsEnableStatus(True)
-                If (chkbx_IsPerishable.Checked = True) Then
+                If (chkbx_IsPerishable.Checked = True Or IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList) Then
                     rfvsecondlevel.Enabled = False
                 End If
+
+                If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.CER Then
+                    rfvddlCERType.Enabled = True
+                Else
+                    rfvddlCERType.Enabled = False
+                End If
+
                 btnSubmit.Enabled = False
                 btnSaveasDraft.Enabled = False
 
                 Page.Validate("AddItem")
                 If Page.IsValid = True Then
 
-                    Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
-
+                    Dim isMarketValue As Integer = If((IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList), 1, 0)
+                    Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), isMarketValue)
+                    ' HA condition for checking that if Market type but non-preishable is added in the items
+                    If DuplicateValues.IsSuccessful And isMarketValue Then
+                        If DuplicateValues.ResultSet.Tables(1).Rows.Count > 0 And (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString) <> "" Then
+                            lblerror.Text = "Only Parishable items can be added. Please remove these items : " + (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString)
+                            lblerror.Focus()
+                            Return
+                        End If
+                    End If
                     If CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString) Then
                         lblerror.Text = "Please add an item to continue."
                         btnSubmit.Enabled = True
@@ -1752,7 +1770,7 @@ Partial Class AdministrativeMaterialRequest
                             Exit Sub
                         End If
                         'hussain code for cer type Aug-22
-                        If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                        If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.CER And ddlCERType.SelectedValue <> "" Then
                             cerType = ddlCERType.SelectedValue
                         End If
 
@@ -1801,7 +1819,7 @@ Partial Class AdministrativeMaterialRequest
 
             If Request.QueryString("OperationMode") = "Edit" Then
 
-                If ddlPRType.SelectedValue = AMRTypeMaster.CER And ddlPreparedBy.SelectedValue = Request.QueryString("SentTo") And ddlPreparedBy.SelectedValue = User.Identity.Name Then
+                If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.CER And ddlPreparedBy.SelectedValue = Request.QueryString("SentTo") And ddlPreparedBy.SelectedValue = User.Identity.Name Then
                     If ddlCERType.SelectedIndex = 0 Then
                         rfvddlCERType.Enabled = True
                         lblerror.Text = "CER Type is required."
@@ -1817,7 +1835,17 @@ Partial Class AdministrativeMaterialRequest
                     AMRBO.IsSaveMode = True
                     AMRBO.IsDraftMode = False
 
-                    Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
+                    Dim isMarketValue As Integer = If((IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList), 1, 0)
+                    Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), isMarketValue)
+                    ' HA condition for checking that if Market type but non-preishable is added in the items
+                    If DuplicateValues.IsSuccessful And isMarketValue And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
+                        If DuplicateValues.ResultSet.Tables(1).Rows.Count > 0 And (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString) <> "" Then
+                            lblerror.Text = "Only Parishable items can be added. Please remove these items : " + (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString)
+                            lblerror.Focus()
+                            Return
+                        End If
+                    End If
+
                     Dim DualApprovalCheck As Result
                     Dim PrefixSubString = txtTransactionID.Text.Substring(0, 3)
                     DualApprovalCheck = AMRBO.DualApprovalCheck(txtTransactionID.Text, AMRBO.ApprovalSequence, lblPropertyID.Text, AppUtility.GetEmployeeID)
@@ -1946,7 +1974,7 @@ Partial Class AdministrativeMaterialRequest
                             Next
                         End If
 
-                        rstVersion = Me.AMRBO.UpdateRecordVersion(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, RoutingReason, lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Me.txtTotalValue.Text, AMRBO.ApprovalSequence, Me.IsthislastApproval.Checked, Activity_Type_ID, txtComment.Text, ddlCERType.SelectedValue)
+                        rstVersion = Me.AMRBO.UpdateRecordVersion(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"), User.Identity.Name, AMRFormID, Me.txtSendTo.Text.Trim, txtSendingReason.Text, RoutingReason, lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Me.txtTotalValue.Text, AMRBO.ApprovalSequence, Me.IsthislastApproval.Checked, Activity_Type_ID, txtComment.Text, IIf(ddlCERType.SelectedValue = "", 0, ddlCERType.SelectedValue))
 
                         If rstVersion.IsSuccessful Then '' PR Update Creator
                             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", ApprovalActionTxt, False)
@@ -2116,10 +2144,13 @@ Partial Class AdministrativeMaterialRequest
                 Dim txtItemDescription As TextBox = DirectCast(gvrItemCost.FindControl("txtItemDescription"), TextBox)
                 Dim lblItemName As Label = DirectCast(gvrItemCost.FindControl("lblItemName"), Label)
 
-                If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
-                    lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
-                    Return
+                If tQuantityAdd.Text.Trim <> 0 Then
+                    If String.IsNullOrWhiteSpace(txtItemDescription.Text) Then
+                        lblerror.Text = "Please add Description / Specification of Item " + lblItemName.Text + "."
+                        Return
+                    End If
                 End If
+
 
             Next
 
@@ -2197,7 +2228,16 @@ Partial Class AdministrativeMaterialRequest
         txtgrandtotal.Text = TotalValue
         ShowGrandTotal.Text = String.Format("{0:#,##0.##}", TotalValue)
 
-        Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
+        Dim isMarketValue As Integer = If((IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList), 1, 0)
+        Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), isMarketValue)
+        ' HA condition for checking that if Market type but non-preishable is added in the items
+        If DuplicateValues.IsSuccessful And isMarketValue Then
+            If DuplicateValues.ResultSet.Tables(1).Rows.Count > 0 And (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString) <> "" Then
+                lblerror.Text = "Only Parishable items can be added. Please remove these items : " + (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString)
+                lblerror.Focus()
+                Return
+            End If
+        End If
         '' Duplicate articles have been added wrongly, please enter an article at once.
         If DuplicateValues.IsSuccessful Then
             If DuplicateValues.ResultSet.Tables(0).Rows.Count > 0 Then
@@ -2406,7 +2446,7 @@ Partial Class AdministrativeMaterialRequest
                         ViewState("AMRAttachmentDetailID") = ViewState("AMRAttachmentDetailID") + 1
                         Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = dt
 
-                        Dim CurrentUser As Result = AMRBO.GetApprovalSequenceAftertheApproval(lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Convert.ToDouble(ViewState("TotalPrice")), ApprovalSequence_1.Text, SecondLevelCategory.SelectedValue) '' get current level user and working for PM approval
+                        Dim CurrentUser As Result = AMRBO.GetApprovalSequenceAftertheApproval(lblPropertyID.Text.Trim, rdbListedItems.Checked, Me.rbdisbudgted.Checked, ddlExpenseType.SelectedValue, ddlPRType.SelectedValue, Convert.ToDouble(ViewState("TotalPrice")), ApprovalSequence_1.Text, IIf(SecondLevelCategory.SelectedValue = String.Empty, 0, SecondLevelCategory.SelectedValue)) '' get current level user and working for PM approval
                         If (CurrentUser.ResultSet.Tables(0).Rows.Count > 0) Then
                             If (CurrentUser.ResultSet.Tables(0).Rows(0)("is_Editable") = True And IsthislastApproval.Checked = False) Then
                                 btnSentBack.Visible = True
@@ -3089,66 +3129,35 @@ Partial Class AdministrativeMaterialRequest
     End Sub
     Protected Sub rdbListedItems_CheckedChanged1(sender As Object, e As EventArgs)
 
-        Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
-        Dim rst As Result = AMRBO.SP_GET_ITEM_DETAIL_BY_CATALOG_N_NON_CATALOG(Request.QueryString("AMRID"), rdbListedItems.Checked, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
-
-        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
-            Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst.ResultSet.Tables(0)
-            lblerror.Text = String.Empty
-        Else
-            Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
+        ' HA market list fix 28-9-22
+        If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList Then
+            getMarketListItems(True)
+        ElseIf IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> 0 Then
+            getNonMarketListItems(True)
         End If
-
-        LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
 
         Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = CreateAMRAttachmentDetailTable()
         Me.LoadAMRAttachmentDetail(Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"))
 
+
         Me.gvItemCostEstimation.DataSource = Nothing
         Me.gvItemCostEstimation.DataBind()
-        chkbx_IsPerishable.Checked = False
-        Dim CategoryCode As Result
-
-        CategoryCode = AMRBO.GetItemSearchCatNonCat(rdbListedItems.Checked, User.Identity.Name, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
-        HttpContext.Current.Session("Items") = CategoryCode.ResultSet.Tables(0)
 
         ViewState("ITEMID") = String.Empty
         hdnItemSearch.Value = String.Empty
         txtItemSearch.Text = String.Empty
-
-        'Dim rst1 As Result = AMRBO.GetPrType(True)
-        'Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-        'Me.ddlPRType.DataValueField = "AMR_Type_ID"
-        'Me.ddlPRType.DataTextField = "AMR_Type_Name"
-        'Me.ddlPRType.DataBind()
-        txtItemsID.Text = Nothing
-        SecondLevelCategory.Enabled = True
-        AddItems.Enabled = True
-        lblPerishable.Visible = False
-        chkbx_IsPerishable.Visible = False
     End Sub
     Protected Sub rdbUnListedItems_CheckedChanged1(sender As Object, e As EventArgs)
 
-        Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
-        Dim rst As Result = AMRBO.SP_GET_ITEM_DETAIL_BY_CATALOG_N_NON_CATALOG(Request.QueryString("AMRID"), rdbListedItems.Checked, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
-        chkbx_IsPerishable.Checked = False
-
-        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
-            Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst.ResultSet.Tables(0)
-            lblerror.Text = String.Empty
-        Else
-            Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
+        ' HA market list fix 28-9-22
+        If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList Then
+            getMarketListItems(True)
+        ElseIf IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> 0 Then
+            getNonMarketListItems(True)
         End If
 
-        LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
-        lblPerishable.Visible = False
-        chkbx_IsPerishable.Visible = False
         Me.gvItemCostEstimation.DataSource = Nothing
         Me.gvItemCostEstimation.DataBind()
-
-        Dim CategoryCode As Result
-        CategoryCode = AMRBO.GetItemSearchCatNonCat(rdbListedItems.Checked, User.Identity.Name, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
-        HttpContext.Current.Session("Items") = CategoryCode.ResultSet.Tables(0)
 
         ViewState("ITEMID") = String.Empty
         hdnItemSearch.Value = String.Empty
@@ -3156,14 +3165,6 @@ Partial Class AdministrativeMaterialRequest
 
         Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = CreateAMRAttachmentDetailTable()
         Me.LoadAMRAttachmentDetail(Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"))
-        'Dim rst1 As Result = AMRBO.GetPrType(False)
-        'Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-        'Me.ddlPRType.DataValueField = "AMR_Type_ID"
-        'Me.ddlPRType.DataTextField = "AMR_Type_Name"
-        'Me.ddlPRType.DataBind()
-        SecondLevelCategory.Enabled = True
-        AddItems.Enabled = True
-        txtItemsID.Text = Nothing
     End Sub
     Protected Sub AddnClose_Click(sender As Object, e As EventArgs)
 
@@ -3574,13 +3575,13 @@ Partial Class AdministrativeMaterialRequest
                     End If
 
                     ddlPRType.SelectedValue = selectedVal
-                    If ddlPRType.SelectedValue = "8" Then
+                    If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.CER Then
                         ddlPRType.Enabled = False
                     End If
 
                 End If
             End If
-           
+
 
             If rst.ResultSet.Tables(0).Rows(0)("Is_Catalog") = "Yes" Then
                 rdbListedItems.Checked = True
@@ -3836,7 +3837,7 @@ Partial Class AdministrativeMaterialRequest
             End If
             lblerror.Text = Nothing
             ''Updated By Zuhair 23-11-2020, Bug Fixed: User Select Perishable Item and Major Group Selected and Items of Same Major Group Will Appear.
-            If ddlPRType.SelectedValue = 10 And chkbx_IsPerishable.Checked = True Then
+            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList And chkbx_IsPerishable.Checked = True Then
                 Dim rst1 As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
                 HttpContext.Current.Session("Items") = rst1.ResultSet.Tables(1)
             Else
@@ -3924,6 +3925,7 @@ Partial Class AdministrativeMaterialRequest
             LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
             ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
             'hussain code for cer type Aug-22
+            PopulateCERTypeDD()
             GetCERType()
 
             HttpContext.Current.Session("Items") = rst1.ResultSet.Tables(1)
@@ -3937,16 +3939,27 @@ Partial Class AdministrativeMaterialRequest
                 Next
             End If
         Else
-            AddItems.Enabled = True
             txtItemSearch.Enabled = True
             btnSearchItem.Enabled = True
-            SecondLevelCategory.Enabled = True
+
+            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList Then
+                AddItems.Enabled = False
+                SecondLevelCategory.Enabled = False
+
+                ''Show Perishable Items in Search Box
+                Dim rst1 As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
+                HttpContext.Current.Session("Items") = rst1.ResultSet.Tables(1)
+            Else
+                AddItems.Enabled = True
+                SecondLevelCategory.Enabled = True
+                ''Show Non-Perishable Items in Search Box
+                Dim CategoryCode As Result
+                CategoryCode = AMRBO.GetItemSearchCatNonCat(rdbListedItems.Checked, User.Identity.Name, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
+                HttpContext.Current.Session("Items") = CategoryCode.ResultSet.Tables(0)
+            End If
+
             Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
             LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
-
-            Dim CategoryCode As Result
-            CategoryCode = AMRBO.GetItemSearchCatNonCat(rdbListedItems.Checked, User.Identity.Name, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
-            HttpContext.Current.Session("Items") = CategoryCode.ResultSet.Tables(0)
 
             'If (rdbListedItems.Checked = False) Then
             '    For Each gvr As GridViewRow In gvItemDetail.Rows
@@ -3959,7 +3972,7 @@ Partial Class AdministrativeMaterialRequest
     End Sub
     Protected Sub ddlPRType_SelectedIndexChanged(sender As Object, e As EventArgs)
 
-        If (ddlPRType.SelectedItem.Text = "Market List") Then
+        If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList) Then
             lblPerishable.Visible = True
             chkbx_IsPerishable.Visible = True
             AddItems.Enabled = False
@@ -3970,12 +3983,12 @@ Partial Class AdministrativeMaterialRequest
             unsetAlreadyAddedItems()
             ' end my code fixing
             ''Show Perishable Items in Search Box
-            Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
+            'Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
             Dim rst1 As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
 
             HttpContext.Current.Session("Items") = rst1.ResultSet.Tables(1)
 
-        ElseIf ddlPRType.SelectedItem.Text <> "Market List" Then
+        ElseIf IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> AMRTypeMaster.MarketList Then
 
             lblPerishable.Visible = False
             chkbx_IsPerishable.Visible = False
@@ -3995,7 +4008,7 @@ Partial Class AdministrativeMaterialRequest
 
         End If
     End Sub
-    Sub getNonMarketListItems()
+    Sub getNonMarketListItems(Optional isCatalogueChanged As Boolean = False)
 
         lblPerishable.Visible = False
         chkbx_IsPerishable.Visible = False
@@ -4005,7 +4018,16 @@ Partial Class AdministrativeMaterialRequest
         btnSearchItem.Enabled = True
         SecondLevelCategory.Enabled = True
 
-        Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
+        'Code to generate the grid of items
+        Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable() ' loaded with default value header only
+        If isCatalogueChanged And Request.QueryString("AMRID") <> 0 Then
+            Dim rst As Result = AMRBO.SP_GET_ITEM_DETAIL_BY_CATALOG_N_NON_CATALOG(Request.QueryString("AMRID"), rdbListedItems.Checked, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
+
+            If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst.ResultSet.Tables(0) 'loaded with already added items in the DB
+                lblerror.Text = String.Empty
+            End If
+        End If
         LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
 
         ''Show Non Perishable Items in Search Box
@@ -4014,50 +4036,86 @@ Partial Class AdministrativeMaterialRequest
         HttpContext.Current.Session("Items") = CategoryCode.ResultSet.Tables(0)
 
     End Sub
+    Sub getMarketListItems(Optional isCatalogueChanged As Boolean = False)
+        lblPerishable.Visible = True
+        chkbx_IsPerishable.Visible = True
+        AddItems.Enabled = False
+        txtItemSearch.Enabled = True
+        btnSearchItem.Enabled = True
+        SecondLevelCategory.Enabled = False
+
+        'Code to generate the grid of items
+        Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable() ' loaded with default value header only
+        If isCatalogueChanged And Request.QueryString("AMRID") <> 0 Then
+            Dim rst As Result = AMRBO.SP_GET_ITEM_DETAIL_BY_CATALOG_N_NON_CATALOG(Request.QueryString("AMRID"), rdbListedItems.Checked, IIf(SecondLevelCategory.SelectedValue = "", 0, SecondLevelCategory.SelectedValue))
+
+            If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = rst.ResultSet.Tables(0) 'loaded with already added items in the DB
+                lblerror.Text = String.Empty
+            End If
+        End If
+        LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
+
+
+        ''Show Perishable Items in Search Box
+        Dim rst1 As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
+
+        HttpContext.Current.Session("Items") = rst1.ResultSet.Tables(1)
+    End Sub
 
     Protected Sub ddlExpenseType_SelectedIndexChanged(sender As Object, e As EventArgs)
         ExpenseType()
     End Sub
     Private Sub ExpenseType()
-        unsetAlreadyAddedItems()
-        If (ddlExpenseType.SelectedValue = "1") Then
-            Dim rst1 As Result = AMRBO.GetPrType(True)
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Enabled = False
-            ddlPRType.SelectedValue = 8
 
-            'hussain ali : code for generating cer type dd
-            PopulateCERTypeDD()
-            GetCERType() 'hussain code for cer type Aug-22
+        If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList And IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> 0 Then
 
-        Else
-            MaterialRequiredDate()
-            ''Below Condition is to Hide if Expense Type is Opex While Adding an Item (By Zuhair)
-            PopulateCERTypeDD()
-            ddlCERType.Visible = False
-            ddlCERType.SelectedIndex = 0
-            rfvddlCERType.Enabled = False
+            unsetAlreadyAddedItems()
+
+        ElseIf IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> 0 Then
+
+            If (IIf(ddlExpenseType.SelectedValue = "", 0, ddlExpenseType.SelectedValue) = ExpenditureType.CAPEX) Then
+
+                Dim rst1 As Result = AMRBO.GetPrType(True)
+                Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+                Me.ddlPRType.DataValueField = "AMR_Type_ID"
+                Me.ddlPRType.DataTextField = "AMR_Type_Name"
+                Me.ddlPRType.DataBind()
+                ddlPRType.Enabled = False
+                ddlPRType.SelectedValue = 8
+
+                'hussain ali : code for generating cer type dd
+                PopulateCERTypeDD()
+                GetCERType() 'hussain code for cer type Aug-22
+
+            Else
+                MaterialRequiredDate()
+                ''Below Condition is to Hide if Expense Type is Opex While Adding an Item (By Zuhair)
+                PopulateCERTypeDD()
+                ddlCERType.Visible = False
+                ddlCERType.SelectedIndex = 0
+                rfvddlCERType.Enabled = False
+            End If
+
+            'fixing for additional bug if market list is selected first then it should be reverted to non market list (HA)
+            If lblPerishable.Visible And IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> AMRTypeMaster.MarketList Then
+                getNonMarketListItems()
+            End If
+
         End If
 
-        'fixing for additional bug if market list is selected first then it should be reverted to non market list (HA)
-        If lblPerishable.Visible And ddlPRType.SelectedValue <> "10" Then
-            getNonMarketListItems()
-        End If
     End Sub
 
     Private Sub unsetAlreadyAddedItems()
-        If ddlPRType.SelectedItem.Text = "Market List" And ddlExpenseType.SelectedValue = "2" Then
-            SecondLevelCategory.SelectedValue = ""
-            ' now removing already added items from details gridview
-            Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
+        SecondLevelCategory.SelectedValue = ""
+        txtItemSearch.Text = String.Empty
+        hdnItemSearch.Value = String.Empty
+        ' now removing already added items from details gridview
+        Session(txtTransactionID.Text.Trim + "AMRItemDetailTable") = CreateAMRItemDetailTable()
+        LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
 
-            LoadAMRItemDetail(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
-            txtItemsID.Text = String.Empty
-            ViewState("ITEMID") = String.Empty
-        End If
+        txtItemsID.Text = String.Empty
+        ViewState("ITEMID") = String.Empty
     End Sub
     'hussain code for cer type Aug-22
     'hussain 5-apr-22
@@ -4073,7 +4131,7 @@ Partial Class AdministrativeMaterialRequest
         'If (ddlCERType.Items.Count < 2) Then
         '    PopulateCERTypeDD()
         'End If
-        If (ddlExpenseType.SelectedValue = "1") Then
+        If (IIf(ddlExpenseType.SelectedValue = "", 0, ddlExpenseType.SelectedValue) = ExpenditureType.CAPEX) Then
             'lblCERType.Visible = True
             ddlCERType.Visible = True
             rfvddlCERType.Enabled = True  'validation
@@ -4091,9 +4149,10 @@ Partial Class AdministrativeMaterialRequest
     End Sub
     'end hussain 5-apr-22
     Private Sub MaterialRequiredDate()
+
         Dim ddlPrSelectedVal As String = ddlPRType.SelectedValue
 
-        If (ddlExpenseType.SelectedItem.Text = "CAPEX" And ddlExpenseType.SelectedItem.Text <> "") Then
+        If (IIf(ddlExpenseType.SelectedValue = "", 0, ddlExpenseType.SelectedValue) = ExpenditureType.CAPEX And ddlExpenseType.SelectedItem.Text <> "") Then
             Dim rst2 As Result = AMRBO.GetPrType(True)
             Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
             Me.ddlPRType.DataValueField = "AMR_Type_ID"
@@ -4127,14 +4186,22 @@ Partial Class AdministrativeMaterialRequest
             ddlPRType.Enabled = False
         End If
         'selected value for market value
-        If ddlPrSelectedVal = "10" And ddlExpenseType.SelectedValue = "2" Then
+        'If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList And IIf(ddlExpenseType.SelectedValue = "", 0, ddlExpenseType.SelectedValue) = ExpenditureType.OPEX Then
+        '    ddlPRType.SelectedValue = ddlPrSelectedVal
+        'End If
+        'selected value for market value
+        If ddlPrSelectedVal = AMRTypeMaster.MarketList Then
             ddlPRType.SelectedValue = ddlPrSelectedVal
+        Else
+            If (Not ddlPRType.Items.FindByValue(ddlPrSelectedVal) Is Nothing) Then
+                ddlPRType.SelectedValue = ddlPrSelectedVal
+            End If
+
         End If
     End Sub
     Protected Sub txtMaterialRequiredDate_TextChanged(sender As Object, e As EventArgs)
 
-
-        If (ddlExpenseType.SelectedItem.Text = "CAPEX" And ddlExpenseType.SelectedItem.Text <> "") Then
+        If (IIf(ddlExpenseType.SelectedValue = "", 0, ddlExpenseType.SelectedValue) = ExpenditureType.CAPEX And ddlExpenseType.SelectedItem.Text <> "") Then
             Dim rst2 As Result = AMRBO.GetPrType(True)
             Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
             Me.ddlPRType.DataValueField = "AMR_Type_ID"
@@ -4142,6 +4209,7 @@ Partial Class AdministrativeMaterialRequest
             Me.ddlPRType.DataBind()
             ddlPRType.Enabled = False
             ddlPRType.SelectedValue = 8
+
             Return
         End If
 
@@ -4151,14 +4219,29 @@ Partial Class AdministrativeMaterialRequest
             lblerror.Text = "You cannot select a required date earlier than current date."
             Return
         End If
+
         lblerror.Text = Nothing
+
         If (rst1.ResultSet.Tables(0).Rows.Count() > 1) Then
+
             Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
             Me.ddlPRType.DataValueField = "AMR_Type_ID"
             Me.ddlPRType.DataTextField = "AMR_Type_Name"
             Me.ddlPRType.DataBind()
             ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
             ddlPRType.Enabled = True
+
+            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = 0 Then
+                HttpContext.Current.Session("Items") = Nothing
+                hdnItemSearch.Value = String.Empty
+                txtItemSearch.Text = String.Empty
+                Return
+            End If
+
+            If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> AMRTypeMaster.MarketList) Then
+                getNonMarketListItems()
+            End If
+
         Else
             Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
             Me.ddlPRType.DataValueField = "AMR_Type_ID"
@@ -4166,6 +4249,11 @@ Partial Class AdministrativeMaterialRequest
             Me.ddlPRType.DataBind()
 
             ddlPRType.Enabled = False
+
+            If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> AMRTypeMaster.MarketList) Then
+                getNonMarketListItems()
+            End If
+
         End If
     End Sub
     Protected Sub btnSaveasDraft_Click(sender As Object, e As EventArgs)
@@ -4175,15 +4263,30 @@ Partial Class AdministrativeMaterialRequest
         cerType = 0
         If Request.QueryString("OperationMode") = "Add" Then
             Me.SetMasterValidatorsEnableStatus(True)
-            If (chkbx_IsPerishable.Checked = True) Then
+            If (chkbx_IsPerishable.Checked = True Or IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList) Then
                 rfvsecondlevel.Enabled = False
             End If
+
+            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.CER Then
+                rfvddlCERType.Enabled = True
+            Else
+                rfvddlCERType.Enabled = False
+            End If
+
             btnSubmit.Enabled = False
             Page.Validate("AddItem")
             If Page.IsValid = True Then
 
-                Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
-
+                Dim isMarketValue As Integer = If((IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList), 1, 0)
+                Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), isMarketValue)
+                ' HA condition for checking that if Market type but non-preishable is added in the items
+                If DuplicateValues.IsSuccessful And isMarketValue Then
+                    If DuplicateValues.ResultSet.Tables(1).Rows.Count > 0 And (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString) <> "" Then
+                        lblerror.Text = "Only Parishable items can be added. Please remove these items : " + (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString)
+                        lblerror.Focus()
+                        Return
+                    End If
+                End If
                 If CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString) Then
                     lblerror.Text = "Please add an item to continue."
                     btnSubmit.Enabled = True
@@ -4223,7 +4326,7 @@ Partial Class AdministrativeMaterialRequest
                     AMRBO.IsDraftMode = True
                     RoutingReason = 24
                     'hussain code for cer type Aug-22
-                    If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                    If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.CER And ddlCERType.SelectedValue <> "" Then
                         cerType = ddlCERType.SelectedValue
                     End If
 
@@ -4271,10 +4374,29 @@ Partial Class AdministrativeMaterialRequest
         If Request.QueryString("OperationMode") = "Edit" Then
 
             Me.SetMasterValidatorsEnableStatus(True)
+
+            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.CER And ddlPreparedBy.SelectedValue = Request.QueryString("SentTo") And ddlPreparedBy.SelectedValue = User.Identity.Name Then
+                If ddlCERType.SelectedIndex = 0 Then
+                    rfvddlCERType.Enabled = True
+                    lblerror.Text = "CER Type is required."
+                    Return
+                End If
+            End If
+
             If Page.IsValid = True Then
 
                 PopulateBusinessObject(Me.AMRBO)
-                Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"))
+
+                Dim isMarketValue As Integer = If((IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList), 1, 0)
+                Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), isMarketValue)
+                ' HA condition for checking that if Market type but non-preishable is added in the items
+                If DuplicateValues.IsSuccessful And isMarketValue Then
+                    If DuplicateValues.ResultSet.Tables(1).Rows.Count > 0 And (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString) <> "" Then
+                        lblerror.Text = "Only Parishable items can be added. Please remove these items : " + (DuplicateValues.ResultSet.Tables(1).Rows(0)("ItemsList").ToString)
+                        lblerror.Focus()
+                        Return
+                    End If
+                End If
                 Dim DualApprovalCheck As Result
                 Dim PrefixSubString = txtTransactionID.Text.Substring(0, 3)
                 DualApprovalCheck = AMRBO.DualApprovalCheck(txtTransactionID.Text, AMRBO.ApprovalSequence, lblPropertyID.Text, AppUtility.GetEmployeeID)

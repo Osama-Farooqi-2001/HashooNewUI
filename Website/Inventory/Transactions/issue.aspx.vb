@@ -116,7 +116,7 @@ Partial Class WebInventory_issue
     'End Sub
     Private Sub fillDDL()
 
-        If Request.QueryString("OperationMode") = "Add" Or Request.QueryString("OperationMode") = "Auto" Or Request.QueryString("OperationMode") = "DIN" Then
+        If Request.QueryString("OperationMode") = "Add" Or Request.QueryString("OperationMode") = "Auto" Or Request.QueryString("OperationMode") = "DIN" Or Request.QueryString("OperationMode") = "" Or Request.QueryString("OperationMode") = Nothing Then
 
             Dim _ds As DataSet = _objDataDetail.GetStartupData(User.Identity.Name)
 
