@@ -3837,7 +3837,7 @@ Partial Class AdministrativeMaterialRequest
             End If
             lblerror.Text = Nothing
             ''Updated By Zuhair 23-11-2020, Bug Fixed: User Select Perishable Item and Major Group Selected and Items of Same Major Group Will Appear.
-            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList And chkbx_IsPerishable.Checked = True Then
+            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList Then '' HA perichable check condition removed, to resolve the conflict
                 Dim rst1 As Result = AMRBO.GET_IS_PERECIABLE_ITEM(rdbListedItems.Checked, lblPropertyID.Text, hdnDepartmentCode.Value)
                 HttpContext.Current.Session("Items") = rst1.ResultSet.Tables(1)
             Else
@@ -4069,8 +4069,10 @@ Partial Class AdministrativeMaterialRequest
     Private Sub ExpenseType()
 
         If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList And IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> 0 Then
+            If String.IsNullOrEmpty(ViewState("ITEMID")) Then
+                unsetAlreadyAddedItems()
+            End If
 
-            unsetAlreadyAddedItems()
 
         ElseIf IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> 0 Then
 
@@ -4138,7 +4140,9 @@ Partial Class AdministrativeMaterialRequest
         Else
             'lblCERType.Visible = False
             ddlCERType.Visible = False
-            ddlCERType.SelectedIndex = 0
+            If (ddlCERType.Items.Count > 0) Then
+                ddlCERType.SelectedIndex = 0
+            End If
             rfvddlCERType.Enabled = False  'validation
         End If
         If cerTypeDefVal <> 0 Then

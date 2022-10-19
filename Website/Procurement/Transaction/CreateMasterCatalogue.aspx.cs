@@ -60,7 +60,6 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     string AcceptedFromSupplier = "Your Master Catalogue has been accepted by supplier and the catalogue has been incorporated into P2P. Details are as follows:";
     //string DistributorAllowance = "Your Master Catalogue has been accepted by main supplier. You are allowed to create Master Catalogue with distributor. Details are as follows:";
     string DistributorAllowance = "Corporate Office has created a Master Catalogue and marked your property for further action. You are requested to please create a Master Catalogue of your property with your respective distributor. Required details are as follows:";
-    bool isDistributor = false;
     #endregion
 
     #region Procedure
@@ -226,8 +225,17 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 this.gvBPOItemDetail.DataBind();
             }
         }
+        int highestValue = 0;
+        if (dtItemDetail.Rows.Count > 1)
+        {
+            highestValue = dtItemDetail.AsEnumerable().Select(al => al.Field<int>("BPO_Detail_ID")).Distinct().ToList().Max();
+        }
+        else
+        {
+            highestValue = (string.IsNullOrEmpty(dtItemDetail.Rows[dtItemDetail.Rows.Count - 1]["BPO_Detail_ID"].ToString())) ? 0 : Convert.ToInt32(dtItemDetail.Rows[dtItemDetail.Rows.Count - 1]["BPO_Detail_ID"]);
+        }
 
-        ViewState["BPO_Detail_ID"] = dtItemDetail.Rows[dtItemDetail.Rows.Count - 1]["BPO_Detail_ID"];
+        ViewState["BPO_Detail_ID"] = highestValue;
 
         if (string.IsNullOrEmpty(ViewState["BPO_Detail_ID"].ToString()))
         {
@@ -854,6 +862,18 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     txtParentBPORef.Text = rst.ResultSet.Tables[0].Rows[0]["Parent_BPO_Ref"].ToString();
                 }
 
+                if ((rst.ResultSet.Tables[11].Rows.Count > 0))
+                {
+                    ViewState["isDistributor"] = (Convert.ToBoolean(rst.ResultSet.Tables[11].Rows[0]["Is_Distributor_Allowed"])) ? "1" : "0";
+                }
+
+                if (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"] && ddlPreparedBy.SelectedValue == User.Identity.Name && AppUtility.GetEmployeeBranchID != "1" && chkbx_OneTime.Checked == false && (ViewState["isDistributor"].ToString() == "1"))// HA do not show when isDistributor and parent MC
+                {
+                    gvBPOItemDetail.FooterRow.Visible = false;
+                    gvBPOItemDetail.Columns[1].Visible = false;
+                    gvBPOItemDetail.Columns[0].Visible = false;
+                }
+
                 Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")] = rst.ResultSet.Tables[2];
                 this.LoadBPOAttachmentDetail((DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")]);
 
@@ -885,10 +905,6 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             else
             {
                 Alert.Show("The record does not exist.");
-            }
-            if ((rst.ResultSet.Tables[11].Rows.Count > 0))
-            {
-                isDistributor = Convert.ToBoolean(rst.ResultSet.Tables[11].Rows[0]["Is_Distributor_Allowed"]);
             }
         }
         catch (Exception ex)
@@ -1185,6 +1201,12 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     gvBPOItemDetail.FooterRow.Visible = false;
                     txtBranch.Enabled = false;
                 }
+                if (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"] && ddlPreparedBy.SelectedValue == User.Identity.Name && AppUtility.GetEmployeeBranchID != "1" && chkbx_OneTime.Checked == false && (ViewState["isDistributor"].ToString() == "1"))// HA do not show when isDistributor and parent MC 
+                {
+                    gvBPOItemDetail.FooterRow.Visible = false;
+                    gvBPOItemDetail.Columns[1].Visible = false;
+                    gvBPOItemDetail.Columns[0].Visible = false;
+                }
                 //else if (chkbx_OneTime.Checked == false)
                 //{
                 //    gvBPOItemDetail.Columns[1].Visible = true;
@@ -1268,7 +1290,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         gvAttachmentDetail.Columns[0].Visible = false;
         gvAttachmentDetail.FooterRow.Visible = false;
         gvBPOItemDetail.Columns[0].Visible = false;
-        if (ddlPreparedBy.SelectedValue != Request.QueryString["SentTo"])// HA show this when sent back 
+        if (ddlPreparedBy.SelectedValue != Request.QueryString["SentTo"])// HA do not show this when sent back to other than initiator
         {
             gvBPOItemDetail.FooterRow.Visible = false;
             gvBPOItemDetail.Columns[1].Visible = false;
@@ -1306,17 +1328,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             gvAttachmentDetail.Columns[0].Visible = true;
             gvAttachmentDetail.FooterRow.Visible = true;
             gvBPOItemDetail.Columns[0].Visible = true;
-            if (ddlPreparedBy.SelectedValue != Request.QueryString["SentTo"])// HA show this when sent back 
-            {
-                gvBPOItemDetail.FooterRow.Visible = false;
-                gvBPOItemDetail.Columns[1].Visible = false;
-            }
-            if (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"] && ddlPreparedBy.SelectedValue == User.Identity.Name && AppUtility.GetEmployeeBranchID != "1" && chkbx_OneTime.Checked == false && isDistributor)// HA show this when sent back 
-            {
-                gvBPOItemDetail.FooterRow.Visible = false;
-                gvBPOItemDetail.Columns[1].Visible = false;
-                gvBPOItemDetail.Columns[0].Visible = false;
-            }
+            
+            showHideBPOItemFooter();
+            
             ddlPaymentTerms.Enabled = true;
             txtPaymentTerms.Enabled = true;
             ddlDeliveryTerms.Enabled = true;
@@ -1705,6 +1719,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
     protected void Page_Load(object sender, EventArgs e)
     {
+
         CBO = new BPO_BAL();
         LoginBusinessObject userBO = new LoginBusinessObject();
         Result rst = userBO.GetUserRightsNew(User.Identity.Name);
@@ -1729,6 +1744,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 if ((ViewState["QueryString"] == "" || ViewState["QueryString"] == null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Add")
                                 {
                                     ViewState["ITEMID"] = string.Empty;
+                                    ViewState["isDistributor"] = string.Empty;
 
                                     Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")] = CreateBPOAttachmentDetailTable();
                                     LoadBPOAttachmentDetail(Session["BPOAttachmentDetailTable"] as DataTable);
@@ -2125,6 +2141,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         }
         txtBranch.Text = String.Join(",", values.ToArray());
         chkAll.Checked = isAllChecked;
+
+        showHideBPOItemFooter();
     }
 
     protected void cblAddMoreBranch_TextChanged(object sender, EventArgs e)
@@ -2742,6 +2760,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 if ((txtUnitPrice.Text == string.Empty || txtUnitPrice.Text == "0.00" || txtUnitPrice.Text == "0") || txtDays.Text == string.Empty || txtitem.Text == string.Empty || (txtQty.Text == string.Empty || txtQty.Text == "0.00" || txtQty.Text == "0"))
                 {
                     lblError.Text = "Item / Article Name, Quantity, Unit Price & Delivery Lead Time (Days) is required.";
+                    
+                    showHideBPOItemFooter();
+                    
                     return;
                 }
 
@@ -2761,6 +2782,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         {
                             lblError.Text = "Item already exist.";
                             lblError.Focus();
+
+                            showHideBPOItemFooter();
+                    
                             return;
                         }
                     }
@@ -2775,6 +2799,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 if ((CheckCatalogue.ResultSet.Tables[0].Rows.Count) > 0 && (CheckCatalogue.ResultSet.Tables[0].Rows[0]["Details"].ToString() != string.Empty && CheckCatalogue.ResultSet.Tables[0].Rows[0]["Details"] != null))
                 {
                     lblError.Text = "The selected items are already available with same supplier, same effective date or in same property.";
+
+                    showHideBPOItemFooter();
+                    
                     return;
                 }
 
@@ -2855,11 +2882,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         Session[txtBPOID.Text.Trim() + "BPOItemDetailGrid"] = dt;
         this.LoadCatalogItemDetail(dt);
 
-        if (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"])// HA show this when sent back 
-        {
-            gvBPOItemDetail.FooterRow.Visible = true;
-            gvBPOItemDetail.Columns[1].Visible = true;
-        }
+
+        showHideBPOItemFooter();
+                    
 
         //var chk = (CheckBox)(this.gvBPOItemDetail.FooterRow.FindControl("ItemIsActive"));
         //if (Convert.ToBoolean(chk.Checked) == false)
@@ -3173,11 +3198,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         lblIsPerishable.Text = item[6];
         lblIsSerialized.Text = item[7];
 
-        if (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"])// HA show this when sent back 
-        {
-            gvBPOItemDetail.FooterRow.Visible = true;
-            gvBPOItemDetail.Columns[1].Visible = true;
-        }
+
+        showHideBPOItemFooter();
+                    
     }
 
     protected void btnSupplierApproved_Click(object sender, EventArgs e)
@@ -4108,6 +4131,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     protected void ValidityTextBox_TextChanged(object sender, EventArgs e)
     {
         ExpiryDate = ValidityTextBox.Text;
+
+        showHideBPOItemFooter();
+                    
     }
 
     // HA added a button for supplier print
@@ -4321,6 +4347,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             LoadItemDetailGrid(dtBPOItemDetail);
             ddlOverGroupCategory.Enabled = false;
             chkbx_OneTime.Enabled = false;
+            
+            // Assigning the row count
+            lbtCountofItems.Text = gvBPOItemDetail.Rows.Count.ToString();
+
         }
     }
     protected void Category_btn_Click1(object sender, EventArgs e)
@@ -4831,20 +4861,34 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         this.gvAttachmentDetail.DataBind();
                         this.lblError.Text = string.Empty;
                         this.lblError.Visible = false;
+
+                        showHideBPOItemFooter();
+                    
                     }
                     else
                     {
                         this.lblError.Visible = true;
                         this.lblError.Text = "File size must be equals or less than 15MB";
+
+                        showHideBPOItemFooter();
+                    
                         return;
                     }
                 }
                 else
                 {
                     lblError.Text = "Please select a file to upload.";
+
+                    showHideBPOItemFooter();
+                    
                     return;
                 }
             }
+            else
+            {
+                showHideBPOItemFooter();
+            }
+
         }
     }
 
@@ -5336,6 +5380,30 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             this.lblError.Visible = true;
             this.lblError.Text = rst.Message.ToString();
             return true;
+        }
+    }
+
+    private void showHideBPOItemFooter()
+    {
+        if (ddlPreparedBy.SelectedValue != Request.QueryString["SentTo"])// HA do not show this when sent back to other than initiator 
+        {
+            gvBPOItemDetail.FooterRow.Visible = false;
+            gvBPOItemDetail.Columns[1].Visible = false;
+        }else if (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"])// HA show this when sent back to initiator
+        {
+            gvBPOItemDetail.FooterRow.Visible = true;
+            gvBPOItemDetail.Columns[1].Visible = true;
+        }
+        if (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"] && ddlPreparedBy.SelectedValue == User.Identity.Name && AppUtility.GetEmployeeBranchID != "1" && chkbx_OneTime.Checked == false && (ViewState["isDistributor"].ToString()=="1"))// HA do not show when isDistributor and parent MC
+        {
+            gvBPOItemDetail.FooterRow.Visible = false;
+            gvBPOItemDetail.Columns[1].Visible = false;
+            gvBPOItemDetail.Columns[0].Visible = false;
+        }
+        if (chkbx_OneTime.Checked) // do not show when one time only
+        {
+            gvBPOItemDetail.ShowFooter = false;
+            gvBPOItemDetail.FooterRow.Visible = false;
         }
     }
 
