@@ -40,7 +40,7 @@ BEGIN
 		WHERE 1 = 1
 		AND SSM.IsActive = 1
 		AND SSM.User_ID IS NOT NULL
-		AND (SSM.COA_ID IS NOT NULL OR SSM.COA_ID <> '')
+		--AND (SSM.COA_ID IS NOT NULL OR SSM.COA_ID <> '') -- due to requirement from zuhair 06-10-22
 		AND SSM.IsSupplierApproved = 1
 		ORDER BY 2
 

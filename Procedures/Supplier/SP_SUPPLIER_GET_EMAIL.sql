@@ -33,7 +33,7 @@ CREATE PROCEDURE [dbo].[SP_SUPPLIER_GET_EMAIL]
 ,	@Transaction_ID			VARCHAR(25)
 
 AS
-		DECLARE @p_SecondaryEmail NVARCHAR(MAX) = (SELECT ISNULL(Secondary_Email,'') FROM setup_supplier_master WHERE 1=1 AND Supplier_ID = @OrderFor)
+		DECLARE @p_SecondaryEmail NVARCHAR(MAX) = (SELECT ISNULL(Secondary_Email,'') FROM Supplier_Request_Master WHERE 1=1 AND Supplier_Request_Master_ID = @OrderFor)
 
 		SELECT 
 		Email
@@ -52,6 +52,6 @@ AS
 		SELECT 
 		Email + ';' + @p_SecondaryEmail AS Email
 	,	USER_ID 
-		FROM setup_supplier_master 
+		FROM Supplier_Request_Master 
 		WHERE 1=1
-		AND supplier_id = @OrderFor
+		AND Supplier_Request_Master_ID = @OrderFor

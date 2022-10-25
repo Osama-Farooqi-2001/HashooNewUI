@@ -13,6 +13,7 @@ CREATE PROCEDURE [dbo].[SP_GET_SUPPLIER_PENDING_LIST]
 ,		@Form_Id			INT
 ,		@Row_Index			INT
 ,		@User_ID			NVARCHAR(50)
+,		@Supplier_Name		NVARCHAR(50)
 
 AS 
 BEGIN
@@ -41,7 +42,8 @@ DECLARE
 
 					;WITH DATA AS(
 											 SELECT DISTINCT 
-													SSM.Supplier_ID 
+													SSM.Supplier_Request_Master_ID
+											 ,		SSM.Supplier_ID 
 											 ,		SSM.Transaction_ID
 											 ,      SSM.Make_Date AS Prepared_Date											 
 											 ,		SEPM.User_ID AS Prepared_By
@@ -53,28 +55,29 @@ DECLARE
 											 ,      ISNULL((SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To),SSM.Supplier_Name) AS Sent_To
 											 ,      CASE WHEN SSM.IsActive =  1 THEN 'Yes' Else 'No' End AS [Status]
 											 ,		AMRR.Reason_Name AS [Pending Action]
-													FROM setup_supplier_master SSM
-													LEFT OUTER JOIN [setup_supplier_detail] SSD								ON SSD.supplier_ID = SSM.Supplier_ID																								
+													FROM Supplier_Request_Master SSM
+													LEFT OUTER JOIN [Supplier_Request_Detail] SSD								ON SSD.Supplier_Request_Master_ID = SSM.Supplier_Request_Master_ID																								
 													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM							ON SSM.Make_ID = SEPM.User_ID													
-													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP PSAM				ON PSAM.Transaction_ID = SSM.Supplier_ID AND Form_ID = 25													
+													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP PSAM				ON PSAM.Transaction_ID = SSM.Supplier_Request_Master_ID AND Form_ID = 25													
 													INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR		ON AMRR.Reason_ID = PSAM.Reason_ID
 													WHERE 1=1
 													AND PSAM.System_Activity_ID = (
 																						SELECT MAX(System_Activity_ID) 
 																						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP                                                                   
-																						WHERE SSM.Supplier_ID = Transaction_ID                                             
+																						WHERE SSM.Supplier_Request_Master_ID = Transaction_ID                                             
 																						AND Form_ID = 25
 																						AND ActivityType_ID <> 18
 																						GROUP BY Transaction_ID
 																					)						
 													
-													AND (SSM.Transaction_ID LIKE '%' + @Transaction_ID + '%' OR @Transaction_ID = '-1')												
+													AND (SSM.Transaction_ID LIKE '%' + @Transaction_ID + '%' OR @Transaction_ID = '-1')		
+													AND (SSM.Supplier_Name LIKE '%' + @Supplier_Name + '%' OR @Supplier_Name = '-1')																						
 													AND (
-														(@Status = '1' AND PSAM.Sent_To = @Employee_ID AND SSM.IsActive = 1 AND PSAM.Transaction_ID = SSM.Supplier_ID AND ISNULL(SSM.Is_Last_Approval,0) = 0)
+														(@Status = '1' AND PSAM.Sent_To = @Employee_ID AND SSM.IsActive = 1 AND PSAM.Transaction_ID = SSM.Supplier_Request_Master_ID AND ISNULL(SSM.Is_Last_Approval,0) = 0)
 														OR
 														(@Status = '2' AND SSM.Make_ID = @User_ID AND SSM.IsActive = 1 AND ISNULL(SSM.Is_Last_Approval,0) = 1)
 														OR 
-														(@Status = '3' AND SSM.Make_ID = @User_ID AND PSAM.Sent_To <> @Employee_ID  AND SSM.IsActive = 1 AND PSAM.Transaction_ID = SSM.Supplier_ID)														
+														(@Status = '3' AND SSM.Make_ID = @User_ID AND PSAM.Sent_To <> @Employee_ID  AND SSM.IsActive = 1 AND PSAM.Transaction_ID = SSM.Supplier_Request_Master_ID)														
 														OR
 														(@Status = '4' AND SSM.IsActive = 0 AND SSM.Make_ID = @User_ID)														
 														)

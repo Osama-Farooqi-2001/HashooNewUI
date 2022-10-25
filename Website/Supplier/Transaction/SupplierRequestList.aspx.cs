@@ -93,7 +93,7 @@ public partial class SupplierRequestList : System.Web.UI.Page
     {
         try
         {
-            string FromDate = null, ToDate = null, TransactionID;
+            string FromDate = null, ToDate = null, TransactionID, supplierName;
             Result rst;
 
             if (!string.IsNullOrEmpty(Request.QueryString["Status"]))
@@ -116,8 +116,9 @@ public partial class SupplierRequestList : System.Web.UI.Page
             }
 
             TransactionID = !string.IsNullOrEmpty(txtSupplierID.Text) ? txtSupplierID.Text : "-1";
+            supplierName = !string.IsNullOrEmpty(txtSupplierName.Text) ? txtSupplierName.Text : "-1";
 
-            rst = SUPPBAL.GetSupplierRequestListData(ddlStatus.SelectedValue, SupplierListFormID, TransactionID, Convert.ToInt32(ViewState["startRowIndex"]), User.Identity.Name);
+            rst = SUPPBAL.GetSupplierRequestListData(ddlStatus.SelectedValue, SupplierListFormID, TransactionID, Convert.ToInt32(ViewState["startRowIndex"]), User.Identity.Name, supplierName);
 
             if ((rst.ResultSet.Tables[0].Rows.Count == 0))
             {

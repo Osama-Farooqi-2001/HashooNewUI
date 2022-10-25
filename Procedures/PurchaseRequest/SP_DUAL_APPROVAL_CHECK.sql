@@ -661,7 +661,7 @@ BEGIN
 								SELECT MAX(System_Activity_ID)
 								FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
 								WHERE 1=1
-								AND Transaction_ID = (SELECT Supplier_ID FROM setup_supplier_master WHERE Transaction_ID = @Transaction_ID)
+								AND Transaction_ID = (SELECT Supplier_Request_Master_ID FROM Supplier_Request_Master WHERE Transaction_ID = @Transaction_ID)
 								AND Form_ID = 25
 							   )
 
@@ -682,7 +682,7 @@ BEGIN
 			
 		IF EXISTS (		
 						SELECT Transaction_ID 
-						FROM setup_supplier_master 
+						FROM Supplier_Request_Master 
 						WHERE 1=1
 						AND (Approved1_By IS NULL)
 						AND Transaction_ID = @Transaction_ID
@@ -703,7 +703,7 @@ BEGIN
 			
 		IF EXISTS (		
 						SELECT Transaction_ID 
-						FROM setup_supplier_master 
+						FROM Supplier_Request_Master 
 						WHERE 1=1
 						AND (Approved2_By IS NULL)
 						AND Transaction_ID = @Transaction_ID
@@ -724,7 +724,7 @@ BEGIN
 			
 		IF EXISTS (		
 						SELECT Transaction_ID 
-						FROM setup_supplier_master 
+						FROM Supplier_Request_Master 
 						WHERE 1=1
 						AND (Approved3_By IS NULL)
 						AND Transaction_ID = @Transaction_ID
@@ -745,7 +745,7 @@ BEGIN
 			
 		IF EXISTS (		
 						SELECT Transaction_ID 
-						FROM setup_supplier_master 
+						FROM Supplier_Request_Master 
 						WHERE 1=1
 						AND (Approved4_By IS NULL)
 						AND Transaction_ID = @Transaction_ID
@@ -766,7 +766,7 @@ BEGIN
 			
 		IF EXISTS (		
 						SELECT Transaction_ID 
-						FROM setup_supplier_master 
+						FROM Supplier_Request_Master 
 						WHERE 1=1
 						AND (Approved5_By IS NULL)
 						AND Transaction_ID = @Transaction_ID
@@ -787,7 +787,7 @@ BEGIN
 			
 		IF EXISTS (		
 						SELECT Transaction_ID 
-						FROM setup_supplier_master 
+						FROM Supplier_Request_Master 
 						WHERE 1=1
 						AND (Approved6_By IS NULL)
 						AND Transaction_ID = @Transaction_ID
