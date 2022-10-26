@@ -31,6 +31,10 @@ add NTN_Status int
 alter table [Supplier_Request_Master]
 add STN_Status int
 
+insert into SECURITY_FORMS (form_ID,Form_Name,Description,Module_ID,Created_By_ID,Created_Date,IsActive)
+values(403,'Supplier Request Report','Supplier Request Report',1,'azhar.ayoub',getdate(),1)
+insert into SECURITY_MODULES_DETAIL (Form_ID,Module_ID)
+values(403,1)
 
 ---------------------------------------------
 --inserting the record for supplier new table

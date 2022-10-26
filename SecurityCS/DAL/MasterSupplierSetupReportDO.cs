@@ -143,6 +143,69 @@ namespace SecurityCS.DAL
             }
         }
 
+        public Result GETMSSR_Request_Report(int RowIndex, int Pagesize, string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@startRowIndex", RowIndex);
+                objCommand.Parameters.AddWithValue("@pageSize", Pagesize);
+                objCommand.Parameters.AddWithValue("@supplierName", supplierName);
+                objCommand.Parameters.AddWithValue("@Supplier_COA_Code", Supplier_COA_Code);
+                objCommand.Parameters.AddWithValue("@NTNo", NTNo);
+                objCommand.Parameters.AddWithValue("@User_ID", User_ID);
+                objCommand.Parameters.AddWithValue("@PrimaryEmail", PrimaryEmail);
+                objCommand.Parameters.AddWithValue("@TransactionId", TransactionId);
+                objCommand.Parameters.AddWithValue("@Status", Status);
+                objCommand.Parameters.AddWithValue("@LastApproved", LastApproved);
+                objCommand.Parameters.AddWithValue("@PreparedBy", PreparedBy);
+                objCommand.Parameters.AddWithValue("@LastSentTo", LastSentTo);
+                objCommand.Parameters.AddWithValue("@FromDate", FromDate);
+                objCommand.Parameters.AddWithValue("@ToDate", ToDate);
+                objCommand.Parameters.AddWithValue("@PendingAction", PendingAction);
+                rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GETMSSRRequestReportExcel(string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@supplierName", supplierName == string.Empty ? null : supplierName);
+                objCommand.Parameters.AddWithValue("@Supplier_COA_Code", Supplier_COA_Code);
+                objCommand.Parameters.AddWithValue("@NTNo", NTNo);
+                objCommand.Parameters.AddWithValue("@User_ID", User_ID);
+                objCommand.Parameters.AddWithValue("@PrimaryEmail", PrimaryEmail);
+                objCommand.Parameters.AddWithValue("@TransactionId", TransactionId);
+                objCommand.Parameters.AddWithValue("@Status", Status);
+                objCommand.Parameters.AddWithValue("@LastApproved", LastApproved);
+                objCommand.Parameters.AddWithValue("@PreparedBy", PreparedBy);
+                objCommand.Parameters.AddWithValue("@LastSentTo", LastSentTo);
+                objCommand.Parameters.AddWithValue("@FromDate", FromDate);
+                objCommand.Parameters.AddWithValue("@ToDate", ToDate);
+                objCommand.Parameters.AddWithValue("@PendingAction", PendingAction);
+                rst = objDataBase.FillDataSet("SP_REQUEST_SUPPLIER_MASTER_REPORT_EXCEL", objCommand);
+
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
         #endregion
     }
 }

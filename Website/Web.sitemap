@@ -130,6 +130,7 @@
           <siteMapNode url="~/Inventory/Reports/CatalogReport.aspx" title="Catalogue Report" description="" roles="*" FormID ="168" />
           <siteMapNode url="~/EmployeeReport.aspx" title="Employee Report" description="" roles="*" FormID ="270" />
           <siteMapNode url="~/Supplier/Reports/MasterSupplierSetupReport.aspx" title="Supplier Report" description="" roles="*" FormID ="276" />
+          <siteMapNode url="~/Supplier/Reports/MasterSupplierRequestReport.aspx" title="Supplier Request Report" description="" roles="*" FormID ="403" />
         </siteMapNode>
       </siteMapNode>
 
