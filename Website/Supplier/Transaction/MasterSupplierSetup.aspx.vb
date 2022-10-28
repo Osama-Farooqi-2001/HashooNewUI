@@ -1698,8 +1698,6 @@ Partial Class MasterSupplierSetup
                                 LoadSignatories()
                             End If
 
-                            ' code to show Active button
-                            btnDisable.Visible = True
 
                             If (Not chkIsActive.Checked) Then
 
@@ -1753,6 +1751,9 @@ Partial Class MasterSupplierSetup
 
                                     btnReset.Visible = True
                                     btnRevision.Visible = True
+
+                                    ' code to show Active button
+                                    btnDisable.Visible = True
 
                                     gvSupplier.ShowFooter = False
                                 End If

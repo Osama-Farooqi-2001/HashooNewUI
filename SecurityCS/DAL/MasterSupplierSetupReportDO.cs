@@ -164,7 +164,7 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.AddWithValue("@FromDate", FromDate);
                 objCommand.Parameters.AddWithValue("@ToDate", ToDate);
                 objCommand.Parameters.AddWithValue("@PendingAction", PendingAction);
-                rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT", objCommand);
+                rst = objDataBase.FillDataSet("SP_REQUEST_SUPPLIER_MASTER_REPORT", objCommand);
                 return rst;
             }
             catch (SqlException ex)

@@ -226,7 +226,7 @@ BEGIN --1
 								)
 								select 
 									Supplier_ID
-								,	(select top 1 Supplier_ID from Supplier_Request_Master where Supplier_Request_Master_ID=Distributor_ID) --Distributor_ID should be the one from setupSupplier table
+								,	(select top 1 Supplier_ID from Supplier_Request_Master where Supplier_Request_Master_ID=SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING.Distributor_ID) --Distributor_ID should be the one from setupSupplier table
 								,	Is_Active
 								from SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 									
@@ -312,15 +312,20 @@ BEGIN --1
 		and srm.Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 		where  srm.Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 		--now updating them in other dependent tables
-		delete from setup_supplier_detail where Supplier_ID=@supplierId
-		INSERT INTO setup_supplier_detail  (
-					     Supplier_ID
-						,[User_ID]
-					   )
-					   select 
-					    Supplier_ID
-						,[User_ID]
-					   from  Supplier_Request_Detail where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID 
+		--delete from setup_supplier_detail where Supplier_ID=@supplierId
+		--INSERT INTO setup_supplier_detail  (
+		--			     Supplier_ID
+		--				,[User_ID]
+		--			   )
+		--			   select 
+		--			    Supplier_ID
+		--				,[User_ID]
+		--			   from  Supplier_Request_Detail where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID 
+		update ssd  set ssd.[User_ID]=srd.User_ID from  setup_supplier_detail ssd inner join Supplier_Request_Detail srd 
+		on srd.Supplier_ID=ssd.Supplier_ID 
+		and srd.Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		where srd.Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+
 		delete from SUPPLIER_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL where Supplier_ID=@supplierId
 		INSERT INTO SUPPLIER_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL 
 								(
@@ -359,7 +364,7 @@ BEGIN --1
 								)
 								select 
 									Supplier_ID
-								,	(select top 1 Supplier_ID from Supplier_Request_Master where Supplier_Request_Master_ID=Distributor_ID) --Distributor_ID should be the one from setupSupplier table
+								,	(select top 1 Supplier_ID from Supplier_Request_Master where Supplier_Request_Master_ID=SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING.Distributor_ID) --Distributor_ID should be the one from setupSupplier table
 								,	Is_Active
 								from SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 		delete from SUP_SUPPLIER_ATTACHMENTS where Supplier_ID=@supplierId							
