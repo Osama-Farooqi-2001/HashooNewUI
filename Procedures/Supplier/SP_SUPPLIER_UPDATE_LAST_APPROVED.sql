@@ -179,6 +179,7 @@ BEGIN --1
 		update SUPPLIER_REQUEST_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 		update SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 		update SUP_SUPPLIER_REQUEST_ATTACHMENTS set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		update PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST set Transaction_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 		--now adding the other dependent tables
 		INSERT INTO setup_supplier_detail  (
 					     Supplier_ID
@@ -244,8 +245,32 @@ BEGIN --1
 								,	Attachment
 								,	Attachment_Ref_No
 								from SUP_SUPPLIER_REQUEST_ATTACHMENTS where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
-		end
 
+		INSERT INTO [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP]
+								(
+								[User_ID],
+								[Transaction_ID],
+								[Form_ID],
+								[ActivityType_ID],
+								[Activity_Date],
+								[Sent_To],
+								[Send_Date],
+								[Sent_Comments],
+								[Reason_ID],
+								[Sent_To_Type]
+								)
+							select [User_ID],
+								[Transaction_ID],
+								[Form_ID],
+								[ActivityType_ID],
+								[Activity_Date],
+								[Sent_To],
+								[Send_Date],
+								[Sent_Comments],
+								[Reason_ID],
+								[Sent_To_Type]
+								from [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST] where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		end
 		else -- update the record in the supplier table
 		begin
 		update ssm set 
@@ -382,5 +407,31 @@ BEGIN --1
 								,	Attachment
 								,	Attachment_Ref_No
 								from SUP_SUPPLIER_REQUEST_ATTACHMENTS where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+
+		delete from [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP] where Transaction_ID=@supplierId AND Form_ID = 25
+		INSERT INTO [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP]
+								(
+								[User_ID],
+								[Transaction_ID],
+								[Form_ID],
+								[ActivityType_ID],
+								[Activity_Date],
+								[Sent_To],
+								[Send_Date],
+								[Sent_Comments],
+								[Reason_ID],
+								[Sent_To_Type]
+								)
+							select [User_ID],
+								[Transaction_ID],
+								[Form_ID],
+								[ActivityType_ID],
+								[Activity_Date],
+								[Sent_To],
+								[Send_Date],
+								[Sent_Comments],
+								[Reason_ID],
+								[Sent_To_Type]
+								from [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST] where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 		end
 END --1

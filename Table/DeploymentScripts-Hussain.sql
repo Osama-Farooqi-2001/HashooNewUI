@@ -243,6 +243,32 @@ INSERT INTO SUP_SUPPLIER_REQUEST_ATTACHMENTS
 								,	Attachment
 								,	Attachment_Ref_No
 								from SUP_SUPPLIER_ATTACHMENTS d
+
+INSERT INTO [dbo].[PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST]
+           ([User_ID]
+           ,[Transaction_ID]
+           ,[Supplier_Request_Master_ID]
+           ,[Form_ID]
+           ,[ActivityType_ID]
+           ,[Activity_Date]
+           ,[Sent_To]
+           ,[Send_Date]
+           ,[Sent_Comments]
+           ,[Reason_ID]
+           ,[Sent_To_Type])
+     select
+            [User_ID]
+           ,[Transaction_ID]
+           ,(select top 1 Supplier_Request_Master_ID from Supplier_Request_Master where Supplier_ID=CONVERT(int,e.Transaction_ID))
+           ,[Form_ID]
+           ,[ActivityType_ID]
+           ,[Activity_Date]
+           ,[Sent_To]
+           ,[Send_Date]
+           ,[Sent_Comments]
+           ,[Reason_ID]
+           ,[Sent_To_Type]
+		   from [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP] e
 --------------------------------------------------
 -- ending up the supplier new table data insertion
 --------------------------------------------------

@@ -656,12 +656,12 @@ IF @Type = 'SP'
 BEGIN
 
 	SELECT @Sent_TO   =  Sent_To
-	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
+	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST
 	WHERE System_Activity_ID = (
 								SELECT MAX(System_Activity_ID)
-								FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
+								FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST
 								WHERE 1=1
-								AND Transaction_ID = (SELECT Supplier_Request_Master_ID FROM Supplier_Request_Master WHERE Transaction_ID = @Transaction_ID)
+								AND Supplier_Request_Master_Id = (SELECT Supplier_Request_Master_ID FROM Supplier_Request_Master WHERE Transaction_ID = @Transaction_ID)
 								AND Form_ID = 25
 							   )
 

@@ -49,9 +49,10 @@ AS
 		WHERE 1=1
 		AND User_ID = @Sent_To
 		
-		INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
+		INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST
 		(
 			 User_ID
+		,	Supplier_Request_Master_ID
 		,	Transaction_ID
 		,	Form_ID
 		,	ActivityType_ID 
@@ -69,6 +70,7 @@ AS
 		
 			@User_ID
 		,	@p_Supplier_Request_Master_ID
+		,	isnull((select Supplier_ID from Supplier_Request_Master where Supplier_Request_Master_ID=@p_Supplier_Request_Master_ID),0)
 		,	25
 		,	17
 		,	GETDATE()

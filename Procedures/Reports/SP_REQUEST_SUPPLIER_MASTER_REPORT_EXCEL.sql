@@ -95,7 +95,7 @@ BEGIN
 
 									LEFT OUTER JOIN SETUP_TAX_REGISTRATION_STATUS STRS ON STRS.Registration_Status_ID = SSM.Registration_Status_ID
 									
-									INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP PSAM				ON PSAM.Transaction_ID = SSM.Supplier_Request_Master_ID AND Form_ID = 25
+									INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST PSAM				ON PSAM.Supplier_Request_Master_ID = SSM.Supplier_Request_Master_ID AND Form_ID = 25
 
 									INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
 
@@ -127,11 +127,11 @@ BEGIN
 
 									AND PSAM.System_Activity_ID = (
 																						SELECT MAX(System_Activity_ID) 
-																						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP                                                                   
-																						WHERE SSM.Supplier_Request_Master_ID = Transaction_ID                                             
+																						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST                                                                   
+																						WHERE SSM.Supplier_Request_Master_ID = Supplier_Request_Master_ID                                             
 																						AND Form_ID = 25
 																						AND ActivityType_ID <> 18
-																						GROUP BY Transaction_ID
+																						GROUP BY Supplier_Request_Master_ID
 																	)	
 
 									)

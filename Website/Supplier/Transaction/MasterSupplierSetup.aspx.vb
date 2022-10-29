@@ -1753,7 +1753,7 @@ Partial Class MasterSupplierSetup
                                     btnRevision.Visible = True
 
                                     ' code to show Active button
-                                    btnDisable.Visible = True
+                                    ''btnDisable.Visible = True ''this functionality is not needed yet so commented by HA : 28-10-22
 
                                     gvSupplier.ShowFooter = False
                                 End If

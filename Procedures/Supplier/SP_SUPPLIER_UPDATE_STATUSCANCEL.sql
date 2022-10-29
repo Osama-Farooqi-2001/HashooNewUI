@@ -93,9 +93,10 @@ BEGIN
 	WHERE 1=1
 	AND Supplier_Request_Master_ID = @Supplier_Request_Master_ID
 	
-	    INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
+	    INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST
 	(User_ID
 	,Transaction_ID
+	,Supplier_Request_Master_ID
 	,Form_ID
 	,ActivityType_ID
 	,Activity_Date
@@ -106,6 +107,7 @@ BEGIN
 	,Sent_To_Type)
 
 	Values( @User_Id
+			,isnull((select Supplier_ID from Supplier_Request_Master where Supplier_Request_Master_ID=@Supplier_Request_Master_ID),0)
 			,@Supplier_Request_Master_ID
 			,25
 			,21

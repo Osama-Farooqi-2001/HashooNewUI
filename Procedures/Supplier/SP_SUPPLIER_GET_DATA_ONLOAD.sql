@@ -219,10 +219,10 @@ AS
 		SEPM.User_ID AS [Sent_To],
 		CONVERT(DATETIME,[Send_Date],103) AS [Sent_Date],
 		[Sent_Comments]
-		FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP PSAM
+		FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST PSAM
 		INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = PSAM.Sent_To 
 		WHERE 1=1
-		AND [Transaction_ID] = @Supplier_Request_Master_ID		
+		AND [Supplier_Request_Master_ID] = @Supplier_Request_Master_ID		
 		AND ActivityType_ID <> 18
 		ORDER BY Send_Date
 
@@ -251,12 +251,12 @@ AS
 		WHERE SDM.Supplier_Request_Master_ID = @Supplier_Request_Master_ID
 
 		SELECT Reason_ID 
-		FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP 
+		FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST 
 		WHERE 1=1 
 		AND System_Activity_ID = 
 		(	
 			SELECT
 			MAX(System_Activity_ID)	
-			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
-			WHERE Transaction_ID = @Supplier_Request_Master_ID
+			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST
+			WHERE Supplier_Request_Master_ID = @Supplier_Request_Master_ID
 		)
