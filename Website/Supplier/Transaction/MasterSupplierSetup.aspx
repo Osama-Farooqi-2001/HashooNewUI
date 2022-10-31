@@ -339,7 +339,7 @@
                         <td class="tdLeft">
                             <asp:UpdatePanel ID="UpdatePanel35" runat="server">
                                 <ContentTemplate>
-                                    <asp:TextBox ID="User_IDTextBox" runat="server" SkinID="small-textbox" ValidationGroup="editmember" MaxLength="50"/>
+                                    <asp:TextBox ID="User_IDTextBox" runat="server" SkinID="small-textbox" ValidationGroup="editmember" MaxLength="50" autocomplete="off"/>
                                     <asp:Label ID="lblstatus" runat="server" Text=""></asp:Label>
                                     <asp:TextBox ID="txtAvailability" runat="server" Style="display: none" Text="" />
                                     <asp:RequiredFieldValidator ID="rfvUserId" runat="server" ControlToValidate="User_IDTextBox" ValidationGroup="Save"
@@ -607,12 +607,12 @@
                                     <%--<asp:RequiredFieldValidator ID="rfPhoneNo" runat="server" ControlToValidate="txtPhoneNo"
                                         ErrorMessage="Phone No. is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>--%>
-                                    <asp:RequiredFieldValidator ID="rfPhoneNo1" runat="server" ControlToValidate="txtPhoneNo1"
+                                 <%--   <asp:RequiredFieldValidator ID="rfPhoneNo1" runat="server" ControlToValidate="txtPhoneNo1"
                                         ErrorMessage="Phone No. field 1 is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>
                                     <asp:RequiredFieldValidator ID="rfPhoneNo2" runat="server" ControlToValidate="txtPhoneNo2"
                                         ErrorMessage="Phone No. field 2 is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
-                                    </asp:RequiredFieldValidator>
+                                    </asp:RequiredFieldValidator>--%>
                                      <asp:FilteredTextBoxExtender ID="ftxtPNo1" runat="server" TargetControlID="txtPhoneNo1"
                                         FilterType="Numbers">
                                     </asp:FilteredTextBoxExtender>
@@ -622,6 +622,9 @@
                                     <asp:FilteredTextBoxExtender ID="ftxt" runat="server" TargetControlID="txtPhoneNo"
                                         FilterType="Numbers">
                                     </asp:FilteredTextBoxExtender>
+                                    <asp:CustomValidator ErrorMessage="Phone No. is required." 
+                                         CssClass="error" Display="Dynamic" ValidationGroup="Save"
+                                        runat="server" ClientValidationFunction="phoneNumberCustomValidator" />
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -726,7 +729,7 @@
                             <asp:UpdatePanel ID="UpdatePanel71" runat="server">
                                 <ContentTemplate>
                                     <asp:TextBox ID="ValidityDate" runat="server" MaxLength="10" SkinID="small-textbox"
-                                        ReadOnly="false"></asp:TextBox>
+                                        ReadOnly="false"  autocomplete="off"></asp:TextBox>
                                     <asp:Image ID="ValidityDateImage" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
                                     <ajaxToolkit:CalendarExtender ID="ValidityDateCalender" CssClass="MyCalendar" runat="server"
                                         TargetControlID="ValidityDate" Format="dd/MM/yyyy" PopupButtonID="ValidityDateImage">
@@ -1964,7 +1967,16 @@
                 e.returnValue = false;
             }
         }
-
+        //this is method to validate the phone number for both fields
+        function phoneNumberCustomValidator(source, args) {
+            if (document.getElementById("<%=txtPhoneNo1.ClientID%>").value == "" ||
+            document.getElementById("<%=txtPhoneNo2.ClientID%>").value == "") {
+                args.IsValid = false;
+            }
+            else {
+                args.IsValid = true;
+            }
+        }
         <%--$(document).on('change', $("#<%=txtPhoneNo1.ClientID%>"), function () {
             makePhoneNumber();
         })

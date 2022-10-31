@@ -182,13 +182,13 @@
 
                         <asp:BoundField DataField="Versioning" HeaderText="Version"></asp:BoundField>
 
-                        <asp:TemplateField HeaderText="View Version Detail">
+                        <%--<asp:TemplateField HeaderText="View Version Detail">
                             <ItemTemplate>
                                 <a href='<%# "../../Supplier/Reports/SupplierVersionDetailReport.aspx?SuppId=" + DataBinder.Eval(Container.DataItem, "Transaction Id")%>'
                                     onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Transaction Id")%>);"
                                     target="_blank">View Version</a>
                             </ItemTemplate>
-                        </asp:TemplateField>
+                        </asp:TemplateField>--%>
 
                         <asp:BoundField DataField="Jaggaer Code" HeaderText="Jaggaer Code"></asp:BoundField>
 
