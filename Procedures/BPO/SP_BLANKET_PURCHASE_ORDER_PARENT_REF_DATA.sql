@@ -145,4 +145,14 @@ BEGIN
 		AND SBM.Branch_ID = @UserEmployee_ID
 		AND SCM.BPO_ID = @BPORefID
 		ORDER BY Branch_Name
+
+		SELECT 
+		Payment_Terms_ID
+	,	Payment_Code + ' - ' + Payment_Terms AS Payment_Terms
+		FROM BLANKET_PURCHASE_ORDER_PAYMENT_TERMS
+		WHERE 1=1
+		AND Is_Active = 1
+		AND Payment_Terms_ID <> 4
+		ORDER BY Payment_Terms
+
 END

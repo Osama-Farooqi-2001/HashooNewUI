@@ -288,7 +288,7 @@
                 </tr>
                 <tr>
 
-                    <td class="tdRight">Competitive Bidding
+                    <td class="tdRight">Bidding Type
                     </td>
                     <td class="tdLeft">
                         <asp:DropDownList ID="ddlCompetitiveBidding" runat="server">
@@ -559,7 +559,7 @@
                         <asp:BoundField DataField="RFQType_Name" HeaderText="RFQ Type"></asp:BoundField>
                         <asp:BoundField DataField="Delivery_Terms" HeaderText="Delivery Terms"></asp:BoundField>
                         <asp:BoundField DataField="Delivery_Date" HeaderText="Delivery Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-                        <asp:BoundField DataField="Bidding_Process" HeaderText="Competitive Bidding"></asp:BoundField>
+                        <asp:BoundField DataField="Bidding_Process" HeaderText="Bidding Type"></asp:BoundField>
                         <asp:BoundField DataField="Payment_Terms" HeaderText="Payment Terms"></asp:BoundField>
                         <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier"></asp:BoundField>
 

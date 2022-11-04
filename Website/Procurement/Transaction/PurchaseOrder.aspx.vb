@@ -128,7 +128,7 @@ Partial Class PurchaseOrder
         Me.rfvPreparedDate.Enabled = status
     End Sub
     Public Sub LoadStartupData()
-        Dim rst As Result = POBO.GetStartUpData(AppUtility.GetEmployeeID, Request.QueryString("POID"))
+        Dim rst As Result = POBO.GetStartUpData(AppUtility.GetEmployeeID, Request.QueryString("POID"), Request.QueryString("OperationMode"), Session("UserType").ToString())
         If rst.IsSuccessful Then
             Me.ddlCurrency.DataSource = rst.ResultSet.Tables(0)
             Me.ddlCurrency.DataValueField = "Currency_ID"
@@ -869,9 +869,35 @@ Partial Class PurchaseOrder
             Me.txtNTNNo.Text = ds.Tables(0).Rows(0)("NTR_No")
             Me.hdnSupplierId.Value = ds.Tables(0).Rows(0)("Supplier_ID")
             Me.txtPOTime.Text = ds.Tables(0).Rows(0)("Delivery_Time")
-            Me.ddlCompetitiveBidding.SelectedValue = ds.Tables(0).Rows(0)("Competitive_Bidding_ID")
-            Me.ddlDeliveryTerms.SelectedValue = ds.Tables(0).Rows(0)("Delivery_Terms_ID")
-            Me.ddlRFQType.SelectedValue = ds.Tables(0).Rows(0)("RFQType_ID")
+
+            If ddlPreparedBy.SelectedValue = User.Identity.Name Then
+
+                If ds.Tables(0).Rows(0)("Competitive_Bidding_ID") = "6" Then
+                    Me.ddlCompetitiveBidding.SelectedIndex = 0
+                Else
+                    Me.ddlCompetitiveBidding.SelectedValue = ds.Tables(0).Rows(0)("Competitive_Bidding_ID")
+                End If
+
+                If ds.Tables(0).Rows(0)("Delivery_Terms_ID") = "13" Then
+                    Me.ddlDeliveryTerms.SelectedIndex = 0
+                Else
+                    Me.ddlDeliveryTerms.SelectedValue = ds.Tables(0).Rows(0)("Delivery_Terms_ID")
+                End If
+
+                If ds.Tables(0).Rows(0)("RFQType_ID") = "3" Then
+                    Me.ddlRFQType.SelectedIndex = 0
+                Else
+                    Me.ddlRFQType.SelectedValue = ds.Tables(0).Rows(0)("RFQType_ID")
+                End If
+
+            ElseIf ddlPreparedBy.SelectedValue <> User.Identity.Name Then
+
+                Me.ddlCompetitiveBidding.SelectedValue = ds.Tables(0).Rows(0)("Competitive_Bidding_ID")
+                Me.ddlDeliveryTerms.SelectedValue = ds.Tables(0).Rows(0)("Delivery_Terms_ID")
+                Me.ddlRFQType.SelectedValue = ds.Tables(0).Rows(0)("RFQType_ID")
+
+            End If
+
             Me.ddlPaymentTerms.SelectedValue = ds.Tables(0).Rows(0)("Payment_Terms_ID")
 
             If ds.Tables(0).Columns.Contains("Payment_Terms_Description") And Not IsDBNull(ds.Tables(0).Rows(0)("Payment_Terms_Description")) Then 'HA added code for Payment_Terms_Description 22-Aug-22

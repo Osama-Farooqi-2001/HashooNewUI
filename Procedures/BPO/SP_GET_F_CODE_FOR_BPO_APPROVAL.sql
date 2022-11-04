@@ -64,7 +64,7 @@ AS
 			AND Is_Active = 1
 			AND srah.Overgroup_ID = @p_Overgroup_ID
 			AND srah.Is_One_Time = @p_One_Time
-			AND srah.Is_Date_Revision = @p_DateRevision
+			AND srah.Is_Date_Modification = @p_DateRevision
 			AND sepm.isactive = 1
 
 			END
@@ -89,7 +89,7 @@ AS
 			AND Approval_Sequence = @p_Approval_Sequence
 			AND Is_Active = 1
 			AND srah.Is_One_Time = @p_One_Time
-			AND srah.Is_Date_Revision = @p_DateRevision
+			AND srah.Is_Date_Modification = @p_DateRevision
 			AND sepm.isactive = 1
 
 			END

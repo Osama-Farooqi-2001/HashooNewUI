@@ -887,13 +887,16 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetStartUpData(int EmployeeID)
+        public Result GetStartUpData(int EmployeeID, string OperationMode, string MCTransactionId, string UserType)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@EmployeeID", SqlDbType.BigInt).Value = EmployeeID;
+                objCommand.Parameters.Add("@OperationMode", SqlDbType.VarChar).Value = OperationMode;
+                objCommand.Parameters.Add("@MCTransactionId", SqlDbType.VarChar).Value = MCTransactionId;
+                objCommand.Parameters.Add("@UserType", SqlDbType.VarChar).Value = UserType;
                 rst = objDataBase.FillDataSet("SP_BPO_STARTUP_DATA", objCommand);
                 return rst;
             }

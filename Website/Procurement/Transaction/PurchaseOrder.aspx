@@ -381,7 +381,7 @@
                 </td>
 
                 <td class="tdRight">
-                    <asp:Label ID="lblCompetitiveBidding" runat="server"> Competitive Bidding <span class="error">*</span>  </asp:Label>
+                    <asp:Label ID="lblCompetitiveBidding" runat="server">Bidding Type <span class="error">*</span>  </asp:Label>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel60" runat="server">
@@ -389,7 +389,7 @@
                             <asp:DropDownList ID="ddlCompetitiveBidding" runat="server">
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfvCompetitiveBidding" runat="server" ControlToValidate="ddlCompetitiveBidding" InitialValue="0"
-                                ErrorMessage="Competitive Bidding is required." CssClass="error" EnableClientScript="true" ValidationGroup="valSUpplier"></asp:RequiredFieldValidator>
+                                ErrorMessage="Bidding Type is required." CssClass="error" EnableClientScript="true" ValidationGroup="valSUpplier"></asp:RequiredFieldValidator>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>

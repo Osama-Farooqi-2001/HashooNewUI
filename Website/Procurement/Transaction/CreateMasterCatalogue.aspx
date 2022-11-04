@@ -363,7 +363,7 @@
                 <tr>
 
                     <td class="tdRight">
-                        <asp:Label ID="lblCompetitiveBidding" runat="server" Visible="true">Competitive Bidding <span class="error">*</span></asp:Label>
+                        <asp:Label ID="lblCompetitiveBidding" runat="server" Visible="true">Bidding Type <span class="error">*</span></asp:Label>
                     </td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel12" runat="server">
@@ -371,7 +371,7 @@
                                 <asp:DropDownList ID="ddlCompetitiveBidding" runat="server">
                                 </asp:DropDownList>
                                 <asp:RequiredFieldValidator ID="rfvCompetitiveBidding" runat="server" ControlToValidate="ddlCompetitiveBidding"
-                                    ErrorMessage="Competitive Bidding is required." CssClass="error" ValidationGroup="FinalSave" Display="Dynamic"></asp:RequiredFieldValidator>
+                                    ErrorMessage="Bidding Type is required." CssClass="error" ValidationGroup="FinalSave" Display="Dynamic"></asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
@@ -1562,7 +1562,7 @@
     }
 
     function OnClick(e) {
-
+        debugger;
         var GetHideValue = $("#<%=ClientTxt.ClientID%>").val();
         var GetSelectedValue = e.parentNode.parentNode.getElementsByTagName("span")[1].innerHTML;
         $("#<%=ClientTxt.ClientID%>").val(GetSelectedValue);
@@ -1657,12 +1657,13 @@
                 totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
             }
             else {
-                var requestqty = ctrl.value; //for request qty
-                var row = ctrl.parentNode.parentNode //for gridview row
-                var Qty = row.cells[10].children[0].value; // for unit price
-                var uprice = row.cells[11].children[0].value; // for unit price
-                var totprice = row.cells[12].children[0]; // for total price
-                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
+
+                    var requestqty = ctrl.value; //for request qty
+                    var row = ctrl.parentNode.parentNode //for gridview row
+                    var Qty = row.cells[10].children[0].value; // for unit price
+                    var uprice = row.cells[11].children[0].value; // for unit price
+                    var totprice = row.cells[12].children[0]; // for total price
+                    totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value                
             }
         }
 
