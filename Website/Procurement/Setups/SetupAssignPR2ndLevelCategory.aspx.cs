@@ -170,7 +170,7 @@ public partial class Procurement_SetupAssignPR2ndLevelCategory : System.Web.UI.P
                 {
                     if (rst.ResultSet.Tables[0].Rows.Count > 0)
                     {
-                        UserRights = rst.ResultSet.Tables[0];                        
+                        UserRights = rst.ResultSet.Tables[0];
                     }
                     else
                     {
@@ -386,7 +386,16 @@ public partial class Procurement_SetupAssignPR2ndLevelCategory : System.Web.UI.P
 
     protected void btnSearch_Click(object sender, EventArgs e)
     {
-        Result rstgv = PRC.GetSearchData(ddlPropertySearch.SelectedValue, txtsrEmployeeCode.Text == string.Empty ? "-1" : txtsrEmployeeCode.Text.Split('|')[0].ToString(), ddlcmbPrType.SelectedValue, ddlexpenType.SelectedValue, Convert.ToBoolean(Convert.ToInt32(rblsrCatalogNonCatalogue.SelectedValue)), txtCategoriesHidden.Text);
+        bool ActiveStatus;
+        if (ddlActiveStatus.SelectedValue == "1")
+        {
+            ActiveStatus = true;
+        }
+        else
+        {
+            ActiveStatus = false;
+        }
+        Result rstgv = PRC.GetSearchData(ddlPropertySearch.SelectedValue, txtsrEmployeeCode.Text == string.Empty ? "-1" : txtsrEmployeeCode.Text.Split('|')[0].ToString(), ddlcmbPrType.SelectedValue, ddlexpenType.SelectedValue, Convert.ToBoolean(Convert.ToInt32(rblsrCatalogNonCatalogue.SelectedValue)), txtCategoriesHidden.Text, ActiveStatus);
         this.gv_PRApproval2ndLevelCategory.Visible = true;
         this.gv_PRApproval2ndLevelCategory.DataSource = rstgv.ResultSet.Tables[0];
         this.gv_PRApproval2ndLevelCategory.DataBind();
@@ -429,5 +438,5 @@ public partial class Procurement_SetupAssignPR2ndLevelCategory : System.Web.UI.P
         return suggestions.ToArray();
     }
 
-    #endregion    
+    #endregion
 }

@@ -963,8 +963,8 @@ Public Class PurchaseOrderBusinessObject
         Return PODO.DualApprovalCheck(Transaction_ID, ApprovalSequence, Branch_ID, Employee_ID)
     End Function
 
-    Public Function GetStartUpData(ByVal Employee_ID As Integer, ByVal POID As Integer) As Result
-        Return PODO.GetStartUpData(Employee_ID, POID)
+    Public Function GetStartUpData(ByVal Employee_ID As Integer, ByVal POID As Integer, ByVal OperationMode As String, ByVal UserType As String) As Result
+        Return PODO.GetStartUpData(Employee_ID, POID, OperationMode, UserType)
     End Function
 
     ' Public Function GetPOItemDetailData(ByVal sourceTransactionID As String, ByVal CustomerInfo As Byte, ByVal POSourceTransactionTypeID As String) As Result

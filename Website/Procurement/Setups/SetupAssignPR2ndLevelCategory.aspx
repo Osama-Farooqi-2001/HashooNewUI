@@ -229,6 +229,15 @@
                                 <div id="Div3">
                                 </div>
                             </td>
+
+                            <td class="tdRight">Active Status
+                            </td>
+                            <td class="tdLeft">
+                                <asp:DropDownList ID="ddlActiveStatus" runat="server">
+                                    <asp:ListItem Text="Yes" Value="1" Selected="True"></asp:ListItem>
+                                    <asp:ListItem Text="No" Value="0"></asp:ListItem>
+                                </asp:DropDownList>
+                            </td>
                         </tr>
                         <tr>
                             <td class="tdRight">PR Type</td>
@@ -285,6 +294,7 @@
                                 </asp:RadioButtonList>
                             </td>
                         </tr>
+
                         <%--<tr>
                         </tr>--%>
                     </table>
@@ -347,7 +357,7 @@
 
         }
 
-        function SelectedEmployeeCodeValue  (source, eventArgs) {
+        function SelectedEmployeeCodeValue(source, eventArgs) {
 
             var evalue = eventArgs.get_value();
             var EmpCode = document.getElementById('<% = hdnEmployee_Code.ClientID%>');

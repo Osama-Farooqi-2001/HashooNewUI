@@ -113,7 +113,7 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetSearchData(string PropertyID, string EmployeeID, string PRType, string ExpenseType, bool IsCatalogue, string Category_IDS)
+        public Result GetSearchData(string PropertyID, string EmployeeID, string PRType, string ExpenseType, bool IsCatalogue, string Category_IDS, bool ActiveStatus)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -125,6 +125,7 @@ namespace Procurement_Lib.DAL
                 objCommand.Parameters.Add("@Expenditure_Type", SqlDbType.VarChar).Value = ExpenseType;
                 objCommand.Parameters.Add("@Category_ID", SqlDbType.VarChar).Value = Category_IDS;
                 objCommand.Parameters.Add("@Is_Catlogue", SqlDbType.Bit).Value = IsCatalogue;
+                objCommand.Parameters.Add("@ActiveStatus", SqlDbType.Bit).Value = ActiveStatus;
                 rst = objDataBase.FillDataSet("SP_GET_PRAPPROVAL2NDLEVELCATEGORY_SEARCH_DATA", objCommand);
                 return rst;
             }

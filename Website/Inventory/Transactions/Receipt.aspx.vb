@@ -1430,10 +1430,6 @@ Partial Class WebInventory_Receipt
                     End If
                 End If
 
-             
-
-
-
                 Dim rst As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(_recDate(0), lblPropertyID.Text)
 
                 If rst.ResultSet.Tables(0).Rows.Count > 0 Then
@@ -1445,7 +1441,6 @@ Partial Class WebInventory_Receipt
                 End If
 
                 If ViewState("RecFound") = "1" Then
-
 
                     Dim LastApproval As Boolean
                     If txtPreparedBy.ToolTip = Session("UserName") And ViewState("QueryString") = "" Then
@@ -1632,6 +1627,7 @@ Partial Class WebInventory_Receipt
 
 
                         If chkCheckedByApproved.Checked = True And txtCheckedBy.ToolTip = Session("UserName") Then
+
                             Dim dt As DataSet = _objDataDetail.TRANSACTIONEXISTINGCHECKING(Me.txtTransactionID.Text.Trim)
 
                             If dt.Tables(0).Rows.Count > 0 Then
@@ -1640,6 +1636,7 @@ Partial Class WebInventory_Receipt
                             Else
                                 Me.lblerror.Text = ""
                             End If
+
                         End If
 
                         strTransactions = _objDataDetail.GetUnCheckedTransaction(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue, CDate(_recDate(0)))

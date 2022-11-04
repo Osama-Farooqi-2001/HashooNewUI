@@ -169,9 +169,9 @@ namespace Procurement_Lib.BAL
             return PRDAL.GetData();
         }
 
-        public Result GetSearchData(string PropertyID, string EmployeeID, string PRType, string ExpenseType, bool IsCatalogue, string Category_IDS)
+        public Result GetSearchData(string PropertyID, string EmployeeID, string PRType, string ExpenseType, bool IsCatalogue, string Category_IDS, bool ActiveStatus)
         {
-            return PRDAL.GetSearchData(PropertyID, EmployeeID, PRType, ExpenseType, IsCatalogue, Category_IDS);
+            return PRDAL.GetSearchData(PropertyID, EmployeeID, PRType, ExpenseType, IsCatalogue, Category_IDS, ActiveStatus);
         }
 
         public Result fillEmployees(int Branch_Id, bool IsHOAuthority)

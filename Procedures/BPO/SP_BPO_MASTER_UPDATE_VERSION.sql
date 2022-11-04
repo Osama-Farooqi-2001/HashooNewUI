@@ -120,8 +120,159 @@ AS
 		BEGIN TRY
 
 		BEGIN TRANSACTION
-				
+		
+		IF @Is_Date_Revision = 1
 		BEGIN
+			
+			INSERT INTO BLANKET_PURCHASE_ORDER_MASTER_HISTORY
+			(
+				[BPO_ID]
+			  ,	[Transaction_ID]
+			  ,	[Branch_ID]
+			  ,	[OverGroup_Category_ID]
+			  ,	[CreditTermID]
+			  ,	[Delivery_Terms_ID]
+			  ,	[Competitive_Bidding_ID]
+			  , [RFQType_ID]
+			  ,	[Supplier_ID]
+			  ,	[Expiry_Alert]
+			  ,	[Subject]
+			  ,	[Effective_Date]
+			  ,	[Validity_Date]
+			  ,	[Payment_Terms_Description]
+			  ,	[Delivery_Terms_Description]
+			  ,	[RFQ_Date]
+			  ,	[RFQ_No]
+			  ,	[Approved1_By]
+			  ,	[Approved1_By_Date]
+			  ,	[Is_Approved1]
+			  ,	[Approved2_By]
+			  ,	[Approved2_By_Date]
+			  ,	[Is_Approved2]
+			  ,	[Approved3_By]
+			  ,	[Approved3_By_Date]
+			  ,	[Is_Approved3]
+			  ,	[Approved4_By]
+			  ,	[Approved4_By_Date]
+			  ,	[Is_Approved4]
+			  ,	[Supplier_Acceptance]
+			  ,	[Supplier_Acceptance_Date]
+			  ,	[Last_Approved_Date]
+			  ,	[Is_Last_Approved]
+			  ,	[Is_Draft_Saved]
+			  ,	[Is_Final_Saved]
+			  ,	[BPO_One_Time]
+			  ,	[Parent_BPO_Ref]
+			  ,	[Reason_BPO_One_Time]
+			  , [Date_Revision]
+			  ,	[Created_By]
+			  ,	[Created_Date]
+			  ,	[Modified_By]
+			  ,	[Modified_Date]
+			  ,	[Is_Distributor_Allowed]
+			  ,	[Version]
+			  ,	[Is_Active]
+			)
+
+			SELECT
+				@BPO_ID
+			  ,	[Transaction_ID]
+			  ,	[Branch_ID]
+			  ,	[OverGroup_Category_ID]
+			  ,	[CreditTermID]
+			  ,	[Delivery_Terms_ID]
+			  ,	[Competitive_Bidding_ID]
+			  , [RFQType_ID]
+			  ,	[Supplier_ID]
+			  ,	[Expiry_Alert]
+			  ,	[Subject]
+			  ,	[Effective_Date]
+			  ,	[Validity_Date]
+			  ,	[Payment_Terms_Description]
+			  ,	[Delivery_Terms_Description]
+			  ,	[RFQ_Date]
+			  ,	[RFQ_No]
+			  ,	[Approved1_By]
+			  ,	[Approved1_By_Date]
+			  ,	[Is_Approved1]
+			  ,	[Approved2_By]
+			  ,	[Approved2_By_Date]
+			  ,	[Is_Approved2]
+			  ,	[Approved3_By]
+			  ,	[Approved3_By_Date]
+			  ,	[Is_Approved3]
+			  ,	[Approved4_By]
+			  ,	[Approved4_By_Date]
+			  ,	[Is_Approved4]
+			  ,	[Supplier_Acceptance]
+			  ,	[Supplier_Acceptance_Date]
+			  ,	[Last_Approved_Date]
+			  ,	[Is_Last_Approved]
+			  ,	[Is_Draft_Saved]
+			  ,	[Is_Final_Saved]
+			  ,	[BPO_One_Time]
+			  ,	[Parent_BPO_Ref]
+			  ,	[Reason_BPO_One_Time]
+			  , [Date_Revision]
+			  ,	[Created_By]
+			  ,	[Created_Date]
+			  ,	[Modified_By]
+			  ,	[Modified_Date]
+			  ,	[Version]
+			  , [Is_Distributor_Allowed]
+			  ,	[Is_Active]
+				FROM BLANKET_PURCHASE_ORDER_MASTER
+				WHERE 1=1
+				AND BPO_ID = @BPO_ID
+
+				UPDATE [BLANKET_PURCHASE_ORDER_MASTER]
+			    SET
+				[Branch_ID]					=			@UserBranch,
+				[OverGroup_Category_ID]		=			@OverGroup_Category_ID,
+				[CreditTermID]				=			@CreditTermID,
+				[Delivery_Terms_ID]			=			@Delivery_Terms_ID,
+				[Competitive_Bidding_ID]	=			@Competitive_Bidding_ID, 
+				[RFQType_ID]				=			@RFQType_ID,
+				[Supplier_ID]				=			@Supplier_ID,
+				[Expiry_Alert]				=			@Expiry_Alert,
+				[Subject]					=			@Subject,
+				[Effective_Date]			=			@Effective_Date,
+				[Validity_Date]				=			@Validity_Date,
+				[Payment_Terms_Description]	=			@Payment_Terms_Description,
+				[Delivery_Terms_Description]=			@Delivery_Terms_Description,
+				[RFQ_Date]					=			@RFQ_Date,
+				[RFQ_No]					=			@RFQ_No,
+				[Approved1_By]				=			NULL,
+				[Approved1_By_Date]			=			NULL,
+				[Is_Approved1]				=			NULL,
+				[Approved2_By]				=			NULL,
+				[Approved2_By_Date]			=			NULL,
+				[Is_Approved2]				=			NULL,
+				[Approved3_By]				=			NULL,
+				[Approved3_By_Date]			=			NULL,
+				[Is_Approved3]				=			NULL,
+				[Approved4_By]				=			NULL,
+				[Approved4_By_Date]			=			NULL,
+				[Is_Approved4]				=			NULL, 
+				[Is_Last_Approved]			=			0,
+				[Is_Draft_Saved]			=			0,
+				[Is_Final_Saved]			=			1,
+				[BPO_One_Time]				=			@BPO_One_Time,
+				[Parent_BPO_Ref]			=			@Parent_BPO_Ref,
+				[Reason_BPO_One_Time]		=			@Reason_BPO_One_Time,
+				[Date_Revision]				=			@Is_Date_Revision,
+				[Modified_By]				=			@Modified_By,
+				[Modified_Date]				=			GETDATE(),
+				[Is_Distributor_Allowed]	=			@Allow_Distributors,
+				[Version]					=			@Version
+				WHERE 1=1
+				AND	[BPO_ID]			=	@BPO_ID
+
+		END
+
+		ELSE
+
+		BEGIN			
 			
 			INSERT INTO BLANKET_PURCHASE_ORDER_MASTER_HISTORY
 			(

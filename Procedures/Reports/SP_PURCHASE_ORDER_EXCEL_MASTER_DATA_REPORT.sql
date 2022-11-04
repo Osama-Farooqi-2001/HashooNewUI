@@ -102,10 +102,10 @@ BEGIN
 	-- fields added bu HA 22-8-22
 	,	FORMAT(POM.RFQ_Date, 'dd/MM/yyyy') AS RFQ_Date
 	,	FORMAT(POM.Delivery_Date, 'dd/MM/yyyy') AS Delivery_Date
-	,(BPORT.RFQType_Name) as RFQType_Name
-	,(BPODT.Delivery_Code + ' - ' + BPODT.Delivery_Terms )	AS Delivery_Terms
-	,(BPOCB.Bidding_Code + ' - ' + BPOCB.Bidding_Process ) AS Bidding_Process
-	,(BPOPT.Payment_Code + ' - ' + BPOPT.Payment_Terms ) AS Payment_Terms
+	,	(BPORT.RFQType_Name) AS RFQType_Name
+	,	(BPODT.Delivery_Code + ' - ' + BPODT.Delivery_Terms )	AS Delivery_Terms
+	,	(BPOCB.Bidding_Code + ' - ' + BPOCB.Bidding_Process ) AS Bidding_Process
+	,	(BPOPT.Payment_Code + ' - ' + BPOPT.Payment_Terms ) AS Payment_Terms
     -------------------------------
 	,	INV.Measurement_Type [UoM]
 	,	FORMAT(POID.Unit_Price, 'N') AS [Unit Price]
@@ -130,7 +130,7 @@ BEGIN
 	,	IIF(POM.Status_ID = 1, 'Active', 'Canceled') AS 'Status'
 	,	PSAM.System_Activity_ID
 	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
-	,   isNull(SASTM.AMR_SUB_Type_Name,'') as CER_Type_Name -- CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0)) 
+	,   isNull(SASTM.AMR_SUB_Type_Name,'') as CER_Type_Name
 	
 		FROM 
 
@@ -199,6 +199,13 @@ BEGIN
 		,	[Exp Type]
 		,	[PO Type]
 		,   [CER_Type_Name] as [CER Type]
+		,	[RFQ No.]
+		,	RFQ_Date AS [RFQ Date]
+		,	RFQType_Name AS [RFQ Type]
+		,	Delivery_Terms AS [Delivery Terms]
+		,	Delivery_Date AS [Delivery Date]
+		,	Bidding_Process AS [Bidding Type]
+		,	Payment_Terms AS [Payment Terms]
 		,	[Supplier]
 		,	[Over Group]
 		,	[Major Group]
@@ -353,18 +360,17 @@ BEGIN
 		,	[Property]
 		,	[Exp Type]
 		,	[PO Type]
-		,   [CER_Type_Name] as [CER Type]
+		,   [CER_Type_Name] AS [CER Type]
 		,   [RFQ No]
-		,   [RFQ_Date] as [RFQ Date]
-		,   [RFQType_Name] as [RFQ Type]
-		,   [Delivery_Terms] as [Delivery Terms]
-		,   [Delivery_Date] as [Delivery Date]
-		,   [Bidding_Process] as [Competitive Bidding]
-		,   [Payment_Terms] as [Payment Terms]
+		,   [RFQ_Date] AS [RFQ Date]
+		,   [RFQType_Name] AS [RFQ Type]
+		,   [Delivery_Terms] AS [Delivery Terms]
+		,   [Delivery_Date] AS [Delivery Date]
+		,   [Bidding_Process] AS [Bidding Type]
+		,   [Payment_Terms] AS [Payment Terms]
 		,	[Supplier]		
 		,	[Item / Article Name]		
-		,	[Total Price]
-		
+		,	[Total Price]		
 		,	[Prepared By]
 		,	[Prepared Date]
 		,	[Budget Status]

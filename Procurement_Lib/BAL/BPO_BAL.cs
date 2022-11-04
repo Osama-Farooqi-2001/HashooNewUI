@@ -769,9 +769,9 @@ namespace Procurement_Lib.BAL
             return ACDO.GetBPOTransactionID(BPO_ID, Prefix);
         }
 
-        public Result GetStartUpData(int EmployeeID)
+        public Result GetStartUpData(int EmployeeID, string OperationMode, string MCTransactionId, string UserType)
         {
-            return ACDO.GetStartUpData(EmployeeID);
+            return ACDO.GetStartUpData(EmployeeID, OperationMode, MCTransactionId, UserType);
         }
 
         public Result GetLastApproval(int BPO_ID)
