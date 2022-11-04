@@ -27,12 +27,13 @@ _________    ___________    _______ _____________________________________
 
 CREATE PROCEDURE [dbo].[SP_GET_PRAPPROVAL2NDLEVELCATEGORY_SEARCH_DATA]
 (
-@Property_ID	  varchar(25)
-,@Employee_ID	  varchar(25)
-,@PR_Type          varchar(25)
-,@Expenditure_Type varchar(25)
-,@Category_ID      VARCHAR(MAX)
-,@Is_Catlogue      bit = 0
+	@Property_ID	  VARCHAR(25)
+,	@Employee_ID	  VARCHAR(25)
+,	@PR_Type          VARCHAR(25)
+,	@Expenditure_Type VARCHAR(25)
+,	@Category_ID      VARCHAR(MAX)
+,	@Is_Catlogue      BIT = 0
+,	@ActiveStatus	  BIT
 )
 AS
 BEGIN
@@ -84,12 +85,14 @@ BEGIN TRY
 		,   is_Budgeted                 =               CASE WHEN PRH.is_Budgeted =1 THEN 'Yes' ELSE 'No' END
 		,	IsHoAuthority				=				CASE WHEN PRH.IsHoAuthority =1 THEN 'Yes' ELSE 'No' END
 			
-			FROM SETUP_PRAPPROVAL2NDLEVELCATEGORY PRH
-					INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER ECM ON PRH.Employee_ID	=		ECM.Employee_ID
-					LEFT JOIN SETUP_CATEGORY_MASTER CM ON PRH.Category_ID				=		CM.Category_ID
-					INNER JOIN SETUP_Expenditure_Type ET ON PRH.Expenditure_Type_ID		=		ET.Expenditure_Type_ID
-					INNER JOIN SETUP_BRANCH_MASTER BM ON PRH.Branch_Id					=		BM.Branch_ID			
-					INNER JOIN SETUP_AMR_TYPE_MASTER AMR ON PRH.AMR_Type_ID				=		AMR.AMR_Type_ID
+			FROM	SETUP_PRAPPROVAL2NDLEVELCATEGORY PRH
+					INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER ECM ON PRH.Employee_ID			=		ECM.Employee_ID
+					LEFT JOIN SETUP_CATEGORY_MASTER CM ON PRH.Category_ID						=		CM.Category_ID
+					INNER JOIN SETUP_Expenditure_Type ET ON PRH.Expenditure_Type_ID				=		ET.Expenditure_Type_ID
+					INNER JOIN SETUP_BRANCH_MASTER BM ON PRH.Branch_Id							=		BM.Branch_ID			
+					INNER JOIN SETUP_AMR_TYPE_MASTER AMR ON PRH.AMR_Type_ID						=		AMR.AMR_Type_ID
+					
+			
 			WHERE 1=1
 
 			AND (PRH.Branch_Id = @Property_ID OR @Property_ID = -1)
@@ -97,6 +100,7 @@ BEGIN TRY
 			AND (PRH.Expenditure_Type_ID = @Expenditure_Type OR @Expenditure_Type = -1)
 			AND (PRH.AMR_Type_ID = @PR_Type OR @PR_Type = -1)
 			AND PRH.IsCatalogue = @Is_Catlogue
+			AND PRH.Is_Active = @ActiveStatus
 			--AND (SLM.Category_ID IN (SELECT iCategories_ID FROM @Categories_ID))
 			--AND PRH.Employee_ID IN ( SELECT PAL.Employee_ID FROM SETUP_PR_SECONDLEVELMAPPING SLM
 			--						INNER JOIN SETUP_PRAPPROVAL2NDLEVELCATEGORY PAL ON PAL.PRCategoryApproval_Id = SLM.PRCategoryApproval_Id
@@ -105,9 +109,12 @@ BEGIN TRY
 
 			ORDER BY BM.Branch_Name ASC
 			END
+
 			ELSE
+
 			BEGIN
-				SELECT
+			
+			SELECT
 			PRCatgeoryApproval_Id		=				PRH.PRCategoryApproval_Id
 		,	Value_From					=				PRH.Value_From
 		,	Value_To					=				PRH.Value_To
@@ -130,13 +137,13 @@ BEGIN TRY
 		,   is_Budgeted                 =               CASE WHEN PRH.is_Budgeted =1 THEN 'Yes' ELSE 'No' END
 		,	IsHoAuthority				=				CASE WHEN PRH.IsHoAuthority =1 THEN 'Yes' ELSE 'No' END
 			
-			FROM SETUP_PRAPPROVAL2NDLEVELCATEGORY PRH
-					INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER ECM ON PRH.Employee_ID	=		ECM.Employee_ID
-					LEFT JOIN SETUP_CATEGORY_MASTER CM ON PRH.Category_ID				=		CM.Category_ID
-					INNER JOIN SETUP_Expenditure_Type ET ON PRH.Expenditure_Type_ID		=		ET.Expenditure_Type_ID
-					INNER JOIN SETUP_BRANCH_MASTER BM ON PRH.Branch_Id					=		BM.Branch_ID			
-					INNER JOIN SETUP_AMR_TYPE_MASTER AMR ON PRH.AMR_Type_ID				=		AMR.AMR_Type_ID
-			INNER JOIN SETUP_PR_SECONDLEVELMAPPING SLM ON SLM.PRCategoryApproval_Id		=		PRH.PRCategoryApproval_Id
+			FROM	SETUP_PRAPPROVAL2NDLEVELCATEGORY PRH
+					INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER ECM ON PRH.Employee_ID			=		ECM.Employee_ID
+					LEFT JOIN SETUP_CATEGORY_MASTER CM ON PRH.Category_ID						=		CM.Category_ID
+					INNER JOIN SETUP_Expenditure_Type ET ON PRH.Expenditure_Type_ID				=		ET.Expenditure_Type_ID
+					INNER JOIN SETUP_BRANCH_MASTER BM ON PRH.Branch_Id							=		BM.Branch_ID			
+					INNER JOIN SETUP_AMR_TYPE_MASTER AMR ON PRH.AMR_Type_ID						=		AMR.AMR_Type_ID
+					INNER JOIN SETUP_PR_SECONDLEVELMAPPING SLM ON SLM.PRCategoryApproval_Id		=		PRH.PRCategoryApproval_Id
 			WHERE 1=1
 
 			AND (PRH.Branch_Id = @Property_ID OR @Property_ID = -1)
@@ -144,6 +151,8 @@ BEGIN TRY
 			AND (PRH.Expenditure_Type_ID = @Expenditure_Type OR @Expenditure_Type = -1)
 			AND (PRH.AMR_Type_ID = @PR_Type OR @PR_Type = -1)
 			AND PRH.IsCatalogue = @Is_Catlogue
+			AND PRH.Is_Active = @ActiveStatus
+			AND SLM.Is_Active = @ActiveStatus
 			AND (SLM.Category_ID IN (SELECT iCategories_ID FROM @Categories_ID))
 			--AND PRH.Employee_ID IN ( SELECT PAL.Employee_ID FROM SETUP_PR_SECONDLEVELMAPPING SLM
 			--						INNER JOIN SETUP_PRAPPROVAL2NDLEVELCATEGORY PAL ON PAL.PRCategoryApproval_Id = SLM.PRCategoryApproval_Id

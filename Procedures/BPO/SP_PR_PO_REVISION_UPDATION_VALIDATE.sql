@@ -100,6 +100,7 @@ BEGIN --1
 						WHERE 1=1
 						AND SBM.Branch_ID = @Property_ID
 						AND SCM.Is_Active = 1
+						AND CID.ItemIsActive = 1
 						AND SBM.Isactive = 1
 						AND GETDATE() BETWEEN SCM.Effective_Date AND SCM.Validity_Date
 						AND SCM.Supplier_ID IN (SELECT Supplier_ID FROM @PRItemDetailData)
@@ -158,6 +159,7 @@ BEGIN --1
 						AND SBM.Branch_ID = @Property_ID
 						AND SCM.Is_Active = 1
 						AND SBM.Isactive = 1
+						AND CID.ItemIsActive = 1
 						AND GETDATE() BETWEEN SCM.Effective_Date AND SCM.Validity_Date
 						AND SCM.Supplier_ID IN (SELECT Supplier_ID FROM @PRItemDetailData)
 						AND CID.Item_ID IN (SELECT PRItem_ID FROM @PRItemDetailData)

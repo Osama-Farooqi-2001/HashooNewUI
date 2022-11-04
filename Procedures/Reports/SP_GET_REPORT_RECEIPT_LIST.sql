@@ -181,7 +181,7 @@ AND Form_Id = 329
 												FROM RECEIPT_MASTER rm
 												LEFT JOIN RECEIPT_DETAIL rd (NOLOCK)          ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
 												LEFT OUTER JOIN SALES_TAX_INVOICE_SOURCE_DETAIL STISD (NOLOCK) ON STISD.Receipt_ID = rm.Receipt_Master_ID AND STISD.Source_Ref_ID = rd.Source_Transaction_ID
-												LEFT OUTER JOIN SALES_TAX_INVOICE_MASTER STISM (NOLOCK) ON STISM.Sales_Tax_Invoice_ID = STISD.Sales_Tax_Invoice_ID
+												LEFT OUTER JOIN SALES_TAX_INVOICE_MASTER STISM (NOLOCK) ON STISM.Sales_Tax_Invoice_ID = STISD.Sales_Tax_Invoice_ID AND STISM.Status_ID = 1
 												INNER JOIN SETUP_BRANCH_MASTER sbm (NOLOCK)    ON sbm.Branch_ID = rm.Branch_ID
 												INNER JOIN setup_warehouse_master swm (NOLOCK) ON swm.Warehouse_ID = rm.Warehouse_ID										
 												LEFT OUTER JOIN PURCHASE_ORDER_MASTER pom (NOLOCK)  ON pom.Transaction_ID = rd.Source_Transaction_ID
@@ -396,7 +396,7 @@ AND Form_Id = 329
 										FROM RECEIPT_MASTER rm (NOLOCK)
 										LEFT JOIN RECEIPT_DETAIL rd (NOLOCK)         ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
 										LEFT OUTER JOIN SALES_TAX_INVOICE_SOURCE_DETAIL STISD (NOLOCK) ON STISD.Receipt_ID = rm.Receipt_Master_ID AND STISD.Source_Ref_ID = rd.Source_Transaction_ID
-										LEFT OUTER JOIN SALES_TAX_INVOICE_MASTER STISM (NOLOCK) ON STISM.Sales_Tax_Invoice_ID = STISD.Sales_Tax_Invoice_ID
+										LEFT OUTER JOIN SALES_TAX_INVOICE_MASTER STISM (NOLOCK) ON STISM.Sales_Tax_Invoice_ID = STISD.Sales_Tax_Invoice_ID AND STISM.Status_ID = 1
 										INNER JOIN SETUP_BRANCH_MASTER sbm (NOLOCK)    ON sbm.Branch_ID = rm.Branch_ID
 										INNER JOIN setup_warehouse_master swm (NOLOCK) ON swm.Warehouse_ID = rm.Warehouse_ID										
 										LEFT OUTER JOIN PURCHASE_ORDER_MASTER pom (NOLOCK)  ON pom.Transaction_ID = rd.Source_Transaction_ID

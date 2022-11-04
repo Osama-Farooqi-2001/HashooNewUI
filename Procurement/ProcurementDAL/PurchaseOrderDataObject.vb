@@ -31,12 +31,14 @@ Public Class PurchaseOrderDataObject
 
     End Function
 
-    Public Function GetStartUpData(ByVal Employee_ID As Integer, ByVal POID As Integer) As Result
+    Public Function GetStartUpData(ByVal Employee_ID As Integer, ByVal POID As Integer, ByVal OperationMode As String, ByVal UserType As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
             objCommand.Parameters.Add("@Employee_id", SqlDbType.Int).Value = Employee_ID
             objCommand.Parameters.Add("@POID", SqlDbType.Int).Value = POID
+            objCommand.Parameters.Add("@OperationMode", SqlDbType.VarChar).Value = OperationMode
+            objCommand.Parameters.Add("@UserType", SqlDbType.VarChar).Value = UserType
             rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_STARTUP_DATA", objCommand)
 
             Return rst
