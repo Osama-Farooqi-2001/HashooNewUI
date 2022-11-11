@@ -3,7 +3,7 @@
 <asp:Content ID="Content5" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <div class="content-header">
         <p>
-            Supplier Report
+            Supplier Request Report
         </p>
     </div>
     <asp:UpdatePanel runat="server">

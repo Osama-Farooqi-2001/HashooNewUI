@@ -407,6 +407,8 @@
                                     <asp:RequiredFieldValidator ID="rfvContactPerson1" runat="server" ControlToValidate="txtContactPerson1"
                                         ErrorMessage="Contact Person 1  is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>
+                                      <asp:FilteredTextBoxExtender ID="ftbeContactPerson" runat="server" TargetControlID="txtContactPerson1"
+                                        FilterType="LowercaseLetters, UppercaseLetters">  </asp:FilteredTextBoxExtender>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -458,6 +460,8 @@
                             <asp:UpdatePanel ID="UpdatePanel41" runat="server">
                                 <ContentTemplate>
                                     <asp:TextBox ID="txtContactPerson2" runat="server" MaxLength="50"></asp:TextBox>
+                                      <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtenderContactPerson2" runat="server" TargetControlID="txtContactPerson2"
+                                        FilterType="LowercaseLetters, UppercaseLetters">  </asp:FilteredTextBoxExtender>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -471,6 +475,8 @@
                                     <asp:RequiredFieldValidator ID="rfDesignation" runat="server" ControlToValidate="txtDesignation"
                                         ErrorMessage="Designation is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>
+                                    <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtenderDesignation" runat="server" TargetControlID="txtDesignation"
+                                        FilterType="LowercaseLetters, UppercaseLetters">  </asp:FilteredTextBoxExtender>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -519,7 +525,7 @@
                         <td class="tdLeft">
                             <asp:UpdatePanel ID="UpdatePanel47" runat="server">
                                 <ContentTemplate>
-                                    <asp:TextBox ID="txtCNICNo" runat="server" MaxLength="50" onkeyup="RemoveKyword()"></asp:TextBox>
+                                    <asp:TextBox ID="txtCNICNo" runat="server" MaxLength="50"  onkeyup="RemoveKyword()"></asp:TextBox>
                                     <ajaxToolkit:MaskedEditExtender ID="MECNIC" runat="server" Mask="99999-9999999-9"
                                         ClearTextOnInvalid="true" ClearMaskOnLostFocus="true" MessageValidatorTip="true"
                                         MaskType="Number" InputDirection="LeftToRight" TargetControlID="txtCNICNo" ErrorTooltipEnabled="True" />
@@ -603,7 +609,7 @@
                                     <asp:TextBox ID="txtPhoneNo" runat="server" MaxLength="50" ReadOnly="true"></asp:TextBox>
                                     </div>
                                     <asp:TextBox ID="txtPhoneNo1" runat="server" MaxLength="4" Width="60px" placeholder="03xx"></asp:TextBox> - 
-                                    <asp:TextBox ID="txtPhoneNo2" runat="server" MaxLength="11"  Width="134px"></asp:TextBox>
+                                    <asp:TextBox ID="txtPhoneNo2" runat="server" MaxLength="7"  Width="134px"></asp:TextBox>
                                     <%--<asp:RequiredFieldValidator ID="rfPhoneNo" runat="server" ControlToValidate="txtPhoneNo"
                                         ErrorMessage="Phone No. is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>--%>
@@ -638,7 +644,7 @@
                                     <asp:TextBox ID="txtMobileNo" runat="server" MaxLength="11" ReadOnly="true"></asp:TextBox>
                                     </div>
                                     <asp:TextBox ID="txtMobileNo1" runat="server" MaxLength="4" Width="60px" placeholder="03xx" ></asp:TextBox> - 
-                                    <asp:TextBox ID="txtMobileNo2" runat="server" MaxLength="11"  Width="134px" ></asp:TextBox>
+                                    <asp:TextBox ID="txtMobileNo2" runat="server" MaxLength="7"  Width="134px" ></asp:TextBox>
                                     <asp:FilteredTextBoxExtender ID="fteMobile1" runat="server" TargetControlID="txtMobileNo1"
                                         FilterType="Numbers">
                                     </asp:FilteredTextBoxExtender>
@@ -872,7 +878,7 @@
                          <asp:DropDownList ID="ddlNTNStatus" runat="server">
                                     </asp:DropDownList>
                           </td>
-                          <td class="tdRight">STN Status
+                          <td class="tdRight">STRN Status
                         </td>
                           <td class="tdLeft">
                           <asp:DropDownList ID="ddlSTNStatus" runat="server">
@@ -1257,7 +1263,7 @@
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
-                                <asp:TemplateField HeaderText="Distributor ID">
+                                <asp:TemplateField HeaderText="Distributor ID" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol">
                                     <ItemTemplate>
                                         <asp:Label ID="lblDistributorID" runat="server" Text='<%#Eval("Distributor_ID")%>'></asp:Label>
                                     </ItemTemplate>
@@ -1305,7 +1311,7 @@
             <asp:Panel ID="AttachmentCheckListHeader" runat="server" CssClass="collapsible-header">
                 <p class="p" style="cursor: pointer;">
                     <asp:Image ID="imgAttachmentCheckList" runat="server" ImageAlign="AbsMiddle" />
-                    Attachment
+                    Attachment <span class="error">*</span>
                             <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
                 </p>
             </asp:Panel>
@@ -1814,7 +1820,7 @@
 
                     <tr>
 
-                        <td class="tdRight">
+                        <td class="tdRight" style="width: 240px">
                             <asp:Label ID="lblComment" runat="server" Text="Comment / Justification"></asp:Label>
                             <span class="error">*</span>
                             <asp:Label ID="lblCommentValidatorSign" runat="server" CssClass="error"></asp:Label>
@@ -1837,15 +1843,15 @@
                             <asp:UpdatePanel ID="UpdatePanel36" runat="server">
                                 <ContentTemplate>
                                     <div id="Display" runat="server" style="display: inline-block">
-                                        <asp:Button ID="btnSave" AccessKey="S" runat="server" ValidationGroup="Save" Text="Submit" CssClass="button" OnClick="btnSave_Click" OnClientClick="scrollOnErrors()"></asp:Button>
-                                        <asp:Button ID="btnSaveasDraft" AccessKey="D" runat="server" ValidationGroup="Save" Text="Save as Draft" CssClass="button" OnClick="btnSaveasDraft_Click" OnClientClick="scrollOnErrors()"></asp:Button>
                                         <asp:Button ID="btnReset" AccessKey="R" runat="server" CssClass="button" Text="Reset" CausesValidation="false"></asp:Button>
+                                        <asp:Button ID="btnSaveasDraft" AccessKey="D" runat="server" ValidationGroup="Save" Text="Save as Draft" CssClass="button" OnClick="btnSaveasDraft_Click" OnClientClick="scrollOnErrors()"></asp:Button>
+                                        <asp:Button ID="btnSave" AccessKey="S" runat="server" ValidationGroup="Save" Text="Submit" CssClass="button" OnClick="btnSave_Click" OnClientClick="scrollOnErrors()"></asp:Button>
                                     </div>
                                     <div id="DisplayApprovalButtons" runat="server" style="display: inline-block">
                                         <asp:Button ID="btnRevision" runat="server" CssClass="button" Visible="false" CausesValidation="true" Text="Revise Supplier" ValidationGroup="Save" OnClick="btnRevision_Click" OnClientClick="checkDirtyData()"/>
                                         <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
                                         <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" Text="Disapprove" OnClientClick="return SelectedApprovalSequence('Disapprove');" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
-                                        <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
+                                        <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="false" Visible="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
                                         <asp:Button ID="btnDisable" runat="server" CssClass="button" CausesValidation="false" Visible="false" Text="Deactivate Supplier" OnClientClick="return ConfirmationSupplierActivation();" ValidationGroup="Save" OnClick="btnDisable_Click"></asp:Button>
                                     </div>
                                 </ContentTemplate>

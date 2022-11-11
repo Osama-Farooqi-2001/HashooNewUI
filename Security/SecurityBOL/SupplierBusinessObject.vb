@@ -107,6 +107,9 @@ Public Class SupplierBusinessObject
     Private _NTN_Status As Integer?
     Private _STN_Status As Integer?
 
+    Private _Property_ID As Integer?
+    Private _Company_ID As Integer?
+
     Dim objSqlConnection As New SqlConnection
     '----------------Business Logic----------------
     Private supplierDO As New SupplierDataObject(Connections.MASTER_SETUP)
@@ -841,6 +844,23 @@ Public Class SupplierBusinessObject
         End Set
     End Property
 
+    Public Property Property_ID() As Integer
+        Get
+            Return _Property_ID
+        End Get
+        Set(ByVal value As Integer)
+            _Property_ID = value
+        End Set
+    End Property
+    Public Property Company_ID() As Integer
+        Get
+            Return _Company_ID
+        End Get
+        Set(ByVal value As Integer)
+            _Company_ID = value
+        End Set
+    End Property
+
     Public Property Companies() As String
         Get
             Return _Companies
@@ -962,6 +982,9 @@ Public Class SupplierBusinessObject
 
             data.Add(NTN_Status) ''50
             data.Add(STN_Status) ''51
+
+            data.Add(Property_ID) ''52
+            data.Add(Company_ID) ''53
 
             If dtDeliveryLocation.Rows(0)(5).ToString() = "" Then
                 dtDeliveryLocation.Rows.Clear()
@@ -1219,6 +1242,9 @@ Public Class SupplierBusinessObject
             data.Add(NTN_Status) ''53
             data.Add(STN_Status) ''54
 
+            data.Add(Property_ID) ''55
+            data.Add(Company_ID) ''56
+
             _RetVal = supplierDO.UpdateAsDraft(data, dtDeliveryLocation, dtDistributor, dtAttachment)
 
             Return _RetVal
@@ -1371,6 +1397,9 @@ Public Class SupplierBusinessObject
 
             data.Add(NTN_Status) ''52
             data.Add(STN_Status) ''53
+
+            data.Add(Property_ID) ''54
+            data.Add(Company_ID) ''55
 
             _RetVal = supplierDO.UpdateRecordVersion(data, dtDeliveryLocation, dtDistributor, dtAttachment)
 

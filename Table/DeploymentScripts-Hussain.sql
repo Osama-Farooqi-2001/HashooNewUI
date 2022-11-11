@@ -273,6 +273,25 @@ INSERT INTO [dbo].[PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST]
 -- ending up the supplier new table data insertion
 --------------------------------------------------
 
+alter table [setup_supplier_master]
+add Supplier_Request_Master_ID int
+
+update setup_supplier_master set Supplier_Request_Master_ID= (select top 1 Supplier_Request_Master_ID from Supplier_Request_Master where Supplier_Request_Master.Supplier_ID=setup_supplier_master.Supplier_ID)
+
+alter table [setup_supplier_master]
+add Property_ID int
+alter table [setup_supplier_master]
+add Company_ID int
+
+alter table [Supplier_Request_Master]
+add Property_ID int
+alter table [Supplier_Request_Master]
+add Company_ID int
+
+
+insert into SETUP_ACTIVITY_TYPE(ActivityType_Name,Created_By,Created_Date,Is_Active)
+values('Save As Draft','HA',getdate(),1)
+
 ----19-09-22
 
 --update BLANKET_PURCHASE_ORDER_PAYMENT_TERMS set Payment_Code='ADV',Payment_Terms='ADV IN PO' where Payment_Code='PIA'

@@ -97,6 +97,9 @@ CREATE PROCEDURE [dbo].[SP_SUPPLIER_UPDATE_VERSION]
 		@p_NTN_Status			INT,
 		@p_STN_Status			INT,
 
+		@p_Property_ID			INT,
+		@p_Company_ID			INT,
+
 		@Supplier_Delivery_Locations	SUPPLIER_DETAILS_DELIVERY_LOCATIONS READONLY,
 		@Distrubutor					SUPPLIER_DISTRIBUTOR_MAPPING READONLY,
 		@Attachment						SUPPLIER_ATTACHMENT_DETAIL READONLY
@@ -376,6 +379,8 @@ AS
 						,	[SupplierOverGroupID]			=		@p_SupplierOverGroupID
 						,	[NTN_Status]					=		@p_NTN_Status
 						,	[STN_Status]					=		@p_STN_Status
+						,	[Property_ID]					=		@p_Property_ID
+						,	[Company_ID]					=		@p_Company_ID
 						WHERE 1=1
 						AND	Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID			
 						

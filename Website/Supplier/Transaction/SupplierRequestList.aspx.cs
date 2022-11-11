@@ -102,16 +102,16 @@ public partial class SupplierRequestList : System.Web.UI.Page
                 {
                     ddlStatus.SelectedItem.Selected = false;
                     ddlStatus.Items.FindByText("Pending Next Level Action").Selected = true;
-                    ddlStatus.Enabled = false;
-                    ddlStatus.SelectedValue = "2";
+                    //ddlStatus.Enabled = false;
+                    //ddlStatus.SelectedValue = "3";
                 }
 
                 if (Request.QueryString["Status"].ToString().Trim() == "Completed")
                 {
                     ddlStatus.SelectedItem.Selected = false;
-                    ddlStatus.Items.FindByText("Delivered/Completed").Selected = true;
-                    ddlStatus.Enabled = false;
-                    ddlStatus.SelectedValue = "3";
+                    ddlStatus.Items.FindByText("Revision").Selected = true;
+                    //ddlStatus.Enabled = false;
+                    //ddlStatus.SelectedValue = "2";
                 }
             }
 

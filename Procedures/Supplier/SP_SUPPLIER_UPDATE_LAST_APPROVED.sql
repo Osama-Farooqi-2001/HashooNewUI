@@ -108,7 +108,9 @@ BEGIN --1
 							,SupplierOverGroupID
 							,NTN_Status
 							,STN_Status
-	 
+							,Supplier_Request_Master_ID
+							,Property_ID
+							,Company_ID
 							)
 
 							SELECT 
@@ -168,6 +170,9 @@ BEGIN --1
 							,SupplierOverGroupID
 							,NTN_Status
 							,STN_Status
+							,Supplier_Request_Master_ID
+							,Property_ID
+							,Company_ID
 							from Supplier_Request_Master
 							where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 
@@ -330,8 +335,8 @@ BEGIN --1
 		ssm.IsSafeMode=srm.IsSafeMode,
 		ssm.IsDraftMode=srm.IsDraftMode,
 		ssm.NTN_Status=srm.NTN_Status,
-		ssm.STN_Status=srm.STN_Status
-
+		ssm.STN_Status=srm.STN_Status,
+		ssm.Supplier_Request_Master_ID=srm.Supplier_Request_Master_ID
 		from setup_supplier_master ssm inner join Supplier_Request_Master srm
 		on ssm.Supplier_ID=srm.Supplier_ID
 		and srm.Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID

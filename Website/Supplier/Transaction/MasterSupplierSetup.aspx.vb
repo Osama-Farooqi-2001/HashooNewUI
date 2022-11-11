@@ -2106,7 +2106,7 @@ Partial Class MasterSupplierSetup
 
                     If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                         lblError.Text = "Please add a attachment to continue."
-                        btnSaveasDraft.Visible = False
+                        'btnSaveasDraft.Visible = False 'causing issue commented by HA reported by haris 8-11-22
                         Return
                     End If
 
@@ -2168,6 +2168,9 @@ Partial Class MasterSupplierSetup
 
                     _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
                     _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
+
+                    _objData.Property_ID = AppUtility.GetEmployeeBranchID
+                    _objData.Company_ID = AppUtility.SelectedCompanyID
 
                     _objData.Email = Me.txtEmail.Text.Trim()
                     _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
@@ -2259,7 +2262,7 @@ Partial Class MasterSupplierSetup
                                 PendingActionEmail = "Approval 1"
                                 Routing = "for Approval 1"
                                 RoutingReason = 1
-                                Activity_Type_ID = 16
+                                Activity_Type_ID = SETUP_ACTIVITY_TYPES.Prepared
 
                                 Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, _RetVal.Identity, FormID, Activity_Type_ID, txtSendTo.Text, "Submitted : " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
@@ -2309,7 +2312,7 @@ Partial Class MasterSupplierSetup
             If Request.QueryString("OperationMode") = "Edit" Then
 
                 Page.Validate()
-                If Page.IsValid = True Then
+                If Page.IsValid = True Or txtApprovals.Text = "Send Back To Initiator" Then 'hide validation in case of sent back
 
                     Dim DualApprovalCheck As Result
                     DualApprovalCheck = _objData.DualApprovalCheck(txtTransactionID.Text, _objData.ApprovalSequence, lbl_Property_ID.Text, AppUtility.GetEmployeeID)
@@ -2377,6 +2380,9 @@ Partial Class MasterSupplierSetup
 
                     _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
                     _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
+
+                    _objData.Property_ID = AppUtility.GetEmployeeBranchID
+                    _objData.Company_ID = AppUtility.SelectedCompanyID
 
                     _objData.Email = Me.txtEmail.Text.Trim()
                     _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
@@ -2468,7 +2474,7 @@ Partial Class MasterSupplierSetup
                                 PendingActionEmail = "Approval 1"
                                 Routing = "for Approval 1"
                                 RoutingReason = 1
-                                Activity_Type_ID = 16
+                                Activity_Type_ID = SETUP_ACTIVITY_TYPES.Prepared
 
                             Else
                                 lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
@@ -2490,7 +2496,7 @@ Partial Class MasterSupplierSetup
                             Dim i As Integer = 0
                             Dim attachmentdetailid As Integer = 0
                             For Each ExistingFileName In line.Split(",")
-                                If ExistingFileName <> "" Then
+                                If ExistingFileName <> "" And Not ExistingFileName.Contains(strTransactionID) Then
 
                                     Dim NewfileName As String = String.Concat(strTransactionID & "-" & ExistingFileName)
                                     Dim TheFile As New FileInfo(path & "\" + ExistingFileName)
@@ -2538,7 +2544,7 @@ Partial Class MasterSupplierSetup
                                 PendingActionEmail = "Approval 1"
                                 Routing = "for Approval 1"
                                 RoutingReason = 1
-                                Activity_Type_ID = 16
+                                Activity_Type_ID = SETUP_ACTIVITY_TYPES.Prepared
 
                             Else
                                 lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
@@ -2782,6 +2788,9 @@ Partial Class MasterSupplierSetup
                 _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
                 _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
 
+                _objData.Property_ID = AppUtility.GetEmployeeBranchID
+                _objData.Company_ID = AppUtility.SelectedCompanyID
+
                 _objData.Email = Me.txtEmail.Text.Trim()
                 _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
 
@@ -2861,7 +2870,7 @@ Partial Class MasterSupplierSetup
                 If _RetVal.IsSuccessful Then
 
                     RoutingReason = 24
-                    Activity_Type_ID = 24
+                    Activity_Type_ID = SETUP_ACTIVITY_TYPES.SaveAsDraft
 
                     Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, _RetVal.Identity, FormID, Activity_Type_ID, Convert.ToInt32(AppUtility.GetEmployeeID), "Save as Draft: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
@@ -2963,6 +2972,9 @@ Partial Class MasterSupplierSetup
 
                 _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
                 _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
+
+                _objData.Property_ID = AppUtility.GetEmployeeBranchID
+                _objData.Company_ID = AppUtility.SelectedCompanyID
 
                 _objData.Email = Me.txtEmail.Text.Trim()
                 _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
@@ -3074,7 +3086,7 @@ Partial Class MasterSupplierSetup
                     If UpdateAsDraft.IsSuccessful Then '' SP Update Creator
 
                         RoutingReason = 24
-                        Activity_Type_ID = 24
+                        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SaveAsDraft
 
                         Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierRequestMasterID.Text.Trim(), FormID, Activity_Type_ID, Convert.ToInt32(AppUtility.GetEmployeeID), "Save as Draft: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
@@ -3136,6 +3148,18 @@ Partial Class MasterSupplierSetup
         dt.Rows(e.RowIndex).Delete()
         dt.AcceptChanges()
         Session(txtTransactionID.Text.Trim + "DistributorDetailTable") = dt
+        ''setting the session value for the comma separated id's
+        Dim ids As String = ""
+        If dt.Rows.Count > 0 Then
+            For index = 0 To dt.Rows.Count - 1
+                ids += dt.Rows(index)("Distributor_ID").ToString()
+                If Not index = dt.Rows.Count - 1 Then
+                    ids += ","
+                End If
+
+            Next
+        End If
+        ViewState("DISTRIB") = ids
         Me.LoadDistributorDetail(dt)
     End Sub
     Protected Sub btnSearchItem_Click(sender As Object, e As EventArgs)
@@ -3618,6 +3642,9 @@ Partial Class MasterSupplierSetup
             _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
             _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
 
+            _objData.Property_ID = AppUtility.GetEmployeeBranchID
+            _objData.Company_ID = AppUtility.SelectedCompanyID
+
             _objData.Email = Me.txtEmail.Text.Trim()
             _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
 
@@ -3705,7 +3732,7 @@ Partial Class MasterSupplierSetup
                     PendingActionEmail = "Approval 1"
                     Routing = "for Approval 1"
                     RoutingReason = 1
-                    Activity_Type_ID = 16
+                    Activity_Type_ID = SETUP_ACTIVITY_TYPES.Prepared
 
                 Else
                     lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
@@ -3813,12 +3840,12 @@ Partial Class MasterSupplierSetup
     Protected Function Approval1_ddlIsApproved1_SelectedValue_1() As Boolean '' For First Approval
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "for SP Approval 2"
+        Routing = " for Supplier Portal Approval 2"
         PendingActionEmail = "Approval 2"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 2
-        Activity_Type_ID = 2
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved1
         ddlIsApproved1.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3832,11 +3859,11 @@ Partial Class MasterSupplierSetup
     Protected Function Approval1_ddlIsApproved1_SelectedValue_2() As Boolean '' For First Approval Sent to Initiator
         Dim rst As Result
 
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         PendingActionEmail = "Modification"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsApproved1.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3869,7 +3896,7 @@ Partial Class MasterSupplierSetup
         EmailRole = "Initiator"
         RoutingReason = 9
         PendingActionEmail = "Cancelled SP"
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         ddlIsApproved1.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3898,9 +3925,9 @@ Partial Class MasterSupplierSetup
 
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
-        Routing = "for SP Approval 3"
+        Routing = " for Supplier Portal Approval 3"
         PendingActionEmail = "Approval 3"
-        Activity_Type_ID = 3
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved2
         RoutingReason = 3
         ddlIsddlApproval2.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
@@ -3916,12 +3943,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         PendingActionEmail = "Modification"
         EmailRole = "Supplier Request"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval2.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3953,7 +3980,7 @@ Partial Class MasterSupplierSetup
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Initiator"
         RoutingReason = 9
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         PendingActionEmail = "Cancelled SP"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3982,12 +4009,12 @@ Partial Class MasterSupplierSetup
     Protected Function Approval3_ddlIsApproved3_SelectedValue_1() As Boolean '' For Third Approval
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "for SP Approval 4"
+        Routing = " for Supplier Portal Approval 4"
         PendingActionEmail = "Approval 4"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 4
-        Activity_Type_ID = 3
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved3
         ddlIsddlApproval3.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4002,12 +4029,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         PendingActionEmail = "Modification"
         EmailRole = "Supplier Request"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval2.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4040,7 +4067,7 @@ Partial Class MasterSupplierSetup
         EmailRole = "Initiator"
         RoutingReason = 9
         PendingActionEmail = "Cancelled SP"
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         ddlIsddlApproval2.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4067,11 +4094,11 @@ Partial Class MasterSupplierSetup
 
     Protected Function Approval4_ddlIsApproved4_SelectedValue_1() As Boolean '' For Four Approval
 
-        Routing = "for SP Approval 5"
+        Routing = " for Supplier Portal Approval 5"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 5
-        Activity_Type_ID = 4
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved4
         ddlIsddlApproval4.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4086,12 +4113,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         PendingActionEmail = "Modification"
         EmailRole = "Supplier Request"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval4.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4123,7 +4150,7 @@ Partial Class MasterSupplierSetup
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Initiator"
         RoutingReason = 9
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         PendingActionEmail = "Cancelled SP"
         ddlIsddlApproval4.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
@@ -4152,11 +4179,11 @@ Partial Class MasterSupplierSetup
     Protected Function Approval5_ddlIsApproved5_SelectedValue_1() As Boolean '' For Fifth Approval
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "for SP Approval 6"
+        Routing = " for Supplier Portal Approval 6"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 6
-        Activity_Type_ID = 5
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved5
         ddlIsddlApproval5.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4171,12 +4198,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         PendingActionEmail = "Modification"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval5.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4207,7 +4234,7 @@ Partial Class MasterSupplierSetup
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Initiator"
         RoutingReason = 9
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         PendingActionEmail = "Cancelled SP"
         ddlIsddlApproval5.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
@@ -4236,11 +4263,11 @@ Partial Class MasterSupplierSetup
     Protected Function Approval6_ddlIsApproved6_SelectedValue_1() As Boolean '' For six Approval
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "for SP Approval 7"
+        Routing = " for Supplier Portal Approval 7"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 7
-        Activity_Type_ID = 6
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved6
         ddlIsddlApproval6.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4255,12 +4282,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         PendingActionEmail = "Modification"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval6.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4291,7 +4318,7 @@ Partial Class MasterSupplierSetup
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Initiator"
         RoutingReason = 9
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         PendingActionEmail = "Cancelled SP"
         ddlIsddlApproval6.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
