@@ -101,8 +101,14 @@ namespace Procurement_Lib.BAL
             get { return _Is_Ho_Athority; }
             set { _Is_Ho_Athority = value; }
         }
-        
 
+
+        private int _Company_ID;
+        public int Company_ID
+        {
+            get { return _Company_ID; }
+            set { _Company_ID = value; }
+        }
         #endregion
 
         #region Methods
@@ -118,9 +124,9 @@ namespace Procurement_Lib.BAL
             return PRDAL.GetPropertyData(CompanyId);
         }
 
-        public Result GetData(string SearchProperty)
+        public Result GetData(string SearchProperty, int SearchCompany)
         {
-            return PRDAL.GetData(SearchProperty);
+            return PRDAL.GetData(SearchProperty, SearchCompany);
         }
 
         public Result InsertRecord()
@@ -138,6 +144,7 @@ namespace Procurement_Lib.BAL
                 Array.Add(new SqlParameter("@Is_Active", Is_Active));
                 Array.Add(new SqlParameter("@IsHoAuthority", Is_HO_Authority));
                 Array.Add(new SqlParameter("@IsLastApproved", IsLastApproved));
+                Array.Add(new SqlParameter("@Company_ID", Company_ID));
                 
                 Result rst = PRDAL.InsertRecord(Array);
                 if ((bool)rst.IsSuccessful)
@@ -181,6 +188,7 @@ namespace Procurement_Lib.BAL
                 Array.Add(new SqlParameter("@Modified_By", Modified_By));
                 Array.Add(new SqlParameter("@Is_Active", Is_Active));
                 Array.Add(new SqlParameter("@IsHoAuthority", Is_HO_Authority));
+                Array.Add(new SqlParameter("@Company_ID", Company_ID));
                 Result rst = PRDAL.UpdateRecord(Array);
                 if ((bool)rst.IsSuccessful)
                 {

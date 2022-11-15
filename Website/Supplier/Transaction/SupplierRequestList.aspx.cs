@@ -118,7 +118,7 @@ public partial class SupplierRequestList : System.Web.UI.Page
             TransactionID = !string.IsNullOrEmpty(txtSupplierID.Text) ? txtSupplierID.Text : "-1";
             supplierName = !string.IsNullOrEmpty(txtSupplierName.Text) ? txtSupplierName.Text : "-1";
 
-            rst = SUPPBAL.GetSupplierRequestListData(ddlStatus.SelectedValue, SupplierListFormID, TransactionID, Convert.ToInt32(ViewState["startRowIndex"]), User.Identity.Name, supplierName);
+            rst = SUPPBAL.GetSupplierRequestListData(ddlStatus.SelectedValue, SupplierListFormID, TransactionID, Convert.ToInt32(ViewState["startRowIndex"]), User.Identity.Name, supplierName, Convert.ToInt32(AppUtility.GetEmployeeBranchID), Convert.ToInt32(AppUtility.SelectedCompanyID));
 
             if ((rst.ResultSet.Tables[0].Rows.Count == 0))
             {

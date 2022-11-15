@@ -25,7 +25,7 @@ namespace SecurityCS.DAL
             return objDataBase.Connection;
         }
 
-        public Result GETMSSR_Report(int RowIndex, int Pagesize, string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction)
+        public Result GETMSSR_Report(int RowIndex, int Pagesize, string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction, int Property_Id, int Company_Id)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -46,6 +46,8 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.AddWithValue("@FromDate", FromDate);
                 objCommand.Parameters.AddWithValue("@ToDate", ToDate);
                 objCommand.Parameters.AddWithValue("@PendingAction", PendingAction);
+                objCommand.Parameters.AddWithValue("@Property_Id", Property_Id);
+                objCommand.Parameters.AddWithValue("@Company_Id", Company_Id);
                 rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT", objCommand);
                 return rst;
             }
@@ -74,7 +76,7 @@ namespace SecurityCS.DAL
             }
         }
 
-        public Result GETMSSRReportExcel(string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction)
+        public Result GETMSSRReportExcel(string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction, int Property_Id, int Company_Id)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -93,6 +95,8 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.AddWithValue("@FromDate", FromDate);
                 objCommand.Parameters.AddWithValue("@ToDate", ToDate);
                 objCommand.Parameters.AddWithValue("@PendingAction", PendingAction);
+                objCommand.Parameters.AddWithValue("@Property_Id", Property_Id);
+                objCommand.Parameters.AddWithValue("@Company_Id", Company_Id);
                 rst = objDataBase.FillDataSet("SP_SETUP_SUPPLIER_MASTER_REPORT_EXCEL", objCommand);
 
                 return rst;
@@ -143,7 +147,7 @@ namespace SecurityCS.DAL
             }
         }
 
-        public Result GETMSSR_Request_Report(int RowIndex, int Pagesize, string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction)
+        public Result GETMSSR_Request_Report(int RowIndex, int Pagesize, string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction, int Property_Id, int Company_Id)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -164,6 +168,8 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.AddWithValue("@FromDate", FromDate);
                 objCommand.Parameters.AddWithValue("@ToDate", ToDate);
                 objCommand.Parameters.AddWithValue("@PendingAction", PendingAction);
+                objCommand.Parameters.AddWithValue("@Property_Id", Property_Id);
+                objCommand.Parameters.AddWithValue("@Company_Id", Company_Id);
                 rst = objDataBase.FillDataSet("SP_REQUEST_SUPPLIER_MASTER_REPORT", objCommand);
                 return rst;
             }
@@ -175,7 +181,7 @@ namespace SecurityCS.DAL
             }
         }
 
-        public Result GETMSSRRequestReportExcel(string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction)
+        public Result GETMSSRRequestReportExcel(string supplierName, string Supplier_COA_Code, string NTNo, string User_ID, string PrimaryEmail, string TransactionId, string Status, string LastApproved, string PreparedBy, string LastSentTo, string FromDate, string ToDate, string PendingAction, int Property_Id, int Company_Id)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -194,6 +200,8 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.AddWithValue("@FromDate", FromDate);
                 objCommand.Parameters.AddWithValue("@ToDate", ToDate);
                 objCommand.Parameters.AddWithValue("@PendingAction", PendingAction);
+                objCommand.Parameters.AddWithValue("@Property_Id", Property_Id);
+                objCommand.Parameters.AddWithValue("@Company_Id", Company_Id);
                 rst = objDataBase.FillDataSet("SP_REQUEST_SUPPLIER_MASTER_REPORT_EXCEL", objCommand);
 
                 return rst;

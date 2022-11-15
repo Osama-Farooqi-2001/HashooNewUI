@@ -17,11 +17,12 @@
                     </td>
                 </tr>
                 <tr>
-
-                    <td class="tdRight">Transaction Id
+                    
+                     <td class="tdRight">Property
                     </td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtTransactionID" runat="server"></asp:TextBox>
+                        <asp:DropDownList ID="ddlProperty" runat="server">
+                        </asp:DropDownList>
                     </td>
 
                     <td class="tdRight">Supplier Name</td>
@@ -128,8 +129,11 @@
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td></td>
-                    <td></td>
+                    <td class="tdRight">Transaction Id
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtTransactionID" runat="server"></asp:TextBox>
+                    </td>
 
                     <td class="tdRight">To Date
                     </td>
@@ -229,6 +233,7 @@
                         <asp:BoundField DataField="NTN" HeaderText="NTR No."></asp:BoundField>
                         <asp:BoundField DataField="Sales_Tax_No" HeaderText="Sales Tax No."></asp:BoundField>
                         <asp:BoundField DataField="IsActive" HeaderText="Status"></asp:BoundField>
+                        <asp:BoundField DataField="Branch_Name" HeaderText="Branch Name"></asp:BoundField>
                     </Columns>
                     <EmptyDataRowStyle CssClass="emptyrow" />
                     <HeaderStyle CssClass="headerstyle2" />

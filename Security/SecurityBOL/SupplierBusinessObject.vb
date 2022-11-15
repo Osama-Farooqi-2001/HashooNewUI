@@ -1536,11 +1536,11 @@ Public Class SupplierBusinessObject
         End Try
     End Function
 
-    Public Function GetSupplierRequestListData(ByVal Status As String, ByVal Form_ID As Integer, ByVal Transaction_ID As String, ByVal Row_Index As Integer, ByVal User_ID As String, ByVal supplierName As String) As Result
+    Public Function GetSupplierRequestListData(ByVal Status As String, ByVal Form_ID As Integer, ByVal Transaction_ID As String, ByVal Row_Index As Integer, ByVal User_ID As String, ByVal supplierName As String, ByVal Property_Id As Integer, ByVal Company_Id As Integer) As Result
 
         Try
             Dim tempDataTable As New Result
-            tempDataTable = supplierDO.GetSupplierRequestListData(Status, Form_ID, Transaction_ID, Row_Index, User_ID, supplierName)
+            tempDataTable = supplierDO.GetSupplierRequestListData(Status, Form_ID, Transaction_ID, Row_Index, User_ID, supplierName, Property_Id, Company_Id)
 
             Return tempDataTable
         Catch ex As Exception
@@ -1595,8 +1595,8 @@ Public Class SupplierBusinessObject
         Return supplierDO.DualApprovalCheck(Transaction_ID, ApprovalSequence, Branch_ID, Employee_ID)
     End Function
 
-    Public Function GetApprovalSequenceAftertheApproval(ByVal Property_Id As Integer, ByVal User_Id As String, ByVal ApprovalSequence As Integer) As Result
-        Return supplierDO.GetApprovalSequenceAftertheApproval(Property_Id, User_Id, ApprovalSequence)
+    Public Function GetApprovalSequenceAftertheApproval(ByVal Property_Id As Integer, ByVal User_Id As String, ByVal ApprovalSequence As Integer, ByVal Company_Id As Integer) As Result
+        Return supplierDO.GetApprovalSequenceAftertheApproval(Property_Id, User_Id, ApprovalSequence, Company_Id)
     End Function
 
     Public Function UpdateStatusForCancelSupplier(ByVal Supplier_ID As Long, ByVal User_To As String, ByVal Comments As String) As Result

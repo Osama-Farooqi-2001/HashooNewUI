@@ -2250,7 +2250,7 @@ Partial Class MasterSupplierSetup
 
                     If _RetVal.IsSuccessful Then
 
-                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1)
+                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
                         If rstNextLevelUser.IsSuccessful Then
 
@@ -2462,7 +2462,7 @@ Partial Class MasterSupplierSetup
 
                     If User.Identity.Name = ViewState("PreparedByID").ToString And rstCheckUserinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And lbl_Current_Reason_ID.Text <> 24 Then '' Resubmit by Initiator For Versioning
 
-                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1)
+                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
                         If rstNextLevelUser.IsSuccessful Then
 
@@ -2532,7 +2532,7 @@ Partial Class MasterSupplierSetup
 
                     ElseIf User.Identity.Name = ViewState("PreparedByID").ToString And rstCheckUserinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And lbl_Current_Reason_ID.Text = 24 Then '' For Update While Saved As Draft
 
-                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1)
+                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
                         If rstNextLevelUser.IsSuccessful Then
 
@@ -2604,8 +2604,8 @@ Partial Class MasterSupplierSetup
 
                         Dim LastApproval As Boolean '' checking last approval
 
-                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, (_objData.ApprovalSequence + 1))
-                        Dim rstCheckLastApprovedUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, (_objData.ApprovalSequence))
+                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, (_objData.ApprovalSequence + 1), Convert.ToInt32(AppUtility.SelectedCompanyID))
+                        Dim rstCheckLastApprovedUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, (_objData.ApprovalSequence), Convert.ToInt32(AppUtility.SelectedCompanyID))
 
                         If (rstCheckLastApprovedUser.ResultSet.Tables(0).Rows.Count > 0) Then
                             LastApproval = rstCheckLastApprovedUser.ResultSet.Tables(0).Rows(0)(2) '' Set Last Approval into current user
@@ -3720,7 +3720,7 @@ Partial Class MasterSupplierSetup
 
             End If
 
-            Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1)
+            Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
             If rstNextLevelUser.IsSuccessful Then
 

@@ -43,6 +43,12 @@ public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.
         ddlPendingAction.DataTextField = "Reason_Name";
         ddlPendingAction.DataBind();
         ddlPendingAction.Items.Insert(0, new ListItem("All", "-1"));
+
+        ddlProperty.DataSource = rst.ResultSet.Tables[3];
+        ddlProperty.DataValueField = "Branch_ID";
+        ddlProperty.DataTextField = "Branch_Name";
+        ddlProperty.DataBind();
+        ddlProperty.Items.Insert(0, new ListItem("All", "-1"));
     }
 
     private void fillGVList()
@@ -95,7 +101,7 @@ public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.
             eDate = string.Empty;
         }
 
-        Result rst = MSSR.GETMSSR_Report(Convert.ToInt32(ViewState["startRowIndex"].ToString()), pageSize, SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue);
+        Result rst = MSSR.GETMSSR_Report(Convert.ToInt32(ViewState["startRowIndex"].ToString()), pageSize, SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue,Convert.ToInt32(ddlProperty.SelectedValue),Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if ((bool)rst.IsSuccessful)
         {
@@ -324,7 +330,7 @@ public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.
             eDate = string.Empty;
         }
 
-        Result rst = MSSR.GetMSSRReportExcel(SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue);
+        Result rst = MSSR.GetMSSRReportExcel(SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if ((bool)rst.IsSuccessful)
         {

@@ -7,7 +7,10 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [dbo].[SP_SUPPLIER_IDS_COA_MAPPING_STARTUP_DATA_REPORT]
-
+(
+	@Property_Id INT
+,	@Company_Id	 INT
+) 
 
 AS
 BEGIN
@@ -19,6 +22,8 @@ BEGIN
 		WHERE 1=1
 		AND IsActive = 1
 		AND (User_ID IS NOT NULL OR User_ID <> '')
+		AND (SSM.Property_ID = @Property_Id OR @Property_Id = -1)	
+		AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)
 		ORDER BY 2
 
 END

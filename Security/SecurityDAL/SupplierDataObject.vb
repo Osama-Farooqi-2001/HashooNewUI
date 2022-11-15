@@ -710,7 +710,7 @@ Public Class SupplierDataObject
 
     End Function
 
-    Public Function GetSupplierRequestListData(ByVal Status As String, ByVal Form_ID As Integer, ByVal Transaction_ID As String, ByVal Row_Index As Integer, ByVal User_ID As String, ByVal supplierName As String) As Result
+    Public Function GetSupplierRequestListData(ByVal Status As String, ByVal Form_ID As Integer, ByVal Transaction_ID As String, ByVal Row_Index As Integer, ByVal User_ID As String, ByVal supplierName As String, ByVal Property_Id As Integer, ByVal Company_Id As Integer) As Result
         Dim rst As New Result
         Dim ds As New DataSet
 
@@ -722,6 +722,8 @@ Public Class SupplierDataObject
             objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = Transaction_ID
             objCommand.Parameters.Add("@User_ID", SqlDbType.NVarChar).Value = User_ID
             objCommand.Parameters.Add("@Supplier_Name", SqlDbType.NVarChar).Value = supplierName
+            objCommand.Parameters.Add("@Property_Id", SqlDbType.Int).Value = Property_Id
+            objCommand.Parameters.Add("@Company_Id", SqlDbType.Int).Value = Company_Id
             rst = objDataBase.FillDataSet("SP_GET_SUPPLIER_PENDING_LIST", objCommand)
 
             Return rst
@@ -812,13 +814,14 @@ Public Class SupplierDataObject
         End Try
     End Function
 
-    Public Function GetApprovalSequenceAftertheApproval(ByVal Property_Id As Integer, ByVal User_Id As String, ByVal ApprovalSequence As Integer) As Result
+    Public Function GetApprovalSequenceAftertheApproval(ByVal Property_Id As Integer, ByVal User_Id As String, ByVal ApprovalSequence As Integer, ByVal Company_Id As Integer) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
             objCommand.Parameters.Add("@p_Property_Id", SqlDbType.Int).Value = Property_Id
             objCommand.Parameters.Add("@p_Approval_Sequence", SqlDbType.Int).Value = ApprovalSequence
             objCommand.Parameters.Add("@p_User_ID", SqlDbType.NVarChar).Value = User_Id
+            objCommand.Parameters.Add("@p_Company_Id", SqlDbType.Int).Value = Company_Id
             rst = objDataBase.FillDataSet("SP_GET_F_CODE_FOR_SUPPLIER_APPROVAL", objCommand)
 
             Return rst

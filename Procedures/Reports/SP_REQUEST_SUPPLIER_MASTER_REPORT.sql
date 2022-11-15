@@ -23,6 +23,8 @@ CREATE PROCEDURE [dbo].[SP_REQUEST_SUPPLIER_MASTER_REPORT]
 	@FromDate			DATETIME = NULL,
 	@ToDate				DATETIME = NULL,
 	@PendingAction		NVARCHAR(20)
+,	@Property_Id INT
+,	@Company_Id	 INT
 
 AS
 BEGIN
@@ -78,6 +80,7 @@ BEGIN
 									CASE WHEN SSM.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS Is_last_Approval,
 
 									CASE WHEN SSM.IsActive =  1 THEN 'Active' Else 'Cancelled' End as [IsActive]
+									,SBM.Branch_Name 
 
 									FROM Supplier_Request_Master SSM
 
@@ -98,6 +101,8 @@ BEGIN
 									INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST PSAM				ON PSAM.Supplier_Request_Master_ID = SSM.Supplier_Request_Master_ID AND Form_ID = 25													
 
 									INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
+
+									LEFT OUTER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = SSM.Property_ID
 
 									WHERE 1=1
 
@@ -124,6 +129,9 @@ BEGIN
 									AND (CONVERT(DATE,SSM.Make_Date) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate))
 									
 									AND (PSAM.Reason_ID = @PendingAction OR @PendingAction = '-1')
+
+									AND (SSM.Property_ID = @Property_Id OR @Property_Id = -1)	
+									AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)
 
 									AND PSAM.System_Activity_ID = (
 																			SELECT MAX(System_Activity_ID) 

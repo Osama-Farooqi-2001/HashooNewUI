@@ -289,9 +289,17 @@ alter table [Supplier_Request_Master]
 add Company_ID int
 
 
+
+update setup_supplier_master set Property_ID=1,Company_ID=1
+update Supplier_Request_Master set Property_ID=1,Company_ID=1
+
 insert into SETUP_ACTIVITY_TYPE(ActivityType_Name,Created_By,Created_Date,Is_Active)
 values('Save As Draft','HA',getdate(),1)
 
+alter table [SUP_SUPPLIER_APPROVALWORKFLOW]
+add Company_ID int
+
+update  SUP_SUPPLIER_APPROVALWORKFLOW set Company_ID=1
 ----19-09-22
 
 --update BLANKET_PURCHASE_ORDER_PAYMENT_TERMS set Payment_Code='ADV',Payment_Terms='ADV IN PO' where Payment_Code='PIA'
