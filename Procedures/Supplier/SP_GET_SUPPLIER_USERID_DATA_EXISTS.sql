@@ -28,7 +28,7 @@ CREATE PROCEDURE [dbo].[SP_GET_SUPPLIER_USERID_DATA_EXISTS]
 AS	
  BEGIN
 		select  SSM.Supplier_ID,SSM.Supplier_Name
-		 from Setup_Supplier_Master SSM 
+		 from Supplier_Request_Master SSM 
 		  WHere 1=1
 		   
 		   AND lower(User_ID) =  lower(@p_SupplierUserId)  

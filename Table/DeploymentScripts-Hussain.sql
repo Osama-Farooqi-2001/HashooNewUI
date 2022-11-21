@@ -300,6 +300,63 @@ alter table [SUP_SUPPLIER_APPROVALWORKFLOW]
 add Company_ID int
 
 update  SUP_SUPPLIER_APPROVALWORKFLOW set Company_ID=1
+
+-- adding the new columns in the dependent tables (MC,PO,PRecp etc)
+--PO
+alter table [PURCHASE_ORDER_SUPPLIER_DETAILS]
+add SupplierOverGroupID int
+alter table [PURCHASE_ORDER_SUPPLIER_DETAILS]
+add NTN_Status int
+alter table [PURCHASE_ORDER_SUPPLIER_DETAILS]
+add STN_Status int
+alter table [PURCHASE_ORDER_SUPPLIER_DETAILS]
+add Property_ID int
+alter table [PURCHASE_ORDER_SUPPLIER_DETAILS]
+add Company_ID int
+-- IM (Purchase Return)
+alter table [ISSUE_MASTER_SUPPLIER_DETAILS]
+add SupplierOverGroupID int
+alter table [ISSUE_MASTER_SUPPLIER_DETAILS]
+add NTN_Status int
+alter table [ISSUE_MASTER_SUPPLIER_DETAILS]
+add STN_Status int
+alter table [ISSUE_MASTER_SUPPLIER_DETAILS]
+add Property_ID int
+alter table [ISSUE_MASTER_SUPPLIER_DETAILS]
+add Company_ID int
+--MC
+alter table [BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS]
+add SupplierOverGroupID int
+alter table [BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS]
+add NTN_Status int
+alter table [BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS]
+add STN_Status int
+alter table [BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS]
+add Property_ID int
+alter table [BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS]
+add Company_ID int
+--RM
+alter table [RECEIPT_MASTER_SUPPLIER_DETAILS]
+add SupplierOverGroupID int
+alter table [RECEIPT_MASTER_SUPPLIER_DETAILS]
+add NTN_Status int
+alter table [RECEIPT_MASTER_SUPPLIER_DETAILS]
+add STN_Status int
+alter table [RECEIPT_MASTER_SUPPLIER_DETAILS]
+add Property_ID int
+alter table [RECEIPT_MASTER_SUPPLIER_DETAILS]
+add Company_ID int
+--Payment Advice
+alter table [SALES_TAX_INVOICE_SUPPLIER_DETAILS]
+add SupplierOverGroupID int
+alter table [SALES_TAX_INVOICE_SUPPLIER_DETAILS]
+add NTN_Status int
+alter table [SALES_TAX_INVOICE_SUPPLIER_DETAILS]
+add STN_Status int
+alter table [SALES_TAX_INVOICE_SUPPLIER_DETAILS]
+add Property_ID int
+alter table [SALES_TAX_INVOICE_SUPPLIER_DETAILS]
+add Company_ID int
 ----19-09-22
 
 --update BLANKET_PURCHASE_ORDER_PAYMENT_TERMS set Payment_Code='ADV',Payment_Terms='ADV IN PO' where Payment_Code='PIA'

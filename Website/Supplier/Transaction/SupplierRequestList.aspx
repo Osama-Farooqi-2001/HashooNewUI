@@ -36,17 +36,17 @@
                             </asp:DropDownList>
                         </td>
                         <td class="tdRight">
-                            <asp:Label ID="lblSupplierName" runat="server" Text="Supplier Name"></asp:Label>
-                        </td>
-                        <td class="tdLeft">
-                            <asp:TextBox ID="txtSupplierName" runat="server">
-                            </asp:TextBox>
-                        </td>
-                        <td class="tdRight">
                             <asp:Label ID="lblSupplierListID" runat="server" Text="Supplier ID"></asp:Label>
                         </td>
                         <td class="tdLeft">
                             <asp:TextBox ID="txtSupplierID" runat="server">
+                            </asp:TextBox>
+                        </td>
+                        <td class="tdRight">
+                            <asp:Label ID="lblSupplierName" runat="server" Text="Supplier Name"></asp:Label>
+                        </td>
+                        <td class="tdLeft">
+                            <asp:TextBox ID="txtSupplierName" runat="server">
                             </asp:TextBox>
                         </td>
                     </tr>
@@ -105,7 +105,7 @@
                         
                         <asp:BoundField DataField="Pending Action" HeaderText="Pending Action" />
              
-                        <asp:BoundField DataField="Status" HeaderText="Status" />
+                        <asp:BoundField DataField="Status" HeaderText="Active" />
                     </Columns>
                 </asp:GridView>
             </div>

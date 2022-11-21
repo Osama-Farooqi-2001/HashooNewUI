@@ -408,7 +408,7 @@
                                         ErrorMessage="Contact Person 1  is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>
                                       <asp:FilteredTextBoxExtender ID="ftbeContactPerson" runat="server" TargetControlID="txtContactPerson1"
-                                        FilterType="LowercaseLetters, UppercaseLetters">  </asp:FilteredTextBoxExtender>
+                                        FilterType="LowercaseLetters, UppercaseLetters,Custom" ValidChars=" ">  </asp:FilteredTextBoxExtender>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -461,7 +461,7 @@
                                 <ContentTemplate>
                                     <asp:TextBox ID="txtContactPerson2" runat="server" MaxLength="50"></asp:TextBox>
                                       <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtenderContactPerson2" runat="server" TargetControlID="txtContactPerson2"
-                                        FilterType="LowercaseLetters, UppercaseLetters">  </asp:FilteredTextBoxExtender>
+                                        FilterType="LowercaseLetters, UppercaseLetters,Custom" ValidChars=" ">  </asp:FilteredTextBoxExtender>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -476,7 +476,7 @@
                                         ErrorMessage="Designation is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>
                                     <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtenderDesignation" runat="server" TargetControlID="txtDesignation"
-                                        FilterType="LowercaseLetters, UppercaseLetters">  </asp:FilteredTextBoxExtender>
+                                        FilterType="LowercaseLetters, UppercaseLetters,Custom" ValidChars=" ">  </asp:FilteredTextBoxExtender>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -759,6 +759,15 @@
                             </asp:UpdatePanel>
                             <b>Please use ';' (semicolon) to separate <br> multiple addresses.</b>
                         </td>
+                        <td class="tdRight">Active
+                        </td>
+                        <td class="tdLeft" colspan="3">
+                            <asp:UpdatePanel ID="UpdatePanel67" runat="server">
+                                <ContentTemplate>
+                                    <asp:CheckBox ID="chkIsActive" runat="server" CssClass="checkbox" Enabled="False" Checked="true" />
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                        </td>
                     </tr>
                     <tr>
                         <td>
@@ -926,18 +935,6 @@
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
-
-                        <td class="tdRight">Active
-                        </td>
-                        <td class="tdLeft" colspan="3">
-                            <asp:UpdatePanel ID="UpdatePanel67" runat="server">
-                                <ContentTemplate>
-                                    <asp:CheckBox ID="chkIsActive" runat="server" CssClass="checkbox" Enabled="False" Checked="true" />
-                                </ContentTemplate>
-                            </asp:UpdatePanel>
-                        </td>
-                    </tr>
-                    <tr>
                         <td class="tdRight">Registration Status 
                         </td>
                         <td class="tdLeft">
@@ -948,6 +945,9 @@
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
+
+                    </tr>
+                    <tr>
 
                         <td class="tdRight">Company Type 
                         </td>
@@ -960,10 +960,6 @@
                             </asp:UpdatePanel>
 
                         </td>
-
-                    </tr>
-
-                    <tr>
 
                         <td class="tdRight">Credit Term (Days)
                         </td>

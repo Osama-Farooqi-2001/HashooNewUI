@@ -85,7 +85,9 @@ AND BPO_ID = @BPO_ID
 
 		FROM [BLANKET_PURCHASE_ORDER_MASTER] BPO
 		
-		INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
+		--INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
+
+		INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = BPO.Supplier_ID
 
 		INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = BPO.Branch_ID
 

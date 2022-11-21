@@ -28,7 +28,7 @@ CREATE PROCEDURE [dbo].[SP_GET_SUPPLIER_DATA_EXISTS]
 AS	
  BEGIN
 		select  SSM.Supplier_ID,SSM.Supplier_Name
-		 from Setup_Supplier_Master SSM 
+		 from Supplier_Request_Master SSM 
 		 LEFT OUTER JOIN Setup_City_Master SCM ON SSM.City_ID=SCM.City_ID 
 		 LEFT OUTER JOIN SETUP_TAX_REGISTRATION_STATUS STRS ON STRS.Registration_Status_ID = SSM.Registration_Status_ID 
 		 LEFT OUTER JOIN SETUP_TAX_VENDOR_CATEGORY STVC ON STVC.Vendor_Category_ID =SSM.Vendor_Category_ID 

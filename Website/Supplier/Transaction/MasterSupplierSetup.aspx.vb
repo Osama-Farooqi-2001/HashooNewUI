@@ -72,11 +72,13 @@ Partial Class MasterSupplierSetup
                 EmailFormating.SendSupplierEmailWithAttachment(objProfile.Email, Subject, statements, 14)
             Catch ex As Exception
                 Me.lblError.Text = " error while sending an email : " & ex.Message
+                showHideAllButtons(True)
                 Exit Sub
             End Try
 
         Catch ex As Exception
             Me.lblError.Text = " error while making email construction  : " & ex.Message
+            showHideAllButtons(True)
             Exit Sub
         End Try
     End Sub
@@ -498,6 +500,8 @@ Partial Class MasterSupplierSetup
 
             If Not txtNTRNo.Text = String.Empty Then
                 txtNTRNo.Enabled = False
+                txtNTRNo1.Enabled = False
+                txtNTRNo2.Enabled = False
             End If
 
             If Not User_IDTextBox.Text = String.Empty Then
@@ -514,6 +518,7 @@ Partial Class MasterSupplierSetup
 
             Me.lblError.Visible = True
             Me.lblError.Text = "The record couldn't be fetched."
+            showHideAllButtons(True)
             Exit Sub
 
         End If
@@ -550,6 +555,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
 
@@ -799,6 +805,7 @@ Partial Class MasterSupplierSetup
 
                 Me.lblError.Visible = True
                 Me.lblError.Text = "Email Address is not exist."
+                showHideAllButtons(True)
                 Exit Sub
 
             ElseIf (LastApproval = False) Then
@@ -811,6 +818,7 @@ Partial Class MasterSupplierSetup
                 If rst.ResultSet.Tables(1).Rows.Count = 0 Then
                     Me.lblError.Visible = True
                     Me.lblError.Text = "Email Address is not exist."
+                    showHideAllButtons(True)
                     Exit Sub
                 End If
 
@@ -835,6 +843,7 @@ Partial Class MasterSupplierSetup
         Catch ex As Exception
 
             Me.lblError.Text = "SMTP problem , email is not sent!"
+            showHideAllButtons(True)
         End Try
 
     End Sub
@@ -1122,6 +1131,7 @@ Partial Class MasterSupplierSetup
                 Return True
             Else
                 lblError.Text = "Supplier logo image size exceeds the limit of 2MB!"
+                showHideAllButtons(True)
                 Return False
             End If
         End If
@@ -1152,11 +1162,13 @@ Partial Class MasterSupplierSetup
                 ElseIf (filename = "default.png") Then
                     lblError.Visible = True
                     lblError.Text = "Default name is reserved for system use kindly rename the filename and try again."
+                    showHideAllButtons(True)
                     Return False
                 End If
 
             Else
                 lblError.Text = "Supplier logo image size exceeds the limit of 2MB!"
+                showHideAllButtons(True)
             End If
         Else
             Dim parts As String() = OldImagePath.Split(New Char() {"/"c})
@@ -1174,6 +1186,7 @@ Partial Class MasterSupplierSetup
             ddlCity.Items.Insert(0, New ListItem("-- Select --", "-1"))
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
 
@@ -1186,6 +1199,7 @@ Partial Class MasterSupplierSetup
             ddlBranchCity.Items.Insert(0, New ListItem("-- Select --", "-1"))
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
 
@@ -1199,6 +1213,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Public Sub fillddlCompany(Mode As Integer, Users As String)
@@ -1214,6 +1229,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Public Sub filldllCreditterm()
@@ -1229,6 +1245,7 @@ Partial Class MasterSupplierSetup
             CredittermList.Items.Insert(0, New ListItem("-- Select --", "-1"))
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Public Sub filldllBusinessNature()
@@ -1251,6 +1268,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Public Function GetDate(ByVal strDate As String) As String
@@ -1329,6 +1347,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
 
     End Sub
@@ -1426,6 +1445,7 @@ Partial Class MasterSupplierSetup
                 End If
             Else
                 lblError.Text = rst.Message
+                showHideAllButtons(True)
             End If
         End If
     End Sub
@@ -1451,6 +1471,7 @@ Partial Class MasterSupplierSetup
                 ViewState("DISTRIB") = rst.ResultSet.Tables(2).Rows(0)(0)
             Else
                 lblError.Text = rst.Message
+                showHideAllButtons(True)
             End If
         End If
     End Sub
@@ -1747,10 +1768,14 @@ Partial Class MasterSupplierSetup
                                     User_IDTextBox.Enabled = False
                                     txtSupplierName.Enabled = False
                                     txtNTRNo.Enabled = False
+                                    txtNTRNo1.Enabled = False
+                                    txtNTRNo2.Enabled = False
                                     txtCNICNo.Enabled = False
 
                                     btnReset.Visible = True
                                     btnRevision.Visible = True
+
+                                    updpnl_Signatories.Visible = False 'in case of revision do not show approval details
 
                                     ' code to show Active button
                                     ''btnDisable.Visible = True ''this functionality is not needed yet so commented by HA : 28-10-22
@@ -1839,6 +1864,8 @@ Partial Class MasterSupplierSetup
                                     User_IDTextBox.Enabled = False
                                     txtSupplierName.Enabled = False
                                     txtNTRNo.Enabled = False
+                                    txtNTRNo1.Enabled = False
+                                    txtNTRNo2.Enabled = False
                                     txtCNICNo.Enabled = False
 
                                     btnReset.Visible = False
@@ -1938,6 +1965,8 @@ Partial Class MasterSupplierSetup
                                     User_IDTextBox.Enabled = False
                                     txtSupplierName.Enabled = False
                                     txtNTRNo.Enabled = False
+                                    txtNTRNo1.Enabled = False
+                                    txtNTRNo2.Enabled = False
                                     txtCNICNo.Enabled = False
 
                                     btnReset.Visible = False
@@ -1972,6 +2001,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Protected Sub hlAttachmentView_Click(sender As Object, e As EventArgs)
@@ -2053,10 +2083,12 @@ Partial Class MasterSupplierSetup
                         Me.lblError.Text = String.Empty
                     Else
                         Me.lblError.Text = "File size must be equals or less than 15MB"
+                        showHideAllButtons(True)
                         Exit Sub
                     End If
                 Else
                     lblError.Text = "Please select a file to upload."
+                    showHideAllButtons(True)
                     '' Response.Write("<Script Language=JavaScript>alert('Please select a file to upload!')</Script>")
                     Exit Sub
                 End If
@@ -2098,6 +2130,7 @@ Partial Class MasterSupplierSetup
 
         Dim _RetVal As Result
         Try
+            showHideAllButtons(False)
             If Request.QueryString("OperationMode") = "Add" Then
 
                 Page.Validate()
@@ -2107,17 +2140,20 @@ Partial Class MasterSupplierSetup
                     If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                         lblError.Text = "Please add a attachment to continue."
                         'btnSaveasDraft.Visible = False 'causing issue commented by HA reported by haris 8-11-22
+                        showHideAllButtons(True)
                         Return
                     End If
 
                     If (getSupplier(Me.txtSupplierName.Text) = False) Then
                         lblError.Text = "Supplier already exists."
+                        showHideAllButtons(True)
                         Exit Sub
                     End If
 
                     If (Me.User_IDTextBox.Text <> String.Empty) Then
                         If (getSupplierUserId(Me.User_IDTextBox.Text)) = False Then
                             lblError.Text = "User ID already exists."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
                     End If
@@ -2230,16 +2266,19 @@ Partial Class MasterSupplierSetup
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
                                 lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
                                 lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
                                 lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
                         End If
@@ -2268,6 +2307,7 @@ Partial Class MasterSupplierSetup
 
                             Else
                                 lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
@@ -2306,13 +2346,16 @@ Partial Class MasterSupplierSetup
                         DisplayApprovalButtons.Visible = False
 
                     End If
+                Else
+                    showHideAllButtons(True)
                 End If
             End If
+
 
             If Request.QueryString("OperationMode") = "Edit" Then
 
                 Page.Validate()
-                If Page.IsValid = True Or txtApprovals.Text = "Send Back To Initiator" Then 'hide validation in case of sent back
+                If Page.IsValid = True Or txtApprovals.Text = "Send Back To Initiator" Or txtApprovals.Text = "Disapprove" Then 'hide validation in case of sent back
 
                     Dim DualApprovalCheck As Result
                     DualApprovalCheck = _objData.DualApprovalCheck(txtTransactionID.Text, _objData.ApprovalSequence, lbl_Property_ID.Text, AppUtility.GetEmployeeID)
@@ -2327,6 +2370,7 @@ Partial Class MasterSupplierSetup
                     If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                         lblError.Text = "Please add a attachment to continue."
                         btnSaveasDraft.Visible = False
+                        showHideAllButtons(True)
                         Return
                     End If
 
@@ -2442,16 +2486,19 @@ Partial Class MasterSupplierSetup
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
                                 lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
                                 lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
                                 lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
                         End If
@@ -2478,6 +2525,7 @@ Partial Class MasterSupplierSetup
 
                             Else
                                 lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
@@ -2527,6 +2575,7 @@ Partial Class MasterSupplierSetup
                         Else
                             Me.lblError.Visible = True
                             Me.lblError.Text = Revision.Message
+                            showHideAllButtons(True)
                             Return
                         End If
 
@@ -2548,6 +2597,7 @@ Partial Class MasterSupplierSetup
 
                             Else
                                 lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
@@ -2597,6 +2647,7 @@ Partial Class MasterSupplierSetup
                         Else
                             Me.lblError.Visible = True
                             Me.lblError.Text = UpdateAsDraft.Message
+                            showHideAllButtons(True)
                             Return
                         End If
 
@@ -2618,6 +2669,7 @@ Partial Class MasterSupplierSetup
                             btnSentBack.Visible = True
                             btnSave.Visible = False
                             btnSaveasDraft.Visible = False
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
@@ -2685,11 +2737,14 @@ Partial Class MasterSupplierSetup
 
                     End If
 
+                Else
+                    showHideAllButtons(True)
                 End If
             End If
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         Finally
 
         End Try
@@ -2715,26 +2770,29 @@ Partial Class MasterSupplierSetup
     End Sub
     Protected Sub btnSaveasDraft_Click(sender As Object, e As EventArgs)
 
+        showHideAllButtons(False)
         If Request.QueryString("OperationMode") = "Add" Then
 
             Page.Validate()
-
             If Page.IsValid = True Then
 
                 If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                     lblError.Text = "Please add a attachment to continue."
                     btnSaveasDraft.Visible = False
+                    showHideAllButtons(True)
                     Return
                 End If
 
                 If (getSupplier(Me.txtSupplierName.Text) = False) Then
                     lblError.Text = "Supplier already exists."
+                    showHideAllButtons(True)
                     Exit Sub
                 End If
 
                 If (Me.User_IDTextBox.Text <> String.Empty) Then
                     If Not Membership.GetUser(Me.User_IDTextBox.Text) Is Nothing Then
                         lblError.Text = "User ID already exists."
+                        showHideAllButtons(True)
                         Exit Sub
                     End If
                 End If
@@ -2849,16 +2907,19 @@ Partial Class MasterSupplierSetup
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
                             lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
                             lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
                             lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
                     End If
@@ -2907,6 +2968,8 @@ Partial Class MasterSupplierSetup
                     DisplayApprovalButtons.Visible = False
 
                 End If
+            Else
+                showHideAllButtons(True)
             End If
         End If
 
@@ -2919,6 +2982,7 @@ Partial Class MasterSupplierSetup
                 If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                     lblError.Text = "Please add a attachment to continue."
                     btnSaveasDraft.Visible = False
+                    showHideAllButtons(True)
                     Return
                 End If
 
@@ -3034,16 +3098,19 @@ Partial Class MasterSupplierSetup
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
                             lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
                             lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
                             lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
                     End If
@@ -3100,9 +3167,12 @@ Partial Class MasterSupplierSetup
                     Else
                         Me.lblError.Visible = True
                         Me.lblError.Text = UpdateAsDraft.Message
+                        showHideAllButtons(True)
                         Return
                     End If
                 End If
+            Else
+                showHideAllButtons(True)
             End If
         End If
     End Sub
@@ -3118,6 +3188,7 @@ Partial Class MasterSupplierSetup
             Return False
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Function
 
@@ -3133,6 +3204,7 @@ Partial Class MasterSupplierSetup
             Return False
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Function
     Protected Sub btnReset_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnReset.Click
@@ -3175,6 +3247,7 @@ Partial Class MasterSupplierSetup
                 If lblDistributorID.Text <> String.Empty Then
                     If ViewState("DISTRIB").ToString().Contains(hdnDistributorSearch.Value) Then
                         lblError.Text = "Distributor already exists."
+                        showHideAllButtons(True)
                         Return
                     End If
                 End If
@@ -3584,11 +3657,13 @@ Partial Class MasterSupplierSetup
 
         Page.Validate()
 
+        showHideAllButtons(False)
         If Page.IsValid Then
 
             If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                 lblError.Text = "Please add a attachment to continue."
                 btnSaveasDraft.Visible = False
+                showHideAllButtons(True)
                 Return
             End If
 
@@ -3704,16 +3779,19 @@ Partial Class MasterSupplierSetup
 
                     If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
                         lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                        showHideAllButtons(True)
                         Exit Sub
                     End If
 
                     If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
                         lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                        showHideAllButtons(True)
                         Exit Sub
                     End If
 
                     If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
                         lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                        showHideAllButtons(True)
                         Exit Sub
                     End If
                 End If
@@ -3736,6 +3814,7 @@ Partial Class MasterSupplierSetup
 
                 Else
                     lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
+                    showHideAllButtons(True)
                     Exit Sub
                 End If
 
@@ -3787,9 +3866,12 @@ Partial Class MasterSupplierSetup
             Else
                 Me.lblError.Visible = True
                 Me.lblError.Text = Revision.Message
+                showHideAllButtons(True)
                 Return
             End If
 
+        Else
+            showHideAllButtons(True)
         End If
 
     End Sub
@@ -3885,6 +3967,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -3917,6 +4000,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -3969,6 +4053,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -4002,6 +4087,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -4055,6 +4141,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -4088,6 +4175,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -4140,6 +4228,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -4172,6 +4261,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -4224,6 +4314,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -4256,6 +4347,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -4308,6 +4400,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -4340,6 +4433,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -4675,6 +4769,9 @@ Partial Class MasterSupplierSetup
                 txtNTRNo1.Text = txtNTRNo.Text.Trim()
             End If
         End If
+    End Sub
+    Sub showHideAllButtons(ByVal status As Boolean)
+        UpdatePanel36.Visible = status
     End Sub
 #End Region
 End Class

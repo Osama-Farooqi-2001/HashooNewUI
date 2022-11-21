@@ -86,8 +86,8 @@ AND Form_Id = 390
 											 ,		AMRR.Reason_Name AS [Pending Action]
 													FROM BLANKET_PURCHASE_ORDER_MASTER BOM
 													INNER JOIN BLANKET_PURCHASE_ORDER_ITEM_DETAIL BOD						ON BOD.BPO_ID = BOM.BPO_ID
-													INNER JOIN setup_supplier_master SSM									ON SSM.Supplier_ID = BOM.Supplier_ID
-													--INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM					ON SSM.Supplier_ID = BOM.Supplier_ID
+													--INNER JOIN setup_supplier_master SSM									ON SSM.Supplier_ID = BOM.Supplier_ID
+													INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM					ON SSM.Supplier_ID = BOM.Supplier_ID
 													INNER JOIN SETUP_BRANCH_MASTER SBM										ON SBM.Branch_ID = BOM.Branch_ID
 													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM							ON BOM.Created_By = SEPM.User_ID													
 													INNER JOIN SETUP_CATEGORY_MASTER SCM									ON SCM.Category_ID = BOM.OverGroup_Category_ID
