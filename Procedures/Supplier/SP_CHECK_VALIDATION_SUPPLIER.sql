@@ -33,7 +33,8 @@ CREATE PROCEDURE [dbo].[SP_CHECK_VALIDATION_SUPPLIER]
 	@p_NTR_No					NVARCHAR(50)
 ,	@p_CNIC_No					NVARCHAR(50)
 ,	@p_Operation_Mode			NVARCHAR(10)
-,	@p_Supplier_Id				INT
+,	@p_Supplier_Request_Master_ID				INT
+,	@p_Primary_Email			NVARCHAR(50)
 
 )
 AS
@@ -41,64 +42,76 @@ AS
 DECLARE 
 		@NTR_No			NVARCHAR(50)
 ,		@CNIC_No		NVARCHAR(50)
+,		@Email  		NVARCHAR(50)
+,		@Result  		INT
+,		@Supplier  		NVARCHAR(100)
+
+set @Result=0
 
 IF @p_Operation_Mode = 'Add'
 
 	BEGIN
 
-	SELECT @NTR_No = NTR_No FROM setup_supplier_master WHERE NTR_No = @p_NTR_No AND IsActive = 1
-	SELECT @CNIC_No = CNIC_No FROM setup_supplier_master WHERE CNIC_No = @p_CNIC_No AND IsActive = 1
+	SELECT @NTR_No = count(NTR_No) FROM Supplier_Request_Master WHERE NTR_No = @p_NTR_No AND IsActive = 1
+	SELECT @CNIC_No = count(CNIC_No) FROM Supplier_Request_Master WHERE CNIC_No = @p_CNIC_No AND IsActive = 1
+	SELECT @Email = count(Email) FROM Supplier_Request_Master WHERE Email = @p_Primary_Email AND IsActive = 1
 
 
 	IF @NTR_No > 0
 	BEGIN
 
-		SELECT 1 AS Result
-		SELECT Supplier_Name FROM setup_supplier_master WHERE NTR_No = @NTR_No
+		set @Result=1
+		set @Supplier=(select top 1 Supplier_Name FROM Supplier_Request_Master WHERE NTR_No = @p_NTR_No AND IsActive = 1)
 
 	END
-	ELSE 
+
+
+	IF @CNIC_No > 0 and @Result=0
 	BEGIN
-		SELECT 0 AS Result
+		set @Result=2
+		set @Supplier=(SELECT top 1 Supplier_Name FROM Supplier_Request_Master WHERE CNIC_No = @p_CNIC_No AND IsActive = 1)
 	END
 
-	IF @CNIC_No > 0
+
+	IF @Email > 0 and @Result=0
 	BEGIN
-		SELECT 2 AS Result
-		SELECT Supplier_Name FROM setup_supplier_master WHERE CNIC_No = @CNIC_No
+		set @Result=3
+		set @Supplier=(SELECT top 1 Supplier_Name FROM Supplier_Request_Master WHERE Email = @p_Primary_Email AND IsActive = 1)
 	END
-	ELSE 
-	BEGIN
-		SELECT 0 AS Result
-	END
+
 
 END
 
 IF @p_Operation_Mode = 'Edit'
 BEGIN
 
-	SELECT @NTR_No = NTR_No FROM setup_supplier_master WHERE NTR_No = @p_NTR_No AND IsActive = 1 AND Supplier_ID <> @p_Supplier_Id
-	SELECT @CNIC_No = CNIC_No FROM setup_supplier_master WHERE CNIC_No = @p_CNIC_No AND IsActive = 1 AND Supplier_ID <> @p_Supplier_Id
+	SELECT @NTR_No = count(NTR_No) FROM Supplier_Request_Master WHERE NTR_No = @p_NTR_No AND IsActive = 1 AND Supplier_Request_Master_ID <> @p_Supplier_Request_Master_ID
+	SELECT @CNIC_No = count(CNIC_No) FROM Supplier_Request_Master WHERE CNIC_No = @p_CNIC_No AND IsActive = 1 AND Supplier_Request_Master_ID <> @p_Supplier_Request_Master_ID
+	SELECT @Email = count(Email) FROM Supplier_Request_Master WHERE Email = @p_Primary_Email AND IsActive = 1 AND Supplier_Request_Master_ID <> @p_Supplier_Request_Master_ID
 
 	IF @NTR_No > 0
 	BEGIN
 
-		SELECT 1 AS Result
-		SELECT Supplier_Name FROM setup_supplier_master WHERE NTR_No = @NTR_No
+		set @Result=1
+		set @Supplier=(SELECT top 1 Supplier_Name FROM Supplier_Request_Master WHERE NTR_No = @p_NTR_No AND IsActive = 1 AND Supplier_Request_Master_ID <> @p_Supplier_Request_Master_ID)
 
 	END
-	ELSE 
+
+
+	IF @CNIC_No > 0 and @Result=0
 	BEGIN
-		SELECT 0 AS Result
+		set @Result=2
+		set @Supplier=(SELECT top 1 Supplier_Name FROM Supplier_Request_Master WHERE CNIC_No = @p_CNIC_No AND IsActive = 1 AND Supplier_Request_Master_ID <> @p_Supplier_Request_Master_ID)
 	END
 
-	IF @CNIC_No > 0
+
+	IF @Email > 0 and @Result=0
 	BEGIN
-		SELECT 2 AS Result
-		SELECT Supplier_Name FROM setup_supplier_master WHERE CNIC_No = @CNIC_No
+		set @Result=3
+		set @Supplier=(SELECT top 1 Supplier_Name FROM Supplier_Request_Master WHERE Email = @p_Primary_Email AND IsActive = 1 AND Supplier_Request_Master_ID <> @p_Supplier_Request_Master_ID)
 	END
-	ELSE 
-	BEGIN
-		SELECT 0 AS Result
-	END
+
 END
+
+select @Result as Result
+select @Supplier as Supplier_Name

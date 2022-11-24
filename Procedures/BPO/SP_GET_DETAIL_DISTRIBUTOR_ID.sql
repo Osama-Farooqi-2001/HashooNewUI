@@ -54,16 +54,16 @@ AS
 			BEGIN
 					 
 						SELECT					  
-						Distributor_ID				= SDM.Supplier_ID				
+						Distributor_ID				= SDM.Supplier_Request_Master_ID				
 					,	Distributor_Name			= SDM.Supplier_Name
 					,	Phone						= SDM.Mobile_No
 					,	Contact_Person				= SDM.Contact_Person
 					,	[Address]					= SDM.Address1
 					,	[Is_Active]					= 1
-				  FROM setup_supplier_master SDM
+				  FROM Supplier_Request_Master SDM
 				  WHERE 1=1
 				  AND SDM.IsActive = 1
-				  AND SDM.Supplier_ID IN (SELECT DISTINCT iDistributorID FROM @DistributorIDs)
+				  AND SDM.Supplier_Request_Master_ID IN (SELECT DISTINCT iDistributorID FROM @DistributorIDs)
 				  ORDER BY SDM.Supplier_Name
 
               END

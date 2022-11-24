@@ -29,7 +29,7 @@ CREATE PROCEDURE [dbo].[SP_GET_CHECK_USER_IN_SUPPLIER_WORK_FLOW_SETUP]
 		@p_Branch_ID             INT
 	 ,	@p_Employee_ID           INT
 	 ,	@p_Prepared_By_ID        NVARCHAR(MAX)
-	 ,	@p_Supplier_ID           INT
+	 ,	@p_Supplier_Request_Master_ID           INT
 
 AS
 BEGIN
@@ -46,10 +46,10 @@ DECLARE @Count int,@Count2 int
 			
 			
 			IF EXISTS(SELECT *
-						FROM setup_supplier_master
+						FROM Supplier_Request_Master
 						Where 1=1
 						and Make_ID = @p_Prepared_By_ID	
-						AND Supplier_ID = @p_Supplier_ID
+						AND Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 						AND Approved1_By IS NULL		   
 						AND Approved1_Date  IS NULL  )
                    BEGIN

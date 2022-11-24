@@ -83,6 +83,14 @@ Public Class SupplierDataObject
             objCommand.Parameters.Add("@p_IBAN", SqlDbType.NVarChar).Value = data(47)
             objCommand.Parameters.Add("@p_IsDraftMode", SqlDbType.Bit).Value = data(48)
 
+            objCommand.Parameters.Add("@p_SupplierOverGroupID", SqlDbType.Int).Value = data(49)
+
+            objCommand.Parameters.Add("@p_NTN_Status", SqlDbType.Int).Value = data(50)
+            objCommand.Parameters.Add("@p_STN_Status", SqlDbType.Int).Value = data(51)
+
+            objCommand.Parameters.Add("@p_Property_ID", SqlDbType.Int).Value = data(52)
+            objCommand.Parameters.Add("@p_Company_ID", SqlDbType.Int).Value = data(53)
+
             objCommand.Parameters.Add("@Supplier_Delivery_Locations", SqlDbType.Structured).Value = dtDeliveryLocation
             objCommand.Parameters.Add("@Distrubutor", SqlDbType.Structured).Value = dtDistributor
             objCommand.Parameters.Add("@Attachment", SqlDbType.Structured).Value = dtAttachment
@@ -315,6 +323,15 @@ Public Class SupplierDataObject
             objCommand.Parameters.Add("@p_TransactionID", SqlDbType.NVarChar).Value = data(48)
             objCommand.Parameters.Add("@p_SupplierID", SqlDbType.Int).Value = data(49)
 
+            objCommand.Parameters.Add("@p_SupplierOverGroupID", SqlDbType.Int).Value = data(50)
+            objCommand.Parameters.Add("@p_Supplier_Request_Master_ID", SqlDbType.Int).Value = data(51)
+
+            objCommand.Parameters.Add("@p_NTN_Status", SqlDbType.Int).Value = data(52)
+            objCommand.Parameters.Add("@p_STN_Status", SqlDbType.Int).Value = data(53)
+
+            objCommand.Parameters.Add("@p_Property_ID", SqlDbType.Int).Value = data(54)
+            objCommand.Parameters.Add("@p_Company_ID", SqlDbType.Int).Value = data(55)
+
             objCommand.Parameters.Add("@Supplier_Delivery_Locations", SqlDbType.Structured).Value = dtDeliveryLocation
             objCommand.Parameters.Add("@Distrubutor", SqlDbType.Structured).Value = dtDistributor
             objCommand.Parameters.Add("@Attachment", SqlDbType.Structured).Value = dtAttachment
@@ -400,7 +417,16 @@ Public Class SupplierDataObject
 
             objCommand.Parameters.Add("@p_TransactionID", SqlDbType.NVarChar).Value = data(48)
             objCommand.Parameters.Add("@p_SupplierID", SqlDbType.Int).Value = data(49)
-            objCommand.Parameters.Add("@p_IsDraftMode", SqlDbType.Bit).Value = data(49)
+            objCommand.Parameters.Add("@p_IsDraftMode", SqlDbType.Bit).Value = data(50)
+
+            objCommand.Parameters.Add("@p_SupplierOverGroupID", SqlDbType.Int).Value = data(51)
+            objCommand.Parameters.Add("@p_Supplier_Request_Master_ID", SqlDbType.Int).Value = data(52)
+
+            objCommand.Parameters.Add("@p_NTN_Status", SqlDbType.Int).Value = data(53)
+            objCommand.Parameters.Add("@p_STN_Status", SqlDbType.Int).Value = data(54)
+
+            objCommand.Parameters.Add("@p_Property_ID", SqlDbType.Int).Value = data(55)
+            objCommand.Parameters.Add("@p_Company_ID", SqlDbType.Int).Value = data(56)
 
             objCommand.Parameters.Add("@Supplier_Delivery_Locations", SqlDbType.Structured).Value = dtDeliveryLocation
             objCommand.Parameters.Add("@Distrubutor", SqlDbType.Structured).Value = dtDistributor
@@ -447,7 +473,7 @@ Public Class SupplierDataObject
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
-            objCommand.Parameters.Add("@Supplier_ID", SqlDbType.Int).Value = SupplierID
+            objCommand.Parameters.Add("@Supplier_Request_Master_ID", SqlDbType.Int).Value = SupplierID
             rst = objDataBase.FillDataSet("SP_SUPPLIER_GET_DATA_ONLOAD", objCommand, False)
             Return rst
 
@@ -478,7 +504,7 @@ Public Class SupplierDataObject
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
-            objCommand.Parameters.Add(New SqlParameter("@p_SupplierID", SupplierID))
+            objCommand.Parameters.Add(New SqlParameter("@p_Supplier_Request_Master_ID", SupplierID))
             objCommand.Parameters.Add(New SqlParameter("@User_ID", User_To))
             objCommand.Parameters.Add(New SqlParameter("@Sent_To", sentTo))
             objCommand.Parameters.Add(New SqlParameter("@Sent_Comments", sentComments))
@@ -589,7 +615,7 @@ Public Class SupplierDataObject
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
-            objCommand.Parameters.Add("@SupplierID", SqlDbType.BigInt).Value = SupplierID
+            objCommand.Parameters.Add("@Supplier_Request_Master_ID", SqlDbType.BigInt).Value = SupplierID
             rst = objDataBase.FillDataSet("SP_GET_SUPPLIER_DETAILS_DATA", objCommand, False)
             Return rst
 
@@ -604,7 +630,7 @@ Public Class SupplierDataObject
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
-            objCommand.Parameters.Add("@Supplier_ID", SqlDbType.BigInt).Value = Distributor_ID
+            objCommand.Parameters.Add("@Supplier_Request_Master_ID", SqlDbType.BigInt).Value = Distributor_ID
             rst = objDataBase.FillDataSet("SP_GET_DISTRIBUTOR_DETAILS_DATA", objCommand, False)
             Return rst
 
@@ -684,7 +710,7 @@ Public Class SupplierDataObject
 
     End Function
 
-    Public Function GetSupplierRequestListData(ByVal Status As String, ByVal Form_ID As Integer, ByVal Transaction_ID As String, ByVal Row_Index As Integer, ByVal User_ID As String) As Result
+    Public Function GetSupplierRequestListData(ByVal Status As String, ByVal Form_ID As Integer, ByVal Transaction_ID As String, ByVal Row_Index As Integer, ByVal User_ID As String, ByVal supplierName As String, ByVal Property_Id As Integer, ByVal Company_Id As Integer) As Result
         Dim rst As New Result
         Dim ds As New DataSet
 
@@ -695,6 +721,9 @@ Public Class SupplierDataObject
             objCommand.Parameters.Add("@Row_Index", SqlDbType.Int).Value = Row_Index
             objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = Transaction_ID
             objCommand.Parameters.Add("@User_ID", SqlDbType.NVarChar).Value = User_ID
+            objCommand.Parameters.Add("@Supplier_Name", SqlDbType.NVarChar).Value = supplierName
+            objCommand.Parameters.Add("@Property_Id", SqlDbType.Int).Value = Property_Id
+            objCommand.Parameters.Add("@Company_Id", SqlDbType.Int).Value = Company_Id
             rst = objDataBase.FillDataSet("SP_GET_SUPPLIER_PENDING_LIST", objCommand)
 
             Return rst
@@ -712,7 +741,7 @@ Public Class SupplierDataObject
             objCommand.Parameters.Add("@p_Branch_ID", SqlDbType.Int).Value = Branch_ID
             objCommand.Parameters.Add("@p_Employee_ID", SqlDbType.Int).Value = Employee_ID
             objCommand.Parameters.Add("@p_Prepared_By_ID", SqlDbType.NVarChar).Value = Prepared_By_ID
-            objCommand.Parameters.Add("@p_Supplier_ID", SqlDbType.Int).Value = Supplier_ID
+            objCommand.Parameters.Add("@p_Supplier_Request_Master_ID", SqlDbType.Int).Value = Supplier_ID
             rst = objDataBase.FillDataSet("SP_GET_CHECK_USER_IN_SUPPLIER_WORK_FLOW_SETUP", objCommand)
 
             Return rst
@@ -744,14 +773,15 @@ Public Class SupplierDataObject
 
     End Function
 
-    Public Function CheckValidations(ByVal NTRNo As String, ByVal CNIC As String, ByVal OperationMode As String, ByVal Supplier_Id As Integer) As Result
+    Public Function CheckValidations(ByVal NTRNo As String, ByVal CNIC As String, ByVal OperationMode As String, ByVal Supplier_Request_Master_ID As Integer, ByVal Email As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
             objCommand.Parameters.Add("@p_NTR_No", SqlDbType.NVarChar).Value = NTRNo
             objCommand.Parameters.Add("@p_CNIC_No", SqlDbType.NVarChar).Value = CNIC
             objCommand.Parameters.Add("@p_Operation_Mode", SqlDbType.NVarChar).Value = OperationMode
-            objCommand.Parameters.Add("@p_Supplier_Id", SqlDbType.Int).Value = Supplier_Id
+            objCommand.Parameters.Add("@p_Supplier_Request_Master_ID", SqlDbType.Int).Value = Supplier_Request_Master_ID
+            objCommand.Parameters.Add("@p_Primary_Email", SqlDbType.NVarChar).Value = Email
             rst = objDataBase.FillDataSet("SP_CHECK_VALIDATION_SUPPLIER", objCommand)
 
             Return rst
@@ -784,13 +814,14 @@ Public Class SupplierDataObject
         End Try
     End Function
 
-    Public Function GetApprovalSequenceAftertheApproval(ByVal Property_Id As Integer, ByVal User_Id As String, ByVal ApprovalSequence As Integer) As Result
+    Public Function GetApprovalSequenceAftertheApproval(ByVal Property_Id As Integer, ByVal User_Id As String, ByVal ApprovalSequence As Integer, ByVal Company_Id As Integer) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
             objCommand.Parameters.Add("@p_Property_Id", SqlDbType.Int).Value = Property_Id
             objCommand.Parameters.Add("@p_Approval_Sequence", SqlDbType.Int).Value = ApprovalSequence
             objCommand.Parameters.Add("@p_User_ID", SqlDbType.NVarChar).Value = User_Id
+            objCommand.Parameters.Add("@p_Company_Id", SqlDbType.Int).Value = Company_Id
             rst = objDataBase.FillDataSet("SP_GET_F_CODE_FOR_SUPPLIER_APPROVAL", objCommand)
 
             Return rst
@@ -1016,6 +1047,25 @@ Public Class SupplierDataObject
 
         Catch ex As Exception
             ex.ToString()
+        End Try
+
+    End Function
+
+    Public Function ActiveDeactiveSupplier(ByVal Supplier_Id As Integer, ByVal Active As Boolean) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Supplier_Request_Master_ID", SqlDbType.Int).Value = Supplier_Id
+            objCommand.Parameters.Add("@Active", SqlDbType.Bit).Value = Active
+            rst = objDataBase.FillDataSet("SP_Active_Deactive_Supplier", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
         End Try
 
     End Function

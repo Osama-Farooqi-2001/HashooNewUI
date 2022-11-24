@@ -33,7 +33,7 @@ public partial class Supplier_SupplierCOA : System.Web.UI.Page
 
     private void LoadStartUpData()
     {
-        Result rst = SUBB.GetStartupData();
+        Result rst = SUBB.GetStartupData(Convert.ToInt32(AppUtility.GetEmployeeBranchID), Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if ((bool)rst.IsSuccessful == true)
         {
@@ -52,7 +52,7 @@ public partial class Supplier_SupplierCOA : System.Web.UI.Page
     private void fillGVList()
     {
         lblError.Text = String.Empty;
-        Result rst = SUBB.GetGridSupplierRootData(Convert.ToInt32(ddlSupplier.SelectedValue));
+        Result rst = SUBB.GetGridSupplierRootData(Convert.ToInt32(ddlSupplier.SelectedValue),Convert.ToInt32(AppUtility.GetEmployeeBranchID),Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if (rst.ResultSet.Tables[0].Rows.Count > 0)
         {

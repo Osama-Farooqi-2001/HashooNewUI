@@ -4368,7 +4368,7 @@ Partial Class PurchaseOrder
         End If
     End Function
     Protected Function Approval1_ddlIsApproved1_SelectedValue_3() As Boolean '' For First Approval Cancelled
-        Dim rst As Result
+        Dim rst, rstUnclosed As Result
         txtSendTo.Text = ddlPreparedBy.SelectedValue
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Initiator"
@@ -4377,6 +4377,7 @@ Partial Class PurchaseOrder
         EmailPendingAction = "PO Cancelled"
         ddlIsApproved1.SelectedValue = "0"
         rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        rstUnclosed = Me.POBO.UpdateUnClosedPR(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text
             sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)

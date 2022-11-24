@@ -18,14 +18,14 @@ namespace Procurement_Lib.BAL
 
         #region Methods
 
-        public Result GetStartupData()
+        public Result GetStartupData(int Property_Id, int Company_Id)
         {
-            return PRDAL.GetStartupData();
+            return PRDAL.GetStartupData(Property_Id, Company_Id);
         }
 
-        public Result GetGridSupplierRootData(int Supplier_ID)
+        public Result GetGridSupplierRootData(int Supplier_ID, int Property_Id, int Company_Id)
         {
-            return PRDAL.GetGridSupplierRootData(Supplier_ID);
+            return PRDAL.GetGridSupplierRootData(Supplier_ID, Property_Id, Company_Id);
         }
 
         public Result GetExistingCOACode(int Supplier_ID, string supplier_coa_code)

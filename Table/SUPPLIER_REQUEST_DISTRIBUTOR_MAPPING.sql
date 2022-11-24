@@ -1,0 +1,18 @@
+
+/****** Object:  Table [dbo].[SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING]    Script Date: 10/21/2022 11:47:45 AM       Made By : HA ******/
+
+CREATE TABLE [dbo].[SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING](
+	[Distributor_Mapping_ID] [int] IDENTITY(1,1) NOT NULL,
+	[Supplier_ID] [bigint] NOT NULL,
+	[Supplier_Request_Master_ID] [bigint] NOT NULL,
+	[Distributor_ID] [bigint] NOT NULL,
+	[Is_Active] [bit] NOT NULL,
+ CONSTRAINT [PK_SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING] PRIMARY KEY CLUSTERED 
+(
+	[Distributor_Mapping_ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+
+

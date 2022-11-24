@@ -34,6 +34,7 @@ CREATE PROCEDURE [dbo].[SP_SUPPLIER_INSERT_APPROVALWORKFLOW_DATA]
 ,	@Is_Active						BIT
 ,	@IsHoAuthority					BIT
 ,	@IsLastApproved					BIT
+,	@Company_ID						INT
 AS
 BEGIN
 DECLARE @tState VARCHAR(MAX)
@@ -55,7 +56,7 @@ BEGIN TRY
 	,	Created_Date
 	,	Created_By_Id
 	,	Is_Active
-
+	,	Company_ID
 	)
 	
 	VALUES
@@ -69,7 +70,7 @@ BEGIN TRY
 	,	GETDATE()
 	,	@Created_By
 	,	@Is_Active 
-
+	,	@Company_ID
 	)
 
 	SET @IDENTITY = SCOPE_IDENTITY();

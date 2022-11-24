@@ -10,10 +10,11 @@ using System.Web.UI.WebControls;
 using SecurityCS.BAL;
 using System.IO;
 
-public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.Page
+public partial class Supplier_Reports_MasterSupplierRequestReport : System.Web.UI.Page
 {
     #region Declaration
-    int FORMID = 276;
+    int FORMID = 403;
+    //private MasterSupplierRequestReportBO MSSR;
     private MasterSupplierSetupReportBO MSSR;
     private int pageSize = 30;
     #endregion
@@ -43,6 +44,12 @@ public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.
         ddlPendingAction.DataTextField = "Reason_Name";
         ddlPendingAction.DataBind();
         ddlPendingAction.Items.Insert(0, new ListItem("All", "-1"));
+
+        ddlProperty.DataSource = rst.ResultSet.Tables[3];
+        ddlProperty.DataValueField = "Branch_ID";
+        ddlProperty.DataTextField = "Branch_Name";
+        ddlProperty.DataBind();
+        ddlProperty.Items.Insert(0, new ListItem("All", "-1"));
     }
 
     private void fillGVList()
@@ -95,7 +102,7 @@ public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.
             eDate = string.Empty;
         }
 
-        Result rst = MSSR.GETMSSR_Report(Convert.ToInt32(ViewState["startRowIndex"].ToString()), pageSize, SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue);
+        Result rst = MSSR.GETMSSR_Request_Report(Convert.ToInt32(ViewState["startRowIndex"].ToString()), pageSize, SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if ((bool)rst.IsSuccessful)
         {
@@ -205,6 +212,7 @@ public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.
     protected void Page_Load(object sender, EventArgs e)
     {
         pageSize = Convert.ToInt32(pageSize);
+        //MSSR = new MasterSupplierRequestReportBO();
         MSSR = new MasterSupplierSetupReportBO();
         if (!Page.IsPostBack)
         {
@@ -324,7 +332,7 @@ public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.
             eDate = string.Empty;
         }
 
-        Result rst = MSSR.GetMSSRReportExcel(SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue);
+        Result rst = MSSR.GetMSSRRequestReportExcel(SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if ((bool)rst.IsSuccessful)
         {

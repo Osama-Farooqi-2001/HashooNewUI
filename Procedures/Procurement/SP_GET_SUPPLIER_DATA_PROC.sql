@@ -69,7 +69,8 @@ AS
 		,	Mobile_No
 		,	Fax_No
 		,	Email
-		,	sbnm.Business_Nature_Name
+		--,	sbnm.Business_Nature_Name
+		,	sbnm.Category_Name as Business_Nature_Name
 		,	Sales_Tax_No
 		,	NTR_No
 		,	(CASE WHEN SSM.Tax_Exempt = 1 THEN 'Yes' ELSE 'No' END) 'Tax_Exempt'
@@ -77,8 +78,8 @@ AS
 		,	CONVERT(VARCHAR,Tax_Exempt_Expiry_Date,103) 'Tax_Exempt_Expiry_Date'
 		,	Supplier_Type
 		,	URL
-		,	COA_ID AS Supplier_Code
-		,	COA_ID
+		,	SSM.COA_ID AS Supplier_Code
+		,	SSM.COA_ID
 		,	User_ID
 		,	(CASE WHEN SSM.IsActive = 1 THEN 'Yes' ELSE 'No' END) 'IsActive'
 		,	SSM.Vendor_Category_ID
@@ -90,7 +91,8 @@ AS
 		,	SSM.Supplier_logo
 		,	SCT.CreaditDays
 		,	SCT.CreditTermID
-		,	sbnm.Business_Nature_ID 
+		--,	sbnm.Business_Nature_ID 
+		,	sbnm.Category_ID as Business_Nature_ID
 		,	CONVERT(VARCHAR,SSM.Validity_Date,103) 'Validity_Date'
 			
 			FROM Setup_Supplier_Master SSM 
@@ -98,11 +100,13 @@ AS
 			LEFT OUTER JOIN SETUP_TAX_REGISTRATION_STATUS STRS ON STRS.Registration_Status_ID = SSM.Registration_Status_ID 
 			LEFT OUTER JOIN SETUP_TAX_VENDOR_CATEGORY STVC ON STVC.Vendor_Category_ID =SSM.Vendor_Category_ID 
 			LEFT OUTER JOIN SETUP_TAX_VENDOR_TYPE STVT ON STVT.Vendor_Type_ID = SSM.Vendor_Type_ID  
-			LEFT JOIN SETUP_BUSINESS_NATURE_MASTER sbnm ON sbnm.Business_Nature_ID = SSM.Business_Nature_ID 
+			--LEFT JOIN SETUP_BUSINESS_NATURE_MASTER sbnm ON sbnm.Business_Nature_ID = SSM.Business_Nature_ID 
+			LEFT JOIN  SETUP_CATEGORY_MASTER sbnm ON sbnm.Category_ID = SSM.SupplierOverGroupID
 			LEFT JOIN SETUP_CREDIT_TERMS SCT ON SCT.CreditTermID = SSM.Credit_Term_ID 
 		
 		WHERE 1 = 1
-		AND (@p_BusinessnatureID = -1 OR sbnm.Business_Nature_ID = @p_BusinessnatureID)
+		--AND (@p_BusinessnatureID = -1 OR sbnm.Business_Nature_ID = @p_BusinessnatureID)
+	    AND (@p_BusinessnatureID = -1 OR SSM.SupplierOverGroupID = @p_BusinessnatureID)
 		AND Supplier_Name LIKE '%'+ @p_Suppliername +'%'			
 	)
 
@@ -120,11 +124,13 @@ AS
 	LEFT OUTER JOIN SETUP_TAX_REGISTRATION_STATUS STRS ON STRS.Registration_Status_ID = SSM.Registration_Status_ID 
 	LEFT OUTER JOIN SETUP_TAX_VENDOR_CATEGORY STVC ON STVC.Vendor_Category_ID =SSM.Vendor_Category_ID 
 	LEFT OUTER JOIN SETUP_TAX_VENDOR_TYPE STVT ON STVT.Vendor_Type_ID = SSM.Vendor_Type_ID  
-	LEFT JOIN SETUP_BUSINESS_NATURE_MASTER sbnm ON sbnm.Business_Nature_ID = SSM.Business_Nature_ID 
+	--LEFT JOIN SETUP_BUSINESS_NATURE_MASTER sbnm ON sbnm.Business_Nature_ID = SSM.Business_Nature_ID 
+	LEFT JOIN  SETUP_CATEGORY_MASTER sbnm ON sbnm.Category_ID = SSM.SupplierOverGroupID
 	LEFT JOIN SETUP_CREDIT_TERMS SCT ON SCT.CreditTermID = SSM.Credit_Term_ID 
 	WHERE 1 = 1
 		   
-	AND (@p_BusinessnatureID = -1 OR sbnm.Business_Nature_ID = @p_BusinessnatureID)
+	--AND (@p_BusinessnatureID = -1 OR sbnm.Business_Nature_ID = @p_BusinessnatureID)
+	 AND (@p_BusinessnatureID = -1 OR SSM.SupplierOverGroupID = @p_BusinessnatureID)
 	AND SSM.Supplier_Name LIKE '%'+ @p_Suppliername +'%'
 	
 	SELECT Page_Size

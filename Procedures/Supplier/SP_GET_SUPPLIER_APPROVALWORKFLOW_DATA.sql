@@ -28,6 +28,7 @@ _________    ___________    _______		_____________________________________
 CREATE PROCEDURE [dbo].[SP_GET_SUPPLIER_APPROVALWORKFLOW_DATA]
 
 	@SearchProperty				INT
+,	@SearchCompany				INT
 
 AS
 BEGIN
@@ -57,7 +58,7 @@ BEGIN TRY
 		
 			WHERE 1=1
 			AND (SAW.Property_Id = @SearchProperty OR @SearchProperty = -1)
-
+			AND (SAW.Company_ID = @SearchCompany OR @SearchCompany = -1)
 			ORDER BY BM.Branch_Name, SAW.Approval_Sequence ASC
 
 END TRY

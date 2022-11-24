@@ -27,7 +27,7 @@ _________    ___________    _______		_____________________________________
 CREATE PROCEDURE [dbo].[SP_REMOVE_SUPPLIER_APPROVAL_AND_SENT_CREATOR]
 (
    
-    @p_SupplierID				BIGINT
+    @p_Supplier_Request_Master_ID				BIGINT
    ,@User_ID                    NVARCHAR(55)
    ,@Sent_To                    NVARCHAR(55)
    ,@Sent_Comments              NVARCHAR(max)
@@ -49,9 +49,10 @@ AS
 		WHERE 1=1
 		AND User_ID = @Sent_To
 		
-		INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
+		INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST
 		(
 			 User_ID
+		,	Supplier_Request_Master_ID
 		,	Transaction_ID
 		,	Form_ID
 		,	ActivityType_ID 
@@ -68,7 +69,8 @@ AS
 		(
 		
 			@User_ID
-		,	@p_SupplierID
+		,	@p_Supplier_Request_Master_ID
+		,	isnull((select Supplier_ID from Supplier_Request_Master where Supplier_Request_Master_ID=@p_Supplier_Request_Master_ID),0)
 		,	25
 		,	17
 		,	GETDATE()
@@ -80,7 +82,7 @@ AS
 		
 		)
 
-		UPDATE setup_supplier_master
+		UPDATE Supplier_Request_Master
 		
 		SET 
 			Approved1_By  = NULL
@@ -107,6 +109,6 @@ AS
 		,   Approved6_Date   = NULL
 		,	IsApproved_6 = NULL
 			WHERE 1=1
-			AND Supplier_ID = @p_SupplierID
+			AND Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
             		
 END --1
