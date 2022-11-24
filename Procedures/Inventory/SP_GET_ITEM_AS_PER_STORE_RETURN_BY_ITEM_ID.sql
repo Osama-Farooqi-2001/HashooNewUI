@@ -72,7 +72,7 @@ where Employee_ID= @Employee_ID
 													AND im.Issue_Type= 'D'
 													AND im.Document_ID= 55
 													AND id.Item_ID = @Item_ID
-													--AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@Start_Date_Current_Month) AND CONVERT(DATE,EOMONTH(@Start_Date_Current_Month))
+													AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@Start_Date_Current_Month) AND CONVERT(DATE,EOMONTH(@Start_Date_Current_Month))
 													and IM.Branch_ID  = @Property_ID
 													 GROUP by id.Item_ID)
 		,Issue_Qty AS							(
