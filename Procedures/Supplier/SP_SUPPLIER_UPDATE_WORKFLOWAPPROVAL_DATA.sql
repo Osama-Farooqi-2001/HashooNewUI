@@ -35,6 +35,7 @@ CREATE PROCEDURE [dbo].[SP_SUPPLIER_UPDATE_WORKFLOWAPPROVAL_DATA]
 ,	@Modified_By								NVARCHAR(50)
 ,	@Is_Active									BIT
 ,	@IsHoAuthority								BIT
+,	@Company_ID								INT
 AS
 BEGIN
 DECLARE @tState nvarchar(Max)
@@ -57,6 +58,7 @@ BEGIN TRY
 					,	Modified_By_Id				=			@Modified_By
 					,	Is_Active					=			@Is_Active
 					,	Is_Ho_Authority				=			@IsHoAuthority
+					,	Company_ID					=			@Company_ID
 		
 					WHERE 1=1
 

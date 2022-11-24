@@ -13,12 +13,14 @@ GO
 
 AA = Azhar Ayub
 ZA = Zuhair Ali
+HA = Hussain Ali
 
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
    001       30-07-2022       ZA			  Created.          
+   002       14-10-2022       HA			  Update. now get the data from the revision data
            
 </ChangeLog>
 
@@ -27,12 +29,13 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_SUPPLIER_GET_DATA_ONLOAD]
 (	
-		@Supplier_ID		INT
+		@Supplier_Request_Master_ID		INT
 )
 AS
 
 			SELECT 
-			[Supplier_ID]
+			Supplier_Request_Master_ID
+	  ,		[Supplier_ID]
       ,		[Transaction_Id]
 	  ,		AMR.Make_Date AS Transaction_Date
       ,		[Supplier_Name]
@@ -58,7 +61,7 @@ AS
       ,		[Tax_Exempt]
       ,		[Tax_Exempt_Certificate_No]
 	  ,		CASE WHEN CONVERT(DATE, Tax_Exempt_Expiry_Date) = '1900-01-01'
-			THEN ''
+			THEN ''  else Tax_Exempt_Expiry_Date
 			END AS Tax_Exempt_Expiry_Date
       ,		AMR.[URL]
       ,		AMR.[Postal_Code]
@@ -173,7 +176,7 @@ AS
 	  ,[IsApproved_6]
 
 	  ,ISNULL(AMR.Is_last_Approval,0) AS Is_last_Approval
-	  ,ISNULL(AMR.Versioning,0) AS [Versioning] 
+	  ,ISNULL(AMR.Version,0) AS [Versioning] 
 
 	  ,Designation_Approval_1 = (	SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
 									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
@@ -201,20 +204,25 @@ AS
 									ON stm.F_Code = ssm.F_Code
 									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.User_ID = AMR.Approved6_By )
 
-		FROM setup_supplier_master AMR
+
+		,isnull(AMR.SupplierOverGroupID,0) as SupplierOverGroupID
+		,isnull(AMR.NTN_Status,0) as NTN_Status
+		,isnull(AMR.STN_Status,0) as STN_Status
+
+		FROM [Supplier_Request_Master] AMR
 
 		WHERE 1=1
-		AND		Supplier_ID	= @Supplier_ID
+		AND		Supplier_Request_Master_ID	= @Supplier_Request_Master_ID
 	
 		SELECT
 		PSAM.User_ID ,
 		SEPM.User_ID AS [Sent_To],
 		CONVERT(DATETIME,[Send_Date],103) AS [Sent_Date],
 		[Sent_Comments]
-		FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP PSAM
+		FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST PSAM
 		INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = PSAM.Sent_To 
 		WHERE 1=1
-		AND [Transaction_ID] = @Supplier_ID		
+		AND [Supplier_Request_Master_ID] = @Supplier_Request_Master_ID		
 		AND ActivityType_ID <> 18
 		ORDER BY Send_Date
 
@@ -226,10 +234,10 @@ AS
 			,	Attachment
 			,	Attachment_Ref_No
 
-		FROM [SUP_SUPPLIER_ATTACHMENTS] AMRAD
+		FROM [SUP_SUPPLIER_REQUEST_ATTACHMENTS] AMRAD
 		INNER JOIN [SUP_SUPPLIER_ATTACHMENT_TYPE_MASTER] SATM ON SATM.Supplier_Attachment_Type_Id	=	AMRAD.Supplier_Attachment_Type_Id
 		WHERE 1=1
-		AND AMRAD.Supplier_Id = @Supplier_ID
+		AND AMRAD.Supplier_Request_Master_ID = @Supplier_Request_Master_ID
 		
 		SELECT 
 		SDM.Distributor_ID,
@@ -238,17 +246,17 @@ AS
 		SSM.Contact_Person,
 		SSM.Address1 AS [Address],
 		SDM.Is_Active
-		FROM SUPPLIER_DISTRIBUTOR_MAPPING AS SDM
-		INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = SDM.Distributor_ID
-		WHERE SDM.Supplier_ID = @Supplier_ID
+		FROM SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING AS SDM
+		INNER JOIN Supplier_Request_Master SSM ON SSM.Supplier_Request_Master_ID = SDM.Distributor_ID
+		WHERE SDM.Supplier_Request_Master_ID = @Supplier_Request_Master_ID
 
 		SELECT Reason_ID 
-		FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP 
+		FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST 
 		WHERE 1=1 
 		AND System_Activity_ID = 
 		(	
 			SELECT
 			MAX(System_Activity_ID)	
-			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
-			WHERE Transaction_ID = @Supplier_ID
+			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST
+			WHERE Supplier_Request_Master_ID = @Supplier_Request_Master_ID
 		)

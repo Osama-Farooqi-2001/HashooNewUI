@@ -65,13 +65,14 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetData(string SearchProperty)
+        public Result GetData(string SearchProperty, int SearchCompany)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@SearchProperty", SqlDbType.Int).Value = SearchProperty;
+                objCommand.Parameters.Add("@SearchCompany", SqlDbType.Int).Value = SearchCompany;
                 rst = objDataBase.FillDataSet("SP_GET_SUPPLIER_APPROVALWORKFLOW_DATA", objCommand);
                 return rst;
             }

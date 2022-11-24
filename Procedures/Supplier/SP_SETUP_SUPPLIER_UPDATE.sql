@@ -15,12 +15,14 @@ AA = Azhar Ayub
 
 ZA = Zuhair Ali
 
+HA = Hussain Ali
+
 <ChangeLog>
 
 Change No:   Date:          Author:			Description:                          
 _________    ___________    _______		_____________________________________
    001       04-08-2022       ZA			  Created.                  
-
+   002       14-10-2022       HA			  Updated. for revision table 
 </ChangeLog>
 
 *******************************************************************************
@@ -56,7 +58,7 @@ CREATE PROCEDURE [dbo].[SP_SETUP_SUPPLIER_UPDATE]
 ,	@p_IsApproved6Approved			BIT = NULL
 
 ,	@p_TransactionID				NVARCHAR(55)
-,	@p_SupplierID					INT
+,	@p_Supplier_Request_Master_ID					INT
 
 )
  AS
@@ -70,7 +72,7 @@ BEGIN --1
 
 		    BEGIN TRANSACTION
 
-						UPDATE [setup_supplier_master]
+						UPDATE [Supplier_Request_Master]
 						SET
 										
 							[Edit_By]						=		@Modified_By_ID
@@ -104,7 +106,7 @@ BEGIN --1
 						,	[IsDraftMode]					=		0
 
 							WHERE 1=1
-							AND	Supplier_ID = @p_SupplierID		
+							AND	Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID		
 			   
 			COMMIT TRANSACTION
 

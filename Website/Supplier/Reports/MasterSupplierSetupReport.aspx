@@ -17,8 +17,14 @@
                     </td>
                 </tr>
                 <tr>
-
-                    <td class="tdRight">Transaction Id
+                    
+                     <td class="tdRight">Property
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlProperty" runat="server">
+                        </asp:DropDownList>
+                    </td>
+                    <td class="tdRight">Transaction ID
                     </td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtTransactionID" runat="server"></asp:TextBox>
@@ -27,12 +33,6 @@
                     <td class="tdRight">Supplier Name</td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtSupplierName" runat="server"></asp:TextBox>
-                    </td>
-
-                    <td class="tdRight">NT No.
-                    </td>
-                    <td class="tdLeft">
-                        <asp:TextBox ID="txtNtNo" runat="server"></asp:TextBox>
                     </td>
 
                     <td class="tdRight">User ID
@@ -47,15 +47,11 @@
                     <td class="tdLeft">
                         <asp:TextBox ID="txtPrimaryEmail" runat="server"></asp:TextBox>
                     </td>
-
-                    <td class="tdRight">Status
+                    
+                    <td class="tdRight">Supplier Code
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlStatus" runat="server">
-                            <asp:ListItem Text="All" Value="-1"></asp:ListItem>
-                            <asp:ListItem Text="Active" Value="1" Selected="True"></asp:ListItem>
-                            <asp:ListItem Text="Cancelled" Value="0"></asp:ListItem>
-                        </asp:DropDownList>
+                        <asp:TextBox ID="txtSupplierCOACode" runat="server"></asp:TextBox>
                     </td>
 
                     <td class="tdRight">Final Approval
@@ -98,11 +94,15 @@
                         <div id="DivLastSentTo">
                         </div>
                     </td>
-
-                    <td class="tdRight">Supplier Code
+                    
+                    <td class="tdRight">Status
                     </td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtSupplierCOACode" runat="server"></asp:TextBox>
+                        <asp:DropDownList ID="ddlStatus" runat="server">
+                            <asp:ListItem Text="All" Value="-1"></asp:ListItem>
+                            <asp:ListItem Text="Active" Value="1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Cancelled" Value="0"></asp:ListItem>
+                        </asp:DropDownList>
                     </td>
 
                     <td class="tdRight">Pending Action
@@ -128,8 +128,12 @@
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td></td>
-                    <td></td>
+
+                    <td class="tdRight">NT No.
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtNtNo" runat="server"></asp:TextBox>
+                    </td>
 
                     <td class="tdRight">To Date
                     </td>
@@ -172,23 +176,21 @@
                     ShowFooter="False" AutoGenerateColumns="False" SkinID="WithOutPaging" GridLines="Horizontal">
                     <Columns>
 
-                        <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="Transaction Id">
+                        <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="Transaction ID">
                             <ItemTemplate>
-                                <a href='<%# "/Supplier/Transaction/MasterSupplierSetup.aspx?OperationMode=Edit&SUPPID=" + DataBinder.Eval(Container.DataItem, "Supplier_ID") + "&SentTo=" + DataBinder.Eval(Container.DataItem, "Sent_To_UserName") + "&PreparedBy=" + DataBinder.Eval(Container.DataItem, "Prepared_By")%>'
-                                    onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Supplier_ID")%>);"
+                                <a href='<%# "/Supplier/Transaction/MasterSupplierSetup.aspx?OperationMode=Edit&SUPPID=" + DataBinder.Eval(Container.DataItem, "Supplier_Request_Master_ID") + "&SentTo=" + DataBinder.Eval(Container.DataItem, "Sent_To_UserName") + "&PreparedBy=" + DataBinder.Eval(Container.DataItem, "Prepared_By")%>'
+                                    onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Supplier_Request_Master_ID")%>);"
                                     target="_parent"><%# DataBinder.Eval(Container.DataItem, "Transaction Id")%></a>
                             </ItemTemplate>
                         </asp:TemplateField>
 
-                        <asp:BoundField DataField="Versioning" HeaderText="Version"></asp:BoundField>
-
-                        <asp:TemplateField HeaderText="View Version Detail">
+                        <%--<asp:TemplateField HeaderText="View Version Detail">
                             <ItemTemplate>
                                 <a href='<%# "../../Supplier/Reports/SupplierVersionDetailReport.aspx?SuppId=" + DataBinder.Eval(Container.DataItem, "Transaction Id")%>'
                                     onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Transaction Id")%>);"
                                     target="_blank">View Version</a>
                             </ItemTemplate>
-                        </asp:TemplateField>
+                        </asp:TemplateField>--%>
 
                         <asp:BoundField DataField="Jaggaer Code" HeaderText="Jaggaer Code"></asp:BoundField>
 
@@ -229,6 +231,9 @@
                         <asp:BoundField DataField="NTN" HeaderText="NTR No."></asp:BoundField>
                         <asp:BoundField DataField="Sales_Tax_No" HeaderText="Sales Tax No."></asp:BoundField>
                         <asp:BoundField DataField="IsActive" HeaderText="Status"></asp:BoundField>
+                        <asp:BoundField DataField="Branch_Name" HeaderText="Branch Name"></asp:BoundField>
+
+                        <asp:BoundField DataField="Versioning" HeaderText="Version"></asp:BoundField>
                     </Columns>
                     <EmptyDataRowStyle CssClass="emptyrow" />
                     <HeaderStyle CssClass="headerstyle2" />

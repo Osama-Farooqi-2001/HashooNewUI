@@ -171,7 +171,7 @@ public partial class Supplier_SupplierApprovalWorkflow : System.Web.UI.Page
                     SUPBO.Created_By = User.Identity.Name.ToString();
                     SUPBO.Is_Active = this.chkbx_IsActive.Checked;
                     SUPBO.Is_HO_Authority = this.chkbx_IsHoAuthority.Checked;
-
+                    SUPBO.Company_ID = Convert.ToInt32(AppUtility.SelectedCompanyID);
                     if (ddlFunctionalCode.SelectedValue == "0")
                     {
                         lblerror.Text = "Designation is required.";
@@ -181,7 +181,7 @@ public partial class Supplier_SupplierApprovalWorkflow : System.Web.UI.Page
                         rst = SUPBO.InsertRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = SUPBO.GetData(this.ddlProperty.SelectedValue);
+                            Result rstgv = SUPBO.GetData(this.ddlProperty.SelectedValue, Convert.ToInt32(AppUtility.SelectedCompanyID));
                             this.gv_SupplierApprovalHierarchy.Visible = true;
                             this.gv_SupplierApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_SupplierApprovalHierarchy.DataBind();
@@ -203,6 +203,7 @@ public partial class Supplier_SupplierApprovalWorkflow : System.Web.UI.Page
                     SUPBO.Modified_By = User.Identity.Name;
                     SUPBO.Is_Active = this.chkbx_IsActive.Checked;
                     SUPBO.Is_HO_Authority = this.chkbx_IsHoAuthority.Checked;
+                    SUPBO.Company_ID = Convert.ToInt32(AppUtility.SelectedCompanyID);
                  
                     if (ddlFunctionalCode.SelectedValue == "0")
                     {
@@ -213,7 +214,7 @@ public partial class Supplier_SupplierApprovalWorkflow : System.Web.UI.Page
                         rst = SUPBO.UpdateRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = SUPBO.GetData(this.ddlProperty.SelectedValue);
+                            Result rstgv = SUPBO.GetData(this.ddlProperty.SelectedValue, Convert.ToInt32(AppUtility.SelectedCompanyID));
                             this.gv_SupplierApprovalHierarchy.Visible = true;
                             this.gv_SupplierApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_SupplierApprovalHierarchy.DataBind();
@@ -247,7 +248,7 @@ public partial class Supplier_SupplierApprovalWorkflow : System.Web.UI.Page
         else
         {
             lblerror.Text = string.Empty;
-            Result rstgv = SUPBO.GetData(ddlSearchProperty.SelectedValue);
+            Result rstgv = SUPBO.GetData(ddlSearchProperty.SelectedValue, Convert.ToInt32(AppUtility.SelectedCompanyID));
             this.gv_SupplierApprovalHierarchy.Visible = true;
             this.gv_SupplierApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_SupplierApprovalHierarchy.DataBind();

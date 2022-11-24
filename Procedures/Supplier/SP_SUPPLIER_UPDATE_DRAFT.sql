@@ -79,6 +79,15 @@ CREATE PROCEDURE [dbo].[SP_SUPPLIER_UPDATE_DRAFT]
 		@p_SupplierID					INT,
 		@p_IsSaveMode					BIT,
 		@p_IsDraftMode					BIT,
+		@p_SupplierOverGroupID			INT,
+
+		@p_Supplier_Request_Master_ID	INT,
+		
+		@p_NTN_Status			INT,
+		@p_STN_Status			INT,
+
+		@p_Property_ID			INT,
+		@p_Company_ID			INT,
 
 		@Supplier_Delivery_Locations	SUPPLIER_DETAILS_DELIVERY_LOCATIONS READONLY,
 		@Distrubutor					SUPPLIER_DISTRIBUTOR_MAPPING READONLY,
@@ -111,7 +120,7 @@ AS
 						
 						BEGIN --Setup Supplier
 
-						UPDATE [setup_supplier_master]
+						UPDATE [Supplier_Request_Master]
 						SET
 													
 							[Country_Id]					=		@p_CountryId
@@ -162,9 +171,14 @@ AS
 						,	[Bank_City_Id]					=		@p_BranchCityId
 						,	[IsSafeMode]					=		@p_IsSaveMode
 						,	[IsDraftMode]					=		@p_IsDraftMode
-
+						,	[SupplierOverGroupID]			=		@p_SupplierOverGroupID
+						,	[NTN_Status]					=		@p_NTN_Status
+						,	[STN_Status]					=		@p_STN_Status
+						,	[Property_ID]					=		@p_Property_ID
+						,	[Company_ID]					=		@p_Company_ID
+						,   Supplier_ID						=		@p_SupplierID
 						WHERE 1=1
-						AND	Supplier_ID = @p_SupplierID							
+						AND	Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID							
 						
 						END --Setup Supplier
 
@@ -173,20 +187,23 @@ AS
 						IF @AttachmentCount <> 0
 							BEGIN --If Attachment Count
 								
-								DELETE SUP_SUPPLIER_ATTACHMENTS
+								DELETE SUP_SUPPLIER_REQUEST_ATTACHMENTS
 								WHERE 1=1
-								AND Supplier_Id = @p_SupplierID
+								AND Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 							 
-								INSERT INTO SUP_SUPPLIER_ATTACHMENTS
+								INSERT INTO SUP_SUPPLIER_REQUEST_ATTACHMENTS
 								(
-									Supplier_Id
+								Supplier_Request_Master_ID
+								,	Supplier_Id
 								,	Supplier_Attachment_Type_Id
 								,	Attachment
 								,	Attachment_Ref_No
 
 								)
 
-								SELECT	@p_SupplierID
+								SELECT	
+								@p_Supplier_Request_Master_ID
+								,		@p_SupplierID
 								,		Supplier_Attachment_Type_Id
 								,		Attachment
 								,		Attachment_Ref_No
@@ -201,18 +218,20 @@ AS
 							IF @DistributorRowCount <> 0
 							BEGIN --If Distributor Count
 
-								DELETE SUPPLIER_DISTRIBUTOR_MAPPING
-								WHERE Supplier_ID = @p_SupplierID
+								DELETE SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING
+								WHERE Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 
-								INSERT INTO SUPPLIER_DISTRIBUTOR_MAPPING
+								INSERT INTO SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING
 								(
-									Supplier_ID
+								Supplier_Request_Master_ID
+								,	Supplier_ID
 								,	Distributor_ID
 								,	Is_Active
 								)
 
 								SELECT
-									@p_SupplierID
+								@p_Supplier_Request_Master_ID
+								,	@p_SupplierID
 								,	Distributor_ID
 								,	1
 
@@ -231,18 +250,19 @@ AS
 							UPDATE b SET b.Address = a.Address, b.Phone = a.Phone, b.City = a.City, b.Province_ID = a.Province_ID, 
 							b.FED_Percentage = a.FED_Percentage, b.Modified_By_ID = a.Modified_By_ID, b.Modified_Date = GETDATE(), b.Is_Active = a.Is_Active
 							FROM @Supplier_Delivery_Locations a
-							JOIN SUPPLIER_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL b ON b.Supplier_Details_ID = a.Supplier_Details_ID
+							JOIN SUPPLIER_REQUEST_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL b ON b.Supplier_Details_ID = a.Supplier_Details_ID
 
-							DELETE SUPPLIER_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL
+							DELETE SUPPLIER_REQUEST_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL
 							WHERE 1 = 1 
-							AND [Supplier_ID] = @p_SupplierID
-							AND Supplier_Details_ID NOT IN (SELECT Supplier_Details_ID  FROM @Supplier_Delivery_Locations WHERE 1=1 AND [Supplier_ID] = @p_SupplierID)
+							AND [Supplier_Request_Master_ID] = @p_Supplier_Request_Master_ID
+							AND Supplier_Details_ID NOT IN (SELECT Supplier_Details_ID  FROM @Supplier_Delivery_Locations WHERE 1=1 AND [Supplier_Request_Master_ID] = @p_Supplier_Request_Master_ID)
 							
 							IF EXISTS(SELECT Supplier_ID FROM @Supplier_Delivery_Locations WHERE Supplier_Details_ID IS NULL)
 							BEGIN
-								INSERT INTO SUPPLIER_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL
+								INSERT INTO SUPPLIER_REQUEST_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL
 								(
-									Supplier_ID
+								Supplier_Request_Master_ID
+									,Supplier_ID
 									,Address
 									,Phone
 									,City
@@ -254,7 +274,8 @@ AS
 									,Is_Active
 								)
 
-								SELECT Supplier_ID
+								SELECT @p_Supplier_Request_Master_ID
+								,Supplier_ID
 								,Address
 								,Phone
 								,City
@@ -269,21 +290,21 @@ AS
 							END
 
 							;WIth Temp as (Select MIN(Supplier_Details_ID) as Supplier_Details_ID,Province_ID
-							from SUPPLIER_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL 
-							WHERE 1=1 and Supplier_ID = @p_SupplierID group by Province_ID)
+							from SUPPLIER_REQUEST_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL 
+							WHERE 1=1 and Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID group by Province_ID)
 
-							DELETE SUPPLIER_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL
+							DELETE SUPPLIER_REQUEST_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL
 							WHere 1=1
-							AND Supplier_Details_ID NOT IN (Select Supplier_Details_ID from Temp) and Supplier_ID = @p_SupplierID
+							AND Supplier_Details_ID NOT IN (Select Supplier_Details_ID from Temp) and Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 
 
 							END	-- End Delivery Count
 
 							ELSE
 								BEGIN
-									DELETE SUPPLIER_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL
+									DELETE SUPPLIER_REQUEST_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL
 									WHERE 1 = 1 
-									AND [Supplier_ID] = @p_SupplierID
+									AND [Supplier_Request_Master_ID] = @p_Supplier_Request_Master_ID
 								END
 							END
 

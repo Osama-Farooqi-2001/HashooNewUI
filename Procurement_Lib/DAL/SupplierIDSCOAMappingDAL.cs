@@ -26,12 +26,15 @@ namespace Procurement_Lib.DAL
             return objDataBase.Connection;
         }
 
-        public Result GetStartupData()
+        public Result GetStartupData(int Property_Id, int Company_Id)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
+
+                objCommand.Parameters.AddWithValue("@Property_Id", Property_Id);
+                objCommand.Parameters.AddWithValue("@Company_Id", Company_Id);
                 rst = objDataBase.FillDataSet("SP_SUPPLIER_IDS_COA_MAPPING_STARTUP_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -63,13 +66,15 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetGridSupplierRootData(int Supplier_ID)
+        public Result GetGridSupplierRootData(int Supplier_ID, int Property_Id, int Company_Id)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.AddWithValue("@Supplier_ID", Supplier_ID);
+                objCommand.Parameters.AddWithValue("@Property_Id", Property_Id);
+                objCommand.Parameters.AddWithValue("@Company_Id", Company_Id);
 
                 rst = objDataBase.FillDataSet("SETUP_SUPPLIER_MAPPING_WITH_COA_IDS_GET", objCommand);
                 return rst;

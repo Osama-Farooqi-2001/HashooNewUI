@@ -334,6 +334,12 @@ ELSE
 						  ,[IsDraftMode]
 						  ,[IsSafeMode]
 						  ,[Versioning]
+					  ,[SupplierOverGroupID]
+					  ,[NTN_Status]
+					  ,[STN_Status]
+					  ,[Property_ID]
+					  ,[Company_ID]
+
 					)
 
 					select 
@@ -414,6 +420,12 @@ ELSE
 						  ,ssm.[IsDraftMode]
 						  ,[IsSafeMode]
 						  ,[Versioning]
+					  ,[SupplierOverGroupID]
+					  ,[NTN_Status]
+					  ,[STN_Status]
+					  ,[Property_ID]
+					  ,[Company_ID]
+
 
 						  FROM setup_supplier_master ssm
 						  INNER JOIN ISSUE_MASTER bpm on bpm.Issue_ID = ssm.Supplier_ID AND bpm.Issue_Type = 'S' AND bpm.Document_ID = 7
