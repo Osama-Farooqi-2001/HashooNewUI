@@ -27,7 +27,7 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_SUPPLIER_UPDATE_COMPANY_ROLE_ASSIGNMENT]
 (		
-		@p_SupplierID					INT
+		@p_Supplier_Request_Master_ID					INT
 ,		@p_CompanyIDs					NVARCHAR(250)
 ,		@p_User_ID						NVARCHAR(60)
 
@@ -36,7 +36,7 @@ CREATE PROCEDURE [dbo].[SP_SUPPLIER_UPDATE_COMPANY_ROLE_ASSIGNMENT]
 AS
 
 BEGIN --1
-		DECLARE @PrepraredBy NVARCHAR(60) = (SELECT Make_ID FROM setup_supplier_master WHERE Supplier_ID = @p_SupplierID)
+		DECLARE @PrepraredBy NVARCHAR(60) = (SELECT Make_ID FROM Supplier_Request_Master WHERE Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID)
 
 	    DECLARE @CompanyList Table
 		(

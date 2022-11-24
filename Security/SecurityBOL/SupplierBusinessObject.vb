@@ -6,6 +6,7 @@ Imports Modules.Common
 
 Public Class SupplierBusinessObject
 #Region "Declaration"
+    Private _SupplierRequestMasterID As Long
     Private _SupplierID As Long
     Private _CityID As Long
     Private _SupplierName As String
@@ -92,14 +93,23 @@ Public Class SupplierBusinessObject
     Private _SentTo As String
 
     'Same in All Setups
-    Private _CreatedByID As String    
-    Private _ModifiedByID As String    
+    Private _CreatedByID As String
+    Private _ModifiedByID As String
     Private _IsActive As Byte
     Private _SupplierLogo As String
     Private _Companies As String
     Private _ValidityDate As Date?
     Private _CreditTermID As Integer?
     Private _BusinessNatureID As Integer?
+
+    Private _SupplierOverGroupID As Integer?
+
+    Private _NTN_Status As Integer?
+    Private _STN_Status As Integer?
+
+    Private _Property_ID As Integer?
+    Private _Company_ID As Integer?
+
     Dim objSqlConnection As New SqlConnection
     '----------------Business Logic----------------
     Private supplierDO As New SupplierDataObject(Connections.MASTER_SETUP)
@@ -116,7 +126,14 @@ Public Class SupplierBusinessObject
             _SupplierID = value
         End Set
     End Property
-
+    Public Property SupplierRequestMasterID() As Long
+        Get
+            Return _SupplierRequestMasterID
+        End Get
+        Set(ByVal value As Long)
+            _SupplierRequestMasterID = value
+        End Set
+    End Property
     Public Property TransactionID() As String
         Get
             Return _TransactionID
@@ -802,6 +819,47 @@ Public Class SupplierBusinessObject
         End Set
     End Property
 
+    Public Property SupplierOverGroupID() As Integer
+        Get
+            Return _SupplierOverGroupID
+        End Get
+        Set(ByVal value As Integer)
+            _SupplierOverGroupID = value
+        End Set
+    End Property
+    Public Property NTN_Status() As Integer
+        Get
+            Return _NTN_Status
+        End Get
+        Set(ByVal value As Integer)
+            _NTN_Status = value
+        End Set
+    End Property
+    Public Property STN_Status() As Integer
+        Get
+            Return _STN_Status
+        End Get
+        Set(ByVal value As Integer)
+            _STN_Status = value
+        End Set
+    End Property
+
+    Public Property Property_ID() As Integer
+        Get
+            Return _Property_ID
+        End Get
+        Set(ByVal value As Integer)
+            _Property_ID = value
+        End Set
+    End Property
+    Public Property Company_ID() As Integer
+        Get
+            Return _Company_ID
+        End Get
+        Set(ByVal value As Integer)
+            _Company_ID = value
+        End Set
+    End Property
 
     Public Property Companies() As String
         Get
@@ -920,6 +978,14 @@ Public Class SupplierBusinessObject
 
             data.Add(IsDraftMode) ''48
 
+            data.Add(SupplierOverGroupID) ''49
+
+            data.Add(NTN_Status) ''50
+            data.Add(STN_Status) ''51
+
+            data.Add(Property_ID) ''52
+            data.Add(Company_ID) ''53
+
             If dtDeliveryLocation.Rows(0)(5).ToString() = "" Then
                 dtDeliveryLocation.Rows.Clear()
                 dtDeliveryLocation.AcceptChanges()
@@ -945,7 +1011,7 @@ Public Class SupplierBusinessObject
             params.Add(New SqlParameter("@p_IsSaveMode", Me.IsSaveMode))
 
             params.Add(New SqlParameter("@p_TransactionID", Me.TransactionID))
-            params.Add(New SqlParameter("@p_SupplierID", Me.SupplierID))
+            params.Add(New SqlParameter("@p_Supplier_Request_Master_ID", Me.SupplierRequestMasterID))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1005,7 +1071,7 @@ Public Class SupplierBusinessObject
         Dim con As SqlConnection = supplierDO.GetConnection()
         Try
 
-            params.Add(New SqlParameter("@p_SupplierID", Me.SupplierID))
+            params.Add(New SqlParameter("@p_Supplier_Request_Master_ID", Me.SupplierRequestMasterID))
 
             con.Open()
 
@@ -1025,7 +1091,7 @@ Public Class SupplierBusinessObject
         Dim con As SqlConnection = supplierDO.GetConnection()
         Try
 
-            params.Add(New SqlParameter("@p_SupplierID", Me.SupplierID))
+            params.Add(New SqlParameter("@p_Supplier_Request_Master_ID", Me.SupplierRequestMasterID))
 
             con.Open()
 
@@ -1045,7 +1111,7 @@ Public Class SupplierBusinessObject
         Dim con As SqlConnection = supplierDO.GetConnection()
         Try
 
-            params.Add(New SqlParameter("@p_SupplierID", Me.SupplierID))
+            params.Add(New SqlParameter("@p_Supplier_Request_Master_ID", Me.SupplierRequestMasterID))
             params.Add(New SqlParameter("@p_CompanyIDs", Me.Companies))
             params.Add(New SqlParameter("@p_User_ID", Me.UserID))
 
@@ -1169,6 +1235,15 @@ Public Class SupplierBusinessObject
             data.Add(TransactionID) ''48
             data.Add(SupplierID) ''49
             data.Add(IsDraftMode) ''50
+
+            data.Add(SupplierOverGroupID) ''51
+            data.Add(SupplierRequestMasterID) ''52
+
+            data.Add(NTN_Status) ''53
+            data.Add(STN_Status) ''54
+
+            data.Add(Property_ID) ''55
+            data.Add(Company_ID) ''56
 
             _RetVal = supplierDO.UpdateAsDraft(data, dtDeliveryLocation, dtDistributor, dtAttachment)
 
@@ -1317,6 +1392,15 @@ Public Class SupplierBusinessObject
             '    dtDeliveryLocation.AcceptChanges()
             'End If
 
+            data.Add(SupplierOverGroupID) ''50
+            data.Add(SupplierRequestMasterID) ''51
+
+            data.Add(NTN_Status) ''52
+            data.Add(STN_Status) ''53
+
+            data.Add(Property_ID) ''54
+            data.Add(Company_ID) ''55
+
             _RetVal = supplierDO.UpdateRecordVersion(data, dtDeliveryLocation, dtDistributor, dtAttachment)
 
             Return _RetVal
@@ -1452,11 +1536,11 @@ Public Class SupplierBusinessObject
         End Try
     End Function
 
-    Public Function GetSupplierRequestListData(ByVal Status As String, ByVal Form_ID As Integer, ByVal Transaction_ID As String, ByVal Row_Index As Integer, ByVal User_ID As String) As Result
+    Public Function GetSupplierRequestListData(ByVal Status As String, ByVal Form_ID As Integer, ByVal Transaction_ID As String, ByVal Row_Index As Integer, ByVal User_ID As String, ByVal supplierName As String, ByVal Property_Id As Integer, ByVal Company_Id As Integer) As Result
 
         Try
             Dim tempDataTable As New Result
-            tempDataTable = supplierDO.GetSupplierRequestListData(Status, Form_ID, Transaction_ID, Row_Index, User_ID)
+            tempDataTable = supplierDO.GetSupplierRequestListData(Status, Form_ID, Transaction_ID, Row_Index, User_ID, supplierName, Property_Id, Company_Id)
 
             Return tempDataTable
         Catch ex As Exception
@@ -1504,22 +1588,22 @@ Public Class SupplierBusinessObject
     End Function
 
     Public Function CheckValidations(ByVal OperationMode As String) As Result
-        Return supplierDO.CheckValidations(NTRNo, CNICNo, OperationMode, SupplierID)
+        Return supplierDO.CheckValidations(NTRNo, CNICNo, OperationMode, SupplierRequestMasterID, Email)
     End Function
 
     Public Function DualApprovalCheck(ByVal Transaction_ID As String, ByVal ApprovalSequence As Integer, ByVal Branch_ID As Integer, ByVal Employee_ID As Integer) As Result
         Return supplierDO.DualApprovalCheck(Transaction_ID, ApprovalSequence, Branch_ID, Employee_ID)
     End Function
 
-    Public Function GetApprovalSequenceAftertheApproval(ByVal Property_Id As Integer, ByVal User_Id As String, ByVal ApprovalSequence As Integer) As Result
-        Return supplierDO.GetApprovalSequenceAftertheApproval(Property_Id, User_Id, ApprovalSequence)
+    Public Function GetApprovalSequenceAftertheApproval(ByVal Property_Id As Integer, ByVal User_Id As String, ByVal ApprovalSequence As Integer, ByVal Company_Id As Integer) As Result
+        Return supplierDO.GetApprovalSequenceAftertheApproval(Property_Id, User_Id, ApprovalSequence, Company_Id)
     End Function
 
     Public Function UpdateStatusForCancelSupplier(ByVal Supplier_ID As Long, ByVal User_To As String, ByVal Comments As String) As Result
         Dim params As New ArrayList
         Dim con As SqlConnection = supplierDO.GetConnection()
         Try
-            params.Add(New SqlParameter("@Supplier_ID", Supplier_ID))
+            params.Add(New SqlParameter("@Supplier_Request_Master_ID", Supplier_ID))
             params.Add(New SqlParameter("@User_Id", User_To))
 
             If Me.Approved1ByID <> String.Empty And Me.Approved1ByID <> "" Then
@@ -1783,6 +1867,10 @@ Public Class SupplierBusinessObject
 
         End Try
 
+    End Function
+
+    Public Function ActiveDeactiveSupplier(ByVal Active As Boolean) As Result
+        Return supplierDO.ActiveDeactiveSupplier(SupplierRequestMasterID, Active)
     End Function
 #End Region
 End Class

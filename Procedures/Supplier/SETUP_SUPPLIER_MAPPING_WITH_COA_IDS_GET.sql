@@ -26,6 +26,8 @@ _________    ___________		_______		_____________________________________
 CREATE PROCEDURE [dbo].[SETUP_SUPPLIER_MAPPING_WITH_COA_IDS_GET]--1,1 
 (
 	@Supplier_ID INT
+,	@Property_Id INT
+,	@Company_Id	 INT
 ) 
 AS 
   BEGIN 
@@ -36,6 +38,8 @@ AS
 	  WHERE	 1=1
 	  AND	 IsActive = 1
 	  AND	 (User_ID IS NOT NULL OR User_ID <> '')
-	  AND	 (SSM.Supplier_ID = @Supplier_ID OR @Supplier_ID = -1)
+	  AND	 (SSM.Supplier_ID = @Supplier_ID OR @Supplier_ID = -1)		
+	  AND (SSM.Property_ID = @Property_Id OR @Property_Id = -1)	
+	  AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)
       ORDER  BY SSm.supplier_name 
   END 

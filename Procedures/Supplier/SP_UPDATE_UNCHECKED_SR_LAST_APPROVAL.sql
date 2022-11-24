@@ -26,14 +26,13 @@ _________    ___________    _______		_____________________________________
 CREATE PROCEDURE [dbo].[SP_UPDATE_UNCHECKED_SR_LAST_APPROVAL]
 (
 
-  @p_SupplierID             INT
+  @p_Supplier_Request_Master_ID             INT
   
 )
  
 AS
    BEGIN --1
-
-	 UPDATE setup_supplier_master
+	 UPDATE supplier_Request_master
 	 SET	Is_Last_Approval = 0
 	 ,		Last_Approved_Date = NULL
 	 
@@ -62,6 +61,6 @@ AS
 	 ,		IsApproved_6 = NULL
 			
 			WHERE 1=1
-			AND Supplier_ID = @p_SupplierID
+			AND Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 
    END --1

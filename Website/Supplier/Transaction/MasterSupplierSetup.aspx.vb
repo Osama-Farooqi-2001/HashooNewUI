@@ -72,11 +72,13 @@ Partial Class MasterSupplierSetup
                 EmailFormating.SendSupplierEmailWithAttachment(objProfile.Email, Subject, statements, 14)
             Catch ex As Exception
                 Me.lblError.Text = " error while sending an email : " & ex.Message
+                showHideAllButtons(True)
                 Exit Sub
             End Try
 
         Catch ex As Exception
             Me.lblError.Text = " error while making email construction  : " & ex.Message
+            showHideAllButtons(True)
             Exit Sub
         End Try
     End Sub
@@ -236,7 +238,8 @@ Partial Class MasterSupplierSetup
         If ds.Tables(0).Rows.Count > 0 Then
 
             lbl_Current_Reason_ID.Text = ds.Tables(4).Rows(0)("Reason_ID")
-            ViewState("SUPLID") = ds.Tables(0).Rows(0)("Supplier_ID")
+            ''ViewState("SUPLID") = ds.Tables(0).Rows(0)("Supplier_ID")
+            ViewState("SUPLID") = ds.Tables(0).Rows(0)("Supplier_Request_Master_ID")
             Me.txtVersion.Text = ds.Tables(0).Rows(0)("Versioning")
 
             If (Me.txtVersion.Text > 0) Then
@@ -273,6 +276,10 @@ Partial Class MasterSupplierSetup
 
             Me.txtPhoneNo.Text = ds.Tables(0).Rows(0)("Phone_No")
             Me.txtMobileNo.Text = ds.Tables(0).Rows(0)("Mobile_No")
+
+            splitPhoneNumber()
+            splitMobNumber()
+
             Me.txtFaxNo.Text = ds.Tables(0).Rows(0)("Fax_No")
 
             Me.ddlState.SelectedValue = ds.Tables(0).Rows(0)("State_Id")
@@ -284,12 +291,16 @@ Partial Class MasterSupplierSetup
             Me.txtSecondaryEmail.Text = ds.Tables(0).Rows(0)("Secondary_Email")
 
             Me.txtNTRNo.Text = ds.Tables(0).Rows(0)("NTR_No")
+
+            splitNTNNumber()
+
             Me.txtSalesTaxNo.Text = ds.Tables(0).Rows(0)("Sales_Tax_No")
             Me.txtTECertificateNo.Text = ds.Tables(0).Rows(0)("Tax_Exempt_Certificate_No")
 
-            Me.txtTEExpiryDate.Text = ds.Tables(0).Rows(0)("Tax_Exempt_Expiry_Date")
+            Me.txtTEExpiryDate.Text = Format(ds.Tables(0).Rows(0)("Tax_Exempt_Expiry_Date"), "dd/MM/yyyy")
             Me.chkTaxExempt.Checked = Convert.ToBoolean(ds.Tables(0).Rows(0)("Tax_Exempt"))
             Me.txtSupplierID.Text = ds.Tables(0).Rows(0)("Supplier_ID")
+            Me.txtSupplierRequestMasterID.Text = ds.Tables(0).Rows(0)("Supplier_Request_Master_ID")
 
             Me.ddlResgistrationStatusID.SelectedValue = ds.Tables(0).Rows(0)("Registration_Status_ID")
             Me.ddlVendorTypeID.SelectedValue = ds.Tables(0).Rows(0)("Vendor_Type_ID")
@@ -309,6 +320,12 @@ Partial Class MasterSupplierSetup
 
             Me.DropDownListBusinessNature.SelectedValue = ds.Tables(0).Rows(0)("Business_Nature_ID")
 
+            Me.DropDownListSupplierOverGroup.SelectedValue = ds.Tables(0).Rows(0)("SupplierOverGroupID")
+
+            Me.ddlNTNStatus.SelectedValue = ds.Tables(0).Rows(0)("NTN_Status")
+            Me.ddlSTNStatus.SelectedValue = ds.Tables(0).Rows(0)("STN_Status")
+
+
             If Not IsDBNull(ds.Tables(0).Rows(0)("Make_ID")) Then
 
                 ViewState("Prepared_ID") = ds.Tables(0).Rows(0)("Make_ID")
@@ -319,10 +336,13 @@ Partial Class MasterSupplierSetup
 
             End If
 
-            If Not ds.Tables(0).Rows(0)("Edit_By") = String.Empty Then
-                Me.ddlModifiedBy.Items.Clear()
-                Me.ddlModifiedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Modified_Emp_Name"), ds.Tables(0).Rows(0)("Edit_By")))
-                Me.txtModifiedDate.Text = Format(ds.Tables(0).Rows(0)("Edit_Date"), "dd/MM/yyyy hh:mm tt")
+            If (Not IsDBNull(ds.Tables(0).Rows(0)("Edit_By"))) Then
+                If (Not ds.Tables(0).Rows(0)("Edit_By") = String.Empty) Then
+                    Me.ddlModifiedBy.Items.Clear()
+                    Me.ddlModifiedBy.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Modified_Emp_Name"), ds.Tables(0).Rows(0)("Edit_By")))
+                    Me.txtModifiedDate.Text = Format(ds.Tables(0).Rows(0)("Edit_Date"), "dd/MM/yyyy hh:mm tt")
+                End If
+
             End If
 
             If Not IsDBNull(ds.Tables(0).Rows(0)("Approved1_By")) Then
@@ -430,9 +450,25 @@ Partial Class MasterSupplierSetup
             If UtilityMethods.IsRightAllowed(Session("UserRights"), FormID, "CanEdit") And User.Identity.Name = Me.ddlPreparedBy.SelectedValue And Me.ddlApproved1By.Items.Count = 0 And Request.QueryString("SentTo") = User.Identity.Name Then
 
                 Me.gvAttachmentDetail.ShowFooter = True
+                'HA show / Hide File upload control
+                If (Not gvAttachmentDetail.FooterRow Is Nothing) Then
+                    Dim fuAttachment As FileUpload = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("fuAttachmentAdd"), FileUpload)
+                    Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+                    fuAttachment.Visible = True
+                    txtAttachmentRefNo.Visible = True
+                End If
+                '-----------------------------
                 Me.gvDistributor.ShowFooter = True
             Else
                 Me.gvAttachmentDetail.ShowFooter = False
+                'HA show / Hide File upload control
+                If (Not gvAttachmentDetail.FooterRow Is Nothing) Then
+                    Dim fuAttachment As FileUpload = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("fuAttachmentAdd"), FileUpload)
+                    Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+                    fuAttachment.Visible = False
+                    txtAttachmentRefNo.Visible = False
+                End If
+                '-----------------------------
                 Me.gvDistributor.ShowFooter = False
             End If
 
@@ -464,6 +500,8 @@ Partial Class MasterSupplierSetup
 
             If Not txtNTRNo.Text = String.Empty Then
                 txtNTRNo.Enabled = False
+                txtNTRNo1.Enabled = False
+                txtNTRNo2.Enabled = False
             End If
 
             If Not User_IDTextBox.Text = String.Empty Then
@@ -480,6 +518,7 @@ Partial Class MasterSupplierSetup
 
             Me.lblError.Visible = True
             Me.lblError.Text = "The record couldn't be fetched."
+            showHideAllButtons(True)
             Exit Sub
 
         End If
@@ -490,7 +529,7 @@ Partial Class MasterSupplierSetup
         Try
             lblError.Text = String.Empty
             Dim rst As New Result
-            rst = _objData.SelectAllRecord(Convert.ToInt32(ViewState("startRowIndex")), FormID, txtFind.Text.Trim, IIf(SearchFilterSupplierGroup.SelectedValue = "", -1, SearchFilterSupplierGroup.SelectedValue))
+            rst = _objData.SelectAllRecord(Convert.ToInt32(ViewState("startRowIndex")), FormID, txtFind.Text.Trim, IIf(SearchFilterSupplierOverGroup.SelectedValue = "", -1, SearchFilterSupplierOverGroup.SelectedValue))
             If rst.IsSuccessful = True Then
 
                 btnFirst.Visible = True
@@ -516,6 +555,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
 
@@ -759,12 +799,13 @@ Partial Class MasterSupplierSetup
 
             Dim PR_Type As String = TransactionID.Substring(3, 2)
 
-            Dim rst As Result = _objData.GetEmailtable(Me.txtSendTo.Text, Prepare_By_Employee_ID.Text, txtSupplierID.Text, lbl_Property_ID.Text, txtTransactionID.Text.Trim)
+            Dim rst As Result = _objData.GetEmailtable(Me.txtSendTo.Text, Prepare_By_Employee_ID.Text, txtSupplierRequestMasterID.Text, lbl_Property_ID.Text, txtTransactionID.Text.Trim)
 
             If rst.ResultSet.Tables(0).Rows.Count = 0 Then
 
                 Me.lblError.Visible = True
                 Me.lblError.Text = "Email Address is not exist."
+                showHideAllButtons(True)
                 Exit Sub
 
             ElseIf (LastApproval = False) Then
@@ -777,6 +818,7 @@ Partial Class MasterSupplierSetup
                 If rst.ResultSet.Tables(1).Rows.Count = 0 Then
                     Me.lblError.Visible = True
                     Me.lblError.Text = "Email Address is not exist."
+                    showHideAllButtons(True)
                     Exit Sub
                 End If
 
@@ -801,6 +843,7 @@ Partial Class MasterSupplierSetup
         Catch ex As Exception
 
             Me.lblError.Text = "SMTP problem , email is not sent!"
+            showHideAllButtons(True)
         End Try
 
     End Sub
@@ -858,6 +901,7 @@ Partial Class MasterSupplierSetup
     Private Sub SetControlsEnableStatus(ByVal Status As Boolean)
 
         Me.txtSupplierID.Enabled = Status
+        Me.txtSupplierRequestMasterID.Enabled = Status
         Me.txtSupplierName.Enabled = Status
         Me.txtContactPerson1.Enabled = Status
         Me.txtContactPerson2.Enabled = Status
@@ -868,14 +912,26 @@ Partial Class MasterSupplierSetup
         Me.txtAddress3.Enabled = Status
         Me.ddlCity.Enabled = Status
         Me.txtPhoneNo.Enabled = Status
+        Me.txtPhoneNo1.Enabled = Status
+        Me.txtPhoneNo2.Enabled = Status
         Me.txtFaxNo.Enabled = Status
         Me.txtMobileNo.Enabled = Status
+        Me.txtMobileNo1.Enabled = Status
+        Me.txtMobileNo2.Enabled = Status
         Me.txtEmail.Enabled = Status
         Me.txtPostalCode.Enabled = Status
         Me.txtURL.Enabled = Status
         Me.txtNTRNo.Enabled = Status
+        Me.txtNTRNo1.Enabled = Status
+        Me.txtNTRNo2.Enabled = Status
         Me.txtSalesTaxNo.Enabled = Status
         Me.DropDownListBusinessNature.Enabled = Status
+
+        Me.DropDownListSupplierOverGroup.Enabled = Status
+
+        Me.ddlNTNStatus.Enabled = Status
+        Me.ddlSTNStatus.Enabled = Status
+
         Me.ddlSupplierType.Enabled = Status
         Me.txtTECertificateNo.Enabled = Status
         Me.txtTEExpiryDate.Enabled = Status
@@ -909,6 +965,14 @@ Partial Class MasterSupplierSetup
         Me.txtIBAN.Enabled = Status
         Me.ddlBranchCity.Enabled = Status
         Me.gvAttachmentDetail.ShowFooter = Status
+        'HA show / Hide File upload control
+        If (Not gvAttachmentDetail.FooterRow Is Nothing) Then
+            Dim fuAttachment As FileUpload = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("fuAttachmentAdd"), FileUpload)
+            Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+            fuAttachment.Visible = Status
+            txtAttachmentRefNo.Visible = Status
+        End If
+        '-----------------------------
 
     End Sub
 
@@ -994,6 +1058,33 @@ Partial Class MasterSupplierSetup
         filldllCreditterm()
         filldllBusinessNature()
 
+        DropDownListSupplierOverGroup.DataSource = rst.ResultSet.Tables(9)
+        DropDownListSupplierOverGroup.DataTextField = "Category_Name"
+        DropDownListSupplierOverGroup.DataValueField = "Category_ID"
+        DropDownListSupplierOverGroup.DataBind()
+        DropDownListSupplierOverGroup.Items.Insert(0, New ListItem("-- Select --", "-1"))
+
+        ddlNTNStatus.DataSource = rst.ResultSet.Tables(10)
+        ddlNTNStatus.DataTextField = "Financial_Status_Name"
+        ddlNTNStatus.DataValueField = "Financial_Status_ID"
+        ddlNTNStatus.DataBind()
+        ddlNTNStatus.Items.Insert(0, New ListItem("-- Select --", "-1"))
+
+        ddlSTNStatus.DataSource = rst.ResultSet.Tables(11)
+        ddlSTNStatus.DataTextField = "Financial_Status_Name"
+        ddlSTNStatus.DataValueField = "Financial_Status_ID"
+        ddlSTNStatus.DataBind()
+        ddlSTNStatus.Items.Insert(0, New ListItem("-- Select --", "-1"))
+
+
+
+        SearchFilterSupplierOverGroup.DataSource = rst.ResultSet.Tables(9)
+        SearchFilterSupplierOverGroup.DataTextField = "Category_Name"
+        SearchFilterSupplierOverGroup.DataValueField = "Category_ID"
+        SearchFilterSupplierOverGroup.DataBind()
+        SearchFilterSupplierOverGroup.Items.Insert(0, New ListItem("-- All --", "-1"))
+
+
         fillddlStates()
 
         fillddlCity()
@@ -1040,6 +1131,7 @@ Partial Class MasterSupplierSetup
                 Return True
             Else
                 lblError.Text = "Supplier logo image size exceeds the limit of 2MB!"
+                showHideAllButtons(True)
                 Return False
             End If
         End If
@@ -1070,11 +1162,13 @@ Partial Class MasterSupplierSetup
                 ElseIf (filename = "default.png") Then
                     lblError.Visible = True
                     lblError.Text = "Default name is reserved for system use kindly rename the filename and try again."
+                    showHideAllButtons(True)
                     Return False
                 End If
 
             Else
                 lblError.Text = "Supplier logo image size exceeds the limit of 2MB!"
+                showHideAllButtons(True)
             End If
         Else
             Dim parts As String() = OldImagePath.Split(New Char() {"/"c})
@@ -1092,6 +1186,7 @@ Partial Class MasterSupplierSetup
             ddlCity.Items.Insert(0, New ListItem("-- Select --", "-1"))
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
 
@@ -1104,6 +1199,7 @@ Partial Class MasterSupplierSetup
             ddlBranchCity.Items.Insert(0, New ListItem("-- Select --", "-1"))
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
 
@@ -1117,6 +1213,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Public Sub fillddlCompany(Mode As Integer, Users As String)
@@ -1132,6 +1229,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Public Sub filldllCreditterm()
@@ -1147,6 +1245,7 @@ Partial Class MasterSupplierSetup
             CredittermList.Items.Insert(0, New ListItem("-- Select --", "-1"))
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Public Sub filldllBusinessNature()
@@ -1169,6 +1268,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Public Function GetDate(ByVal strDate As String) As String
@@ -1247,11 +1347,13 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
 
     End Sub
     Private Sub ClearFields()
         Me.txtSupplierID.Text = ""
+        Me.txtSupplierRequestMasterID.Text = ""
         Me.User_IDTextBox.Text = ""
         Me.txtSupplierName.Text = ""
         Me.ddlCity.SelectedIndex = 0
@@ -1343,6 +1445,7 @@ Partial Class MasterSupplierSetup
                 End If
             Else
                 lblError.Text = rst.Message
+                showHideAllButtons(True)
             End If
         End If
     End Sub
@@ -1368,6 +1471,7 @@ Partial Class MasterSupplierSetup
                 ViewState("DISTRIB") = rst.ResultSet.Tables(2).Rows(0)(0)
             Else
                 lblError.Text = rst.Message
+                showHideAllButtons(True)
             End If
         End If
     End Sub
@@ -1526,6 +1630,14 @@ Partial Class MasterSupplierSetup
                                 gvAttachmentDetail.Columns(0).Visible = False
                                 gvDistributor.Columns(0).Visible = False
                                 gvAttachmentDetail.ShowFooter = False
+                                'HA show / Hide File upload control
+                                If (Not gvAttachmentDetail.FooterRow Is Nothing) Then
+                                    Dim fuAttachment As FileUpload = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("fuAttachmentAdd"), FileUpload)
+                                    Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+                                    fuAttachment.Visible = False
+                                    txtAttachmentRefNo.Visible = False
+                                End If
+                                '-----------------------------
                                 gvDistributor.ShowFooter = False
                             End If
 
@@ -1607,6 +1719,7 @@ Partial Class MasterSupplierSetup
                                 LoadSignatories()
                             End If
 
+
                             If (Not chkIsActive.Checked) Then
 
                                 Me.SetControlsEnableStatus(False)
@@ -1619,6 +1732,8 @@ Partial Class MasterSupplierSetup
 
                                 btnReset.Visible = False
                                 btnRevision.Visible = False
+
+                                btnDisable.Text = "Activate Supplier"
 
                             End If
 
@@ -1637,6 +1752,8 @@ Partial Class MasterSupplierSetup
                                     btnReset.Visible = False
                                     btnRevision.Visible = False
 
+                                    btnDisable.Text = "Activate Supplier"
+
                                 Else
 
                                     Me.SetControlsEnableStatus(True)
@@ -1651,10 +1768,17 @@ Partial Class MasterSupplierSetup
                                     User_IDTextBox.Enabled = False
                                     txtSupplierName.Enabled = False
                                     txtNTRNo.Enabled = False
+                                    txtNTRNo1.Enabled = False
+                                    txtNTRNo2.Enabled = False
                                     txtCNICNo.Enabled = False
 
                                     btnReset.Visible = True
                                     btnRevision.Visible = True
+
+                                    updpnl_Signatories.Visible = False 'in case of revision do not show approval details
+
+                                    ' code to show Active button
+                                    ''btnDisable.Visible = True ''this functionality is not needed yet so commented by HA : 28-10-22
 
                                     gvSupplier.ShowFooter = False
                                 End If
@@ -1740,6 +1864,8 @@ Partial Class MasterSupplierSetup
                                     User_IDTextBox.Enabled = False
                                     txtSupplierName.Enabled = False
                                     txtNTRNo.Enabled = False
+                                    txtNTRNo1.Enabled = False
+                                    txtNTRNo2.Enabled = False
                                     txtCNICNo.Enabled = False
 
                                     btnReset.Visible = False
@@ -1825,7 +1951,6 @@ Partial Class MasterSupplierSetup
 
                                     btnReset.Visible = False
                                     btnRevision.Visible = False
-
                                 Else
 
                                     Me.SetControlsEnableStatus(True)
@@ -1840,6 +1965,8 @@ Partial Class MasterSupplierSetup
                                     User_IDTextBox.Enabled = False
                                     txtSupplierName.Enabled = False
                                     txtNTRNo.Enabled = False
+                                    txtNTRNo1.Enabled = False
+                                    txtNTRNo2.Enabled = False
                                     txtCNICNo.Enabled = False
 
                                     btnReset.Visible = False
@@ -1874,6 +2001,7 @@ Partial Class MasterSupplierSetup
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Sub
     Protected Sub hlAttachmentView_Click(sender As Object, e As EventArgs)
@@ -1955,10 +2083,12 @@ Partial Class MasterSupplierSetup
                         Me.lblError.Text = String.Empty
                     Else
                         Me.lblError.Text = "File size must be equals or less than 15MB"
+                        showHideAllButtons(True)
                         Exit Sub
                     End If
                 Else
                     lblError.Text = "Please select a file to upload."
+                    showHideAllButtons(True)
                     '' Response.Write("<Script Language=JavaScript>alert('Please select a file to upload!')</Script>")
                     Exit Sub
                 End If
@@ -1969,6 +2099,14 @@ Partial Class MasterSupplierSetup
     End Sub
     Protected Sub gvAttachmentDetail_RowCancelingEdit(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.GridViewCancelEditEventArgs) Handles gvAttachmentDetail.RowCancelingEdit
         Me.gvAttachmentDetail.ShowFooter = True
+        'HA show / Hide File upload control
+        If (Not gvAttachmentDetail.FooterRow Is Nothing) Then
+            Dim fuAttachment As FileUpload = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("fuAttachmentAdd"), FileUpload)
+            Dim txtAttachmentRefNo As TextBox = DirectCast(Me.gvAttachmentDetail.FooterRow.FindControl("txtAttachmentRefNoAdd"), TextBox)
+            fuAttachment.Visible = True
+            txtAttachmentRefNo.Visible = True
+        End If
+        '-----------------------------
         Me.gvAttachmentDetail.EditIndex = -1
 
     End Sub
@@ -1992,6 +2130,7 @@ Partial Class MasterSupplierSetup
 
         Dim _RetVal As Result
         Try
+            showHideAllButtons(False)
             If Request.QueryString("OperationMode") = "Add" Then
 
                 Page.Validate()
@@ -2000,18 +2139,21 @@ Partial Class MasterSupplierSetup
 
                     If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                         lblError.Text = "Please add a attachment to continue."
-                        btnSaveasDraft.Visible = False
+                        'btnSaveasDraft.Visible = False 'causing issue commented by HA reported by haris 8-11-22
+                        showHideAllButtons(True)
                         Return
                     End If
 
                     If (getSupplier(Me.txtSupplierName.Text) = False) Then
                         lblError.Text = "Supplier already exists."
+                        showHideAllButtons(True)
                         Exit Sub
                     End If
 
                     If (Me.User_IDTextBox.Text <> String.Empty) Then
                         If (getSupplierUserId(Me.User_IDTextBox.Text)) = False Then
                             lblError.Text = "User ID already exists."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
                     End If
@@ -2043,6 +2185,9 @@ Partial Class MasterSupplierSetup
                     _objData.CountryId = Me.ddlCountry.SelectedValue
                     _objData.CityID = Me.ddlCity.SelectedValue
 
+                    makeMobNumber()
+                    makePhoneNumber()
+
                     _objData.PhoneNo = Me.txtPhoneNo.Text.Trim()
                     _objData.MobileNo = Me.txtMobileNo.Text.Trim()
 
@@ -2055,9 +2200,18 @@ Partial Class MasterSupplierSetup
                     _objData.BusinessNatureID = IIf(DropDownListBusinessNature.SelectedValue = "-1", 0, DropDownListBusinessNature.SelectedValue)
                     _objData.URL = Me.txtURL.Text
 
+                    _objData.SupplierOverGroupID = IIf(DropDownListSupplierOverGroup.SelectedValue = "-1", 0, DropDownListSupplierOverGroup.SelectedValue)
+
+                    _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
+                    _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
+
+                    _objData.Property_ID = AppUtility.GetEmployeeBranchID
+                    _objData.Company_ID = AppUtility.SelectedCompanyID
+
                     _objData.Email = Me.txtEmail.Text.Trim()
                     _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
 
+                    makeNTNNumber()
                     ''Financial Information
                     _objData.NTRNo = Me.txtNTRNo.Text
                     _objData.SalesTaxNo = Me.txtSalesTaxNo.Text.Trim()
@@ -2106,20 +2260,27 @@ Partial Class MasterSupplierSetup
 
                     Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
 
-                    If rstCheckValidation.IsSuccessful Then
+                    If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows.Count > 0 Then
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
                                 lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
                                 lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
+                            If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
+                                lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
+                                Exit Sub
+                            End If
                         End If
 
                     End If
@@ -2128,7 +2289,7 @@ Partial Class MasterSupplierSetup
 
                     If _RetVal.IsSuccessful Then
 
-                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1)
+                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
                         If rstNextLevelUser.IsSuccessful Then
 
@@ -2140,12 +2301,13 @@ Partial Class MasterSupplierSetup
                                 PendingActionEmail = "Approval 1"
                                 Routing = "for Approval 1"
                                 RoutingReason = 1
-                                Activity_Type_ID = 16
+                                Activity_Type_ID = SETUP_ACTIVITY_TYPES.Prepared
 
                                 Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, _RetVal.Identity, FormID, Activity_Type_ID, txtSendTo.Text, "Submitted : " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
                             Else
                                 lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
@@ -2184,19 +2346,16 @@ Partial Class MasterSupplierSetup
                         DisplayApprovalButtons.Visible = False
 
                     End If
+                Else
+                    showHideAllButtons(True)
                 End If
             End If
+
 
             If Request.QueryString("OperationMode") = "Edit" Then
 
                 Page.Validate()
-                If Page.IsValid = True Then
-
-                    If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
-                        lblError.Text = "Please add a attachment to continue."
-                        btnSaveasDraft.Visible = False
-                        Return
-                    End If
+                If Page.IsValid = True Or txtApprovals.Text = "Send Back To Initiator" Or txtApprovals.Text = "Disapprove" Then 'hide validation in case of sent back
 
                     Dim DualApprovalCheck As Result
                     DualApprovalCheck = _objData.DualApprovalCheck(txtTransactionID.Text, _objData.ApprovalSequence, lbl_Property_ID.Text, AppUtility.GetEmployeeID)
@@ -2208,9 +2367,18 @@ Partial Class MasterSupplierSetup
                         Return
                     End If
 
+                    If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
+                        lblError.Text = "Please add a attachment to continue."
+                        btnSaveasDraft.Visible = False
+                        showHideAllButtons(True)
+                        Return
+                    End If
+
+
                     PopulateBusinessObject(Me._objData)
 
                     ''Supplier Information
+                    _objData.SupplierRequestMasterID = Me.txtSupplierRequestMasterID.Text.Trim()
                     _objData.SupplierID = Me.txtSupplierID.Text.Trim()
                     _objData.TransactionID = Me.txtTransactionID.Text.Trim()
                     _objData.Jaggaer_Code = Me.txtJaggaerCode.Text.Trim()
@@ -2237,6 +2405,9 @@ Partial Class MasterSupplierSetup
                     _objData.CountryId = Me.ddlCountry.SelectedValue
                     _objData.CityID = Me.ddlCity.SelectedValue
 
+                    makeMobNumber()
+                    makePhoneNumber()
+
                     _objData.PhoneNo = Me.txtPhoneNo.Text.Trim()
                     _objData.MobileNo = Me.txtMobileNo.Text.Trim()
 
@@ -2249,9 +2420,18 @@ Partial Class MasterSupplierSetup
                     _objData.BusinessNatureID = IIf(DropDownListBusinessNature.SelectedValue = "-1", 0, DropDownListBusinessNature.SelectedValue)
                     _objData.URL = Me.txtURL.Text
 
+                    _objData.SupplierOverGroupID = IIf(DropDownListSupplierOverGroup.SelectedValue = "-1", 0, DropDownListSupplierOverGroup.SelectedValue)
+
+                    _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
+                    _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
+
+                    _objData.Property_ID = AppUtility.GetEmployeeBranchID
+                    _objData.Company_ID = AppUtility.SelectedCompanyID
+
                     _objData.Email = Me.txtEmail.Text.Trim()
                     _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
 
+                    makeNTNNumber()
                     ''Financial Information
                     _objData.NTRNo = Me.txtNTRNo.Text
                     _objData.SalesTaxNo = Me.txtSalesTaxNo.Text.Trim()
@@ -2300,29 +2480,36 @@ Partial Class MasterSupplierSetup
 
                     Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
 
-                    If rstCheckValidation.IsSuccessful Then
+                    If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows.Count > 0 Then
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
                                 lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
                             If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
                                 lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
+                            If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
+                                lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
+                                Exit Sub
+                            End If
                         End If
 
                     End If
 
-                    Dim rstCheckUserinWorkflow = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, txtSupplierID.Text, User.Identity.Name)
+                    Dim rstCheckUserinWorkflow = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, txtSupplierRequestMasterID.Text, User.Identity.Name)
 
                     If User.Identity.Name = ViewState("PreparedByID").ToString And rstCheckUserinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And lbl_Current_Reason_ID.Text <> 24 Then '' Resubmit by Initiator For Versioning
 
-                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1)
+                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
                         If rstNextLevelUser.IsSuccessful Then
 
@@ -2334,16 +2521,17 @@ Partial Class MasterSupplierSetup
                                 PendingActionEmail = "Approval 1"
                                 Routing = "for Approval 1"
                                 RoutingReason = 1
-                                Activity_Type_ID = 16
+                                Activity_Type_ID = SETUP_ACTIVITY_TYPES.Prepared
 
                             Else
                                 lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
                         End If
 
-                        Dim rst2 As Result = _objData.GetSPTransactionID(_objData.SupplierID, "SP")
+                        Dim rst2 As Result = _objData.GetSPTransactionID(_objData.SupplierRequestMasterID, "SP")
                         Dim strTransactionID As String
                         If rst2.IsSuccessful = True Then
 
@@ -2356,7 +2544,7 @@ Partial Class MasterSupplierSetup
                             Dim i As Integer = 0
                             Dim attachmentdetailid As Integer = 0
                             For Each ExistingFileName In line.Split(",")
-                                If ExistingFileName <> "" Then
+                                If ExistingFileName <> "" And Not ExistingFileName.Contains(strTransactionID) Then
 
                                     Dim NewfileName As String = String.Concat(strTransactionID & "-" & ExistingFileName)
                                     Dim TheFile As New FileInfo(path & "\" + ExistingFileName)
@@ -2374,7 +2562,7 @@ Partial Class MasterSupplierSetup
 
                         If Revision.IsSuccessful Then '' SP Update Creator
 
-                            Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierID.Text.Trim(), FormID, Activity_Type_ID, txtSendTo.Text, "Version Update: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
+                            Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierRequestMasterID.Text.Trim(), FormID, Activity_Type_ID, txtSendTo.Text, "Version Update: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
                             sendMail(txtTransactionID.Text.Trim(), txtSupplierName.Text, lbl_Property_Name.Text, "C", ApprovalActionTxt, False)
                             RemoveSession()
@@ -2387,12 +2575,13 @@ Partial Class MasterSupplierSetup
                         Else
                             Me.lblError.Visible = True
                             Me.lblError.Text = Revision.Message
+                            showHideAllButtons(True)
                             Return
                         End If
 
                     ElseIf User.Identity.Name = ViewState("PreparedByID").ToString And rstCheckUserinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And lbl_Current_Reason_ID.Text = 24 Then '' For Update While Saved As Draft
 
-                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1)
+                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
                         If rstNextLevelUser.IsSuccessful Then
 
@@ -2404,16 +2593,17 @@ Partial Class MasterSupplierSetup
                                 PendingActionEmail = "Approval 1"
                                 Routing = "for Approval 1"
                                 RoutingReason = 1
-                                Activity_Type_ID = 16
+                                Activity_Type_ID = SETUP_ACTIVITY_TYPES.Prepared
 
                             Else
                                 lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
+                                showHideAllButtons(True)
                                 Exit Sub
                             End If
 
                         End If
 
-                        Dim rst2 As Result = _objData.GetSPTransactionID(_objData.SupplierID, "SP")
+                        Dim rst2 As Result = _objData.GetSPTransactionID(_objData.SupplierRequestMasterID, "SP")
                         Dim strTransactionID As String
                         If rst2.IsSuccessful = True Then
 
@@ -2444,7 +2634,7 @@ Partial Class MasterSupplierSetup
 
                         If UpdateAsDraft.IsSuccessful Then '' SP Update Creator
 
-                            Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierID.Text.Trim(), FormID, Activity_Type_ID, txtSendTo.Text, "Submit After Draft: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
+                            Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierRequestMasterID.Text.Trim(), FormID, Activity_Type_ID, txtSendTo.Text, "Submit After Draft: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
                             sendMail(txtTransactionID.Text.Trim(), txtSupplierName.Text, lbl_Property_Name.Text, "C", ApprovalActionTxt, False)
                             RemoveSession()
@@ -2457,6 +2647,7 @@ Partial Class MasterSupplierSetup
                         Else
                             Me.lblError.Visible = True
                             Me.lblError.Text = UpdateAsDraft.Message
+                            showHideAllButtons(True)
                             Return
                         End If
 
@@ -2464,8 +2655,8 @@ Partial Class MasterSupplierSetup
 
                         Dim LastApproval As Boolean '' checking last approval
 
-                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, (_objData.ApprovalSequence + 1))
-                        Dim rstCheckLastApprovedUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, (_objData.ApprovalSequence))
+                        Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, (_objData.ApprovalSequence + 1), Convert.ToInt32(AppUtility.SelectedCompanyID))
+                        Dim rstCheckLastApprovedUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, (_objData.ApprovalSequence), Convert.ToInt32(AppUtility.SelectedCompanyID))
 
                         If (rstCheckLastApprovedUser.ResultSet.Tables(0).Rows.Count > 0) Then
                             LastApproval = rstCheckLastApprovedUser.ResultSet.Tables(0).Rows(0)(2) '' Set Last Approval into current user
@@ -2478,6 +2669,7 @@ Partial Class MasterSupplierSetup
                             btnSentBack.Visible = True
                             btnSave.Visible = False
                             btnSaveasDraft.Visible = False
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
@@ -2497,7 +2689,7 @@ Partial Class MasterSupplierSetup
 
                                 txtSendTo.Text = Prepare_By_Employee_ID.Text
 
-                                Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierID.Text, FormID, Activity_Type_ID, txtSendTo.Text, "Last Approved: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
+                                Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierRequestMasterID.Text, FormID, Activity_Type_ID, txtSendTo.Text, "Last Approved: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
                                 objUser = Membership.GetUser(User_IDTextBox.Text)
 
@@ -2529,7 +2721,7 @@ Partial Class MasterSupplierSetup
                             Else
 
                                 txtSendTo.Text = rstNextLevelUser.ResultSet.Tables(0).Rows(0)(0)
-                                Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierID.Text, FormID, Activity_Type_ID, txtSendTo.Text, "Approved: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
+                                Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierRequestMasterID.Text, FormID, Activity_Type_ID, txtSendTo.Text, "Approved: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
                                 RemoveSession()
                                 sendMail(Convert.ToString(txtTransactionID.Text), txtSupplierName.Text, lbl_Property_Name.Text, "C", ApprovalActionTxt, islastApproval.ResultSet.Tables(0).Rows(0)(0))
@@ -2545,42 +2737,62 @@ Partial Class MasterSupplierSetup
 
                     End If
 
+                Else
+                    showHideAllButtons(True)
                 End If
             End If
 
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         Finally
 
         End Try
 
     End Sub
+    ' method to Active / Deactive the supplier
+    Public Sub btnDisable_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnDisable.Click
+        If Request.QueryString("SUPPID") <> 0 And Not Request.QueryString("SUPPID") Is Nothing Then
+            _objData.SupplierRequestMasterID = Request.QueryString("SUPPID")
+            If btnDisable.Text = "Deactivate Supplier" Then
+                _objData.ActiveDeactiveSupplier(False)
+                ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Supplier Deactivated Successfully.'); window.location.href='../../Supplier/Transaction/SupplierRequestList.aspx'", True)
+            Else
+                _objData.ActiveDeactiveSupplier(True)
+                ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Supplier Activated Successfully.'); window.location.href='../../Supplier/Transaction/SupplierRequestList.aspx'", True)
+            End If
+        End If
+    End Sub
+
     Private Sub SetMasterValidatorsEnableStatus(ByVal status As Boolean)
         Me.rfvPreparedBy.Enabled = status
         Me.rfvPreparedDate.Enabled = status
     End Sub
     Protected Sub btnSaveasDraft_Click(sender As Object, e As EventArgs)
 
+        showHideAllButtons(False)
         If Request.QueryString("OperationMode") = "Add" Then
 
             Page.Validate()
-
             If Page.IsValid = True Then
 
                 If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                     lblError.Text = "Please add a attachment to continue."
                     btnSaveasDraft.Visible = False
+                    showHideAllButtons(True)
                     Return
                 End If
 
                 If (getSupplier(Me.txtSupplierName.Text) = False) Then
                     lblError.Text = "Supplier already exists."
+                    showHideAllButtons(True)
                     Exit Sub
                 End If
 
                 If (Me.User_IDTextBox.Text <> String.Empty) Then
                     If Not Membership.GetUser(Me.User_IDTextBox.Text) Is Nothing Then
                         lblError.Text = "User ID already exists."
+                        showHideAllButtons(True)
                         Exit Sub
                     End If
                 End If
@@ -2614,6 +2826,9 @@ Partial Class MasterSupplierSetup
                 _objData.CountryId = Me.ddlCountry.SelectedValue
                 _objData.CityID = Me.ddlCity.SelectedValue
 
+                makeMobNumber()
+                makePhoneNumber()
+
                 _objData.PhoneNo = Me.txtPhoneNo.Text.Trim()
                 _objData.MobileNo = Me.txtMobileNo.Text.Trim()
 
@@ -2626,9 +2841,18 @@ Partial Class MasterSupplierSetup
                 _objData.BusinessNatureID = IIf(DropDownListBusinessNature.SelectedValue = "-1", 0, DropDownListBusinessNature.SelectedValue)
                 _objData.URL = Me.txtURL.Text
 
+                _objData.SupplierOverGroupID = IIf(DropDownListSupplierOverGroup.SelectedValue = "-1", 0, DropDownListSupplierOverGroup.SelectedValue)
+
+                _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
+                _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
+
+                _objData.Property_ID = AppUtility.GetEmployeeBranchID
+                _objData.Company_ID = AppUtility.SelectedCompanyID
+
                 _objData.Email = Me.txtEmail.Text.Trim()
                 _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
 
+                makeNTNNumber()
                 ''Financial Information
                 _objData.NTRNo = Me.txtNTRNo.Text
                 _objData.SalesTaxNo = Me.txtSalesTaxNo.Text.Trim()
@@ -2677,20 +2901,27 @@ Partial Class MasterSupplierSetup
 
                 Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
 
-                If rstCheckValidation.IsSuccessful Then
+                If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 
                     If rstCheckValidation.ResultSet.Tables(0).Rows.Count > 0 Then
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
                             lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
                             lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
+                        If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
+                            lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
+                            Exit Sub
+                        End If
                     End If
 
                 End If
@@ -2700,7 +2931,7 @@ Partial Class MasterSupplierSetup
                 If _RetVal.IsSuccessful Then
 
                     RoutingReason = 24
-                    Activity_Type_ID = 24
+                    Activity_Type_ID = SETUP_ACTIVITY_TYPES.SaveAsDraft
 
                     Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, _RetVal.Identity, FormID, Activity_Type_ID, Convert.ToInt32(AppUtility.GetEmployeeID), "Save as Draft: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
@@ -2737,6 +2968,8 @@ Partial Class MasterSupplierSetup
                     DisplayApprovalButtons.Visible = False
 
                 End If
+            Else
+                showHideAllButtons(True)
             End If
         End If
 
@@ -2749,6 +2982,7 @@ Partial Class MasterSupplierSetup
                 If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                     lblError.Text = "Please add a attachment to continue."
                     btnSaveasDraft.Visible = False
+                    showHideAllButtons(True)
                     Return
                 End If
 
@@ -2756,6 +2990,7 @@ Partial Class MasterSupplierSetup
                 PopulateBusinessObject(Me._objData)
 
                 ''Supplier Information
+                _objData.SupplierRequestMasterID = Me.txtSupplierRequestMasterID.Text.Trim()
                 _objData.SupplierID = Me.txtSupplierID.Text.Trim()
                 _objData.TransactionID = Me.txtTransactionID.Text.Trim()
                 _objData.Jaggaer_Code = Me.txtJaggaerCode.Text.Trim()
@@ -2782,6 +3017,9 @@ Partial Class MasterSupplierSetup
                 _objData.CountryId = Me.ddlCountry.SelectedValue
                 _objData.CityID = Me.ddlCity.SelectedValue
 
+                makeMobNumber()
+                makePhoneNumber()
+
                 _objData.PhoneNo = Me.txtPhoneNo.Text.Trim()
                 _objData.MobileNo = Me.txtMobileNo.Text.Trim()
 
@@ -2794,9 +3032,18 @@ Partial Class MasterSupplierSetup
                 _objData.BusinessNatureID = IIf(DropDownListBusinessNature.SelectedValue = "-1", 0, DropDownListBusinessNature.SelectedValue)
                 _objData.URL = Me.txtURL.Text
 
+                _objData.SupplierOverGroupID = IIf(DropDownListSupplierOverGroup.SelectedValue = "-1", 0, DropDownListSupplierOverGroup.SelectedValue)
+
+                _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
+                _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
+
+                _objData.Property_ID = AppUtility.GetEmployeeBranchID
+                _objData.Company_ID = AppUtility.SelectedCompanyID
+
                 _objData.Email = Me.txtEmail.Text.Trim()
                 _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
 
+                makeNTNNumber()
                 ''Financial Information
                 _objData.NTRNo = Me.txtNTRNo.Text
                 _objData.SalesTaxNo = Me.txtSalesTaxNo.Text.Trim()
@@ -2845,29 +3092,36 @@ Partial Class MasterSupplierSetup
 
                 Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
 
-                If rstCheckValidation.IsSuccessful Then
+                If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 
                     If rstCheckValidation.ResultSet.Tables(0).Rows.Count > 0 Then
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
                             lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
                         If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
                             lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
                             Exit Sub
                         End If
 
+                        If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
+                            lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                            showHideAllButtons(True)
+                            Exit Sub
+                        End If
                     End If
 
                 End If
 
-                Dim rstCheckUserinWorkflow = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, txtSupplierID.Text, User.Identity.Name)
+                Dim rstCheckUserinWorkflow = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, txtSupplierRequestMasterID.Text, User.Identity.Name)
 
                 If User.Identity.Name = ViewState("PreparedByID").ToString And rstCheckUserinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 Then '' Resubmit by Initiator For Versioning
 
-                    Dim rst2 As Result = _objData.GetSPTransactionID(_objData.SupplierID, "SP")
+                    Dim rst2 As Result = _objData.GetSPTransactionID(_objData.SupplierRequestMasterID, "SP")
                     Dim strTransactionID As String
                     If rst2.IsSuccessful = True Then
 
@@ -2899,9 +3153,9 @@ Partial Class MasterSupplierSetup
                     If UpdateAsDraft.IsSuccessful Then '' SP Update Creator
 
                         RoutingReason = 24
-                        Activity_Type_ID = 24
+                        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SaveAsDraft
 
-                        Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierID.Text.Trim(), FormID, Activity_Type_ID, Convert.ToInt32(AppUtility.GetEmployeeID), "Save as Draft: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
+                        Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierRequestMasterID.Text.Trim(), FormID, Activity_Type_ID, Convert.ToInt32(AppUtility.GetEmployeeID), "Save as Draft: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
                         RemoveSession()
 
@@ -2913,9 +3167,12 @@ Partial Class MasterSupplierSetup
                     Else
                         Me.lblError.Visible = True
                         Me.lblError.Text = UpdateAsDraft.Message
+                        showHideAllButtons(True)
                         Return
                     End If
                 End If
+            Else
+                showHideAllButtons(True)
             End If
         End If
     End Sub
@@ -2931,6 +3188,7 @@ Partial Class MasterSupplierSetup
             Return False
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Function
 
@@ -2946,6 +3204,7 @@ Partial Class MasterSupplierSetup
             Return False
         Catch ex As Exception
             lblError.Text = ex.ToString
+            showHideAllButtons(True)
         End Try
     End Function
     Protected Sub btnReset_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnReset.Click
@@ -2961,6 +3220,18 @@ Partial Class MasterSupplierSetup
         dt.Rows(e.RowIndex).Delete()
         dt.AcceptChanges()
         Session(txtTransactionID.Text.Trim + "DistributorDetailTable") = dt
+        ''setting the session value for the comma separated id's
+        Dim ids As String = ""
+        If dt.Rows.Count > 0 Then
+            For index = 0 To dt.Rows.Count - 1
+                ids += dt.Rows(index)("Distributor_ID").ToString()
+                If Not index = dt.Rows.Count - 1 Then
+                    ids += ","
+                End If
+
+            Next
+        End If
+        ViewState("DISTRIB") = ids
         Me.LoadDistributorDetail(dt)
     End Sub
     Protected Sub btnSearchItem_Click(sender As Object, e As EventArgs)
@@ -2976,6 +3247,7 @@ Partial Class MasterSupplierSetup
                 If lblDistributorID.Text <> String.Empty Then
                     If ViewState("DISTRIB").ToString().Contains(hdnDistributorSearch.Value) Then
                         lblError.Text = "Distributor already exists."
+                        showHideAllButtons(True)
                         Return
                     End If
                 End If
@@ -2984,7 +3256,7 @@ Partial Class MasterSupplierSetup
 
                     ViewState("DISTRIB") += String.Concat(",", hdnDistributorSearch.Value)
 
-                    Dim rst1 As Result = _objData.GET_SELECTED_DISTRIBUTOR_LIST(ViewState("DISTRIB"), txtSupplierID.Text)
+                    Dim rst1 As Result = _objData.GET_SELECTED_DISTRIBUTOR_LIST(ViewState("DISTRIB"), txtSupplierRequestMasterID.Text)
 
                     txtDistributorSearch.Text = String.Empty
                     hdnDistributorSearch.Value = String.Empty
@@ -2997,7 +3269,7 @@ Partial Class MasterSupplierSetup
 
                     ViewState("DISTRIB") += String.Concat(",", hdnDistributorSearch.Value)
 
-                    Dim rst1 As Result = _objData.GET_SELECTED_DISTRIBUTOR_LIST(ViewState("DISTRIB"), txtSupplierID.Text)
+                    Dim rst1 As Result = _objData.GET_SELECTED_DISTRIBUTOR_LIST(ViewState("DISTRIB"), txtSupplierRequestMasterID.Text)
                     Session(txtTransactionID.Text.Trim + "DistributorDetailTable") = rst1.ResultSet.Tables(0)
                     txtDistributorSearch.Text = String.Empty
                     hdnDistributorSearch.Value = String.Empty
@@ -3385,17 +3657,20 @@ Partial Class MasterSupplierSetup
 
         Page.Validate()
 
+        showHideAllButtons(False)
         If Page.IsValid Then
 
             If CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "SupplierAttachmentDetailTable"), DataTable).Rows(0)("Attachment").ToString) Then
                 lblError.Text = "Please add a attachment to continue."
                 btnSaveasDraft.Visible = False
+                showHideAllButtons(True)
                 Return
             End If
 
             PopulateBusinessObject(Me._objData)
 
             ''Supplier Information
+            _objData.SupplierRequestMasterID = Me.txtSupplierRequestMasterID.Text.Trim()
             _objData.SupplierID = Me.txtSupplierID.Text.Trim()
             _objData.TransactionID = Me.txtTransactionID.Text.Trim()
             _objData.Jaggaer_Code = Me.txtJaggaerCode.Text.Trim()
@@ -3422,6 +3697,9 @@ Partial Class MasterSupplierSetup
             _objData.CountryId = Me.ddlCountry.SelectedValue
             _objData.CityID = Me.ddlCity.SelectedValue
 
+            makeMobNumber()
+            makePhoneNumber()
+
             _objData.PhoneNo = Me.txtPhoneNo.Text.Trim()
             _objData.MobileNo = Me.txtMobileNo.Text.Trim()
 
@@ -3434,9 +3712,18 @@ Partial Class MasterSupplierSetup
             _objData.BusinessNatureID = IIf(DropDownListBusinessNature.SelectedValue = "-1", 0, DropDownListBusinessNature.SelectedValue)
             _objData.URL = Me.txtURL.Text
 
+            _objData.SupplierOverGroupID = IIf(DropDownListSupplierOverGroup.SelectedValue = "-1", 0, DropDownListSupplierOverGroup.SelectedValue)
+
+            _objData.NTN_Status = IIf(ddlNTNStatus.SelectedValue = "-1", 0, ddlNTNStatus.SelectedValue)
+            _objData.STN_Status = IIf(ddlSTNStatus.SelectedValue = "-1", 0, ddlSTNStatus.SelectedValue)
+
+            _objData.Property_ID = AppUtility.GetEmployeeBranchID
+            _objData.Company_ID = AppUtility.SelectedCompanyID
+
             _objData.Email = Me.txtEmail.Text.Trim()
             _objData.SecondaryEmail = Me.txtSecondaryEmail.Text.Trim()
 
+            makeNTNNumber()
             ''Financial Information
             _objData.NTRNo = Me.txtNTRNo.Text
             _objData.SalesTaxNo = Me.txtSalesTaxNo.Text.Trim()
@@ -3483,7 +3770,35 @@ Partial Class MasterSupplierSetup
             _objData.IsSaveMode = True
             _objData.IsDraftMode = False
 
-            Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1)
+            ' for duplication check
+            Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
+
+            If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
+
+                If rstCheckValidation.ResultSet.Tables(0).Rows.Count > 0 Then
+
+                    If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
+                        lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                        showHideAllButtons(True)
+                        Exit Sub
+                    End If
+
+                    If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
+                        lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                        showHideAllButtons(True)
+                        Exit Sub
+                    End If
+
+                    If rstCheckValidation.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
+                        lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidation.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                        showHideAllButtons(True)
+                        Exit Sub
+                    End If
+                End If
+
+            End If
+
+            Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
             If rstNextLevelUser.IsSuccessful Then
 
@@ -3495,16 +3810,17 @@ Partial Class MasterSupplierSetup
                     PendingActionEmail = "Approval 1"
                     Routing = "for Approval 1"
                     RoutingReason = 1
-                    Activity_Type_ID = 16
+                    Activity_Type_ID = SETUP_ACTIVITY_TYPES.Prepared
 
                 Else
                     lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
+                    showHideAllButtons(True)
                     Exit Sub
                 End If
 
             End If
 
-            Dim rst2 As Result = _objData.GetSPTransactionID(_objData.SupplierID, "SP")
+            Dim rst2 As Result = _objData.GetSPTransactionID(_objData.SupplierRequestMasterID, "SP")
             Dim strTransactionID As String
             If rst2.IsSuccessful = True Then
 
@@ -3537,7 +3853,7 @@ Partial Class MasterSupplierSetup
 
                 Dim UnUpdateLastApproved = _objData.UpdateUnApprovedLastApproved()
 
-                Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierID.Text.Trim(), FormID, Activity_Type_ID, txtSendTo.Text, "Revision: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
+                Dim InsertProcurementActivitiesRecord = _objData.InsertProcurementSystemActivitiesRecord(User.Identity.Name, txtSupplierRequestMasterID.Text.Trim(), FormID, Activity_Type_ID, txtSendTo.Text, "Revision: " + txtSendingReason.Text.Trim(), "E", RoutingReason)
 
                 sendMail(txtTransactionID.Text.Trim(), txtSupplierName.Text, lbl_Property_Name.Text, "C", ApprovalActionTxt, False)
                 RemoveSession()
@@ -3550,9 +3866,12 @@ Partial Class MasterSupplierSetup
             Else
                 Me.lblError.Visible = True
                 Me.lblError.Text = Revision.Message
+                showHideAllButtons(True)
                 Return
             End If
 
+        Else
+            showHideAllButtons(True)
         End If
 
     End Sub
@@ -3585,7 +3904,7 @@ Partial Class MasterSupplierSetup
             For Each dvr As DataRowView In dv
 
                 If (index <= count) Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Supplier_ID").ToString + " | " + dvr("Supplier_Name").ToString, dvr("Supplier_ID").ToString()))
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Supplier_Request_Master_ID").ToString + " | " + dvr("Supplier_Name").ToString, dvr("Supplier_Request_Master_ID").ToString()))
                     index = (index + 1)
                 End If
 
@@ -3603,12 +3922,12 @@ Partial Class MasterSupplierSetup
     Protected Function Approval1_ddlIsApproved1_SelectedValue_1() As Boolean '' For First Approval
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "for SP Approval 2"
+        Routing = " for Supplier Portal Approval 2"
         PendingActionEmail = "Approval 2"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 2
-        Activity_Type_ID = 2
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved1
         ddlIsApproved1.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3622,11 +3941,11 @@ Partial Class MasterSupplierSetup
     Protected Function Approval1_ddlIsApproved1_SelectedValue_2() As Boolean '' For First Approval Sent to Initiator
         Dim rst As Result
 
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         PendingActionEmail = "Modification"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsApproved1.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3648,6 +3967,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -3659,7 +3979,7 @@ Partial Class MasterSupplierSetup
         EmailRole = "Initiator"
         RoutingReason = 9
         PendingActionEmail = "Cancelled SP"
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         ddlIsApproved1.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3680,6 +4000,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -3688,9 +4009,9 @@ Partial Class MasterSupplierSetup
 
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
-        Routing = "for SP Approval 3"
+        Routing = " for Supplier Portal Approval 3"
         PendingActionEmail = "Approval 3"
-        Activity_Type_ID = 3
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved2
         RoutingReason = 3
         ddlIsddlApproval2.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
@@ -3706,12 +4027,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         PendingActionEmail = "Modification"
         EmailRole = "Supplier Request"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval2.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3732,6 +4053,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -3743,7 +4065,7 @@ Partial Class MasterSupplierSetup
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Initiator"
         RoutingReason = 9
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         PendingActionEmail = "Cancelled SP"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3765,6 +4087,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -3772,12 +4095,12 @@ Partial Class MasterSupplierSetup
     Protected Function Approval3_ddlIsApproved3_SelectedValue_1() As Boolean '' For Third Approval
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "for SP Approval 4"
+        Routing = " for Supplier Portal Approval 4"
         PendingActionEmail = "Approval 4"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 4
-        Activity_Type_ID = 3
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved3
         ddlIsddlApproval3.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3792,12 +4115,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         PendingActionEmail = "Modification"
         EmailRole = "Supplier Request"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval2.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3818,6 +4141,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -3830,7 +4154,7 @@ Partial Class MasterSupplierSetup
         EmailRole = "Initiator"
         RoutingReason = 9
         PendingActionEmail = "Cancelled SP"
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         ddlIsddlApproval2.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3851,17 +4175,18 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
 
     Protected Function Approval4_ddlIsApproved4_SelectedValue_1() As Boolean '' For Four Approval
 
-        Routing = "for SP Approval 5"
+        Routing = " for Supplier Portal Approval 5"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 5
-        Activity_Type_ID = 4
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved4
         ddlIsddlApproval4.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3876,12 +4201,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         PendingActionEmail = "Modification"
         EmailRole = "Supplier Request"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval4.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3903,6 +4228,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -3913,7 +4239,7 @@ Partial Class MasterSupplierSetup
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Initiator"
         RoutingReason = 9
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         PendingActionEmail = "Cancelled SP"
         ddlIsddlApproval4.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
@@ -3935,6 +4261,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -3942,11 +4269,11 @@ Partial Class MasterSupplierSetup
     Protected Function Approval5_ddlIsApproved5_SelectedValue_1() As Boolean '' For Fifth Approval
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "for SP Approval 6"
+        Routing = " for Supplier Portal Approval 6"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 6
-        Activity_Type_ID = 5
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved5
         ddlIsddlApproval5.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3961,12 +4288,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         PendingActionEmail = "Modification"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval5.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -3987,6 +4314,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -3997,7 +4325,7 @@ Partial Class MasterSupplierSetup
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Initiator"
         RoutingReason = 9
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         PendingActionEmail = "Cancelled SP"
         ddlIsddlApproval5.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
@@ -4019,6 +4347,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -4026,11 +4355,11 @@ Partial Class MasterSupplierSetup
     Protected Function Approval6_ddlIsApproved6_SelectedValue_1() As Boolean '' For six Approval
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "for SP Approval 7"
+        Routing = " for Supplier Portal Approval 7"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         RoutingReason = 7
-        Activity_Type_ID = 6
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Approved6
         ddlIsddlApproval6.SelectedValue = "1"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4045,12 +4374,12 @@ Partial Class MasterSupplierSetup
         Dim rst As Result
 
         txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        Routing = " Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Supplier Request"
         PendingActionEmail = "Modification"
         RoutingReason = 10
-        Activity_Type_ID = 17
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval6.SelectedValue = "2"
         If Request.QueryString("SentTo") = User.Identity.Name Then
             btnSave.Visible = False
@@ -4071,6 +4400,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
 
@@ -4081,7 +4411,7 @@ Partial Class MasterSupplierSetup
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Initiator"
         RoutingReason = 9
-        Activity_Type_ID = 21
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         PendingActionEmail = "Cancelled SP"
         ddlIsddlApproval6.SelectedValue = "0"
         If Request.QueryString("SentTo") = User.Identity.Name Then
@@ -4103,6 +4433,7 @@ Partial Class MasterSupplierSetup
         Else
             Me.lblError.Visible = True
             Me.lblError.Text = rst.Message
+            showHideAllButtons(True)
             Return True
         End If
     End Function
@@ -4387,4 +4718,60 @@ Partial Class MasterSupplierSetup
 
 #End Region
 
+#Region "PhoneNumbersConversions"
+    Sub makePhoneNumber()
+        If Not String.IsNullOrEmpty(txtPhoneNo1.Text.Trim()) Then
+            txtPhoneNo.Text = txtPhoneNo1.Text.Trim() + txtPhoneNo2.Text.Trim()
+        Else
+            txtPhoneNo.Text = ""
+        End If
+    End Sub
+    Sub makeMobNumber()
+        If Not String.IsNullOrEmpty(txtPhoneNo1.Text.Trim()) Then
+            txtMobileNo.Text = txtMobileNo1.Text.Trim() + txtMobileNo2.Text.Trim()
+        Else
+            txtMobileNo.Text = ""
+        End If
+    End Sub
+    Sub splitPhoneNumber()
+        If Not String.IsNullOrEmpty(txtPhoneNo.Text.Trim()) Then
+            If txtPhoneNo.Text.Trim().Length > 4 Then
+                txtPhoneNo1.Text = txtPhoneNo.Text.Trim().Substring(0, 4)
+                txtPhoneNo2.Text = txtPhoneNo.Text.Trim().Substring(4, txtPhoneNo.Text.Trim().Length - 4)
+            Else
+                txtPhoneNo1.Text = txtPhoneNo.Text.Trim()
+            End If
+        End If
+    End Sub
+    Sub splitMobNumber()
+        If Not String.IsNullOrEmpty(txtMobileNo.Text.Trim()) Then
+            If txtMobileNo.Text.Trim().Length > 4 Then
+                txtMobileNo1.Text = txtMobileNo.Text.Trim().Substring(0, 4)
+                txtMobileNo2.Text = txtMobileNo.Text.Trim().Substring(4, txtMobileNo.Text.Trim().Length - 4)
+            Else
+                txtMobileNo1.Text = txtMobileNo.Text.Trim()
+            End If
+        End If
+    End Sub
+    Sub makeNTNNumber()
+        If Not String.IsNullOrEmpty(txtNTRNo1.Text.Trim()) Then
+            txtNTRNo.Text = txtNTRNo1.Text.Trim() + txtNTRNo2.Text.Trim()
+        Else
+            txtNTRNo.Text = ""
+        End If
+    End Sub
+    Sub splitNTNNumber()
+        If Not String.IsNullOrEmpty(txtNTRNo.Text.Trim()) Then
+            If txtNTRNo.Text.Trim().Length > 7 Then
+                txtNTRNo1.Text = txtNTRNo.Text.Trim().Substring(0, 7)
+                txtNTRNo2.Text = txtNTRNo.Text.Trim().Substring(4, txtNTRNo.Text.Trim().Length - 7)
+            Else
+                txtNTRNo1.Text = txtNTRNo.Text.Trim()
+            End If
+        End If
+    End Sub
+    Sub showHideAllButtons(ByVal status As Boolean)
+        UpdatePanel36.Visible = status
+    End Sub
+#End Region
 End Class

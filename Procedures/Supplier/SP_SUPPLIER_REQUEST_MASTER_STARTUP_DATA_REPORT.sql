@@ -45,5 +45,10 @@ BEGIN
 		INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP PSAM ON PSAM.Sent_To = SEPM.Employee_ID
 		WHERE PSAM.Form_ID = 25
 		ORDER BY Employee_Name
+		--table at index 3
+		SELECT Branch_ID, Branch_Name 
+		FROM SETUP_BRANCH_MASTER
+		WHERE IsActive = 1
+		ORDER BY Branch_Name
 		
 END

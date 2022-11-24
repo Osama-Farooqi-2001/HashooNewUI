@@ -34,8 +34,8 @@ AS
    BEGIN --1
 
      SELECT Is_last_Approval AS last_Approval
-	 FROM setup_supplier_master
+	 FROM Supplier_Request_Master
 	 WHERE 1=1
-	 AND Supplier_ID = @p_SR_ID
+	 AND Supplier_Request_Master_ID = @p_SR_ID
 
    END --1

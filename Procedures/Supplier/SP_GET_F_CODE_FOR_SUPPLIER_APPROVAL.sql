@@ -32,6 +32,7 @@ CREATE PROCEDURE [dbo].[SP_GET_F_CODE_FOR_SUPPLIER_APPROVAL]
 	@p_User_ID				NVARCHAR(50)
  ,	@p_Approval_Sequence	INT
  ,	@p_Property_Id			INT
+ ,	@p_Company_Id			INT
 )
  
 AS
@@ -51,6 +52,7 @@ BEGIN --1
 			LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON ftm.F_Code = smcm.F_Code AND ftm.IsActive = 1
 			WHERE 1=1		  
 			AND srah.Property_Id = @p_Property_ID
+			AND srah.Company_Id = @p_Company_Id
 			AND Approval_Sequence = @p_Approval_Sequence
 			AND srah.Is_Active = 1
 			AND (srah.Is_Ho_Authority = 1 AND srah.Property_Id	= @p_Property_ID OR sepm.Branch_ID = @p_Property_ID)

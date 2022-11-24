@@ -270,6 +270,7 @@ public partial class Recipe_ManageRecipe : System.Web.UI.Page
     }
     protected void loadData()
     {
+        
         Result rst = RBO.GetRecipeData(Recipe_ID);
         hdnRecipeID.Value = rst.ResultSet.Tables[0].Rows[0]["Recipe_ID"].ToString();
         txtRecipeNo.Text = rst.ResultSet.Tables[0].Rows[0]["Transaction_ID"].ToString();

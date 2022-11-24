@@ -873,15 +873,22 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     }         
                 }
 
-                if ((rst.ResultSet.Tables[11].Rows.Count > 0))
+                if (chkbx_Distributor.Checked)
                 {
-                    ViewState["isDistributor"] = (Convert.ToBoolean(rst.ResultSet.Tables[11].Rows[0]["Is_Distributor_Allowed"])) ? "1" : "0";
+                    if ((rst.ResultSet.Tables[11].Rows.Count > 0))
+                    {
+                        ViewState["isDistributor"] = (Convert.ToBoolean(rst.ResultSet.Tables[11].Rows[0]["Is_Distributor_Allowed"])) ? "1" : "0";
+                    }
+                    else
+                    {
+                        ViewState["isDistributor"] = chkbx_Distributor.Checked ? "1" : "0";
+                    }
                 }
                 else
                 {
-                    ViewState["isDistributor"] = chkbx_Distributor.Checked ? "1" : "0";
+                    ViewState["isDistributor"] = "0";
                 }
-
+ 
                 if (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"] && ddlPreparedBy.SelectedValue == User.Identity.Name && AppUtility.GetEmployeeBranchID != "1" && chkbx_OneTime.Checked == false && (ViewState["isDistributor"].ToString() == "1"))// HA do not show when isDistributor and parent MC
                 {
                     gvBPOItemDetail.FooterRow.Visible = false;
