@@ -317,7 +317,7 @@ Partial Class Inventory_Transactions_ReceiptList
 
 #End Region
 
-#Region " Events "
+#Region "Events"
     Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
         If Not User.Identity.IsAuthenticated Then
             FormsAuthentication.RedirectToLoginPage()
