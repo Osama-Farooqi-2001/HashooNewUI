@@ -34,6 +34,12 @@ CREATE PROCEDURE [dbo].[SP_SUPPLIER_UPDATE_LAST_APPROVED]
 AS
 
 BEGIN --1
+	DECLARE     @tState NVARCHAR(MAX)
+			
+		BEGIN TRY -- begin try
+
+		    BEGIN TRANSACTION
+			--transaction code here
 		-- update the supplier revision data
 		UPDATE [Supplier_Request_Master]
 		SET Is_Last_Approval = 1
@@ -439,4 +445,14 @@ BEGIN --1
 								[Sent_To_Type]
 								from [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST] where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 		end
+
+		COMMIT TRANSACTION
+		
+		END TRY
+
+		BEGIN CATCH
+				SET @tState = ERROR_MESSAGE()
+				SELECT @tState		
+				ROLLBACK TRANSACTION
+		END CATCH
 END --1

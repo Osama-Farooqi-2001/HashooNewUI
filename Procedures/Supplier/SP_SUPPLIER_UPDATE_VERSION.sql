@@ -224,6 +224,11 @@ AS
 							,[IsDraftMode]
 							,[IsSafeMode]
 							,[Versioning]
+							,[SupplierOverGroupID]
+							,[NTN_Status]
+							,[STN_Status]
+							,[Property_ID]
+							,[Company_ID]
 						)
 
 						SELECT
@@ -303,6 +308,11 @@ AS
 							,[IsDraftMode]
 							,[IsSafeMode]
 							,[Version]
+							,[SupplierOverGroupID]
+							,[NTN_Status]
+							,[STN_Status]
+							,[Property_ID]
+							,[Company_ID]
 					 
 							--FROM setup_supplier_master  -- HA commented due to revision
 							FROM supplier_Request_master
