@@ -11,9 +11,9 @@ namespace FxIntegration.Data
 {
     public class PSLDapperContext
     {
-        
+
 
         public IDbConnection CreateConnection()
-            => new SqlConnection("Data Source=TF\\TEJARIP2P;Initial Catalog=PSL;User ID=sa;Password=123;");
+            => new SqlConnection("Data Source=TF\\TEJARIP2P;Initial Catalog=PSL;User ID=sa;Password=123; Connection Timeout=300");
     }
 }

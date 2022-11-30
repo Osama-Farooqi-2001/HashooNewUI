@@ -16,7 +16,8 @@ namespace FxIntegration
 		{
 
 			FxIntegrateService fxIntegrateService = new FxIntegrateService();
-			fxIntegrateService.ProcessMonthEndClosing().GetAwaiter().GetResult();
+			fxIntegrateService.ProcessMonthEndClosing(Enum.Company.PSL).GetAwaiter().GetResult();
+           
             //ServiceBase[] ServicesToRun;
             //ServicesToRun = new ServiceBase[]
             //{

@@ -14,7 +14,7 @@ namespace FxIntegration.Models.IDX
         public int FXPROPERTYCODE { get; set; }
         public string USERID { get; set; }
          
-		public List<SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA> MESSAGE { get; set; }
+		public List<SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA> MESSAGE { get; set; }
 
 	}
 }

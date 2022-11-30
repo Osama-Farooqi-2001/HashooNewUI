@@ -10,8 +10,10 @@ using System.Runtime.CompilerServices;
 using System.ServiceProcess;
 using System.Text;
 using System.Threading.Tasks;
+using Azure;
 using Dapper;
 using FxIntegration.Data;
+using FxIntegration.Enum;
 using FxIntegration.Models.DB;
 using FxIntegration.Models.IDX;
 using Microsoft.Data.SqlClient;
@@ -21,6 +23,8 @@ namespace FxIntegration
 {
     public partial class FxIntegrateService : ServiceBase
     {
+        private bool IsLogProcessing = false;
+        private bool IsMonthEndProcessing = false;
         public FxIntegrateService()
         {
             InitializeComponent();
@@ -28,108 +32,291 @@ namespace FxIntegration
 
         protected override void OnStart(string[] args)
         {
-            
+
         }
 
 
 
         protected override void OnStop()
         {
-            
+
 
         }
 
-        public async Task ProcessMonthEndClosing() {
-            var data = new List<SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA>();
-            
+
+        public async Task ProcessMonthEndClosing(Company company)
+        {
+
+
+            if (IsMonthEndProcessing) return;
+            IsMonthEndProcessing = true;
+
+
+            var data = new List<SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA>();
+
             IDbConnection conn = null;
             //PSL Data
             try
             {
-                conn = new PSLDapperContext().CreateConnection();
-                conn.Open();
-                //Get Property List
-                var propertyList = await conn.QueryAsync<SETUP_MONTHLY_CLOSING_MASTER>("select * from SETUP_MONTHLY_CLOSING_MASTER where Month(Closing_Month) = Month(getdate())", commandType: CommandType.Text);
-                
-                foreach (var property in propertyList) {
-                    
-                    data = GetMonthEndClosing(conn, property.PropertyId);
-
-                    using (var client = new HttpClient())
-                    {
-                        var request = new IdxRequest();
-                         
-                        request.PRODUCTID = 40979;
-                        request.FXPROPERTYCODE = 7758;
-                        request.USERID = "demouser7758@idsnext.com";
-                        request.MESSAGE = data;
-
-                        var httpContent = new StringContent(
-                            System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request)
-                            );
-                                               
-
-                        var httpResponse = await client.PostAsync("https://fxfasstagingapi.idsnext.live/api/PJVPosting/SaveThirdPartyINV",
-                            httpContent
-                            );
-
-                        if (Convert.ToInt32(httpResponse.StatusCode)  == 1)
-                        {
-                            //Sent Successfully
-                            string responsecontent =await httpResponse.Content.ReadAsStringAsync();
-                            var response = System.Text.Json.JsonSerializer.Deserialize<IdxResponse>(responsecontent);
-                            var Message = httpResponse.RequestMessage;
-                        }
-                        else { 
-                            //Log Failure reason 
-                        }
-                    }
-                    
+                if (company == Company.PSL)
+                {
+                    conn = new PSLDapperContext().CreateConnection();
 
                 }
-                
-            }
-            catch (Exception ex) {
+                else
+                {
+                    conn = new HHLDapperContext().CreateConnection();
+                }
+                conn.Open();
+
+
+                //Get Month Detail List
+
+                var propertyList = conn.Query<SETUP_MONTHLY_CLOSING_MASTER>("SP_GET_MONTH_DETAIL", commandTimeout: 300, commandType: CommandType.StoredProcedure).ToList();
+
+                foreach (var property in propertyList)
+                {
+
+                    data = GetMonthEndClosing(conn, property.PropertyId, property.MonthDate);
+
+
+                    if (data.Count > 0)
+                    {
+                        using (var client = new HttpClient())
+                        {
+                            var request = new IdxRequest();
+
+                            request.PRODUCTID = 40979;
+                            request.FXPROPERTYCODE = 7758;
+                            request.USERID = "demouser7758@idsnext.com";
+                            request.MESSAGE = data;
+
+                            var httpContent = new StringContent(
+                                System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request)
+                                , Encoding.UTF8, "application/json");
+
+
+                            var httpResponse = await client.PostAsync("https://fxfasstagingapi.idsnext.live/api/PJVPosting/SaveThirdPartyINV",
+                                httpContent
+                                );
+
+                            if (httpResponse.StatusCode == System.Net.HttpStatusCode.OK)
+                            {
+                                //Sent Successfully
+                                string responsecontent = await httpResponse.Content.ReadAsStringAsync();
+                                var response = System.Text.Json.JsonSerializer.Deserialize<IdxResponse>(responsecontent);
+                                if (response.Status == 1) //  success case 
+                                {
+                                    // ToDo update recipt and issue
+
+                                    foreach (var a in data)
+                                    {
+                                        conn.Execute("update RECEIPT_MASTER set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
+                                        conn.Execute("update Issue_Master set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
+                                    }
+                                }
+                                else  //fail case
+                                {
+                                    IDsLogs dsLogs = new IDsLogs();
+                                    dsLogs.ResponseMessage = responsecontent;
+                                    dsLogs.RequestBody = System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request);
+                                    dsLogs.LogDate = dsLogs.LastProcess = DateTime.Now;
+                                    dsLogs.StatusCode = response.Status;
+                                    dsLogs.FailureAttempt = 1;
+                                    dsLogs.IsDirty = false;
+
+                                    // ToDo: save record 
+
+                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty });
+                                }
+
+                            }
+                            else
+                            {
+                                //Log Failure reason 
+
+                                IDsLogs dsLogs = new IDsLogs();
+                                dsLogs.ResponseMessage = await httpResponse.Content.ReadAsStringAsync();// crash from API
+                                dsLogs.RequestBody = System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request);
+                                dsLogs.LogDate = dsLogs.LastProcess = DateTime.Now;
+                                dsLogs.StatusCode = Convert.ToInt32(httpResponse.StatusCode);
+                                dsLogs.FailureAttempt = 1;
+                                dsLogs.IsDirty = false;
+                                // ToDo: save record
+
+                                conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty });
+
+                            }
+                        }
+                        //ToDo mark closing as posted
+                        conn.Execute("update SETUP_MONTHLY_CLOSING_MASTER set IsPosted = @IsPosted where Closing_Month = @Closing_Month", new { IsPosted = 1, Closing_Month = property.MonthClosingDate });
+                    }
+                }
 
             }
-            finally {
+            catch (Exception ex)
+            {
+
+            }
+            finally
+            {
+                IsMonthEndProcessing = false;
                 if (conn != null || conn.State == ConnectionState.Open)
-                { 
+                {
                     conn.Close();
                     conn.Dispose();
                     conn = null;
                 }
             }
 
-            //HHL Data
-            //data = new List<SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA>(); //Comment this if you want to combine HHL and PSL Data
-            //PropertyId = 2;
-            //data.AddRange(GetMonthEndClosing((new HHLDapperContext()).CreateConnection()), PropertyId);
 
         }
-        private List<SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA> GetMonthEndClosing(IDbConnection con, long PropertyId)
+
+
+        public async Task ProcessFailureRequest(Company company)
         {
-             
-            //var sqlParams = new SqlParameter[] {
-            //    new SqlParameter("@Month", "January"),
-            //    new SqlParameter("@PropertyId", PropertyId)
-            //};
 
-            
-            var sqlParams = new { Month = "January", PropertyId = PropertyId };
-             
+            if (IsLogProcessing) return;
+            IsLogProcessing = true;
 
-           
-            var list = con.QueryAsync<SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA>("SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA", sqlParams, null, null, CommandType.StoredProcedure).GetAwaiter().GetResult();
+
+            var data = new List<IDsLogs>();
+
+            IDbConnection conn = null;
+            //PSL Data
+            try
+            {
+                if (company == Company.PSL)
+                {
+                    conn = new PSLDapperContext().CreateConnection();
+                }
+                else
+                {
+                    conn = new HHLDapperContext().CreateConnection();
+                }
+                conn.Open();
+                //Get Property List
+                var logs = await conn.QueryAsync<IDsLogs>("select * from FxFinanceLogs where isDirty = 0", commandType: CommandType.Text);
+
+                foreach (var log in logs)
+                {
+
+
+
+                    using (var client = new HttpClient())
+                    {
+
+
+                        var httpContent = new StringContent(
+                             log.RequestBody
+                            , Encoding.UTF8, "application/json");
+
+
+                        var httpResponse = await client.PostAsync("https://fxfasstagingapi.idsnext.live/api/PJVPosting/SaveThirdPartyINV",
+                            httpContent
+                            );
+
+                        if (httpResponse.StatusCode == System.Net.HttpStatusCode.OK)
+                        {
+                            //Sent Successfully
+                            string responsecontent = await httpResponse.Content.ReadAsStringAsync();
+                            var response = System.Text.Json.JsonSerializer.Deserialize<IdxResponse>(responsecontent);
+                            if (response.Status == 1) //  success case 
+                            {
+                                // ToDo update recipt and issue
+
+                                var request = System.Text.Json.JsonSerializer.Deserialize<IdxRequest>(log.RequestBody);
+
+
+                                foreach (var a in request.MESSAGE)
+                                {
+                                    conn.Execute("update RECEIPT_MASTER set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
+                                    conn.Execute("update Issue_Master set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
+                                }
+                            }
+                            else  //fail case
+                            {
+                                IDsLogs dsLogs = log;
+                                dsLogs.Id = log.Id;
+                                dsLogs.ResponseMessage = responsecontent;
+                                dsLogs.LastProcess = DateTime.Now;
+                                dsLogs.StatusCode = response.Status;
+                                dsLogs.FailureAttempt += 1;
+                                dsLogs.IsDirty = false;
+                                if (dsLogs.FailureAttempt > 5)
+                                {
+                                    dsLogs.IsDirty = true;
+                                }
+
+                                // ToDo: update record
+
+                                conn.Execute("update FxFinanceLogs set logdate = @logdate,statuscode = @statuscode,requestbody = @requestbody,responsemessage = @responsemessage,lastprocess = @lastprocess,failureattempt = @failureattempt ,IsDirty = @IsDirty where Id = @id", new { @LogDate = dsLogs.LogDate, @statuscode = dsLogs.StatusCode, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, id = log.Id });
+                            }
+
+                        }
+                        else
+                        {
+                            //Log Failure reason 
+
+                            IDsLogs dsLogs = log;
+                            dsLogs.ResponseMessage = await httpResponse.Content.ReadAsStringAsync();
+                            dsLogs.LastProcess = DateTime.Now;
+                            dsLogs.StatusCode = Convert.ToInt32(httpResponse.StatusCode);
+                            dsLogs.FailureAttempt += 1;
+                            dsLogs.IsDirty = false;
+                            if (dsLogs.FailureAttempt > 5)
+                            {
+                                dsLogs.IsDirty = true;
+                            }
+                            // ToDo: update record
+                            conn.Execute("update FxFinanceLogs set logdate = @logdate,statuscode = @statuscode,requestbody = @requestbody,responsemessage = @responsemessage,lastprocess = @lastprocess,failureattempt = @failureattempt ,IsDirty = @IsDirty where Id = @id", new { @LogDate = dsLogs.LogDate, @statuscode = dsLogs.StatusCode, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, id = log.Id });
+                        }
+                    }
+
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+            }
+            finally
+            {
+                IsLogProcessing = false;
+                if (conn != null || conn.State == ConnectionState.Open)
+                {
+                    conn.Close();
+                    conn.Dispose();
+                    conn = null;
+                }
+            }
+        }
+
+
+
+
+
+        private List<SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA> GetMonthEndClosing(IDbConnection con, long PropertyId, DateTime Month)
+        {
+
+
+
+            var sqlParams = new { CurrentDate = Month, PropertyId = PropertyId };
+
+            var list = con.QueryAsync<SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA>("SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA", sqlParams, commandTimeout: 300, commandType: CommandType.StoredProcedure).GetAwaiter().GetResult();
             return list.ToList();
 
 
-            
+
         }
 
-        private void MonthEndTimer_Tick(object sender, EventArgs e)
+        private async void MonthEndTimer_Tick(object sender, EventArgs e)
         {
-            _=ProcessMonthEndClosing();
+            await ProcessMonthEndClosing(Company.PSL);
+            await ProcessMonthEndClosing(Company.HHL);
+            await ProcessFailureRequest(Company.PSL);
+            await ProcessFailureRequest(Company.HHL);
         }
     }
 }
