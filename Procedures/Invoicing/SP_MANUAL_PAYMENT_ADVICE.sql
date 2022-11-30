@@ -321,6 +321,12 @@ AS
 							  ,[IsDraftMode]
 							  ,[IsSafeMode]
 							  ,[Versioning]
+							,[SupplierOverGroupID]
+							,[NTN_Status]
+							,[STN_Status]
+							,[Property_ID]
+							,[Company_ID]
+
 						)
 
 						select 
@@ -401,6 +407,11 @@ AS
 							  ,ssm.[IsDraftMode]
 							  ,[IsSafeMode]
 							  ,[Versioning]
+							,[SupplierOverGroupID]
+							,[NTN_Status]
+							,[STN_Status]
+							,ssm.[Property_ID]
+							,[Company_ID]
 
 							  FROM setup_supplier_master ssm
 							  INNER JOIN SALES_TAX_INVOICE_MASTER bpm ON bpm.Customer_ID = ssm.Supplier_ID 

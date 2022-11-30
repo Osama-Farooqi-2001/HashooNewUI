@@ -36,9 +36,9 @@ DECLARE @StoreID int ,
 		  (
 			SELECT Branch_Name 
 			FROM SETUP_BRANCH_MASTER 
-			WHERE Branch_ID = Property_ID
+			WHERE Branch_ID = mm.Property_ID
 		  ) AS Property_Name,
-		  Property_ID,
+		  mm.Property_ID,
 		  (
 			SELECT Name
 			FROM SETUP_DEPARTMENT_MASTER

@@ -106,11 +106,11 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 											WHERE 1 = 1
 											AND EPM.User_ID = SCM.Created_By
 											AND EPM.Branch_Id = SCM.Branch_ID
-											AND EPM.IsActive = 1
+											--AND EPM.IsActive = 1
 						
 									)
 				AND ECM.F_Code IN (10,199,202)
-				AND EPM.IsActive = 1
+				--AND EPM.IsActive = 1
 	))
 										
 	ELSE
@@ -120,7 +120,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 							FROM [PSL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM 
 							LEFT JOIN [PSL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON ECM.Employee_ID = EPM.Employee_ID
 							WHERE 1 = 1
-							AND EPM.IsActive = 1							
+							--AND EPM.IsActive = 1							
 							AND ECM.F_Code IN (SELECT F_Code FROM [PSL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = SCM.Branch_ID AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1)
 	)) 
 	END
@@ -175,11 +175,11 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 											WHERE 1 = 1
 											AND EPM.User_ID = SCM.Created_By
 											AND EPM.Branch_Id = SCM.Branch_ID
-											AND EPM.IsActive = 1
+											--AND EPM.IsActive = 1
 						
 									)
 				AND ECM.F_Code IN (10,199,202)
-				AND EPM.IsActive = 1
+				--AND EPM.IsActive = 1
 	))
 										
 	ELSE
@@ -189,7 +189,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 							FROM [HHL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM 
 							LEFT JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON ECM.Employee_ID = EPM.Employee_ID
 							WHERE 1 = 1
-							AND EPM.IsActive = 1							
+							--AND EPM.IsActive = 1							
 							AND ECM.F_Code IN (SELECT F_Code FROM [HHL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = SCM.Branch_ID AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1)
 	)) 
 	END
