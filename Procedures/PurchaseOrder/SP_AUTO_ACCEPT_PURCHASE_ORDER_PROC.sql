@@ -50,8 +50,8 @@ BEGIN
 
 	SELECT ssm.User_ID,pom.Purchase_Order_ID,82,4,GETDATE(),ssm.Supplier_ID,GETDATE(),16,'S', 'Auto Approval: Supplier Approval'
 	FROM HHL.dbo.PURCHASE_ORDER_MASTER POM
-	INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = POM.Supplier_ID
-	--INNER JOIN HHL.dbo.PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON pom.Supplier_ID= ssm.Supplier_ID
+	--INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = POM.Supplier_ID
+	INNER JOIN HHL.dbo.PURCHASE_ORDER_SUPPLIER_DETAILS ssm ON pom.Supplier_ID= ssm.Supplier_ID and POM.Purchase_Order_ID=ssm.Purchase_Order_ID
 	LEFT JOIN GetLastApprovalHHLPOSendDate GLAHHL ON GLAHHL.Transaction_ID = POM.Purchase_Order_ID
 	WHERE 1=1
 	AND POM.Is_last_Approval = 1
@@ -182,8 +182,8 @@ BEGIN
 
 	SELECT ssm.User_ID,pom.Purchase_Order_ID,82,4,GETDATE(),ssm.Supplier_ID,GETDATE(),16,'S', 'Auto Approval: Supplier Approval'
 	FROM PSL.DBO.PURCHASE_ORDER_MASTER pom
-	INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = POM.Supplier_ID
-	--INNER JOIN PURCHASE_ORDER_SUPPLIER_DETAILS ssm on pom.Supplier_ID= ssm.Supplier_ID
+	--INNER JOIN setup_supplier_master SSM ON SSM.Supplier_ID = POM.Supplier_ID
+	INNER JOIN PSL.DBO.PURCHASE_ORDER_SUPPLIER_DETAILS ssm on pom.Supplier_ID= ssm.Supplier_ID and pom.Purchase_Order_ID=ssm.Purchase_Order_ID
 	LEFT JOIN GetLastApprovalPSLPOSendDate GLAPSL ON GLAPSL.Transaction_ID = pom.Purchase_Order_ID
 	WHERE 1=1
 	AND pom.Is_last_Approval = 1

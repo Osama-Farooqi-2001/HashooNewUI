@@ -185,6 +185,7 @@
   <ItemGroup>
     <Compile Include="Data\PSLDapperContext.cs" />
     <Compile Include="Data\HHLDapperContext.cs" />
+    <Compile Include="Enum\Company.cs" />
     <Compile Include="FxIntegrateService.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -192,7 +193,8 @@
       <DependentUpon>FxIntegrateService.cs</DependentUpon>
     </Compile>
     <Compile Include="Models\DB\SETUP_MONTHLY_CLOSING_MASTER.cs" />
-    <Compile Include="Models\DB\SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA.cs" />
+    <Compile Include="Models\DB\SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA.cs" />
+    <Compile Include="Models\IDX\IDsLogs.cs" />
     <Compile Include="Models\IDX\IdxRequest.cs" />
     <Compile Include="Models\IDX\IdxResponse.cs" />
     <Compile Include="Program.cs" />

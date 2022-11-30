@@ -14,6 +14,6 @@ namespace FxIntegration.Data
         
 
         public IDbConnection CreateConnection()
-            => new SqlConnection("Data Source=DESKTOP-IVNGFGB;Initial Catalog=HHL;User ID=sa;Password=123;");
+            => new SqlConnection("Data Source=DESKTOP-IVNGFGB;Initial Catalog=HHL;User ID=sa;Password=123;Connection Timeout=300");
     }
 }

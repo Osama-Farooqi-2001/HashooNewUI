@@ -112,6 +112,7 @@
     <Compile Include="SetupChangeUserPasswordDataObject.vb" />
     <Compile Include="SetupResetPasswordDO.vb" />
     <Compile Include="SetupTechnicalAssessmentRouting.vb" />
+    <Compile Include="SupplierDataObject.vb" />
     <Compile Include="SystemActivityDataObject.vb.vb" />
     <Compile Include="TaskRecurrenceDataObject.vb" />
     <Compile Include="TransactionsApprovalStatusChangeDataObject.vb" />

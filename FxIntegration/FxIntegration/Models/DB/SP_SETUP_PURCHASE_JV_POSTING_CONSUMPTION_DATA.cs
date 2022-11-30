@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace FxIntegration.Models.DB
 {
-    internal class SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA
+    internal class SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA
     {
         [JsonPropertyName("DOCUMENTNUMBER")]
         public string DocumentNumber { get; set; }
