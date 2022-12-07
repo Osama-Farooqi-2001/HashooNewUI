@@ -54,9 +54,9 @@ namespace SecurityCS.BAL
             return DBDO.Get_List_MY_ISSUE(_UserID);
         }
 
-        public Result Get_AMR_List_PENDING_COUNT(string _UserID)
+        public Result Get_AMR_List_PENDING_COUNT(string _UserID, int _companyId)
         {
-            return DBDO.Get_AMR_List_PENDING_COUNT(_UserID);
+            return DBDO.Get_AMR_List_PENDING_COUNT(_UserID, _companyId);
         }
 
         public Result GetAvailableBudget(Int64 _expenseBudgetID)

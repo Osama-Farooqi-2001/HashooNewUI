@@ -195,7 +195,7 @@ namespace SecurityCS.DAL
 
         }
 
-        public Result Get_AMR_List_PENDING_COUNT(string _UserID)
+        public Result Get_AMR_List_PENDING_COUNT(string _UserID, int _companyId)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -203,7 +203,7 @@ namespace SecurityCS.DAL
             try
             {
                 objCommand.Parameters.Add("User_ID", SqlDbType.VarChar).Value = _UserID;
-
+                objCommand.Parameters.Add("ComapnyId", SqlDbType.Int).Value = _companyId;
                 rst = objDataBase.FillDataSet("SP_DASHBOARD_PENDING_COUNT_GET_DATA", objCommand);
                 return rst;
 

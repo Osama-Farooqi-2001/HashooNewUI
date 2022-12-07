@@ -90,6 +90,7 @@ BEGIN
 		SELECT DISTINCT
 		AMR.Transaction_ID AS [PR ID]
 	,	AMTM.AMR_Type_Name AS [PR Type]
+	,	PSAM.System_Activity_ID
 	,	SBM.Branch_Name AS [Property]
 	,	SDM.Name AS Department
 	,	CASE WHEN AMR.Is_Catalog = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Catalogue
@@ -124,28 +125,28 @@ BEGIN
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = AMR.Is_Closed_By) AS [Closed By]
 	,	AMR.Is_Closed_Date AS [Closed Date]
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status
-	,	PSAM.System_Activity_ID
+	
 	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
-	,   isnull(SASTM.AMR_SUB_Type_Name,'')CER_Type_Name --CER_Type_Name=dbo.GetCERTypeText(isNull(AMR.CER_Type_Id,0))
+	,   isnull(SASTM.AMR_SUB_Type_Name,'')CER_Type_Name
 
 		FROM 
 
-		ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMR
+		ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER (nolock) AMR
 		
 
-		INNER JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL AMRID ON AMR.Administrative_Material_Requisition_ID = AMRID.Administrative_Material_Requisition_ID
-		INNER JOIN	SETUP_EXPENDITURE_TYPE SETY ON AMR.Expenditure_Type_ID = SETY.Expenditure_Type_ID
+		INNER JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL (nolock) AMRID ON AMR.Administrative_Material_Requisition_ID = AMRID.Administrative_Material_Requisition_ID
+		INNER JOIN	SETUP_EXPENDITURE_TYPE (nolock) SETY ON AMR.Expenditure_Type_ID = SETY.Expenditure_Type_ID
 		LEFT JOIN	SETUP_CATEGORY_MASTER SCM ON AMR.Category_Id = SCM.Category_Id
-		INNER JOIN	INVENTORY_setup_item_master INV ON INV.Item_ID = AMRID.Item_ID
-		LEFT JOIN	SETUP_CATEGORY_MASTER IG ON IG.Category_ID = INV.Category_ID
-		LEFT JOIN	SETUP_CATEGORY_MASTER OG ON OG.Category_ID = SCM.Root_Category_ID
-		INNER JOIN	SETUP_DEPARTMENT_MASTER SDM ON AMR.Request_For_Department_ID = SDM.Department_ID
-		INNER JOIN	SETUP_AMR_TYPE_MASTER AMTM ON AMR.AMR_TYPE_ID = AMTM.AMR_Type_ID
-		INNER JOIN	SETUP_BRANCH_MASTER SBM ON AMR.BranchID = SBM.Branch_ID
-		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON AMR.Prepared_By_ID = SEPM.User_ID
-		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR PSAM ON AMR.Administrative_Material_Requisition_ID = PSAM.Transaction_ID AND Form_ID = 102
-		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
-		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
+		INNER JOIN	INVENTORY_setup_item_master (nolock) INV ON INV.Item_ID = AMRID.Item_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER (nolock) IG ON IG.Category_ID = INV.Category_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER (nolock) OG ON OG.Category_ID = SCM.Root_Category_ID
+		INNER JOIN	SETUP_DEPARTMENT_MASTER (nolock) SDM ON AMR.Request_For_Department_ID = SDM.Department_ID
+		INNER JOIN	SETUP_AMR_TYPE_MASTER (nolock) AMTM ON AMR.AMR_TYPE_ID = AMTM.AMR_Type_ID
+		INNER JOIN	SETUP_BRANCH_MASTER (nolock) SBM ON AMR.BranchID = SBM.Branch_ID
+		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER (nolock) SEPM ON AMR.Prepared_By_ID = SEPM.User_ID
+		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR (nolock) PSAM ON AMR.Administrative_Material_Requisition_ID = PSAM.Transaction_ID AND Form_ID = 102
+		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS (nolock) AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
+		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER (nolock) SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
 
 		WHERE 1=1
 
@@ -178,34 +179,7 @@ BEGIN
 						GROUP BY Administrative_Material_Requisition_ID)
 
 			SELECT 
-			[PR ID] 
-		,	[PR Type]
-		,   [CER_Type_Name] as [CER Type]
-		,	Property
-		,	Department
-		,	Catalogue
-		,	[Prepared By]
-		,	[Prepared Date]
-		,	[Over Group]
-		,	[Major Group]
-		,	[Item Group]
-		,	[Article ID]
-		,	[Item / Article Name]
-		,	[Quantity]
-		,	Uom
-		,	[Unit Price]
-		,	[Total Price]
-		,	[Budgeted Status]
-		,	[Expenditure Type]
-		,	[Last Sent To]
-		,	[Sent To Date]
-		,	[Pending Action]
-		,	[Final Approval]
-		,	[PO ID]
-		,	Closed
-		,	[Closed By]
-		,	[Closed Date]
-		,	Status
+			*
 
 		FROM DATA DD
 		INNER JOIN PRANDPO d ON DD.System_Activity_ID = d.System_Activity_ID
@@ -260,20 +234,20 @@ BEGIN
 	
 		FROM 
 
-		ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMR
+		ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER (nolock) AMR
 		
 
-		INNER JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL AMRID ON AMR.Administrative_Material_Requisition_ID = AMRID.Administrative_Material_Requisition_ID
-		INNER JOIN	SETUP_EXPENDITURE_TYPE SETY ON AMR.Expenditure_Type_ID = SETY.Expenditure_Type_ID
-		LEFT JOIN	SETUP_CATEGORY_MASTER SCM ON AMR.Category_Id = SCM.Category_Id
-		INNER JOIN	INVENTORY_setup_item_master INV ON INV.Item_ID = AMRID.Item_ID
-		INNER JOIN	SETUP_DEPARTMENT_MASTER SDM ON AMR.Request_For_Department_ID = SDM.Department_ID
-		INNER JOIN	SETUP_AMR_TYPE_MASTER AMTM ON AMR.AMR_TYPE_ID = AMTM.AMR_Type_ID
-		INNER JOIN	SETUP_BRANCH_MASTER SBM ON AMR.BranchID = SBM.Branch_ID
-		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON AMR.Prepared_By_ID = SEPM.User_ID
-		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR PSAM ON AMR.Administrative_Material_Requisition_ID = PSAM.Transaction_ID AND Form_ID = 102
-		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
-		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
+		INNER JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL (nolock) AMRID ON AMR.Administrative_Material_Requisition_ID = AMRID.Administrative_Material_Requisition_ID
+		INNER JOIN	SETUP_EXPENDITURE_TYPE (nolock) SETY ON AMR.Expenditure_Type_ID = SETY.Expenditure_Type_ID
+		LEFT JOIN	SETUP_CATEGORY_MASTER SCM (nolock) ON AMR.Category_Id = SCM.Category_Id
+		INNER JOIN	INVENTORY_setup_item_master (nolock) INV ON INV.Item_ID = AMRID.Item_ID
+		INNER JOIN	SETUP_DEPARTMENT_MASTER (nolock) SDM ON AMR.Request_For_Department_ID = SDM.Department_ID
+		INNER JOIN	SETUP_AMR_TYPE_MASTER (nolock) AMTM ON AMR.AMR_TYPE_ID = AMTM.AMR_Type_ID
+		INNER JOIN	SETUP_BRANCH_MASTER (nolock) SBM ON AMR.BranchID = SBM.Branch_ID
+		INNER JOIN	SETUP_EMPLOYEE_PERSONAL_MASTER (nolock) SEPM ON AMR.Prepared_By_ID = SEPM.User_ID
+		INNER JOIN	PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR (nolock) PSAM ON AMR.Administrative_Material_Requisition_ID = PSAM.Transaction_ID AND Form_ID = 102
+		LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS (nolock) AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
+		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER (nolock) SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
 		WHERE 1=1
 
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)

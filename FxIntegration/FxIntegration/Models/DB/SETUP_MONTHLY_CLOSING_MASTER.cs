@@ -10,7 +10,7 @@ namespace FxIntegration.Models.DB
 	{
 
 		
-        public int MonthDay { get; set; }
+        
         public DateTime MonthDate { get; set; }
         public long PropertyId { get; set; }
         public DateTime MonthClosingDate { get; set; }

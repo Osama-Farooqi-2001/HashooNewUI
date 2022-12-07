@@ -122,8 +122,10 @@ DECLARE --@Year					as Varchar(5)
 								WHERE 1=1
 							
 							    and convert(date,rm.Receipt_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
-								--and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+							--	and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+								and rm.Branch_ID = @PropertyID
 				                and rm.Is_Active = 1
+								 
 								GROUP BY  
 										rm.Transaction_ID
 									,	RM.DocumentTR_ID
@@ -213,8 +215,10 @@ DECLARE --@Year					as Varchar(5)
 								inner join ISSUE_DETAIL id on id.Transaction_ID = im.Transaction_ID and id.Item_ID = rd.Item_ID
 								WHERE 1=1
 							  	and convert(date,rm.Receipt_Date) between @CurrentDate and @CurrentDate
-								--and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+							--	and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+								and rm.Branch_ID = @PropertyID
 				                and rm.Is_Active = 1
+								--and rm.IDs_Posted_By <> 'Service'
 								GROUP BY  
 										rm.Transaction_ID
 									,	RM.DocumentTR_ID
@@ -307,7 +311,9 @@ DECLARE --@Year					as Varchar(5)
 								WHERE 1=1
 								and rm.Is_Active =1
 								and convert(date,rm.Receipt_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
-								--and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+							--	and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+								and rm.Branch_ID = @PropertyID
+								--and rm.IDs_Posted_By <> 'Service'
 								GROUP BY 
 								RM.Transaction_ID							
 							,	RM.InvoiceNo
@@ -391,7 +397,9 @@ DECLARE --@Year					as Varchar(5)
 								
 								WHERE 1=1
 								and convert(date,im.Issue_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
-								--and (im.Is_IDs_Posted IS NULL OR im.Is_IDs_Posted  = 0)
+							--	and (im.Is_IDs_Posted IS NULL OR im.Is_IDs_Posted  = 0)
+								and IM.Branch_ID = @PropertyID
+								--and IM.IDs_Posted_By <> 'Service'
 								and im.Is_Active =  1
 								GROUP BY 
 								scm.Category_Name
@@ -466,6 +474,8 @@ DECLARE --@Year					as Varchar(5)
 								WHERE 1=1
 								and convert(date,im.Issue_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
 								--and (im.Is_IDs_Posted IS NULL OR im.Is_IDs_Posted  = 0)
+								and IM.Branch_ID = @PropertyID
+								--and IM.IDs_Posted_By <> 'Service'
 								and im.Is_Active =  1
 								GROUP BY 
 								scm.Category_Name

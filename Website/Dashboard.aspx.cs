@@ -95,7 +95,7 @@ public partial class Dashboard : System.Web.UI.Page
     private void PendingAction()
     {
         //Pending Action show pending/resolved PO status and Invoice status
-        Result rst5 = this.DBBO.Get_AMR_List_PENDING_COUNT(User.Identity.Name);
+        Result rst5 = this.DBBO.Get_AMR_List_PENDING_COUNT(User.Identity.Name, Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if (rst5.ResultSet.Tables[1] != null)
         {
