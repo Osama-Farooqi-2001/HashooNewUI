@@ -494,21 +494,35 @@ Partial Class MasterSupplierSetup
 
             End If
 
-            If Not txtSupplierName.Text = String.Empty Then
+
+
+            If User.Identity.Name = ViewState("PreparedByID").ToString And ds.Tables(0).Rows(0)("IsSupplierApproved").ToString() = "False" And IsthislastApproval.Checked = False And Request.QueryString("SentTo") = User.Identity.Name Then
+                txtSupplierName.Enabled = True
+            Else
                 txtSupplierName.Enabled = False
             End If
 
-            If Not txtNTRNo.Text = String.Empty Then
+            
+            If User.Identity.Name = ViewState("PreparedByID").ToString And ds.Tables(0).Rows(0)("IsSupplierApproved").ToString() = "False" And IsthislastApproval.Checked = False And Request.QueryString("SentTo") = User.Identity.Name Then
+                txtNTRNo.Enabled = True
+                txtNTRNo1.Enabled = True
+                txtNTRNo2.Enabled = True
+            Else
                 txtNTRNo.Enabled = False
                 txtNTRNo1.Enabled = False
                 txtNTRNo2.Enabled = False
             End If
 
-            If Not User_IDTextBox.Text = String.Empty Then
+        
+            If User.Identity.Name = ViewState("PreparedByID").ToString And ds.Tables(0).Rows(0)("IsSupplierApproved").ToString() = "False" And IsthislastApproval.Checked = False And Request.QueryString("SentTo") = User.Identity.Name Then
+                User_IDTextBox.Enabled = True
+            Else
                 User_IDTextBox.Enabled = False
             End If
 
-            If Not txtCNICNo.Text = String.Empty Then
+            If User.Identity.Name = ViewState("PreparedByID").ToString And ds.Tables(0).Rows(0)("IsSupplierApproved").ToString() = "False" And IsthislastApproval.Checked = False And Request.QueryString("SentTo") = User.Identity.Name Then
+                txtCNICNo.Enabled = True
+            Else
                 txtCNICNo.Enabled = False
             End If
 
@@ -2144,14 +2158,14 @@ Partial Class MasterSupplierSetup
                         Return
                     End If
 
-                    If (getSupplier(Me.txtSupplierName.Text) = False) Then
+                    If (getSupplier(Me.txtSupplierName.Text, Request.QueryString("OperationMode"), txtTransactionID.Text) = False) Then
                         lblError.Text = "Supplier already exists."
                         showHideAllButtons(True)
                         Exit Sub
                     End If
 
                     If (Me.User_IDTextBox.Text <> String.Empty) Then
-                        If (getSupplierUserId(Me.User_IDTextBox.Text)) = False Then
+                        If (getSupplierUserId(Me.User_IDTextBox.Text, Request.QueryString("OperationMode"), txtTransactionID.Text)) = False Then
                             lblError.Text = "User ID already exists."
                             showHideAllButtons(True)
                             Exit Sub
@@ -2354,6 +2368,20 @@ Partial Class MasterSupplierSetup
 
             If Request.QueryString("OperationMode") = "Edit" Then
 
+                If (getSupplier(Me.txtSupplierName.Text, Request.QueryString("OperationMode"), txtTransactionID.Text) = False) Then
+                    lblError.Text = "Supplier already exists."
+                    showHideAllButtons(True)
+                    Exit Sub
+                End If
+
+                If (Me.User_IDTextBox.Text <> String.Empty) Then
+                    If (getSupplierUserId(Me.User_IDTextBox.Text, Request.QueryString("OperationMode"), txtTransactionID.Text)) = False Then
+                        lblError.Text = "User ID already exists."
+                        showHideAllButtons(True)
+                        Exit Sub
+                    End If
+                End If
+
                 Page.Validate()
                 If Page.IsValid = True Or txtApprovals.Text = "Send Back To Initiator" Or txtApprovals.Text = "Disapprove" Then 'hide validation in case of sent back
 
@@ -2372,6 +2400,33 @@ Partial Class MasterSupplierSetup
                         btnSaveasDraft.Visible = False
                         showHideAllButtons(True)
                         Return
+                    End If
+
+                    Dim rstCheckValidationEdit = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
+
+                    If rstCheckValidationEdit.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
+
+                        If rstCheckValidationEdit.ResultSet.Tables(0).Rows.Count > 0 Then
+
+                            If rstCheckValidationEdit.ResultSet.Tables(0).Rows(0)("Result") = "1" Then
+                                lblError.Text = "Provided National Tax Number is already associated with Supplier " + Convert.ToString(rstCheckValidationEdit.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
+                                Exit Sub
+                            End If
+
+                            If rstCheckValidationEdit.ResultSet.Tables(0).Rows(0)("Result") = "2" Then
+                                lblError.Text = "Provided CNIC Number already associated with Supplier " + Convert.ToString(rstCheckValidationEdit.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
+                                Exit Sub
+                            End If
+
+                            If rstCheckValidationEdit.ResultSet.Tables(0).Rows(0)("Result") = "3" Then
+                                lblError.Text = "Provided Email already associated with Supplier " + Convert.ToString(rstCheckValidationEdit.ResultSet.Tables(1).Rows(0)("Supplier_Name")) + ". Hence SR cannot be generated."
+                                showHideAllButtons(True)
+                                Exit Sub
+                            End If
+                        End If
+
                     End If
 
 
@@ -2783,21 +2838,27 @@ Partial Class MasterSupplierSetup
                     Return
                 End If
 
-                If (getSupplier(Me.txtSupplierName.Text) = False) Then
+                If (getSupplier(Me.txtSupplierName.Text, Request.QueryString("OperationMode"), txtTransactionID.Text) = False) Then
                     lblError.Text = "Supplier already exists."
                     showHideAllButtons(True)
                     Exit Sub
                 End If
 
                 If (Me.User_IDTextBox.Text <> String.Empty) Then
-                    If Not Membership.GetUser(Me.User_IDTextBox.Text) Is Nothing Then
+                    If (getSupplierUserId(Me.User_IDTextBox.Text, Request.QueryString("OperationMode"), txtTransactionID.Text)) = False Then
                         lblError.Text = "User ID already exists."
                         showHideAllButtons(True)
                         Exit Sub
                     End If
                 End If
 
-
+                'If (Me.User_IDTextBox.Text <> String.Empty) Then
+                '    If Not Membership.GetUser(Me.User_IDTextBox.Text) Is Nothing Then
+                '        lblError.Text = "User ID already exists."
+                '        showHideAllButtons(True)
+                '        Exit Sub
+                '    End If
+                'End If
 
                 PopulateBusinessObject(Me._objData)
 
@@ -2986,6 +3047,19 @@ Partial Class MasterSupplierSetup
                     Return
                 End If
 
+                If (getSupplier(Me.txtSupplierName.Text, Request.QueryString("OperationMode"), txtTransactionID.Text) = False) Then
+                    lblError.Text = "Supplier already exists."
+                    showHideAllButtons(True)
+                    Exit Sub
+                End If
+
+                If (Me.User_IDTextBox.Text <> String.Empty) Then
+                    If (getSupplierUserId(Me.User_IDTextBox.Text, Request.QueryString("OperationMode"), txtTransactionID.Text)) = False Then
+                        lblError.Text = "User ID already exists."
+                        showHideAllButtons(True)
+                        Exit Sub
+                    End If
+                End If
 
                 PopulateBusinessObject(Me._objData)
 
@@ -3176,10 +3250,10 @@ Partial Class MasterSupplierSetup
             End If
         End If
     End Sub
-    Private Function getSupplier(ByVal _SupplierName As String) As Boolean
+    Private Function getSupplier(ByVal _SupplierName As String, ByVal OperationMode As String, ByVal Transaction_Id As String) As Boolean
         Dim _myTable As Result
         Try
-            _myTable = _objData.getSupplier(txtSupplierName.Text)
+            _myTable = _objData.getSupplier(txtSupplierName.Text, OperationMode, Transaction_Id)
             If _myTable.ResultSet.Tables(0).Rows.Count > 0 Then
                 Return False
             Else
@@ -3192,10 +3266,10 @@ Partial Class MasterSupplierSetup
         End Try
     End Function
 
-    Private Function getSupplierUserId(ByVal _SupplierUserId As String) As Boolean
+    Private Function getSupplierUserId(ByVal _SupplierUserId As String, ByVal OperationMode As String, ByVal Transaction_Id As String) As Boolean
         Dim _myTable As Result
         Try
-            _myTable = _objData.getSupplierUserId(_SupplierUserId)
+            _myTable = _objData.getSupplierUserId(_SupplierUserId, OperationMode, Transaction_Id)
             If _myTable.ResultSet.Tables(0).Rows.Count > 0 Then
                 Return False
             Else

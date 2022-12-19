@@ -24,7 +24,7 @@ _________    ___________    _______		_____________________________________
 *******************************************************************************
 */
 
-CREATE PROCEDURE [dbo].[SP_MONTHLY_STOCK_DETAIL_BY_PROPERTY]
+CREATE PROCEDURE [dbo].[SP_MONTHLY_STOCK_DETAIL_BY_PROPERTY] --9,'2022-11-30', 9, 155
 	@Warehouse_id		INt ,
 	@BalanceDate		DATETIME,
 	@Property_ID		INT,
@@ -48,8 +48,8 @@ DECLARE @StartDate				DATETIME
 	  , @Calculated_Unit_Price	money
 	  , @ID						int
 	  , @tState					nvarchar(max) 
-	  ,@ERROR Nvarchar(Max)
-	  ,@Transaction_ID			nvarchar(100)
+	  , @ERROR Nvarchar(Max)
+	  , @Transaction_ID			nvarchar(100)
 
 	BEGIN -- MAIN START
 		
@@ -75,7 +75,7 @@ DECLARE @StartDate				DATETIME
 
 	
 
-						DECLARE @Calander				TABLE		 (
+						DECLARE @Calendar				TABLE		 (
 																		iSNo					INT IDENTITY(1,1)
 																	,	DateDays				DATETIME
 																	,	iTransaction_ID			NVARCHAR(60)
@@ -99,128 +99,120 @@ DECLARE @StartDate				DATETIME
 								FROM Setup_Financial_Year_Master
 								WHERE @BalanceDate BETWEEN Start_Date AND End_Date
 	
-						INSERT INTO @Calander
+						INSERT INTO @Calendar
 						SELECT DISTINCT im.Issue_Date,im.Transaction_ID
 						FROM ISSUE_MASTER_TEMP im
 						INNER JOIN ISSUE_DETAIL_TEMP id on im.Transaction_ID = id.Transaction_ID
 						WHERE 1=1
+						AND (Checked_By IS NOT NULL OR Checked_By <> '')
 						AND Branch_ID = @Property_ID
 						AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@MonthStartDate) AND CONVERT(DATE,@MonthEndDate)
 						AND im.Is_Active= 1
-						AND im.Warehouse_ID = @Warehouse_id
-						AND (Checked_By IS NOT NULL OR Checked_By <> '')
+						AND im.Warehouse_ID = @Warehouse_id						
 						ORDER BY im.Issue_Date
 
-						BEGIN -- BEGIN MASTER
+						--BEGIN -- BEGIN MASTER
 
-						INSERT INTO ISSUE_MASTER_HISTORY(
-											   [Transaction_ID]
-											  ,[DocumentTR_ID]
-											  ,[Source_Ref_No]
-											  ,[External_Ref_No1]
-											  ,[Issue_Date]
-											  ,[Document_ID]
-											  ,[Section_ID]
-											  ,[Purpose_ID]
-											  ,[PH_Link_Detail_ID]
-											  ,[Make_Date]
-											  ,[Make_ID]
-											  ,[Edit_By]
-											  ,[Edit_Date]
-											  ,[Checked_By]
-											  ,[Checked_Date]
-											  ,[Received_By]
-											  ,[Received_Date]
-											  ,[Issue_ID]
-											  ,[Issue_Type]
-											  ,[Warehouse_ID]
-											  ,[Service_ID]
-											  ,[External_Ref_No2]
-											  ,[Sent_By]
-											  ,[Sent_To]
-											  ,[Sending_Reason]
-											  ,[Is_Active]
-											  ,[Job_Code]
-											  ,[Projection_Code]
-											  ,[Approved2_By]
-											  ,[Approved2_Date]
-											  ,[Billing_Date]
-											  ,[CRC_Code]
-											  ,[Status_Changed_By_ID]
-											  ,[Status_Changed_Date]
-											  ,[Branch_ID]
-											  ,[Receipt_Master_ID]
-											  ,[From_Department_ID]
-											  ,[posted_in_gl]
-											  ,[Expenditure_Type_ID]
-											  ,[Posting_By]
-											  ,[Posting_Date])
+						--INSERT INTO ISSUE_MASTER_HISTORY
+						--				(
+						--					   [Transaction_ID]
+						--					  ,[DocumentTR_ID]
+						--					  ,[Source_Ref_No]
+						--					  ,[External_Ref_No1]
+						--					  ,[Issue_Date]
+						--					  ,[Document_ID]
+						--					  ,[Section_ID]
+						--					  ,[Purpose_ID]
+						--					  ,[PH_Link_Detail_ID]
+						--					  ,[Make_Date]
+						--					  ,[Make_ID]
+						--					  ,[Edit_By]
+						--					  ,[Edit_Date]
+						--					  ,[Checked_By]
+						--					  ,[Checked_Date]
+						--					  ,[Received_By]
+						--					  ,[Received_Date]
+						--					  ,[Issue_ID]
+						--					  ,[Issue_Type]
+						--					  ,[Warehouse_ID]
+						--					  ,[Service_ID]
+						--					  ,[External_Ref_No2]
+						--					  ,[Sent_By]
+						--					  ,[Sent_To]
+						--					  ,[Sending_Reason]
+						--					  ,[Is_Active]
+						--					  ,[Job_Code]
+						--					  ,[Projection_Code]
+						--					  ,[Approved2_By]
+						--					  ,[Approved2_Date]
+						--					  ,[Billing_Date]
+						--					  ,[CRC_Code]
+						--					  ,[Status_Changed_By_ID]
+						--					  ,[Status_Changed_Date]
+						--					  ,[Branch_ID]
+						--					  ,[Receipt_Master_ID]
+						--					  ,[From_Department_ID]
+						--					  ,[posted_in_gl]
+						--					  ,[Expenditure_Type_ID]
+						--					  ,[Posting_By]
+						--					  ,[Posting_Date]
+											  
+						--				)
 
-						  SELECT   [Transaction_ID]
-								  ,[DocumentTR_ID]
-								  ,[Source_Ref_No]
-								  ,[External_Ref_No1]
-								  ,[Issue_Date]
-								  ,[Document_ID]
-								  ,[Section_ID]
-								  ,[Purpose_ID]
-								  ,[PH_Link_Detail_ID]
-								  ,[Make_Date]
-								  ,[Make_ID]
-								  ,[Edit_By]
-								  ,[Edit_Date]
-								  ,[Checked_By]
-								  ,[Checked_Date]
-								  ,[Received_By]
-								  ,[Received_Date]
-								  ,[Issue_ID]
-								  ,[Issue_Type]
-								  ,[Warehouse_ID]
-								  ,[Service_ID]
-								  ,[External_Ref_No2]
-								  ,[Sent_By]
-								  ,[Sent_To]
-								  ,[Sending_Reason]
-								  ,[Is_Active]
-								  ,[Job_Code]
-								  ,[Projection_Code]
-								  ,[Approved2_By]
-								  ,[Approved2_Date]
-								  ,[Billing_Date]
-								  ,[CRC_Code]
-								  ,[Status_Changed_By_ID]
-								  ,[Status_Changed_Date]
-								  ,[Branch_ID]
-								  ,[Receipt_Master_ID]
-								  ,[From_Department_ID]
-								  ,[posted_in_gl]
-								  ,[Expenditure_Type_ID]
-								  ,[Posting_By]
-								  ,[Posting_Date]
-						  FROM ISSUE_MASTER
-						  WHERE 1=1
-						  AND Branch_ID = @Property_ID
-						  AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@MonthStartDate) AND CONVERT(DATE,@MonthEndDate)
-						  AND Warehouse_ID = @Warehouse_id
+						--  SELECT   [Transaction_ID]
+						--		  ,[DocumentTR_ID]
+						--		  ,[Source_Ref_No]
+						--		  ,[External_Ref_No1]
+						--		  ,[Issue_Date]
+						--		  ,[Document_ID]
+						--		  ,[Section_ID]
+						--		  ,[Purpose_ID]
+						--		  ,[PH_Link_Detail_ID]
+						--		  ,[Make_Date]
+						--		  ,[Make_ID]
+						--		  ,[Edit_By]
+						--		  ,[Edit_Date]
+						--		  ,[Checked_By]
+						--		  ,[Checked_Date]
+						--		  ,[Received_By]
+						--		  ,[Received_Date]
+						--		  ,[Issue_ID]
+						--		  ,[Issue_Type]
+						--		  ,[Warehouse_ID]
+						--		  ,[Service_ID]
+						--		  ,[External_Ref_No2]
+						--		  ,[Sent_By]
+						--		  ,[Sent_To]
+						--		  ,[Sending_Reason]
+						--		  ,[Is_Active]
+						--		  ,[Job_Code]
+						--		  ,[Projection_Code]
+						--		  ,[Approved2_By]
+						--		  ,[Approved2_Date]
+						--		  ,[Billing_Date]
+						--		  ,[CRC_Code]
+						--		  ,[Status_Changed_By_ID]
+						--		  ,[Status_Changed_Date]
+						--		  ,[Branch_ID]
+						--		  ,[Receipt_Master_ID]
+						--		  ,[From_Department_ID]
+						--		  ,[posted_in_gl]
+						--		  ,[Expenditure_Type_ID]
+						--		  ,[Posting_By]
+						--		  ,[Posting_Date]
+						--		  FROM ISSUE_MASTER
+						--		  WHERE 1=1
+						--		  AND Branch_ID = @Property_ID
+						--		  AND CONVERT(DATE,Issue_Date) BETWEEN CONVERT(DATE,@MonthStartDate) AND CONVERT(DATE,@MonthEndDate)
+						--		  AND Warehouse_ID = @Warehouse_id
 		
-						END -- END MASTER
+						--END -- END MASTER
 
 						BEGIN -- BEGIN DETAIL HISTORY
 
-						INSERT INTO ISSUE_DETAIL_HISTORY([Transaction_ID]
-												  ,[Item_ID]
-												  ,[Serial_No]
-												  ,[Quantity]
-												  ,[From_Site_ID]
-												  ,[To_Site_ID]
-												  ,[Item_Nature_ID]
-												  ,[Status]
-												  ,[Type]
-												  ,[UnitPrice]
-												  ,[Description]
-												  ,[From_Serial_No]
-												  ,[To_Serial_no])
-								SELECT im.[Transaction_ID]
+						INSERT INTO ISSUE_DETAIL_HISTORY
+												(
+												   [Transaction_ID]
 												  ,[Item_ID]
 												  ,[Serial_No]
 												  ,[Quantity]
@@ -233,6 +225,21 @@ DECLARE @StartDate				DATETIME
 												  ,[Description]
 												  ,[From_Serial_No]
 												  ,[To_Serial_no]
+												 )
+								SELECT			   im.[Transaction_ID]
+												  ,[Item_ID]
+												  ,[Serial_No]
+												  ,[Quantity]
+												  ,[From_Site_ID]
+												  ,[To_Site_ID]
+												  ,[Item_Nature_ID]
+												  ,[Status]
+												  ,[Type]
+												  ,[UnitPrice]
+												  ,[Description]
+												  ,[From_Serial_No]
+												  ,[To_Serial_No]
+
 								FROM ISSUE_MASTER IM
 								INNER JOIN ISSUE_DETAIL ID ON IM.TRANSACTION_ID = ID.TRANSACTION_ID
 								WHERE 1=1
@@ -244,7 +251,7 @@ DECLARE @StartDate				DATETIME
 
 						BEGIN -- LOOP BEGIN
 
-						SELECT @Count  = COUNT(iSNo) FROM @Calander
+						SELECT @Count  = COUNT(iSNo) FROM @Calendar
 							   
 							   SELECT @Index = 1
 									 
@@ -256,19 +263,20 @@ DECLARE @StartDate				DATETIME
 
 										 BEGIN --WHILE LOOP
 										
-											SELECT @DateDays = DateDays, @Transaction_ID = iTransaction_ID FROM @Calander WHERE 1=1 AND iSNo = @Index
+											SELECT @DateDays = DateDays, @Transaction_ID = iTransaction_ID FROM @Calendar WHERE 1=1 AND iSNo = @Index
 
 											UPDATE ID
-											SET ID.UnitPrice = ROUND(dbo.GET_UNIT_PRICE_BY_MONTH_CLOSE(@BalanceDate,@Property_ID,@Warehouse_id,@DateDays,id.Item_ID),2)
-											FROM ISSUE_MASTER_TEMP im
-											INNER JOIN ISSUE_DETAIL_TEMP id on im.Transaction_ID = id.Transaction_ID AND im.Issue_Date =  @DateDays
+											--SET ID.UnitPrice = ROUND(dbo.GET_UNIT_PRICE_BY_MONTH_CLOSE(@BalanceDate,@Property_ID,@Warehouse_id,@DateDays,id.Item_ID),2)
+											SET ID.UnitPrice = 2
+											FROM ISSUE_MASTER_TEMP IM
+											INNER JOIN ISSUE_DETAIL_TEMP ID on IM.Transaction_ID = ID.Transaction_ID AND IM.Issue_Date = @DateDays
 											WHERE 1=1
-											AND Branch_ID		= @Property_ID
-											AND Issue_Date		= @DateDays
-											AND IM.Is_Active	= 1 
-											AND IM.Document_ID	= 3
-											AND IM.Transaction_ID = @Transaction_ID
-											AND IM.Warehouse_ID = @Warehouse_id
+											AND Branch_ID			= @Property_ID
+											AND Issue_Date			= @DateDays
+											AND IM.Is_Active		= 1 
+											AND IM.Document_ID		= 3
+											AND IM.Transaction_ID	= @Transaction_ID
+											AND IM.Warehouse_ID		= @Warehouse_id
 
 											IF EXISTS	(		
 																SELECT Receipt_Date
@@ -276,8 +284,8 @@ DECLARE @StartDate				DATETIME
 																WHERE 1=1
 																AND (DocumentTR_ID = 'Store Return')
 																AND (Is_Active = 1)
-																AND (Issue_Note_Transaction_ID = @Transaction_ID)
 																AND (Checked_By <> '' OR Checked_By IS NOT NULL)
+																AND (Issue_Note_Transaction_ID = @Transaction_ID)																
 														)
 
 												BEGIN -- BEGIN IF EXIST
@@ -286,8 +294,8 @@ DECLARE @StartDate				DATETIME
 													SET RD.Unit_Price = idt.UnitPrice
 													FROM RECEIPT_DETAIL RD
 													INNER JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
-													INNER JOIN ISSUE_MASTER_TEMP imt ON imt.transaction_ID = rm.Issue_Note_Transaction_ID
-													INNER JOIN ISSUE_DETAIL_TEMP idt ON idt.transaction_id = imt.transaction_id AND rd.Item_ID = idt.Item_ID
+													INNER JOIN ISSUE_MASTER_TEMP IMT ON IMT.transaction_ID = RM.Issue_Note_Transaction_ID
+													INNER JOIN ISSUE_DETAIL_TEMP IDT ON IDT.transaction_id = IMT.transaction_id AND RD.Item_ID = IDT.Item_ID
 													WHERE 1=1
 													AND RM.Issue_Note_Transaction_ID = @Transaction_ID
 						
@@ -307,7 +315,7 @@ DECLARE @StartDate				DATETIME
 						INNER JOIN ISSUE_MASTER_TEMP IMT ON IM.Transaction_ID=  IMT.Transaction_ID
 						WHERE 1=1
 						AND IM.Warehouse_ID = @Warehouse_id
-						AND IM.Branch_ID = @Property_ID
+						AND IM.Branch_ID	= @Property_ID
 						AND CONVERT(DATE,IM.Issue_Date) BETWEEN CONVERT(DATE,@MonthStartDate) AND CONVERT(DATE,@MonthEndDate)
 						AND IM.Is_Active = 1
 
@@ -318,7 +326,7 @@ DECLARE @StartDate				DATETIME
 						INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID	= ID.Transaction_ID
 						WHERE 1=1
 						AND IM.Warehouse_ID = @Warehouse_id
-						AND IM.Branch_ID = @Property_ID
+						AND IM.Branch_ID	= @Property_ID
 						AND CONVERT(DATE,IM.Issue_Date) BETWEEN CONVERT(DATE,@MonthStartDate) AND CONVERT(DATE,@MonthEndDate)
 						AND IM.Is_Active = 1
 

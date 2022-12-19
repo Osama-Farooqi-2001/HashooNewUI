@@ -1770,10 +1770,10 @@ Public Class SupplierBusinessObject
         End Try
     End Function
 
-    Public Function getSupplier(ByVal _SupplierName As String) As Result
+    Public Function getSupplier(ByVal _SupplierName As String, ByVal OperationMode As String, ByVal Transaction_Id As String) As Result
         Dim tempDataTable As New Result
         Try
-            tempDataTable = supplierDO.getSupplier(_SupplierName)
+            tempDataTable = supplierDO.getSupplier(_SupplierName, OperationMode, Transaction_Id)
 
 
             Return tempDataTable
@@ -1783,10 +1783,10 @@ Public Class SupplierBusinessObject
         End Try
     End Function
 
-    Public Function getSupplierUserId(ByVal _SupplierUserId As String) As Result
+    Public Function getSupplierUserId(ByVal _SupplierUserId As String, ByVal OperationMode As String, ByVal Transaction_Id As String) As Result
         Dim tempDataTable As New Result
         Try
-            tempDataTable = supplierDO.getSupplierUserId(_SupplierUserId)
+            tempDataTable = supplierDO.getSupplierUserId(_SupplierUserId, OperationMode, Transaction_Id)
 
             Return tempDataTable
 
