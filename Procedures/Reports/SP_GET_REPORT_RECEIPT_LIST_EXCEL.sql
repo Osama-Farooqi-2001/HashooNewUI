@@ -17,7 +17,7 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_RECEIPT_LIST_EXCEL]
 ,		@Origin				NVARCHAR(100)
 ,		@Purchase_Order_ID	NVARCHAR(50)
 ,		@Root_Category_ID	NVARCHAR(25)
-,		@Item_ID			NVARCHAR(100)
+,		@Item_ID			NVARCHAR(Max)
 ,		@Serial_No			NVARCHAR(50)
 ,		@Last_Approved_ID	NVARCHAR(50)
 ,		@From_Date			DATETIME = NULL
@@ -44,7 +44,22 @@ BEGIN
 					BEGIN
 						SELECT @To_Date = '1/1/2999'
 					END
-
+					
+					DECLARE @ItemsList Table
+					(
+						 iSNo               INT IDENTITY(1,1)
+					,    iItemID            NVARCHAR(MAX)
+					)
+					BEGIN
+					INSERT INTO @ItemsList
+					 (
+					   iItemID
+					 )
+					 SELECT string 
+						FROM Value_Split(@Item_ID, ',')
+					 WHERE LEN (STRING) > 0
+					 OPTION (MAXRECURSION 0)    
+					END
 
 					IF @ShowItems = 1
 						BEGIN
@@ -75,7 +90,8 @@ BEGIN
 									AND (rd.Serial_No = @Serial_No OR @Serial_No = '' OR @Serial_No IS NULL)									
 									AND (CAST(ISNULL(rm.is_CLosed,0) AS NVARCHAR) = @Last_Approved_ID OR @Last_Approved_ID = '-1')
 									AND (rd.Source_Transaction_ID LIKE '%' + @Purchase_Order_ID + '%' OR @Purchase_Order_ID = '-1')
-									AND (inv.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+									--AND (inv.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+									AND (inv.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 									AND (CONVERT(DATE,IM.Issue_Date) BETWEEN CONVERT(DATE, @From_Date) AND CONVERT(DATE, @To_Date))
 									AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
 									AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')	
@@ -108,8 +124,8 @@ BEGIN
 								 ,	    STISM.Transaction_ID AS [Payment Advice ID]
 								 ,		CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Name FROM SETUP_DEPARTMENT_MASTER 
 																	   WHERE Department_ID = rm.Origin_ID)
-									   WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_Name FROM RECEIPT_MASTER_SUPPLIER_DETAILS
-																	   WHERE Supplier_ID = rm.Origin_ID)
+									   WHEN @Origin_Type_ID = 'S' THEN (SELECT distinct Supplier_Name FROM RECEIPT_MASTER_SUPPLIER_DETAILS
+																	   WHERE Supplier_ID = rm.Origin_ID and rm.Receipt_Master_ID=Receipt_Master_ID)
 									   WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_Name FROM setup_warehouse_master
 																		WHERE Warehouse_ID = rm.Origin_ID)
 									   WHEN @Origin_Type_ID = 'E'  THEN (SELECT (First_Name + ' ' + Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER
@@ -204,15 +220,16 @@ BEGIN
 										AND (RM.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
 										AND (RM.Origin_ID = CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
 																	   WHERE Name = @Origin)
-																 WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_ID FROM RECEIPT_MASTER_SUPPLIER_DETAILS
-																	   WHERE Supplier_Name = @Origin)
+																 WHEN @Origin_Type_ID = 'S' THEN (SELECT distinct Supplier_ID FROM RECEIPT_MASTER_SUPPLIER_DETAILS
+																	   WHERE Supplier_Name = @Origin and rm.Receipt_Master_ID=Receipt_Master_ID)
 															   WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_ID FROM setup_warehouse_master
 																	   WHERE Warehouse_Name = @Origin)
 															   WHEN @Origin_Type_ID = 'E'  THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 																	   WHERE (First_Name + ' ' + Last_Name) = @Origin) END OR @Origin = '-1')
 										AND (rd.Source_Transaction_ID LIKE '%' + @Purchase_Order_ID + '%' OR @Purchase_Order_ID = '-1')
 										AND (inv.Category_ID = @Root_Category_ID OR @Root_Category_ID = '-1')
-										AND (inv.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+										--AND (inv.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+										AND (inv.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 										AND (rd.Serial_No = @Serial_No OR @Serial_No = '' OR @Serial_No IS NULL)
 										AND (CAST(ISNULL(rm.is_CLosed,0) AS NVARCHAR) = @Last_Approved_ID OR @Last_Approved_ID = '-1')
 										AND (CONVERT(DATE,rm.Receipt_Date) BETWEEN CONVERT(VARCHAR, @From_Date) AND CONVERT(VARCHAR, @To_Date))
@@ -325,7 +342,8 @@ BEGIN
 									AND (rd.Serial_No = @Serial_No OR @Serial_No = '' OR @Serial_No IS NULL)									
 									AND (CAST(ISNULL(rm.is_CLosed,0) AS NVARCHAR) = @Last_Approved_ID OR @Last_Approved_ID = '-1')
 									AND (rd.Source_Transaction_ID LIKE '%' + @Purchase_Order_ID + '%' OR @Purchase_Order_ID = '-1')
-									AND (inv.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+									--AND (inv.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
+									AND (inv.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 									AND (CONVERT(DATE,IM.Issue_Date) BETWEEN CONVERT(DATE, @From_Date) AND CONVERT(DATE, @To_Date))
 									AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
 									AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')	
@@ -358,8 +376,8 @@ BEGIN
 								 ,	    STISM.Transaction_ID AS [Payment Advice ID]
 								 ,		CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Name FROM SETUP_DEPARTMENT_MASTER 
 																	   WHERE Department_ID = rm.Origin_ID)
-										WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_Name FROM RECEIPT_MASTER_SUPPLIER_DETAILS
-																	   WHERE Supplier_ID = rm.Origin_ID)
+										WHEN @Origin_Type_ID = 'S' THEN (SELECT distinct Supplier_Name FROM RECEIPT_MASTER_SUPPLIER_DETAILS
+																	   WHERE Supplier_ID = rm.Origin_ID and rm.Receipt_Master_ID=Receipt_Master_ID)
 										WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_Name FROM setup_warehouse_master
 																		WHERE Warehouse_ID = rm.Origin_ID)
 										WHEN @Origin_Type_ID = 'E'  THEN (SELECT (First_Name + ' ' + Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER
@@ -461,8 +479,8 @@ BEGIN
 										AND (rm.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
 										AND (rm.Origin_ID = CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
 																	   WHERE Name = @Origin)
-																 WHEN @Origin_Type_ID = 'S' THEN (SELECT Supplier_ID FROM RECEIPT_MASTER_SUPPLIER_DETAILS
-																	   WHERE Supplier_Name = @Origin)
+																 WHEN @Origin_Type_ID = 'S' THEN (SELECT distinct Supplier_ID FROM RECEIPT_MASTER_SUPPLIER_DETAILS
+																	   WHERE Supplier_Name = @Origin and rm.Receipt_Master_ID=Receipt_Master_ID)
 															   WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_ID FROM setup_warehouse_master
 																	   WHERE Warehouse_Name = @Origin)
 															   WHEN @Origin_Type_ID = 'E'  THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER

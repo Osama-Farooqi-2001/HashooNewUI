@@ -19,6 +19,63 @@ namespace Financial_Integration.BAL
          
         FinancialIntDAL FID = new FinancialIntDAL(Connections.Procurement);
         #endregion
+        
+        #region FxFinanceLogs properties
+        private long _Id;
+        public long Id
+        {
+            get { return _Id; }
+            set { _Id = value; }
+        }
+        private long _Logdate;
+        public long Logdate
+        {
+            get { return _Logdate; }
+            set { _Logdate = value; }
+        }
+        private long _Statuscode;
+        public long Statuscode
+        {
+            get { return _Statuscode; }
+            set { _Statuscode = value; }
+        }
+        private long _Requestbody;
+        public long Requestbody
+        {
+            get { return _Requestbody; }
+            set { _Requestbody = value; }
+        }
+        private long _Responsemessage;
+        public long Responsemessage
+        {
+            get { return _Responsemessage; }
+            set { _Responsemessage = value; }
+        }
+        private long _Lastprocess;
+        public long Lastprocess
+        {
+            get { return _Lastprocess; }
+            set { _Lastprocess = value; }
+        }
+        private long _Failureattempt;
+        public long Failureattempt
+        {
+            get { return _Failureattempt; }
+            set { _Failureattempt = value; }
+        }
+        private long _IsDirty;
+        public long IsDirty
+        {
+            get { return _IsDirty; }
+            set { _IsDirty = value; }
+        }
+        private long _PropertyId;
+        public long PropertyId
+        {
+            get { return _PropertyId; }
+            set { _PropertyId = value; }
+        }
+        #endregion
 
         #region Procedure
 
@@ -196,6 +253,26 @@ namespace Financial_Integration.BAL
 
         #endregion
 
+        #region FxFinanceLogs procedures
+
+        public Result GetFxFinanceLogsStartupData(string User_ID, int Companyid)
+        {
+            return FID.GetFxFinanceLogsStartupData(User_ID, Companyid);
+        }
+        public Result GetFxFinanceLogsReportData(long Property, string StartDate, string EndDate, int StartRecord, int IsExcelDownload, int FormID)
+        {
+            return FID.GetFxFinanceLogsReportData(Property, StartDate, EndDate, StartRecord, IsExcelDownload, FormID);
+        }
+        public Result GetPostFxFinanceStartupData(string User_ID, int Companyid)
+        {
+            return FID.GetPostFxFinanceStartupData(User_ID, Companyid);
+        }
+        public Result PostFxFinanceDATA(int PropertyID)
+        {
+            return FID.PostFxFinanceDATA(PropertyID);
+        }
+      
+        #endregion
     }
 
 }

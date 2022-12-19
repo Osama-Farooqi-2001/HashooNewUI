@@ -666,5 +666,82 @@ namespace Financial_Integration.DAL
 
         #endregion
 
+        #region FxFinanceLogs procedures
+        public Result GetFxFinanceLogsStartupData(string User_ID, int Companyid)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@Userid", User_ID);
+                objCommand.Parameters.AddWithValue("@companyid", Companyid);
+                rst = objDataBase.FillDataSet("SP_Fx_Finance_Logs_STARTUP_DATA_REPORT", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+        public Result GetFxFinanceLogsReportData(long Property, string StartDate, string EndDate, int StartRecord, int IsExcelDownload, int FormID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Property", SqlDbType.BigInt).Value = Property;
+                objCommand.Parameters.Add("@FromDate", SqlDbType.NVarChar).Value = StartDate;
+                objCommand.Parameters.Add("@ToDate", SqlDbType.NVarChar).Value = EndDate;
+                objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = StartRecord;
+                objCommand.Parameters.Add("@IsExcelDownload", SqlDbType.Int).Value = IsExcelDownload;
+                objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = FormID;
+                rst = objDataBase.FillDataSet("SP_GET_Fx_Finance_Logs_REPORT_DATA", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+        public Result GetPostFxFinanceStartupData(string User_ID, int Companyid)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@Userid", User_ID);
+                objCommand.Parameters.AddWithValue("@companyid", Companyid);
+                rst = objDataBase.FillDataSet("SP_Post_Fx_Finance_STARTUP_DATA_REPORT", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+        public Result PostFxFinanceDATA(int PropertyID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@PropertyID", PropertyID);
+                rst = objDataBase.FillDataSet("SP_Post_Fx_Finance_DATA", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+        #endregion
     }
 }

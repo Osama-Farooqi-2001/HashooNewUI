@@ -34,7 +34,7 @@ BEGIN
   SELECT Supplier_ID as Depart_ID ,Supplier_Name as Depart_Name -- name use for webthod
   FROM setup_supplier_master
   WHERE 1=1
-  AND Supplier_ID in (select Supplier_ID from RECEIPT_MASTER where Branch_ID = @Branch_ID)
+  AND Supplier_ID in (select Origin_ID from RECEIPT_MASTER where Branch_ID = @Branch_ID and Origin_Type='S')
   ORDER  BY 2
 
 END

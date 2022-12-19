@@ -367,8 +367,10 @@ public partial class ReceiptReport : System.Web.UI.Page
                 Response.Redirect("../default.aspx", true);
             }
             LoadStartUpData();
+            ViewState["Items"] = string.Empty;
         }
     }
+    
     protected void btnSearch_Click(object sender, EventArgs e)
     {
         ViewState["startRowIndex"] = 0;
@@ -530,6 +532,53 @@ public partial class ReceiptReport : System.Web.UI.Page
             txtserialNo.Text = string.Empty;
         }
     }
+    #endregion
+    #region PopUp
+
+    protected void btnPopup_Click(object sender, EventArgs e)
+    {
+        Result rst = CBO.ItemPopupRN(ViewState["Items"].ToString(), SOListID, Convert.ToInt32(ViewState["startRowIndexPopup"]), Convert.ToInt32(ddlProperty.SelectedValue));
+        if ((bool)rst.IsSuccessful)
+        {
+            txtItemID.Text = string.Empty;
+            hdnItemID.Value = string.Empty;
+            txtItemID.Enabled = false;
+
+            MultiItemsPopup.DataSource = rst.ResultSet.Tables[0];
+            MultiItemsPopup.DataBind();
+
+            HttpContext.Current.Session["Items_Popup"] = rst.ResultSet.Tables[0];
+
+            mp1.Show();
+        }
+    }
+
+    protected void btnPopupSearch_Click(object sender, EventArgs e)
+    {
+        Result rst = CBO.ItemPopupSearch(hdnItemPopupSearch.Value);
+        if ((bool)rst.IsSuccessful)
+        {
+            MultiItemsPopup.DataSource = rst.ResultSet.Tables[0];
+            MultiItemsPopup.DataBind();
+            mp1.Show();
+        }
+    }
+
+    protected void AddnClose_Click(object sender, EventArgs e)
+    {
+        if (string.IsNullOrEmpty(txtItemsID.Text))
+        {
+            lblerror2.Text = "Please select any item to continue.";
+            mp1.Show();
+        }
+
+        if (!string.IsNullOrEmpty(txtItemsID.Text))
+        {
+            ViewState["Items"] = txtItemsID.Text;
+            txtItemID.Text = txtItemsID.Text;
+            ChkShowArticles.Checked = true;
+        }
+    }
 
     #endregion
 
@@ -662,6 +711,38 @@ public partial class ReceiptReport : System.Web.UI.Page
                 if (indx <= count)
                 {
                     suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Item_ID"].ToString() + " | " + dvr["Name"].ToString(), dvr["Item_ID"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetTransactionByItemName(string prefixText, int count)
+    {
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["Items_Popup"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Name LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Name ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Item_ID"].ToString() + " | " + dvr["Name"].ToString(), dvr["Name"].ToString()));
                     indx += 1;
                 }
 

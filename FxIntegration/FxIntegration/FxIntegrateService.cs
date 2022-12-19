@@ -10,6 +10,7 @@ using System.Runtime.CompilerServices;
 using System.ServiceProcess;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using Azure;
 using Dapper;
 using FxIntegration.Data;
@@ -107,13 +108,15 @@ namespace FxIntegration
                                 var response = System.Text.Json.JsonSerializer.Deserialize<IdxResponse>(responsecontent);
                                 if (response.Status == 1) //  success case 
                                 {
-                                    // ToDo update recipt and issue
+                                    // update recipt and issue
 
                                     foreach (var a in data)
                                     {
                                         conn.Execute("update RECEIPT_MASTER set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
                                         conn.Execute("update Issue_Master set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
                                     }
+                                    //ToDo mark closing as posted
+                                    conn.Execute("update SETUP_MONTHLY_CLOSING_MASTER set IsPosted = @IsPosted where convert(date,Closing_Month) = @Closing_Month and Property_id = @Property_id", new { @IsPosted = 1, @Closing_Month = property.MonthClosingDate, @Property_id = property.PropertyId });
                                 }
                                 else  //fail case
                                 {
@@ -127,7 +130,8 @@ namespace FxIntegration
 
                                     // ToDo: save record 
 
-                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty });
+                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty , @PropertyId  = property.PropertyId });
+
                                 }
 
                             }
@@ -139,17 +143,17 @@ namespace FxIntegration
                                 dsLogs.ResponseMessage = await httpResponse.Content.ReadAsStringAsync();// crash from API
                                 dsLogs.RequestBody = System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request);
                                 dsLogs.LogDate = dsLogs.LastProcess = DateTime.Now;
-                                dsLogs.StatusCode = Convert.ToInt32(httpResponse.StatusCode);
+                                dsLogs.StatusCode = Convert.ToInt32(httpResponse.StatusCode); 
                                 dsLogs.FailureAttempt = 1;
                                 dsLogs.IsDirty = false;
-                                // ToDo: save record
+                                // save record
 
-                                conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty });
+                                conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, @PropertyId = property.PropertyId });
 
                             }
+
                         }
-                        //ToDo mark closing as posted
-                        conn.Execute("update SETUP_MONTHLY_CLOSING_MASTER set IsPosted = @IsPosted where Closing_Month = @Closing_Month", new { IsPosted = 1, Closing_Month = property.MonthClosingDate });
+                        
                     }
                 }
 
@@ -223,7 +227,7 @@ namespace FxIntegration
                             var response = System.Text.Json.JsonSerializer.Deserialize<IdxResponse>(responsecontent);
                             if (response.Status == 1) //  success case 
                             {
-                                // ToDo update recipt and issue
+                                // update recipt and issue
 
                                 var request = System.Text.Json.JsonSerializer.Deserialize<IdxRequest>(log.RequestBody);
 
@@ -248,7 +252,7 @@ namespace FxIntegration
                                     dsLogs.IsDirty = true;
                                 }
 
-                                // ToDo: update record
+                                // update record
 
                                 conn.Execute("update FxFinanceLogs set logdate = @logdate,statuscode = @statuscode,requestbody = @requestbody,responsemessage = @responsemessage,lastprocess = @lastprocess,failureattempt = @failureattempt ,IsDirty = @IsDirty where Id = @id", new { @LogDate = dsLogs.LogDate, @statuscode = dsLogs.StatusCode, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, id = log.Id });
                             }
@@ -268,7 +272,7 @@ namespace FxIntegration
                             {
                                 dsLogs.IsDirty = true;
                             }
-                            // ToDo: update record
+                            // update record
                             conn.Execute("update FxFinanceLogs set logdate = @logdate,statuscode = @statuscode,requestbody = @requestbody,responsemessage = @responsemessage,lastprocess = @lastprocess,failureattempt = @failureattempt ,IsDirty = @IsDirty where Id = @id", new { @LogDate = dsLogs.LogDate, @statuscode = dsLogs.StatusCode, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, id = log.Id });
                         }
                     }

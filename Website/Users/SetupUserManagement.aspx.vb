@@ -47,6 +47,32 @@ Partial Class Users_UserManagement
                     ckbRevokeRights.Checked = False
                     ckbRevokeRights.Enabled = False
                 End If
+                'for company assignment
+                Dim lblCompany As Label = CType(lvitem.FindControl("lblCompany"), Label)
+                Dim lblCompanyPSL As Label = CType(lvitem.FindControl("lblCompanyPSL"), Label)
+                Dim lblchkCompanyHHL As Label = CType(lvitem.FindControl("lblchkCompanyHHL"), Label)
+                Dim chkCompanyPSL As CheckBox = CType(lvitem.FindControl("chkCompanyPSL"), CheckBox)
+                Dim chkCompanyHHL As CheckBox = CType(lvitem.FindControl("chkCompanyHHL"), CheckBox)
+
+                'If lblUser.Text <> String.Empty Then
+                '    lblCompany.Visible = False
+                '    chkCompanyPSL.Visible = False
+                '    lblCompanyPSL.Visible = False
+                '    chkCompanyHHL.Visible = False
+                '    lblchkCompanyHHL.Visible = False
+                'Else
+                    'chkCompanyPSL.Enabled = True
+                    'chkCompanyHHL.Enabled = True
+                    If (AppUtility.SelectedCompanyID = "1") Then
+                    chkCompanyPSL.Checked = True
+                    chkCompanyHHL.Visible = False
+                    lblchkCompanyHHL.Visible = False
+                    Else
+                    chkCompanyHHL.Checked = True
+                    chkCompanyPSL.Visible = False
+                    lblCompanyPSL.Visible = False
+                    End If
+                'End If
 
             Catch ex As Exception
                 'PageMessage.ShowAlert(AlertMessage, PageMessage.MessageType.Errors, ex.Message)
@@ -91,6 +117,8 @@ Partial Class Users_UserManagement
         Dim ckbIsExternalLoginAllowed As CheckBox = CType(editItem.FindControl("ckbExternalLoginAllowed"), CheckBox)
         Dim ckbRevokeRights As CheckBox = CType(editItem.FindControl("ckbRevokeRights"), CheckBox)
         Dim txtIPAddress As TextBox = CType(editItem.FindControl("txtIPAddress"), TextBox)
+        Dim chkCompanyPSL As CheckBox = CType(editItem.FindControl("chkCompanyPSL"), CheckBox)
+        Dim chkCompanyHHL As CheckBox = CType(editItem.FindControl("chkCompanyHHL"), CheckBox)
         Dim objUser As MembershipUser
         Dim objProfile As ProfileCommon
         Dim objEmployee As New BOMembership
@@ -105,6 +133,18 @@ Partial Class Users_UserManagement
                     SetupChangeUserPasswordDataObjectBO.UpdatePassword(txtUserID.Text.Trim().ToLower())
                     'SendEmail(txtUserID.Text.Trim().ToLower())
                     ''Dim s As String = _cls.Insert("update SETUP_EMPLOYEE_PERSONAL_MASTER set Email = '" & txtEmail.Text & "' where User_ID = " & txtUserID.Text)
+
+                    ''Assigning the companies
+
+                    Dim CUBO As New CompanyUserBusinessObject(ConfigurationManager.ConnectionStrings("MembershipConnectionString").ConnectionString)
+                    If chkCompanyPSL.Checked Then
+                       Dim rst As Result = CUBO.AssignCompanyUserManually(txtUserID.Text.Trim().ToLower(), 1)
+                    End If
+                    If chkCompanyHHL.Checked Then
+                        Dim rst As Result = CUBO.AssignCompanyUserManually(txtUserID.Text.Trim().ToLower(), 2)
+                    End If
+                    '' End Company Assignmnet
+
                     lblMessage.Text = "Record has been saved successfully."
                     lblMessage.ForeColor = Drawing.Color.Red
                 Catch ex As Exception
@@ -149,6 +189,17 @@ Partial Class Users_UserManagement
                         ChangeAdminPasswordBO.DeleteUserRights(UserName.ToString.ToLower)
                     End If
                 End If
+
+                ''Assigning the companies
+
+                Dim CUBO As New CompanyUserBusinessObject(ConfigurationManager.ConnectionStrings("MembershipConnectionString").ConnectionString)
+                If chkCompanyPSL.Checked Then
+                    Dim rst As Result = CUBO.AssignCompanyUserManually(txtUserID.Text.Trim().ToLower(), 1)
+                End If
+                If chkCompanyHHL.Checked Then
+                    Dim rst As Result = CUBO.AssignCompanyUserManually(txtUserID.Text.Trim().ToLower(), 2)
+                End If
+                '' End Company Assignmnet
 
             Catch ex As Exception
                 lblMessage.Text = ex.Message

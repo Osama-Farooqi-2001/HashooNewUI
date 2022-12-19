@@ -279,7 +279,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             {
                 cerType = Convert.ToInt32(ddlCERType.SelectedValue);
             }
-            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
+            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -991,7 +991,38 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         }
         return suggestions.ToArray();
     }
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetTransactionByItemName(string prefixText, int count)
+    {
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["Items_Popup"];
 
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "Name LIKE  '%" + prefixText + "%' ";
+            dv.Sort = "Name ASC";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Item_ID"].ToString() + " | " + dvr["Name"].ToString(), dvr["Name"].ToString()));
+                    indx += 1;
+                }
+
+            }
+        }
+        return suggestions.ToArray();
+    }
     #endregion
 
 }

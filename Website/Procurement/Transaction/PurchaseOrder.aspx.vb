@@ -27,6 +27,7 @@ Partial Class PurchaseOrder
     Private AMRBO As AdministrativeMaterialRequestBusinessObject
     Private _objReceiptDetail As Receipt_Detail
     Dim _TransactionID As String
+    Dim _POID As String
     Dim rptDocument As New ReportDocument
     Dim FlagSupplierEnabled As Boolean
     Dim Routing As String = String.Empty
@@ -128,7 +129,7 @@ Partial Class PurchaseOrder
         Me.rfvPreparedDate.Enabled = status
     End Sub
     Public Sub LoadStartupData()
-        Dim rst As Result = POBO.GetStartUpData(AppUtility.GetEmployeeID, Request.QueryString("POID"), Request.QueryString("OperationMode"), Session("UserType").ToString())
+        Dim rst As Result = POBO.GetStartUpData(AppUtility.GetEmployeeID, IIf(Request.QueryString("POID") = "", _POID, Request.QueryString("POID")), Request.QueryString("OperationMode"), Session("UserType").ToString())
         If rst.IsSuccessful Then
             Me.ddlCurrency.DataSource = rst.ResultSet.Tables(0)
             Me.ddlCurrency.DataValueField = "Currency_ID"
@@ -724,6 +725,7 @@ Partial Class PurchaseOrder
 
                 If _TransactionID <> Nothing Then
                     rst = Me.POBO.GetPOData(Me._TransactionID, AppUtility.GetEmployeeName)
+                    _POID = rst.ResultSet.Tables(0).Rows(0)("Purchase_Order_ID")
                 ElseIf _TransactionID = Nothing Then
                     rst = Me.POBO.GetPOData(CType(Request.QueryString("POID"), Long), AppUtility.GetEmployeeName)
                     _ID = CType(Request.QueryString("POID"), String)
