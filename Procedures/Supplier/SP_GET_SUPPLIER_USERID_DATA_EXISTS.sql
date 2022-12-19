@@ -24,14 +24,32 @@ CREATE PROCEDURE [dbo].[SP_GET_SUPPLIER_USERID_DATA_EXISTS]
 (	
 	 
 	@p_SupplierUserId     nvarchar(50)
+,	@p_OperationMode	NVARCHAR(25)
+,	@p_Transaction_Id	NVARCHAR(30)
+
 )
 AS	
  BEGIN
-		select  SSM.Supplier_ID,SSM.Supplier_Name
-		 from Supplier_Request_Master SSM 
-		  WHere 1=1
-		   
-		   AND lower(User_ID) =  lower(@p_SupplierUserId)  
+		IF @p_OperationMode = 'Add'
+		BEGIN
+
+		SELECT  SSM.Supplier_ID,SSM.Supplier_Name
+		FROM Supplier_Request_Master SSM 
+		WHERE 1=1		   
+		AND LOWER(User_ID) =  LOWER(@p_SupplierUserId)  
+
+		END
+
+		IF @p_OperationMode = 'Edit'
+		BEGIN
+
+		SELECT  SSM.Supplier_ID,SSM.Supplier_Name
+		FROM Supplier_Request_Master SSM 
+		WHERE 1=1		   
+		AND LOWER(User_ID) =  LOWER(@p_SupplierUserId) 
+		AND SSM.Transaction_Id <> @p_Transaction_Id
+
+		END
  End
 
  

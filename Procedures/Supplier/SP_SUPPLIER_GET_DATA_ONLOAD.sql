@@ -87,7 +87,7 @@ AS
 	  ,		AMR.User_ID
 	  ,		ISNULL(AMR.Country_Id,-1) AS Country_Id
 	  ,		ISNULL(AMR.Country_Code,'') AS Country_Code
-	  ,		ISNULL(AMR.Bank_City_Id, -1) AS Bank_City_Id
+	  ,		ISNULL(AMR.Bank_City_Id, -1) AS Bank_City_Id	  
 	  ,		AMR.IsActive
 
 	  ,[Prepared_ID] = (	SELECT Employee_ID 
@@ -208,6 +208,7 @@ AS
 		,isnull(AMR.SupplierOverGroupID,0) as SupplierOverGroupID
 		,isnull(AMR.NTN_Status,0) as NTN_Status
 		,isnull(AMR.STN_Status,0) as STN_Status
+		,ISNULL(AMR.IsSupplierApproved,0) AS IsSupplierApproved
 
 		FROM [Supplier_Request_Master] AMR
 

@@ -131,7 +131,7 @@ BEGIN
 									AND (PSAM.Reason_ID = @PendingAction OR @PendingAction = '-1')
 
 									AND (SSM.Property_ID = @Property_Id OR @Property_Id = -1)	
-									AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)
+									--AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)
 
 									AND PSAM.System_Activity_ID = (
 																						SELECT MAX(System_Activity_ID) 

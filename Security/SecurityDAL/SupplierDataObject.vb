@@ -878,7 +878,7 @@ Public Class SupplierDataObject
     '    End Try
     'End Function
 
-    Public Function getSupplier(ByVal _strFilter As String) As Result
+    Public Function getSupplier(ByVal _strFilter As String, ByVal OperationMode As String, ByVal Transaction_Id As String) As Result
         Dim rst As New Result
         Dim ds As New DataSet
 
@@ -886,6 +886,8 @@ Public Class SupplierDataObject
             Dim objCommand As New SqlCommand
 
             objCommand.Parameters.Add("@p_Suppliername", SqlDbType.NVarChar).Value = _strFilter
+            objCommand.Parameters.Add("@p_OperationMode", SqlDbType.NVarChar).Value = OperationMode
+            objCommand.Parameters.Add("@p_Transaction_Id", SqlDbType.NVarChar).Value = Transaction_Id
             rst = objDataBase.FillDataSet("SP_GET_SUPPLIER_DATA_EXISTS", objCommand)
 
             Return rst
@@ -896,7 +898,7 @@ Public Class SupplierDataObject
 
     End Function
 
-    Public Function getSupplierUserId(ByVal _strFilter As String) As Result
+    Public Function getSupplierUserId(ByVal _strFilter As String, ByVal OperationMode As String, ByVal Transaction_Id As String) As Result
         Dim rst As New Result
         Dim ds As New DataSet
 
@@ -904,6 +906,8 @@ Public Class SupplierDataObject
             Dim objCommand As New SqlCommand
 
             objCommand.Parameters.Add("@p_SupplierUserId", SqlDbType.NVarChar).Value = _strFilter
+            objCommand.Parameters.Add("@p_OperationMode", SqlDbType.NVarChar).Value = OperationMode
+            objCommand.Parameters.Add("@p_Transaction_Id", SqlDbType.NVarChar).Value = Transaction_Id
             rst = objDataBase.FillDataSet("SP_GET_SUPPLIER_USERID_DATA_EXISTS", objCommand)
 
             Return rst

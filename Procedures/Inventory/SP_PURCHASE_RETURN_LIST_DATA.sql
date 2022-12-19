@@ -58,7 +58,8 @@ SET @SQL =' WITH DATA AS (select distinct ROW_NUMBER() OVER (ORDER BY r.Transact
 						convert(varchar,r.Issue_Date,103) ''Date'',
 						D.Description ''Document'',
 						Issue_Type = CASE WHEN r.Issue_Type = ''E'' THEN ''Employee'' WHEN r.Issue_Type = ''S'' THEN ''Supplier'' WHEN r.Issue_Type = ''B'' THEN ''Branch'' WHEN r.Issue_Type = ''D'' THEN ''Department'' END,
-						dbo.GET_CUSTOMER_NAME (r.Issue_Type,r.Issue_ID) AS ID,
+						--dbo.GET_CUSTOMER_NAME (r.Issue_Type,r.Issue_ID) AS ID,
+						SSM.Supplier_Name AS ID,
 						whm.Warehouse_Name,
 						r.External_Ref_No2 ''PHFRef'',
 						--(ITO.First_Name + '' '' + ISNULL(NULLIF(ITO.Middle_Name, '''') + '' '', '''') + '''' + ITO.Last_Name) ''Issue_To'',
@@ -84,7 +85,7 @@ INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2 ON SECM2.Employee_ID = u3.Employe
 LEFT JOIN setup_employee_personal_master ITO ON ITO.Employee_ID = r.Issue_ID
 LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = r.Issue_ID
 LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = SECM2.Department_Id
-LEFT OUTER JOIN	ISSUE_MASTER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = r.Issue_ID
+LEFT OUTER JOIN	ISSUE_MASTER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = r.Issue_ID AND SSM.Transaction_ID = r.Transaction_ID
 LEFT JOIN receipt_Master rm ON rm.receipt_master_id = r.receipt_master_id
 --'+ @SQLTABLE +'  
 

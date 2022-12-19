@@ -24,12 +24,14 @@ _________    ___________    _______		_____________________________________
 *******************************************************************************
 */
 
-CREATE PROCEDURE [dbo].[INSERT_MONTHLY_STOCK_CLOSING_BALANCE_DETAIL_BY_PROPERTY](
-	@Warehouse_id		INt ,
-	@BalanceDate		DATETIME ,
+CREATE PROCEDURE [dbo].[INSERT_MONTHLY_STOCK_CLOSING_BALANCE_DETAIL_BY_PROPERTY]
+(
+	@Warehouse_id		INT,
+	@BalanceDate		DATETIME,
 	@Property_ID		INT,
-	@Created_by_ID      int,
-	@Is_Closed          bit)
+	@Created_by_ID      INT,
+	@Is_Closed          BIT
+)
 	 
 
 AS
@@ -96,7 +98,8 @@ BEGIN
 											AND (CB.Property_ID = @Property_ID OR @Property_ID = -1)
 											AND Convert(Date,Created_Date) >= convert(Date,@MonthStartDate)
 											and Warehouse_ID  = @Warehouse_id
-											AND Created_Date < @MonthEndDate  Group by  cb.Item_ID,cb.Warehouse_ID)
+											AND Created_Date < @MonthEndDate  Group by  cb.Item_ID,cb.Warehouse_ID
+										)
 
 								 
 	 
@@ -185,7 +188,7 @@ BEGIN
 				
 				FROM GETALLSTOCKINHAND   
 				WHERE 1 = 1
-	            and Balance_Quantity > 0
+	            AND Balance_Quantity > 0
 			    
 		        END
 
@@ -209,15 +212,13 @@ BEGIN
 				END
               END
 			
-
-			  
 			   COMMIT TRANSACTION 
 			
 		END TRY
       BEGIN CATCH
 			SET @tState = ERROR_MESSAGE()
 			SELECT @tState		
-		Rollback Transaction
+		ROLLBACK TRANSACTION
 	  END CATCH
 
     END

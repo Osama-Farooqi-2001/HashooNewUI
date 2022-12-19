@@ -109,7 +109,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 											--AND EPM.IsActive = 1
 						
 									)
-				AND ECM.F_Code IN (10,199,202)
+				--AND ECM.F_Code IN (10,199,202,51)
 				--AND EPM.IsActive = 1
 	))
 										
@@ -120,8 +120,8 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 							FROM [PSL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM 
 							LEFT JOIN [PSL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON ECM.Employee_ID = EPM.Employee_ID
 							WHERE 1 = 1
-							--AND EPM.IsActive = 1							
-							AND ECM.F_Code IN (SELECT F_Code FROM [PSL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = SCM.Branch_ID AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1)
+							AND EPM.IsActive = 1							
+							AND ECM.F_Code IN (SELECT F_Code FROM [PSL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = 1 AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1 AND BPW.Is_Date_Modification = 0)
 	)) 
 	END
 	AS Maker_Email,
@@ -189,8 +189,9 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 							FROM [HHL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM 
 							LEFT JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON ECM.Employee_ID = EPM.Employee_ID
 							WHERE 1 = 1
-							--AND EPM.IsActive = 1							
-							AND ECM.F_Code IN (SELECT F_Code FROM [HHL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = SCM.Branch_ID AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1)
+							AND EPM.Branch_Id = 1
+							AND EPM.IsActive = 1							
+							AND ECM.F_Code IN (SELECT F_Code FROM [HHL].dbo.BLANKET_PURCHASE_ORDER_WORKFLOW BPW WHERE 1=1 AND BPW.Overgroup_ID = SCM.OverGroup_Category_ID AND BPW.Branch_ID = 1 AND BPW.Is_One_Time = ISNULL(SCM.BPO_One_Time,0) AND BPW.Approval_Sequence = 1 AND BPW.Is_Date_Modification = 0)
 	)) 
 	END
 	AS Maker_Email,
