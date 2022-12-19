@@ -32,70 +32,89 @@ public partial class Procurement_SetupAssignPR2ndLevelCategory : System.Web.UI.P
 
     private void LoadStartupData()
     {
-        PRC = new PRApproval2ndLevelCategoryBAL();
+        if (this.btnSave.Text != "Update")
+        {
+            PRC = new PRApproval2ndLevelCategoryBAL();
 
-        Result rstExpenditureType = PRC.fillddlExpenditureType();
-        ddlExpenditureType.DataSource = rstExpenditureType.ResultSet.Tables[0];
-        ddlExpenditureType.DataTextField = "Expenditure_Type_Name";
-        ddlExpenditureType.DataValueField = "Expenditure_Type_ID";
-        ddlExpenditureType.DataBind();
-        ddlExpenditureType.Items.Insert(0, new ListItem("--Select---", "0"));
+            Result rstExpenditureType = PRC.fillddlExpenditureType();
+            ddlExpenditureType.DataSource = rstExpenditureType.ResultSet.Tables[0];
+            ddlExpenditureType.DataTextField = "Expenditure_Type_Name";
+            ddlExpenditureType.DataValueField = "Expenditure_Type_ID";
+            ddlExpenditureType.DataBind();
+            ddlExpenditureType.Items.Insert(0, new ListItem("--Select---", "0"));
 
-        Result rstProperty = PRC.GetPropertyData(Convert.ToInt32(AppUtility.SelectedCompanyID));
-        ddlProperty.DataSource = rstProperty.ResultSet.Tables[0];
-        ddlProperty.DataTextField = "Branch_Name";
-        ddlProperty.DataValueField = "Branch_Id";
-        ddlProperty.DataBind();
-        ddlProperty.Items.Insert(0, new ListItem("--Select---", "0"));
+            Result rstProperty = PRC.GetPropertyData(Convert.ToInt32(AppUtility.SelectedCompanyID));
+            ddlProperty.DataSource = rstProperty.ResultSet.Tables[0];
+            ddlProperty.DataTextField = "Branch_Name";
+            ddlProperty.DataValueField = "Branch_Id";
+            ddlProperty.DataBind();
+            ddlProperty.Items.Insert(0, new ListItem("--Select---", "0"));
 
-        Result rstCCode = PRC.fillddlCategoryCode();
-        cblCategory.DataSource = rstCCode.ResultSet.Tables[0];
-        cblCategory.DataTextField = "Category_Name";
-        cblCategory.DataValueField = "Category_ID";
-        cblCategory.DataBind();
+            Result rstCCode = PRC.fillddlCategoryCode();
+            cblCategory.DataSource = rstCCode.ResultSet.Tables[0];
+            cblCategory.DataTextField = "Category_Name";
+            cblCategory.DataValueField = "Category_ID";
+            cblCategory.DataBind();
 
-        Result rstCCCode = PRC.fillddlCategoryCode();
-        cblCategories_Search.DataSource = rstCCCode.ResultSet.Tables[0];
-        cblCategories_Search.DataTextField = "Category_Name";
-        cblCategories_Search.DataValueField = "Category_ID";
-        cblCategories_Search.DataBind();
+            Result rstCCCode = PRC.fillddlCategoryCode();
+            cblCategories_Search.DataSource = rstCCCode.ResultSet.Tables[0];
+            cblCategories_Search.DataTextField = "Category_Name";
+            cblCategories_Search.DataValueField = "Category_ID";
+            cblCategories_Search.DataBind();
 
-        Result rstPRType = PRC.fillddlPRType();
-        ddlPRType.DataSource = rstPRType.ResultSet.Tables[0];
-        ddlPRType.DataTextField = "AMR_Type_Name";
-        ddlPRType.DataValueField = "AMR_Type_ID";
-        ddlPRType.DataBind();
-        ddlPRType.Items.Insert(0, new ListItem("--Select---", "0"));
+            Result rstPRType = PRC.fillddlPRType();
+            ddlPRType.DataSource = rstPRType.ResultSet.Tables[0];
+            ddlPRType.DataTextField = "AMR_Type_Name";
+            ddlPRType.DataValueField = "AMR_Type_ID";
+            ddlPRType.DataBind();
+            ddlPRType.Items.Insert(0, new ListItem("--Select---", "0"));
 
-        Result rstPRType1 = PRC.fillddlPRType();
-        ddlcmbPrType.DataSource = rstPRType1.ResultSet.Tables[0];
-        ddlcmbPrType.DataTextField = "AMR_Type_Name";
-        ddlcmbPrType.DataValueField = "AMR_Type_ID";
-        ddlcmbPrType.DataBind();
-        ddlcmbPrType.Items.Insert(0, new ListItem("All", "-1"));
+            Result rstPRType1 = PRC.fillddlPRType();
+            ddlcmbPrType.DataSource = rstPRType1.ResultSet.Tables[0];
+            ddlcmbPrType.DataTextField = "AMR_Type_Name";
+            ddlcmbPrType.DataValueField = "AMR_Type_ID";
+            ddlcmbPrType.DataBind();
+            ddlcmbPrType.Items.Insert(0, new ListItem("All", "-1"));
 
-        Result rstlexpenType = PRC.fillddlExpenditureType();
-        ddlexpenType.DataSource = rstlexpenType.ResultSet.Tables[0];
-        ddlexpenType.DataTextField = "Expenditure_Type_Name";
-        ddlexpenType.DataValueField = "Expenditure_Type_ID";
-        ddlexpenType.DataBind();
-        ddlexpenType.Items.Insert(0, new ListItem("All", "-1"));
+            Result rstlexpenType = PRC.fillddlExpenditureType();
+            ddlexpenType.DataSource = rstlexpenType.ResultSet.Tables[0];
+            ddlexpenType.DataTextField = "Expenditure_Type_Name";
+            ddlexpenType.DataValueField = "Expenditure_Type_ID";
+            ddlexpenType.DataBind();
+            ddlexpenType.Items.Insert(0, new ListItem("All", "-1"));
 
-        Result rstddlPropertySearch = PRC.GetPropertyData(Convert.ToInt32(AppUtility.SelectedCompanyID));
-        ddlPropertySearch.DataSource = rstddlPropertySearch.ResultSet.Tables[0];
-        ddlPropertySearch.DataTextField = "Branch_Name";
-        ddlPropertySearch.DataValueField = "Branch_Id";
-        ddlPropertySearch.DataBind();
-        ddlPropertySearch.Items.Insert(0, new ListItem("All", "-1"));
+            Result rstddlPropertySearch = PRC.GetPropertyData(Convert.ToInt32(AppUtility.SelectedCompanyID));
+            ddlPropertySearch.DataSource = rstddlPropertySearch.ResultSet.Tables[0];
+            ddlPropertySearch.DataTextField = "Branch_Name";
+            ddlPropertySearch.DataValueField = "Branch_Id";
+            ddlPropertySearch.DataBind();
+            ddlPropertySearch.Items.Insert(0, new ListItem("All", "-1"));
 
         Result rstgv = PRC.GetData();
         this.gv_PRApproval2ndLevelCategory.Visible = true;
         this.gv_PRApproval2ndLevelCategory.DataSource = rstgv.ResultSet.Tables[0];
         this.gv_PRApproval2ndLevelCategory.DataBind();
         rstgv.ResultSet.Tables[0].Clear();
+        }
+        else
+        {
+            bool ActiveStatus;
+            if (ddlActiveStatus.SelectedValue == "1")
+            {
+                ActiveStatus = true;
+            }
+            else
+            {
+                ActiveStatus = false;
+            }
+            Result rstgv = PRC.GetSearchData(ddlPropertySearch.SelectedValue, txtsrEmployeeCode.Text == string.Empty ? "-1" : txtsrEmployeeCode.Text.Split('|')[0].ToString(), ddlcmbPrType.SelectedValue, ddlexpenType.SelectedValue, Convert.ToBoolean(Convert.ToInt32(rblsrCatalogNonCatalogue.SelectedValue)), txtCategoriesHidden.Text, ActiveStatus);
+            this.gv_PRApproval2ndLevelCategory.Visible = true;
+            this.gv_PRApproval2ndLevelCategory.DataSource = rstgv.ResultSet.Tables[0];
+            this.gv_PRApproval2ndLevelCategory.DataBind();
+            rstgv.ResultSet.Tables[0].Clear();
+        }
 
         HttpContext.Current.Session["EmployeesList"] = FunctionalCode(Convert.ToInt32(ddlProperty.SelectedValue), chkbx_IsHoAuthority.Checked).ResultSet.Tables[0];
-
         ClearFields();
     }
 
@@ -262,7 +281,7 @@ public partial class Procurement_SetupAssignPR2ndLevelCategory : System.Web.UI.P
                     rst = PRC.UpdateRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        LoadStartupData();
+                        LoadStartupData(); 
                         lblerror.Text = "Record has been updated successfully.";
                         btnSave.Text = "Save";
                     }
@@ -305,6 +324,7 @@ public partial class Procurement_SetupAssignPR2ndLevelCategory : System.Web.UI.P
 
     protected void gv_PRApproval2ndLevelCategory_SelectedIndexChanged(object sender, EventArgs e)
     {
+        lblerror.Text = "";
         List<string> values = new List<string>();
         PRC = new PRApproval2ndLevelCategoryBAL();
         GridViewRow row = gv_PRApproval2ndLevelCategory.SelectedRow;

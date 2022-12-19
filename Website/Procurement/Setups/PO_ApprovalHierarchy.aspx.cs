@@ -395,6 +395,15 @@ public partial class Procurement_Setups_PO_ApprovalHierarchy : System.Web.UI.Pag
         this.txtBranchType.Text = row.Cells[23].Text.Trim();
         this.chkbx_IsActive.Checked = row.Cells[24].Text.Trim() == "Yes" ? true : false;
         this.btnSave.Text = "Update";
+        // setting the value of overgroup
+        if (!string.IsNullOrEmpty(row.Cells[16].Text.Trim()) && row.Cells[16].Text.Trim()!="&nbsp;")
+        {
+            gglOverGroupCategory.SelectedValue = gglOverGroupCategory.Items.FindByText(row.Cells[16].Text.Trim()).Value;
+        }
+        else
+        {
+            gglOverGroupCategory.SelectedValue = "0";
+        }
     }
    
     #endregion

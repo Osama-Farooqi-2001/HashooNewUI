@@ -155,7 +155,27 @@ Public Class CompanyUserDataObject
     Public Function SetConnection(connStr As String) As SqlConnection
         objDataBase = New SqlDataAccessLayer(connStr)
     End Function
+    Public Function AssignCompanyUserManually(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As Object
+        Try
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            rst = objDataBase.ExecuteScalar("SP_ASSIGN_COMPANY_USER_MANUALLY", objCommand, False)
 
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
 #End Region
 
 End Class

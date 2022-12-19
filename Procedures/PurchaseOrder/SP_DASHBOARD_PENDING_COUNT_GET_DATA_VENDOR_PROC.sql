@@ -118,27 +118,53 @@ AS
 
 UNION 	ALL
 	
-Select 2 as SNO,82 as Form_ID,'Purchase Order' As 'Transaction_Name',Count(*) As 'Count',
-'Transactions List' as Module,
-'~/procurement/transaction/purchaseorderlist.aspx' as URL,
-dbo.GET_TRANSACTION_NEXTLEVEL_COUNT_FOR_VENDOR('Purchase Order',@SupplierID) as 'Pending_Next_Level_Action'
-   ,'View' as 'Status'
+	-- not optimized commented by HA - 30-11-22
 
-	From Purchase_Order_Master POM
-	Inner Join  dbo.PROCUREMENT_System_Activities_Master_PO SA 
-	On POM.Purchase_Order_ID = SA.Transaction_ID  and sa.Sent_To_Type = 'S' 
+--Select 2 as SNO,82 as Form_ID,'Purchase Order' As 'Transaction_Name',Count(*) As 'Count',
+--'Transactions List' as Module,
+--'~/procurement/transaction/purchaseorderlist.aspx' as URL,
+--dbo.GET_TRANSACTION_NEXTLEVEL_COUNT_FOR_VENDOR('Purchase Order',@SupplierID) as 'Pending_Next_Level_Action'
+--   ,'View' as 'Status'
+
+--	From Purchase_Order_Master POM
+--	Inner Join  dbo.PROCUREMENT_System_Activities_Master_PO SA 
+--	On POM.Purchase_Order_ID = SA.Transaction_ID  and sa.Sent_To_Type = 'S' 
 	
-	WHERE SA.Form_ID=82 
-	    AND sent_to =   @SupplierID
-		AND ISNULL(Is_Closed,0) <> 1
-		AND SA.System_Activity_ID IN (SELECT Max(System_Activity_ID) 
-				FROM dbo.PROCUREMENT_System_Activities_Master_PO SA				
-				WHERE POM.Purchase_Order_ID = SA.Transaction_ID 
-					AND Form_ID=82 
-					And SA.ActivityType_ID <> 18
-				GROUP BY Transaction_ID) 
+--	WHERE SA.Form_ID=82 
+--	    AND sent_to =   @SupplierID
+--		AND ISNULL(Is_Closed,0) <> 1
+--		AND SA.System_Activity_ID IN (SELECT Max(System_Activity_ID) 
+--				FROM dbo.PROCUREMENT_System_Activities_Master_PO SA				
+--				WHERE POM.Purchase_Order_ID = SA.Transaction_ID 
+--					AND Form_ID=82 
+--					And SA.ActivityType_ID <> 18
+--				GROUP BY Transaction_ID) 
 
-	 
+SELECT 2 as SNO,82 as Form_ID,'Purchase Order' As 'Transaction_Name',Count(*) As 'Count',
+					'Transactions List' as Module,
+					'~/procurement/transaction/purchaseorderlist.aspx' as URL,
+					dbo.GET_TRANSACTION_NEXTLEVEL_COUNT_FOR_VENDOR('Purchase Order',@SupplierID) as 'Pending_Next_Level_Action'
+				   ,'View' as 'Status'
+
+					FROM Purchase_Order_Master POM
+					INNER JOIN  dbo.PROCUREMENT_System_Activities_Master_PO SA On POM.Purchase_Order_ID = SA.Transaction_ID 
+					WHERE SA.Form_ID=82  
+						AND SA.System_Activity_ID IN (SELECT Max(System_Activity_ID) 
+								FROM dbo.PROCUREMENT_System_Activities_Master_PO 
+								WHERE POM.Purchase_Order_ID = SA.Transaction_ID 
+									AND Form_ID=82 
+									AND SA.ActivityType_ID <> 18
+								GROUP BY Transaction_ID) 
+
+						And (SA.Sent_To = @SupplierID) 
+						And POM.Status_ID <> 3
+						AND ISNULL(Is_Closed,0) <> 1
+						And (POM.Transaction_ID NOT IN ( SELECT PO_ID FROM RECEIPT_SOURCE_DETAIL 
+															WHERE Receipt_Master_ID IN (SELECT Receipt_Master_ID FROM RECEIPT_MASTER
+																					WHERE Is_Full_Qty_Rec =  1  
+																					And Is_Active =1)
+														   )
+								 )	 
 	
 	UNION ALL
 	 

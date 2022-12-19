@@ -316,7 +316,7 @@ BEGIN --1
 		ssm.[Postal_Code]=srm.[Postal_Code],
 		ssm.[Designation]=srm.[Designation],
 		ssm.[IsActive]=srm.[IsActive],
-		ssm.[COA_ID]=srm.[COA_ID],
+		--ssm.[COA_ID]=srm.[COA_ID], -- this should not updated
 		ssm.[User_ID]=srm.[User_ID],
 		ssm.Registration_Status_ID=srm.Registration_Status_ID,
 		ssm.Vendor_Category_ID=srm.Vendor_Category_ID,

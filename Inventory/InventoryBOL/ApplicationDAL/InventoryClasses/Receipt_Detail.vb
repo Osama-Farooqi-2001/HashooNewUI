@@ -2942,7 +2942,43 @@ Public Class Receipt_Detail
         End Try
 
     End Function
+    Public Function ItemPopupRN(ByVal Item_ID As String, ByVal Form_ID As Integer, ByVal Row_Index As Integer, ByVal Property_ID As Integer) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.NVarChar).Value = Item_ID
+            objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = Form_ID
+            objCommand.Parameters.Add("@Row_Index", SqlDbType.Int).Value = Row_Index
+            objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID
+            rst = objDataBase.FillDataSet("SP_GET_POPUP_ITEMS_ARTICLE_RN", objCommand)
 
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        End Try
+
+    End Function
+    Public Function ItemPopupSearch(ByVal Item_ID As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Item_ID", SqlDbType.NVarChar).Value = Item_ID
+            rst = objDataBase.FillDataSet("SP_GET_POPUP_SEARCH_ITEMS_ARTICLE_RN", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        End Try
+
+    End Function
 #End Region
 
 #Region "Stock On Hand Report"

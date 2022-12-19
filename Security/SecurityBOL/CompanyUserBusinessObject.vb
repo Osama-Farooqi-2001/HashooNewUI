@@ -67,7 +67,35 @@ Public Class CompanyUserBusinessObject
             con.Close()
         End Try
     End Function
+    Public Function AssignCompanyUserManually(ByVal UserNames As String, CompanyID As Integer) As Result
 
+        Dim con As SqlConnection = CompanyUserDO.GetConnection()
+        Try
+            con.Open()
+
+            Dim rst2 As Result = Nothing
+            Dim params As New ArrayList
+
+            params.Add(New SqlParameter("@CompanyID", CompanyID))
+            params.Add(New SqlParameter("@UserName", UserNames))
+            rst2 = CompanyUserDO.AssignCompanyUserManually(params)
+
+            If Not rst2.IsSuccessful Then
+                Return rst2
+            Else
+                params.Clear()
+                Return rst2
+            End If
+
+        Catch ex As Exception
+            Dim rst As New Result
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            con.Close()
+        End Try
+    End Function
 #End Region
 
 End Class

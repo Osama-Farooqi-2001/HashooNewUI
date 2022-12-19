@@ -355,7 +355,7 @@ AS
 						,	[Tax_Exempt_Certificate_No]		=		@Tax_Exempt_Certificate_No
 						,	[Tax_Exempt_Expiry_Date]		=		(CASE WHEN @Tax_Exempt_Expiry_Date IS NULL THEN '' ELSE @Tax_Exempt_Expiry_Date END)
 						,	[URL]							=		@URL
-						,	[COA_ID]						=		@COA_ID
+						--,	[COA_ID]						=		@COA_ID  -- this should not be updated
 						,	[Postal_Code]					=		@Postal_Code
 						,	[Designation]					=		@Designation						
 						,	[Supplier_Code]					=		@Supplier_Code

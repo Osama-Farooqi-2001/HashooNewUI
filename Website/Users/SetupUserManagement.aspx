@@ -293,11 +293,17 @@ ValidationExpression="^(([01]?\d\d?|2[0-4]\d|25[0-5])\.){3}([01]?\d\d?|25[0-5]|2
                                             <span style="color: black; padding-left: 20px"><i>(Remove Role rights of this user)</i></span>
                                         </td>
                                     </tr>
-
-
-
-
-
+                                    <tr>
+                                        <td class="tdRight">
+                                            <asp:Label ID="lblCompany" runat="server">Company Assignment:</asp:Label>
+                                        </td>
+                                        <td>
+                                            <asp:CheckBox ID="chkCompanyPSL" runat="server" ValidationGroup="editmember" />
+                                            <asp:Label ID="lblCompanyPSL" runat="server"><span style="color: black; padding-left: 1px">PSL</span></asp:Label>
+                                            <asp:CheckBox ID="chkCompanyHHL" runat="server" ValidationGroup="editmember" />
+                                            <asp:Label ID="lblchkCompanyHHL" runat="server"><span style="color: black; padding-left: 1px">HHL</span></asp:Label>
+                                        </td>
+                                    </tr>
                                     <tr>
                                         <td colspan="8" class="footerstyle" align="center">
                                             <asp:Button ID="UpdateButton" runat="server" CommandName="Update" CommandArgument='<%#  Eval("User_ID") %>'
