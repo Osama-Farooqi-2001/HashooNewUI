@@ -47,7 +47,7 @@ DECLARE
 	   AND CONVERT(DATE,RECEIPT_DATE) BETWEEN CONVERT(DATE,@MonthStartDate) AND CONVERT(DATE,@MonthEndDate)
 	   AND RM.Branch_ID =@Property_ID
 	   AND rm.warehouse_ID=  @Warehouse_id
-	   AND (Approved2_By is  null OR Approved2_By = '')
+	   AND (rm.Approved2_By is  null OR rm.Approved2_By = '')
 	   AND psam.System_Activity_ID = (SELECT Max(so.System_Activity_ID) 
 										FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN so 
 										where so.Transaction_ID = rm.receipt_master_id 
