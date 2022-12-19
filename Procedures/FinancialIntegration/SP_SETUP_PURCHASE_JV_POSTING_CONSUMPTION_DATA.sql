@@ -519,12 +519,12 @@ DECLARE --@Year					as Varchar(5)
 							 ,		BillNumber
 							 ,		BillDate as BillDate
 							 ,		StoreCode
-							 ,		'''' + ItemCode as ItemCode
+							 ,		'' + ItemCode as ItemCode
 							 ,		SubCode
 							 ,		ItemName
 							 ,		HSNCode
 							 ,      UOM
-							 ,		'''' + ItemGroup  as ItemGroup
+							 ,		'' + ItemGroup  as ItemGroup
 							 ,		ItemGroupName
 							 ,		CostCenterCode
 							 ,		GRNDate as GRNDate
