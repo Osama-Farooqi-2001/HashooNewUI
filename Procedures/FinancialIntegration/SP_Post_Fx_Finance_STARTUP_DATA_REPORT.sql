@@ -32,8 +32,12 @@ DEClARE @BranchID int
 		AND IsActive= 1
 		Order by Branch_Name
 		-- table 3
-		select isnull((select Month_Closed as Month_Closed from SETUP_MONTHLY_CLOSING_MASTER where 
-		Property_id=@BranchID and (MONTH(Closing_Month)=MONTH(getdate()) and YEAR(Closing_Month)=YEAR(getdate())) and IsActive=1),0) as Month_Closed
+		select isnull((select top 1 Month_Closed as Month_Closed from SETUP_MONTHLY_CLOSING_MASTER where 
+		Property_id=@BranchID 
+		--and (MONTH(Closing_Month)=MONTH(getdate()) and YEAR(Closing_Month)=YEAR(getdate())) -- this month
+		and isposted is null  -- for this month 
+		and Month_Closed=1
+		and IsActive=1),0) as Month_Closed
 	
 END
 

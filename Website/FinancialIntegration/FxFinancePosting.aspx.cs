@@ -54,7 +54,7 @@ public partial class FinancialIntegration_FxFinancePosting : System.Web.UI.Page
              if (isMonthlyPosted == 0)
              {
                  btnPostFxFinance.Visible=false;
-                 lblError.Text = "Month is not closed yet! You cannot proceed.";
+                 //lblError.Text = "Month is not closed yet! You cannot proceed.";
              }
          }
          else
@@ -114,7 +114,17 @@ public partial class FinancialIntegration_FxFinancePosting : System.Web.UI.Page
     protected void btnPostFxFinance_Click(object sender, EventArgs e)
     {
        Result rst= objFIB.PostFxFinanceDATA(Convert.ToInt32(PropertyId.Text));
-       lblError.Text = "Data updated successfully";
+       string ErrorOccured = rst.ResultSet.Tables[0].Rows[0]["ErrorOccured"].ToString();
+       if (ErrorOccured != "0")
+       {
+           string suppliers = rst.ResultSet.Tables[0].Rows[0]["Suppliers"].ToString();
+           Response.Write("<Script Language=JavaScript>alert('Following supplier/s do not have COA code! You cannot proceed.\\n" + suppliers + "')</Script>");
+       }
+       else
+       {
+           Response.Write("<Script Language=JavaScript>alert('Data updated successfully!')</Script>");
+           Response.Write("<Script Language=JavaScript>parent.location.href='../FinancialIntegration/FxFinancePosting.aspx'</Script>");
+       }
     }
     #endregion    
 }
