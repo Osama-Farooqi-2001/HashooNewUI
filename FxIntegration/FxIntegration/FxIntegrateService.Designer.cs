@@ -28,22 +28,23 @@
 		/// </summary>
 		private void InitializeComponent()
 		{
-            this.components = new System.ComponentModel.Container();
-            this.MonthEndTimer = new System.Windows.Forms.Timer(this.components);
+            this.MonthEndTimer = new System.Timers.Timer();
+            ((System.ComponentModel.ISupportInitialize)(this.MonthEndTimer)).BeginInit();
             // 
             // MonthEndTimer
             // 
-            this.MonthEndTimer.Interval = 30000;
-            this.MonthEndTimer.Tick += new System.EventHandler(this.MonthEndTimer_Tick);
+            this.MonthEndTimer.Enabled = true;
+            this.MonthEndTimer.Interval = 30000D;
+            this.MonthEndTimer.Elapsed += new System.Timers.ElapsedEventHandler(this.MonthEndTimer_Elapsed);
             // 
             // FxIntegrateService
             // 
             this.ServiceName = "Service1";
+            ((System.ComponentModel.ISupportInitialize)(this.MonthEndTimer)).EndInit();
 
 		}
 
 		#endregion
-
-		private System.Windows.Forms.Timer MonthEndTimer;
+		private System.Timers.Timer MonthEndTimer;
 	}
 }

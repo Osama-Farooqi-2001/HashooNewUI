@@ -15,15 +15,15 @@ namespace FxIntegration
 		static void Main()
 		{
 
-			FxIntegrateService fxIntegrateService = new FxIntegrateService();
-			fxIntegrateService.ProcessMonthEndClosing(Enum.Company.PSL).GetAwaiter().GetResult();
-           
-            //ServiceBase[] ServicesToRun;
-            //ServicesToRun = new ServiceBase[]
-            //{
-            //	new FxIntegrateService()
-            //};
-            //ServiceBase.Run(ServicesToRun);
-        }
+			//FxIntegrateService fxIntegrateService = new FxIntegrateService();
+			//fxIntegrateService.ProcessMonthEndClosing(Enum.Company.PSL).GetAwaiter().GetResult();
+
+			ServiceBase[] ServicesToRun;
+			ServicesToRun = new ServiceBase[]
+			{
+				new FxIntegrateService()
+			};
+			ServiceBase.Run(ServicesToRun);
+		}
 	}
 }
