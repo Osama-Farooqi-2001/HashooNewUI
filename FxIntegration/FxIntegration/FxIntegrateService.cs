@@ -96,8 +96,8 @@ namespace FxIntegration
                                 System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request)
                                 , Encoding.UTF8, "application/json");
 
-
-                            var httpResponse = await client.PostAsync("https://fxfasstagingapi.idsnext.live/api/PJVPosting/SaveThirdPartyINV",
+                            string URL = System.Configuration.ConfigurationManager.AppSettings["FxURL"];
+                            var httpResponse = await client.PostAsync(URL,
                                 httpContent
                                 );
 
@@ -130,7 +130,7 @@ namespace FxIntegration
 
                                     // ToDo: save record 
 
-                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty , @PropertyId  = property.PropertyId });
+                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, @PropertyId = property.PropertyId });
 
                                 }
 
@@ -143,7 +143,7 @@ namespace FxIntegration
                                 dsLogs.ResponseMessage = await httpResponse.Content.ReadAsStringAsync();// crash from API
                                 dsLogs.RequestBody = System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request);
                                 dsLogs.LogDate = dsLogs.LastProcess = DateTime.Now;
-                                dsLogs.StatusCode = Convert.ToInt32(httpResponse.StatusCode); 
+                                dsLogs.StatusCode = Convert.ToInt32(httpResponse.StatusCode);
                                 dsLogs.FailureAttempt = 1;
                                 dsLogs.IsDirty = false;
                                 // save record
@@ -153,7 +153,7 @@ namespace FxIntegration
                             }
 
                         }
-                        
+
                     }
                 }
 
@@ -215,8 +215,8 @@ namespace FxIntegration
                              log.RequestBody
                             , Encoding.UTF8, "application/json");
 
-
-                        var httpResponse = await client.PostAsync("https://fxfasstagingapi.idsnext.live/api/PJVPosting/SaveThirdPartyINV",
+                        string URL = System.Configuration.ConfigurationManager.AppSettings["FxURL"];
+                        var httpResponse = await client.PostAsync(URL,
                             httpContent
                             );
 
@@ -315,12 +315,15 @@ namespace FxIntegration
 
         }
 
-        private async void MonthEndTimer_Tick(object sender, EventArgs e)
+        private void MonthEndTimer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
         {
-            await ProcessMonthEndClosing(Company.PSL);
-            await ProcessMonthEndClosing(Company.HHL);
-            await ProcessFailureRequest(Company.PSL);
-            await ProcessFailureRequest(Company.HHL);
+            //EventLog.WriteEntry($"Executed On: {DateTime.Now}", EventLogEntryType.Information);
+             ProcessMonthEndClosing(Company.PSL).GetAwaiter().GetResult();
+             ProcessMonthEndClosing(Company.HHL).GetAwaiter().GetResult();
+             ProcessFailureRequest(Company.PSL).GetAwaiter().GetResult();
+             ProcessFailureRequest(Company.HHL).GetAwaiter().GetResult();
         }
+
+       
     }
 }
