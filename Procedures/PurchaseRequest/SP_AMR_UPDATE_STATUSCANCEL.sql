@@ -77,10 +77,19 @@ CREATE PROCEDURE [dbo].[SP_AMR_UPDATE_STATUSCANCEL]
 	@IsApproved9Approved                    bit = null,
 
 	@Approved10_By_ID						varchar(50) = NULL,
-	@Approved10_Date							DATETIME = NULL,
+	@Approved10_Date						DATETIME = NULL,
 	@Approved10_Comment						varchar(255) = NULL,
-	@IsApproved10Approved                    bit = null,
-	@Sent_Comments							Nvarchar(255))
+	@IsApproved10Approved                   bit = null,
+
+	@Approved11_By_ID						VARCHAR(50) = NULL,
+	@Approved11_Date						DATETIME = NULL,
+	@IsApproved11Approved                   BIT = NULL,
+
+	@Approved12_By_ID						VARCHAR(50) = NULL,
+	@Approved12_Date						DATETIME = NULL,
+	@IsApproved12Approved                   BIT = NULL,
+
+	@Sent_Comments							NVARCHAR(255))
 AS
 DECLARE @Employee_ID int
 
@@ -141,32 +150,44 @@ BEGIN
 	[Approved10_By_ID]		= @Approved10_By_ID,
 	[Approved10_Date]		= @Approved10_Date,
 	[Approved10_Comment]	= @Approved10_Comment,
-	[IsApproved10]			= @IsApproved10Approved
+	[IsApproved10]			= @IsApproved10Approved,
+
+	[Approved11_By_ID]		= @Approved11_By_ID,
+	[Approved11_Date]		= @Approved11_Date,	
+	[IsApproved11]			= @IsApproved11Approved,
+
+	[Approved12_By_ID]		= @Approved12_By_ID,
+	[Approved12_Date]		= @Approved12_Date,	
+	[IsApproved12]			= @IsApproved12Approved
+
 	WHERE 1=1
 	AND Administrative_Material_Requisition_ID = @Administrative_Material_Requisition_ID
 
 	INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR
-	(User_ID
-	,Transaction_ID
-	,Form_ID
-	,ActivityType_ID
-	,Activity_Date
-	,Sent_To
-	,Send_Date
-	,Sent_Comments
-	,Reason_ID
-	,Sent_To_Type)
+	(
+				User_ID
+			,	Transaction_ID
+			,	Form_ID
+			,	ActivityType_ID
+			,	Activity_Date
+			,	Sent_To
+			,	Send_Date
+			,	Sent_Comments
+			,	Reason_ID
+			,	Sent_To_Type
+	)
 
-	Values( @User_Id
-			,@Administrative_Material_Requisition_ID
-			,102
-			,21
-			,GetDate()
-			,@Employee_ID
-			,Getdate()
-			,@Sent_Comments
-			,9
-			,'E'
+	VALUES( 
+				@User_Id
+			,	@Administrative_Material_Requisition_ID
+			,	102
+			,	21
+			,	GETDATE()
+			,	@Employee_ID
+			,	GETDATE()
+			,	@Sent_Comments
+			,	9
+			,	'E'
 		  )
 
 		   END

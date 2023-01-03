@@ -136,8 +136,10 @@
                                 <asp:ListItem Text="6" Value="6"></asp:ListItem>
                                 <asp:ListItem Text="7" Value="7"></asp:ListItem>
                                 <asp:ListItem Text="8" Value="8"></asp:ListItem>
-                                 <asp:ListItem Text="9" Value="9"></asp:ListItem>
-                                 <asp:ListItem Text="10" Value="10"></asp:ListItem>
+                                <asp:ListItem Text="9" Value="9"></asp:ListItem>
+                                <asp:ListItem Text="10" Value="10"></asp:ListItem>
+                                <asp:ListItem Text="11" Value="11"></asp:ListItem>
+                                <asp:ListItem Text="12" Value="12"></asp:ListItem>
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfvApprovalSequence" runat="server" ControlToValidate="ddlApprovalSequence" InitialValue="0"
                                 ErrorMessage="Approval Sequence is required." CssClass="error" Display="Dynamic" EnableClientScript="false"></asp:RequiredFieldValidator>
@@ -304,7 +306,7 @@
                             <asp:BoundField DataField="IsBudgeted" HeaderText="Budgeted" />
                             <asp:BoundField DataField="IsHOAuthority" HeaderText="Head Office Authority" />
 
-                              <asp:BoundField DataField="Is_Editable" HeaderText="Is Editable" />
+                            <asp:BoundField DataField="Is_Editable" HeaderText="Is Editable" />
                             <asp:BoundField DataField="Category_Name" HeaderText="Major Group Category" />
 
 
@@ -315,7 +317,7 @@
                             <asp:BoundField DataField="Modified_Date" HeaderText="Modified Date" DataFormatString="{0:dd/MM/yyyy}" />
                             <asp:BoundField DataField="Branch_Type" HeaderText="Branch Type" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
                             <asp:BoundField DataField="Is_Active" HeaderText="Active" />
-                          
+
                         </Columns>
                     </asp:GridView>
                 </div>
@@ -339,9 +341,9 @@
             });
             $("#<%=txtCategories_Search.ClientID%>").val(PropertyName)
 
-        return false;
+            return false;
 
-    }
+        }
 
     </script>
 </asp:Content>
