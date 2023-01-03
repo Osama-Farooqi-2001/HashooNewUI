@@ -1154,32 +1154,35 @@ Partial Class AdministrativeMaterialRequest
                 Me.lblApproved10FA.Text = "Approval 10 By " + AppUtility.GetEmployeeDesignation()
             End If
 
-            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved11_By_ID")) Then
-                Me.ddlApproved11By.Items.Clear()
-                Me.ddlApproved11By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved11_EMP_Name"), ds.Tables(0).Rows(0)("Approved11_By_ID")))
-                Me.txtApproved11Date.Text = Format(ds.Tables(0).Rows(0)("Approved11_Date"), "dd/MM/yyyy hh:mm tt")
-                Me.ddlIsddlApproval11.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved11"), "", IIf(ds.Tables(0).Rows(0)("IsApproved11").ToString = "True", 1, 0))
-                Me.ddlApproved11By.Visible = True
-                Me.txtApproved11Date.Visible = True
-                Me.ddlIsddlApproval11.Visible = True
-                Me.lblApproved11FA.Visible = True
-                Me.lblApproved11FA.Text = "Approval 11 By " + ds.Tables(0).Rows(0)("Designation_Approval_11")
-            Else
-                Me.lblApproved11FA.Text = "Approval 11 By " + AppUtility.GetEmployeeDesignation()
-            End If
+            If AppUtility.SelectedCompanyID = Companies.HHL Then
 
-            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved12_By_ID")) Then
-                Me.ddlApproved12By.Items.Clear()
-                Me.ddlApproved12By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved12_EMP_Name"), ds.Tables(0).Rows(0)("Approved12_By_ID")))
-                Me.txtApproved12Date.Text = Format(ds.Tables(0).Rows(0)("Approved12_Date"), "dd/MM/yyyy hh:mm tt")
-                Me.ddlIsddlApproval12.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved12"), "", IIf(ds.Tables(0).Rows(0)("IsApproved12").ToString = "True", 1, 0))
-                Me.ddlApproved12By.Visible = True
-                Me.txtApproved12Date.Visible = True
-                Me.ddlIsddlApproval12.Visible = True
-                Me.lblApproved12FA.Visible = True
-                Me.lblApproved12FA.Text = "Approval 12 By " + ds.Tables(0).Rows(0)("Designation_Approval_12")
-            Else
-                Me.lblApproved12FA.Text = "Approval 12 By " + AppUtility.GetEmployeeDesignation()
+                If Not IsDBNull(ds.Tables(0).Rows(0)("Approved11_By_ID")) Then
+                    Me.ddlApproved11By.Items.Clear()
+                    Me.ddlApproved11By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved11_EMP_Name"), ds.Tables(0).Rows(0)("Approved11_By_ID")))
+                    Me.txtApproved11Date.Text = Format(ds.Tables(0).Rows(0)("Approved11_Date"), "dd/MM/yyyy hh:mm tt")
+                    Me.ddlIsddlApproval11.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved11"), "", IIf(ds.Tables(0).Rows(0)("IsApproved11").ToString = "True", 1, 0))
+                    Me.ddlApproved11By.Visible = True
+                    Me.txtApproved11Date.Visible = True
+                    Me.ddlIsddlApproval11.Visible = True
+                    Me.lblApproved11FA.Visible = True
+                    Me.lblApproved11FA.Text = "Approval 11 By " + ds.Tables(0).Rows(0)("Designation_Approval_11")
+                Else
+                    Me.lblApproved11FA.Text = "Approval 11 By " + AppUtility.GetEmployeeDesignation()
+                End If
+
+                If Not IsDBNull(ds.Tables(0).Rows(0)("Approved12_By_ID")) Then
+                    Me.ddlApproved12By.Items.Clear()
+                    Me.ddlApproved12By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved12_EMP_Name"), ds.Tables(0).Rows(0)("Approved12_By_ID")))
+                    Me.txtApproved12Date.Text = Format(ds.Tables(0).Rows(0)("Approved12_Date"), "dd/MM/yyyy hh:mm tt")
+                    Me.ddlIsddlApproval12.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved12"), "", IIf(ds.Tables(0).Rows(0)("IsApproved12").ToString = "True", 1, 0))
+                    Me.ddlApproved12By.Visible = True
+                    Me.txtApproved12Date.Visible = True
+                    Me.ddlIsddlApproval12.Visible = True
+                    Me.lblApproved12FA.Visible = True
+                    Me.lblApproved12FA.Text = "Approval 12 By " + ds.Tables(0).Rows(0)("Designation_Approval_12")
+                Else
+                    Me.lblApproved12FA.Text = "Approval 12 By " + AppUtility.GetEmployeeDesignation()
+                End If
             End If
 
             If UtilityMethods.IsRightAllowed(Session("UserRights"), AMRFormID, "CanEdit") And User.Identity.Name = Me.ddlPreparedBy.SelectedValue And Me.ddlApproved1By.Items.Count = 0 And Request.QueryString("SentTo") = User.Identity.Name Then
