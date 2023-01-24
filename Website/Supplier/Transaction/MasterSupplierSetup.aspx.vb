@@ -2763,11 +2763,16 @@ Partial Class MasterSupplierSetup
                                 RemoveSession()
 
                                 If objUser Is Nothing Then
+
                                     ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Supplier Request ID: " + txtTransactionID.Text + " has been finally approved and credential details have been emailed to the Supplier " + txtSupplierName.Text + "" + ".'); window.location.href='../../Supplier/Transaction/SupplierRequestList.aspx'", True)
                                     sendMail(Convert.ToString(txtTransactionID.Text), txtSupplierName.Text, lbl_Property_Name.Text, "C", LastApprovedText, islastApproval.ResultSet.Tables(0).Rows(0)(0))
+
                                 Else
+
+                                    Dim UpdateMembershipRecord = _objData.UpdateMembershipRecord(User_IDTextBox.Text.Trim)
                                     ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Supplier Request ID: " + txtTransactionID.Text + " has been finally approved and details have been updated of the Supplier " + txtSupplierName.Text + "" + ".'); window.location.href='../../Supplier/Transaction/SupplierRequestList.aspx'", True)
                                     sendMail(Convert.ToString(txtTransactionID.Text), txtSupplierName.Text, lbl_Property_Name.Text, "C", LastApprovedText, islastApproval.ResultSet.Tables(0).Rows(0)(0))
+
                                 End If
 
                                 Display.Visible = False

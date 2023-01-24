@@ -147,6 +147,8 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 	INNER JOIN [PSL].dbo.SETUP_CATEGORY_MASTER CM ON CM.Category_ID = SCM.OverGroup_Category_ID
 	WHERE 1=1
 	AND SCM.Is_Active = 1
+	AND ISNULL(SCM.Is_Last_Approved,0) = 1
+	AND ISNULL(Supplier_Acceptance,0) = 1
 	AND DATEDIFF(DAY,GETDATE(),SCM.Validity_Date) > 0
 	AND DATEDIFF(DAY,GETDATE(),SCM.Validity_Date) <= SCM.Expiry_Alert
 
@@ -178,7 +180,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 											--AND EPM.IsActive = 1
 						
 									)
-				AND ECM.F_Code IN (10,199,202)
+				AND ECM.F_Code IN (10,199,202,200)
 				--AND EPM.IsActive = 1
 	))
 										
@@ -217,6 +219,8 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 	INNER JOIN [HHL].dbo.SETUP_CATEGORY_MASTER CM ON CM.Category_ID = SCM.OverGroup_Category_ID
 	WHERE 1=1
 	AND SCM.Is_Active = 1
+	AND ISNULL(SCM.Is_Last_Approved,0) = 1
+	AND ISNULL(Supplier_Acceptance,0) = 1
 	AND DATEDIFF(DAY,GETDATE(),SCM.Validity_Date) > 0
 	AND DATEDIFF(DAY,GETDATE(),SCM.Validity_Date) <= SCM.Expiry_Alert
 )
