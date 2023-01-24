@@ -896,7 +896,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         }
                         else
                         {
-                            if ((Convert.ToDecimal(txtItemQuantityEdit.Text.Trim()) > 0) && (Convert.ToDecimal(txtItemQuantityEdit.Text) == Convert.ToDecimal(lblQuantity.Text)))
+                            if ((Convert.ToDecimal(txtItemQuantityEdit.Text.Trim()) > 0) && (Convert.ToDecimal(txtItemQuantityEdit.Text) <= Convert.ToDecimal(lblQuantity.Text)))
                             {
                                 dts = (DataTable)Session[(this.txtTransactionID.Text + "TempItemDetail")];
                                 DataRow dr = dts.NewRow();
@@ -1138,7 +1138,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         if (Convert.ToBoolean(rst.IsSuccessful))
                         {
                             RemoveSession();
-                            sendMail(txtTransactionID.Text.Trim(), rstLastApproval.ResultSet.Tables[0].Rows[0]["Email"].ToString().Trim(), DisapprovedActionTxt);
+                            //comment out because email is not getting in case of first approval
+                            //sendMail(txtTransactionID.Text.Trim(), rstLastApproval.ResultSet.Tables[0].Rows[0]["Email"].ToString().Trim(), DisapprovedActionTxt);
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been cancelled. \'); window.location.href=\'../../default4.aspx\'")), true);
                         }
                     }
@@ -1443,7 +1444,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             }
             DataRow dr = dt.NewRow();
             // set data into
-            dr["Issue_ID"] = hdnIssueID.Value;
+            dr["Issue_ID"] = string.IsNullOrEmpty(hdnIssueID.Value) ? lblIssueID.Text : hdnIssueID.Value;
             dr["Issue_Name"] = txtIssueID.Text;
             dr["Required_For"] = lblIssueTo.Text.Trim();
             // add row int
@@ -1492,6 +1493,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
     {
         Label lblIssueTo = ((Label)(this.gvSourceDetail.FooterRow.FindControl("lblIssueTo")));
         TextBox txtIssueID = ((TextBox)(this.gvSourceDetail.FooterRow.FindControl("txtIssueID")));
+        Label lblIssueID = (Label)this.gvSourceDetail.FooterRow.FindControl("lblIssueID");
         string[] splitChar = new string[3];
         splitChar[0] = "|";
         string[] item = txtIssueID.Text.Split(splitChar, StringSplitOptions.None);
@@ -1499,6 +1501,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         {
             txtIssueID.Text = item[0].ToString().Trim();
             lblIssueTo.Text = item[1].ToString().Trim();
+            lblIssueID.Text = item[2].ToString().Trim();
             lblerror.Text = string.Empty;
         }
         else
@@ -1794,7 +1797,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             {
                 if ((indx <= count))
                 {
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Transaction_ID"].ToString() + " | " + dvr["Required_For"].ToString(), dvr["Issue_ID"].ToString()));
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Transaction_ID"].ToString() + " | " + dvr["Required_For"].ToString() + " | " + dvr["Issue_ID"].ToString(), dvr["Issue_ID"].ToString()));
                     indx++;
                 }
             }

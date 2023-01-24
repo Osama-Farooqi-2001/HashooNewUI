@@ -239,14 +239,12 @@
                                                     <asp:Label ID="lblIssueID" Visible="false" runat="server" Text='<%#Eval("Issue_Name")%>'></asp:Label>
                                                 </a>
                                             </ItemTemplate>
-                                            <%--<ItemTemplate>
-                                                <asp:Label ID="lblIssueID" runat="server" Text='<%#Eval("Issue_Name")%>'></asp:Label>
-                                            </ItemTemplate>--%>
                                         </asp:TemplateField>
 
                                         <asp:TemplateField HeaderText="Issue To">
                                             <FooterTemplate>
                                                 <asp:Label ID="lblIssueTo" runat="server" Text='<%#Eval("Required_For")%>'></asp:Label>
+                                                <asp:Label  Visible="false" ID="lblIssueID" runat="server"></asp:Label>
                                             </FooterTemplate>
                                             <ItemTemplate>
                                                 <asp:Label ID="lblIssueTo" runat="server" Text='<%#Eval("Required_For")%>'></asp:Label>
