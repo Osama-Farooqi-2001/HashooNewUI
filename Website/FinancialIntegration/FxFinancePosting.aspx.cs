@@ -122,7 +122,7 @@ public partial class FinancialIntegration_FxFinancePosting : System.Web.UI.Page
        }
        else
        {
-           Response.Write("<Script Language=JavaScript>alert('Data updated successfully!')</Script>");
+           Response.Write("<Script Language=JavaScript>alert('Financial service has been started to post data onto FX finance!')</Script>");
            Response.Write("<Script Language=JavaScript>parent.location.href='../FinancialIntegration/FxFinancePosting.aspx'</Script>");
        }
     }
