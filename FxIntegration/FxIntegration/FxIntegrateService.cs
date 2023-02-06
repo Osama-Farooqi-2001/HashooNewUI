@@ -31,21 +31,15 @@ namespace FxIntegration
         {
             InitializeComponent();
         }
-
         protected override void OnStart(string[] args)
         {
 
         }
-
-
-
         protected override void OnStop()
         {
 
 
         }
-
-
         public async Task ProcessMonthEndClosing(Company company)
         {
 
@@ -185,8 +179,6 @@ namespace FxIntegration
 
 
         }
-
-
         public async Task ProcessFailureRequest(Company company)
         {
             LogToFile("Start : ProcessFailureRequest for " + company.ToString() + " at " + DateTime.Now.ToLongDateString());
@@ -308,11 +300,6 @@ namespace FxIntegration
                 }
             }
         }
-
-
-
-
-
         private List<SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA> GetMonthEndClosing(IDbConnection con, long PropertyId, DateTime Month)
         {
             var sqlParams = new { CurrentDate = Month, PropertyId = PropertyId };
@@ -323,7 +310,6 @@ namespace FxIntegration
 
 
         }
-
         private void LogToFile(string message)
         {
             var path = System.Configuration.ConfigurationManager.AppSettings["LogFilePath"];
@@ -335,7 +321,6 @@ namespace FxIntegration
 
             }
         }
-
         private void MonthEndTimer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
         {
             //EventLog.WriteEntry($"Executed On: {DateTime.Now}", EventLogEntryType.Information);
@@ -344,7 +329,5 @@ namespace FxIntegration
             ProcessFailureRequest(Company.PSL).GetAwaiter().GetResult();
             ProcessFailureRequest(Company.HHL).GetAwaiter().GetResult();
         }
-
-
     }
 }

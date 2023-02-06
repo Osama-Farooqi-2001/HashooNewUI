@@ -19,8 +19,6 @@ namespace Financial_Integration.DAL
         }
         #endregion
 
-
-
         #region Procedure
 
         #region Item Group
