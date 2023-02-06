@@ -1501,6 +1501,64 @@
                                     </td>
 
                                 </tr>
+
+                                 <tr>
+                                    <td class="tdRight">
+                                        <asp:Label ID="lblApproved11FA" runat="server" Text="Approval 11 CFO HD" Visible="False"></asp:Label>
+                                    </td>
+                                    <td>
+                                        <asp:UpdatePanel ID="UpdatePanel43" runat="server">
+                                            <ContentTemplate>
+                                                <asp:DropDownList ID="ddlApproved11By" runat="server" CssClass="DropDown" EnableTheming="false" Style="width: 200px !important" Visible="False">
+                                                </asp:DropDownList>
+                                            </ContentTemplate>
+                                        </asp:UpdatePanel>
+                                    </td>
+                                    <td>
+                                        <asp:UpdatePanel ID="UpdatePanel44" runat="server">
+                                            <ContentTemplate>
+                                                <asp:TextBox ID="txtApproved11Date" runat="server" Visible="False"></asp:TextBox>
+
+                                                <asp:DropDownList ID="ddlIsddlApproval11" runat="server" AutoPostBack="false" onchange="SelectedApprovalSequence('Approval11')" Visible="False" SkinID="WithOutJquery">
+                                                    <asp:ListItem Selected="True" Text="--Select--" Value=""></asp:ListItem>
+                                                    <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                                                    <asp:ListItem Text="Disapproved" Value="0"></asp:ListItem>
+                                                    <asp:ListItem Text="Sent Back To Initiator" Value="2"></asp:ListItem>
+                                                </asp:DropDownList>
+                                            </ContentTemplate>
+                                        </asp:UpdatePanel>
+                                    </td>
+
+                                </tr>
+
+                                 <tr>
+                                    <td class="tdRight">
+                                        <asp:Label ID="lblApproved12FA" runat="server" Text="Approval 12 CFO HD" Visible="False"></asp:Label>
+                                    </td>
+                                    <td>
+                                        <asp:UpdatePanel ID="UpdatePanel45" runat="server">
+                                            <ContentTemplate>
+                                                <asp:DropDownList ID="ddlApproved12By" runat="server" CssClass="DropDown" EnableTheming="false" Style="width: 200px !important" Visible="False">
+                                                </asp:DropDownList>
+                                            </ContentTemplate>
+                                        </asp:UpdatePanel>
+                                    </td>
+                                    <td>
+                                        <asp:UpdatePanel ID="UpdatePanel46" runat="server">
+                                            <ContentTemplate>
+                                                <asp:TextBox ID="txtApproved12Date" runat="server" Visible="False"></asp:TextBox>
+
+                                                <asp:DropDownList ID="ddlIsddlApproval12" runat="server" AutoPostBack="false" onchange="SelectedApprovalSequence('Approval12')" Visible="False" SkinID="WithOutJquery">
+                                                    <asp:ListItem Selected="True" Text="--Select--" Value=""></asp:ListItem>
+                                                    <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                                                    <asp:ListItem Text="Disapproved" Value="0"></asp:ListItem>
+                                                    <asp:ListItem Text="Sent Back To Initiator" Value="2"></asp:ListItem>
+                                                </asp:DropDownList>
+                                            </ContentTemplate>
+                                        </asp:UpdatePanel>
+                                    </td>
+
+                                </tr>
                             </div>
 
                             <tr>

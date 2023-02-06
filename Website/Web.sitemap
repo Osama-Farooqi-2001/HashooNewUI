@@ -285,7 +285,7 @@
           <siteMapNode url="~/FinancialIntegration/SetupDepartmentWithCOA.aspx" title="Department and COA Mapping" description="" FormID ="353"></siteMapNode>
           <siteMapNode url="~/FinancialIntegration/SetupSupplierWithCOA.aspx" title="Supplier and COA Mapping" description="" FormID ="354"></siteMapNode>
           <siteMapNode url="~/FinancialIntegration/SetupTaxWithCOA.aspx" title="Tax and COA Mapping" description="" FormID ="355"></siteMapNode>
-          <siteMapNode url="~/FinancialIntegration/FxFinancePosting.aspx" title="Post Fx Finance" roles="*" FormID ="405" />
+          <siteMapNode url="~/FinancialIntegration/FxFinancePosting.aspx" title="Post JVs in Fx Finance" roles="*" FormID ="405" />
         </siteMapNode>
       </siteMapNode>
     

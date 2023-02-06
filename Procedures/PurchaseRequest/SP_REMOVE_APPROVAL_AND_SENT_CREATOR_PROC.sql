@@ -68,25 +68,32 @@ AS
 		,10
 		)
 
-		Update ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER
-		Set Approved1_By_ID  = null
+		UPDATE ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER
+		SET 
+			Approved1_By_ID  = null
 		,   Approved1_Date   = null
 		,   Approved1_Comment = null
+		
 		,   Approved2_By_ID  = null
 		,   Approved2_Date   = null
 		,   Approved2_Comment = null
+		
 		,   Approved3_By_ID  = null
 		,   Approved3_Date   = null
 		,   Approved3_Comment = null
+		
 		,   Approved4_By_ID  = null
 		,   Approved4_Date   = null
 		,   Approved4_Comment = null
+		
 		,   Approved5_By_ID  = null
 		,   Approved5_Date   = null
 		,   Approved5_Comment = null
+		
 		,   Approved6_By_ID  = null
 		,   Approved6_Date   = null
-		,   Approved6_Comment = null		
+		,   Approved6_Comment = null	
+		
 		,   Approved7_By_ID  = null
 		,   Approved7_Date   = null
 		,   Approved7_Comment = null
@@ -94,6 +101,21 @@ AS
 		,   Approved8_By_ID  = null
 		,   Approved8_Date   = null
 		,   Approved8_Comment = null
+
+		,   Approved9_By_ID  = null
+		,   Approved9_Date   = null
+		,   Approved9_Comment = null
+
+		,   Approved10_By_ID  = null
+		,   Approved10_Date   = null
+		,   Approved10_Comment = null
+
+		,   Approved11_By_ID  = null
+		,   Approved11_Date   = null		
+
+		,   Approved12_By_ID  = null
+		,   Approved12_Date   = null
+		
 	WHERE 1=1
 	AND Administrative_Material_Requisition_ID = @p_PRMaterialRequsitionID
             

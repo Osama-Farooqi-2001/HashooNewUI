@@ -215,7 +215,7 @@ DECLARE --@Year					as Varchar(5)
 								inner join ISSUE_DETAIL id on id.Transaction_ID = im.Transaction_ID and id.Item_ID = rd.Item_ID
 								WHERE 1=1
 							  	and convert(date,rm.Receipt_Date) between @CurrentDate and @CurrentDate
-							--	and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+								and (ISNULL(rm.Is_IDs_Posted,0) = 0)
 								and rm.Branch_ID = @PropertyID
 				                and rm.Is_Active = 1
 								--and rm.IDs_Posted_By <> 'Service'
@@ -311,7 +311,7 @@ DECLARE --@Year					as Varchar(5)
 								WHERE 1=1
 								and rm.Is_Active =1
 								and convert(date,rm.Receipt_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
-							--	and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+								and (ISNULL(rm.Is_IDs_Posted,0) = 0)
 								and rm.Branch_ID = @PropertyID
 								--and rm.IDs_Posted_By <> 'Service'
 								GROUP BY 
@@ -397,7 +397,7 @@ DECLARE --@Year					as Varchar(5)
 								
 								WHERE 1=1
 								and convert(date,im.Issue_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
-							--	and (im.Is_IDs_Posted IS NULL OR im.Is_IDs_Posted  = 0)
+								and (ISNULL(IM.Is_IDs_Posted,0) = 0)
 								and IM.Branch_ID = @PropertyID
 								--and IM.IDs_Posted_By <> 'Service'
 								and im.Is_Active =  1
@@ -473,7 +473,7 @@ DECLARE --@Year					as Varchar(5)
 								inner join RECEIPT_DETAIL rd on rd.Receipt_Master_ID =  rm.Receipt_Master_ID and rd.item_id = id.Item_ID
 								WHERE 1=1
 								and convert(date,im.Issue_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
-								--and (im.Is_IDs_Posted IS NULL OR im.Is_IDs_Posted  = 0)
+								and (ISNULL(IM.Is_IDs_Posted,0) = 0)
 								and IM.Branch_ID = @PropertyID
 								--and IM.IDs_Posted_By <> 'Service'
 								and im.Is_Active =  1

@@ -80,9 +80,9 @@
                     <Columns>
                         <asp:BoundField HeaderText="Log Date" ItemStyle-Wrap="true" DataField="Logdate"  DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"/>
                         <asp:BoundField HeaderText="Status Code" ItemStyle-Wrap="true" DataField="Statuscode" />
-                        <asp:BoundField HeaderText="Request Body" ItemStyle-Wrap="true" DataField="Requestbody" />
-                        <asp:BoundField HeaderText="Response Message" ItemStyle-Wrap="true" DataField="Responsemessage" />
-                        <asp:BoundField HeaderText="Last Process" ItemStyle-Wrap="true" DataField="Lastprocess" />
+                        <asp:BoundField HeaderText="Request Body" ItemStyle-Wrap="true" DataField="Requestbody" HeaderStyle-Wrap="true"/>
+                        <asp:BoundField HeaderText="Response Message" ItemStyle-Wrap="true" DataField="Responsemessage" HeaderStyle-Wrap="true" />
+                        <asp:BoundField HeaderText="Last Process" ItemStyle-Wrap="true" DataField="Lastprocess" HeaderStyle-Wrap="true"/>
                         <asp:BoundField HeaderText="Failure Attempt" ItemStyle-Wrap="true" DataField="Failureattempt" />
                         <asp:BoundField HeaderText="Data Modified" ItemStyle-Wrap="true" DataField="IsDirty" DataFormatString="{0:Yes/No}"/>
                         <asp:BoundField HeaderText="Property Name" ItemStyle-Wrap="true" DataField="Branch_Name" />

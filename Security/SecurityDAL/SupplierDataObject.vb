@@ -174,6 +174,28 @@ Public Class SupplierDataObject
         End Try
     End Function
 
+    Public Function UpdateMembershipRecord(ByVal params As ArrayList) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            Dim param As Object
+            For Each param In params
+                objCommand.Parameters.Add(param)
+            Next
+            objCommand.CommandTimeout = 0
+            rst = objDataBase.ExecuteScalar("SP_UPDATE_UNCHECKED_SR_LAST_APPROVAL", objCommand, False)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
     Public Function UpdateUnApprovedLastApproved(ByVal params As ArrayList) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand

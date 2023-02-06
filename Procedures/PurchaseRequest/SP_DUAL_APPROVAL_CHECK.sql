@@ -279,6 +279,48 @@ BEGIN
 			
 		END
 
+		IF @Approval_Sequence = 11
+		BEGIN
+			
+			IF EXISTS (		
+							SELECT Transaction_ID 
+							FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER 
+							WHERE 1=1
+							AND Approved11_By_ID IS NULL
+							AND Transaction_ID = @Transaction_ID
+					  )
+			BEGIN
+				SELECT 1 AS VAL
+			END
+
+			ELSE
+			BEGIN
+				SELECT 0 AS VAL
+			END
+			
+		END
+
+		IF @Approval_Sequence = 12
+		BEGIN
+			
+			IF EXISTS (		
+							SELECT Transaction_ID 
+							FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER 
+							WHERE 1=1
+							AND Approved12_By_ID IS NULL
+							AND Transaction_ID = @Transaction_ID
+					  )
+			BEGIN
+				SELECT 1 AS VAL
+			END
+
+			ELSE
+			BEGIN
+				SELECT 0 AS VAL
+			END
+			
+		END
+
 	END
 
 END
