@@ -30,7 +30,7 @@ BEGIN
 Declare @Property_ID int
 select @Property_ID = Property_ID from Gatepass_Master where Gatepass_ID=  @GatePass_ID
 ;with GetllEmployee as (select user_id,Employee_ID from SETUP_EMPLOYEE_PERSONAL_MASTER where Branch_Id=  @Property_ID and IsActive= 1)
- select Transaction_ID
+ select gm.Transaction_ID
  ,      Gatepass_Date
  ,      sdm.Name as DepartmentName
  ,      sbm.Branch_Name as Property
