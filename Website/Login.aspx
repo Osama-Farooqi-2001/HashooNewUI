@@ -68,7 +68,7 @@
                         <div class="AhHeader">
                             Mission Statement
                         </div>
-                        <p style="white-space: inherit; font-size: 0.96rem; Helvetica,sans-serif !important; justify-content: center; text-align: justify; margin: 21px; color: #0c3c7d;">
+                        <p style="white-space: inherit; font-size: 0.96rem; Helvetica;sans-serif !important; justify-content: center; text-align: justify; margin: 21px; color: #0c3c7d;">
                             To provide the highest quality of service to our clients, ensure long-term profitability, increase shareholder value, provide career
                                 opportunities, and continuously support the betterment of the community.
                         </p>
@@ -77,7 +77,7 @@
                         <div class="AhHeader">
                             Vision
                         </div>
-                        <p style="white-space: inherit; font-size: 0.96rem; Helvetica,sans-serif !important; justify-content: center; text-align: justify; margin: 17px; color: #0c3c7d;">
+                        <p style="white-space: inherit; font-size: 0.96rem; Helvetica;sans-serif !important; justify-content: center; text-align: justify; margin: 17px; color: #0c3c7d;">
                             
                             To surpass the expectations of our clients every step of the way and be at the forefront of the international arena in every field 
                             we operate while ensuring a better future to all our stakeholders through corporate sustainability.
@@ -113,7 +113,7 @@
     </div>
     <div class="AHPageFooter">
         <div class="AHCopyright AHPullLeft">
-            <span>&copy; Copyright 2022 All rights reserved.</span>
+            <span>&copy; Copyright 2023 All rights reserved.</span>
         </div>
         <div class="AHPoweredBy AHPullRight">
             <span>Powered by </span>

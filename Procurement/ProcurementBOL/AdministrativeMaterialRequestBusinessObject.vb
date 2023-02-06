@@ -83,6 +83,15 @@ Public Class AdministrativeMaterialRequestBusinessObject
     Private _Approved10Date As Date
     Private _Approved10Comment As String
     Private _IsApproved10Approved As Boolean
+
+    Private _Approved11ByID As String
+    Private _Approved11Date As Date
+    Private _IsApproved11Approved As Boolean
+
+    Private _Approved12ByID As String
+    Private _Approved12Date As Date
+    Private _IsApproved12Approved As Boolean
+
     'Private _ReceivedByID As String
     'Private _ReceivedDate As Date
     'Private _ReceivedComment As String
@@ -106,6 +115,71 @@ Public Class AdministrativeMaterialRequestBusinessObject
 #End Region
 
 #Region "Property AMRMaster"
+
+
+#Region "Approval 12"
+
+    Public Property Approved12ByID() As String
+        Get
+            Return _Approved12ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved12ByID = value
+        End Set
+    End Property
+
+    Public Property Approved12Date() As Date
+        Get
+            Return _Approved12Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved12Date = value
+        End Set
+    End Property
+
+    Public Property IsApproved12Approved() As Boolean
+        Get
+            Return Me._IsApproved12Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved12Approved = value
+        End Set
+    End Property
+
+#End Region
+
+#Region "Approval 11"
+
+    Public Property Approved11ByID() As String
+        Get
+            Return _Approved11ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved11ByID = value
+        End Set
+    End Property
+
+    Public Property Approved11Date() As Date
+        Get
+            Return _Approved11Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved11Date = value
+        End Set
+    End Property
+
+    Public Property IsApproved11Approved() As Boolean
+        Get
+            Return Me._IsApproved11Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved11Approved = value
+        End Set
+    End Property
+
+#End Region
+
+#Region "Approval 10"
 
     Public Property Approved10ByID() As String
         Get
@@ -142,6 +216,9 @@ Public Class AdministrativeMaterialRequestBusinessObject
             _IsApproved10Approved = value
         End Set
     End Property
+
+#End Region
+    
 
     Public Property SentToID() As String
         Get
@@ -1253,6 +1330,19 @@ Public Class AdministrativeMaterialRequestBusinessObject
                 params.Add(New SqlParameter("@Approved10_Comment", Me.Approved10Comment))
                 params.Add(New SqlParameter("@IsApproved10Approved", Me.IsApproved10Approved))
             End If
+
+            If Me.Approved11ByID <> String.Empty And Me.Approved11ByID <> "" Then
+                params.Add(New SqlParameter("@Approved11_By_ID", Me.Approved11ByID))
+                params.Add(New SqlParameter("@Approved11_Date", Me.Approved11Date))
+                params.Add(New SqlParameter("@IsApproved11Approved", Me.IsApproved11Approved))
+            End If
+
+            If Me.Approved12ByID <> String.Empty And Me.Approved12ByID <> "" Then
+                params.Add(New SqlParameter("@Approved12_By_ID", Me.Approved12ByID))
+                params.Add(New SqlParameter("@Approved12_Date", Me.Approved12Date))
+                params.Add(New SqlParameter("@IsApproved12Approved", Me.IsApproved12Approved))
+            End If
+
             params.Add(New SqlParameter("@Total_price", PR_Total_Value))
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)
@@ -1422,6 +1512,18 @@ Public Class AdministrativeMaterialRequestBusinessObject
                 params.Add(New SqlParameter("@Approved10_Date", Me.Approved10Date))
                 params.Add(New SqlParameter("@Approved10_Comment", Me.Approved10Comment))
                 params.Add(New SqlParameter("@IsApproved10Approved", Me.IsApproved10Approved))
+            End If
+
+            If Me.Approved11ByID <> String.Empty And Me.Approved11ByID <> "" Then
+                params.Add(New SqlParameter("@Approved11_By_ID", Me.Approved11ByID))
+                params.Add(New SqlParameter("@Approved11_Date", Me.Approved11Date))
+                params.Add(New SqlParameter("@IsApproved11Approved", Me.IsApproved11Approved))
+            End If
+
+            If Me.Approved12ByID <> String.Empty And Me.Approved12ByID <> "" Then
+                params.Add(New SqlParameter("@Approved12_By_ID", Me.Approved12ByID))
+                params.Add(New SqlParameter("@Approved12_Date", Me.Approved12Date))
+                params.Add(New SqlParameter("@IsApproved12Approved", Me.IsApproved12Approved))
             End If
 
             params.Add(New SqlParameter("@Sent_Comments", Comments))

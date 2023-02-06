@@ -75,7 +75,7 @@ DECLARE
 													AND (SSM.Transaction_ID LIKE '%' + @Transaction_ID + '%' OR @Transaction_ID = '-1')		
 													AND (SSM.Supplier_Name LIKE '%' + @Supplier_Name + '%' OR @Supplier_Name = '-1')		
 													AND (SSM.Property_ID = @Property_Id OR @Property_Id = -1)	
-													AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)																					
+													--AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)																					
 													AND (
 														(@Status = '1' AND PSAM.Sent_To = @Employee_ID AND SSM.IsActive = 1 AND PSAM.Supplier_Request_Master_ID = SSM.Supplier_Request_Master_ID AND ISNULL(SSM.Is_Last_Approval,0) = 0)
 														OR
