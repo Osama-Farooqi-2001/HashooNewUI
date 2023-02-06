@@ -8,9 +8,6 @@ namespace FxIntegration.Models.DB
 {
 	internal class SETUP_MONTHLY_CLOSING_MASTER
 	{
-
-		
-        
         public DateTime MonthDate { get; set; }
         public long PropertyId { get; set; }
         public DateTime MonthClosingDate { get; set; }

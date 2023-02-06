@@ -24,6 +24,11 @@ Public Enum ExpenditureType As Integer
     OPEX = 2
 End Enum
 
+Public Enum Companies As Integer
+    PSL = 1
+    HHL = 2
+End Enum
+
 Public Enum SETUP_ACTIVITY_TYPES As Integer
     Prepared = 1
     Approved1 = 2

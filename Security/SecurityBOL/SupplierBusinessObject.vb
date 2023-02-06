@@ -1060,7 +1060,27 @@ Public Class SupplierBusinessObject
             Return rst
 
         Catch ex As Exception
-  
+
+        Finally
+            con.Close()
+        End Try
+    End Function
+
+    Public Function UpdateMembershipRecord(ByVal Supplier_User_Id As String) As Result
+        Dim params As New ArrayList
+        Dim con As SqlConnection = supplierDO.GetConnection()
+        Try
+
+            params.Add(New SqlParameter("@p_Supplier_User_ID", Supplier_User_Id))
+
+            con.Open()
+
+            Dim rst As Result = supplierDO.UpdateMembershipRecord(params)
+
+            Return rst
+
+        Catch ex As Exception
+
         Finally
             con.Close()
         End Try

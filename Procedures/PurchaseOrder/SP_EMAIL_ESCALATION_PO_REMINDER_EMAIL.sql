@@ -46,6 +46,7 @@ DECLARE @Form_ID int,
 		@CatNonCat NVARCHAR(50),
 		@Send_Date NVARCHAR(50),
 		@Sent_To NVARCHAR(100),
+		@link NVARCHAR(MAX),
 		@Routing_Reason NVARCHAR(100),
 		@PO_Title NVARCHAR(500)
 
@@ -73,6 +74,8 @@ SELECT
 FROM EMAIL_ESCALATION_MASTER
 Where Form_ID = 82 And Action = 'Alert'
   
+SET @link = ' <br> URL: <a href=https://p2p.hashoohotels.com/Inventory/Reports/PurchaseOrderReport.aspx</a> <br> ' -- For Test
+
 INSERT INTO @EmailTablePR ([Transaction_ID],[Subject],[Request_For_Department],[PR_Type],[CatNonCat],[Prepared_By_Name],[Prepared_Date],[Send_Date],[Sent_To], [Sent_To_Email], [Routing_Reason])
 (				
 	SELECT 
@@ -174,7 +177,7 @@ BEGIN
 			AND SNO=@Index;
 
         SET @Subject2 = @Subject
-        SET @Body2 =  'Respected User, <br><br> ' + @Body + '<br><br> PO ID: ' + @Transaction_ID + ' <br> Subject: '+ @PO_Title +' <br>Request For Department: '+ @Request_For_Department +'<br> PO Type: '+ @PR_Type +' <br>Catalogue/Non-Catalogue: '+ @CatNonCat +' <br> Prepared By: '+ @Prepared_By_Name + '<br> Prepared Date: '+ @Prepared_Date + '<br> Sent To: '+ @Sent_To + '<br> Pending Email: '+ @Pending_Email + '<br> Routing Reason: '+ @Routing_Reason + '<br> Send Date: '+ CAST(@Send_Date AS NVARCHAR(30)) +'<br><br> Please click following link to view details of Purchase Order: For further assistance, you may also contact us at below support numbers. <br><br> Tejari Team <br><br><i> This is a system generated notification please do not respond to this message. </i> <br> Tejari Helpline <br> Lahore: +92 42 36311 848 <br> Karachi: +92 21 32271 841–4 <br> Islamabad: +92 51 4573 238-41 <br> Email: support.tejari@zahdangroup.com'
+        SET @Body2 =  'Respected User, <br><br> ' + @Body + '<br><br> PO ID: ' + @Transaction_ID + ' <br> Subject: '+ @PO_Title +' <br>Request For Department: '+ @Request_For_Department +'<br> PO Type: '+ @PR_Type +' <br>Catalogue/Non-Catalogue: '+ @CatNonCat +' <br> Prepared By: '+ @Prepared_By_Name + '<br> Prepared Date: '+ @Prepared_Date + '<br> Sent To: '+ @Sent_To + '<br> Pending Email: '+ @Pending_Email + '<br> Routing Reason: '+ @Routing_Reason + '<br> Send Date: '+ CAST(@Send_Date AS NVARCHAR(30)) +'<br><br> Please click following link to view details of Purchase Order: <br>' + @link + '<br> For further assistance, you may also contact us at below support numbers. <br><br> Tejari Team <br><br><i> This is a system generated notification please do not respond to this message. </i> <br> Tejari Helpline <br> Lahore: +92 42 36311 848 <br> Karachi: +92 21 32271 841–4 <br> Islamabad: +92 51 4573 238-41 <br> Email: support.tejari@zahdangroup.com'
         EXEC [msdb].[dbo].[sp_send_dbmail] @profile_name = 'P2PEmailConfiq', @recipients = @Pending_Email, @subject = @Subject2 , @body = @Body2 ,@body_format = 'HTML'
               
         SET @err = @@ERROR
