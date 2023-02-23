@@ -88,8 +88,17 @@
 
                     <tr>
 
-                        <td></td>
-                        <td></td>
+                       <td class="tdRight">Issue Type <span class="error">*</span></td>
+                        <td class="tdLeft">
+                            <asp:DropDownList ID="ddlIssueType" runat="server" AutoPostBack="True" Enabled="true">
+                                            <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
+                                            <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
+                                            <asp:ListItem Text="Property" Value="B"></asp:ListItem>
+                                            <asp:ListItem Text="Other" Value="O"></asp:ListItem>
+                                        </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="rfvddlIssueType" runat="server" ControlToValidate="ddlIssueType" InitialValue="-1"
+                                ErrorMessage="Issue Type is required." CssClass="error" Display="Dynamic" EnableClientScript="false"></asp:RequiredFieldValidator>
+                        </td>
 
                         <td class="tdRight">
                             <label for="chkIsLastApproved">Last Approved</label>
@@ -103,9 +112,17 @@
                     </tr>
 
                     <tr>
-
-                        <td></td>
-                        <td></td>
+                        
+                       <td class="tdRight">Return Type <span class="error">*</span></td>
+                        <td class="tdLeft">
+                            <asp:DropDownList ID="ddlReturnType" runat="server" AutoPostBack="True" Enabled="true">
+                                           <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
+                                           <asp:ListItem Text="Returnable" Value="1"></asp:ListItem>
+                                           <asp:ListItem Text="Non-Returnable" Value="0"></asp:ListItem>
+                                        </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="rfvReturnType" runat="server" ControlToValidate="ddlReturnType" InitialValue="-1"
+                                ErrorMessage="Return Type is required." CssClass="error" Display="Dynamic" EnableClientScript="false"></asp:RequiredFieldValidator>
+                        </td>
 
                         <td class="tdRight">
                             <label for="chkIsActive">Active</label>
@@ -142,6 +159,25 @@
                             <asp:DropDownList ID="ddlSearchProperty" runat="server">
                             </asp:DropDownList>
                         </td>
+                        <td class="tdRight">Issue Type
+                        </td>
+                        <td class="tdLeft">
+                             <asp:DropDownList ID="ddlSearchIssueType" runat="server" AutoPostBack="True" Enabled="true">
+                                            <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
+                                            <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
+                                            <asp:ListItem Text="Property" Value="B"></asp:ListItem>
+                                            <asp:ListItem Text="Other" Value="O"></asp:ListItem>
+                                        </asp:DropDownList>
+                        </td>
+                        <td class="tdRight">Return Type
+                        </td>
+                        <td class="tdLeft">
+                            <asp:DropDownList ID="ddlSearchReturnType" runat="server" AutoPostBack="True" Enabled="true">
+                                           <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
+                                           <asp:ListItem Text="Returnable" Value="1"></asp:ListItem>
+                                           <asp:ListItem Text="Non-Returnable" Value="0"></asp:ListItem>
+                                        </asp:DropDownList>
+                        </td>
 
                         <td class="tdRight"></td>
                         <td>
@@ -171,6 +207,8 @@
                             <asp:BoundField DataField="Modified_By" HeaderText="Modified By" />
                             <asp:BoundField DataField="Modified_Date" HeaderText="Modified Date" DataFormatString="{0:dd/MM/yyyy}" />
                             <asp:BoundField DataField="Active" HeaderText="Active" />
+                            <asp:BoundField DataField="Is_Returnable" HeaderText="Is Returnable" />
+                            <asp:BoundField DataField="Issue_Type" HeaderText="Issue Type" />
                         </Columns>
                     </asp:GridView>
                 </div>

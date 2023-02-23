@@ -99,9 +99,9 @@ namespace InventoryData.BLL
             return GPDO.GetTransactionIDWebMethod(OriginType, User_ID);
         }
 
-        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate)
+        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate,string Gatepass_Instructions)
         {
-            return GPDO.InsertMasterRecord(Property_ID, GatePassDate, Department_ID, IsReturnable, requiredForID, requiredType, makeID, Reason_ID, Company_ID, SourceDetail, ItemDetail, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, ExpectedReturndate,  ActualReturnDate);
+            return GPDO.InsertMasterRecord(Property_ID, GatePassDate, Department_ID, IsReturnable, requiredForID, requiredType, makeID, Reason_ID, Company_ID, SourceDetail, ItemDetail, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, ExpectedReturndate, ActualReturnDate, Gatepass_Instructions);
         }
 
         public Result GetItemAllData(string Property_ID)
@@ -113,11 +113,11 @@ namespace InventoryData.BLL
         {
             return GPDO.GetGatePassReport(GatePass_ID);
         }
-        
 
-        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence,string GatePassID)
+
+        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID, bool Is_Returnable , string Issue_Type )
         {
-            return GPDO.GetApprovalSequence(Form_ID, Branch_ID, Approval_Sequence, GatePassID);
+            return GPDO.GetApprovalSequence(Form_ID, Branch_ID, Approval_Sequence, GatePassID, Is_Returnable, Issue_Type);
         }
 
         public Result GetSupervisor(string Emp_ID)
@@ -150,9 +150,9 @@ namespace InventoryData.BLL
             return GPDO.DualApprovalCheck(GatePass_ID, Approval_Sequence, Branch_Id, Employee_ID);
         }
 
-        public Result MarkApprovals(long transactionID, string requiredType, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, string Approval1, string Approval2, string Approval3, string Approval4, string Approval5, string Approval6, bool IsLastApproval)
+        public Result MarkApprovals(long transactionID, string requiredType, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, string Approval1, string Approval2, string Approval3, string Approval4, string Approval5, string Approval6, bool IsLastApproval, string ApprovarList)
         {
-            return GPDO.MarkApprovals(transactionID, requiredType, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, Approval1, _approval1Date, Approval2, _approval2Date, Approval3, _approval3Date, Approval4, _approval4Date, Approval5, _approval5Date, Approval6, _approval6Date, IsLastApproval);
+            return GPDO.MarkApprovals(transactionID, requiredType, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, Approval1, _approval1Date, Approval2, _approval2Date, Approval3, _approval3Date, Approval4, _approval4Date, Approval5, _approval5Date, Approval6, _approval6Date, IsLastApproval, ApprovarList);
         }
 
         public Result InsertRecord(string userID, string transactionID, int formID, int activityType, int sentTo, string sentComments, string sentToType, int RoutingReason)

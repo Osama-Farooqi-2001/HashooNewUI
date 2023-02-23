@@ -56,6 +56,7 @@
     <Compile Include="BLL\POReceivingBalanceBO.cs" />
     <Compile Include="BLL\InventoryAgingReportBO.cs" />
     <Compile Include="BLL\SetupInventoryItemReorderLevelBO.cs" />
+    <Compile Include="BLL\SetupGPOtherDetailBO.cs" />
     <Compile Include="BLL\SetupStoreBO.cs" />
     <Compile Include="BLL\SetupTechnicalAssessmentRequiredBO.cs" />
     <Compile Include="BLL\SetupNonBudgetedApprovalBO.cs" />
@@ -75,6 +76,7 @@
     <Compile Include="DAL\POReceivingBalanceDO.cs" />
     <Compile Include="DAL\InventoryAgingReportDO.cs" />
     <Compile Include="DAL\SetupInventoryItemReorderLevelDO.cs" />
+    <Compile Include="DAL\SetupGPOtherDetailDO.cs" />
     <Compile Include="DAL\SetupStoreDO.cs" />
     <Compile Include="DAL\SetupTechnicalAssessmentRequiredDO.cs" />
     <Compile Include="DAL\SetupNonBudgetedApprovalDO.cs" />

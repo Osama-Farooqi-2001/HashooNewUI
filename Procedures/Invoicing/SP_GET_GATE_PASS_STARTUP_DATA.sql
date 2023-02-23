@@ -86,4 +86,12 @@ BEGIN
 	AND Is_Active = 1
 	ORDER BY Gatepass_Reason
 
+	SELECT 
+	Gatepass_Other_Detail_ID AS ID
+,	Gatepass_Other_Detail AS Name
+	FROM SETUP_GATEPASS_OTHER_DETAIL_MASTER
+	WHERE 1=1
+	AND Property_ID=@Branch_ID
+	AND Is_Active = 1
+	ORDER BY Gatepass_Other_Detail
 END

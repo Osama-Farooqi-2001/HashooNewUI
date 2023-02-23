@@ -118,7 +118,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result MarkApprovals(long transactionID, string requiredType, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, string Approval1, DateTime? Approval1Date, string Approval2, DateTime? Approval2Date, string Approval3, DateTime? Approval3Date, string Approval4, DateTime? Approval4Date, string Approval5, DateTime? Approval5Date, string Approval6, DateTime? Approval6Date, bool IsLastApproval)
+        public Result MarkApprovals(long transactionID, string requiredType, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, string Approval1, DateTime? Approval1Date, string Approval2, DateTime? Approval2Date, string Approval3, DateTime? Approval3Date, string Approval4, DateTime? Approval4Date, string Approval5, DateTime? Approval5Date, string Approval6, DateTime? Approval6Date, bool IsLastApproval, string ApprovarList)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -142,11 +142,27 @@ namespace InventoryData.DAL
                 rst = objDataBase.ExecuteNonQuery("SP_GATE_PASS_UPDATE_MARK_APPROVALS_DATA", objCommand, false);
                 if (Convert.ToBoolean(rst.IsSuccessful))
                 {
-                    Result rst1;
-                    rst1 = InsertRecord(userID.ToString(), transactionID.ToString(), FormID, Activity_Type_ID, sentTo, sentComments, requiredType, RoutingReason);
-                    if (!Convert.ToBoolean(rst1.IsSuccessful))
+                    if (!string.IsNullOrEmpty(ApprovarList) && !IsLastApproval)
                     {
-                        return rst;
+                        var listApp = ApprovarList.Split(',').ToList();
+                        if (listApp.Count > 0)
+                        {
+                            Result rst1;
+                            foreach (var item in listApp)
+                            {
+                                rst1 = InsertRecord(userID.ToString(), transactionID.ToString(), FormID, Activity_Type_ID,Convert.ToInt32(item), sentComments, requiredType, RoutingReason);
+                            }
+                            return rst;
+                        }
+                    }
+                    else
+                    {
+                        Result rst1;
+                        rst1 = InsertRecord(userID.ToString(), transactionID.ToString(), FormID, Activity_Type_ID, sentTo, sentComments, requiredType, RoutingReason);
+                        if (!Convert.ToBoolean(rst1.IsSuccessful))
+                        {
+                            return rst;
+                        }
                     }
                     return rst;
                 }
@@ -163,7 +179,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate)
+        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -181,6 +197,7 @@ namespace InventoryData.DAL
 
                 objCommand.Parameters.Add("@ActualReturnDate", SqlDbType.DateTime).Value = ActualReturnDate;
                 objCommand.Parameters.Add("@ExpectedReturndate", SqlDbType.DateTime).Value = ExpectedReturndate;
+                objCommand.Parameters.Add("@Gatepass_Instructions", SqlDbType.NVarChar).Value = Gatepass_Instructions;
 
                 objCommand.Parameters.Add("@Gatepass_Source_Detail", SqlDbType.Structured).Value = SourceDetail;
                 objCommand.Parameters.Add("@Gatepass_Item_Detail", SqlDbType.Structured).Value = ItemDetail;
@@ -322,7 +339,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID)
+        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID,bool Is_Returnable , string Issue_Type)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -332,6 +349,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@p_Property_ID", SqlDbType.Int).Value = Branch_ID;
                 objCommand.Parameters.Add("@p_Approval_Sequence", SqlDbType.Int).Value = Approval_Sequence;
                 objCommand.Parameters.Add("@GatePassID", SqlDbType.VarChar).Value = GatePassID;
+                objCommand.Parameters.Add("@Is_Returnable", SqlDbType.Bit).Value = Is_Returnable;
+                objCommand.Parameters.Add("@Issue_Type", SqlDbType.Char).Value = Issue_Type;
                 rst = objDataBase.FillDataSet("SP_GET_F_CODE_FOR_GATEPASS_APPROVAL", objCommand);
                 return rst;
             }
@@ -508,7 +527,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Approval_Sequence", SqlDbType.BigInt).Value = Approval_Sequence;
                 objCommand.Parameters.Add("@Branch_ID", SqlDbType.BigInt).Value = Branch_Id;
                 objCommand.Parameters.Add("@Employee_ID", SqlDbType.BigInt).Value = Employee_ID;
-                rst = objDataBase.FillDataSet("SP_DUAL_APPROVAL_CHECK", objCommand);
+                //rst = objDataBase.FillDataSet("SP_DUAL_APPROVAL_CHECK", objCommand);
+                rst = objDataBase.FillDataSet("SP_DUAL_APPROVAL_CHECK_GP", objCommand);
                 return rst;
             }
             catch (Exception ex)

@@ -67,7 +67,7 @@ Set @SQL = 'WITH data AS (
 	SELECT DISTINCT 
 		GM.Gatepass_ID
 	,	GM.Transaction_ID
-	,	CASE WHEN GM.Issue_Type = ''S'' THEN ''Supplier'' ELSE ''Property'' END AS Issue_Type
+	,	CASE WHEN GM.Issue_Type = ''S'' THEN ''Supplier'' WHEN GM.Issue_Type = ''O'' THEN ''Other'' ELSE ''Property'' END AS Issue_Type
 	,	CASE WHEN GM.Is_Returnable = 1 THEN ''Returnable'' ELSE ''Non-Returnable'' END AS Is_Returnable
 	,	GM.Gatepass_Date
 	,	CASE WHEN GM.Is_Active = 1 THEN ''Active'' ELSE ''Cancelled'' END AS Is_Active
@@ -75,35 +75,49 @@ Set @SQL = 'WITH data AS (
 	,	(SELECT First_Name + CASE WHEN Middle_Name = '''' THEN '' '' WHEN Middle_Name IS NULL THEN '' '' END + Last_Name as EMP_NAME FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] WHERE Employee_ID = GM.Created_By_ID) AS Created_By_ID
 	,	GM.Created_Date
 	,	SEPM.User_ID AS ''Sent_To''
-	,	(SEPM.First_Name + CASE WHEN SEPM.Middle_Name = '''' THEN '' '' WHEN SEPM.Middle_Name IS NULL THEN '' '' END + SEPM.Last_Name ) AS Sent_To_Name
+	,	(SEPM.First_Name + CASE WHEN SEPM.Middle_Name = '''' THEN '' '' WHEN SEPM.Middle_Name IS NULL THEN '' ''  else SEPM.Middle_Name+'' '' END + SEPM.Last_Name ) AS Sent_To_Name
 	,	Sent_By=(Select First_Name + '' '' +Last_Name as EMP_NAME 
 				FROM [SETUP_EMPLOYEE_PERSONAL_MASTER]
 				WHERE [USER_ID] = SA.[User_ID])
 	,	SA.Send_Date
-	,      CASE WHEN gm.Issue_Type= ''S'' THEN ssm.Supplier_Name ELSE ISNULL(sbmm.Branch_Name,sbmm1.Branch_Name) END as IssueTO
+	,      CASE WHEN gm.Issue_Type= ''S'' THEN ssm.Supplier_Name  WHEN gm.Issue_Type= ''O'' THEN sgodm.Gatepass_Other_Detail ELSE ISNULL(sbmm.Branch_Name,sbmm1.Branch_Name) END as IssueTO
 		 '
 	
 SET @SQLWHERE = 'FROM Gatepass_Master GM
 		
-		INNER JOIN Gatepass_Item_Detail GPID ON GPID.Gatepass_ID = GM.Gatepass_ID
+		LEFT JOIN Gatepass_Item_Detail GPID ON GPID.Gatepass_ID = GM.Gatepass_ID
 		LEFT OUTER JOIN dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER AS SA ON GM.Gatepass_ID = SA.Transaction_ID			
-		INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = SA.Sent_To
-		INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = GPID.Item_ID
-		LEFT join setup_supplier_master ssm on ssm.Supplier_ID					= gm.Issue_To_ID
+		LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = SA.Sent_To
+		LEFT JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = GPID.Item_ID
+		LEFT JOIN setup_supplier_master ssm on ssm.Supplier_ID					= gm.Issue_To_ID
 	     LEFT JOIN PSL.dbo.SETUP_BRANCH_MASTER sbmm on sbmm.Branch_ID					= gm.Issue_To_ID
 		  LEFT JOIN HHL.dbo.SETUP_BRANCH_MASTER sbmm1 on sbmm1.Branch_ID					= gm.Issue_To_ID
+		  LEFT JOIN SETUP_GATEPASS_OTHER_DETAIL_MASTER  sgodm on sgodm.Gatepass_Other_Detail_ID=gm.Issue_To_ID
 		WHERE 1=1			
 			
 		AND SA.Form_ID = 322	
 			 
 		AND SA.System_Activity_ID = (
-										SELECT Max(System_Activity_ID) 
-										FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER										
-										WHERE GM.Gatepass_ID = Transaction_ID							
-											 AND Form_ID = 322	
-											 AND ActivityType_ID <> 18
-										GROUP BY Transaction_ID
+										SELECT top 1 System_Activity_ID
+										FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psm										
+										WHERE Transaction_ID =GM.Gatepass_ID							
+										AND Form_ID = 322	
+										AND ActivityType_ID <> 18
+										AND ActivityType_ID = (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE Transaction_ID =GM.Gatepass_ID AND Form_ID = 322	AND ActivityType_ID <> 18 ORDER BY System_Activity_ID DESC)
+										And System_Activity_ID > isnull((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =GM.Gatepass_ID  AND Form_ID = 322	AND ActivityType_ID <> 18 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =GM.Gatepass_ID  AND Form_ID = 322	AND ActivityType_ID <> 18 ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0)
+										AND Sent_To=''' + CAST(@EmployeeID AS VARCHAR(MAX)) + '''
+										ORDER BY System_Activity_ID DESC
 									) '
+
+									-- old condition for single approvar
+									--'SA.System_Activity_ID = (
+									--	SELECT Max(System_Activity_ID) 
+									--	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER										
+									--	WHERE GM.Gatepass_ID = Transaction_ID							
+									--		 AND Form_ID = 322	
+									--		 AND ActivityType_ID <> 18
+									--	GROUP BY Transaction_ID
+									--)'
 
 
 IF (@From_Date IS NOT NULL AND @From_Date <> '') AND (@To_Date IS NOT NULL AND @To_Date <> '')
@@ -155,4 +169,4 @@ PRINT(@SQL +';SELECT COUNT(*) ''Count'' ' + @SQLWHERE)
 
 -- SELECT * FROM DATA WHERE SNO BETWEEN ' + CONVERT(Varchar,@startRowIndex) + ' AND ' + CONVERT(Varchar,@startRowIndex+@pageSize) + ' ORDER BY SNO'
 --EXEC(@SQL +';SELECT COUNT(*) ''Count'' '+ @SQLWHERE)
-PRINT(@SQL +';SELECT COUNT(*) ''Count'' ' + @SQLWHERE)
+--PRINT(@SQL +';SELECT COUNT(*) ''Count'' ' + @SQLWHERE)

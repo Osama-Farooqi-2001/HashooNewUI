@@ -46,13 +46,15 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetGatePassWorkflowData(int Property_ID)
+        public Result GetGatePassWorkflowData(int Property_ID, bool? Is_Returnable = null, string Issue_Type = "-1")
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.BigInt).Value = Property_ID;
+                objCommand.Parameters.Add("@Is_Returnable", SqlDbType.Bit).Value = Is_Returnable;
+                objCommand.Parameters.Add("@Issue_Type", SqlDbType.Char).Value = Issue_Type;
                 rst = objDataBase.FillDataSet("SP_GET_GV_GATE_PASS_WORKFLOW_SETUP", objCommand);
                 return rst;
             }
@@ -84,7 +86,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result UpdateGatePassWorkflowMasterRecord(int GatePassWorkflow_ID, string userID, int formID, int Property_ID, int F_Code, int Approval_Sequence, bool IsHOD, bool IsLastApproval, bool IsActive)
+        public Result UpdateGatePassWorkflowMasterRecord(int GatePassWorkflow_ID, string userID, int formID, int Property_ID, int F_Code, int Approval_Sequence, bool IsHOD, bool IsLastApproval, bool IsActive, bool Is_Returnable, string Issue_Type)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -99,6 +101,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@IsLastApproval", SqlDbType.Bit).Value = IsLastApproval;
                 objCommand.Parameters.Add("@IsActive", SqlDbType.Bit).Value = IsActive;
                 objCommand.Parameters.Add("@Modified_By", SqlDbType.VarChar).Value = userID;
+                objCommand.Parameters.Add("@Is_Returnable", SqlDbType.Bit).Value = Is_Returnable;
+                objCommand.Parameters.Add("@Issue_Type", SqlDbType.VarChar).Value = Issue_Type;
                 rst = objDataBase.ExecuteScalar("SP_GATE_PASS_WORKFLOW_SETUP_UPDATE", objCommand, true);
                 return rst;
             }
@@ -114,7 +118,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result InsertGatePassWorkflowRecord(string userID, int formID, int Property_ID, int F_Code, int Approval_Sequence, bool IsHOD, bool IsLastApproval, bool IsActive)
+        public Result InsertGatePassWorkflowRecord(string userID, int formID, int Property_ID, int F_Code, int Approval_Sequence, bool IsHOD, bool IsLastApproval, bool IsActive,bool Is_Returnable,string Issue_Type)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -128,6 +132,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@IsLastApproval", SqlDbType.Bit).Value = IsLastApproval;
                 objCommand.Parameters.Add("@IsActive", SqlDbType.Bit).Value = IsActive;
                 objCommand.Parameters.Add("@Created_By", SqlDbType.VarChar).Value = userID;
+                objCommand.Parameters.Add("@Is_Returnable", SqlDbType.Bit).Value = Is_Returnable;
+                objCommand.Parameters.Add("@Issue_Type", SqlDbType.VarChar).Value = Issue_Type;
                 rst = objDataBase.ExecuteScalar("SP_GATE_PASS_WORKFLOW_SETUP_INSERT", objCommand, true);
                 return rst;
             }

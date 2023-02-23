@@ -34,6 +34,9 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_UPDATE]
 		@IsLastApproval					BIT,
 		@IsActive						BIT,
 		@Modified_By					NVARCHAR(60)
+
+		,@Is_Returnable					BIT
+		,@Issue_Type					CHAR(2)
 	)
 
 	AS
@@ -58,6 +61,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_UPDATE]
 			,		Is_Active						=			@IsActive
 			,		Modified_By						=			@Modified_By
 			,		Modified_Date					=			GETDATE()
+			,		Is_Returnable					=			@Is_Returnable
+			,		Issue_Type						=			@Issue_Type
 					WHERE 1=1
 					AND GatePass_Workflow_ID = @GatePassWorkflow_ID
 					

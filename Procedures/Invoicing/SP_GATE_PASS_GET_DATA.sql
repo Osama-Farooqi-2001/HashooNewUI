@@ -52,9 +52,10 @@ BEGIN
 		  Issue_Type,
 		  Is_Returnable,
 		  Gatepass_Reason_ID,
-		  CASE WHEN Issue_Type = 'S' THEN (SELECT Supplier_Name FROM setup_supplier_master 
-													  WHERE Supplier_ID = Issue_To_ID)
-			ELSE (					SELECT Branch_Name 
+		  CASE WHEN Issue_Type = 'S' 
+		  THEN (SELECT Supplier_Name FROM setup_supplier_master WHERE Supplier_ID = Issue_To_ID)
+		  WHEN Issue_Type = 'B' 
+		  THEN(					SELECT Branch_Name 
 			                        FROM [PSL].[dbo].SETUP_BRANCH_MASTER
 									WHERE 1=1
 									AND [PSL].[dbo].SETUP_BRANCH_MASTER.Branch_ID =GM.Issue_To_ID
@@ -63,7 +64,10 @@ BEGIN
 									SELECT Branch_Name FROM [HHL].[dbo].SETUP_BRANCH_MASTER
 									WHERE 1=1
 									AND [HHL].[dbo].SETUP_BRANCH_MASTER.Branch_ID  =GM.Issue_To_ID
-									) END AS Required_For,
+									) 
+		  WHEN Issue_Type = 'O'
+		  THEN (Select Gatepass_Other_Detail from SETUP_GATEPASS_OTHER_DETAIL_MASTER where Gatepass_Other_Detail_ID=Issue_To_ID) 
+		  END AS Required_For,
 		  Created_By_ID,
 		 -- (
 			--SELECT (First_Name + ' ' + ISNULL(NULLIF (Middle_Name, '') + ' ', '') + '' + Last_Name) 
@@ -138,7 +142,8 @@ BEGIN
 									WHERE Employee_ID = Approval6_By_ID  
 						  ),
 						  Actual_Return_Date,
-						  Expected_Return_Date
+						  Expected_Return_Date,
+						  Gatepass_Instructions
     FROM Gatepass_Master GM
 	WHERE Gatepass_ID = @Gatepass_ID
 
@@ -156,7 +161,7 @@ BEGIN
 	LEFT JOIN ISSUE_MASTER IM ON GSD.Issue_ID = IM.Transaction_ID
 	LEFT OUTER JOIN [setup_supplier_master] ssm ON ssm.[supplier_ID] = IM.Issue_ID
 	WHERE 1=1
-	AND Gatepass_ID = 1
+	AND Gatepass_ID = @Gatepass_ID
 
 	SELECT
 		  ROW_NUMBER() OVER(ORDER BY ISIM.Item_ID) AS SNO,
@@ -164,7 +169,7 @@ BEGIN
 		  Name AS Item_Name,
 		  CAST(GPID.Quantity AS INT) AS Quantity,
 		  GPID.Serial_No,
-		  ISIM.Description,
+		  GPID.Description,
 		  ISIM.Measurement_Type 
 	FROM Gatepass_Item_Detail GPID
 	INNER JOIN INVENTORY_setup_item_master ISIM

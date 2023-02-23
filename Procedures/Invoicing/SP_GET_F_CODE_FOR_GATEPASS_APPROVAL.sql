@@ -32,6 +32,8 @@ CREATE PROCEDURE [dbo].[SP_GET_F_CODE_FOR_GATEPASS_APPROVAL]
  ,@p_Property_ID        INT 
  ,@p_Approval_Sequence  INT
  ,@GatePassID           nvarchar(100)
+ ,@Is_Returnable		bit=null
+ ,@Issue_Type			char(2)='-1'
 )
  
 AS
@@ -52,6 +54,8 @@ AS
 		  AND Approval_Sequence = @p_Approval_Sequence
 		  AND Is_Active = 1
 		  AND sepm.isactive = 1
+		  AND (srah.Is_Returnable = @Is_Returnable or @Is_Returnable is null)
+		  AND (srah.Issue_Type = @Issue_Type or @Issue_Type='-1')
 
 		  select sepm.Email + ';' + sepm1.Email as InitiatorHODEmail
 		  from Gatepass_Master gpm 
@@ -59,6 +63,7 @@ AS
 		  LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm1 on sepm1.Employee_ID=  gpm.Approval1_By_ID
 		  where 1=1
 		  and gpm.Transaction_ID=  @GatePassID
-
+		  AND (gpm.Is_Returnable = @Is_Returnable or @Is_Returnable is null)
+		  AND (gpm.Issue_Type = @Issue_Type or @Issue_Type='-1')
 
    END --1

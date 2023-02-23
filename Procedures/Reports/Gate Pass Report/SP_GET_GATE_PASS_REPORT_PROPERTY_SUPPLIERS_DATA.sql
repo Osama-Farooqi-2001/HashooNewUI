@@ -88,5 +88,19 @@ BEGIN
 		AND GPM.Property_ID = @Branch_ID
 
 	END
+	IF @Required_Type = 'O'
+	BEGIN
+
+		SELECT DISTINCT
+		sgodm.Gatepass_Other_Detail_ID AS ID
+	,	sgodm.Gatepass_Other_Detail AS Name 
+		FROM SETUP_GATEPASS_OTHER_DETAIL_MASTER sgodm
+		INNER JOIN Gatepass_Master GPM ON GPM.Issue_To_ID = sgodm.Gatepass_Other_Detail_ID AND GPM.Issue_Type = 'O'
+		WHERE 1=1
+		AND sgodm.Is_Active = 1
+		AND GPM.Property_ID = @Branch_ID
+		ORDER BY Gatepass_Other_Detail
+
+	END
 	
 END

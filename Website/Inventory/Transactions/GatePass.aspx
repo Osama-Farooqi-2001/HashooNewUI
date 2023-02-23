@@ -95,7 +95,7 @@
                                         <asp:DropDownList ID="ddlRFTypeID" OnSelectedIndexChanged="ddlRFTypeID_SelectedIndexChanged" runat="server" AutoPostBack="True" Enabled="true">
                                             <asp:ListItem Text="Supplier" Value="S" Selected="True"></asp:ListItem>
                                             <asp:ListItem Text="Property" Value="B"></asp:ListItem>
-
+                                            <asp:ListItem Text="Other" Value="O"></asp:ListItem>
                                         </asp:DropDownList>
                                         <asp:RequiredFieldValidator ID="rfvRFTypeID" runat="server" InitialValue="-1" ValidationGroup="Save" CssClass="error" ErrorMessage="Issue Type is required."
                                             ControlToValidate="ddlRFTypeID"></asp:RequiredFieldValidator>
@@ -163,6 +163,18 @@
                                 </ajaxToolkit:CalendarExtender>
                             </td>
 
+                        </tr>
+                        <tr>
+                            <td class="tdRight">Gate Pass Instructions 
+                            </td>
+
+                            <td class="tdLeft">
+                                <asp:UpdatePanel ID="UpdatePanel5" runat="server">
+                                    <ContentTemplate>
+                                       <asp:TextBox ID="txtGatePassInstructions" runat="server" Width="300px" TextMode="MultiLine" Rows="1" MaxLength="1000"></asp:TextBox> 
+                                    </ContentTemplate>
+                                </asp:UpdatePanel>
+                            </td>
                         </tr>
                         <tr>
                             <td class="tdRight">
@@ -338,7 +350,9 @@
 
                                         <asp:TemplateField HeaderText="Description">
                                             <ItemTemplate>
-                                                <asp:Label ID="lblDescription" runat="server" Text='<%#Eval("Description")%>'></asp:Label>
+                                                <%--<asp:Label ID="lblDescription" runat="server" Text='<%#Eval("Description")%>'></asp:Label>--%>
+                                                <asp:TextBox ID="txtItemDescriptionEdit" runat="server" Text='<%#Eval("Description")%>'
+                                                    TextMode="MultiLine" Rows="2" Height="10px" ></asp:TextBox>
                                             </ItemTemplate>
                                             <FooterTemplate>
                                                 <asp:Label ID="lblDescription" runat="server"></asp:Label>

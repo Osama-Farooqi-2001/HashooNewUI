@@ -33,6 +33,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 		@Created_ID						BIGINT,
 		@ActualReturnDate               DATETIME = NULL,
 		@ExpectedReturndate             DATETIME = NULL,
+		@Gatepass_Instructions			nvarchar(1000),
 		@Gatepass_Source_Detail			GATEPASS_SOURCE_DETAIL	READONLY,
 		@Gatepass_Item_Detail			GATE_PASS_DETAIL		READONLY
 	)
@@ -79,7 +80,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 						[Created_By_ID],
 						[Created_Date],
 						Actual_Return_Date,
-						Expected_Return_Date
+						Expected_Return_Date,
+						Gatepass_Instructions
 					)
 				  VALUES
 						 (
@@ -96,7 +98,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 							@Created_ID,
 							GETDATE(),
 							@ActualReturnDate,
-							@ExpectedReturndate
+							@ExpectedReturndate,
+							@Gatepass_Instructions
 						 )
 			      END
 
