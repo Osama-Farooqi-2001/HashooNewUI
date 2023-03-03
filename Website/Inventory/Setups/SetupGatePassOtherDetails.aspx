@@ -31,7 +31,7 @@
 
                     <tr>
 
-                        <td class="tdRight">Property
+                        <td class="tdRight">Property <span class="error">*</span>
                         </td>
                         <td class="tdLeft">
                             <asp:DropDownList ID="ddlProperty" runat="server" Enabled="false" >
@@ -40,7 +40,7 @@
                         
                     </tr>
                     <tr>
-                        <td class="tdRight">Other Details </td>
+                        <td class="tdRight">Other Details <span class="error">*</span></td>
                         <td class="tdLeft">
                             <asp:TextBox runat="server" ID="txtOtherDetails" MaxLength="50"/>
                         </td>

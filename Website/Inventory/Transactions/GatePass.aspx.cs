@@ -1535,7 +1535,11 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                     gvItemDetail.DataBind();
                     Session[txtTransactionID.Text.Trim() + "SourceDetailTable"] = CreateSourceTable();
                     this.fillGVSource((DataTable)Session[txtTransactionID.Text.Trim() + "SourceDetailTable"]);
-                    btnAddItem.Visible = true;
+                        btnAddItem.Visible = true;
+                    if (ddlRFTypeID.SelectedValue == "O")
+                    {
+                        gvSourceDetail.FooterRow.Visible = false;
+                    }
                     HttpContext.Current.Session["IssueIDs"] = rstSourceDetail.ResultSet.Tables[0];
                 }
             }

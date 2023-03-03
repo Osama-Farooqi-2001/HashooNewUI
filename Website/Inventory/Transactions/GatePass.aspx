@@ -355,7 +355,9 @@
                                                     TextMode="MultiLine" Rows="2" Height="10px" ></asp:TextBox>
                                             </ItemTemplate>
                                             <FooterTemplate>
-                                                <asp:Label ID="lblDescription" runat="server"></asp:Label>
+                                                <%--<asp:Label ID="lblDescription" runat="server"></asp:Label>--%>
+                                                 <asp:TextBox ID="txtItemDescriptionEdit" runat="server" Text='<%#Eval("Description")%>'
+                                                    TextMode="MultiLine" Rows="2" Height="10px" ></asp:TextBox>
                                             </FooterTemplate>
                                         </asp:TemplateField>
 
@@ -742,7 +744,6 @@
         }--%>
 
         function SelectedItem(source, eventArgs) {
-            debugger;
             var evalue = eventArgs.get_value();
             var hdnitemcode = document.getElementById('<% = hdnitemCode.ClientID %>');
             hdnitemcode.value = evalue;
