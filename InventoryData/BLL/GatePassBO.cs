@@ -99,9 +99,13 @@ namespace InventoryData.BLL
             return GPDO.GetTransactionIDWebMethod(OriginType, User_ID);
         }
 
-        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate,string Gatepass_Instructions)
+        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate,string Gatepass_Instructions,string ApprovarList)
         {
-            return GPDO.InsertMasterRecord(Property_ID, GatePassDate, Department_ID, IsReturnable, requiredForID, requiredType, makeID, Reason_ID, Company_ID, SourceDetail, ItemDetail, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, ExpectedReturndate, ActualReturnDate, Gatepass_Instructions);
+            return GPDO.InsertMasterRecord(Property_ID, GatePassDate, Department_ID, IsReturnable, requiredForID, requiredType, makeID, Reason_ID, Company_ID, SourceDetail, ItemDetail, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, ExpectedReturndate, ActualReturnDate, Gatepass_Instructions,ApprovarList);
+        }
+        public Result UpdateGPMasterRecord(long Gatepass_ID, bool IsReturnable, long requiredForID, string requiredType, long modifiedByID, long Reason_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList)
+        {
+            return GPDO.UpdateGPMasterRecord(Gatepass_ID, IsReturnable, requiredForID, requiredType, modifiedByID, Reason_ID, SourceDetail, ItemDetail, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, ExpectedReturndate, ActualReturnDate, Gatepass_Instructions, ApprovarList);
         }
 
         public Result GetItemAllData(string Property_ID)
@@ -115,9 +119,9 @@ namespace InventoryData.BLL
         }
 
 
-        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID, bool Is_Returnable , string Issue_Type )
+        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID, bool Is_Returnable, string Issue_Type, string userId="")
         {
-            return GPDO.GetApprovalSequence(Form_ID, Branch_ID, Approval_Sequence, GatePassID, Is_Returnable, Issue_Type);
+            return GPDO.GetApprovalSequence(Form_ID, Branch_ID, Approval_Sequence, GatePassID, Is_Returnable, Issue_Type,userId);
         }
 
         public Result GetSupervisor(string Emp_ID)
@@ -191,6 +195,16 @@ namespace InventoryData.BLL
         public Result GetGatePassReportDataExcel(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable)
         {
             return GPDO.GetGatePassReportDataExcel(Form_ID, Property_ID, GatePassID, Department_ID, Issue_Type, Issue_To, Item_ID, From_Date, To_Date, ShowArticles, Closed, Reason_ID, Status, Returnable);
+        }
+
+        public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason = "")
+        {
+            return GPDO.GetGPReasonMasterData(Property_ID, Issue_Type, Gatepass_Reason);
+        }
+
+        public Result GetUserData(string userId)
+        {
+            return GPDO.GetUserData(userId);
         }
 
         #endregion

@@ -425,11 +425,22 @@ public partial class Dashboard : System.Web.UI.Page
                 var arr = this.txtSearchGlobally.Text.Split('|');
                 var prefix = arr[0].Substring(3, 2);
                 Result rst = DBBO.Get_Searched_Transaction(arr[0].Trim(), prefix, this.User.Identity.Name);
-                if (prefix == "PR" || prefix == "CR")
+                if (prefix == "GP")
                 {
                     if (rst.ResultSet.Tables[0] != null && rst.ResultSet.Tables[0].Rows.Count > 0)
                     {
-                        Response.Redirect("Procurement/Transaction/AdministrativeMaterialRequest.aspx?OperationMode=Edit&AMRTransactionID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString());
+                        Response.Redirect("Inventory/Transactions/GatePass.aspx?OperationMode=Edit&SentTo=" + this.User.Identity.Name + "&GPID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString());
+                    }
+                    else
+                    {
+                        Alert.Show("Kindly type a valid PR in search box");
+                    }
+                }
+                else if (prefix == "PR" || prefix == "CR")
+                {
+                    if (rst.ResultSet.Tables[0] != null && rst.ResultSet.Tables[0].Rows.Count > 0)
+                    {
+                        Response.Redirect("Procurement/Transaction/AdministrativeMaterialRequest.aspx?OperationMode=Edit&AMRTransactionID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString() + "&SenTTo=" + rst.ResultSet.Tables[1].Rows[0][0].ToString());
                     }
                     else
                     {
@@ -440,7 +451,7 @@ public partial class Dashboard : System.Web.UI.Page
                 {
                     if (rst.ResultSet.Tables[0] != null && rst.ResultSet.Tables[0].Rows.Count > 0)
                     {
-                        Response.Redirect("Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Edit&POTransactionID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString());
+                        Response.Redirect("Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Edit&POTransactionID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString() + "&SenTTo=" + rst.ResultSet.Tables[1].Rows[0][0].ToString());
                     }
                     else
                     {

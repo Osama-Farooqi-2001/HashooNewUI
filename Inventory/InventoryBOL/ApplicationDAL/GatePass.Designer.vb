@@ -26,37 +26,37 @@ Partial Public Class GatePass
     Inherits Global.System.Data.DataSet
     
     Private tableSP_GET_GATEPASS_MASTER_REPORT As SP_GET_GATEPASS_MASTER_REPORTDataTable
-
+    
     Private tableSP_GET_GATEPASS_LIST_DETAIL As SP_GET_GATEPASS_LIST_DETAILDataTable
-
+    
     Private tableSP_GET_GATEPASS_SOURCE_DETAIL As SP_GET_GATEPASS_SOURCE_DETAILDataTable
-
+    
     Private _schemaSerializationMode As Global.System.Data.SchemaSerializationMode = Global.System.Data.SchemaSerializationMode.IncludeSchema
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Sub New()
-        MyBase.New()
-        Me.BeginInit()
-        Me.InitClass()
+        MyBase.New
+        Me.BeginInit
+        Me.InitClass
         Dim schemaChangedHandler As Global.System.ComponentModel.CollectionChangeEventHandler = AddressOf Me.SchemaChanged
         AddHandler MyBase.Tables.CollectionChanged, schemaChangedHandler
         AddHandler MyBase.Relations.CollectionChanged, schemaChangedHandler
-        Me.EndInit()
+        Me.EndInit
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Sub New(ByVal info As Global.System.Runtime.Serialization.SerializationInfo, ByVal context As Global.System.Runtime.Serialization.StreamingContext)
-        MyBase.New(info, context, False)
-        If (Me.IsBinarySerialized(info, context) = True) Then
-            Me.InitVars(False)
+        MyBase.New(info, context, false)
+        If (Me.IsBinarySerialized(info, context) = true) Then
+            Me.InitVars(false)
             Dim schemaChangedHandler1 As Global.System.ComponentModel.CollectionChangeEventHandler = AddressOf Me.SchemaChanged
             AddHandler Me.Tables.CollectionChanged, schemaChangedHandler1
             AddHandler Me.Relations.CollectionChanged, schemaChangedHandler1
             Return
         End If
-        Dim strSchema As String = CType(info.GetValue("XmlSchema", GetType(String)), String)
+        Dim strSchema As String = CType(info.GetValue("XmlSchema", GetType(String)),String)
         If (Me.DetermineSchemaSerializationMode(info, context) = Global.System.Data.SchemaSerializationMode.IncludeSchema) Then
             Dim ds As Global.System.Data.DataSet = New Global.System.Data.DataSet()
             ds.ReadXmlSchema(New Global.System.Xml.XmlTextReader(New Global.System.IO.StringReader(strSchema)))
@@ -75,8 +75,8 @@ Partial Public Class GatePass
             Me.Locale = ds.Locale
             Me.CaseSensitive = ds.CaseSensitive
             Me.EnforceConstraints = ds.EnforceConstraints
-            Me.Merge(ds, False, Global.System.Data.MissingSchemaAction.Add)
-            Me.InitVars()
+            Me.Merge(ds, false, Global.System.Data.MissingSchemaAction.Add)
+            Me.InitVars
         Else
             Me.ReadXmlSchema(New Global.System.Xml.XmlTextReader(New Global.System.IO.StringReader(strSchema)))
         End If
@@ -85,102 +85,102 @@ Partial Public Class GatePass
         AddHandler MyBase.Tables.CollectionChanged, schemaChangedHandler
         AddHandler Me.Relations.CollectionChanged, schemaChangedHandler
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_GET_GATEPASS_MASTER_REPORT() As SP_GET_GATEPASS_MASTER_REPORTDataTable
         Get
             Return Me.tableSP_GET_GATEPASS_MASTER_REPORT
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_GET_GATEPASS_LIST_DETAIL() As SP_GET_GATEPASS_LIST_DETAILDataTable
         Get
             Return Me.tableSP_GET_GATEPASS_LIST_DETAIL
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.Browsable(False), _
-     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.Browsable(false),  _
+     Global.System.ComponentModel.DesignerSerializationVisibility(Global.System.ComponentModel.DesignerSerializationVisibility.Content)>  _
     Public ReadOnly Property SP_GET_GATEPASS_SOURCE_DETAIL() As SP_GET_GATEPASS_SOURCE_DETAILDataTable
         Get
             Return Me.tableSP_GET_GATEPASS_SOURCE_DETAIL
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.BrowsableAttribute(True), _
-     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Visible)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.BrowsableAttribute(true),  _
+     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Visible)>  _
     Public Overrides Property SchemaSerializationMode() As Global.System.Data.SchemaSerializationMode
         Get
             Return Me._schemaSerializationMode
         End Get
-        Set(value As Global.System.Data.SchemaSerializationMode)
+        Set
             Me._schemaSerializationMode = value
         End Set
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)>  _
     Public Shadows ReadOnly Property Tables() As Global.System.Data.DataTableCollection
         Get
             Return MyBase.Tables
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
-     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"),  _
+     Global.System.ComponentModel.DesignerSerializationVisibilityAttribute(Global.System.ComponentModel.DesignerSerializationVisibility.Hidden)>  _
     Public Shadows ReadOnly Property Relations() As Global.System.Data.DataRelationCollection
         Get
             Return MyBase.Relations
         End Get
     End Property
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Sub InitializeDerivedDataSet()
-        Me.BeginInit()
-        Me.InitClass()
-        Me.EndInit()
+        Me.BeginInit
+        Me.InitClass
+        Me.EndInit
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Overrides Function Clone() As Global.System.Data.DataSet
-        Dim cln As GatePass = CType(MyBase.Clone, GatePass)
-        cln.InitVars()
+        Dim cln As GatePass = CType(MyBase.Clone,GatePass)
+        cln.InitVars
         cln.SchemaSerializationMode = Me.SchemaSerializationMode
         Return cln
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Function ShouldSerializeTables() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Function ShouldSerializeRelations() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Sub ReadXmlSerializable(ByVal reader As Global.System.Xml.XmlReader)
         If (Me.DetermineSchemaSerializationMode(reader) = Global.System.Data.SchemaSerializationMode.IncludeSchema) Then
-            Me.Reset()
+            Me.Reset
             Dim ds As Global.System.Data.DataSet = New Global.System.Data.DataSet()
             ds.ReadXml(reader)
             If (Not (ds.Tables("SP_GET_GATEPASS_MASTER_REPORT")) Is Nothing) Then
@@ -198,59 +198,59 @@ Partial Public Class GatePass
             Me.Locale = ds.Locale
             Me.CaseSensitive = ds.CaseSensitive
             Me.EnforceConstraints = ds.EnforceConstraints
-            Me.Merge(ds, False, Global.System.Data.MissingSchemaAction.Add)
-            Me.InitVars()
+            Me.Merge(ds, false, Global.System.Data.MissingSchemaAction.Add)
+            Me.InitVars
         Else
             Me.ReadXml(reader)
-            Me.InitVars()
+            Me.InitVars
         End If
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Protected Overrides Function GetSchemaSerializable() As Global.System.Xml.Schema.XmlSchema
         Dim stream As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
         Me.WriteXmlSchema(New Global.System.Xml.XmlTextWriter(stream, Nothing))
         stream.Position = 0
         Return Global.System.Xml.Schema.XmlSchema.Read(New Global.System.Xml.XmlTextReader(stream), Nothing)
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Friend Overloads Sub InitVars()
-        Me.InitVars(True)
+        Me.InitVars(true)
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Friend Overloads Sub InitVars(ByVal initTable As Boolean)
-        Me.tableSP_GET_GATEPASS_MASTER_REPORT = CType(MyBase.Tables("SP_GET_GATEPASS_MASTER_REPORT"), SP_GET_GATEPASS_MASTER_REPORTDataTable)
-        If (initTable = True) Then
+        Me.tableSP_GET_GATEPASS_MASTER_REPORT = CType(MyBase.Tables("SP_GET_GATEPASS_MASTER_REPORT"),SP_GET_GATEPASS_MASTER_REPORTDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_GET_GATEPASS_MASTER_REPORT) Is Nothing) Then
-                Me.tableSP_GET_GATEPASS_MASTER_REPORT.InitVars()
+                Me.tableSP_GET_GATEPASS_MASTER_REPORT.InitVars
             End If
         End If
-        Me.tableSP_GET_GATEPASS_LIST_DETAIL = CType(MyBase.Tables("SP_GET_GATEPASS_LIST_DETAIL"), SP_GET_GATEPASS_LIST_DETAILDataTable)
-        If (initTable = True) Then
+        Me.tableSP_GET_GATEPASS_LIST_DETAIL = CType(MyBase.Tables("SP_GET_GATEPASS_LIST_DETAIL"),SP_GET_GATEPASS_LIST_DETAILDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_GET_GATEPASS_LIST_DETAIL) Is Nothing) Then
-                Me.tableSP_GET_GATEPASS_LIST_DETAIL.InitVars()
+                Me.tableSP_GET_GATEPASS_LIST_DETAIL.InitVars
             End If
         End If
-        Me.tableSP_GET_GATEPASS_SOURCE_DETAIL = CType(MyBase.Tables("SP_GET_GATEPASS_SOURCE_DETAIL"), SP_GET_GATEPASS_SOURCE_DETAILDataTable)
-        If (initTable = True) Then
+        Me.tableSP_GET_GATEPASS_SOURCE_DETAIL = CType(MyBase.Tables("SP_GET_GATEPASS_SOURCE_DETAIL"),SP_GET_GATEPASS_SOURCE_DETAILDataTable)
+        If (initTable = true) Then
             If (Not (Me.tableSP_GET_GATEPASS_SOURCE_DETAIL) Is Nothing) Then
-                Me.tableSP_GET_GATEPASS_SOURCE_DETAIL.InitVars()
+                Me.tableSP_GET_GATEPASS_SOURCE_DETAIL.InitVars
             End If
         End If
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Sub InitClass()
         Me.DataSetName = "GatePass"
         Me.Prefix = ""
         Me.Namespace = "http://tempuri.org/GatePass.xsd"
-        Me.EnforceConstraints = True
+        Me.EnforceConstraints = true
         Me.SchemaSerializationMode = Global.System.Data.SchemaSerializationMode.IncludeSchema
         Me.tableSP_GET_GATEPASS_MASTER_REPORT = New SP_GET_GATEPASS_MASTER_REPORTDataTable()
         MyBase.Tables.Add(Me.tableSP_GET_GATEPASS_MASTER_REPORT)
@@ -259,35 +259,35 @@ Partial Public Class GatePass
         Me.tableSP_GET_GATEPASS_SOURCE_DETAIL = New SP_GET_GATEPASS_SOURCE_DETAILDataTable()
         MyBase.Tables.Add(Me.tableSP_GET_GATEPASS_SOURCE_DETAIL)
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_GET_GATEPASS_MASTER_REPORT() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_GET_GATEPASS_LIST_DETAIL() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Function ShouldSerializeSP_GET_GATEPASS_SOURCE_DETAIL() As Boolean
-        Return False
+        Return false
     End Function
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Private Sub SchemaChanged(ByVal sender As Object, ByVal e As Global.System.ComponentModel.CollectionChangeEventArgs)
         If (e.Action = Global.System.ComponentModel.CollectionChangeAction.Remove) Then
-            Me.InitVars()
+            Me.InitVars
         End If
     End Sub
-
-    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Shared Function GetTypedDataSetSchema(ByVal xs As Global.System.Xml.Schema.XmlSchemaSet) As Global.System.Xml.Schema.XmlSchemaComplexType
         Dim ds As GatePass = New GatePass()
         Dim type As Global.System.Xml.Schema.XmlSchemaComplexType = New Global.System.Xml.Schema.XmlSchemaComplexType()
@@ -300,98 +300,100 @@ Partial Public Class GatePass
         If xs.Contains(dsSchema.TargetNamespace) Then
             Dim s1 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
             Dim s2 As Global.System.IO.MemoryStream = New Global.System.IO.MemoryStream()
-            Try
+            Try 
                 Dim schema As Global.System.Xml.Schema.XmlSchema = Nothing
                 dsSchema.Write(s1)
                 Dim schemas As Global.System.Collections.IEnumerator = xs.Schemas(dsSchema.TargetNamespace).GetEnumerator
                 Do While schemas.MoveNext
-                    schema = CType(schemas.Current, Global.System.Xml.Schema.XmlSchema)
+                    schema = CType(schemas.Current,Global.System.Xml.Schema.XmlSchema)
                     s2.SetLength(0)
                     schema.Write(s2)
                     If (s1.Length = s2.Length) Then
                         s1.Position = 0
                         s2.Position = 0
-
-                        Do While ((s1.Position <> s1.Length) _
+                        
+                        Do While ((s1.Position <> s1.Length)  _
                                     AndAlso (s1.ReadByte = s2.ReadByte))
-
-
+                            
+                            
                         Loop
                         If (s1.Position = s1.Length) Then
                             Return type
                         End If
                     End If
-
+                    
                 Loop
             Finally
                 If (Not (s1) Is Nothing) Then
-                    s1.Close()
+                    s1.Close
                 End If
                 If (Not (s2) Is Nothing) Then
-                    s2.Close()
+                    s2.Close
                 End If
             End Try
         End If
         xs.Add(dsSchema)
         Return type
     End Function
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_GET_GATEPASS_MASTER_REPORTRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_GET_GATEPASS_MASTER_REPORTRowChangeEvent)
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_GET_GATEPASS_LIST_DETAILRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_GET_GATEPASS_LIST_DETAILRowChangeEvent)
-
-    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+    
+    <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")>  _
     Public Delegate Sub SP_GET_GATEPASS_SOURCE_DETAILRowChangeEventHandler(ByVal sender As Object, ByVal e As SP_GET_GATEPASS_SOURCE_DETAILRowChangeEvent)
-
+    
     '''<summary>
     '''Represents the strongly named DataTable class.
     '''</summary>
-    <Global.System.Serializable(), _
-     Global.System.Xml.Serialization.XmlSchemaProviderAttribute("GetTypedTableSchema")> _
+    <Global.System.Serializable(),  _
+     Global.System.Xml.Serialization.XmlSchemaProviderAttribute("GetTypedTableSchema")>  _
     Partial Public Class SP_GET_GATEPASS_MASTER_REPORTDataTable
         Inherits Global.System.Data.TypedTableBase(Of SP_GET_GATEPASS_MASTER_REPORTRow)
-
+        
         Private columnTransaction_ID As Global.System.Data.DataColumn
-
+        
         Private columnGatepass_Date As Global.System.Data.DataColumn
-
+        
         Private columnDepartmentName As Global.System.Data.DataColumn
-
+        
         Private columnProperty As Global.System.Data.DataColumn
-
+        
         Private columnGatepass_Reason As Global.System.Data.DataColumn
-
+        
         Private columnIs_Returnable As Global.System.Data.DataColumn
-
+        
         Private columnIssueTO As Global.System.Data.DataColumn
-
+        
         Private columnIs_Active As Global.System.Data.DataColumn
-
+        
         Private columnApprovedOne As Global.System.Data.DataColumn
-
+        
         Private columnApproval1_Date As Global.System.Data.DataColumn
-
+        
         Private columnApprovedTwo As Global.System.Data.DataColumn
-
+        
         Private columnApproval2_Date As Global.System.Data.DataColumn
-
+        
         Private columnApprovedThree As Global.System.Data.DataColumn
-
+        
         Private columnApproval3_Date As Global.System.Data.DataColumn
-
+        
         Private columnApprovedFour As Global.System.Data.DataColumn
-
+        
         Private columnApproval4_Date As Global.System.Data.DataColumn
-
+        
         Private columnApprovedFive As Global.System.Data.DataColumn
-
+        
         Private columnApproval5_Date As Global.System.Data.DataColumn
-
+        
         Private columnApprovedSix As Global.System.Data.DataColumn
-
+        
         Private columnApproval6_Date As Global.System.Data.DataColumn
+        
+        Private columnIssueType As Global.System.Data.DataColumn
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
@@ -589,6 +591,14 @@ Partial Public Class GatePass
         End Property
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property IssueTypeColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnIssueType
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
          Global.System.ComponentModel.Browsable(False)> _
         Public ReadOnly Property Count() As Integer
@@ -645,9 +655,10 @@ Partial Public Class GatePass
                     ByVal ApprovedFive As String, _
                     ByVal Approval5_Date As Date, _
                     ByVal ApprovedSix As String, _
-                    ByVal Approval6_Date As Date) As SP_GET_GATEPASS_MASTER_REPORTRow
+                    ByVal Approval6_Date As Date, _
+                    ByVal IssueType As String) As SP_GET_GATEPASS_MASTER_REPORTRow
             Dim rowSP_GET_GATEPASS_MASTER_REPORTRow As SP_GET_GATEPASS_MASTER_REPORTRow = CType(Me.NewRow, SP_GET_GATEPASS_MASTER_REPORTRow)
-            Dim columnValuesArray() As Object = New Object() {Transaction_ID, Gatepass_Date, DepartmentName, _Property, Gatepass_Reason, Is_Returnable, IssueTO, Is_Active, ApprovedOne, Approval1_Date, ApprovedTwo, Approval2_Date, ApprovedThree, Approval3_Date, ApprovedFour, Approval4_Date, ApprovedFive, Approval5_Date, ApprovedSix, Approval6_Date}
+            Dim columnValuesArray() As Object = New Object() {Transaction_ID, Gatepass_Date, DepartmentName, _Property, Gatepass_Reason, Is_Returnable, IssueTO, Is_Active, ApprovedOne, Approval1_Date, ApprovedTwo, Approval2_Date, ApprovedThree, Approval3_Date, ApprovedFour, Approval4_Date, ApprovedFive, Approval5_Date, ApprovedSix, Approval6_Date, IssueType}
             rowSP_GET_GATEPASS_MASTER_REPORTRow.ItemArray = columnValuesArray
             Me.Rows.Add(rowSP_GET_GATEPASS_MASTER_REPORTRow)
             Return rowSP_GET_GATEPASS_MASTER_REPORTRow
@@ -690,6 +701,7 @@ Partial Public Class GatePass
             Me.columnApproval5_Date = MyBase.Columns("Approval5_Date")
             Me.columnApprovedSix = MyBase.Columns("ApprovedSix")
             Me.columnApproval6_Date = MyBase.Columns("Approval6_Date")
+            Me.columnIssueType = MyBase.Columns("IssueType")
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -738,12 +750,15 @@ Partial Public Class GatePass
             MyBase.Columns.Add(Me.columnApprovedSix)
             Me.columnApproval6_Date = New Global.System.Data.DataColumn("Approval6_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
             MyBase.Columns.Add(Me.columnApproval6_Date)
+            Me.columnIssueType = New Global.System.Data.DataColumn("IssueType", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnIssueType)
             Me.columnTransaction_ID.AllowDBNull = False
             Me.columnTransaction_ID.MaxLength = 20
             Me.columnDepartmentName.AllowDBNull = False
             Me.columnDepartmentName.MaxLength = 50
             Me.columnProperty.AllowDBNull = False
             Me.columnProperty.MaxLength = 150
+            Me.columnGatepass_Reason.AllowDBNull = False
             Me.columnGatepass_Reason.MaxLength = 50
             Me.columnIs_Returnable.ReadOnly = True
             Me.columnIs_Returnable.MaxLength = 3
@@ -757,6 +772,8 @@ Partial Public Class GatePass
             Me.columnApprovedFour.MaxLength = 225
             Me.columnApprovedFive.MaxLength = 225
             Me.columnApprovedSix.MaxLength = 225
+            Me.columnIssueType.ReadOnly = True
+            Me.columnIssueType.MaxLength = 8
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -1517,12 +1534,7 @@ Partial Public Class GatePass
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Property Gatepass_Reason() As String
             Get
-                Try
-                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Gatepass_ReasonColumn), String)
-                Catch e As Global.System.InvalidCastException
-                    Throw New Global.System.Data.StrongTypingException("The value for column 'Gatepass_Reason' in table 'SP_GET_GATEPASS_MASTER_REPORT' i" & _
-                            "s DBNull.", e)
-                End Try
+                Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Gatepass_ReasonColumn), String)
             End Get
             Set(value As String)
                 Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Gatepass_ReasonColumn) = value
@@ -1771,6 +1783,22 @@ Partial Public Class GatePass
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property IssueType() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.IssueTypeColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'IssueType' in table 'SP_GET_GATEPASS_MASTER_REPORT' is DBNu" & _
+                            "ll.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.IssueTypeColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Function IsGatepass_DateNull() As Boolean
             Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Gatepass_DateColumn)
         End Function
@@ -1779,18 +1807,6 @@ Partial Public Class GatePass
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Sub SetGatepass_DateNull()
             Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Gatepass_DateColumn) = Global.System.Convert.DBNull
-        End Sub
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Function IsGatepass_ReasonNull() As Boolean
-            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Gatepass_ReasonColumn)
-        End Function
-
-        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
-         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
-        Public Sub SetGatepass_ReasonNull()
-            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Gatepass_ReasonColumn) = Global.System.Convert.DBNull
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -1971,6 +1987,18 @@ Partial Public Class GatePass
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Sub SetApproval6_DateNull()
             Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval6_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsIssueTypeNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.IssueTypeColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetIssueTypeNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.IssueTypeColumn) = Global.System.Convert.DBNull
         End Sub
     End Class
 
@@ -2430,6 +2458,7 @@ Namespace GatePassTableAdapters
             tableMapping.ColumnMappings.Add("Approval5_Date", "Approval5_Date")
             tableMapping.ColumnMappings.Add("ApprovedSix", "ApprovedSix")
             tableMapping.ColumnMappings.Add("Approval6_Date", "Approval6_Date")
+            tableMapping.ColumnMappings.Add("IssueType", "IssueType")
             Me._adapter.TableMappings.Add(tableMapping)
         End Sub
 

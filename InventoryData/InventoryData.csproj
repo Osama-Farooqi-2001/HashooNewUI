@@ -55,6 +55,7 @@
     <Compile Include="BLL\ItemArticleBO.cs" />
     <Compile Include="BLL\POReceivingBalanceBO.cs" />
     <Compile Include="BLL\InventoryAgingReportBO.cs" />
+    <Compile Include="BLL\SetupGPReasonMasterBO.cs" />
     <Compile Include="BLL\SetupInventoryItemReorderLevelBO.cs" />
     <Compile Include="BLL\SetupGPOtherDetailBO.cs" />
     <Compile Include="BLL\SetupStoreBO.cs" />
@@ -75,6 +76,7 @@
     <Compile Include="DAL\ItemArticleDO.cs" />
     <Compile Include="DAL\POReceivingBalanceDO.cs" />
     <Compile Include="DAL\InventoryAgingReportDO.cs" />
+    <Compile Include="DAL\SetupGPReasonMasterDO.cs" />
     <Compile Include="DAL\SetupInventoryItemReorderLevelDO.cs" />
     <Compile Include="DAL\SetupGPOtherDetailDO.cs" />
     <Compile Include="DAL\SetupStoreDO.cs" />

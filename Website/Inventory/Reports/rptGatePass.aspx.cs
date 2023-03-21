@@ -78,7 +78,16 @@ public partial class GatePass_GatePassReport : System.Web.UI.Page
                 rst.ResultSet.Tables[0].TableName = "SP_GET_GATEPASS_MASTER_REPORT";
                 rst.ResultSet.Tables[1].TableName = "SP_GET_GATEPASS_LIST_DETAIL";
                 rst.ResultSet.Tables[2].TableName = "SP_GET_GATEPASS_SOURCE_DETAIL";
-                
+
+                if (rst.ResultSet.Tables[2].Rows.Count == 0 || string.IsNullOrEmpty(rst.ResultSet.Tables[2].Rows[0][0].ToString()))
+                {
+                    rptDocument.ReportDefinition.Sections["Section3"].SectionFormat.EnableSuppress = true;
+                }
+                if (rst.ResultSet.Tables[1].Rows.Count==0 || string.IsNullOrEmpty(rst.ResultSet.Tables[1].Rows[0][0].ToString()))
+                {
+                    rptDocument.ReportDefinition.Sections["DetailSection1"].SectionFormat.EnableSuppress = true;
+                }
+
                 //rst = RecipeID.GetDetail(RecID);
                 //rst1.ResultSet.Tables[0].TableName = "";
                 Procurement.ProcurementBOL.dsPOReport.BuyeLogoDataTable dt = new Procurement.ProcurementBOL.dsPOReport.BuyeLogoDataTable();

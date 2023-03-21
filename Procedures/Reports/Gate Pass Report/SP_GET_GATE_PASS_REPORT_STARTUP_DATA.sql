@@ -86,9 +86,11 @@ BEGIN
 	SELECT 
 	Gatepass_Reason_ID AS ID
 ,	Gatepass_Reason AS Name
+,	Issue_Type
 	FROM Setup_Gatepass_Reason_Master
 	WHERE 1=1
 	AND Is_Active = 1
+	AND Property_ID=@Branch_ID
 	ORDER BY Gatepass_Reason
 
 	SELECT DISTINCT

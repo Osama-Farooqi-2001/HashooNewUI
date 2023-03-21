@@ -36,7 +36,8 @@ select @Property_ID = Property_ID from Gatepass_Master where Gatepass_ID=  @Gate
  ,      sbm.Branch_Name as Property
  ,      sgrm.Gatepass_Reason
  ,      CASE WHEN gm.Is_Returnable = 1 THEN 'Yes' ELSE 'No' END  as Is_Returnable
- ,      CASE WHEN gm.Issue_Type= 'O' THEN  sgodm.Gatepass_Other_Detail WHEN gm.Issue_Type= 'S' THEN  sbmm.Branch_Name ELSE  ssm.Supplier_Name END as IssueTO
+ ,		CASE WHEN gm.Issue_Type = 'O' THEN 'Other' WHEN gm.Issue_Type = 'B' THEN 'Property' ELSE 'Supplier' END AS IssueType
+ ,      CASE WHEN gm.Issue_Type= 'O' THEN  sgodm.Gatepass_Other_Detail WHEN gm.Issue_Type= 'B' THEN  sbmm.Branch_Name ELSE  ssm.Supplier_Name END as IssueTO
  ,      CASE WHEN gm.Is_Active = 1 THEN 'Yes' Else 'No' end as  Is_Active
  ,      f.User_ID as ApprovedOne
  ,      gm.Approval1_Date

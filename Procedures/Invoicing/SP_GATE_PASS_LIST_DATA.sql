@@ -46,6 +46,7 @@ AS
 
 DECLARE @EmployeeID INT
 ,		@SQL varchar(max)
+,		@SQLSAEmp varchar(max)
 ,		@SQLWHERE varchar(max)
 
 
@@ -63,6 +64,16 @@ IF @From_Date IS NULL OR @From_Date = ''
 	WHERE 1=1
 	AND User_ID = @UserID
 
+
+	IF @Status='1'
+	BEGIN
+		SET @SQLSAEmp = ' AND Sent_To=''' + CAST(@EmployeeID AS VARCHAR(MAX)) + ''' '
+	END
+	ELSE
+	BEGIN
+		SET @SQLSAEmp = ' '
+	END
+
 Set @SQL = 'WITH data AS (
 	SELECT DISTINCT 
 		GM.Gatepass_ID
@@ -72,10 +83,10 @@ Set @SQL = 'WITH data AS (
 	,	GM.Gatepass_Date
 	,	CASE WHEN GM.Is_Active = 1 THEN ''Active'' ELSE ''Cancelled'' END AS Is_Active
 	,	CASE WHEN ISNULL(GM.Is_Closed,0) = 0 THEN ''No'' ELSE ''Yes'' END AS Is_Closed
-	,	(SELECT First_Name + CASE WHEN Middle_Name = '''' THEN '' '' WHEN Middle_Name IS NULL THEN '' '' END + Last_Name as EMP_NAME FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] WHERE Employee_ID = GM.Created_By_ID) AS Created_By_ID
+	,	(SELECT CONCAT_WS('' '',First_Name,Middle_Name,Last_Name) as EMP_NAME FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] WHERE Employee_ID = GM.Created_By_ID) AS Created_By_ID
 	,	GM.Created_Date
 	,	SEPM.User_ID AS ''Sent_To''
-	,	(SEPM.First_Name + CASE WHEN SEPM.Middle_Name = '''' THEN '' '' WHEN SEPM.Middle_Name IS NULL THEN '' ''  else SEPM.Middle_Name+'' '' END + SEPM.Last_Name ) AS Sent_To_Name
+	,	(CONCAT_WS('' '',SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name)) AS Sent_To_Name
 	,	Sent_By=(Select First_Name + '' '' +Last_Name as EMP_NAME 
 				FROM [SETUP_EMPLOYEE_PERSONAL_MASTER]
 				WHERE [USER_ID] = SA.[User_ID])
@@ -105,7 +116,7 @@ SET @SQLWHERE = 'FROM Gatepass_Master GM
 										AND ActivityType_ID <> 18
 										AND ActivityType_ID = (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE Transaction_ID =GM.Gatepass_ID AND Form_ID = 322	AND ActivityType_ID <> 18 ORDER BY System_Activity_ID DESC)
 										And System_Activity_ID > isnull((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =GM.Gatepass_ID  AND Form_ID = 322	AND ActivityType_ID <> 18 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =GM.Gatepass_ID  AND Form_ID = 322	AND ActivityType_ID <> 18 ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0)
-										AND Sent_To=''' + CAST(@EmployeeID AS VARCHAR(MAX)) + '''
+										'+@SQLSAEmp+'
 										ORDER BY System_Activity_ID DESC
 									) '
 

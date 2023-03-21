@@ -116,6 +116,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 				    @IdentityID
 				   ,Issue_Name
 				   FROM @Gatepass_Source_Detail
+				   where Issue_ID is not null
 			  END
 				  
               BEGIN

@@ -179,7 +179,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions)
+        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -204,12 +204,65 @@ namespace InventoryData.DAL
                 rst = objDataBase.ExecuteScalar("SP_GATE_PASS_MASTER_INSERT", objCommand, false);
                 if (Convert.ToBoolean(rst.IsSuccessful))
                 {
-                    Result rst1;
-                    rst1 = InsertRecord(userID, rst.Identity.ToString(), FormID, Activity_Type_ID, sentTo, sentComments, requiredType, RoutingReason);
-                    if (!Convert.ToBoolean(rst1.IsSuccessful))
+                    if (!string.IsNullOrEmpty(ApprovarList))
                     {
-                        return rst;
+                        var listApp = ApprovarList.Split(',').ToList();
+                        if (listApp.Count > 0)
+                        {
+                            Result rst1;
+                            foreach (var item in listApp)
+                            {
+                                rst1 = InsertRecord(userID.ToString(), rst.Identity.ToString(), FormID, Activity_Type_ID, Convert.ToInt32(item), sentComments, requiredType, RoutingReason);
+                            }
+                            return rst;
+                        }
                     }
+                    else
+                    {
+                        Result rst1;
+                        rst1 = InsertRecord(userID.ToString(), rst.Identity.ToString(), FormID, Activity_Type_ID, sentTo, sentComments, requiredType, RoutingReason);
+                        if (!Convert.ToBoolean(rst1.IsSuccessful))
+                        {
+                            return rst;
+                        }
+                    }
+                    return rst;
+                }
+                else
+                {
+                    return rst;
+                }
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+
+        }
+        public Result UpdateGPMasterRecord(long Gatepass_ID, bool IsReturnable, long requiredForID, string requiredType, long modifiedID, long Reason_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Gatepass_ID", SqlDbType.BigInt).Value = Gatepass_ID;
+                objCommand.Parameters.Add("@Is_Returnable", SqlDbType.Bit).Value = IsReturnable;
+                objCommand.Parameters.Add("@Issue_Type", SqlDbType.VarChar).Value = requiredType;
+                objCommand.Parameters.Add("@Issue_To_ID", SqlDbType.VarChar).Value = requiredForID;
+                objCommand.Parameters.Add("@Reason_ID", SqlDbType.BigInt).Value = Reason_ID;
+                objCommand.Parameters.Add("@Modified_BY_ID", SqlDbType.BigInt).Value = modifiedID;
+
+                objCommand.Parameters.Add("@ActualReturnDate", SqlDbType.DateTime).Value = ActualReturnDate;
+                objCommand.Parameters.Add("@ExpectedReturndate", SqlDbType.DateTime).Value = ExpectedReturndate;
+                objCommand.Parameters.Add("@Gatepass_Instructions", SqlDbType.NVarChar).Value = Gatepass_Instructions;
+
+                objCommand.Parameters.Add("@Gatepass_Source_Detail", SqlDbType.Structured).Value = SourceDetail;
+                objCommand.Parameters.Add("@Gatepass_Item_Detail", SqlDbType.Structured).Value = ItemDetail;
+                rst = objDataBase.ExecuteScalar("SP_GATE_PASS_MASTER_UPDATE", objCommand, false);
+                if (Convert.ToBoolean(rst.IsSuccessful))
+                {
                     return rst;
                 }
                 else
@@ -339,7 +392,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID,bool Is_Returnable , string Issue_Type)
+        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID,bool Is_Returnable , string Issue_Type,string userId="")
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -351,6 +404,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@GatePassID", SqlDbType.VarChar).Value = GatePassID;
                 objCommand.Parameters.Add("@Is_Returnable", SqlDbType.Bit).Value = Is_Returnable;
                 objCommand.Parameters.Add("@Issue_Type", SqlDbType.Char).Value = Issue_Type;
+                objCommand.Parameters.Add("@EmployeeID", SqlDbType.NVarChar).Value = userId;
                 rst = objDataBase.FillDataSet("SP_GET_F_CODE_FOR_GATEPASS_APPROVAL", objCommand);
                 return rst;
             }
@@ -725,6 +779,43 @@ namespace InventoryData.DAL
 
         }
 
+        public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason="")
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
+                objCommand.Parameters.Add("@Issue_Type", SqlDbType.NVarChar).Value = Issue_Type;
+                objCommand.Parameters.Add("@Gatepass_Reason", SqlDbType.NVarChar).Value = Gatepass_Reason;
+                rst = objDataBase.FillDataSet("SP_GET_GP_REASON_MASTER_DATA", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetUserData(string userId)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@User_ID", SqlDbType.NVarChar).Value = userId;
+                rst = objDataBase.FillDataSet("SP_Get_EmployeeID_By_UserID", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
         #endregion
     }
 }

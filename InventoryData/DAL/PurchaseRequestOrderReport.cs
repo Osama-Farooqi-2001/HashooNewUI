@@ -239,7 +239,7 @@ namespace InventoryData.DAL
         }
 
 
-        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup,int cerType
+        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup, string POPreparedFor, int SelectedEmployeeBranchId, int cerType
             , string RfqNo, string RfqDate, string DeliveryTerm, string DeliveryDate, string RfqType, string CompetitiveBidding, string PaymentTerms)
         {
             Result rst = new Result();
@@ -276,7 +276,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@RfqType", SqlDbType.NVarChar).Value = RfqType;
                 objCommand.Parameters.Add("@CompetitiveBidding", SqlDbType.NVarChar).Value = CompetitiveBidding;
                 objCommand.Parameters.Add("@PaymentTerms", SqlDbType.NVarChar).Value = PaymentTerms;
-
+                objCommand.Parameters.Add("@POPreparedFor", SqlDbType.NVarChar).Value = POPreparedFor;
+                objCommand.Parameters.Add("@SelectedEmployeeBranchId", SqlDbType.Int).Value = SelectedEmployeeBranchId;
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -288,7 +289,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup, int cerType = 0
+        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup, string POPreparedFor, int SelectedEmployeeBranchId, int cerType = 0
             , string RfqNo = "", string RfqDate = "", string DeliveryTerm = "", string DeliveryDate = "", string RfqType = "", string CompetitiveBidding = "", string PaymentTerms = "")
         {
             Result rst = new Result();
@@ -324,6 +325,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@RfqType", SqlDbType.NVarChar).Value = RfqType;
                 objCommand.Parameters.Add("@CompetitiveBidding", SqlDbType.NVarChar).Value = CompetitiveBidding;
                 objCommand.Parameters.Add("@PaymentTerms", SqlDbType.NVarChar).Value = PaymentTerms;
+                objCommand.Parameters.Add("@POPreparedFor", SqlDbType.NVarChar).Value = POPreparedFor;
+                objCommand.Parameters.Add("@SelectedEmployeeBranchId", SqlDbType.Int).Value = SelectedEmployeeBranchId;
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }

@@ -70,7 +70,8 @@
                     </td>
                     <td class="tdLeft">
                         <asp:DropDownList ID="ddlRequiredType" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlRequiredType_SelectedIndexChanged">
-                            <asp:ListItem Text="Supplier" Value="S" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
                             <asp:ListItem Text="Property" Value="B"></asp:ListItem>
                             <asp:ListItem Text="Other" Value="O"></asp:ListItem>
                         </asp:DropDownList>

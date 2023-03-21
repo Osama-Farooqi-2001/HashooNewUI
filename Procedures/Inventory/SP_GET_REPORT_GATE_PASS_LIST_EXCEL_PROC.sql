@@ -11,7 +11,7 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_GATE_PASS_LIST_EXCEL]
 ,		@Form_ID			INT
 ,		@Transaction_ID		NVARCHAR(25)
 ,		@Department_ID		INT
-,		@Issue_Type			VARCHAR(1)
+,		@Issue_Type			VARCHAR(2)
 ,		@Issue_To			NVARCHAR(15)
 ,		@Item				NVARCHAR(25)
 ,		@From_Date			DATETIME = NULL
@@ -104,7 +104,7 @@ BEGIN
 													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM							ON		SDM.Department_ID		= GPM.Department_ID
 													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM				ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
-													LEFT JOIN Setup_Gatepass_Reason_Master GPRM							ON		PSAM.Reason_ID			= GPRM.Gatepass_Reason_ID 
+													LEFT JOIN Setup_Gatepass_Reason_Master GPRM							ON		GPM.Gatepass_Reason_ID			= GPRM.Gatepass_Reason_ID 
 													LEFT OUTER JOIN SETUP_GATEPASS_OTHER_DETAIL_MASTER  sgodm			ON		sgodm.Gatepass_Other_Detail_ID=GPM.Issue_To_ID AND GPM.Issue_Type = 'O'
 													
 													WHERE 1=1
@@ -213,7 +213,7 @@ BEGIN
 													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM							ON		SDM.Department_ID		= GPM.Department_ID
 													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM				ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
-													LEFT JOIN Setup_Gatepass_Reason_Master GPRM							ON		PSAM.Reason_ID			= GPRM.Gatepass_Reason_ID 
+													LEFT JOIN Setup_Gatepass_Reason_Master GPRM							ON		GPM.Gatepass_Reason_ID			= GPRM.Gatepass_Reason_ID 
 													LEFT OUTER JOIN SETUP_GATEPASS_OTHER_DETAIL_MASTER  sgodm			ON		sgodm.Gatepass_Other_Detail_ID=GPM.Issue_To_ID AND GPM.Issue_Type = 'O'
 													
 													WHERE 1=1

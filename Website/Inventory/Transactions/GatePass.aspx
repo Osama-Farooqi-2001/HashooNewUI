@@ -26,6 +26,9 @@
                                     <ContentTemplate>
                                         <asp:Label ID="lblerror" runat="server" ForeColor="red"></asp:Label>
                                         <asp:HiddenField ID="hdnCompanyId" runat="server" />
+                                        <asp:HiddenField ID="hdnIsEditable" runat="server" Value="0" />
+                                        <asp:HiddenField ID="hdnIsClosed" runat="server" Value="0" />
+                                        <asp:HiddenField ID="hdnCreatedById" runat="server" Value="0" />
                                         <asp:TextBox ID="txtTransaction_ID" runat="server" Visible="false"></asp:TextBox>
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
@@ -93,7 +96,8 @@
                                 <asp:UpdatePanel ID="Ajaxpanel7" runat="server">
                                     <ContentTemplate>
                                         <asp:DropDownList ID="ddlRFTypeID" OnSelectedIndexChanged="ddlRFTypeID_SelectedIndexChanged" runat="server" AutoPostBack="True" Enabled="true">
-                                            <asp:ListItem Text="Supplier" Value="S" Selected="True"></asp:ListItem>
+                                            <asp:ListItem Text="--Select--" Value="" Selected="True"></asp:ListItem>
+                                            <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
                                             <asp:ListItem Text="Property" Value="B"></asp:ListItem>
                                             <asp:ListItem Text="Other" Value="O"></asp:ListItem>
                                         </asp:DropDownList>
@@ -145,6 +149,7 @@
                                 <asp:UpdatePanel ID="UpdatePanel4" runat="server">
                                     <ContentTemplate>
                                         <asp:DropDownList ID="ddlReason" runat="server" Enabled="true">
+                                            <asp:ListItem Text="--Select--" Value="" Selected="True"></asp:ListItem>
                                         </asp:DropDownList>
                                         <asp:RequiredFieldValidator ID="rfvReasons" runat="server" CssClass="error" ValidationGroup="Save" ErrorMessage="Reason is required."
                                             ControlToValidate="ddlReason"></asp:RequiredFieldValidator>
@@ -152,7 +157,7 @@
                                 </asp:UpdatePanel>
                             </td>
                             <td class="tdRight">
-                                <asp:Label ID="lblExpectedReturndate" runat="server" Text="Expected Return Date" Visible="true"></asp:Label>
+                                <asp:Label ID="lblExpectedReturndate" runat="server" Visible="true"> Expected Return Date <span class="error">*</span></asp:Label>
                             </td>
 
                            <td class="tdLeft">
@@ -161,6 +166,9 @@
                                 <ajaxToolkit:CalendarExtender ID="cxExpectedReturndate" CssClass="MyCalendar" runat="server"
                                     TargetControlID="txtExpectedReturndate" Format="dd/MM/yyyy" PopupButtonID="imgExpectedReturndate">
                                 </ajaxToolkit:CalendarExtender>
+                               <asp:RequiredFieldValidator ID="rfvExpectedReturndate" runat="server" ControlToValidate="txtExpectedReturndate"
+                                    ErrorMessage="Expected date is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="Save">
+                                </asp:RequiredFieldValidator>
                             </td>
 
                         </tr>
@@ -175,10 +183,8 @@
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
                             </td>
-                        </tr>
-                        <tr>
                             <td class="tdRight">
-                                <asp:Label ID="lblActualreturndate" Visible="false" runat="server" Text="Actual Return Date"></asp:Label>
+                                <asp:Label ID="lblActualreturndate" Visible="false" runat="server"> Actual Return Date <span class="error">*</span></asp:Label>
                             </td>
 
                            <td class="tdLeft">
@@ -187,6 +193,9 @@
                                 <ajaxToolkit:CalendarExtender ID="cxActualReturnDate" CssClass="MyCalendar" runat="server"
                                     TargetControlID="txtActualReturnDate" Format="dd/MM/yyyy" PopupButtonID="imgActualReturnDate">
                                 </ajaxToolkit:CalendarExtender>
+                               <asp:RequiredFieldValidator ID="rfvActualReturnDate" runat="server" ControlToValidate="txtActualReturnDate"
+                                    ErrorMessage="Actual date is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="Save" Enabled="false">
+                                </asp:RequiredFieldValidator>
                             </td>
                         </tr>
                     </tbody>
@@ -298,15 +307,15 @@
                         <asp:UpdatePanel ID="udp1233" runat="server">
                             <ContentTemplate>
                                 <asp:GridView ID="gvItemDetail" runat="server" Width="100%" ShowFooter="true" AutoGenerateColumns="false"
-                                    OnRowCommand="gvItemDetail_RowCommand">
+                                    OnRowCommand="gvItemDetail_RowCommand"  OnRowDeleting="gvItemDetail_RowDeleting">
                                     <Columns>
                                         <asp:TemplateField>
                                             <FooterTemplate>
                                                 <asp:LinkButton ID="btnAddItem" Text="Add" runat="server" CommandName="Add" ValidationGroup="gvItemDetail"></asp:LinkButton>
                                             </FooterTemplate>
-                                            <%--                                            <ItemTemplate>
+                                                                                        <ItemTemplate>
                                                 <asp:LinkButton ID="btnDelItem" runat="server" CausesValidation="false" Text="Delete" CommandName="Delete"></asp:LinkButton>
-                                            </ItemTemplate>--%>
+                                            </ItemTemplate>
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="S.No.">
                                             <ItemTemplate>
@@ -361,7 +370,7 @@
                                             </FooterTemplate>
                                         </asp:TemplateField>
 
-                                        <asp:TemplateField HeaderText="Serial No.">
+                                        <asp:TemplateField HeaderText="Serial No." Visible="false">
                                             <ItemTemplate>
                                                 <asp:Label ID="lblSerialNo" runat="server" Text='<%#Eval("Serial_No")%>'></asp:Label>
                                             </ItemTemplate>

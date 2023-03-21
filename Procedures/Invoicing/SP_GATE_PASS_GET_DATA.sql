@@ -68,6 +68,7 @@ BEGIN
 		  WHEN Issue_Type = 'O'
 		  THEN (Select Gatepass_Other_Detail from SETUP_GATEPASS_OTHER_DETAIL_MASTER where Gatepass_Other_Detail_ID=Issue_To_ID) 
 		  END AS Required_For,
+		  Issue_To_ID,
 		  Created_By_ID,
 		 -- (
 			--SELECT (First_Name + ' ' + ISNULL(NULLIF (Middle_Name, '') + ' ', '') + '' + Last_Name) 
@@ -143,32 +144,34 @@ BEGIN
 						  ),
 						  Actual_Return_Date,
 						  Expected_Return_Date,
-						  Gatepass_Instructions
+						  Gatepass_Instructions,
+						  isnull(Is_Closed,0)Is_Closed,
+						  Closed_By_ID,
+						  Closed_Date
     FROM Gatepass_Master GM
 	WHERE Gatepass_ID = @Gatepass_ID
-
+	--note please do not shuffle the sequence and let it same as user defined table type
 	SELECT
-	GSD.Gatepass_ID
-,	IM.Transaction_ID AS Issue_Name
+	IM.Issue_ID as Issue_ID,
+	IM.Transaction_ID AS Issue_Name
 ,	CASE WHEN IM.Issue_Type = 'B'
 	THEN (SELECT Branch_Name FROM SETUP_BRANCH_MASTER WHERE IM.Branch_ID = Branch_ID)
 	WHEN IM.Issue_Type = 'S' 
 	THEN SSM.Supplier_Name 	
 	END AS Required_For
-	,im.Transaction_ID as Issue_ID
 	FROM
 	Gatepass_Source_Detail GSD
 	LEFT JOIN ISSUE_MASTER IM ON GSD.Issue_ID = IM.Transaction_ID
 	LEFT OUTER JOIN [setup_supplier_master] ssm ON ssm.[supplier_ID] = IM.Issue_ID
 	WHERE 1=1
 	AND Gatepass_ID = @Gatepass_ID
-
+	--note please do not shuffle the sequence and let it same as user defined table type
 	SELECT
 		  ROW_NUMBER() OVER(ORDER BY ISIM.Item_ID) AS SNO,
 		  ISIM.Item_ID,
 		  Name AS Item_Name,
-		  CAST(GPID.Quantity AS INT) AS Quantity,
 		  GPID.Serial_No,
+		  CAST(GPID.Quantity AS INT) AS Quantity,
 		  GPID.Description,
 		  ISIM.Measurement_Type 
 	FROM Gatepass_Item_Detail GPID
@@ -188,5 +191,10 @@ BEGIN
 		AND [Form_ID] = 322
 		 And ActivityType_ID <> 18
 	ORDER By Send_Date
+
+	select top 1 Approval_Sequence lastApproval,(Approval_Sequence-1) secondLastApproval 
+	from Gatepass_Workflow_Setup gws inner join Gatepass_Master gm on 
+	gm.Property_ID=gws.Property_ID and gws.Is_Active=1 and gws.Is_Returnable=gm.Is_Returnable and gws.Issue_Type=gm.Issue_Type
+	And gws.Form_ID = 322 AND gws.Is_Last_Approval=1 And gm.Gatepass_ID = @Gatepass_ID
 
 END

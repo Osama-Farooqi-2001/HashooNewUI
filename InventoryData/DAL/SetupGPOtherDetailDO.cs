@@ -9,11 +9,11 @@ using System.Text;
 
 namespace InventoryData.DAL
 {
-    public class SetupGPOtherDetailDO
+    public class SetupGPReasonMasterDO
     {
         #region Declaration
         private SqlDataAccessLayer objDataBase;
-        public SetupGPOtherDetailDO(string connectionString)
+        public SetupGPReasonMasterDO(string connectionString)
         {
             objDataBase = new SqlDataAccessLayer(connectionString);
         }
@@ -25,15 +25,16 @@ namespace InventoryData.DAL
             return objDataBase.Connection;
         }
 
-        public Result GetGPOtherDetailData(int Property_ID, string Gatepass_Other_Detail)
+        public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
-                objCommand.Parameters.Add("@Gatepass_Other_Detail", SqlDbType.NVarChar).Value = Gatepass_Other_Detail;
-                rst = objDataBase.FillDataSet("SP_GET_GP_OTHER_DETAIL_DATA", objCommand);
+                objCommand.Parameters.Add("@Issue_Type", SqlDbType.NVarChar).Value = Issue_Type;
+                objCommand.Parameters.Add("@Gatepass_Reason", SqlDbType.NVarChar).Value = Gatepass_Reason;
+                rst = objDataBase.FillDataSet("SP_GET_GP_REASON_MASTER_DATA", objCommand);
                 return rst;
             }
             catch (SqlException ex)
@@ -56,7 +57,7 @@ namespace InventoryData.DAL
                     param = param_loopVariable;
                     objCommand.Parameters.Add(param);
                 }
-                rst = objDataBase.ExecuteScalar("SP_GP_OTHER_DETAIL_INSERT", objCommand, false);
+                rst = objDataBase.ExecuteScalar("SP_GP_REASON_MASTER_INSERT", objCommand, false);
                 return rst;
 
             }
@@ -85,7 +86,7 @@ namespace InventoryData.DAL
                     param = param_loopVariable;
                     objCommand.Parameters.Add(param);
                 }
-                rst = objDataBase.ExecuteScalar("SP_GP_OTHER_DETAIL_UPDATE", objCommand, false);
+                rst = objDataBase.ExecuteScalar("SP_GP_REASON_MASTER_UPDATE", objCommand, false);
                 return rst;
 
             }

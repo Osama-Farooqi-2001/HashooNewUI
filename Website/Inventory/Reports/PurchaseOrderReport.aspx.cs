@@ -108,11 +108,22 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         {
             ChkShowArticles.Checked = true;
             ddlLastApproved.SelectedValue = "1";
+            lblPOPreparedFor.Visible = true;
+            ddlPOPreparedFor.Visible = true;
+
+            ddlPOPreparedFor.DataSource = rst.ResultSet.Tables[16];
+            ddlPOPreparedFor.DataValueField = "BranchIdPreparedFor";
+            ddlPOPreparedFor.DataTextField = "BranchNamePreparedFor";
+            ddlPOPreparedFor.DataBind();
+            ddlPOPreparedFor.Items.Insert(0, new ListItem("All", "-1"));
         }
         else
         {
             ChkShowArticles.Checked = false;
             ddlLastApproved.SelectedValue = "-1";
+            lblPOPreparedFor.Visible = false;
+            ddlPOPreparedFor.Visible = false;
+            ddlPOPreparedFor.Items.Insert(0, new ListItem("All", "-1"));
         }
 
         // HA code for dropsowns added for terms (31-Aug-22)
@@ -279,7 +290,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             {
                 cerType = Convert.ToInt32(ddlCERType.SelectedValue);
             }
-            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
+            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, ddlPOPreparedFor.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeBranchID), cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -309,6 +320,15 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
                 setPages();
 
                 Session["GVTransaction"] = rst.ResultSet.Tables[0];
+
+                if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) == 1)
+                {
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "PO Prepared For").Visible = true;
+                }
+                else
+                {
+                    this.gvReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "PO Prepared For").Visible = false;
+                }
 
                 if (this.ChkShowArticles.Checked)
                 {
@@ -615,12 +635,17 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         {
             cerType = Convert.ToInt32(ddlCERType.SelectedValue);
         }
-        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
+        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, ddlPOPreparedFor.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeBranchID), cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
         if ((bool)rst.IsSuccessful)
         {
             if ((rst.ResultSet.Tables[0].Rows.Count > 0))
             {
                 this.LblError.Text = string.Empty;
+
+                if (Convert.ToInt32(AppUtility.GetEmployeeBranchID) != 1)
+                {
+                    rst.ResultSet.Tables[0].Columns.Remove("PO Prepared For");
+                }
                 GridViewExportUtil.Export(rst.ResultSet.Tables[0], "PurchaseOrderReport.xls");
             }
 
