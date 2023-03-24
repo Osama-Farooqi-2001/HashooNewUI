@@ -1008,7 +1008,12 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                     DataTable dts;
                     int index = 0;
-                    Session[(this.txtTransactionID.Text + "TempItemDetail")] = CreateMRRItemDetailTable();
+                    DataTable dtSession = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
+                    if (dtSession == null || dtSession.Rows.Count == 0)
+                    {
+                        Session[(this.txtTransactionID.Text + "TempItemDetail")] = CreateMRRItemDetailTable();
+                    }
+
                     foreach (GridViewRow gvr in gvItemDetail.Rows)
                     {
                         Label lblSNo = ((Label)(gvItemDetail.FooterRow.FindControl("lblSNo")));
@@ -1093,7 +1098,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             }
                             else
                             {
-                                lblerror.Text = "Quantity must be less then or equal to issue quantity.";
+                                lblerror.Text = "Quantity must be non-zero and less then or equal to issue quantity.";
                                 return;
                             }
                         }
@@ -1146,32 +1151,24 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         approvars = string.Join(",", ApprovarList);
                     }
                     //if (dt.Rows.Count != 0) // IN is not mandatory
-                    if (true)
+                    rst = objMRR.InsertMasterRecord(Convert.ToInt32(lblPropertyID.Text), Convert.ToDateTime(_MRDate[0]), Convert.ToInt32(lblDepartmentID.Text), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), Convert.ToInt32(hdnCompanyId.Value == "" ? 0 : Convert.ToInt32(hdnCompanyId.Value)), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstSupervisor.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars);
+                    if (Convert.ToBoolean(rst.IsSuccessful))
                     {
-                        rst = objMRR.InsertMasterRecord(Convert.ToInt32(lblPropertyID.Text), Convert.ToDateTime(_MRDate[0]), Convert.ToInt32(lblDepartmentID.Text), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), Convert.ToInt32(hdnCompanyId.Value == "" ? 0 : Convert.ToInt32(hdnCompanyId.Value)), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstSupervisor.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars);
-                        if (Convert.ToBoolean(rst.IsSuccessful))
+                        approvars = (string.IsNullOrEmpty(approvars)) ?
+                                rstSupervisor.ResultSet.Tables[0].Rows[0]["Employee_Name"].ToString()
+                                : string.Join(",", rstSupervisor.ResultSet.Tables[0].AsEnumerable().Select(r => r["Employee_Name"].ToString()));
+                        Result rst2 = objMRR.GetIRTransactionID(Convert.ToInt32(rst.Identity), "GP");
+                        RemoveSession();
+
+                        // sent to multiple approvars
+                        var approvarsList = rstSupervisor.ResultSet.Tables[0].AsEnumerable().Select(r => r["Email"].ToString().Trim());
+                        foreach (var email in approvarsList)
                         {
-                            approvars = (string.IsNullOrEmpty(approvars)) ?
-                                    rstSupervisor.ResultSet.Tables[0].Rows[0]["Employee_Name"].ToString()
-                                    : string.Join(",", rstSupervisor.ResultSet.Tables[0].AsEnumerable().Select(r => r["Employee_Name"].ToString()));
-                            Result rst2 = objMRR.GetIRTransactionID(Convert.ToInt32(rst.Identity), "GP");
-                            RemoveSession();
-
-                            // sent to multiple approvars
-                            var approvarsList = rstSupervisor.ResultSet.Tables[0].AsEnumerable().Select(r => r["Email"].ToString().Trim());
-                            foreach (var email in approvarsList)
-                            {
-                                sendMail(rst2.ResultSet.Tables[0].Rows[0]["Transaction_ID"].ToString().Trim(), email, ApprovalActionTxt);
-                            }
-
-                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (rst2.ResultSet.Tables[0].Rows[0][0].ToString() + (" has been saved successfully and sent to " + (approvars + (" " + (Routing + ".\'); window.location.href=\'../../default4.aspx\'")))))), true);
+                            sendMail(rst2.ResultSet.Tables[0].Rows[0]["Transaction_ID"].ToString().Trim(), email, ApprovalActionTxt);
                         }
-                    }
-                    else
-                    {
-                        lblerror.Text = "Please click add items.";
-                    }
 
+                        ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (rst2.ResultSet.Tables[0].Rows[0][0].ToString() + (" has been saved successfully and sent to " + (approvars + (" " + (Routing + ".\'); window.location.href=\'../../default4.aspx\'")))))), true);
+                    }
                 }
 
                 if ((ViewState["RecFound"].ToString() == "1"))
