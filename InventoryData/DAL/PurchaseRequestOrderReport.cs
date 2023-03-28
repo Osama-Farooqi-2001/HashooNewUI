@@ -159,7 +159,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPRReport(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, int startRecord, string OverGroup, string ItemGroup,int CerType=0)
+        public Result GetPRReport(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, int startRecord, string OverGroup, string ItemGroup, int CerType = 0)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -199,7 +199,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPRReportExcel(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, string OverGroup, string ItemGroup, int cerType=0)
+        public Result GetPRReportExcel(string PreparedBy, string FromDate, string ToDate, string Department_ID, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string Category, string PendingAction, string IsClosed, string Status_ID, string PRID, string POGenerated, int ShowItems, string OverGroup, string ItemGroup, int cerType = 0)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -239,7 +239,7 @@ namespace InventoryData.DAL
         }
 
 
-        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup,int cerType
+        public Result GetPOReport(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, int startReceord, string OverGroup, string MajorGroup, string ItemGroup, string POPreparedFor, int SelectedEmployeeBranchId, int cerType
             , string RfqNo, string RfqDate, string DeliveryTerm, string DeliveryDate, string RfqType, string CompetitiveBidding, string PaymentTerms)
         {
             Result rst = new Result();
@@ -276,7 +276,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@RfqType", SqlDbType.NVarChar).Value = RfqType;
                 objCommand.Parameters.Add("@CompetitiveBidding", SqlDbType.NVarChar).Value = CompetitiveBidding;
                 objCommand.Parameters.Add("@PaymentTerms", SqlDbType.NVarChar).Value = PaymentTerms;
-
+                objCommand.Parameters.Add("@POPreparedFor", SqlDbType.NVarChar).Value = POPreparedFor;
+                objCommand.Parameters.Add("@SelectedEmployeeBranchId", SqlDbType.Int).Value = SelectedEmployeeBranchId;
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -288,7 +289,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup, int cerType = 0
+        public Result GetPOReportExcel(string PreparedBy, string FromDate, string ToDate, string Property_ID, string Budgeted, string Catalogue, string ExpenditureType, string PRType, string LastApproved, string Item, string SentTo, string PendingAction, string Supplier, string IsClosed, string POID, string Status, int ShowItems, string OverGroup, string MajorGroup, string ItemGroup, string POPreparedFor, int SelectedEmployeeBranchId, int cerType = 0
             , string RfqNo = "", string RfqDate = "", string DeliveryTerm = "", string DeliveryDate = "", string RfqType = "", string CompetitiveBidding = "", string PaymentTerms = "")
         {
             Result rst = new Result();
@@ -324,6 +325,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@RfqType", SqlDbType.NVarChar).Value = RfqType;
                 objCommand.Parameters.Add("@CompetitiveBidding", SqlDbType.NVarChar).Value = CompetitiveBidding;
                 objCommand.Parameters.Add("@PaymentTerms", SqlDbType.NVarChar).Value = PaymentTerms;
+                objCommand.Parameters.Add("@POPreparedFor", SqlDbType.NVarChar).Value = POPreparedFor;
+                objCommand.Parameters.Add("@SelectedEmployeeBranchId", SqlDbType.Int).Value = SelectedEmployeeBranchId;
                 rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT", objCommand);
                 return rst;
             }
@@ -733,7 +736,7 @@ namespace InventoryData.DAL
             SqlCommand objCommand = new SqlCommand();
             try
             {
-                objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = Form_ID;                
+                objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = Form_ID;
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
                 objCommand.Parameters.Add("@Closed", SqlDbType.Int).Value = Closed;
                 objCommand.Parameters.Add("@FromCostCentre_ID", SqlDbType.Int).Value = FromCostCentre_ID;
@@ -798,10 +801,10 @@ namespace InventoryData.DAL
             SqlCommand objCommand = new SqlCommand();
             try
             {
-              
+
                 objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(FromDate) ? "" : FromDate);
                 objCommand.Parameters.Add("@To_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(ToDate) ? "" : ToDate);
- 
+
                 objCommand.Parameters.AddWithValue("@CategoryID", categoryid);
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
                 rst = objDataBase.FillDataSet("SP_PRICE_COMPARISON_DATA_REPORT_EXCEL", objCommand);
@@ -820,7 +823,7 @@ namespace InventoryData.DAL
             SqlCommand objCommand = new SqlCommand();
             try
             {
-              
+
                 objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(FromDate) ? "" : FromDate);
                 objCommand.Parameters.Add("@To_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(ToDate) ? "" : ToDate);
                 objCommand.Parameters.AddWithValue("@startRowIndex", Rowindex);
@@ -845,9 +848,9 @@ namespace InventoryData.DAL
             SqlCommand objCommand = new SqlCommand();
             try
             {
-              
+
                 objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(FromDate) ? "" : FromDate);
-               
+
                 objCommand.Parameters.AddWithValue("@CategoryID", categoryid);
                 objCommand.Parameters.AddWithValue("@Property_ID", Property_ID);
                 rst = objDataBase.FillDataSet("SP_SLOW_MOVING_DATA_REPORT_EXCEL", objCommand);
@@ -866,7 +869,7 @@ namespace InventoryData.DAL
             SqlCommand objCommand = new SqlCommand();
             try
             {
-              
+
                 objCommand.Parameters.Add("@From_Date", SqlDbType.VarChar).Value = (string.IsNullOrEmpty(FromDate) ? "" : FromDate);
                 objCommand.Parameters.AddWithValue("@startRowIndex", Rowindex);
                 objCommand.Parameters.AddWithValue("@CategoryID", categoryid);
@@ -1005,7 +1008,7 @@ namespace InventoryData.DAL
 
         #endregion
 
-        public Result GetCerType(int ArmType=8)
+        public Result GetCerType(int ArmType = 8)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();

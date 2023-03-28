@@ -83,12 +83,13 @@ namespace FxIntegration
                         LogToFile("Attempting to post fx finance.........");
                         using (var client = new HttpClient())
                         {
-
+                           
                             var request = new IdxRequest();
 
-                            request.PRODUCTID = 40979;
-                            request.FXPROPERTYCODE = 7758;
-                            request.USERID = "demouser7758@idsnext.com";
+                            request.PRODUCTID = property.FXProductId;
+                            request.FXPROPERTYCODE = property.FXPropertyCode;
+                            request.USERID = property.IsPostedBy;                           
+                            //request.USERID = "demouser7758@idsnext.com";                           
                             request.MESSAGE = data;
 
                             var httpContent = new StringContent(
@@ -96,6 +97,7 @@ namespace FxIntegration
                                 , Encoding.UTF8, "application/json");
 
                             string URL = System.Configuration.ConfigurationManager.AppSettings["FxURL"];
+
                             var httpResponse = await client.PostAsync(URL,
                                 httpContent
                                 );
@@ -110,8 +112,7 @@ namespace FxIntegration
                                     // update recipt and issue
 
                                     foreach (var a in data)
-                                    {
-
+                                    {                       
                                         conn.Execute("update RECEIPT_MASTER set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
                                         conn.Execute("update Issue_Master set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
                                         LogToFile("Successfully updated record in the RECEIPT_MASTER and Issue_Master. Posted_Date = " + a.DOCUMENTDATE + ", Transaction_ID = " + a.DocumentNumber);
@@ -176,9 +177,8 @@ namespace FxIntegration
                     conn = null;
                 }
             }
-
-
         }
+
         public async Task ProcessFailureRequest(Company company)
         {
             LogToFile("Start : ProcessFailureRequest for " + company.ToString() + " at " + DateTime.Now.ToLongDateString());
@@ -211,7 +211,6 @@ namespace FxIntegration
                     LogToFile("Attempting to post fx finance.........");
                     using (var client = new HttpClient())
                     {
-
 
                         var httpContent = new StringContent(
                              log.RequestBody
@@ -306,9 +305,6 @@ namespace FxIntegration
 
             var list = con.QueryAsync<SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA>("SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA", sqlParams, commandTimeout: 300, commandType: CommandType.StoredProcedure).GetAwaiter().GetResult();
             return list.ToList();
-
-
-
         }
         private void LogToFile(string message)
         {

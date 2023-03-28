@@ -47,9 +47,9 @@ AS
 			IF @p_Property_ID = 1
 			BEGIN
 
-			SELECT 
+			SELECT DISTINCT
 			sepm.Employee_ID 
-	,		sepm.First_Name + CASE WHEN Middle_Name = '' OR Middle_Name IS NULL THEN ' ' ELSE +' '+ Middle_Name +' ' END + Last_Name + ' (' + ftm.Designation + ') ' as Employee_Name
+	,		CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) + ' (' + ftm.Designation + ') ' as Employee_Name
 	,		srah.Is_Last_Approval
 	,		ftm.Designation
 	,		sepm.Email
@@ -73,9 +73,9 @@ AS
 
 			BEGIN
 
-			SELECT 
+			SELECT DISTINCT
 			sepm.Employee_ID 
-	,		sepm.First_Name + CASE WHEN Middle_Name = '' OR Middle_Name IS NULL THEN ' ' ELSE +' '+ Middle_Name +' ' END + Last_Name + ' (' + ftm.Designation + ') ' as Employee_Name
+	,		CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) + ' (' + ftm.Designation + ') ' as Employee_Name
 	,		srah.Is_Last_Approval
 	,		ftm.Designation
 	,		sepm.Email		  

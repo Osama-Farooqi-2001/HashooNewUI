@@ -322,87 +322,19 @@
                     </td>
                 </tr>
                 <tr>
+                    <td class="tdRight">
+                        <asp:Label ID="lblPOPreparedFor" runat="server" Visible="false" Text="PO Prepared For"></asp:Label>
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlPOPreparedFor" Visible="false" runat="server">
+                        </asp:DropDownList>
+                    </td>
+                </tr>
+                <tr>
                     <td class="tdRight"></td>
                     <td class="tdLeft">
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" /></td>
                 </tr>
-                <%--<tr>
-                    <td colspan="8">
-                        <ajaxToolkit:CollapsiblePanelExtender ID="cpeSignatories" runat="server" CollapseControlID="pnlCollapsible_signatories"
-                            ExpandControlID="pnlCollapsible_signatories" TargetControlID="pnlSignatories"
-                            ImageControlID="imgSignatories" Enabled="true" ExpandDirection="Vertical" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
-                            Collapsed="true" CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png">
-                        </ajaxToolkit:CollapsiblePanelExtender>
-                        <asp:Panel ID="pnlCollapsible_signatories" runat="server" CssClass="collapsible-header">
-                            <p class="p" style="cursor: pointer;">
-                                <asp:Image ID="imgSignatories" runat="server" ImageAlign="AbsMiddle" />
-                                Term Search
-                            </p>
-                        </asp:Panel>
-                        <asp:Panel ID="pnlSignatories" runat="server" CssClass="pnlSignatoriesClass">
-                            <table class="tbl-content-cms">
-                                <tr>
-                                    <td class="tdRight">RFQ No
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:TextBox ID="txtImportRefNo" runat="server"></asp:TextBox>
-                                    </td>
-
-                                    <td class="tdRight">RFQ Date
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:TextBox ID="txtRFQDate" runat="server" SkinID="small-textbox" />
-                                        <asp:Image ID="imgRFQDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
-                                        <asp:CalendarExtender ID="txtRFQDate_CalendarExtender1" Format="dd/MM/yyyy"
-                                            runat="server" Enabled="True" TargetControlID="txtRFQDate" PopupButtonID="imgRFQDate">
-                                        </asp:CalendarExtender>
-                                    </td>
-
-                                    <td class="tdRight">Delivery Term
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:DropDownList ID="ddlDeliveryTerms" runat="server">
-                                        </asp:DropDownList>
-                                    </td>
-                                    <td class="tdRight">Delivery Date
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:TextBox ID="txtDeliveryDate" runat="server" SkinID="small-textbox" />
-                                        <asp:Image ID="imgtxtDeliveryDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
-                                        <asp:CalendarExtender ID="txtDeliveryDate_CalendarExtender" Format="dd/MM/yyyy"
-                                            runat="server" Enabled="True" TargetControlID="txtDeliveryDate" PopupButtonID="imgtxtDeliveryDate">
-                                        </asp:CalendarExtender>
-                                    </td>
-
-                                </tr>
-                                <tr>
-                                    <td class="tdRight">RFQ Type
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:DropDownList ID="ddlRFQType" runat="server">
-                                        </asp:DropDownList>
-                                    </td>
-
-                                    <td class="tdRight">Competitive Bidding
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:DropDownList ID="ddlCompetitiveBidding" runat="server">
-                                        </asp:DropDownList>
-                                    </td>
-
-                                    <td class="tdRight">Payment terms
-                                    </td>
-                                    <td class="tdLeft">
-                                        <asp:DropDownList ID="ddlPaymentTerms" runat="server">
-                                        </asp:DropDownList>
-                                    </td>
-                                    <td class="tdRight"></td>
-                                    <td class="tdLeft"></td>
-                                </tr>
-                            </table>
-                        </asp:Panel>
-                    </td>
-                </tr>--%>
             </table>
             <table cellpadding="0" cellspacing="0" width="100%" border="0">
                 <tr>
@@ -538,7 +470,7 @@
             <div class="clear">
             </div>
             <div class="gridscroll">
-                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="100%" EmptyDataText="No Data Found!"
+                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="140%" EmptyDataText="No Data Found!"
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
 
@@ -551,6 +483,7 @@
                         </asp:TemplateField>
                         <asp:BoundField DataField="PR_Transaction_ID" HeaderText="PR ID" ItemStyle-Wrap="true"></asp:BoundField>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
+                        <asp:BoundField DataField="POPreparedFor" HeaderText="PO Prepared For"></asp:BoundField>
                         <asp:BoundField DataField="Expenditure_Type_Name" HeaderText="Exp Type"></asp:BoundField>
                         <asp:BoundField DataField="AMR_Type_Name" HeaderText="PO Type"></asp:BoundField>
                         <asp:BoundField DataField="Cer_Type_Name" HeaderText="CER Type"></asp:BoundField>

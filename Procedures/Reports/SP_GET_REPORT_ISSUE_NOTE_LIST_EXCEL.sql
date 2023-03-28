@@ -29,6 +29,9 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_ISSUE_NOTE_LIST_EXCEL]
 ,		@MajorGroupCategory	NVARCHAR(5)
 ,		@IDsPost			NVARCHAR(5)
 ,		@Checked			INT
+
+WITH RECOMPILE
+
 AS 
 BEGIN
 
@@ -55,8 +58,6 @@ BEGIN
 								,	STRING_AGG(RM.Transaction_ID,' | ') AS StoreReturnIDs
 									FROM RECEIPT_DETAIL RD
 									LEFT JOIN RECEIPT_MASTER (NOLOCK) RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
-									INNER JOIN INVENTORY_setup_item_master (NOLOCK) inv ON inv.Item_ID = RD.Item_ID
-									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE (NOLOCK) SETT ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 									WHERE 1=1
 									AND (RM.DocumentTR_ID = 'Store Return')									
 									AND (RM.Origin_Type = 'D')
@@ -64,9 +65,7 @@ BEGIN
 									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
 									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')
 									AND (RM.Warehouse_ID = @Store OR @Store = '-1')
-									AND (CAST(ISNULL(RM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')
-									AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
-									AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')									
+									AND (CONVERT(NVARCHAR, ISNULL(RM.Is_Active, 0)) = @Status OR @Status = '-1')						
 									AND (CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))									
 									AND (RD.Item_ID IN (SELECT ITEM_ID FROM INVENTORY_setup_item_master WHERE CATEGORY_ID = @Category_ID) OR @Category_ID = -1)
 									AND (RD.Item_ID = @Item OR @Item = '-1')
@@ -98,7 +97,7 @@ BEGIN
 											 ,      INV.Name AS [Item / Article Name]
 											 ,		ISNULL(S.StoreReturnQty,0.00) AS [Store Return Qty]
 											 ,		SUM(ID.Quantity) AS [Issued Qty]											 
-											 ,		CAST((SUM(ID.Quantity) - ISNULL(S.StoreReturnQty,0.00)) AS DECIMAL(18,2)) AS [Total Issued Qty]											 
+											 ,		CONVERT(DECIMAL(18,2), (SUM(ID.Quantity) - ISNULL(S.StoreReturnQty,0.00))) AS [Total Issued Qty]											 
 											 ,		INV.Measurement_Type AS UoM
 											 ,		FORMAT(ID.UnitPrice, 'N2') AS [Unit Price]
 											 ,		ID.UnitPrice AS [UP]
@@ -140,12 +139,12 @@ BEGIN
 													LEFT JOIN RECEIPT_MASTER (NOLOCK) RM ON RM.Receipt_Master_ID = IM.Receipt_Master_ID													
 													LEFT JOIN SR S ON S.Item_ID = ID.Item_ID AND S.Issue_Note_Transaction_ID = IM.Transaction_ID
 													WHERE 1=1
-													AND (CAST(ISNULL(IM.posted_in_gl, 0) AS NVARCHAR) = @Post OR @Post = '-1')
-													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
-													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')													
+													AND (CONVERT(NVARCHAR, ISNULL(IM.posted_in_gl, 0)) = @Post OR @Post = '-1')
+													AND (CONVERT(NVARCHAR, ISNULL(IM.Is_IDs_Posted, 0)) = @IDsPost OR @IDsPost = '-1')
+													AND (CONVERT(NVARCHAR, ISNULL(IM.Is_Active, 0)) = @Status OR @Status = '-1')													
 													AND (IM.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
 													AND (IM.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
-													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(VARCHAR,@From_Date) AND CONVERT(VARCHAR,@To_Date))
+													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 													AND ((IM.Issue_ID = 
 																		CASE 
 													
@@ -160,11 +159,11 @@ BEGIN
 													AND (IM.Branch_ID = @Property_ID OR @Property_ID = '-1')
 													AND (IM.Warehouse_ID = @Store OR @Store = '-1')
 													AND (IM.External_Ref_No1 LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1')
-													AND (ID.Item_ID IN (SELECT ITEM_ID FROM INVENTORY_setup_item_master WHERE CATEGORY_ID IN (SELECT CATEGORY_ID FROM dbo.GET_ITEM_CATEGORY_ALL(CAST(@Category_ID AS BIGINT)))) OR @Category_ID = '-1')
+													AND (ID.Item_ID IN (SELECT ITEM_ID FROM INVENTORY_setup_item_master WHERE CATEGORY_ID IN (SELECT CATEGORY_ID FROM dbo.GET_ITEM_CATEGORY_ALL(CONVERT(BIGINT, @Category_ID)))) OR @Category_ID = '-1')
 													AND (INV.Item_ID = @Item OR @Item = '-1')
 													AND (ID.Serial_No = @Serial_No OR @Serial_No = '' OR @Serial_No IS NULL)
 													AND (MPM.Meal_Period_ID = @Meal_Period OR @Meal_Period = '-1')
-													AND (CAST(ISNULL(INV.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
+													AND (CONVERT(NVARCHAR, ISNULL(INV.Is_Store_Item, 0)) = @Stock OR @Stock = '-1')
 													AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')
 													AND (SCMM.Category_ID = @MajorGroupCategory OR @MajorGroupCategory = '-1')
 													
@@ -214,9 +213,27 @@ BEGIN
 
 									,	ISS_NOTE AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN so 
-														INNER JOIN ISSUE_MASTER d
-														ON so.Transaction_ID = d.Transaction_ID 
+														INNER JOIN ISSUE_MASTER d ON so.Transaction_ID = d.Transaction_ID 
 														AND Form_ID = 161 
+														AND (CONVERT(NVARCHAR, ISNULL(d.posted_in_gl, 0)) = @Post OR @Post = '-1')
+														AND (CONVERT(NVARCHAR, ISNULL(d.Is_IDs_Posted, 0)) = @IDsPost OR @IDsPost = '-1')
+														AND (CONVERT(NVARCHAR, ISNULL(d.Is_Active, 0)) = @Status OR @Status = '-1')													
+														AND (d.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
+														AND (d.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
+														AND (CONVERT(DATE, d.Issue_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+														AND ((d.Issue_ID = 
+																		CASE 
+													
+																		WHEN @Issue_Type = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
+																									 WHERE Department_ID = @Issue_To)
+																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
+																									WHERE Supplier_ID = @Issue_To)
+																		WHEN @Issue_Type = 'E' THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+																									WHERE Employee_ID = @Issue_To)END) OR @Issue_To = -1)
+
+														AND (d.Branch_ID = @Property_ID OR @Property_ID = '-1')
+														AND (d.Warehouse_ID = @Store OR @Store = '-1')
+														AND (d.External_Ref_No1 LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1')
 														GROUP BY d.Transaction_ID
 													)
  
@@ -259,7 +276,7 @@ BEGIN
 													INNER JOIN ISS_NOTE d ON dd.System_Activity_ID = d.System_Activity_ID
 													WHERE 1=1
 													AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
-													ORDER BY [Issue ID], [Item / Article Name]
+													ORDER BY [Issue ID], [Item / Article Name] OPTION (RECOMPILE);
 						END
 						ELSE
 						BEGIN
@@ -282,8 +299,8 @@ BEGIN
 									AND (RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
 									AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')
 									AND (RM.Warehouse_ID = @Store OR @Store = '-1')
-									AND (CAST(ISNULL(RM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')
-									AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
+									AND (CONVERT(NVARCHAR, ISNULL(RM.Is_Active, 0)) = @Status OR @Status = '-1')
+									AND (CONVERT(NVARCHAR, ISNULL(inv.Is_Store_Item, 0)) = @Stock OR @Stock = '-1')
 									AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')									
 									AND (CONVERT(DATE, RM.Receipt_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))									
 									AND (RD.Item_ID IN (SELECT ITEM_ID FROM INVENTORY_setup_item_master WHERE CATEGORY_ID = @Category_ID) OR @Category_ID = -1)
@@ -315,7 +332,7 @@ BEGIN
 											 ,		0 AS [Store Return Qty]
 											 ,		0 AS [Issued Qty]
 											 ,		0 AS [Total Issued Qty]
-											 ,		CAST(0 AS DECIMAL(18,2)) AS [Unit Price]
+											 ,		CONVERT(DECIMAL(18,2), 0) AS [Unit Price]
 											 ,		0 AS [Total Price]
 											 ,		'' AS UoM
 											 ,		'' AS Stock
@@ -350,11 +367,11 @@ BEGIN
 													LEFT JOIN receipt_Master (NOLOCK) rm ON rm.receipt_master_id = IM.receipt_master_id
 													LEFT JOIN SR S ON S.Issue_Note_Transaction_ID = IM.Transaction_ID AND ID.Item_ID = S.Item_ID
 													WHERE 1=1
-													AND (CAST(ISNULL(IM.posted_in_gl, 0) AS NVARCHAR) = @Post OR @Post = '-1')
-													AND (CAST(ISNULL(IM.Is_IDs_Posted, 0) AS NVARCHAR) = @IDsPost OR @IDsPost = '-1')
-													AND (CAST(ISNULL(IM.Is_Active, 0) AS NVARCHAR) = @Status OR @Status = '-1')		
+													AND (CONVERT(NVARCHAR, ISNULL(IM.posted_in_gl, 0)) = @Post OR @Post = '-1')
+													AND (CONVERT(NVARCHAR, ISNULL(IM.Is_IDs_Posted, 0)) = @IDsPost OR @IDsPost = '-1')
+													AND (CONVERT(NVARCHAR, ISNULL(IM.Is_Active, 0)) = @Status OR @Status = '-1')		
 													AND (IM.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
-													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(VARCHAR,@From_Date) AND CONVERT(VARCHAR,@To_Date))
+													AND (CONVERT(DATE, IM.Issue_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 													AND (IM.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
 													AND ((IM.Issue_ID = 
 																		CASE 
@@ -406,9 +423,27 @@ BEGIN
 													
 									,	ISS_NOTE AS (	SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
 														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN  so 
-														INNER JOIN ISSUE_MASTER d
-														ON so.Transaction_ID = d.Transaction_ID 
-														AND Form_ID = 161 
+														INNER JOIN ISSUE_MASTER d ON so.Transaction_ID = d.Transaction_ID 
+														AND Form_ID = 161 			
+														AND (CONVERT(NVARCHAR, ISNULL(d.posted_in_gl, 0)) = @Post OR @Post = '-1')
+														AND (CONVERT(NVARCHAR, ISNULL(d.Is_IDs_Posted, 0)) = @IDsPost OR @IDsPost = '-1')
+														AND (CONVERT(NVARCHAR, ISNULL(d.Is_Active, 0)) = @Status OR @Status = '-1')													
+														AND (d.Transaction_ID LIKE '%' + @Issue_Note_ID + '%' OR @Issue_Note_ID = '-1')
+														AND (d.Issue_Type = @Issue_Type OR @Issue_Type = '-1')
+														AND (CONVERT(DATE, d.Issue_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+														AND ((d.Issue_ID = 
+																		CASE 
+													
+																		WHEN @Issue_Type = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
+																									 WHERE Department_ID = @Issue_To)
+																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
+																									WHERE Supplier_ID = @Issue_To)
+																		WHEN @Issue_Type = 'E' THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+																									WHERE Employee_ID = @Issue_To)END) OR @Issue_To = -1)
+
+														AND (d.Branch_ID = @Property_ID OR @Property_ID = '-1')
+														AND (d.Warehouse_ID = @Store OR @Store = '-1')
+														AND (d.External_Ref_No1 LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1')
 														GROUP BY d.Transaction_ID
 													)
 
@@ -449,6 +484,6 @@ BEGIN
 													INNER JOIN ISS_NOTE d ON dd.System_Activity_ID = d.System_Activity_ID	
 													WHERE 1=1
 													AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
-													ORDER BY [Issue ID]
+													ORDER BY [Issue ID] OPTION (RECOMPILE);
 						END												
 END

@@ -35,7 +35,7 @@ Partial Class MasterSupplierSetup
     Dim LastApprovedText As String = "A Supplier Request has been finally approved and requested supplier has been incorporated. Details are as follows:" ''sent To Approval     
     Dim ApprovalActionTxt As String = "A Supplier Request is pending in your bucket for necessary approval. Details are as follows:" ''sent To Approval     
     Dim Sentbackfromapprovalauthority As String = "Your Supplier Request has been sent back by approval authority for necessary action. Details are as follows:" '' Sent Back From Approval Authority
-    Dim Disapprovedfromapprovalauthorit As String = "Your Supplier Request has been disapproved and cancelled by approval authority. Details are as follows:" '' DisApproved  From Approval Authority
+    Dim Disapprovedfromapprovalauthorit As String = "Your Supplier Request has been disapproved and cancelled by approval authority. Details are as follows:" '' DisApproved  From Approval Authority    
 
 #End Region
 
@@ -813,7 +813,14 @@ Partial Class MasterSupplierSetup
 
             Dim PR_Type As String = TransactionID.Substring(3, 2)
 
-            Dim rst As Result = _objData.GetEmailtable(Me.txtSendTo.Text, Prepare_By_Employee_ID.Text, txtSupplierRequestMasterID.Text, lbl_Property_ID.Text, txtTransactionID.Text.Trim)
+            Dim RequestId As Integer
+            If String.IsNullOrWhiteSpace(txtSupplierRequestMasterID.Text) Then
+                RequestId = 0
+            Else
+                RequestId = Convert.ToInt32(txtSupplierRequestMasterID.Text)
+            End If
+
+            Dim rst As Result = _objData.GetEmailtable(Me.txtSendTo.Text, Prepare_By_Employee_ID.Text, RequestId, lbl_Property_ID.Text, txtTransactionID.Text.Trim)
 
             If rst.ResultSet.Tables(0).Rows.Count = 0 Then
 
@@ -3894,7 +3901,7 @@ Partial Class MasterSupplierSetup
                 Else
                     lblError.Text = "Next level approval authority of Supplier Request is not defined in SP Workflow Setup, please contact Helpdesk to proceed further."
                     showHideAllButtons(True)
-                    Exit Sub
+                    Return
                 End If
 
             End If
@@ -4853,4 +4860,5 @@ Partial Class MasterSupplierSetup
         UpdatePanel36.Visible = status
     End Sub
 #End Region
+
 End Class

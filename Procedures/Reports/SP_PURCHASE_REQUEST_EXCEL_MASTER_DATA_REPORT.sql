@@ -51,6 +51,9 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_REQUEST_EXCEL_MASTER_DATA_REPORT]
 ,	@OverGroup				NVARCHAR(50)
 ,	@ItemGroup				NVARCHAR(50)
 ,	@CerTypeId			    INT=0
+
+WITH RECOMPILE
+
 AS
 BEGIN
 
@@ -111,16 +114,16 @@ BEGIN
 	,	FORMAT( PSAM.Send_Date, 'dd/MM/yyyy') as [Sent To Date]
 	,	AMRR.Reason_Name AS [Pending Action]
 	,	CASE WHEN AMR.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval]
-	,             stuff((
-															SELECT  ' | ' + scm.Transaction_ID
-															FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
-															LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.Purchase_Order_ID
-															WHERE 1=1
-															AND dd.Source_Transaction_ID = AMR.Transaction_ID
-															AND Status_ID <> 3
-															Order BY scm.Transaction_ID
-															for xml path('')
-															  ),1,1,'')   as [PO ID]
+	,   stuff((
+		SELECT  ' | ' + scm.Transaction_ID
+		FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
+		LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.Purchase_Order_ID
+		WHERE 1=1
+		AND dd.Source_Transaction_ID = AMR.Transaction_ID
+		AND Status_ID <> 3
+		Order BY scm.Transaction_ID
+		for xml path('')
+			),1,1,'')   as [PO ID]
 	,	CASE WHEN AMR.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = AMR.Is_Closed_By) AS [Closed By]
 	,	AMR.Is_Closed_Date AS [Closed Date]
@@ -151,21 +154,21 @@ BEGIN
 		WHERE 1=1
 
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
-		AND (AMR.Prepared_Date BETWEEN CONVERT(DATE,@From_Date) AND DATEADD(DAY,1,CONVERT(DATE,@To_Date)))
+		AND (CONVERT(DATE,AMR.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 		AND (AMR.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
 		AND (AMR.BranchID = @Branch_ID OR @Branch_ID = '-1')
-		AND (CAST(AMR.Is_Budgeted AS NVARCHAR) = @Budgeted OR @Budgeted = '-1')
-		AND (CAST(AMR.Is_Catalog AS NVARCHAR) = @Catalogue OR @Catalogue = '-1')
+		AND (CONVERT(NVARCHAR, AMR.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+		AND (CONVERT(NVARCHAR, AMR.Is_Catalog) = @Catalogue OR @Catalogue = '-1')
 		AND (AMR.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (AMR.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
-		AND (CAST(AMR.Is_last_Approval AS NVARCHAR) = @LastApproval OR @LastApproval = '-1')
+		AND (CONVERT(NVARCHAR,AMR.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
 		AND (AMRID.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
-		AND (CAST(AMR.Category_Id AS NVARCHAR) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
-		AND (CAST(OG.Category_ID AS NVARCHAR) = @OverGroup OR @OverGroup = '' OR @OverGroup IS NULL)
-		AND (CAST(IG.Category_ID AS NVARCHAR) = @ItemGroup OR @ItemGroup = '' OR @ItemGroup IS NULL)
+		AND (CONVERT(NVARCHAR, AMR.Category_Id) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
+		AND (CONVERT(NVARCHAR, OG.Category_ID) = @OverGroup OR @OverGroup = '' OR @OverGroup IS NULL)
+		AND (CONVERT(NVARCHAR, IG.Category_ID) = @ItemGroup OR @ItemGroup = '' OR @ItemGroup IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
-		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
+		AND (CONVERT(NVARCHAR, AMR.Is_Closed) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')
 		AND (AMR.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
 		AND (AMR.CER_Type_Id = @CerTypeId OR @CerTypeId = 0 OR @CerTypeId is null)
@@ -173,17 +176,52 @@ BEGIN
 		)
 
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
-						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so 
-						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
+						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so (nolock)
+						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d (nolock) ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
 						AND Form_ID = 102 
+						AND (d.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
+						AND (d.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
+						AND (d.BranchID = @Branch_ID OR @Branch_ID = '-1')
+						AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+						AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+						AND (d.Status_ID = @Status_ID OR @Status_ID = '-1')
+						AND (d.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
+						AND (isnull(d.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(d.CER_Type_Id,0) else @CerTypeId end)
 						GROUP BY Administrative_Material_Requisition_ID)
 
 			SELECT 
-			*
+			[PR ID] 
+		,	[PR Type]
+		,   [CER_Type_Name] as [CER Type]
+		,	Property
+		,	Department
+		,	Catalogue
+		,	[Prepared By]
+		,	[Prepared Date]
+		,	[Over Group]
+		,	[Major Group]
+		,	[Item Group]
+		,	[Article ID]
+		,	[Item / Article Name]
+		,	Quantity
+		,	Uom
+		,	[Unit Price]
+		,	[Total Price]
+		,	[Budgeted Status]
+		,	[Expenditure Type]
+		,	[Last Sent To]
+		,	[Sent To Date]
+		,	[Pending Action]
+		,	[Final Approval]
+		,	[PO ID]
+		,	Closed
+		,	[Closed By]
+		,	[Closed Date]
+		,	Status
 
-		FROM DATA DD
-		INNER JOIN PRANDPO d ON DD.System_Activity_ID = d.System_Activity_ID
-		ORDER BY [Prepared Date] DESC
+			FROM DATA DD
+			INNER JOIN PRANDPO d ON DD.System_Activity_ID = d.System_Activity_ID
+			ORDER BY [Prepared Date] DESC OPTION (RECOMPILE);
 
 	END
 
@@ -211,7 +249,7 @@ BEGIN
 	,	CASE WHEN AMR.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budgeted Status]
 	,	SETY.Expenditure_Type_Name AS [Expenditure Type]			
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Last Sent To]
-	, FORMAT( PSAM.Send_Date, 'dd/MM/yyyy') as [Sent To Date]
+	,	FORMAT( PSAM.Send_Date, 'dd/MM/yyyy') as [Sent To Date]
 	,	AMRR.Reason_Name AS [Pending Action]
 	,	CASE WHEN AMR.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval]
 	,             stuff((
@@ -251,28 +289,36 @@ BEGIN
 		WHERE 1=1
 
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
-		AND (AMR.Prepared_Date BETWEEN CONVERT(DATE,@From_Date) AND DATEADD(DAY,1,CONVERT(DATE,@To_Date)))
+		AND (CONVERT(DATE,AMR.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 		AND (AMR.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
 		AND (AMR.BranchID = @Branch_ID OR @Branch_ID = '-1')
-		AND (CAST(AMR.Is_Budgeted AS NVARCHAR) = @Budgeted OR @Budgeted = '-1')
-		AND (CAST(AMR.Is_Catalog AS NVARCHAR) = @Catalogue OR @Catalogue = '-1')
+		AND (CONVERT(NVARCHAR, AMR.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+		AND (CONVERT(NVARCHAR, AMR.Is_Catalog) = @Catalogue OR @Catalogue = '-1')
 		AND (AMR.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (AMR.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
-		AND (CAST(AMR.Is_last_Approval AS NVARCHAR) = @LastApproval OR @LastApproval = '-1')
+		AND (CONVERT(NVARCHAR, AMR.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
 		AND (AMRID.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 		AND (PSAM.Sent_To = @Last_Sent_To OR @Last_Sent_To = '' OR @Last_Sent_To IS NULL)
-		AND (CAST(AMR.Category_Id AS NVARCHAR) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
+		AND (CONVERT(NVARCHAR, AMR.Category_Id) = @Category_ID OR @Category_ID = '' OR @Category_ID IS NULL)
 		AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
-		AND (CAST(AMR.Is_Closed AS NVARCHAR) = @Is_Closed OR @Is_Closed = '-1')
+		AND (CONVERT(NVARCHAR, AMR.Is_Closed) = @Is_Closed OR @Is_Closed = '-1')
 		AND (AMR.Status_ID = @Status_ID OR @Status_ID = '-1')
 		AND (AMR.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
 		AND (AMR.CER_Type_Id = @CerTypeId OR @CerTypeId = 0 OR @CerTypeId is null)
 		--AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
 		)
 	,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
-						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so 
-						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
+						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so (nolock)
+						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d (nolock) ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
 						AND Form_ID = 102 
+						AND (d.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
+						AND (d.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
+						AND (d.BranchID = @Branch_ID OR @Branch_ID = '-1')
+						AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+						AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+						AND (d.Status_ID = @Status_ID OR @Status_ID = '-1')
+						AND (d.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
+						AND (isnull(d.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(d.CER_Type_Id,0) else @CerTypeId end)
 						GROUP BY Administrative_Material_Requisition_ID)
 
 			SELECT 
@@ -301,7 +347,7 @@ BEGIN
 
 		FROM DATA DD
 		INNER JOIN PRANDPO d ON DD.System_Activity_ID = d.System_Activity_ID
-		ORDER BY [Prepared Date] DESC
+		ORDER BY [Prepared Date] DESC OPTION (RECOMPILE);
 
 	END
 END

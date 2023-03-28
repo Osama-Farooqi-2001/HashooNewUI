@@ -1496,7 +1496,11 @@ Partial Class SalesTaxInvoice
                     End If
 
                     Dim IsLastApprovalCheck As Result = SalesTaxInvoiceBO.GetApprovalSequence(SalesTaxInvoiceFormID, lblPropertyID.Text, ApprovalSequence_1.Text)
-                    IsLastApproval = IsLastApprovalCheck.ResultSet.Tables(0).Rows(0)("Is_Last_Approval")
+                    If IsLastApprovalCheck.ResultSet.Tables(0).Rows.Count = 0 Then
+                        IsLastApproval = False
+                    Else
+                        IsLastApproval = IsLastApprovalCheck.ResultSet.Tables(0).Rows(0)("Is_Last_Approval")
+                    End If
 
                     If IsLastApproval = True Then
                         Sequence = Sequence - 1
