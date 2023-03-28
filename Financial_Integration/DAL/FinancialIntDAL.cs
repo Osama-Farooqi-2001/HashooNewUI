@@ -723,13 +723,14 @@ namespace Financial_Integration.DAL
                 return rst;
             }
         }
-        public Result PostFxFinanceDATA(int PropertyID)
+        public Result PostFxFinanceDATA(int PropertyID, string UserId)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.AddWithValue("@PropertyID", PropertyID);
+                objCommand.Parameters.AddWithValue("@UserId", UserId);
                 rst = objDataBase.FillDataSet("SP_Post_Fx_Finance_DATA", objCommand);
                 return rst;
             }
@@ -740,6 +741,24 @@ namespace Financial_Integration.DAL
                 return rst;
             }
         }
+
+        //public Result UnPostFxFinanceDATA(int PropertyID)
+        //{
+        //    Result rst = new Result();
+        //    SqlCommand objCommand = new SqlCommand();
+        //    try
+        //    {
+        //        objCommand.Parameters.AddWithValue("@PropertyID", PropertyID);
+        //        rst = objDataBase.FillDataSet("SP_UnPost_Fx_Finance_DATA_JOB", objCommand);
+        //        return rst;
+        //    }
+        //    catch (SqlException ex)
+        //    {
+        //        rst.IsSuccessful = false;
+        //        rst.Message = ex.Message;
+        //        return rst;
+        //    }
+        //}
         #endregion
     }
 }

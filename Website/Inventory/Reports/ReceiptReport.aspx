@@ -394,7 +394,7 @@
             <div class="clear">
             </div>
             <div class="gridscroll">
-                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="100%" EmptyDataText="No Data Found!"
+                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="140%" EmptyDataText="No Data Found!"
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
 
@@ -409,6 +409,7 @@
 
                         <asp:BoundField DataField="PurchaseReturnIDs" HeaderText="Purchase Return ID"></asp:BoundField>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
+                        <asp:BoundField DataField="MC Prepared From" HeaderText="MC Prepared From"></asp:BoundField>
                         <asp:BoundField DataField="Receipt_Type" HeaderText="Receipt Type"></asp:BoundField>
                         <asp:BoundField DataField="Payment_Advice_ID" HeaderText="Payment Advice ID"></asp:BoundField>
                         <asp:BoundField DataField="Origin" HeaderText="Origin"></asp:BoundField>

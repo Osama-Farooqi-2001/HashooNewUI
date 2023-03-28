@@ -41,7 +41,7 @@ namespace SecurityCS.DAL
             }
         }
 
-        public Result GetEmployeeReport(int RowIndex, int Pagesize, int? Employee_ID, int Property_ID)
+        public Result GetEmployeeReport(int RowIndex, int Pagesize, string UserId, int? Employee_ID, int Property_ID, int Department_Id, int Status)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -51,6 +51,9 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.AddWithValue("@pageSize", Pagesize);
                 objCommand.Parameters.AddWithValue("@Employee_ID", Employee_ID);
                 objCommand.Parameters.AddWithValue("@Property_ID", Property_ID);
+                objCommand.Parameters.AddWithValue("@Department_Id", Department_Id);
+                objCommand.Parameters.AddWithValue("@Status", Status);
+                objCommand.Parameters.AddWithValue("@UserId", UserId);
                 rst = objDataBase.FillDataSet("SP_EMPLOYEE_REPORT", objCommand);
                 return rst;
             }
@@ -62,15 +65,17 @@ namespace SecurityCS.DAL
             }
         }
 
-        public Result GetEmployeeReportExcel(int? Employee_ID,string CRC_Code, int Property_ID)
+        public Result GetEmployeeReportExcel(int? Employee_ID, string UserId, int Property_ID, int Department_Id, int Status)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.AddWithValue("@Employee_ID", Employee_ID);
-                objCommand.Parameters.AddWithValue("@CRC_Code", CRC_Code == string.Empty ? null : CRC_Code);
                 objCommand.Parameters.AddWithValue("@Property_ID", Property_ID);
+                objCommand.Parameters.AddWithValue("@Department_Id", Department_Id);
+                objCommand.Parameters.AddWithValue("@Status", Status);
+                objCommand.Parameters.AddWithValue("@UserId", UserId);
                 rst = objDataBase.FillDataSet("SP_EMPLOYEE_REPORT_EXCEL", objCommand);
                 return rst;
             }

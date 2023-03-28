@@ -27,33 +27,44 @@ CREATE PROCEDURE [dbo].[SP_GET_MONTH_DETAIL]
 
 AS
 BEGIN
-				DECLARE @MonthDate   DATE 
-						,@date       DATE
-						,@PropertyId int
-						,@Count	     int= 0
-						,@Index      int=0
-						 
-						,@EndDate    DATETIME
-
-
+				DECLARE @MonthDate			DATE 
+						,@date				DATE
+						,@PropertyId		INT
+						,@IsPostedBy		NVARCHAR(60)
+						,@FXPropertyCode	INT
+						,@FXProductId		INT
+						,@Count				INT= 0
+						,@Index				INT=0						 
+						,@EndDate			DATETIME
 
 			DECLARE  @MonthDetail TABLE 
-						   (iSno int identity(1,1)
-						   ,iProperty int)
+						   (
+								iSno			INT IDENTITY(1,1)
+						   ,	iProperty		INT
+						   ,	iIsPostedBy		NVARCHAR(60)
+						   ,	FXiPropertyCode	INT
+						   ,	FXiProductId	INT
+						   )
+
 			DECLARE  @AllPropertyMonthDetail TABLE
-						   (iSno int identity(1,1)
-						   ,iMonthDate datetime
-						   ,iPropertyId int
-						   ,MonthClosingDate datetime)
+						   (
+								iSno				INT IDENTITY(1,1)
+						   ,	iMonthDate			DATETIME
+						   ,	iPropertyId			INT
+						   ,	MonthClosingDate	DATETIME
+						   ,	iIsPostedBy			NVARCHAR(60)
+						   ,	FXiPropertyCode		INT
+						   ,	FXiProductId		INT
+						   )
 
-		Set @date = (select distinct Closing_Month from SETUP_MONTHLY_CLOSING_MASTER where 1=1 and IsActive = 1 and IsPosted = 0) -- GET Closing month date
+		SET @date = (SELECT DISTINCT Closing_Month FROM SETUP_MONTHLY_CLOSING_MASTER WHERE 1=1 AND IsActive = 1 AND IsPosted = 0) -- GET Closing month date
 
-		SELECT @MonthDate = DATEADD(month, DATEDIFF(month, 0, @date), 0) -- get month start date
+		SELECT @MonthDate = DATEADD(month, DATEDIFF(MONTH, 0, @date), 0) -- get month start date
  
-		;WITH GetProperty as (select Property_id from SETUP_MONTHLY_CLOSING_MASTER where 1=1 and IsActive = 1 and IsPosted = 0) --get all properties date
+		;WITH GetProperty AS (SELECT Property_id, IsPostedBy, BM.COA_ID, BM.Branch_Code FROM SETUP_MONTHLY_CLOSING_MASTER MCM INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = MCM.Property_id WHERE 1=1 AND MCM.IsActive = 1 AND IsPosted = 0) --get all properties date
 
 		INSERT INTO @MonthDetail
-		Select Property_id 
+		Select Property_id, IsPostedBy, COA_ID, Branch_Code
 		FROM GetProperty 
 
 						 BEGIN -- LOOP BEGIN
@@ -65,9 +76,10 @@ BEGIN
 													WHILE (@Index <= @Count) 
 													 BEGIN --WHILE LOOP 
 														SELECT @PropertyId = iProperty FROM @MonthDetail WHERE 1=1 AND iSNo = @Index
-								 
-							 
-											
+														SELECT @IsPostedBy = iIsPostedBy FROM @MonthDetail WHERE 1=1 AND iSNo = @Index
+														SELECT @FXPropertyCode = FXiPropertyCode FROM @MonthDetail WHERE 1=1 AND iSNo = @Index
+														SELECT @FXProductId = FXiProductId FROM @MonthDetail WHERE 1=1 AND iSNo = @Index
+
 														;WITH ListDates(MonthDate) AS
 														(    SELECT @MonthDate AS DATE
 															UNION ALL
@@ -77,7 +89,7 @@ BEGIN
 
 
 														insert into @AllPropertyMonthDetail
-														SELECT MonthDate,@PropertyId as PropertyId,@date MonthClosingDate
+														SELECT MonthDate,@PropertyId as PropertyId,@date MonthClosingDate, @IsPostedBy AS IsPostedby, @FXPropertyCode AS FXPropertyCode, @FXProductId AS FXProductId
 														FROM ListDates
 											 
 
@@ -89,7 +101,7 @@ BEGIN
 												 END --COUNT
 									 
 									END -- LOOP END
-						select iMonthDate as MonthDate,iPropertyId as PropertyId,MonthClosingDate 
+						select iMonthDate as MonthDate,iPropertyId as PropertyId,MonthClosingDate , iIsPostedBy AS IsPostedBy, FXiPropertyCode AS FXPropertyCode, FXiProductId AS FXProductId
 						from @AllPropertyMonthDetail
 						 
 						 

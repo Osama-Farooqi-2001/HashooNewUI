@@ -39,7 +39,6 @@ public partial class FinancialIntegration_FxFinancePosting : System.Web.UI.Page
              txtCompany.Text = rst.ResultSet.Tables[0].Rows[0][1].ToString();
              txtCompanyid.Text = rst.ResultSet.Tables[0].Rows[0][0].ToString();
 
-
              ddlproperty.DataSource = rst.ResultSet.Tables[2];
              ddlproperty.DataValueField = "Branch_ID";
              ddlproperty.DataTextField = "Branch_Name";
@@ -54,6 +53,7 @@ public partial class FinancialIntegration_FxFinancePosting : System.Web.UI.Page
              if (isMonthlyPosted == 0)
              {
                  btnPostFxFinance.Visible=false;
+                 btnUnPostFXFinance.Visible = true;
                  //lblError.Text = "Month is not closed yet! You cannot proceed.";
              }
          }
@@ -113,7 +113,7 @@ public partial class FinancialIntegration_FxFinancePosting : System.Web.UI.Page
     }
     protected void btnPostFxFinance_Click(object sender, EventArgs e)
     {
-       Result rst= objFIB.PostFxFinanceDATA(Convert.ToInt32(PropertyId.Text));
+       Result rst= objFIB.PostFxFinanceDATA(Convert.ToInt32(PropertyId.Text), User.Identity.Name);
        string ErrorOccured = rst.ResultSet.Tables[0].Rows[0]["ErrorOccured"].ToString();
        if (ErrorOccured != "0")
        {
@@ -126,5 +126,13 @@ public partial class FinancialIntegration_FxFinancePosting : System.Web.UI.Page
            Response.Write("<Script Language=JavaScript>parent.location.href='../FinancialIntegration/FxFinancePosting.aspx'</Script>");
        }
     }
+
+    //protected void btnUnPostFXFinance_Click(object sender, EventArgs e)
+    //{
+    //    Result rst = objFIB.UnPostFxFinanceDATA(Convert.ToInt32(PropertyId.Text));
+    //    Response.Write("<Script Language=JavaScript>alert('Data has been un-posted.')</Script>");
+    //    Response.Write("<Script Language=JavaScript>parent.location.href='../FinancialIntegration/FxFinancePosting.aspx'</Script>");
+    //}
     #endregion    
+
 }

@@ -22,7 +22,7 @@ _________    ___________    _______		_____________________________________
 *******************************************************************************
 */
 
-CREATE PROCEDURE [dbo].[SP_GET_GATE_PASS_STARTUP_DATA]
+CREATE PROCEDURE [dbo].[SP_GET_GATE_PASS_STARTUP_DATA] 
 
 @UserID VARCHAR(50)
 

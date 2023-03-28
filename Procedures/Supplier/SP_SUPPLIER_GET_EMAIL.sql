@@ -26,14 +26,15 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_SUPPLIER_GET_EMAIL] 
 
-	@Send_to				VARCHAR(20)
-,	@Prepared_By			VARCHAR(20)
+	@Send_to				VARCHAR(50)
+,	@Prepared_By			VARCHAR(50)
 ,	@OrderFor				BIGINT
 ,	@Branch_Id				INT
 ,	@Transaction_ID			VARCHAR(25)
 
 AS
 		DECLARE @p_SecondaryEmail NVARCHAR(MAX) = (SELECT ISNULL(Secondary_Email,'') FROM Supplier_Request_Master WHERE 1=1 AND Supplier_Request_Master_ID = @OrderFor)
+		DECLARE @p_CCEmail NVARCHAR(50) = (SELECT Email FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE 1=1 AND User_ID = 'mansoor.alam')
 
 		SELECT 
 		Email
@@ -43,11 +44,11 @@ AS
 		AND Employee_ID = @Send_to
 
 		SELECT 
-		Email
+		Email + ';' + @p_CCEmail AS Email
 	,	USER_ID 
 		FROM SETUP_EMPLOYEE_PERSONAL_MASTER 
 		WHERE 1=1
-		AND User_ID = @Prepared_By
+		AND (User_ID = @Prepared_By OR Employee_ID = @Prepared_By)
 
 		SELECT 
 		Email + ';' + @p_SecondaryEmail AS Email

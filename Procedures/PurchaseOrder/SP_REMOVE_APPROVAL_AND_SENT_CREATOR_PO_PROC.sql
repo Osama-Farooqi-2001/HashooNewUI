@@ -20,7 +20,8 @@ _________    ___________    _______		_____________________________________
 *******************************************************************************
 */
 
-CREATE PROCEDURE [dbo].[SP_REMOVE_APPROVAL_AND_SENT_CREATOR_PO](
+CREATE PROCEDURE [dbo].[SP_REMOVE_APPROVAL_AND_SENT_CREATOR_PO]
+(
    
     @p_POID						bigint
    ,@User_ID                    Nvarchar(255)
@@ -81,8 +82,32 @@ AS
 		,   Approved4_By_ID  = null
 		,   Approved4_Date   = null
 		,   Approved4_Comment = null
-		 
-	     WHERE 1=1
-	   AND Purchase_Order_ID = @p_POID
+		,   Approved5_By_ID  = null
+		,   Approved5_Date   = null
+		,   Approved5_Comment = null
+
+		,   PO_Approved6_By_ID  = null
+		,   PO_Approved6_Date   = null
+		
+		,   PO_Approved7_By_ID  = null
+		,   PO_Approved7_Date   = null
+
+		,   PO_Approved8_By_ID  = null
+		,   PO_Approved8_Date   = null
+
+		,   PO_Approved9_By_ID  = null
+		,   PO_Approved9_Date   = null
+
+		,   PO_Approved10_By_ID  = null
+		,   PO_Approved10_Date   = null
+
+		,   PO_Approved11_By_ID  = null
+		,   PO_Approved11_Date   = null
+
+		,   PO_Approved12_By_ID  = null
+		,   PO_Approved12_Date   = null
+
+			WHERE 1=1
+			AND Purchase_Order_ID = @p_POID
              
   END --1
