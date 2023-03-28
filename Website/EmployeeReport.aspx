@@ -15,7 +15,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="tdRight " style="width: 100px">Property
+                    <td class="tdRight">Property
                     </td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel5" runat="server">
@@ -26,25 +26,42 @@
                         </asp:UpdatePanel>
                     </td>
 
-                    <td class="tdRight " style="width: 100px">Employee ID
+                    <td class="tdRight">Employee ID
                     </td>
-                    <td class="tdLeft" style="width: 350px">
+                    <td class="tdLeft">
                         <asp:TextBox ID="txtEmployeeID" runat="server"></asp:TextBox>
                         <asp:FilteredTextBoxExtender ID="ftbEmployeeID" runat="server" TargetControlID="txtEmployeeID" ValidChars="1234567890"></asp:FilteredTextBoxExtender>
                     </td>
 
-                    <td class="tdLeft" style="width: 350px">
-                        <asp:TextBox ID="txtCRCCode" runat="server" Visible="false"></asp:TextBox>
+                    <td class="tdRight">Department
+                    </td>
+                    <td class="tdLeft">
+                        <asp:UpdatePanel ID="updDepartment" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlDepartment" runat="server">
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
 
-                        <%--    <asp:AutoCompleteExtender ID="aceCRCCode" runat="server" ServiceMethod="GetCRCCodeList"
-                            TargetControlID="txtCRCCode" CompletionListElementID="Div1" CompletionInterval="0"
-                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
-                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
-                            CompletionSetCount="30" UseContextKey="false">
-                        </asp:AutoCompleteExtender>--%>
+                    <td class="tdRight">Status
+                    </td>
+                    <td class="tdLeft">
+                        <asp:UpdatePanel ID="UpdatePanel1" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlStatus" runat="server">
+                                    <asp:ListItem Text="Active" Value="1"></asp:ListItem>
+                                    <asp:ListItem Text="Cancelled" Value="0"></asp:ListItem>
+                                    <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
 
-                        <div id="Div1">
-                        </div>
+                    <td class="tdRight">User Id
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtUserId" runat="server"></asp:TextBox>
                     </td>
                 </tr>
             </table>
@@ -69,22 +86,17 @@
                         <asp:BoundField DataField="Employee_ID" HeaderText="Employee ID"></asp:BoundField>
                         <asp:BoundField DataField="User_ID" HeaderText="User ID"></asp:BoundField>
                         <asp:BoundField DataField="Full_Name" HeaderText="Full Name"></asp:BoundField>
-                        <%--<asp:BoundField DataField="First_Name" HeaderText="First Name" Visible="false"></asp:BoundField>--%>
-                        <%--<asp:BoundField DataField="Middle_Name" HeaderText="Middle Name" Visible="false"></asp:BoundField>--%>
-                        <%--<asp:BoundField DataField="Last_Name" HeaderText="Last Name" Visible="false"></asp:BoundField>--%>
+
                         <asp:BoundField DataField="Father_Name" HeaderText="Father Name"></asp:BoundField>
                         <asp:BoundField DataField="Address1" HeaderText="Address" HeaderStyle-Width="90px"></asp:BoundField>
                         <asp:BoundField DataField="City" HeaderText="City"></asp:BoundField>
-                        <%--<asp:BoundField DataField="Address2" HeaderText="Address 2"></asp:BoundField>--%>
+                        <asp:BoundField DataField="Department" HeaderText="Department"></asp:BoundField>
                         <asp:BoundField DataField="Phone_No" HeaderText="Phone No."></asp:BoundField>
                         <asp:BoundField DataField="Mobile_No" HeaderText="Mobile No."></asp:BoundField>
                         <asp:BoundField DataField="Email" HeaderText="Email"></asp:BoundField>
-                        <%--<asp:BoundField DataField="CRC_Code" HeaderText="CRC" Visible="false"></asp:BoundField>--%>
-                        <%--<asp:BoundField DataField="Branch_Code" HeaderText="Branch Code" Visible="false"></asp:BoundField>--%>
+
                         <asp:BoundField DataField="Designation" HeaderText="Designation"></asp:BoundField>
-                        <%--<asp:BoundField DataField="Group_Level" HeaderText="Functional Level" Visible="false"></asp:BoundField>--%>
-                        <%--<asp:BoundField DataField="Grade" HeaderText="Grade" Visible="false"></asp:BoundField>--%>
-                        <%--<asp:BoundField DataField="Root_Employee_ID" HeaderText="Supervisor ID"></asp:BoundField>--%>
+
                         <asp:BoundField DataField="Supervisor_Name" HeaderText="Supervisor Name"></asp:BoundField>
                         <asp:BoundField DataField="Supervisor_User_ID" HeaderText="Supervisor User ID"></asp:BoundField>
                         <asp:BoundField DataField="Role_Name" HeaderText="Role"></asp:BoundField>

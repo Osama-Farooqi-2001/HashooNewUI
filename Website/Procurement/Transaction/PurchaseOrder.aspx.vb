@@ -1124,6 +1124,104 @@ Partial Class PurchaseOrder
                 Me.lblApproval5.Text = "Approval 5 By " + AppUtility.GetEmployeeDesignation()
             End If
 
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved6_By_ID")) Then
+                Me.ddlApproved6By.Items.Clear()
+                Me.ddlApproved6By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved6_EMP_Name"), ds.Tables(0).Rows(0)("Approved6_By_ID")))
+                Me.txtApproved6Date.Text = Format(ds.Tables(0).Rows(0)("Approved6_Date"), "dd/MM/yyyy hh:mm tt")
+                Me.ddlIsApproval6.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved6"), "", IIf(ds.Tables(0).Rows(0)("IsApproved6").ToString = "True", 1, 0))
+                Me.ddlApproved6By.Visible = True
+                Me.txtApproved6Date.Visible = True
+                Me.ddlIsApproval6.Visible = True
+                Me.lblApproval6.Visible = True
+                Me.lblApproval6.Text = "Approval 6 By " + ds.Tables(0).Rows(0)("Designation_Approval_6")
+            Else
+                Me.lblApproval6.Text = "Approval 6 By " + AppUtility.GetEmployeeDesignation()
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved7_By_ID")) Then
+                Me.ddlApproved7By.Items.Clear()
+                Me.ddlApproved7By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved7_EMP_Name"), ds.Tables(0).Rows(0)("Approved7_By_ID")))
+                Me.txtApproved7Date.Text = Format(ds.Tables(0).Rows(0)("Approved7_Date"), "dd/MM/yyyy hh:mm tt")
+                Me.ddlIsApproval7.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved7"), "", IIf(ds.Tables(0).Rows(0)("IsApproved7").ToString = "True", 1, 0))
+                Me.ddlApproved7By.Visible = True
+                Me.txtApproved7Date.Visible = True
+                Me.ddlIsApproval7.Visible = True
+                Me.lblApproval7.Visible = True
+                Me.lblApproval7.Text = "Approval 7 By " + ds.Tables(0).Rows(0)("Designation_Approval_7")
+            Else
+                Me.lblApproval7.Text = "Approval 7 By " + AppUtility.GetEmployeeDesignation()
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved8_By_ID")) Then
+                Me.ddlApproved8By.Items.Clear()
+                Me.ddlApproved8By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved8_EMP_Name"), ds.Tables(0).Rows(0)("Approved8_By_ID")))
+                Me.txtApproved8Date.Text = Format(ds.Tables(0).Rows(0)("Approved8_Date"), "dd/MM/yyyy hh:mm tt")
+                Me.ddlIsApproval8.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved8"), "", IIf(ds.Tables(0).Rows(0)("IsApproved8").ToString = "True", 1, 0))
+                Me.ddlApproved8By.Visible = True
+                Me.txtApproved8Date.Visible = True
+                Me.ddlIsApproval8.Visible = True
+                Me.lblApproval8.Visible = True
+                Me.lblApproval8.Text = "Approval 8 By " + ds.Tables(0).Rows(0)("Designation_Approval_8")
+            Else
+                Me.lblApproval8.Text = "Approval 8 By " + AppUtility.GetEmployeeDesignation()
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved9_By_ID")) Then
+                Me.ddlApproved9By.Items.Clear()
+                Me.ddlApproved9By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved9_EMP_Name"), ds.Tables(0).Rows(0)("Approved9_By_ID")))
+                Me.txtApproved9Date.Text = Format(ds.Tables(0).Rows(0)("Approved9_Date"), "dd/MM/yyyy hh:mm tt")
+                Me.ddlIsApproval9.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved9"), "", IIf(ds.Tables(0).Rows(0)("IsApproved9").ToString = "True", 1, 0))
+                Me.ddlApproved9By.Visible = True
+                Me.txtApproved9Date.Visible = True
+                Me.ddlIsApproval9.Visible = True
+                Me.lblApproval9.Visible = True
+                Me.lblApproval9.Text = "Approval 9 By " + ds.Tables(0).Rows(0)("Designation_Approval_9")
+            Else
+                Me.lblApproval9.Text = "Approval 9 By " + AppUtility.GetEmployeeDesignation()
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved10_By_ID")) Then
+                Me.ddlApproved10By.Items.Clear()
+                Me.ddlApproved10By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved10_EMP_Name"), ds.Tables(0).Rows(0)("Approved10_By_ID")))
+                Me.txtApproved10Date.Text = Format(ds.Tables(0).Rows(0)("Approved10_Date"), "dd/MM/yyyy hh:mm tt")
+                Me.ddlIsApproval10.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved10"), "", IIf(ds.Tables(0).Rows(0)("IsApproved10").ToString = "True", 1, 0))
+                Me.ddlApproved10By.Visible = True
+                Me.txtApproved10Date.Visible = True
+                Me.ddlIsApproval10.Visible = True
+                Me.lblApproval10.Visible = True
+                Me.lblApproval10.Text = "Approval 10 By " + ds.Tables(0).Rows(0)("Designation_Approval_10")
+            Else
+                Me.lblApproval10.Text = "Approval 10 By " + AppUtility.GetEmployeeDesignation()
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved11_By_ID")) Then
+                Me.ddlApproved11By.Items.Clear()
+                Me.ddlApproved11By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved11_EMP_Name"), ds.Tables(0).Rows(0)("Approved11_By_ID")))
+                Me.txtApproved11Date.Text = Format(ds.Tables(0).Rows(0)("Approved11_Date"), "dd/MM/yyyy hh:mm tt")
+                Me.ddlIsApproval11.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved11"), "", IIf(ds.Tables(0).Rows(0)("IsApproved11").ToString = "True", 1, 0))
+                Me.ddlApproved11By.Visible = True
+                Me.txtApproved11Date.Visible = True
+                Me.ddlIsApproval11.Visible = True
+                Me.lblApproval11.Visible = True
+                Me.lblApproval11.Text = "Approval 11 By " + ds.Tables(0).Rows(0)("Designation_Approval_11")
+            Else
+                Me.lblApproval11.Text = "Approval 11 By " + AppUtility.GetEmployeeDesignation()
+            End If
+
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved12_By_ID")) Then
+                Me.ddlApproved12By.Items.Clear()
+                Me.ddlApproved12By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved12_EMP_Name"), ds.Tables(0).Rows(0)("Approved12_By_ID")))
+                Me.txtApproved12Date.Text = Format(ds.Tables(0).Rows(0)("Approved12_Date"), "dd/MM/yyyy hh:mm tt")
+                Me.ddlIsApproval12.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved12"), "", IIf(ds.Tables(0).Rows(0)("IsApproved12").ToString = "True", 1, 0))
+                Me.ddlApproved12By.Visible = True
+                Me.txtApproved12Date.Visible = True
+                Me.ddlIsApproval12.Visible = True
+                Me.lblApproval12.Visible = True
+                Me.lblApproval12.Text = "Approval 12 By " + ds.Tables(0).Rows(0)("Designation_Approval_12")
+            Else
+                Me.lblApproval12.Text = "Approval 12 By " + AppUtility.GetEmployeeDesignation()
+            End If
+
             If Session("UserType") = "E" Then
                 If UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanEdit") And ViewState("PreparedByID") = User.Identity.Name Then
                     Me.gvPOSourceDetail.ShowFooter = True
@@ -1390,6 +1488,20 @@ Partial Class PurchaseOrder
             EnableNDisableApproval_4()
         ElseIf Me.ddlApproved5By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove5") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
             EnableNDisableApproval_5()
+        ElseIf Me.ddlApproved6By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove6") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
+            EnableNDisableApproval_6()
+        ElseIf Me.ddlApproved7By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove7") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
+            EnableNDisableApproval_7()
+        ElseIf Me.ddlApproved8By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove8") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
+            EnableNDisableApproval_8()
+        ElseIf Me.ddlApproved9By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove9") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
+            EnableNDisableApproval_9()
+        ElseIf Me.ddlApproved10By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove10") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
+            EnableNDisableApproval_10()
+        ElseIf Me.ddlApproved11By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove11") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
+            EnableNDisableApproval_11()
+        ElseIf Me.ddlApproved12By.Items.Count = 0 And UtilityMethods.IsRightAllowed(Session("UserRights"), POFormID, "CanApprove12") And User.Identity.Name = Request.QueryString("SentTo") And IsthislastApproval.Checked = False And rst.ResultSet.Tables(1).Rows(0)("forupdate") = 0 Then
+            EnableNDisableApproval_12()
         End If
 
         If rbIsApprovedBySupplier.SelectedValue <> "" Then
@@ -1406,6 +1518,7 @@ Partial Class PurchaseOrder
             btnSubmit.Visible = False
         End If
     End Sub
+
     Private Sub PopulateBusinessObject(ByVal BusinessObject As PurchaseOrderBusinessObject)
 
         POBO.TransactionDate = GetMDYDate(Me.txtTransactionDate.Text.Trim)
@@ -1540,6 +1653,96 @@ Partial Class PurchaseOrder
                 End If
             End If
 
+            If (txthdnApprovalSequence.Text = "Approval6") Then
+
+                If btnApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval6.SelectedValue = 1
+
+                ElseIf btnSentBack.Text = txtApprovals.Text Then
+
+                    ddlIsApproval6.SelectedValue = 2
+                ElseIf btnDisApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval6.SelectedValue = 0
+                End If
+            End If
+
+            If (txthdnApprovalSequence.Text = "Approval7") Then
+
+                If btnApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval7.SelectedValue = 1
+
+                ElseIf btnSentBack.Text = txtApprovals.Text Then
+
+                    ddlIsApproval7.SelectedValue = 2
+                ElseIf btnDisApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval7.SelectedValue = 0
+                End If
+            End If
+
+            If (txthdnApprovalSequence.Text = "Approval8") Then
+
+                If btnApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval8.SelectedValue = 1
+
+                ElseIf btnSentBack.Text = txtApprovals.Text Then
+
+                    ddlIsApproval8.SelectedValue = 2
+                ElseIf btnDisApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval8.SelectedValue = 0
+                End If
+            End If
+
+            If (txthdnApprovalSequence.Text = "Approval9") Then
+
+                If btnApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval9.SelectedValue = 1
+
+                ElseIf btnSentBack.Text = txtApprovals.Text Then
+
+                    ddlIsApproval9.SelectedValue = 2
+                ElseIf btnDisApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval9.SelectedValue = 0
+                End If
+            End If
+
+            If (txthdnApprovalSequence.Text = "Approval10") Then
+
+                If btnApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval10.SelectedValue = 1
+
+                ElseIf btnSentBack.Text = txtApprovals.Text Then
+
+                    ddlIsApproval10.SelectedValue = 2
+                ElseIf btnDisApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval10.SelectedValue = 0
+                End If
+            End If
+
+            If (txthdnApprovalSequence.Text = "Approval11") Then
+
+                If btnApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval11.SelectedValue = 1
+
+                ElseIf btnSentBack.Text = txtApprovals.Text Then
+
+                    ddlIsApproval11.SelectedValue = 2
+                ElseIf btnDisApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval11.SelectedValue = 0
+                End If
+            End If
+
+            If (txthdnApprovalSequence.Text = "Approval12") Then
+
+                If btnApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval12.SelectedValue = 1
+
+                ElseIf btnSentBack.Text = txtApprovals.Text Then
+
+                    ddlIsApproval12.SelectedValue = 2
+                ElseIf btnDisApproved.Text = txtApprovals.Text Then
+                    ddlIsApproval12.SelectedValue = 0
+                End If
+            End If
             If ddlIsApproved1.SelectedValue <> "" Then
                 If ddlIsApproved1.Enabled = True Then
                     POBO.Approved1ByID = Me.ddlApproved1By.SelectedValue
@@ -1611,6 +1814,98 @@ Partial Class PurchaseOrder
                     POBO.IsApproved5Approved = IIf(Me.ddlIsApproval5.SelectedValue = 1, 1, 0)
                 End If
             End If
+
+            If ddlIsApproval6.SelectedValue <> "" Then
+                If ddlIsApproval6.Enabled = True Then
+                    POBO.Approved6ByID = Me.ddlApproved6By.SelectedValue
+                    POBO.Approved6Date = GetMDYDate(Me.txtApproved6Date.Text)
+                    POBO.IsApproved6Approved = IIf(ddlIsApproval6.SelectedValue = 1, 1, 0)
+
+                ElseIf Me.ddlIsApproval5.Enabled = False And ddlIsApproval5.Enabled = False Then
+                    POBO.Approved6ByID = Me.ddlApproved6By.SelectedValue
+                    POBO.Approved6Date = GetMDYDate(txtApproved6Date.Text)
+                    POBO.IsApproved6Approved = IIf(Me.ddlIsApproval6.SelectedValue = 1, 1, 0)
+                End If
+            End If
+
+            If ddlIsApproval7.SelectedValue <> "" Then
+                If ddlIsApproval7.Enabled = True Then
+                    POBO.Approved7ByID = Me.ddlApproved7By.SelectedValue
+                    POBO.Approved7Date = GetMDYDate(Me.txtApproved7Date.Text)
+                    POBO.IsApproved7Approved = IIf(ddlIsApproval7.SelectedValue = 1, 1, 0)
+
+                ElseIf Me.ddlIsApproval7.Enabled = False And ddlIsApproval7.Enabled = False Then
+                    POBO.Approved7ByID = Me.ddlApproved7By.SelectedValue
+                    POBO.Approved7Date = GetMDYDate(txtApproved7Date.Text)
+                    POBO.IsApproved7Approved = IIf(Me.ddlIsApproval7.SelectedValue = 1, 1, 0)
+                End If
+            End If
+
+            If ddlIsApproval8.SelectedValue <> "" Then
+                If ddlIsApproval8.Enabled = True Then
+                    POBO.Approved8ByID = Me.ddlApproved8By.SelectedValue
+                    POBO.Approved8Date = GetMDYDate(Me.txtApproved8Date.Text)
+                    POBO.IsApproved8Approved = IIf(ddlIsApproval8.SelectedValue = 1, 1, 0)
+
+                ElseIf Me.ddlIsApproval8.Enabled = False And ddlIsApproval8.Enabled = False Then
+                    POBO.Approved8ByID = Me.ddlApproved8By.SelectedValue
+                    POBO.Approved8Date = GetMDYDate(txtApproved8Date.Text)
+                    POBO.IsApproved8Approved = IIf(Me.ddlIsApproval8.SelectedValue = 1, 1, 0)
+                End If
+            End If
+
+            If ddlIsApproval9.SelectedValue <> "" Then
+                If ddlIsApproval9.Enabled = True Then
+                    POBO.Approved9ByID = Me.ddlApproved9By.SelectedValue
+                    POBO.Approved9Date = GetMDYDate(Me.txtApproved9Date.Text)
+                    POBO.IsApproved9Approved = IIf(ddlIsApproval9.SelectedValue = 1, 1, 0)
+
+                ElseIf Me.ddlIsApproval9.Enabled = False And ddlIsApproval9.Enabled = False Then
+                    POBO.Approved9ByID = Me.ddlApproved9By.SelectedValue
+                    POBO.Approved9Date = GetMDYDate(txtApproved9Date.Text)
+                    POBO.IsApproved9Approved = IIf(Me.ddlIsApproval9.SelectedValue = 1, 1, 0)
+                End If
+            End If
+
+            If ddlIsApproval10.SelectedValue <> "" Then
+                If ddlIsApproval10.Enabled = True Then
+                    POBO.Approved10ByID = Me.ddlApproved10By.SelectedValue
+                    POBO.Approved10Date = GetMDYDate(Me.txtApproved10Date.Text)
+                    POBO.IsApproved10Approved = IIf(ddlIsApproval10.SelectedValue = 1, 1, 0)
+
+                ElseIf Me.ddlIsApproval10.Enabled = False And ddlIsApproval10.Enabled = False Then
+                    POBO.Approved10ByID = Me.ddlApproved10By.SelectedValue
+                    POBO.Approved10Date = GetMDYDate(txtApproved10Date.Text)
+                    POBO.IsApproved10Approved = IIf(Me.ddlIsApproval10.SelectedValue = 1, 1, 0)
+                End If
+            End If
+
+            If ddlIsApproval11.SelectedValue <> "" Then
+                If ddlIsApproval11.Enabled = True Then
+                    POBO.Approved11ByID = Me.ddlApproved11By.SelectedValue
+                    POBO.Approved11Date = GetMDYDate(Me.txtApproved11Date.Text)
+                    POBO.IsApproved11Approved = IIf(ddlIsApproval11.SelectedValue = 1, 1, 0)
+
+                ElseIf Me.ddlIsApproval11.Enabled = False And ddlIsApproval11.Enabled = False Then
+                    POBO.Approved11ByID = Me.ddlApproved11By.SelectedValue
+                    POBO.Approved11Date = GetMDYDate(txtApproved11Date.Text)
+                    POBO.IsApproved11Approved = IIf(Me.ddlIsApproval11.SelectedValue = 1, 1, 0)
+                End If
+            End If
+
+            If ddlIsApproval12.SelectedValue <> "" Then
+                If ddlIsApproval12.Enabled = True Then
+                    POBO.Approved12ByID = Me.ddlApproved12By.SelectedValue
+                    POBO.Approved12Date = GetMDYDate(Me.txtApproved12Date.Text)
+                    POBO.IsApproved12Approved = IIf(ddlIsApproval12.SelectedValue = 1, 1, 0)
+
+                ElseIf Me.ddlIsApproval12.Enabled = False And ddlIsApproval12.Enabled = False Then
+                    POBO.Approved12ByID = Me.ddlApproved12By.SelectedValue
+                    POBO.Approved12Date = GetMDYDate(txtApproved12Date.Text)
+                    POBO.IsApproved12Approved = IIf(Me.ddlIsApproval12.SelectedValue = 1, 1, 0)
+                End If
+            End If
+
         End If
     End Sub
     Protected Sub btnSubmit_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnSubmit.Click
@@ -1957,6 +2252,7 @@ Partial Class PurchaseOrder
                             'Dim TransacSilitedValue As String() = txtTransaction_ID.Text.Split(",")
                             rst2 = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text + 1), spilitedValue(0), TransacSilitedValue(0))
                             Dim rst4 As Result = POBO.GetApprovalSequenceAftertheApproval(lblOwn_Branch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, txtTotalValue.Text, (ApprovalSequence_1.Text), spilitedValue(0), TransacSilitedValue(0))
+
                             If (rst2.ResultSet.Tables(0).Rows.Count = 0 And rst4.ResultSet.Tables(0).Rows(0)(1) = False) Then
                                 lblerror.Text = "Next level approval authority of PO is not defined in PO Workflow Setup, please contact Helpdesk to proceed further."
                                 btnSubmit.Visible = True
@@ -2090,6 +2386,7 @@ Partial Class PurchaseOrder
             Me.lblerror.Text = ex.ToString
         End Try
     End Sub
+
     Private Function CallContractServiceForImport(ByVal POID As String) As Boolean
         Dim isUploaded As Boolean
         isUploaded = False
@@ -3782,6 +4079,119 @@ Partial Class PurchaseOrder
                 ReturnedValue = Approval5_ddlIsApproved5_SelectedValue_3()
                 Return ReturnedValue
             End If
+
+        ElseIf (Approval_Req_Type = "Approval6") Then
+
+            If ddlIsApproval6.SelectedValue = "1" Then
+
+                ReturnedValue = Approval6_ddlIsApproved6_SelectedValue_1()
+                Return ReturnedValue
+            ElseIf ddlIsApproval6.SelectedValue = "2" Then
+
+                ReturnedValue = Approval6_ddlIsApproved6_SelectedValue_2()
+                Return ReturnedValue
+            Else
+
+                ReturnedValue = Approval6_ddlIsApproved6_SelectedValue_3()
+                Return ReturnedValue
+            End If
+
+        ElseIf (Approval_Req_Type = "Approval7") Then
+
+            If ddlIsApproval7.SelectedValue = "1" Then
+
+                ReturnedValue = Approval7_ddlIsApproved7_SelectedValue_1()
+                Return ReturnedValue
+            ElseIf ddlIsApproval7.SelectedValue = "2" Then
+
+                ReturnedValue = Approval7_ddlIsApproved7_SelectedValue_2()
+                Return ReturnedValue
+            Else
+
+                ReturnedValue = Approval7_ddlIsApproved7_SelectedValue_3()
+                Return ReturnedValue
+            End If
+
+        ElseIf (Approval_Req_Type = "Approval8") Then
+
+            If ddlIsApproval8.SelectedValue = "1" Then
+
+                ReturnedValue = Approval8_ddlIsApproved8_SelectedValue_1()
+                Return ReturnedValue
+            ElseIf ddlIsApproval8.SelectedValue = "2" Then
+
+                ReturnedValue = Approval8_ddlIsApproved8_SelectedValue_2()
+                Return ReturnedValue
+            Else
+
+                ReturnedValue = Approval8_ddlIsApproved8_SelectedValue_3()
+                Return ReturnedValue
+            End If
+
+        ElseIf (Approval_Req_Type = "Approval9") Then
+
+            If ddlIsApproval9.SelectedValue = "1" Then
+
+                ReturnedValue = Approval9_ddlIsApproved9_SelectedValue_1()
+                Return ReturnedValue
+            ElseIf ddlIsApproval9.SelectedValue = "2" Then
+
+                ReturnedValue = Approval8_ddlIsApproved8_SelectedValue_2()
+                Return ReturnedValue
+            Else
+
+                ReturnedValue = Approval8_ddlIsApproved8_SelectedValue_3()
+                Return ReturnedValue
+            End If
+
+        ElseIf (Approval_Req_Type = "Approval10") Then
+
+            If ddlIsApproval10.SelectedValue = "1" Then
+
+                ReturnedValue = Approval10_ddlIsApproved10_SelectedValue_1()
+                Return ReturnedValue
+            ElseIf ddlIsApproval10.SelectedValue = "2" Then
+
+                ReturnedValue = Approval10_ddlIsApproved10_SelectedValue_2()
+                Return ReturnedValue
+            Else
+
+                ReturnedValue = Approval10_ddlIsApproved10_SelectedValue_3()
+                Return ReturnedValue
+            End If
+
+        ElseIf (Approval_Req_Type = "Approval11") Then
+
+            If ddlIsApproval11.SelectedValue = "1" Then
+
+                ReturnedValue = Approval11_ddlIsApproved11_SelectedValue_1()
+                Return ReturnedValue
+            ElseIf ddlIsApproval11.SelectedValue = "2" Then
+
+                ReturnedValue = Approval11_ddlIsApproved11_SelectedValue_2()
+                Return ReturnedValue
+            Else
+
+                ReturnedValue = Approval11_ddlIsApproved11_SelectedValue_3()
+                Return ReturnedValue
+            End If
+
+        ElseIf (Approval_Req_Type = "Approval12") Then
+
+            If ddlIsApproval12.SelectedValue = "1" Then
+
+                ReturnedValue = Approval12_ddlIsApproved12_SelectedValue_1()
+                Return ReturnedValue
+            ElseIf ddlIsApproval12.SelectedValue = "2" Then
+
+                ReturnedValue = Approval12_ddlIsApproved12_SelectedValue_2()
+                Return ReturnedValue
+            Else
+
+                ReturnedValue = Approval12_ddlIsApproved12_SelectedValue_3()
+                Return ReturnedValue
+            End If
+
         End If
 
         Return True
@@ -4596,17 +5006,23 @@ Partial Class PurchaseOrder
     End Function
 
     Protected Function Approval5_ddlIsApproved5_SelectedValue_1() As Boolean '' For Fifth Approval
-        ' Routing = "for PO Approval 6"
+
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
+
         If EmailLastApproval = True Then
             EmailPendingAction = "For Delivery"
+            Routing = "for PO Approval 6"
+            RoutingReason = 13
+            Activity_Type_ID = 23
         Else
-            EmailPendingAction = "For Delivery"
+            EmailPendingAction = "Approval 6"
+            Routing = "for PO Approval 6"
+            RoutingReason = 6
+            Activity_Type_ID = 7
         End If
 
         EmailRole = "Purchase Order"
-        RoutingReason = 6
-        Activity_Type_ID = 5
+
         ddlIsApproval5.SelectedValue = "1"
         Return True
     End Function
@@ -4645,6 +5061,475 @@ Partial Class PurchaseOrder
         Activity_Type_ID = 21
         EmailPendingAction = "PO Cancelled"
         ddlIsApproval5.SelectedValue = "0"
+        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+    End Function
+
+    Protected Function Approval6_ddlIsApproved6_SelectedValue_1() As Boolean '' For Sixth Approval
+
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+
+        If EmailLastApproval = True Then
+            EmailPendingAction = "For Delivery"
+            Routing = "for PO Approval 6"
+            RoutingReason = 13
+            Activity_Type_ID = 23
+        Else
+            EmailPendingAction = "Approval 6"
+            Routing = "for PO Approval 6"
+            RoutingReason = 6
+            Activity_Type_ID = 7
+        End If
+
+        EmailRole = "Purchase Order"
+        RoutingReason = 7
+        Activity_Type_ID = 6
+        ddlIsApproval6.SelectedValue = "1"
+        Return True
+    End Function
+    Protected Function Approval6_ddlIsApproved6_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
+        Dim rst As Result
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back For Initiator"
+        EmailPendingAction = "Modification"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Purchase Order"
+        RoutingReason = 10
+        Activity_Type_ID = 17
+        ddlIsApproval6.SelectedValue = "2"
+        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+
+    End Function
+    Protected Function Approval6_ddlIsApproved6_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
+        Dim rst As Result
+        txtSendTo.Text = ddlPreparedBy.SelectedValue
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Initiator"
+        RoutingReason = 9
+        Activity_Type_ID = 21
+        EmailPendingAction = "PO Cancelled"
+        ddlIsApproval6.SelectedValue = "0"
+        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+    End Function
+
+    Protected Function Approval7_ddlIsApproved7_SelectedValue_1() As Boolean '' For Sixth Approval
+        Routing = "for PO Approval 8"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        If EmailLastApproval = True Then
+            EmailPendingAction = "For Delivery"
+        Else
+            EmailPendingAction = "Approval 8"
+        End If
+
+        EmailRole = "Purchase Order"
+        RoutingReason = 8
+        Activity_Type_ID = 7
+        ddlIsApproval7.SelectedValue = "1"
+        Return True
+    End Function
+    Protected Function Approval7_ddlIsApproved7_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
+        Dim rst As Result
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back For Initiator"
+        EmailPendingAction = "Modification"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Purchase Order"
+        RoutingReason = 10
+        Activity_Type_ID = 17
+        ddlIsApproval7.SelectedValue = "2"
+        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+
+    End Function
+    Protected Function Approval7_ddlIsApproved7_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
+        Dim rst As Result
+        txtSendTo.Text = ddlPreparedBy.SelectedValue
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Initiator"
+        RoutingReason = 9
+        Activity_Type_ID = 21
+        EmailPendingAction = "PO Cancelled"
+        ddlIsApproval7.SelectedValue = "0"
+        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+    End Function
+
+    Protected Function Approval8_ddlIsApproved8_SelectedValue_1() As Boolean '' For Sixth Approval
+        Routing = "for PO Approval 9"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        If EmailLastApproval = True Then
+            EmailPendingAction = "For Delivery"
+        Else
+            EmailPendingAction = "Approval 9"
+        End If
+
+        EmailRole = "Purchase Order"
+        RoutingReason = 9
+        Activity_Type_ID = 8
+        ddlIsApproval8.SelectedValue = "1"
+        Return True
+    End Function
+    Protected Function Approval8_ddlIsApproved8_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
+        Dim rst As Result
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back For Initiator"
+        EmailPendingAction = "Modification"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Purchase Order"
+        RoutingReason = 10
+        Activity_Type_ID = 17
+        ddlIsApproval8.SelectedValue = "2"
+        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+
+    End Function
+    Protected Function Approval8_ddlIsApproved8_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
+        Dim rst As Result
+        txtSendTo.Text = ddlPreparedBy.SelectedValue
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Initiator"
+        RoutingReason = 9
+        Activity_Type_ID = 21
+        EmailPendingAction = "PO Cancelled"
+        ddlIsApproval8.SelectedValue = "0"
+        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+    End Function
+
+    Protected Function Approval9_ddlIsApproved9_SelectedValue_1() As Boolean '' For Sixth Approval
+        Routing = "for PO Approval 10"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        If EmailLastApproval = True Then
+            EmailPendingAction = "For Delivery"
+        Else
+            EmailPendingAction = "Approval 10"
+        End If
+
+        EmailRole = "Purchase Order"
+        RoutingReason = 10
+        Activity_Type_ID = 9
+        ddlIsApproval9.SelectedValue = "1"
+        Return True
+    End Function
+    Protected Function Approval9_ddlIsApproved9_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
+        Dim rst As Result
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back For Initiator"
+        EmailPendingAction = "Modification"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Purchase Order"
+        RoutingReason = 10
+        Activity_Type_ID = 17
+        ddlIsApproval9.SelectedValue = "2"
+        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+
+    End Function
+    Protected Function Approval9_ddlIsApproved9_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
+        Dim rst As Result
+        txtSendTo.Text = ddlPreparedBy.SelectedValue
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Initiator"
+        RoutingReason = 9
+        Activity_Type_ID = 21
+        EmailPendingAction = "PO Cancelled"
+        ddlIsApproval9.SelectedValue = "0"
+        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+    End Function
+
+    Protected Function Approval10_ddlIsApproved10_SelectedValue_1() As Boolean '' For Sixth Approval
+        Routing = "for PO Approval 11"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        If EmailLastApproval = True Then
+            EmailPendingAction = "For Delivery"
+        Else
+            EmailPendingAction = "Approval 11"
+        End If
+
+        EmailRole = "Purchase Order"
+        RoutingReason = 11
+        Activity_Type_ID = 10
+        ddlIsApproval10.SelectedValue = "1"
+        Return True
+    End Function
+    Protected Function Approval10_ddlIsApproved10_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
+        Dim rst As Result
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back For Initiator"
+        EmailPendingAction = "Modification"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Purchase Order"
+        RoutingReason = 10
+        Activity_Type_ID = 17
+        ddlIsApproval10.SelectedValue = "2"
+        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+
+    End Function
+    Protected Function Approval10_ddlIsApproved10_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
+        Dim rst As Result
+        txtSendTo.Text = ddlPreparedBy.SelectedValue
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Initiator"
+        RoutingReason = 9
+        Activity_Type_ID = 21
+        EmailPendingAction = "PO Cancelled"
+        ddlIsApproval10.SelectedValue = "0"
+        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+    End Function
+
+    Protected Function Approval11_ddlIsApproved11_SelectedValue_1() As Boolean '' For Sixth Approval
+        Routing = "for PO Approval 12"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        If EmailLastApproval = True Then
+            EmailPendingAction = "For Delivery"
+        Else
+            EmailPendingAction = "Approval 12"
+        End If
+
+        EmailRole = "Purchase Order"
+        RoutingReason = 12
+        Activity_Type_ID = 11
+        ddlIsApproval11.SelectedValue = "1"
+        Return True
+    End Function
+    Protected Function Approval11_ddlIsApproved11_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
+        Dim rst As Result
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back For Initiator"
+        EmailPendingAction = "Modification"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Purchase Order"
+        RoutingReason = 10
+        Activity_Type_ID = 17
+        ddlIsApproval11.SelectedValue = "2"
+        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+
+    End Function
+    Protected Function Approval11_ddlIsApproved11_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
+        Dim rst As Result
+        txtSendTo.Text = ddlPreparedBy.SelectedValue
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Initiator"
+        RoutingReason = 9
+        Activity_Type_ID = 21
+        EmailPendingAction = "PO Cancelled"
+        ddlIsApproval11.SelectedValue = "0"
+        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+    End Function
+
+    Protected Function Approval12_ddlIsApproved12_SelectedValue_1() As Boolean '' For Sixth Approval
+        Routing = "for PO Approval 13"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        If EmailLastApproval = True Then
+            EmailPendingAction = "For Delivery"
+        Else
+            EmailPendingAction = "Approval 12"
+        End If
+
+        EmailRole = "Purchase Order"
+        RoutingReason = 13
+        Activity_Type_ID = 12
+        ddlIsApproval12.SelectedValue = "1"
+        Return True
+    End Function
+    Protected Function Approval12_ddlIsApproved12_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
+        Dim rst As Result
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back For Initiator"
+        EmailPendingAction = "Modification"
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Purchase Order"
+        RoutingReason = 10
+        Activity_Type_ID = 17
+        ddlIsApproval12.SelectedValue = "2"
+        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        If rst.IsSuccessful Then
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
+            RemoveSession()
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            DisplaySaveButtons.Visible = False
+            DisplayApprovalButtons.Visible = False
+            Return False
+        Else
+            Me.lblerror.Visible = True
+            Me.lblerror.Text = rst.Message
+            Return True
+        End If
+
+    End Function
+    Protected Function Approval12_ddlIsApproved12_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
+        Dim rst As Result
+        txtSendTo.Text = ddlPreparedBy.SelectedValue
+        EmailSentToName = ddlPreparedBy.SelectedItem.Text
+        EmailRole = "Initiator"
+        RoutingReason = 9
+        Activity_Type_ID = 21
+        EmailPendingAction = "PO Cancelled"
+        ddlIsApproval12.SelectedValue = "0"
         rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text
@@ -4882,6 +5767,577 @@ Partial Class PurchaseOrder
         Me.txtApproved5Date.Enabled = False
 
     End Sub
+
+    Private Sub EnableNDisableApproval_6()
+
+        Me.ddlApproved1By.Enabled = False
+        Me.ddlApproved1By.Visible = True
+        Me.txtApproved1Date.Enabled = False
+        Me.txtApproved1Date.Visible = True
+        Me.ddlIsApproved1.Enabled = False
+        Me.ddlIsApproved1.Visible = True
+        Me.lblApprovedBy1PM.Visible = True
+        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
+            btnApproved.Visible = True
+            btnDisApproved.Visible = True
+            btnSentBack.Visible = True
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+        End If
+        Me.txthdnApprovalSequence.Text = "Approval6"
+        Me.ddlApproved2By.Visible = True
+
+        Me.ddlApproved2By.Enabled = False
+        Me.lblApproval2HOD.Visible = True
+        Me.ddlIsApproval2.Visible = True
+        Me.ddlIsApproval2.Enabled = False
+        Me.txtApproved2Date.Visible = True
+        Me.txtApproved2Date.Enabled = False
+
+        If Request.QueryString("SentTo") = User.Identity.Name Then
+            Me.ddlIsApproval6.Visible = False
+        Else
+            Me.ddlIsApproval6.Visible = True
+        End If
+
+        Me.ddlApproved3By.Visible = True
+
+        Me.ddlApproved3By.Enabled = False
+        Me.lblApproval3DF.Visible = True
+        Me.ApprovalSequence_1.Text = 6
+        Me.ddlIsApproval3.Visible = True
+        Me.ddlIsApproval3.Enabled = False
+        Me.txtApproved3Date.Visible = True
+        Me.txtApproved3Date.Enabled = False
+
+        Me.ddlApproved4By.Visible = True
+        Me.ddlApproved4By.Enabled = False
+        Me.lblApproval4GM.Visible = True
+
+        Me.ddlIsApproval4.Visible = True
+        Me.ddlIsApproval4.Enabled = False
+        Me.txtApproved4Date.Visible = True
+        Me.txtApproved4Date.Enabled = False
+
+        Me.ddlIsApproval5.Visible = True
+        Me.ddlIsApproval5.Enabled = False
+        Me.txtApproved5Date.Visible = True
+        Me.txtApproved5Date.Enabled = False
+
+        Me.ddlApproved6By.Visible = True
+        Me.ddlApproved6By.Enabled = False
+        Me.lblApproval6.Visible = True
+        Me.ddlApproved6By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+        Me.txtApproved6Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+        Me.ddlIsApproval6.Enabled = False
+        Me.txtApproved6Date.Visible = True
+        Me.txtApproved6Date.Enabled = False
+
+    End Sub
+
+    Private Sub EnableNDisableApproval_7()
+
+        Me.ddlApproved1By.Enabled = False
+        Me.ddlApproved1By.Visible = True
+        Me.txtApproved1Date.Enabled = False
+        Me.txtApproved1Date.Visible = True
+        Me.ddlIsApproved1.Enabled = False
+        Me.ddlIsApproved1.Visible = True
+        Me.lblApprovedBy1PM.Visible = True
+        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
+            btnApproved.Visible = True
+            btnDisApproved.Visible = True
+            btnSentBack.Visible = True
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+        End If
+        Me.txthdnApprovalSequence.Text = "Approval7"
+        Me.ddlApproved2By.Visible = True
+
+        Me.ddlApproved2By.Enabled = False
+        Me.lblApproval2HOD.Visible = True
+        Me.ddlIsApproval2.Visible = True
+        Me.ddlIsApproval2.Enabled = False
+        Me.txtApproved2Date.Visible = True
+        Me.txtApproved2Date.Enabled = False
+
+        If Request.QueryString("SentTo") = User.Identity.Name Then
+            Me.ddlIsApproval7.Visible = False
+        Else
+            Me.ddlIsApproval7.Visible = True
+        End If
+
+        Me.ddlApproved3By.Visible = True
+
+        Me.ddlApproved3By.Enabled = False
+        Me.lblApproval3DF.Visible = True
+        Me.ApprovalSequence_1.Text = 7
+        Me.ddlIsApproval3.Visible = True
+        Me.ddlIsApproval3.Enabled = False
+        Me.txtApproved3Date.Visible = True
+        Me.txtApproved3Date.Enabled = False
+
+        Me.ddlApproved4By.Visible = True
+        Me.ddlApproved4By.Enabled = False
+        Me.lblApproval4GM.Visible = True
+
+        Me.ddlIsApproval4.Visible = True
+        Me.ddlIsApproval4.Enabled = False
+        Me.txtApproved4Date.Visible = True
+        Me.txtApproved4Date.Enabled = False
+
+        Me.ddlIsApproval5.Visible = True
+        Me.ddlIsApproval5.Enabled = False
+        Me.txtApproved5Date.Visible = True
+        Me.txtApproved5Date.Enabled = False
+
+        Me.ddlIsApproval6.Visible = True
+        Me.ddlIsApproval6.Enabled = False
+        Me.txtApproved6Date.Visible = True
+        Me.txtApproved6Date.Enabled = False
+
+        Me.ddlApproved7By.Visible = True
+        Me.ddlApproved7By.Enabled = False
+        Me.lblApproval7.Visible = True
+        Me.ddlApproved7By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+        Me.txtApproved7Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+        Me.ddlIsApproval7.Enabled = False
+        Me.txtApproved7Date.Visible = True
+        Me.txtApproved7Date.Enabled = False
+
+    End Sub
+
+
+    Private Sub EnableNDisableApproval_8()
+
+        Me.ddlApproved1By.Enabled = False
+        Me.ddlApproved1By.Visible = True
+        Me.txtApproved1Date.Enabled = False
+        Me.txtApproved1Date.Visible = True
+        Me.ddlIsApproved1.Enabled = False
+        Me.ddlIsApproved1.Visible = True
+        Me.lblApprovedBy1PM.Visible = True
+        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
+            btnApproved.Visible = True
+            btnDisApproved.Visible = True
+            btnSentBack.Visible = True
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+        End If
+        Me.txthdnApprovalSequence.Text = "Approval8"
+        Me.ddlApproved2By.Visible = True
+
+        Me.ddlApproved2By.Enabled = False
+        Me.lblApproval2HOD.Visible = True
+        Me.ddlIsApproval2.Visible = True
+        Me.ddlIsApproval2.Enabled = False
+        Me.txtApproved2Date.Visible = True
+        Me.txtApproved2Date.Enabled = False
+
+        If Request.QueryString("SentTo") = User.Identity.Name Then
+            Me.ddlIsApproval8.Visible = False
+        Else
+            Me.ddlIsApproval8.Visible = True
+        End If
+
+        Me.ddlApproved3By.Visible = True
+
+        Me.ddlApproved3By.Enabled = False
+        Me.lblApproval3DF.Visible = True
+        Me.ApprovalSequence_1.Text = 8
+        Me.ddlIsApproval3.Visible = True
+        Me.ddlIsApproval3.Enabled = False
+        Me.txtApproved3Date.Visible = True
+        Me.txtApproved3Date.Enabled = False
+
+        Me.ddlApproved4By.Visible = True
+        Me.ddlApproved4By.Enabled = False
+        Me.lblApproval4GM.Visible = True
+
+        Me.ddlIsApproval4.Visible = True
+        Me.ddlIsApproval4.Enabled = False
+        Me.txtApproved4Date.Visible = True
+        Me.txtApproved4Date.Enabled = False
+
+        Me.ddlIsApproval5.Visible = True
+        Me.ddlIsApproval5.Enabled = False
+        Me.txtApproved5Date.Visible = True
+        Me.txtApproved5Date.Enabled = False
+
+        Me.ddlIsApproval6.Visible = True
+        Me.ddlIsApproval6.Enabled = False
+        Me.txtApproved6Date.Visible = True
+        Me.txtApproved6Date.Enabled = False
+
+        Me.ddlIsApproval7.Visible = True
+        Me.ddlIsApproval7.Enabled = False
+        Me.txtApproved7Date.Visible = True
+        Me.txtApproved7Date.Enabled = False
+
+        Me.ddlApproved8By.Visible = True
+        Me.ddlApproved8By.Enabled = False
+        Me.lblApproval8.Visible = True
+        Me.ddlApproved8By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+        Me.txtApproved8Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+        Me.ddlIsApproval8.Enabled = False
+        Me.txtApproved8Date.Visible = True
+        Me.txtApproved8Date.Enabled = False
+
+    End Sub
+
+    Private Sub EnableNDisableApproval_9()
+
+        Me.ddlApproved1By.Enabled = False
+        Me.ddlApproved1By.Visible = True
+        Me.txtApproved1Date.Enabled = False
+        Me.txtApproved1Date.Visible = True
+        Me.ddlIsApproved1.Enabled = False
+        Me.ddlIsApproved1.Visible = True
+        Me.lblApprovedBy1PM.Visible = True
+        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
+            btnApproved.Visible = True
+            btnDisApproved.Visible = True
+            btnSentBack.Visible = True
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+        End If
+        Me.txthdnApprovalSequence.Text = "Approval9"
+        Me.ddlApproved2By.Visible = True
+
+        Me.ddlApproved2By.Enabled = False
+        Me.lblApproval2HOD.Visible = True
+        Me.ddlIsApproval2.Visible = True
+        Me.ddlIsApproval2.Enabled = False
+        Me.txtApproved2Date.Visible = True
+        Me.txtApproved2Date.Enabled = False
+
+        If Request.QueryString("SentTo") = User.Identity.Name Then
+            Me.ddlIsApproval9.Visible = False
+        Else
+            Me.ddlIsApproval9.Visible = True
+        End If
+
+        Me.ddlApproved3By.Visible = True
+
+        Me.ddlApproved3By.Enabled = False
+        Me.lblApproval3DF.Visible = True
+        Me.ApprovalSequence_1.Text = 9
+        Me.ddlIsApproval3.Visible = True
+        Me.ddlIsApproval3.Enabled = False
+        Me.txtApproved3Date.Visible = True
+        Me.txtApproved3Date.Enabled = False
+
+        Me.ddlApproved4By.Visible = True
+        Me.ddlApproved4By.Enabled = False
+        Me.lblApproval4GM.Visible = True
+
+        Me.ddlIsApproval4.Visible = True
+        Me.ddlIsApproval4.Enabled = False
+        Me.txtApproved4Date.Visible = True
+        Me.txtApproved4Date.Enabled = False
+
+        Me.ddlIsApproval5.Visible = True
+        Me.ddlIsApproval5.Enabled = False
+        Me.txtApproved5Date.Visible = True
+        Me.txtApproved5Date.Enabled = False
+
+        Me.ddlIsApproval6.Visible = True
+        Me.ddlIsApproval6.Enabled = False
+        Me.txtApproved6Date.Visible = True
+        Me.txtApproved6Date.Enabled = False
+
+        Me.ddlIsApproval7.Visible = True
+        Me.ddlIsApproval7.Enabled = False
+        Me.txtApproved7Date.Visible = True
+        Me.txtApproved7Date.Enabled = False
+
+        Me.ddlIsApproval8.Visible = True
+        Me.ddlIsApproval8.Enabled = False
+        Me.txtApproved8Date.Visible = True
+        Me.txtApproved8Date.Enabled = False
+
+        Me.ddlApproved9By.Visible = True
+        Me.ddlApproved9By.Enabled = False
+        Me.lblApproval9.Visible = True
+        Me.ddlApproved9By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+        Me.txtApproved9Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+        Me.ddlIsApproval9.Enabled = False
+        Me.txtApproved9Date.Visible = True
+        Me.txtApproved9Date.Enabled = False
+
+    End Sub
+
+    Private Sub EnableNDisableApproval_10()
+
+        Me.ddlApproved1By.Enabled = False
+        Me.ddlApproved1By.Visible = True
+        Me.txtApproved1Date.Enabled = False
+        Me.txtApproved1Date.Visible = True
+        Me.ddlIsApproved1.Enabled = False
+        Me.ddlIsApproved1.Visible = True
+        Me.lblApprovedBy1PM.Visible = True
+        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
+            btnApproved.Visible = True
+            btnDisApproved.Visible = True
+            btnSentBack.Visible = True
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+        End If
+        Me.txthdnApprovalSequence.Text = "Approval10"
+        Me.ddlApproved2By.Visible = True
+
+        Me.ddlApproved2By.Enabled = False
+        Me.lblApproval2HOD.Visible = True
+        Me.ddlIsApproval2.Visible = True
+        Me.ddlIsApproval2.Enabled = False
+        Me.txtApproved2Date.Visible = True
+        Me.txtApproved2Date.Enabled = False
+
+        If Request.QueryString("SentTo") = User.Identity.Name Then
+            Me.ddlIsApproval10.Visible = False
+        Else
+            Me.ddlIsApproval10.Visible = True
+        End If
+
+        Me.ddlApproved3By.Visible = True
+
+        Me.ddlApproved3By.Enabled = False
+        Me.lblApproval3DF.Visible = True
+        Me.ApprovalSequence_1.Text = 10
+        Me.ddlIsApproval3.Visible = True
+        Me.ddlIsApproval3.Enabled = False
+        Me.txtApproved3Date.Visible = True
+        Me.txtApproved3Date.Enabled = False
+
+        Me.ddlApproved4By.Visible = True
+        Me.ddlApproved4By.Enabled = False
+        Me.lblApproval4GM.Visible = True
+
+        Me.ddlIsApproval4.Visible = True
+        Me.ddlIsApproval4.Enabled = False
+        Me.txtApproved4Date.Visible = True
+        Me.txtApproved4Date.Enabled = False
+
+        Me.ddlIsApproval5.Visible = True
+        Me.ddlIsApproval5.Enabled = False
+        Me.txtApproved5Date.Visible = True
+        Me.txtApproved5Date.Enabled = False
+
+        Me.ddlIsApproval6.Visible = True
+        Me.ddlIsApproval6.Enabled = False
+        Me.txtApproved6Date.Visible = True
+        Me.txtApproved6Date.Enabled = False
+
+        Me.ddlIsApproval7.Visible = True
+        Me.ddlIsApproval7.Enabled = False
+        Me.txtApproved7Date.Visible = True
+        Me.txtApproved7Date.Enabled = False
+
+        Me.ddlIsApproval8.Visible = True
+        Me.ddlIsApproval8.Enabled = False
+        Me.txtApproved8Date.Visible = True
+        Me.txtApproved8Date.Enabled = False
+
+        Me.ddlIsApproval9.Visible = True
+        Me.ddlIsApproval9.Enabled = False
+        Me.txtApproved9Date.Visible = True
+        Me.txtApproved9Date.Enabled = False
+
+        Me.ddlApproved10By.Visible = True
+        Me.ddlApproved10By.Enabled = False
+        Me.lblApproval10.Visible = True
+        Me.ddlApproved10By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+        Me.txtApproved10Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+        Me.ddlIsApproval10.Enabled = False
+        Me.txtApproved10Date.Visible = True
+        Me.txtApproved10Date.Enabled = False
+
+    End Sub
+
+    Private Sub EnableNDisableApproval_11()
+
+        Me.ddlApproved1By.Enabled = False
+        Me.ddlApproved1By.Visible = True
+        Me.txtApproved1Date.Enabled = False
+        Me.txtApproved1Date.Visible = True
+        Me.ddlIsApproved1.Enabled = False
+        Me.ddlIsApproved1.Visible = True
+        Me.lblApprovedBy1PM.Visible = True
+        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
+            btnApproved.Visible = True
+            btnDisApproved.Visible = True
+            btnSentBack.Visible = True
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+        End If
+        Me.txthdnApprovalSequence.Text = "Approval11"
+        Me.ddlApproved2By.Visible = True
+
+        Me.ddlApproved2By.Enabled = False
+        Me.lblApproval2HOD.Visible = True
+        Me.ddlIsApproval2.Visible = True
+        Me.ddlIsApproval2.Enabled = False
+        Me.txtApproved2Date.Visible = True
+        Me.txtApproved2Date.Enabled = False
+
+        If Request.QueryString("SentTo") = User.Identity.Name Then
+            Me.ddlIsApproval11.Visible = False
+        Else
+            Me.ddlIsApproval11.Visible = True
+        End If
+
+        Me.ddlApproved3By.Visible = True
+
+        Me.ddlApproved3By.Enabled = False
+        Me.lblApproval3DF.Visible = True
+        Me.ApprovalSequence_1.Text = 11
+        Me.ddlIsApproval3.Visible = True
+        Me.ddlIsApproval3.Enabled = False
+        Me.txtApproved3Date.Visible = True
+        Me.txtApproved3Date.Enabled = False
+
+        Me.ddlApproved4By.Visible = True
+        Me.ddlApproved4By.Enabled = False
+        Me.lblApproval4GM.Visible = True
+
+        Me.ddlIsApproval4.Visible = True
+        Me.ddlIsApproval4.Enabled = False
+        Me.txtApproved4Date.Visible = True
+        Me.txtApproved4Date.Enabled = False
+
+        Me.ddlIsApproval5.Visible = True
+        Me.ddlIsApproval5.Enabled = False
+        Me.txtApproved5Date.Visible = True
+        Me.txtApproved5Date.Enabled = False
+
+        Me.ddlIsApproval6.Visible = True
+        Me.ddlIsApproval6.Enabled = False
+        Me.txtApproved6Date.Visible = True
+        Me.txtApproved6Date.Enabled = False
+
+        Me.ddlIsApproval7.Visible = True
+        Me.ddlIsApproval7.Enabled = False
+        Me.txtApproved7Date.Visible = True
+        Me.txtApproved7Date.Enabled = False
+
+        Me.ddlIsApproval8.Visible = True
+        Me.ddlIsApproval8.Enabled = False
+        Me.txtApproved8Date.Visible = True
+        Me.txtApproved8Date.Enabled = False
+
+        Me.ddlIsApproval9.Visible = True
+        Me.ddlIsApproval9.Enabled = False
+        Me.txtApproved9Date.Visible = True
+        Me.txtApproved9Date.Enabled = False
+
+        Me.ddlIsApproval10.Visible = True
+        Me.ddlIsApproval10.Enabled = False
+        Me.txtApproved10Date.Visible = True
+        Me.txtApproved10Date.Enabled = False
+
+        Me.ddlApproved11By.Visible = True
+        Me.ddlApproved11By.Enabled = False
+        Me.lblApproval11.Visible = True
+        Me.ddlApproved11By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+        Me.txtApproved11Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+        Me.ddlIsApproval11.Enabled = False
+        Me.txtApproved10Date.Visible = True
+        Me.txtApproved10Date.Enabled = False
+
+    End Sub
+
+    Private Sub EnableNDisableApproval_12()
+
+        Me.ddlApproved1By.Enabled = False
+        Me.ddlApproved1By.Visible = True
+        Me.txtApproved1Date.Enabled = False
+        Me.txtApproved1Date.Visible = True
+        Me.ddlIsApproved1.Enabled = False
+        Me.ddlIsApproved1.Visible = True
+        Me.lblApprovedBy1PM.Visible = True
+        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
+            btnApproved.Visible = True
+            btnDisApproved.Visible = True
+            btnSentBack.Visible = True
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+        End If
+        Me.txthdnApprovalSequence.Text = "Approval12"
+        Me.ddlApproved2By.Visible = True
+
+        Me.ddlApproved2By.Enabled = False
+        Me.lblApproval2HOD.Visible = True
+        Me.ddlIsApproval2.Visible = True
+        Me.ddlIsApproval2.Enabled = False
+        Me.txtApproved2Date.Visible = True
+        Me.txtApproved2Date.Enabled = False
+
+        If Request.QueryString("SentTo") = User.Identity.Name Then
+            Me.ddlIsApproval11.Visible = False
+        Else
+            Me.ddlIsApproval11.Visible = True
+        End If
+
+        Me.ddlApproved3By.Visible = True
+
+        Me.ddlApproved3By.Enabled = False
+        Me.lblApproval3DF.Visible = True
+        Me.ApprovalSequence_1.Text = 12
+        Me.ddlIsApproval3.Visible = True
+        Me.ddlIsApproval3.Enabled = False
+        Me.txtApproved3Date.Visible = True
+        Me.txtApproved3Date.Enabled = False
+
+        Me.ddlApproved4By.Visible = True
+        Me.ddlApproved4By.Enabled = False
+        Me.lblApproval4GM.Visible = True
+
+        Me.ddlIsApproval4.Visible = True
+        Me.ddlIsApproval4.Enabled = False
+        Me.txtApproved4Date.Visible = True
+        Me.txtApproved4Date.Enabled = False
+
+        Me.ddlIsApproval5.Visible = True
+        Me.ddlIsApproval5.Enabled = False
+        Me.txtApproved5Date.Visible = True
+        Me.txtApproved5Date.Enabled = False
+
+        Me.ddlIsApproval6.Visible = True
+        Me.ddlIsApproval6.Enabled = False
+        Me.txtApproved6Date.Visible = True
+        Me.txtApproved6Date.Enabled = False
+
+        Me.ddlIsApproval7.Visible = True
+        Me.ddlIsApproval7.Enabled = False
+        Me.txtApproved7Date.Visible = True
+        Me.txtApproved7Date.Enabled = False
+
+        Me.ddlIsApproval8.Visible = True
+        Me.ddlIsApproval8.Enabled = False
+        Me.txtApproved8Date.Visible = True
+        Me.txtApproved8Date.Enabled = False
+
+        Me.ddlIsApproval9.Visible = True
+        Me.ddlIsApproval9.Enabled = False
+        Me.txtApproved9Date.Visible = True
+        Me.txtApproved9Date.Enabled = False
+
+        Me.ddlIsApproval10.Visible = True
+        Me.ddlIsApproval10.Enabled = False
+        Me.txtApproved10Date.Visible = True
+        Me.txtApproved10Date.Enabled = False
+
+        Me.ddlApproved11By.Visible = True
+        Me.ddlApproved11By.Enabled = False
+        Me.lblApproval11.Visible = True
+        Me.ddlApproved11By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
+        Me.txtApproved11Date.Text = Format(DateTime.Now, "dd/MM/yyyy hh:mm tt")
+        Me.ddlIsApproval11.Enabled = False
+        Me.txtApproved10Date.Visible = True
+        Me.txtApproved10Date.Enabled = False
+
+    End Sub
+
 #End Region
 
 #Region "Web Methods"

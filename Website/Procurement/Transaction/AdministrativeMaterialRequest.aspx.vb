@@ -411,7 +411,7 @@ Partial Class AdministrativeMaterialRequest
         Me.rdbListedItems.Enabled = status
         Me.rdbUnListedItems.Enabled = status
         ' Me.ddlPRType.Enabled = status
-        Me.txtMaterialRequiredDate.Enabled = status
+        'Me.txtMaterialRequiredDate.Enabled = status
         Me.txtDepartment.Enabled = status
         Me.imgMaterialRequiredDate.Visible = status
         Me.SecondLevelCategory.Enabled = status
@@ -504,6 +504,7 @@ Partial Class AdministrativeMaterialRequest
 
         If Not Page.IsPostBack Then
 
+            txtMaterialRequiredDate_CalendarExtender.StartDate = DateTime.Now
             Session("UserName") = User.Identity.Name
             Session("ItemsByCategory") = Nothing
             Session("CatalogItem") = 1
@@ -3273,6 +3274,7 @@ Partial Class AdministrativeMaterialRequest
             ViewState("ITEMID") = txtItemsID.Text
             Dim rst1 As Result = AMRBO.GET_SELECTED_ITEM_LIST(rdbListedItems.Checked, txtItemsID.Text, ddlExpenseType.SelectedValue, lblPropertyID.Text, hdnDepartmentCode.Value, txtSupplierIDs.Text, txtCatalogIDs.Text, txtCatalogItemDetailIDs.Text, 0, ViewState("AMRID"))
             ddlExpenseType.SelectedValue = rst1.ResultSet.Tables(0).Rows(0)(4)
+
             'hussain code for cer type Aug-22
             GetCERType()
 
@@ -3689,7 +3691,6 @@ Partial Class AdministrativeMaterialRequest
         Else
             Dim rst As Result
             rst = AMRBO.PRCloneByPRID(Convert.ToInt32(txthdnPRID.Text.Trim))
-            txtMaterialRequiredDate.Text = rst.ResultSet.Tables(0).Rows(0)("Material_Required_Date").ToString()
             ViewState("ITEMID") = String.Empty
 
             'for PR type  (HA)
@@ -3724,7 +3725,6 @@ Partial Class AdministrativeMaterialRequest
             End If
 
             Dim Category As Result
-
 
             'ddlPRType.SelectedValue = rst.ResultSet.Tables(0).Rows(0)("AMR_Type_ID")
 
@@ -4105,6 +4105,7 @@ Partial Class AdministrativeMaterialRequest
     Protected Sub ddlPRType_SelectedIndexChanged(sender As Object, e As EventArgs)
 
         If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList) Then
+
             lblPerishable.Visible = True
             chkbx_IsPerishable.Visible = True
             AddItems.Enabled = False
@@ -4616,6 +4617,7 @@ Partial Class AdministrativeMaterialRequest
 #End Region
 
 #Region "PR Work Flow Approval Settings"
+
     Protected Function Approval1_ddlIsApproved1_SelectedValue_1() As Boolean '' For First Approval
 
         txtSendTo.Text = User.Identity.Name
@@ -4635,6 +4637,7 @@ Partial Class AdministrativeMaterialRequest
         End If
         Return True
     End Function
+
     Protected Function Approval1_ddlIsApproved1_SelectedValue_2() As Boolean '' For First Approval Sent to Initiator
         Dim rst As Result
 
@@ -4668,8 +4671,8 @@ Partial Class AdministrativeMaterialRequest
             Return True
         End If
 
-
     End Function
+
     Protected Function Approval1_ddlIsApproved1_SelectedValue_3() As Boolean '' For First Approval Cancelled
         Dim rst As Result
         txtSendTo.Text = ddlPreparedBy.SelectedValue
@@ -4721,6 +4724,7 @@ Partial Class AdministrativeMaterialRequest
         End If
         Return True
     End Function
+
     Protected Function Approval2_ddlIsApproved2_SelectedValue_2() As Boolean '' For Second Approval Sent to Initiator
         Dim rst As Result
 

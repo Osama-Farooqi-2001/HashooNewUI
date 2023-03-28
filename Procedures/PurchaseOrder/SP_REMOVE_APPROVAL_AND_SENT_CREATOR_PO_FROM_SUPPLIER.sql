@@ -89,6 +89,31 @@ AS
 		,   Approved4_By_ID  = null
 		,   Approved4_Date   = null
 		,   Approved4_Comment = null
+		,   Approved5_By_ID  = null
+		,   Approved5_Date   = null
+		,   Approved5_Comment = null
+
+		,   PO_Approved6_By_ID  = null
+		,   PO_Approved6_Date   = null
+		
+		,   PO_Approved7_By_ID  = null
+		,   PO_Approved7_Date   = null
+
+		,   PO_Approved8_By_ID  = null
+		,   PO_Approved8_Date   = null
+
+		,   PO_Approved9_By_ID  = null
+		,   PO_Approved9_Date   = null
+
+		,   PO_Approved10_By_ID  = null
+		,   PO_Approved10_Date   = null
+
+		,   PO_Approved11_By_ID  = null
+		,   PO_Approved11_Date   = null
+
+		,   PO_Approved12_By_ID  = null
+		,   PO_Approved12_Date   = null
+
 		,	Is_last_Approval = 0
 		,	IsSupplierApproved = NULL
 		,	IsSupplierApprovedDate = NULL

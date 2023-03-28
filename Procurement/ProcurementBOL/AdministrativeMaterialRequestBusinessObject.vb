@@ -1372,6 +1372,7 @@ Public Class AdministrativeMaterialRequestBusinessObject
                         Employee_ID = sentTo
                     ElseIf IsSaveMode = True Then
                         Employee_ID = rst.ResultSet.Tables(0).Rows(0)(2)
+                        SentToID = Employee_ID
                     End If
 
                     If (ApprovaSeque <> Approval_Sequence And AmrID <> AdministrativeMaterialRequisitionID) Then

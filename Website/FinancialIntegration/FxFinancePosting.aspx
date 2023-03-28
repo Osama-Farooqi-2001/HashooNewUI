@@ -3,7 +3,7 @@
 <asp:Content ID="Content5" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <div class="content-header">
         <p>
-           Post JVs
+            Post JVs
         </p>
     </div>
     <table style="width: 100%; position: relative; top: -11px;">
@@ -42,8 +42,12 @@
                 </asp:UpdatePanel>
             </td>
             <td class="tdLeft">
-               <asp:Button ID="btnPostFxFinance" runat="server" Text="Post JVs" OnClick="btnPostFxFinance_Click" />
+                <asp:Button ID="btnPostFxFinance" runat="server" Text="Post JVs" OnClick="btnPostFxFinance_Click" />
             </td>
+
+<%--            <td class="tdLeft">
+                <asp:Button ID="btnUnPostFXFinance" runat="server" Text="Un-Post JVs" Visible="false" OnClick="btnUnPostFXFinance_Click" />
+            </td>--%>
         </tr>
 
     </table>

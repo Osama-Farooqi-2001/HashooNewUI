@@ -85,10 +85,39 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_MASTER_UPDATE_VERSION]
 	@Payment_Term_Details					PURCHASE_ORDER_PO_TERMS_DETAIL		READONLY,
 	@p_PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	PURCHASE_ORDER_SPECIAL_TERMS_DETAIL	READONLY,
 	@PaymentTermsDescription													NVARCHAR(500) = NULL
+	
 	--HA for update expType,Potype and cerType
-	,@ExpenditureTypeID			INT = NULL
-	,@POTypeId					INT = NULL
-	,@CERTypeId					INT = NULL
+	,@ExpenditureTypeID															INT = NULL
+	,@POTypeId																	INT = NULL
+	,@CERTypeId																	INT = NULL,
+
+	@Approved6_By_ID															VARCHAR(50) = NULL,
+	@Approved6_Date																DATETIME = NULL,	
+	@IsApproved6Approved														BIT = NULL,
+
+	@Approved7_By_ID															VARCHAR(50) = NULL,
+	@Approved7_Date																DATETIME = NULL,	
+	@IsApproved7Approved														BIT = NULL,
+
+	@Approved8_By_ID															VARCHAR(50) = NULL,
+	@Approved8_Date																DATETIME = NULL,	
+	@IsApproved8Approved														BIT = NULL,
+
+	@Approved9_By_ID															VARCHAR(50) = NULL,
+	@Approved9_Date																DATETIME = NULL,	
+	@IsApproved9Approved														BIT = NULL,
+
+	@Approved10_By_ID															VARCHAR(50) = NULL,
+	@Approved10_Date															DATETIME = NULL,	
+	@IsApproved10Approved														BIT = NULL,
+
+	@Approved11_By_ID															VARCHAR(50) = NULL,
+	@Approved11_Date															DATETIME = NULL,	
+	@IsApproved11Approved														BIT = NULL,
+
+	@Approved12_By_ID															VARCHAR(50) = NULL,
+	@Approved12_Date															DATETIME = NULL,	
+	@IsApproved12Approved														BIT = NULL
 )
 
 AS
@@ -245,6 +274,27 @@ AS
 			,	Payment_Terms_ID
 			,	Competitive_Bidding_ID
 			,   CER_Type_Id
+			,	PO_Approved6_By_ID
+			,	PO_Approved6_Date
+			,	PO_IsApproved6
+			,	PO_Approved7_By_ID
+			,	PO_Approved7_Date
+			,	PO_IsApproved7
+			,	PO_Approved8_By_ID
+			,	PO_Approved8_Date
+			,	PO_IsApproved8
+			,	PO_Approved9_By_ID
+			,	PO_Approved9_Date
+			,	PO_IsApproved9
+			,	PO_Approved10_By_ID
+			,	PO_Approved10_Date
+			,	PO_IsApproved10
+			,	PO_Approved11_By_ID
+			,	PO_Approved11_Date
+			,	PO_IsApproved11
+			,	PO_Approved12_By_ID
+			,	PO_Approved12_Date
+			,	PO_IsApproved12
 			)
 
 			SELECT
@@ -320,6 +370,27 @@ AS
 			,	Payment_Terms_ID
 			,	Competitive_Bidding_ID
 			,   CER_Type_Id
+			,	PO_Approved6_By_ID
+			,	PO_Approved6_Date
+			,	PO_IsApproved6
+			,	PO_Approved7_By_ID
+			,	PO_Approved7_Date
+			,	PO_IsApproved7
+			,	PO_Approved8_By_ID
+			,	PO_Approved8_Date
+			,	PO_IsApproved8
+			,	PO_Approved9_By_ID
+			,	PO_Approved9_Date
+			,	PO_IsApproved9
+			,	PO_Approved10_By_ID
+			,	PO_Approved10_Date
+			,	PO_IsApproved10
+			,	PO_Approved11_By_ID
+			,	PO_Approved11_Date
+			,	PO_IsApproved11
+			,	PO_Approved12_By_ID
+			,	PO_Approved12_Date
+			,	PO_IsApproved12
 
 				FROM PURCHASE_ORDER_MASTER
 				WHERE 1=1
@@ -415,7 +486,35 @@ AS
 				[Payment_Terms_ID]			=			@PaymentTerms,
 				[IsSaveMode]				=			@IsSaveMode,
 				[IsDraftMode]				=			@IsDraftMode,
-				[Payment_Terms_Description]	=           @PaymentTermsDescription
+				[Payment_Terms_Description]	=           @PaymentTermsDescription,
+				
+				[PO_Approved6_By_ID]		=			@Approved6_By_ID,
+				[PO_Approved6_Date]			=			@Approved6_Date,
+				[PO_IsApproved6]			=			@IsApproved6Approved,
+
+				[PO_Approved7_By_ID]		=			@Approved7_By_ID,
+				[PO_Approved7_Date]			=			@Approved7_Date,
+				[PO_IsApproved7]			=			@IsApproved7Approved,
+				
+				[PO_Approved8_By_ID]		=			@Approved8_By_ID,
+				[PO_Approved8_Date]			=			@Approved8_Date,
+				[PO_IsApproved8]			=			@IsApproved8Approved,
+
+				[PO_Approved9_By_ID]		=			@Approved9_By_ID,
+				[PO_Approved9_Date]			=			@Approved9_Date,
+				[PO_IsApproved9]			=			@IsApproved9Approved,
+
+				[PO_Approved10_By_ID]		=			@Approved10_By_ID,
+				[PO_Approved10_Date]		=			@Approved10_Date,
+				[PO_IsApproved10]			=			@IsApproved10Approved,
+
+				[PO_Approved11_By_ID]		=			@Approved11_By_ID,
+				[PO_Approved11_Date]		=			@Approved11_Date,
+				[PO_IsApproved11]			=			@IsApproved11Approved,
+
+				[PO_Approved12_By_ID]		=			@Approved12_By_ID,
+				[PO_Approved12_Date]		=			@Approved12_Date,
+				[PO_IsApproved12]			=			@IsApproved12Approved
 				
 				--HA for update expType,Potype and cerType
 				,[PURCHASE_ORDER_MASTER].Expenditure_Type_ID=@ExpenditureTypeID

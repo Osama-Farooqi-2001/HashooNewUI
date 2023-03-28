@@ -177,17 +177,20 @@ DECLARE @BranchType nvarchar(100)
 											AND POM.Purchase_Order_ID IN (SELECT iPoID FROM @Purchase_Order_Master) group by rd.Item_ID,POM.Transaction_ID,POID.PO_Item_Detail_ID)
 				                               
 
-                   ,GetAllReceiptQty as (   select SUM(id.Quantity) as  RetQuantity , id.Item_ID from ISSUE_MASTER im
+                   ,GetAllReceiptQty as (	select SUM(id.Quantity) as  RetQuantity , id.Item_ID 											
+											from ISSUE_MASTER im
 											inner join ISSUE_DETAIL id on im.Transaction_ID= id.Transaction_ID
 											where 1=1
-											and Receipt_Transaction_ID in (select Transaction_ID 
+											and Receipt_Transaction_ID in (	select Transaction_ID 
 																			from RECEIPT_SOURCE_DETAIL rsd 
 																			inner join RECEIPT_MASTER rm on rm.Receipt_Master_ID = rsd.Receipt_Master_ID
 																			where PO_ID in (SELECT iPoID FROM @Purchase_Order_Master))
-										   and (im.Is_Active = 1)
-										   and (im.Checked_By IS NOT NULL OR Checked_By <> '')
-										   and (im.Issue_Type = 'S')
+										   AND (im.Is_Active = 1)
+										   AND (im.Checked_By IS NOT NULL OR Checked_By <> '')
+										   AND (IM.Warehouse_ID = @Ware_House_ID)
+										   AND (im.Issue_Type = 'S')
 										   GROUP BY id.Item_ID)
+
 					 SELECT  iSNo     as  UniqueID 
 					 ,       iSNo     as  SNo        
 					 ,    CASE WHEN  iIsSerialized = 1 THEN 'Yes' ELSe 'No'END as Is_Serialized
@@ -237,7 +240,7 @@ DECLARE @BranchType nvarchar(100)
 						,		i_PO_Transaction_ID
 						,		i_GstTax
 						,		ism.Is_Store_Item
-						,      q.RetQuantity
+						,       q.RetQuantity
 								HAVING SUM(ISNULL(pid.iPoQuanitity,0)+ ISNUll(q.RetQuantity,0)) - SUM(ISNULL(prq.Quantity,0)) > 0
 
 
@@ -249,4 +252,3 @@ DECLARE @BranchType nvarchar(100)
 
    END --1
 GO
-

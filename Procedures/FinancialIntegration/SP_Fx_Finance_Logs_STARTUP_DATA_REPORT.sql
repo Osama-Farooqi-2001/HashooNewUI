@@ -34,11 +34,14 @@ BEGIN
 		DEClARE @BranchID int 
 		select @BranchID= Branch_Id from SETUP_EMPLOYEE_PERSONAL_MASTER where user_id = @Userid
 		select @BranchID as Branch_Id
+
 		--table 1 : property table
 		SELECT Branch_ID, Branch_Name 
 		FROM SETUP_BRANCH_MASTER
 		WHERE IsActive = 1
+		AND Branch_ID = @BranchID
 		ORDER BY Branch_Name
+		
 		--table 2 : start and end date
 		SELECT '01/' + CONVERT(VARCHAR(4) , MONTH(GETDATE())) + '/' + CONVERT(VARCHAR(4) ,YEAR(GETDATE())) AS From_Date, CONVERT(VARCHAR(10), GETDATE(), 103) AS To_Date
 END

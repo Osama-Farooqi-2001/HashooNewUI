@@ -267,11 +267,15 @@ namespace Financial_Integration.BAL
         {
             return FID.GetPostFxFinanceStartupData(User_ID, Companyid);
         }
-        public Result PostFxFinanceDATA(int PropertyID)
+        public Result PostFxFinanceDATA(int PropertyID, string UserId)
         {
-            return FID.PostFxFinanceDATA(PropertyID);
+            return FID.PostFxFinanceDATA(PropertyID, UserId);
         }
-      
+        //public Result UnPostFxFinanceDATA(int PropertyID)
+        //{
+        //    return FID.UnPostFxFinanceDATA(PropertyID);
+        //}
+
         #endregion
     }
 

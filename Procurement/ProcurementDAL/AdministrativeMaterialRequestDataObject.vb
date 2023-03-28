@@ -2013,7 +2013,6 @@ Public Class AdministrativeMaterialRequestDataObject
         End Try
     End Function
 
-
     Public Function AMRGetTAGNoData(ByVal OrderFor As Integer, ByVal Transaction_ID As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
@@ -2052,6 +2051,7 @@ Public Class AdministrativeMaterialRequestDataObject
             objCommand = Nothing
         End Try
     End Function
+
     Public Function GetCostValuationGrid(ByVal dtAMRItemDetail As DataTable, ByVal BudgetdornonBudgetd As String, ByVal Department_ID As Integer, ByVal Branch_ID As Integer) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
