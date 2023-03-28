@@ -67,6 +67,7 @@ BEGIN
 	FROM [PSL].[dbo].[SETUP_BRANCH_MASTER]
 	WHERE 1=1
 	AND IsActive = 1
+	AND Branch_ID <> @Branch_ID
 
 	UNION
 
@@ -76,6 +77,7 @@ BEGIN
 	FROM [HHL].[dbo].[SETUP_BRANCH_MASTER]
 	WHERE 1=1
 	AND IsActive = 1
+	AND Branch_ID <> @Branch_ID
 	ORDER BY Branch_Name
 
 	SELECT 

@@ -37,7 +37,7 @@ select @Property_ID = Property_ID from Gatepass_Master where Gatepass_ID=  @Gate
  ,      sgrm.Gatepass_Reason
  ,      CASE WHEN gm.Is_Returnable = 1 THEN 'Yes' ELSE 'No' END  as Is_Returnable
  ,		CASE WHEN gm.Issue_Type = 'O' THEN 'Other' WHEN gm.Issue_Type = 'B' THEN 'Property' ELSE 'Supplier' END AS IssueType
- ,      CASE WHEN gm.Issue_Type= 'O' THEN  sgodm.Gatepass_Other_Detail WHEN gm.Issue_Type= 'B' THEN  sbmm.Branch_Name ELSE  ssm.Supplier_Name END as IssueTO
+ ,      CASE WHEN gm.Issue_Type= 'O' THEN  sgodm.Gatepass_Other_Detail WHEN gm.Issue_Type= 'B' THEN  isnull(sbmmPSL.Branch_Name,sbmmHHL.Branch_Name) ELSE  ssm.Supplier_Name END as IssueTO
  ,      CASE WHEN gm.Is_Active = 1 THEN 'Yes' Else 'No' end as  Is_Active
  ,      f.User_ID as ApprovedOne
  ,      gm.Approval1_Date
@@ -55,8 +55,9 @@ select @Property_ID = Property_ID from Gatepass_Master where Gatepass_ID=  @Gate
 	INNER JOIN SETUP_DEPARTMENT_MASTER sdm On sdm.Department_ID				= gm.Department_ID
 	INNER JOIN SETUP_BRANCH_MASTER sbm ON sbm.Branch_ID						= gm.Property_ID
 	INNER JOIN Setup_Gatepass_Reason_Master sgrm on sgrm.Gatepass_Reason_ID = gm.Gatepass_Reason_ID
-	LEFT join setup_supplier_master ssm on ssm.Supplier_ID					= gm.Issue_To_ID
-	LEFT JOIN SETUP_BRANCH_MASTER sbmm on sbmm.Branch_ID					= gm.Issue_To_ID
+	LEFT join setup_supplier_master ssm on ssm.Supplier_ID					= gm.Issue_To_ID AND gm.Issue_Type = 'S'
+	LEFT JOIN [PSL].dbo.SETUP_BRANCH_MASTER sbmmPSL on sbmmPSL.Branch_ID		= gm.Issue_To_ID AND gm.Issue_Type = 'B'
+	LEFT JOIN [HHL].dbo.SETUP_BRANCH_MASTER sbmmHHL on sbmmHHL.Branch_ID		= gm.Issue_To_ID AND gm.Issue_Type = 'B'
 	LEFT JOIN GetllEmployee f ON f.Employee_ID								= gm.Approval1_By_ID
 	LEFT JOIN GetllEmployee f1 ON f1.Employee_ID							= gm.Approval2_By_ID
 	LEFT JOIN GetllEmployee f2 ON f2.Employee_ID							= gm.Approval3_By_ID

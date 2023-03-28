@@ -728,7 +728,18 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             btnApproved.Visible = false;
                             btnDisApproved.Visible = false;
                             btnSentBack.Visible = false;
+
+                            if (ViewState["RecFound"] == "1" && (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"]) && ddlRFTypeID.SelectedValue != "O")
+                            {
+                                Result rstSourceDetail = objMRR.GetGatePassSourceDetailData(ddlRFTypeID.SelectedValue, hdnIssueToID.Value, Convert.ToInt32(lblPropertyID.Text));
+                                if (Convert.ToBoolean(rstSourceDetail.IsSuccessful))
+                                {
+                                    HttpContext.Current.Session["IssueIDs"] = rstSourceDetail.ResultSet.Tables[0];
+                                }
+                            }
+
                             return;
+
                         }
                         else if (((this.ddlCheckedBy.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove1") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
