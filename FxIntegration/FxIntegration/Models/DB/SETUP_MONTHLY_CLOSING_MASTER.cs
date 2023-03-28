@@ -11,5 +11,8 @@ namespace FxIntegration.Models.DB
         public DateTime MonthDate { get; set; }
         public long PropertyId { get; set; }
         public DateTime MonthClosingDate { get; set; }
+        public string IsPostedBy { get; set; }
+        public int FXProductId { get; set; }
+        public int FXPropertyCode { get; set; }
     }
 }
