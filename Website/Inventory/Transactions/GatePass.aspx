@@ -29,6 +29,7 @@
                                         <asp:HiddenField ID="hdnIsEditable" runat="server" Value="0" />
                                         <asp:HiddenField ID="hdnIsClosed" runat="server" Value="0" />
                                         <asp:HiddenField ID="hdnCreatedById" runat="server" Value="0" />
+                                        <asp:HiddenField ID="isLastSentToLogedInUser" runat="server" Value="0" />
                                         <asp:TextBox ID="txtTransaction_ID" runat="server" Visible="false"></asp:TextBox>
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
@@ -317,7 +318,7 @@
                                                 <asp:LinkButton ID="btnDelItem" runat="server" CausesValidation="false" Text="Delete" CommandName="Delete"></asp:LinkButton>
                                             </ItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:TemplateField HeaderText="S.No.">
+                                        <asp:TemplateField HeaderText="S.No." Visible="false">
                                             <ItemTemplate>
                                                 <%#Container.DataItemIndex+1 %>
                                             </ItemTemplate>
@@ -416,6 +417,26 @@
                                         </asp:TemplateField>
                                     </Columns>
                                 </asp:GridView>
+                                 <table>
+                                    <tr>
+                                        <td>
+                                          <asp:Label ID="lblNoofItems" runat="server" Text="Total No. of Items: "></asp:Label>
+                                        </td>
+                                      <td>
+                                         <strong>
+                                               <asp:Label ID="lbtCountofItems" Text="0" runat="server"></asp:Label>
+                                         </strong>
+                                     </td>
+                                        <td>
+                                          <asp:Label ID="lblQuantityofItems" runat="server" Text=", Total Quantity of Items: "></asp:Label>
+                                        </td>
+                                      <td>
+                                         <strong>
+                                               <asp:Label ID="lbtQuantityofItems" Text="0" runat="server"></asp:Label>
+                                         </strong>
+                                     </td>
+                                 </tr>
+                                 </table>
                                 <asp:HiddenField ID="hdnitemCode" runat="server" Value="" />
                             </ContentTemplate>
                         </asp:UpdatePanel>
@@ -471,6 +492,7 @@
                                         CssClass="DropDown" Style="width: 200px !important">
                                     </asp:DropDownList>
                                     <asp:Label ID="ApprovalSequence_1" Text="1" runat="server" Visible="False"></asp:Label>
+                                    <asp:Label ID="lblRoutingReason" Text="1" runat="server" Visible="False"></asp:Label>
                                 </td>
 
                                 <td>
@@ -558,6 +580,70 @@
                                     &nbsp;                         
                                 </td>
                             </tr>
+                            
+                            <tr>
+                                <td class="tdRight" style="width: 250px">
+                                    <asp:Label ID="lblApprovedBy7" runat="server" Visible="False"></asp:Label>
+                                </td>
+                                <td>
+                                    <asp:DropDownList ID="ddlApprovedBy7" runat="server" Visible="false" SkinID="WithOutJquery" Enabled="false" EnableTheming="false" CssClass="DropDown" Style="width: 200px !important">
+                                    </asp:DropDownList>
+                                </td>
+
+                                <td>
+                                    <asp:TextBox ID="txtApprovedDate7" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
+                                    <asp:Label ID="lblStatusApproved7" runat="server"></asp:Label>
+                                    &nbsp;                         
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="tdRight" style="width: 250px">
+                                    <asp:Label ID="lblApprovedBy8" runat="server" Visible="False"></asp:Label>
+                                </td>
+                                <td>
+                                    <asp:DropDownList ID="ddlApprovedBy8" runat="server" Visible="false" SkinID="WithOutJquery" Enabled="false" EnableTheming="false" CssClass="DropDown" Style="width: 200px !important">
+                                    </asp:DropDownList>
+                                </td>
+
+                                <td>
+                                    <asp:TextBox ID="txtApprovedDate8" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
+                                    <asp:Label ID="lblStatusApproved8" runat="server"></asp:Label>
+                                    &nbsp;                         
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="tdRight" style="width: 250px">
+                                    <asp:Label ID="lblApprovedBy9" runat="server" Visible="False"></asp:Label>
+                                </td>
+                                <td>
+                                    <asp:DropDownList ID="ddlApprovedBy9" runat="server" Visible="false" SkinID="WithOutJquery" Enabled="false" EnableTheming="false" CssClass="DropDown" Style="width: 200px !important">
+                                    </asp:DropDownList>
+                                </td>
+
+                                <td>
+                                    <asp:TextBox ID="txtApprovedDate9" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
+                                    <asp:Label ID="lblStatusApproved9" runat="server"></asp:Label>
+                                    &nbsp;                         
+                                </td>
+                            </tr>
+
+                             <tr>
+                                <td class="tdRight" style="width: 250px">
+                                    <asp:Label ID="lblApprovedBy10" runat="server" Visible="False"></asp:Label>
+                                </td>
+                                <td>
+                                    <asp:DropDownList ID="ddlApprovedBy10" runat="server" Visible="false" SkinID="WithOutJquery" Enabled="false" EnableTheming="false" CssClass="DropDown" Style="width: 200px !important">
+                                    </asp:DropDownList>
+                                </td>
+
+                                <td>
+                                    <asp:TextBox ID="txtApprovedDate10" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
+                                    <asp:Label ID="lblStatusApproved10" runat="server"></asp:Label>
+                                    &nbsp;                         
+                                </td>
+                            </tr>
 
                             <tr>
                                 <td class="tdRight" style="display: none">Received By Inventory
@@ -600,10 +686,10 @@
                             <td align="center" colspan="2">
                                 <asp:UpdatePanel ID="Ajaxpanel16" runat="server">
                                     <ContentTemplate>
-                                        <asp:Button ID="btnSave" AccessKey="S" runat="server" OnClick="btnSave_Click" ValidationGroup="Save" CssClass="button" Text="  Save  "></asp:Button>
-                                        <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
-                                        <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="SelectedApprovalSequence('Disapprove')" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
-                                        <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
+                                        <asp:Button ID="btnSave" AccessKey="S" runat="server" OnClick="btnSave_Click" ValidationGroup="Save" CssClass="button" Text="  Save  " OnClientClick="scrollOnErrors()"></asp:Button>
+                                        <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Approve" OnClientClick="scrollOnErrors()" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
+                                        <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" EnableViewState="false" Text="Disapprove" OnClientClick="scrollOnErrors()" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
+                                        <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="false" Visible="false" EnableViewState="false" Text="Send Back To Initiator" OnClientClick="scrollOnErrors()" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
                             </td>
@@ -760,6 +846,14 @@
             source._element.value = name.trim();
         }
 
+        function scrollOnErrors() {
+            setTimeout(function () {
+                if ($('.error:visible:not(:contains("*"))').length >= 1) {
+                    let loc = $('.error:visible:not(:contains("*"))').first().offset().top;
+                    $("html, body").animate({ scrollTop: loc - 30 }, 1000);
+                }
+            }, 500)
+        }
     </script>
 
 </asp:Content>

@@ -43,6 +43,17 @@
               <Mapping SourceColumn="ApprovedSix" DataSetColumn="ApprovedSix" />
               <Mapping SourceColumn="Approval6_Date" DataSetColumn="Approval6_Date" />
               <Mapping SourceColumn="IssueType" DataSetColumn="IssueType" />
+              <Mapping SourceColumn="ApprovedSeven" DataSetColumn="ApprovedSeven" />
+              <Mapping SourceColumn="Approval7_Date" DataSetColumn="Approval7_Date" />
+              <Mapping SourceColumn="ApprovedEight" DataSetColumn="ApprovedEight" />
+              <Mapping SourceColumn="Approval8_Date" DataSetColumn="Approval8_Date" />
+              <Mapping SourceColumn="ApprovedNine" DataSetColumn="ApprovedNine" />
+              <Mapping SourceColumn="Approval9_Date" DataSetColumn="Approval9_Date" />
+              <Mapping SourceColumn="ApprovedTen" DataSetColumn="ApprovedTen" />
+              <Mapping SourceColumn="Approval10_Date" DataSetColumn="Approval10_Date" />
+              <Mapping SourceColumn="Expected_Return_Date" DataSetColumn="Expected_Return_Date" />
+              <Mapping SourceColumn="Actual_Return_Date" DataSetColumn="Actual_Return_Date" />
+              <Mapping SourceColumn="Is_Closed" DataSetColumn="Is_Closed" />
             </Mappings>
             <Sources />
           </TableAdapter>
@@ -96,7 +107,7 @@
   <xs:element name="GatePass" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="true" msprop:Generator_DataSetName="GatePass" msprop:Generator_UserDSName="GatePass">
     <xs:complexType>
       <xs:choice minOccurs="0" maxOccurs="unbounded">
-        <xs:element name="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_TableClassName="SP_GET_GATEPASS_MASTER_REPORTDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_TablePropName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_MASTER_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_MASTER_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_MASTER_REPORTRowDeleted" msprop:Generator_UserTableName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowChangedName="SP_GET_GATEPASS_MASTER_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_GET_GATEPASS_MASTER_REPORTRow">
+        <xs:element name="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_TableClassName="SP_GET_GATEPASS_MASTER_REPORTDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowChangedName="SP_GET_GATEPASS_MASTER_REPORTRowChanged" msprop:Generator_TablePropName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_MASTER_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_MASTER_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_MASTER_REPORTRowDeleted" msprop:Generator_RowClassName="SP_GET_GATEPASS_MASTER_REPORTRow" msprop:Generator_UserTableName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEvent">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Transaction_ID" msprop:Generator_ColumnVarNameInTable="columnTransaction_ID" msprop:Generator_ColumnPropNameInRow="Transaction_ID" msprop:Generator_ColumnPropNameInTable="Transaction_IDColumn" msprop:Generator_UserColumnName="Transaction_ID">
@@ -204,10 +215,51 @@
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
+              <xs:element name="ApprovedSeven" msprop:Generator_ColumnVarNameInTable="columnApprovedSeven" msprop:Generator_ColumnPropNameInRow="ApprovedSeven" msprop:Generator_ColumnPropNameInTable="ApprovedSevenColumn" msprop:Generator_UserColumnName="ApprovedSeven" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="225" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Approval7_Date" msprop:Generator_ColumnVarNameInTable="columnApproval7_Date" msprop:Generator_ColumnPropNameInRow="Approval7_Date" msprop:Generator_ColumnPropNameInTable="Approval7_DateColumn" msprop:Generator_UserColumnName="Approval7_Date" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="ApprovedEight" msprop:Generator_ColumnVarNameInTable="columnApprovedEight" msprop:Generator_ColumnPropNameInRow="ApprovedEight" msprop:Generator_ColumnPropNameInTable="ApprovedEightColumn" msprop:Generator_UserColumnName="ApprovedEight" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="225" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Approval8_Date" msprop:Generator_ColumnVarNameInTable="columnApproval8_Date" msprop:Generator_ColumnPropNameInRow="Approval8_Date" msprop:Generator_ColumnPropNameInTable="Approval8_DateColumn" msprop:Generator_UserColumnName="Approval8_Date" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="ApprovedNine" msprop:Generator_ColumnVarNameInTable="columnApprovedNine" msprop:Generator_ColumnPropNameInRow="ApprovedNine" msprop:Generator_ColumnPropNameInTable="ApprovedNineColumn" msprop:Generator_UserColumnName="ApprovedNine" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="225" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Approval9_Date" msprop:Generator_ColumnVarNameInTable="columnApproval9_Date" msprop:Generator_ColumnPropNameInRow="Approval9_Date" msprop:Generator_ColumnPropNameInTable="Approval9_DateColumn" msprop:Generator_UserColumnName="Approval9_Date" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="ApprovedTen" msprop:Generator_ColumnVarNameInTable="columnApprovedTen" msprop:Generator_ColumnPropNameInRow="ApprovedTen" msprop:Generator_ColumnPropNameInTable="ApprovedTenColumn" msprop:Generator_UserColumnName="ApprovedTen" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="225" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Approval10_Date" msprop:Generator_ColumnVarNameInTable="columnApproval10_Date" msprop:Generator_ColumnPropNameInRow="Approval10_Date" msprop:Generator_ColumnPropNameInTable="Approval10_DateColumn" msprop:Generator_UserColumnName="Approval10_Date" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="Expected_Return_Date" msprop:Generator_ColumnVarNameInTable="columnExpected_Return_Date" msprop:Generator_ColumnPropNameInRow="Expected_Return_Date" msprop:Generator_ColumnPropNameInTable="Expected_Return_DateColumn" msprop:Generator_UserColumnName="Expected_Return_Date" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="Actual_Return_Date" msprop:Generator_ColumnVarNameInTable="columnActual_Return_Date" msprop:Generator_ColumnPropNameInRow="Actual_Return_Date" msprop:Generator_ColumnPropNameInTable="Actual_Return_DateColumn" msprop:Generator_UserColumnName="Actual_Return_Date" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="Is_Closed" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnIs_Closed" msprop:Generator_ColumnPropNameInRow="Is_Closed" msprop:Generator_ColumnPropNameInTable="Is_ClosedColumn" msprop:Generator_UserColumnName="Is_Closed" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="3" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_LIST_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_TablePropName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_LIST_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_LIST_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_LIST_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_LIST_DETAILRowDeleted" msprop:Generator_UserTableName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_LIST_DETAILRowChanged" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_LIST_DETAILRowChangeEvent" msprop:Generator_RowClassName="SP_GET_GATEPASS_LIST_DETAILRow">
+        <xs:element name="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_LIST_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_LIST_DETAILRowChanged" msprop:Generator_TablePropName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_LIST_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_LIST_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_LIST_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_LIST_DETAILRowDeleted" msprop:Generator_RowClassName="SP_GET_GATEPASS_LIST_DETAILRow" msprop:Generator_UserTableName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_LIST_DETAILRowChangeEvent">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Item_ID" msprop:Generator_ColumnVarNameInTable="columnItem_ID" msprop:Generator_ColumnPropNameInRow="Item_ID" msprop:Generator_ColumnPropNameInTable="Item_IDColumn" msprop:Generator_UserColumnName="Item_ID" minOccurs="0">
@@ -235,7 +287,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_SOURCE_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_SOURCE_DETAILRowChanged" msprop:Generator_TablePropName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_SOURCE_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleted" msprop:Generator_RowClassName="SP_GET_GATEPASS_SOURCE_DETAILRow" msprop:Generator_UserTableName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEvent">
+        <xs:element name="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_SOURCE_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_TablePropName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_SOURCE_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleted" msprop:Generator_UserTableName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_SOURCE_DETAILRowChanged" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEvent" msprop:Generator_RowClassName="SP_GET_GATEPASS_SOURCE_DETAILRow">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Transaction_ID" msprop:Generator_ColumnVarNameInTable="columnTransaction_ID" msprop:Generator_ColumnPropNameInRow="Transaction_ID" msprop:Generator_ColumnPropNameInTable="Transaction_IDColumn" msprop:Generator_UserColumnName="Transaction_ID" minOccurs="0">

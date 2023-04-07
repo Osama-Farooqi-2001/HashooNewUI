@@ -50,7 +50,7 @@
                             <label for="chkActive">Active</label>
                         </td>
                         <td class="tdLeft">
-                            <asp:CheckBox ID="chkbx_Active" runat="server"/>
+                            <asp:CheckBox ID="chkbx_Active" runat="server" Checked="true"/>
                         </td>
                     </tr>
 

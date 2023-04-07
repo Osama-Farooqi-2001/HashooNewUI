@@ -395,6 +395,28 @@ Partial Public Class GatePass
         
         Private columnIssueType As Global.System.Data.DataColumn
 
+        Private columnApprovedSeven As Global.System.Data.DataColumn
+
+        Private columnApproval7_Date As Global.System.Data.DataColumn
+
+        Private columnApprovedEight As Global.System.Data.DataColumn
+
+        Private columnApproval8_Date As Global.System.Data.DataColumn
+
+        Private columnApprovedNine As Global.System.Data.DataColumn
+
+        Private columnApproval9_Date As Global.System.Data.DataColumn
+
+        Private columnApprovedTen As Global.System.Data.DataColumn
+
+        Private columnApproval10_Date As Global.System.Data.DataColumn
+
+        Private columnExpected_Return_Date As Global.System.Data.DataColumn
+
+        Private columnActual_Return_Date As Global.System.Data.DataColumn
+
+        Private columnIs_Closed As Global.System.Data.DataColumn
+
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Sub New()
@@ -599,6 +621,94 @@ Partial Public Class GatePass
         End Property
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property ApprovedSevenColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnApprovedSeven
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Approval7_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnApproval7_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property ApprovedEightColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnApprovedEight
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Approval8_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnApproval8_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property ApprovedNineColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnApprovedNine
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Approval9_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnApproval9_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property ApprovedTenColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnApprovedTen
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Approval10_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnApproval10_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Expected_Return_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnExpected_Return_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Actual_Return_DateColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnActual_Return_Date
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public ReadOnly Property Is_ClosedColumn() As Global.System.Data.DataColumn
+            Get
+                Return Me.columnIs_Closed
+            End Get
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0"), _
          Global.System.ComponentModel.Browsable(False)> _
         Public ReadOnly Property Count() As Integer
@@ -656,9 +766,20 @@ Partial Public Class GatePass
                     ByVal Approval5_Date As Date, _
                     ByVal ApprovedSix As String, _
                     ByVal Approval6_Date As Date, _
-                    ByVal IssueType As String) As SP_GET_GATEPASS_MASTER_REPORTRow
+                    ByVal IssueType As String, _
+                    ByVal ApprovedSeven As String, _
+                    ByVal Approval7_Date As Date, _
+                    ByVal ApprovedEight As String, _
+                    ByVal Approval8_Date As Date, _
+                    ByVal ApprovedNine As String, _
+                    ByVal Approval9_Date As Date, _
+                    ByVal ApprovedTen As String, _
+                    ByVal Approval10_Date As Date, _
+                    ByVal Expected_Return_Date As Date, _
+                    ByVal Actual_Return_Date As Date, _
+                    ByVal Is_Closed As String) As SP_GET_GATEPASS_MASTER_REPORTRow
             Dim rowSP_GET_GATEPASS_MASTER_REPORTRow As SP_GET_GATEPASS_MASTER_REPORTRow = CType(Me.NewRow, SP_GET_GATEPASS_MASTER_REPORTRow)
-            Dim columnValuesArray() As Object = New Object() {Transaction_ID, Gatepass_Date, DepartmentName, _Property, Gatepass_Reason, Is_Returnable, IssueTO, Is_Active, ApprovedOne, Approval1_Date, ApprovedTwo, Approval2_Date, ApprovedThree, Approval3_Date, ApprovedFour, Approval4_Date, ApprovedFive, Approval5_Date, ApprovedSix, Approval6_Date, IssueType}
+            Dim columnValuesArray() As Object = New Object() {Transaction_ID, Gatepass_Date, DepartmentName, _Property, Gatepass_Reason, Is_Returnable, IssueTO, Is_Active, ApprovedOne, Approval1_Date, ApprovedTwo, Approval2_Date, ApprovedThree, Approval3_Date, ApprovedFour, Approval4_Date, ApprovedFive, Approval5_Date, ApprovedSix, Approval6_Date, IssueType, ApprovedSeven, Approval7_Date, ApprovedEight, Approval8_Date, ApprovedNine, Approval9_Date, ApprovedTen, Approval10_Date, Expected_Return_Date, Actual_Return_Date, Is_Closed}
             rowSP_GET_GATEPASS_MASTER_REPORTRow.ItemArray = columnValuesArray
             Me.Rows.Add(rowSP_GET_GATEPASS_MASTER_REPORTRow)
             Return rowSP_GET_GATEPASS_MASTER_REPORTRow
@@ -702,6 +823,17 @@ Partial Public Class GatePass
             Me.columnApprovedSix = MyBase.Columns("ApprovedSix")
             Me.columnApproval6_Date = MyBase.Columns("Approval6_Date")
             Me.columnIssueType = MyBase.Columns("IssueType")
+            Me.columnApprovedSeven = MyBase.Columns("ApprovedSeven")
+            Me.columnApproval7_Date = MyBase.Columns("Approval7_Date")
+            Me.columnApprovedEight = MyBase.Columns("ApprovedEight")
+            Me.columnApproval8_Date = MyBase.Columns("Approval8_Date")
+            Me.columnApprovedNine = MyBase.Columns("ApprovedNine")
+            Me.columnApproval9_Date = MyBase.Columns("Approval9_Date")
+            Me.columnApprovedTen = MyBase.Columns("ApprovedTen")
+            Me.columnApproval10_Date = MyBase.Columns("Approval10_Date")
+            Me.columnExpected_Return_Date = MyBase.Columns("Expected_Return_Date")
+            Me.columnActual_Return_Date = MyBase.Columns("Actual_Return_Date")
+            Me.columnIs_Closed = MyBase.Columns("Is_Closed")
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -752,6 +884,28 @@ Partial Public Class GatePass
             MyBase.Columns.Add(Me.columnApproval6_Date)
             Me.columnIssueType = New Global.System.Data.DataColumn("IssueType", GetType(String), Nothing, Global.System.Data.MappingType.Element)
             MyBase.Columns.Add(Me.columnIssueType)
+            Me.columnApprovedSeven = New Global.System.Data.DataColumn("ApprovedSeven", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnApprovedSeven)
+            Me.columnApproval7_Date = New Global.System.Data.DataColumn("Approval7_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnApproval7_Date)
+            Me.columnApprovedEight = New Global.System.Data.DataColumn("ApprovedEight", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnApprovedEight)
+            Me.columnApproval8_Date = New Global.System.Data.DataColumn("Approval8_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnApproval8_Date)
+            Me.columnApprovedNine = New Global.System.Data.DataColumn("ApprovedNine", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnApprovedNine)
+            Me.columnApproval9_Date = New Global.System.Data.DataColumn("Approval9_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnApproval9_Date)
+            Me.columnApprovedTen = New Global.System.Data.DataColumn("ApprovedTen", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnApprovedTen)
+            Me.columnApproval10_Date = New Global.System.Data.DataColumn("Approval10_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnApproval10_Date)
+            Me.columnExpected_Return_Date = New Global.System.Data.DataColumn("Expected_Return_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnExpected_Return_Date)
+            Me.columnActual_Return_Date = New Global.System.Data.DataColumn("Actual_Return_Date", GetType(Date), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnActual_Return_Date)
+            Me.columnIs_Closed = New Global.System.Data.DataColumn("Is_Closed", GetType(String), Nothing, Global.System.Data.MappingType.Element)
+            MyBase.Columns.Add(Me.columnIs_Closed)
             Me.columnTransaction_ID.AllowDBNull = False
             Me.columnTransaction_ID.MaxLength = 20
             Me.columnDepartmentName.AllowDBNull = False
@@ -774,6 +928,12 @@ Partial Public Class GatePass
             Me.columnApprovedSix.MaxLength = 225
             Me.columnIssueType.ReadOnly = True
             Me.columnIssueType.MaxLength = 8
+            Me.columnApprovedSeven.MaxLength = 225
+            Me.columnApprovedEight.MaxLength = 225
+            Me.columnApprovedNine.MaxLength = 225
+            Me.columnApprovedTen.MaxLength = 225
+            Me.columnIs_Closed.ReadOnly = True
+            Me.columnIs_Closed.MaxLength = 3
         End Sub
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
@@ -1799,6 +1959,182 @@ Partial Public Class GatePass
 
         <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property ApprovedSeven() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedSevenColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'ApprovedSeven' in table 'SP_GET_GATEPASS_MASTER_REPORT' is " & _
+                            "DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedSevenColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Approval7_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval7_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Approval7_Date' in table 'SP_GET_GATEPASS_MASTER_REPORT' is" & _
+                            " DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval7_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property ApprovedEight() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedEightColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'ApprovedEight' in table 'SP_GET_GATEPASS_MASTER_REPORT' is " & _
+                            "DBNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedEightColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Approval8_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval8_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Approval8_Date' in table 'SP_GET_GATEPASS_MASTER_REPORT' is" & _
+                            " DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval8_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property ApprovedNine() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedNineColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'ApprovedNine' in table 'SP_GET_GATEPASS_MASTER_REPORT' is D" & _
+                            "BNull.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedNineColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Approval9_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval9_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Approval9_Date' in table 'SP_GET_GATEPASS_MASTER_REPORT' is" & _
+                            " DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval9_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property ApprovedTen() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedTenColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'ApprovedTen' in table 'SP_GET_GATEPASS_MASTER_REPORT' is DB" & _
+                            "Null.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedTenColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Approval10_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval10_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Approval10_Date' in table 'SP_GET_GATEPASS_MASTER_REPORT' i" & _
+                            "s DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval10_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Expected_Return_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Expected_Return_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Expected_Return_Date' in table 'SP_GET_GATEPASS_MASTER_REPO" & _
+                            "RT' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Expected_Return_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Actual_Return_Date() As Date
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Actual_Return_DateColumn), Date)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Actual_Return_Date' in table 'SP_GET_GATEPASS_MASTER_REPORT" & _
+                            "' is DBNull.", e)
+                End Try
+            End Get
+            Set(value As Date)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Actual_Return_DateColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Property Is_Closed() As String
+            Get
+                Try
+                    Return CType(Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Is_ClosedColumn), String)
+                Catch e As Global.System.InvalidCastException
+                    Throw New Global.System.Data.StrongTypingException("The value for column 'Is_Closed' in table 'SP_GET_GATEPASS_MASTER_REPORT' is DBNu" & _
+                            "ll.", e)
+                End Try
+            End Get
+            Set(value As String)
+                Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Is_ClosedColumn) = value
+            End Set
+        End Property
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Function IsGatepass_DateNull() As Boolean
             Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Gatepass_DateColumn)
         End Function
@@ -1999,6 +2335,138 @@ Partial Public Class GatePass
          Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
         Public Sub SetIssueTypeNull()
             Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.IssueTypeColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsApprovedSevenNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedSevenColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetApprovedSevenNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedSevenColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsApproval7_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval7_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetApproval7_DateNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval7_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsApprovedEightNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedEightColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetApprovedEightNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedEightColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsApproval8_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval8_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetApproval8_DateNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval8_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsApprovedNineNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedNineColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetApprovedNineNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedNineColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsApproval9_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval9_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetApproval9_DateNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval9_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsApprovedTenNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedTenColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetApprovedTenNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.ApprovedTenColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsApproval10_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval10_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetApproval10_DateNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Approval10_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsExpected_Return_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Expected_Return_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetExpected_Return_DateNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Expected_Return_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsActual_Return_DateNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Actual_Return_DateColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetActual_Return_DateNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Actual_Return_DateColumn) = Global.System.Convert.DBNull
+        End Sub
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Function IsIs_ClosedNull() As Boolean
+            Return Me.IsNull(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Is_ClosedColumn)
+        End Function
+
+        <Global.System.Diagnostics.DebuggerNonUserCodeAttribute(), _
+         Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "4.0.0.0")> _
+        Public Sub SetIs_ClosedNull()
+            Me(Me.tableSP_GET_GATEPASS_MASTER_REPORT.Is_ClosedColumn) = Global.System.Convert.DBNull
         End Sub
     End Class
 
@@ -2459,6 +2927,17 @@ Namespace GatePassTableAdapters
             tableMapping.ColumnMappings.Add("ApprovedSix", "ApprovedSix")
             tableMapping.ColumnMappings.Add("Approval6_Date", "Approval6_Date")
             tableMapping.ColumnMappings.Add("IssueType", "IssueType")
+            tableMapping.ColumnMappings.Add("ApprovedSeven", "ApprovedSeven")
+            tableMapping.ColumnMappings.Add("Approval7_Date", "Approval7_Date")
+            tableMapping.ColumnMappings.Add("ApprovedEight", "ApprovedEight")
+            tableMapping.ColumnMappings.Add("Approval8_Date", "Approval8_Date")
+            tableMapping.ColumnMappings.Add("ApprovedNine", "ApprovedNine")
+            tableMapping.ColumnMappings.Add("Approval9_Date", "Approval9_Date")
+            tableMapping.ColumnMappings.Add("ApprovedTen", "ApprovedTen")
+            tableMapping.ColumnMappings.Add("Approval10_Date", "Approval10_Date")
+            tableMapping.ColumnMappings.Add("Expected_Return_Date", "Expected_Return_Date")
+            tableMapping.ColumnMappings.Add("Actual_Return_Date", "Actual_Return_Date")
+            tableMapping.ColumnMappings.Add("Is_Closed", "Is_Closed")
             Me._adapter.TableMappings.Add(tableMapping)
         End Sub
 

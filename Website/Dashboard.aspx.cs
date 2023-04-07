@@ -429,7 +429,12 @@ public partial class Dashboard : System.Web.UI.Page
                 {
                     if (rst.ResultSet.Tables[0] != null && rst.ResultSet.Tables[0].Rows.Count > 0)
                     {
-                        Response.Redirect("Inventory/Transactions/GatePass.aspx?OperationMode=Edit&SentTo=" + this.User.Identity.Name + "&GPID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString());
+                        string sentTo = string.Empty;
+                        if (rst.ResultSet.Tables[1] != null && rst.ResultSet.Tables[1].Rows.Count > 0)
+                        {
+                            sentTo = rst.ResultSet.Tables[1].Rows[0][0].ToString();
+                        }
+                        Response.Redirect("Inventory/Transactions/GatePass.aspx?OperationMode=Edit&SentTo=" + sentTo + "&GPID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString());
                     }
                     else
                     {

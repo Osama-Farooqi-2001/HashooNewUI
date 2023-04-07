@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <div class="content-header">
         <p>
-            Setup Gate Pass Other Details
+            Setup Gate Pass Reasons
        
         </p>
     </div>
@@ -67,7 +67,7 @@
                             <label for="chkActive">Active</label>
                         </td>
                         <td class="tdLeft">
-                            <asp:CheckBox ID="chkbx_Active" runat="server"/>
+                            <asp:CheckBox ID="chkbx_Active" runat="server" Checked="true"/>
                         </td>
                     </tr>
 

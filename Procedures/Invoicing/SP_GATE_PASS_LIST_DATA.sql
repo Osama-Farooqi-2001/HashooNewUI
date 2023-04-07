@@ -31,7 +31,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_LIST_DATA]
     @startRowIndex int,
 	@Page_Size int,
 	@Form_ID int,
-	@Transaction_ID int = NULL,
+	@Transaction_ID NVARCHAR(20) = NULL,
 	@Status varchar(30)=NULL,
 	@From_Date datetime = NULL,
 	@To_Date datetime = NULL,
@@ -134,8 +134,9 @@ SET @SQLWHERE = 'FROM Gatepass_Master GM
 IF (@From_Date IS NOT NULL AND @From_Date <> '') AND (@To_Date IS NOT NULL AND @To_Date <> '')
 	SET @SQLWHERE = @SQLWHERE + ' AND GM.Created_Date BETWEEN DATEADD(DAY,-1, ''' +CONVERT(VARCHAR,@From_Date) +''') AND DATEADD(DAY,1,'''+ CONVERT(VARCHAR,@To_Date) +''') '
 
-IF (@Transaction_ID IS NOT NULL AND @Transaction_ID  <> '' AND @Transaction_ID  <> 0  )
-	SET @SQLWHERE = @SQLWHERE + ' AND GM.Gatepass_ID LIKE ''%' + CONVERT(VARCHAR,@Transaction_ID) + '%'' '
+IF (@Transaction_ID IS NOT NULL AND @Transaction_ID  <> '' AND @Transaction_ID  <> '0'  )
+	--SET @SQLWHERE = @SQLWHERE + ' AND GM.Gatepass_ID LIKE ''%' + CONVERT(VARCHAR,@Transaction_ID) + '%'' '
+	SET @SQLWHERE = @SQLWHERE + ' AND GM.Transaction_ID LIKE ''%' + CONVERT(NVARCHAR,@Transaction_ID) + '%'' '
 
 IF (@Is_Returnable IS NOT NULL AND @Is_Returnable <>'' AND @Is_Returnable <> -1 )
 	SET @SQLWHERE = @SQLWHERE + ' AND GM.Is_Returnable = ' + CONVERT(VARCHAR,@Is_Returnable) + ' '

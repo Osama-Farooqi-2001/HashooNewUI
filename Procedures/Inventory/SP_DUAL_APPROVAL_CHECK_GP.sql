@@ -30,23 +30,41 @@ CREATE PROCEDURE [dbo].[SP_DUAL_APPROVAL_CHECK_GP]
 	
 AS
 BEGIN
-			IF EXISTS (		
+			declare @LatestActivity int
+			
+			SELECT @LatestActivity=ActivityType_ID
+			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psm INNER JOIN Gatepass_Master d
+			on psm.Transaction_ID = d.Gatepass_ID AND d.Transaction_ID=@Transaction_ID AND isnull(d.Is_Closed,0)<>1 									
+			WHERE psm.Form_ID = 322	AND psm.System_Activity_ID = (select MAX(System_Activity_ID) from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322)
+			AND psm.Sent_To<>@Employee_ID
+
+			IF EXISTS (select Gatepass_ID from  Gatepass_Master where Transaction_ID=@Transaction_ID and Is_Active<>1)
+			BEGIN -- already disapproved
+				SELECT 2 AS VAL
+				return
+			END
+			ELSE IF (@LatestActivity= 17)
+			BEGIN -- already sent backed
+				SELECT 3 AS VAL
+				return
+			END
+			ELSE IF EXISTS (		
 							SELECT System_Activity_ID
-										FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psm										
-										WHERE Transaction_ID =(SELECT Gatepass_ID FROM Gatepass_Master WHERE Transaction_ID = @Transaction_ID and Is_Active=1)							
-											 AND Form_ID = 322	
+										FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psm INNER JOIN Gatepass_Master d
+										on psm.Transaction_ID = d.Gatepass_ID AND d.Transaction_ID=@Transaction_ID AND isnull(d.Is_Closed,0)<>1 									
+										WHERE psm.Form_ID = 322	
 											 --AND ActivityType_ID <> 18
-											 AND ActivityType_ID = (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =(SELECT Gatepass_ID FROM Gatepass_Master WHERE Transaction_ID = @Transaction_ID) AND Form_ID = 322 ORDER BY System_Activity_ID DESC)
-											 AND System_Activity_ID > isnull((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =(SELECT Gatepass_ID FROM Gatepass_Master WHERE Transaction_ID = @Transaction_ID) AND Form_ID = 322 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =(SELECT Gatepass_ID FROM Gatepass_Master WHERE Transaction_ID = @Transaction_ID) AND Form_ID = 322 ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0)
-											 AND Sent_To=@Employee_ID
+											 AND psm.ActivityType_ID = (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 ORDER BY System_Activity_ID DESC)
+											 AND psm.System_Activity_ID > isnull((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0)
+											 AND psm.Sent_To=@Employee_ID
 									)
-			BEGIN
+			BEGIN -- success you can proceed
 				SELECT 1 AS VAL
 				return
 			END
 
 			ELSE
-			BEGIN
+			BEGIN -- already approved
 				SELECT 0 AS VAL
 				return
 			END

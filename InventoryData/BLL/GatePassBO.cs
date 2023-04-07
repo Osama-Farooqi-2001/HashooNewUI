@@ -22,6 +22,10 @@ namespace InventoryData.BLL
         private DateTime? _approval4Date;
         private DateTime? _approval5Date;
         private DateTime? _approval6Date;
+        private DateTime? _approval7Date;
+        private DateTime? _approval8Date;
+        private DateTime? _approval9Date;
+        private DateTime? _approval10Date;
 
         public DateTime? Approval1Date
         {
@@ -58,6 +62,26 @@ namespace InventoryData.BLL
             get { return _approval6Date; }
             set { _approval6Date = value; }
         }
+        public DateTime? Approval7Date
+        {
+            get { return _approval7Date; }
+            set { _approval7Date = value; }
+        }
+        public DateTime? Approval8Date
+        {
+            get { return _approval8Date; }
+            set { _approval8Date = value; }
+        }
+        public DateTime? Approval9Date
+        {
+            get { return _approval9Date; }
+            set { _approval9Date = value; }
+        }
+        public DateTime? Approval10Date
+        {
+            get { return _approval10Date; }
+            set { _approval10Date = value; }
+        }
 
         public Result GetStartUpData(string UserId)
         {
@@ -74,14 +98,14 @@ namespace InventoryData.BLL
             return GPDO.UpdateClosedGatePass(Gatepass_ID, Is_Closed_By, ExpectedReturndate, ActualReturnDate);
         }
 
-        public Result GetGatePassListData(int StartRow_Index, int Page_Size, int Form_ID, int? Transaction_ID, string Status, string From_Date, string To_Date, string User_ID, string Return_Type, string Issue_Type, string Issue_To, string Item_ID, string PreparedBy_ID)
+        public Result GetGatePassListData(int StartRow_Index, int Page_Size, int Form_ID, string Transaction_ID, string Status, string From_Date, string To_Date, string User_ID, string Return_Type, string Issue_Type, string Issue_To, string Item_ID, string PreparedBy_ID)
         {
             return GPDO.GetGatePassListData(StartRow_Index, Page_Size, Form_ID, Transaction_ID, Status, From_Date, To_Date, User_ID, Return_Type, Issue_Type, Issue_To, Item_ID, PreparedBy_ID);
         }
 
-        public Result GetGatePassRequestData(long Gatepass_ID)
+        public Result GetGatePassRequestData(long Gatepass_ID,int UserId)
         {
-            return GPDO.GetGatePassRequestData(Gatepass_ID);
+            return GPDO.GetGatePassRequestData(Gatepass_ID, UserId);
         }
 
         public Result GetItemDetailData(string Transaction_ID)
@@ -154,9 +178,9 @@ namespace InventoryData.BLL
             return GPDO.DualApprovalCheck(GatePass_ID, Approval_Sequence, Branch_Id, Employee_ID);
         }
 
-        public Result MarkApprovals(long transactionID, string requiredType, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, string Approval1, string Approval2, string Approval3, string Approval4, string Approval5, string Approval6, bool IsLastApproval, string ApprovarList)
+        public Result MarkApprovals(long transactionID, string requiredType, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, string Approval1, string Approval2, string Approval3, string Approval4, string Approval5, string Approval6, string Approval7, string Approval8, string Approval9, string Approval10, bool IsLastApproval, string ApprovarList)
         {
-            return GPDO.MarkApprovals(transactionID, requiredType, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, Approval1, _approval1Date, Approval2, _approval2Date, Approval3, _approval3Date, Approval4, _approval4Date, Approval5, _approval5Date, Approval6, _approval6Date, IsLastApproval, ApprovarList);
+            return GPDO.MarkApprovals(transactionID, requiredType, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, Approval1, _approval1Date, Approval2, _approval2Date, Approval3, _approval3Date, Approval4, _approval4Date, Approval5, _approval5Date, Approval6, _approval6Date, Approval7, _approval7Date, Approval8, _approval8Date, Approval9, _approval9Date, Approval10, _approval10Date, IsLastApproval, ApprovarList);
         }
 
         public Result InsertRecord(string userID, string transactionID, int formID, int activityType, int sentTo, string sentComments, string sentToType, int RoutingReason)
@@ -187,14 +211,14 @@ namespace InventoryData.BLL
             return GPDO.GetGatePassAutoBind(Required_Type, Property_ID);
         }
 
-        public Result GetGatePassReportData(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int Start_Row_Index, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable)
+        public Result GetGatePassReportData(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int Start_Row_Index, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable, string PendingAction, string LastApproved)
         {
-            return GPDO.GetGatePassReportData(Form_ID, Property_ID, GatePassID, Department_ID, Issue_Type, Issue_To, Item_ID, From_Date, To_Date, Start_Row_Index, ShowArticles, Closed, Reason_ID, Status, Returnable);
+            return GPDO.GetGatePassReportData(Form_ID, Property_ID, GatePassID, Department_ID, Issue_Type, Issue_To, Item_ID, From_Date, To_Date, Start_Row_Index, ShowArticles, Closed, Reason_ID, Status, Returnable, PendingAction, LastApproved);
         }
 
-        public Result GetGatePassReportDataExcel(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable)
+        public Result GetGatePassReportDataExcel(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable, string PendingAction, string LastApproved)
         {
-            return GPDO.GetGatePassReportDataExcel(Form_ID, Property_ID, GatePassID, Department_ID, Issue_Type, Issue_To, Item_ID, From_Date, To_Date, ShowArticles, Closed, Reason_ID, Status, Returnable);
+            return GPDO.GetGatePassReportDataExcel(Form_ID, Property_ID, GatePassID, Department_ID, Issue_Type, Issue_To, Item_ID, From_Date, To_Date, ShowArticles, Closed, Reason_ID, Status, Returnable, PendingAction, LastApproved);
         }
 
         public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason = "")

@@ -88,7 +88,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetGatePassListData(int StartRow_Index, int Page_Size, int Form_ID, int? Transaction_ID, string Status, string From_Date, string To_Date, string User_ID, string Return_Type, string Issue_Type, string Issue_To, string Item_ID, string PreparedBy_ID)
+        public Result GetGatePassListData(int StartRow_Index, int Page_Size, int Form_ID, string Transaction_ID, string Status, string From_Date, string To_Date, string User_ID, string Return_Type, string Issue_Type, string Issue_To, string Item_ID, string PreparedBy_ID)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -97,7 +97,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@startRowIndex", SqlDbType.Int).Value = StartRow_Index;
                 objCommand.Parameters.Add("@Page_Size", SqlDbType.Int).Value = Page_Size;
                 objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = Form_ID;
-                objCommand.Parameters.Add("@Transaction_ID", SqlDbType.Int).Value = Transaction_ID;
+                objCommand.Parameters.Add("@Transaction_ID", SqlDbType.NVarChar).Value = Transaction_ID;
                 objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status;
                 objCommand.Parameters.Add("@To_Date", SqlDbType.DateTime).Value = To_Date;
                 objCommand.Parameters.Add("@UserID", SqlDbType.VarChar).Value = User_ID;
@@ -118,7 +118,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result MarkApprovals(long transactionID, string requiredType, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, string Approval1, DateTime? Approval1Date, string Approval2, DateTime? Approval2Date, string Approval3, DateTime? Approval3Date, string Approval4, DateTime? Approval4Date, string Approval5, DateTime? Approval5Date, string Approval6, DateTime? Approval6Date, bool IsLastApproval, string ApprovarList)
+        public Result MarkApprovals(long transactionID, string requiredType, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, string Approval1, DateTime? Approval1Date, string Approval2, DateTime? Approval2Date, string Approval3, DateTime? Approval3Date, string Approval4, DateTime? Approval4Date, string Approval5, DateTime? Approval5Date, string Approval6, DateTime? Approval6Date, string Approval7, DateTime? Approval7Date, string Approval8, DateTime? Approval8Date, string Approval9, DateTime? Approval9Date, string Approval10, DateTime? Approval10Date, bool IsLastApproval, string ApprovarList)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -137,6 +137,14 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Approval5Date", SqlDbType.DateTime).Value = Approval5Date;
                 objCommand.Parameters.Add("@Approval6", SqlDbType.VarChar).Value = Approval6;
                 objCommand.Parameters.Add("@Approval6Date", SqlDbType.DateTime).Value = Approval6Date;
+                objCommand.Parameters.Add("@Approval7", SqlDbType.VarChar).Value = Approval7;
+                objCommand.Parameters.Add("@Approval7Date", SqlDbType.DateTime).Value = Approval7Date;
+                objCommand.Parameters.Add("@Approval8", SqlDbType.VarChar).Value = Approval8;
+                objCommand.Parameters.Add("@Approval8Date", SqlDbType.DateTime).Value = Approval8Date;
+                objCommand.Parameters.Add("@Approval9", SqlDbType.VarChar).Value = Approval9;
+                objCommand.Parameters.Add("@Approval9Date", SqlDbType.DateTime).Value = Approval9Date;
+                objCommand.Parameters.Add("@Approval10", SqlDbType.VarChar).Value = Approval10;
+                objCommand.Parameters.Add("@Approval10Date", SqlDbType.DateTime).Value = Approval10Date;
                 objCommand.Parameters.Add("@User_ID", SqlDbType.VarChar).Value = userID;
                 objCommand.Parameters.Add("@Last_Approval", SqlDbType.Bit).Value = IsLastApproval;
                 rst = objDataBase.ExecuteNonQuery("SP_GATE_PASS_UPDATE_MARK_APPROVALS_DATA", objCommand, false);
@@ -157,6 +165,11 @@ namespace InventoryData.DAL
                     }
                     else
                     {
+                        if (IsLastApproval)
+                        {
+                            Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.LastApproved;
+                            RoutingReason = (int)AMR_ROUTING_REASONS.Created;
+                        }
                         Result rst1;
                         rst1 = InsertRecord(userID.ToString(), transactionID.ToString(), FormID, Activity_Type_ID, sentTo, sentComments, requiredType, RoutingReason);
                         if (!Convert.ToBoolean(rst1.IsSuccessful))
@@ -336,13 +349,14 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetGatePassRequestData(long Gatepass_ID)
+        public Result GetGatePassRequestData(long Gatepass_ID,int UserId)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@Gatepass_ID", SqlDbType.BigInt).Value = Gatepass_ID;
+                objCommand.Parameters.Add("@Employee_ID", SqlDbType.Int).Value = UserId;
                 rst = objDataBase.FillDataSet("SP_GATE_PASS_GET_DATA", objCommand);
                 return rst;
             }
@@ -711,7 +725,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetGatePassReportData(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int Start_Row_Index, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable)
+        public Result GetGatePassReportData(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int Start_Row_Index, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable, string PendingAction, string LastApproved)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -732,6 +746,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Reason", SqlDbType.VarChar).Value = Reason_ID;
                 objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status;
                 objCommand.Parameters.Add("@Is_Returnable", SqlDbType.VarChar).Value = Returnable;
+                objCommand.Parameters.Add("@Pending_Action", SqlDbType.NVarChar).Value = (PendingAction == "" ? "-1" : PendingAction);
+                objCommand.Parameters.Add("@LastApproved", SqlDbType.NVarChar).Value = (LastApproved == "" ? "-1" : LastApproved);
 
                 rst = objDataBase.FillDataSet("SP_GET_REPORT_GATE_PASS_LIST", objCommand);
                 return rst;
@@ -746,7 +762,7 @@ namespace InventoryData.DAL
         }
 
 
-        public Result GetGatePassReportDataExcel(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable)
+        public Result GetGatePassReportDataExcel(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable, string PendingAction, string LastApproved)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -766,7 +782,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Reason", SqlDbType.VarChar).Value = Reason_ID;
                 objCommand.Parameters.Add("@Status", SqlDbType.VarChar).Value = Status;
                 objCommand.Parameters.Add("@Is_Returnable", SqlDbType.VarChar).Value = Returnable;
-
+                objCommand.Parameters.Add("@Pending_Action", SqlDbType.NVarChar).Value = (PendingAction == "" ? "-1" : PendingAction);
+                objCommand.Parameters.Add("@LastApproved", SqlDbType.NVarChar).Value = (LastApproved == "" ? "-1" : LastApproved);
                 rst = objDataBase.FillDataSet("SP_GET_REPORT_GATE_PASS_LIST_EXCEL", objCommand);
                 return rst;
             }
