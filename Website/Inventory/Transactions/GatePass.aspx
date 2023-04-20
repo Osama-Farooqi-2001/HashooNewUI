@@ -30,6 +30,8 @@
                                         <asp:HiddenField ID="hdnIsClosed" runat="server" Value="0" />
                                         <asp:HiddenField ID="hdnCreatedById" runat="server" Value="0" />
                                         <asp:HiddenField ID="isLastSentToLogedInUser" runat="server" Value="0" />
+                                        <asp:HiddenField ID="hdnActive" runat="server" Value="1" />
+                                        <asp:HiddenField ID="hdnIsHOD" runat="server" Value="0" />
                                         <asp:TextBox ID="txtTransaction_ID" runat="server" Visible="false"></asp:TextBox>
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
@@ -362,12 +364,12 @@
                                             <ItemTemplate>
                                                 <%--<asp:Label ID="lblDescription" runat="server" Text='<%#Eval("Description")%>'></asp:Label>--%>
                                                 <asp:TextBox ID="txtItemDescriptionEdit" runat="server" Text='<%#Eval("Description")%>'
-                                                    TextMode="MultiLine" Rows="2" Height="10px" ></asp:TextBox>
+                                                    TextMode="MultiLine" Rows="2" Height="10px"   AutoPostBack="true" OnTextChanged="txtItemDescriptionEdit_TextChanged"></asp:TextBox>
                                             </ItemTemplate>
                                             <FooterTemplate>
                                                 <%--<asp:Label ID="lblDescription" runat="server"></asp:Label>--%>
                                                  <asp:TextBox ID="txtItemDescriptionEdit" runat="server" Text='<%#Eval("Description")%>'
-                                                    TextMode="MultiLine" Rows="2" Height="10px" ></asp:TextBox>
+                                                    TextMode="MultiLine" Rows="2" Height="10px"></asp:TextBox>
                                             </FooterTemplate>
                                         </asp:TemplateField>
 
@@ -382,13 +384,25 @@
 
                                         <asp:TemplateField HeaderText="Issue Quantity">
                                             <ItemTemplate>
-                                                <asp:Label ID="lblQuantity" runat="server" Text='<%#Eval(String.Format("{0:0.##}","Quantity")) %>'></asp:Label>
+                                                <%--<asp:Label ID="lblQuantity" runat="server" Text='<%#Eval(String.Format("{0:0.##}","Quantity")) %>'></asp:Label>--%>
+                                                <asp:Label ID="lblQuantity" runat="server" Text='<%#Eval(String.Format("{0:0.##}","IssueQuantity")) %>'></asp:Label>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+
+                                         <asp:TemplateField HeaderText="Issue Note" Visible="false">
+                                            <ItemTemplate>
+                                                <asp:Label ID="lblIs_IN" runat="server" Text='<%#Eval("Is_IN")%>'></asp:Label>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                         <asp:TemplateField HeaderText="Issue Note ID" Visible="false">
+                                            <ItemTemplate>
+                                                <asp:Label ID="lblIN_ID" runat="server" Text='<%#Eval("IN_ID")%>'></asp:Label>
                                             </ItemTemplate>
                                         </asp:TemplateField>
 
                                         <asp:TemplateField HeaderText="Quantity">
                                             <ItemTemplate>
-                                                <asp:TextBox ID="txtItemQuantityEdit" runat="server" Text='<%# String.Format("{0:0.##}",Eval("Quantity")) %>' SkinID="text-small"></asp:TextBox>
+                                                <asp:TextBox ID="txtItemQuantityEdit" runat="server" Text='<%# String.Format("{0:0.##}",Eval("Quantity")) %>' SkinID="text-small"  AutoPostBack="true" OnTextChanged="txtItemQuantityEdit_TextChanged"></asp:TextBox>
                                                 <%--<asp:TextBox ID="txtItemQuantityEdit" runat="server" SkinID="text-small">0</asp:TextBox>--%>
                                                 <asp:RequiredFieldValidator ID="rfvItemQuantityEdit" ValidationGroup="gvItemDetail" runat="server" Enabled="False"
                                                     ControlToValidate="txtItemQuantityEdit" CssClass="error"
@@ -398,7 +412,7 @@
 
                                             </ItemTemplate>
                                             <FooterTemplate>
-                                                <asp:TextBox ID="txtItemQuantityEdit" runat="server" Text="0" SkinID="text-small"></asp:TextBox>
+                                                <asp:TextBox ID="txtItemQuantityEdit" runat="server" Text="0" SkinID="text-small"  AutoPostBack="true"></asp:TextBox>
                                                 <asp:RequiredFieldValidator ID="rfvItemQuantityEdit" ValidationGroup="gvItemDetail" runat="server" Enabled="False"
                                                     ControlToValidate="txtItemQuantityEdit" CssClass="error"
                                                     ErrorMessage="Item Quantity is required!">*</asp:RequiredFieldValidator>
@@ -459,7 +473,7 @@
                     </p>
                 </asp:Panel>
                 <asp:Panel ID="pnlSignatories" runat="server">
-                    <table class="tbl-content-cms">
+                    <table class="tbl-content-cms approvalTable">
                         <tr>
                             <td class="tdRight" style="width: 250px">Prepared By
                             </td>
@@ -498,8 +512,6 @@
                                 <td>
                                     <asp:TextBox ID="txtCheckedDate" runat="server" Visible="false" MaxLength="10" ReadOnly="True"></asp:TextBox>
                                     <asp:Label ID="lblStatusApproved1" runat="server"></asp:Label>
-                                &nbsp;
-                        
                             <tr>
 
                                 <td class="tdRight" style="width: 250px">
@@ -516,7 +528,6 @@
                                 <td>
                                     <asp:TextBox ID="txtApprovedDate" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
                                     <asp:Label ID="lblStatusApproved2" runat="server"></asp:Label>
-                                    &nbsp;
                                 </td>
                             </tr>
                             <tr>
@@ -529,8 +540,7 @@
                                 </td>
                                 <td>
                                     <asp:TextBox ID="txtApprovedDate3" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
-                                    <asp:Label ID="lblStatusApproved3" runat="server"></asp:Label>
-                                    &nbsp;                         
+                                    <asp:Label ID="lblStatusApproved3" runat="server"></asp:Label>              
                                 </td>
                             </tr>
 
@@ -545,7 +555,6 @@
                                 <td>
                                     <asp:TextBox ID="txtApprovedDate4" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
                                     <asp:Label ID="lblStatusApproved4" runat="server"></asp:Label>
-                                    &nbsp;                         
                                 </td>
                             </tr>
 
@@ -560,8 +569,7 @@
 
                                 <td>
                                     <asp:TextBox ID="txtApprovedDate5" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
-                                    <asp:Label ID="lblStatusApproved5" runat="server"></asp:Label>
-                                    &nbsp;                         
+                                    <asp:Label ID="lblStatusApproved5" runat="server"></asp:Label>                
                                 </td>
                             </tr>
 
@@ -576,8 +584,7 @@
 
                                 <td>
                                     <asp:TextBox ID="txtApprovedDate6" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
-                                    <asp:Label ID="lblStatusApproved6" runat="server"></asp:Label>
-                                    &nbsp;                         
+                                    <asp:Label ID="lblStatusApproved6" runat="server"></asp:Label>             
                                 </td>
                             </tr>
                             
@@ -592,8 +599,7 @@
 
                                 <td>
                                     <asp:TextBox ID="txtApprovedDate7" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
-                                    <asp:Label ID="lblStatusApproved7" runat="server"></asp:Label>
-                                    &nbsp;                         
+                                    <asp:Label ID="lblStatusApproved7" runat="server"></asp:Label>                  
                                 </td>
                             </tr>
                             
@@ -608,8 +614,7 @@
 
                                 <td>
                                     <asp:TextBox ID="txtApprovedDate8" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
-                                    <asp:Label ID="lblStatusApproved8" runat="server"></asp:Label>
-                                    &nbsp;                         
+                                    <asp:Label ID="lblStatusApproved8" runat="server"></asp:Label>          
                                 </td>
                             </tr>
 
@@ -624,8 +629,7 @@
 
                                 <td>
                                     <asp:TextBox ID="txtApprovedDate9" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
-                                    <asp:Label ID="lblStatusApproved9" runat="server"></asp:Label>
-                                    &nbsp;                         
+                                    <asp:Label ID="lblStatusApproved9" runat="server"></asp:Label>                  
                                 </td>
                             </tr>
 
@@ -641,6 +645,20 @@
                                 <td>
                                     <asp:TextBox ID="txtApprovedDate10" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
                                     <asp:Label ID="lblStatusApproved10" runat="server"></asp:Label>
+                                </td>
+                            </tr>
+                             <tr>
+                                <td class="tdRight" style="width: 250px">
+                                    <asp:Label ID="lblDisapproved" runat="server" Visible="False"></asp:Label>
+                                </td>
+                                <td>
+                                    <asp:DropDownList ID="ddlDisapproved" runat="server" Visible="false" SkinID="WithOutJquery" Enabled="false" EnableTheming="false" CssClass="DropDown" Style="width: 200px !important">
+                                    </asp:DropDownList>
+                                </td>
+
+                                <td>
+                                    <asp:TextBox ID="txtDisapproved" runat="server" MaxLength="10" Visible="false" ReadOnly="True"></asp:TextBox>
+                                    <asp:Label ID="lblStatusDisapproved" runat="server"></asp:Label>
                                     &nbsp;                         
                                 </td>
                             </tr>
@@ -770,6 +788,10 @@
     <style type="text/css">
         .style1 {
             width: 50%;
+        }
+        .approvalTable td{
+            padding-top: 0px;
+            padding-bottom: 0px;
         }
     </style>
     <script type="text/javascript">

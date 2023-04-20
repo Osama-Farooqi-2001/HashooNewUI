@@ -63,7 +63,15 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 				
 				SELECT @TransactionID = (@Prefix+'GP'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,12)) END)),3,10)) 
 				FROM Gatepass_Master WHERE SUBSTRING(Transaction_ID, 6 ,4) =@FiscalYear
-
+				
+				if(@ExpectedReturndate='1800-01-01')
+				begin
+					set @ExpectedReturndate =null
+				end
+					if(@ActualReturnDate='1800-01-01')
+				begin
+					set @ActualReturnDate =null
+				end
 			 BEGIN
 				INSERT INTO [Gatepass_Master]
 					 (
@@ -126,7 +134,10 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 							[Item_ID],
 							[Description],
 							[Serial_No],
-							[Quantity]
+							[Quantity],
+							[IssueQuantity],
+							[IS_IN],
+							[IN_ID]
 					)
 
 			  SELECT @IdentityID
@@ -134,6 +145,9 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 			  ,      Description
 			  ,      Serial_No
 			  ,      Quantity
+			  ,		 IssueQuantity
+			  ,		 IS_IN
+			  ,		 IN_ID
 			  FROM @Gatepass_Item_Detail
 					
 			  END

@@ -90,5 +90,6 @@ Public Enum AMR_ROUTING_REASONS As Integer
     Resubmit = 11
     SupplierApproval = 28
     Created = 32
+    Cancelled = 33
 End Enum
 

@@ -438,7 +438,7 @@ public partial class Dashboard : System.Web.UI.Page
                     }
                     else
                     {
-                        Alert.Show("Kindly type a valid PR in search box");
+                        Alert.Show("Kindly type a valid GP in search box");
                     }
                 }
                 else if (prefix == "PR" || prefix == "CR")

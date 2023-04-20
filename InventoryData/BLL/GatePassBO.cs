@@ -127,9 +127,9 @@ namespace InventoryData.BLL
         {
             return GPDO.InsertMasterRecord(Property_ID, GatePassDate, Department_ID, IsReturnable, requiredForID, requiredType, makeID, Reason_ID, Company_ID, SourceDetail, ItemDetail, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, ExpectedReturndate, ActualReturnDate, Gatepass_Instructions,ApprovarList);
         }
-        public Result UpdateGPMasterRecord(long Gatepass_ID, bool IsReturnable, long requiredForID, string requiredType, long modifiedByID, long Reason_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList)
+        public Result UpdateGPMasterRecord(long Gatepass_ID, bool IsReturnable, long requiredForID, string requiredType, long modifiedByID, long Reason_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList,bool isHODUpdate)
         {
-            return GPDO.UpdateGPMasterRecord(Gatepass_ID, IsReturnable, requiredForID, requiredType, modifiedByID, Reason_ID, SourceDetail, ItemDetail, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, ExpectedReturndate, ActualReturnDate, Gatepass_Instructions, ApprovarList);
+            return GPDO.UpdateGPMasterRecord(Gatepass_ID, IsReturnable, requiredForID, requiredType, modifiedByID, Reason_ID, SourceDetail, ItemDetail, userID, FormID, Activity_Type_ID, sentTo, sentComments, RoutingReason, ExpectedReturndate, ActualReturnDate, Gatepass_Instructions, ApprovarList, isHODUpdate);
         }
 
         public Result GetItemAllData(string Property_ID)
@@ -221,9 +221,9 @@ namespace InventoryData.BLL
             return GPDO.GetGatePassReportDataExcel(Form_ID, Property_ID, GatePassID, Department_ID, Issue_Type, Issue_To, Item_ID, From_Date, To_Date, ShowArticles, Closed, Reason_ID, Status, Returnable, PendingAction, LastApproved);
         }
 
-        public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason = "")
+        public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason = "", int Active = -1)
         {
-            return GPDO.GetGPReasonMasterData(Property_ID, Issue_Type, Gatepass_Reason);
+            return GPDO.GetGPReasonMasterData(Property_ID, Issue_Type, Gatepass_Reason, Active);
         }
 
         public Result GetUserData(string userId)

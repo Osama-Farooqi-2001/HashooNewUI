@@ -86,7 +86,7 @@ BEGIN
 ,	Issue_Type
 	FROM Setup_Gatepass_Reason_Master
 	WHERE 1=1
-	AND Is_Active = 1
+	--AND Is_Active = 1
 	AND Property_ID=@Branch_ID
 	ORDER BY Gatepass_Reason
 
@@ -96,6 +96,6 @@ BEGIN
 	FROM SETUP_GATEPASS_OTHER_DETAIL_MASTER
 	WHERE 1=1
 	AND Property_ID=@Branch_ID
-	AND Is_Active = 1
+	--AND Is_Active = 1
 	ORDER BY Gatepass_Other_Detail
 END

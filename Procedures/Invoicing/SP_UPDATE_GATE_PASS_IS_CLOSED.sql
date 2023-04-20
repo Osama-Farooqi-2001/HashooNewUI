@@ -42,6 +42,16 @@ AS
 		 BEGIN
 		   BEGIN Transaction
 			  BEGIN 
+			  
+			  if(@ExpectedReturndate='1800-01-01')
+				begin
+					set @ExpectedReturndate =null
+				end
+					if(@ActualReturnDate='1800-01-01')
+				begin
+					set @ActualReturnDate =null
+				end
+
 				UPDATE Gatepass_Master
 				SET 
 					Is_Closed = 1,

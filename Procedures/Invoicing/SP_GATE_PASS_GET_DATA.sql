@@ -188,6 +188,7 @@ BEGIN
 						  isnull(Is_Closed,0)Is_Closed,
 						  Closed_By_ID,
 						  Closed_Date
+						  ,GM.Is_Active
     FROM Gatepass_Master GM
 	WHERE Gatepass_ID = @Gatepass_ID
 	--note please do not shuffle the sequence and let it same as user defined table type
@@ -212,6 +213,9 @@ BEGIN
 		  Name AS Item_Name,
 		  GPID.Serial_No,
 		  CAST(GPID.Quantity AS INT) AS Quantity,
+		  CAST(GPID.IssueQuantity AS INT) AS IssueQuantity,
+		  GPID.Is_IN,
+		  GPID.IN_ID,
 		  GPID.Description,
 		  ISIM.Measurement_Type 
 	FROM Gatepass_Item_Detail GPID

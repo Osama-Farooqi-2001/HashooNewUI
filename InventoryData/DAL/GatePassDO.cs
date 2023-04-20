@@ -254,7 +254,7 @@ namespace InventoryData.DAL
             }
 
         }
-        public Result UpdateGPMasterRecord(long Gatepass_ID, bool IsReturnable, long requiredForID, string requiredType, long modifiedID, long Reason_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList)
+        public Result UpdateGPMasterRecord(long Gatepass_ID, bool IsReturnable, long requiredForID, string requiredType, long modifiedID, long Reason_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList,bool isHODUpdate)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -270,6 +270,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@ActualReturnDate", SqlDbType.DateTime).Value = ActualReturnDate;
                 objCommand.Parameters.Add("@ExpectedReturndate", SqlDbType.DateTime).Value = ExpectedReturndate;
                 objCommand.Parameters.Add("@Gatepass_Instructions", SqlDbType.NVarChar).Value = Gatepass_Instructions;
+                objCommand.Parameters.Add("@isHODUpdate", SqlDbType.Bit).Value =isHODUpdate;
 
                 objCommand.Parameters.Add("@Gatepass_Source_Detail", SqlDbType.Structured).Value = SourceDetail;
                 objCommand.Parameters.Add("@Gatepass_Item_Detail", SqlDbType.Structured).Value = ItemDetail;
@@ -796,7 +797,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason="")
+        public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason="",int Active=-1)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -805,6 +806,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
                 objCommand.Parameters.Add("@Issue_Type", SqlDbType.NVarChar).Value = Issue_Type;
                 objCommand.Parameters.Add("@Gatepass_Reason", SqlDbType.NVarChar).Value = Gatepass_Reason;
+                objCommand.Parameters.Add("@isActive", SqlDbType.Int).Value = Active;
                 rst = objDataBase.FillDataSet("SP_GET_GP_REASON_MASTER_DATA", objCommand);
                 return rst;
             }

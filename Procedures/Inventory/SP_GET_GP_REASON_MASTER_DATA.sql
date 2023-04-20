@@ -29,6 +29,7 @@ CREATE PROCEDURE [dbo].[SP_GET_GP_REASON_MASTER_DATA]
 	@Property_ID		int,
 	@Issue_Type		nvarchar(2)='-1',
 	@Gatepass_Reason		nvarchar(50)=''
+	,@isActive				int=-1
 AS
 BEGIN
 DECLARE @tState nvarchar(Max)
@@ -48,10 +49,10 @@ BEGIN TRY
 		,	GPOD.Modified_Date
 			FROM SETUP_GATEPASS_REASON_MASTER GPOD
 			WHERE 1=1
-			AND GPOD.Is_Active=1
 			AND GPOD.Property_ID = @Property_ID
 			AND (GPOD.Issue_Type =@Issue_Type  or @Issue_Type ='-1')
 			AND (GPOD.Gatepass_Reason like '%'+@Gatepass_Reason+'%' or @Gatepass_Reason ='')
+			AND (GPOD.Is_Active = @isActive or @isActive =-1)
 			ORDER BY Gatepass_Reason
 END TRY
 
