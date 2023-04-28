@@ -854,7 +854,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         {
                             VisibleApprovals(false);
                         }
-                        if (((ddlCheckedBy.Items.Count == 0) && ((ddlApprovedBy.Items.Count == 0) && ((ddlApprovedBy3.Items.Count == 0) && ((User.Identity.Name == Request.QueryString["SentTo"]) && (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"]))))))
+                        if (((ddlCheckedBy.Items.Count == 0 && hdnActive.Value != "0") && ((ddlApprovedBy.Items.Count == 0) && ((ddlApprovedBy3.Items.Count == 0) && ((User.Identity.Name == Request.QueryString["SentTo"]) && (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"]))))))
                         {
                             setInputEnabled(true);
                             btnSave.Visible = true;
@@ -880,52 +880,52 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             return;
 
                         }
-                        else if (((this.ddlCheckedBy.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove1") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlCheckedBy.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove1") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_1();
                             showHideActualReturnDate(lastApprovalNumber, 1);
                         }
-                        else if (((this.ddlApprovedBy.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove2") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy.Items.Count == 0 && hdnActive.Value!="0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove2") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_2();
                             showHideActualReturnDate(lastApprovalNumber, 2);
                         }
-                        else if (((this.ddlApprovedBy3.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove3") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy3.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove3") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_3();
                             showHideActualReturnDate(lastApprovalNumber, 3);
                         }
-                        else if (((this.ddlApprovedBy4.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove4") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy4.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove4") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_4();
                             showHideActualReturnDate(lastApprovalNumber, 4);
                         }
-                        else if (((this.ddlApprovedBy5.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove5") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy5.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove5") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_5();
                             showHideActualReturnDate(lastApprovalNumber, 5);
                         }
-                        else if (((this.ddlApprovedBy6.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove6") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy6.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove6") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_6();
                             showHideActualReturnDate(lastApprovalNumber, 6);
                         }
-                        else if (((this.ddlApprovedBy7.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove7") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy7.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove7") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_7();
                             showHideActualReturnDate(lastApprovalNumber, 7);
                         }
-                        else if (((this.ddlApprovedBy8.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove8") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy8.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove8") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_8();
                             showHideActualReturnDate(lastApprovalNumber, 8);
                         }
-                        else if (((this.ddlApprovedBy9.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove9") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy9.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove9") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_9();
                             showHideActualReturnDate(lastApprovalNumber, 9);
                         }
-                        else if (((this.ddlApprovedBy10.Items.Count == 0) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove10") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy10.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove10") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_10();
                             showHideActualReturnDate(lastApprovalNumber, 10);
@@ -2056,35 +2056,43 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         dt.AcceptChanges();
         fillGVSource(dt);
 
-        Result rstLoadItemDetail = objMRR.GetItemDetailData(IssueID);
         dtDetail = (DataTable)Session[(this.txtTransactionID.Text + "TempItemDetail")];
-        if (Convert.ToBoolean(rstLoadItemDetail.IsSuccessful) && rstLoadItemDetail.ResultSet.Tables[0].Rows.Count>0)
+        // remove data from item details
+        if (dtDetail.Select("IN_ID <>'" + IssueID + "'").Count() > 0) // there is other IN data in the list
         {
-            foreach (DataRow item in rstLoadItemDetail.ResultSet.Tables[0].Rows)
-            {
-                if (dtDetail.Select("Item_ID ='" + item["Item_ID"].ToString().Trim() + "'").Count()>0)
-                    if (dtDetail.Rows.Count == 1) // fixing the issue last record is not deleting
-                    {
-                        dtDetail.Rows[0].Delete();
-                        dtDetail.AcceptChanges();
-                    }
-                    else
-                    {
-                        dtDetail = dtDetail.Select("Item_ID <>'" + item["Item_ID"].ToString().Trim() + "'").CopyToDataTable();
-                    }
-
-            }
+            dtDetail = dtDetail.Select("IN_ID <>'" + IssueID + "'").CopyToDataTable();
+        }
+        else  // only current IN data in the list
+        {
+            dtDetail.Rows.Clear();
+            dtDetail.Clear();
         }
         dtDetail.AcceptChanges();
         fillGVMRRItem(dtDetail);
     }
     protected void gvItemDetail_RowDeleting(object sender, GridViewDeleteEventArgs e)
     {
-        DataTable dt;
+        DataTable dt, dtSource;
         dt = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
+        string IssueID = dt.Rows[e.RowIndex]["IN_ID"].ToString();
         dt.Rows[e.RowIndex].Delete();
         dt.AcceptChanges();
         fillGVMRRItem(dt);
+        if (!string.IsNullOrEmpty(IssueID) && dt.Select("IN_ID ='" + IssueID + "'").Count() < 1)
+        {
+            dtSource = (DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")];
+            if (dtSource.Select("Issue_Name <>'" + IssueID + "'").Count() > 0)
+            {
+                dtSource = dtSource.Select("Issue_Name <>'" + IssueID + "'").CopyToDataTable();
+            }
+            else
+            {
+                dtSource.Rows.Clear();
+                dtSource.Clear();
+            }
+            dtSource.AcceptChanges();
+            fillGVSource(dtSource);
+        }
     }
     protected void txtIssueTo_TextChanged(object sender, EventArgs e)
     {
