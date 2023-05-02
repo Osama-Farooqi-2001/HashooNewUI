@@ -44,11 +44,11 @@ BEGIN
 	CAST(SSM.Supplier_ID AS VARCHAR) + ' | ' + Supplier_Name AS ID
 ,	Supplier_Name AS Name 
 	FROM setup_supplier_master SSM
-	INNER JOIN PURCHASE_ORDER_MASTER POM ON POM.Supplier_ID = SSM.Supplier_ID
-	INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = POM.Branch_ID
+	--INNER JOIN PURCHASE_ORDER_MASTER POM ON POM.Supplier_ID = SSM.Supplier_ID
+	--INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = POM.Branch_ID
 	WHERE 1=1
 	AND SSM.IsActive = 1
-	AND POM.Branch_ID = @Branch_ID
+	--AND POM.Branch_ID = @Branch_ID
 	ORDER BY Supplier_Name
 
 	SELECT Department_ID AS ID,Name AS Name 
@@ -67,6 +67,7 @@ BEGIN
 	FROM [PSL].[dbo].[SETUP_BRANCH_MASTER]
 	WHERE 1=1
 	AND IsActive = 1
+	AND Branch_ID <> @Branch_ID
 
 	UNION
 
@@ -76,14 +77,25 @@ BEGIN
 	FROM [HHL].[dbo].[SETUP_BRANCH_MASTER]
 	WHERE 1=1
 	AND IsActive = 1
+	AND Branch_ID <> @Branch_ID
 	ORDER BY Branch_Name
 
 	SELECT 
 	Gatepass_Reason_ID AS ID
 ,	Gatepass_Reason AS Name
+,	Issue_Type
 	FROM Setup_Gatepass_Reason_Master
 	WHERE 1=1
-	AND Is_Active = 1
+	--AND Is_Active = 1
+	AND Property_ID=@Branch_ID
 	ORDER BY Gatepass_Reason
 
+	SELECT 
+	Gatepass_Other_Detail_ID AS ID
+,	Gatepass_Other_Detail AS Name
+	FROM SETUP_GATEPASS_OTHER_DETAIL_MASTER
+	WHERE 1=1
+	AND Property_ID=@Branch_ID
+	--AND Is_Active = 1
+	ORDER BY Gatepass_Other_Detail
 END

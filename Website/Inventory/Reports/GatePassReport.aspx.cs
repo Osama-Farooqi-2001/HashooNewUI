@@ -64,6 +64,12 @@ public partial class GatePassReport : System.Web.UI.Page
 
         HttpContext.Current.Session["ItemALL"] = rst.ResultSet.Tables[6];
         HttpContext.Current.Session["PropertyOrSuppliers"] = rst.ResultSet.Tables[1];
+
+        ddlPendingAction.DataSource = rst.ResultSet.Tables[10];
+        ddlPendingAction.DataValueField = "Reason_ID";
+        ddlPendingAction.DataTextField = "Reason_Name";
+        ddlPendingAction.DataBind();
+        ddlPendingAction.Items.Insert(0, new ListItem("All", "-1"));
     }
     private int CalculateTotalPages(double totalrows)
     {
@@ -217,7 +223,7 @@ public partial class GatePassReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = CBO.GetGatePassReportData(SOListID, Convert.ToInt32(ddlProperty.SelectedValue), GatePassID, ddlDepartment.SelectedValue, ddlRequiredType.SelectedValue, Issue_To, Item, sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), showItems, ddlClosed.SelectedValue, ddlReasons.SelectedValue, ddlStatus.SelectedValue, ddlReturnType.SelectedValue);
+            Result rst = CBO.GetGatePassReportData(SOListID, Convert.ToInt32(ddlProperty.SelectedValue), GatePassID, ddlDepartment.SelectedValue, ddlRequiredType.SelectedValue, Issue_To, Item, sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), showItems, ddlClosed.SelectedValue, ddlReasons.SelectedValue, ddlStatus.SelectedValue, ddlReturnType.SelectedValue, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue);
 
             if ((bool)rst.IsSuccessful)
             {
@@ -376,7 +382,7 @@ public partial class GatePassReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = CBO.GetGatePassReportDataExcel(SOListID, Convert.ToInt32(ddlProperty.SelectedValue), GatePassID, ddlDepartment.SelectedValue, ddlRequiredType.SelectedValue, Issue_To, Item, sDate, eDate, showItems, ddlClosed.SelectedValue, ddlReasons.SelectedValue, ddlStatus.SelectedValue, ddlReturnType.SelectedValue);
+            Result rst = CBO.GetGatePassReportDataExcel(SOListID, Convert.ToInt32(ddlProperty.SelectedValue), GatePassID, ddlDepartment.SelectedValue, ddlRequiredType.SelectedValue, Issue_To, Item, sDate, eDate, showItems, ddlClosed.SelectedValue, ddlReasons.SelectedValue, ddlStatus.SelectedValue, ddlReturnType.SelectedValue, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue);
 
             if ((bool)rst.IsSuccessful)
             {
@@ -398,9 +404,12 @@ public partial class GatePassReport : System.Web.UI.Page
     protected void ddlRequiredType_SelectedIndexChanged(object sender, EventArgs e)
     {
         Result rst = CBO.GetPropertySuppliersGatePassReport(ddlRequiredType.SelectedValue, User.Identity.Name);
-        HttpContext.Current.Session["PropertyOrSuppliers"] = rst.ResultSet.Tables[0];
-        txtIssueTo.Text = string.Empty;
-        hdnIssueTo.Value = string.Empty;
+        if (rst.ResultSet.Tables.Count != 0)
+        {
+            HttpContext.Current.Session["PropertyOrSuppliers"] = rst.ResultSet.Tables[0];
+            txtIssueTo.Text = string.Empty;
+            hdnIssueTo.Value = string.Empty;
+        }
     }
 
     #endregion
