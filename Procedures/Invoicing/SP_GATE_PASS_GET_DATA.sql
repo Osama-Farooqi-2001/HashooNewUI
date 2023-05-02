@@ -29,7 +29,7 @@ _________    ___________    _______		_____________________________________
 CREATE PROCEDURE [dbo].[SP_GATE_PASS_GET_DATA]
 
 @Gatepass_ID bigint
-
+,@Employee_ID int
 AS
 
 BEGIN
@@ -52,9 +52,10 @@ BEGIN
 		  Issue_Type,
 		  Is_Returnable,
 		  Gatepass_Reason_ID,
-		  CASE WHEN Issue_Type = 'S' THEN (SELECT Supplier_Name FROM setup_supplier_master 
-													  WHERE Supplier_ID = Issue_To_ID)
-			ELSE (					SELECT Branch_Name 
+		  CASE WHEN Issue_Type = 'S' 
+		  THEN (SELECT Supplier_Name FROM setup_supplier_master WHERE Supplier_ID = Issue_To_ID)
+		  WHEN Issue_Type = 'B' 
+		  THEN(					SELECT Branch_Name 
 			                        FROM [PSL].[dbo].SETUP_BRANCH_MASTER
 									WHERE 1=1
 									AND [PSL].[dbo].SETUP_BRANCH_MASTER.Branch_ID =GM.Issue_To_ID
@@ -63,7 +64,11 @@ BEGIN
 									SELECT Branch_Name FROM [HHL].[dbo].SETUP_BRANCH_MASTER
 									WHERE 1=1
 									AND [HHL].[dbo].SETUP_BRANCH_MASTER.Branch_ID  =GM.Issue_To_ID
-									) END AS Required_For,
+									) 
+		  WHEN Issue_Type = 'O'
+		  THEN (Select Gatepass_Other_Detail from SETUP_GATEPASS_OTHER_DETAIL_MASTER where Gatepass_Other_Detail_ID=Issue_To_ID) 
+		  END AS Required_For,
+		  Issue_To_ID,
 		  Created_By_ID,
 		 -- (
 			--SELECT (First_Name + ' ' + ISNULL(NULLIF (Middle_Name, '') + ' ', '') + '' + Last_Name) 
@@ -101,6 +106,22 @@ BEGIN
 									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
 									ON stm.F_Code = ssm.F_Code
 									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval6_By_ID ),
+		  Designation_Approval_7 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval7_By_ID ),
+		  Designation_Approval_8 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval8_By_ID ),
+		  Designation_Approval_9 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval9_By_ID ),
+		  Designation_Approval_10 = (SELECT stm.Designation FROM SETUP_FUNCTIONAL_TITLE_MASTER stm 
+									INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ssm
+									ON stm.F_Code = ssm.F_Code
+									INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER epm ON ssm.Employee_ID = epm.Employee_ID WHERE 1=1 AND epm.Employee_ID = Approval10_By_ID ),
 		  Approval1_By_ID,
 		  Approval1_Date,
 		  Approval2_By_ID,
@@ -113,6 +134,14 @@ BEGIN
 		  Approval5_Date,
 		  Approval6_By_ID,
 		  Approval6_Date,
+		  Approval7_By_ID,
+		  Approval7_Date,
+		  Approval8_By_ID,
+		  Approval8_Date,
+		  Approval9_By_ID,
+		  Approval9_Date,
+		  Approval10_By_ID,
+		  Approval10_Date,
 		  Approval1Name = (SELECT	User_ID 
 									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 									WHERE Employee_ID = Approval1_By_ID  
@@ -137,34 +166,57 @@ BEGIN
 									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 									WHERE Employee_ID = Approval6_By_ID  
 						  ),
+		  Approval7Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval7_By_ID  
+						  ),
+		  Approval8Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval8_By_ID  
+						  ),
+		  Approval9Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval9_By_ID  
+						  ),
+		  Approval10Name = (SELECT	User_ID 
+									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+									WHERE Employee_ID = Approval10_By_ID  
+						  ),
 						  Actual_Return_Date,
-						  Expected_Return_Date
+						  Expected_Return_Date,
+						  Gatepass_Instructions,
+						  isnull(Is_Closed,0)Is_Closed,
+						  Closed_By_ID,
+						  Closed_Date
+						  ,GM.Is_Active
     FROM Gatepass_Master GM
 	WHERE Gatepass_ID = @Gatepass_ID
-
+	--note please do not shuffle the sequence and let it same as user defined table type
 	SELECT
-	GSD.Gatepass_ID
-,	IM.Transaction_ID AS Issue_Name
+	IM.Issue_ID as Issue_ID,
+	IM.Transaction_ID AS Issue_Name
 ,	CASE WHEN IM.Issue_Type = 'B'
 	THEN (SELECT Branch_Name FROM SETUP_BRANCH_MASTER WHERE IM.Branch_ID = Branch_ID)
 	WHEN IM.Issue_Type = 'S' 
 	THEN SSM.Supplier_Name 	
 	END AS Required_For
-	,im.Transaction_ID as Issue_ID
 	FROM
 	Gatepass_Source_Detail GSD
 	LEFT JOIN ISSUE_MASTER IM ON GSD.Issue_ID = IM.Transaction_ID
 	LEFT OUTER JOIN [setup_supplier_master] ssm ON ssm.[supplier_ID] = IM.Issue_ID
 	WHERE 1=1
-	AND Gatepass_ID = 1
-
+	AND Gatepass_ID = @Gatepass_ID
+	--note please do not shuffle the sequence and let it same as user defined table type
 	SELECT
 		  ROW_NUMBER() OVER(ORDER BY ISIM.Item_ID) AS SNO,
 		  ISIM.Item_ID,
 		  Name AS Item_Name,
-		  CAST(GPID.Quantity AS INT) AS Quantity,
 		  GPID.Serial_No,
-		  ISIM.Description,
+		  CAST(GPID.Quantity AS INT) AS Quantity,
+		  CAST(GPID.IssueQuantity AS INT) AS IssueQuantity,
+		  GPID.Is_IN,
+		  GPID.IN_ID,
+		  GPID.Description,
 		  ISIM.Measurement_Type 
 	FROM Gatepass_Item_Detail GPID
 	INNER JOIN INVENTORY_setup_item_master ISIM
@@ -183,5 +235,27 @@ BEGIN
 		AND [Form_ID] = 322
 		 And ActivityType_ID <> 18
 	ORDER By Send_Date
+
+	select top 1 Approval_Sequence lastApproval,(Approval_Sequence-1) secondLastApproval 
+	from Gatepass_Workflow_Setup gws inner join Gatepass_Master gm on 
+	gm.Property_ID=gws.Property_ID and gws.Is_Active=1 and gws.Is_Returnable=gm.Is_Returnable and gws.Issue_Type=gm.Issue_Type
+	And gws.Form_ID = 322 AND gws.Is_Last_Approval=1 And gm.Gatepass_ID = @Gatepass_ID
+
+	IF EXISTS (SELECT System_Activity_ID
+			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psm INNER JOIN Gatepass_Master d
+			on psm.Transaction_ID = d.Gatepass_ID AND d.Gatepass_ID=@Gatepass_ID AND isnull(d.Is_Closed,0)<>1 									
+			WHERE psm.Form_ID = 322	
+			AND psm.ActivityType_ID = (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 ORDER BY System_Activity_ID DESC)
+			AND psm.System_Activity_ID > isnull((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0)
+			AND psm.Sent_To=@Employee_ID)
+		BEGIN -- success you can proceed
+				SELECT 1 AS isLastSentToLogedInUser
+				return
+		END
+		ELSE
+		BEGIN -- already approved
+				SELECT 0 AS isLastSentToLogedInUser
+				return
+		END
 
 END

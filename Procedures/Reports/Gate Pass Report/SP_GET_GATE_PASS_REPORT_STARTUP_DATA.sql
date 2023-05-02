@@ -86,9 +86,11 @@ BEGIN
 	SELECT 
 	Gatepass_Reason_ID AS ID
 ,	Gatepass_Reason AS Name
+,	Issue_Type
 	FROM Setup_Gatepass_Reason_Master
 	WHERE 1=1
 	AND Is_Active = 1
+	AND Property_ID=@Branch_ID
 	ORDER BY Gatepass_Reason
 
 	SELECT DISTINCT
@@ -117,4 +119,8 @@ BEGIN
 
 	SELECT '01/' + CONVERT(VARCHAR(4) , MONTH(GETDATE())) + '/' + CONVERT(VARCHAR(4) ,YEAR(GETDATE())) AS From_Date, CONVERT(VARCHAR(10), GETDATE(), 103) AS To_Date
 	
+	SELECT Reason_ID, Reason_Name
+	FROM ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS
+	WHERE GP_Routing = 1
+	ORDER BY Reason_Name
 END
