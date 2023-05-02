@@ -28,6 +28,8 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_ISSUE_REQUEST_LIST]
 ,		@ExpType			NVARCHAR(5)
 ,		@MajorGroupCategory	NVARCHAR(5)
 
+WITH RECOMPILE
+
 AS 
 BEGIN
 
@@ -71,48 +73,47 @@ AND Form_Id = 330
 											 ,		SWM.Warehouse_ID
 											 ,		SWM.Warehouse_Name AS Store
 											 ,		SCMM.Category_Name AS MajorGroup
-											 ,		dbo.GET_ROOT_CATEGORY_ISSUE_REQUEST_REPORT(INV.Category_ID) AS Category
+											 ,		SCM.Category_Name AS Category
 											 ,		AMRR.Reason_Name AS [Pending Action]
 											 ,      INV.Item_ID
 											 ,      INV.Name AS Item
-											 ,      CAST(MRRD.Quantity AS DECIMAL(18,2)) AS Req_Qty
+											 ,      CONVERT(DECIMAL(18,2), MRRD.Quantity) AS Req_Qty
 											 ,      INV.Measurement_Type AS UoM
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
-											 ,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
+											 ,      (SELECT CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
 											 ,      CASE WHEN MRR.Is_LastApproval = 1 THEN 'Yes' ELSE 'No' ENd as Last_Aproved
 											 ,      CASE WHEN MRR.IsActive =  1 THEN 'Active' Else 'Cancelled' End as Status_Name
 											 ,		CASE WHEN MRR.Is_Closed = 1 THEN 'Yes' ELSE 'No' ENd as Closed
 											 ,		CASE WHEN inv.Is_Store_Item = 1 THEN 'Stock' ELSE 'Non-Stock' END AS Stock
 											 ,		SETT.Expenditure_Type_Name
-											 ,		CAST(MRRD.Unit_Price AS DECIMAL(18,2)) AS Unit_Price
-											 ,		CAST((MRRD.Unit_Price * MRRD.Quantity) AS DECIMAL(18,2)) AS Total_Price
+											 ,		CONVERT(DECIMAL(18,2), MRRD.Unit_Price) AS Unit_Price
+											 ,		CONVERT(DECIMAL(18,2), (MRRD.Unit_Price * MRRD.Quantity)) AS Total_Price
 											 ,		IM.Transaction_ID AS Issue_Note_ID
 											 ,		PSAM.System_Activity_ID
 											 ,		MRR.Material_Required_Date AS Required_Date
 					 
-													FROM mrr_master MRR
-													LEFT JOIN mrr_detail MRRD													ON			MRRD.Issue_Request_ID			=			MRR.Issue_Request_ID
-													LEFT JOIN ISSUE_MASTER IM													ON			IM.External_Ref_No1				=			MRR.Transaction_ID AND IM.Is_Active = 1 AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
-													INNER JOIN SETUP_BRANCH_MASTER SBM											ON			SBM.Branch_ID					=			MRR.Property_ID
-													INNER JOIN setup_warehouse_master SWM										ON			SWM.Warehouse_ID				=			MRR.Store_ID
-													LEFT OUTER JOIN INVENTORY_setup_item_master INV								ON			INV.item_id						=			MRRD.item_id
-													LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT									ON			SETT.Expenditure_Type_ID		=			inv.Expenditure_Type_ID
-													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM								ON			MRR.Make_ID						=			SEPM.User_ID
-													INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2								ON			SECM2.Employee_ID				=			SEPM.Employee_ID  
-													LEFT OUTER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2						ON			SEPM2.Employee_ID				=			MRR.Required_For_ID AND MRR.Required_For_Type = 'E'
-													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2								ON			SDM2.Department_ID				=			MRR.Required_For_ID AND MRR.Required_For_Type = 'D'
-													LEFT OUTER JOIN setup_supplier_master SSM									ON			SSM.Supplier_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL							ON			PSL.Branch_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL							ON			HHL.Branch_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
-													LEFT OUTER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM							ON			SECM.Employee_ID				=			SEPM2.Employee_ID
-													LEFT OUTER JOIN Meal_Period_Master MPM										ON			MPM.Meal_Period_ID				=			MRR.Meal_Period_ID
-													LEFT OUTER JOIN Meal_Type MP												ON			MP.Meal_Type_ID					=			MRR.Meal_Type_ID 
-													--LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = SECM.Department_Id
-													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM									ON			SDM.Department_ID				=			SECM2.Department_Id
-													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR PSAM						ON			PSAM.Transaction_ID				=			MRR.Issue_Request_ID AND Form_ID = 159
-													LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR			ON			PSAM.Reason_ID					=			AMRR.Reason_ID 
-													INNER JOIN SETUP_CATEGORY_MASTER SCM										ON			SCM.Category_ID					=			INV.Category_ID
-													INNER JOIN SETUP_CATEGORY_MASTER SCMM										ON			SCMM.Category_ID				=			SCM.Root_Category_ID
+													FROM mrr_master MRR (NOLOCK)
+													LEFT JOIN mrr_detail MRRD	(NOLOCK)												ON			MRRD.Issue_Request_ID			=			MRR.Issue_Request_ID
+													LEFT JOIN ISSUE_MASTER IM		(NOLOCK)											ON			IM.External_Ref_No1				=			MRR.Transaction_ID AND IM.Is_Active = 1 AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
+													INNER JOIN SETUP_BRANCH_MASTER SBM	(NOLOCK)										ON			SBM.Branch_ID					=			MRR.Property_ID
+													INNER JOIN setup_warehouse_master SWM	(NOLOCK)									ON			SWM.Warehouse_ID				=			MRR.Store_ID
+													LEFT OUTER JOIN INVENTORY_setup_item_master INV		(NOLOCK)						ON			INV.item_id						=			MRRD.item_id
+													LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT		(NOLOCK)							ON			SETT.Expenditure_Type_ID		=			inv.Expenditure_Type_ID
+													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM	(NOLOCK)							ON			MRR.Make_ID						=			SEPM.User_ID
+													INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2		(NOLOCK)						ON			SECM2.Employee_ID				=			SEPM.Employee_ID  
+													LEFT OUTER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2	(NOLOCK)					ON			SEPM2.Employee_ID				=			MRR.Required_For_ID AND MRR.Required_For_Type = 'E'
+													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2 (NOLOCK)								ON			SDM2.Department_ID				=			MRR.Required_For_ID AND MRR.Required_For_Type = 'D'
+													LEFT OUTER JOIN setup_supplier_master SSM		(NOLOCK)							ON			SSM.Supplier_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'S'
+													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL	(NOLOCK)						ON			PSL.Branch_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
+													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL (NOLOCK)							ON			HHL.Branch_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
+													LEFT OUTER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM		(NOLOCK)					ON			SECM.Employee_ID				=			SEPM2.Employee_ID
+													LEFT OUTER JOIN Meal_Period_Master MPM	(NOLOCK)									ON			MPM.Meal_Period_ID				=			MRR.Meal_Period_ID
+													LEFT OUTER JOIN Meal_Type MP	(NOLOCK)											ON			MP.Meal_Type_ID					=			MRR.Meal_Type_ID 													
+													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM		(NOLOCK)							ON			SDM.Department_ID				=			SECM2.Department_Id
+													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR PSAM		(NOLOCK)				ON			PSAM.Transaction_ID				=			MRR.Issue_Request_ID AND Form_ID = 159
+													LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR (NOLOCK)			ON			PSAM.Reason_ID					=			AMRR.Reason_ID 
+													INNER JOIN SETUP_CATEGORY_MASTER SCM				(NOLOCK)						ON			SCM.Category_ID					=			INV.Category_ID
+													INNER JOIN SETUP_CATEGORY_MASTER SCMM			(NOLOCK)							ON			SCMM.Category_ID				=			SCM.Root_Category_ID
 													WHERE 1=1
                         							
 													AND (MRR.Property_ID = @Property_ID OR @Property_ID = '-1')
@@ -127,21 +128,31 @@ AND Form_Id = 330
 																					 WHEN @Required_For = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID)) END) OR @Required_For = '-1')
 													AND (MRR.Store_ID = @Store OR @Store = '-1')
 													AND (MRRD.Item_ID = @Item OR @Item = '-1')
-													AND (CAST(MRR.Is_LastApproval AS NVARCHAR) = @LastApproved OR @LastApproved = '-1')													
-													AND (ISNULL(CAST(MRR.Is_Closed AS NVARCHAR), 0) = @Closed OR @Closed = '-1')
+													AND (CONVERT(NVARCHAR, MRR.Is_LastApproval) = @LastApproved OR @LastApproved = '-1')													
+													AND (ISNULL(CONVERT(NVARCHAR, MRR.Is_Closed), 0) = @Closed OR @Closed = '-1')
 													AND (AMRR.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
 													AND (MPM.Meal_Period_ID = @Meal_Period OR @Meal_Period = '-1')
 													AND (MRR.IsActive = @Status OR @Status = '-1')
-													AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR) = @Stock OR @Stock = '-1')
+													AND (CONVERT(NVARCHAR, ISNULL(inv.Is_Store_Item, 0)) = @Stock OR @Stock = '-1')
 													AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')
 													AND (SCMM.Category_ID = @MajorGroupCategory OR @MajorGroupCategory = '-1'))
 
-										,	IR AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
-														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR so 
-														INNER JOIN mrr_master d
-														ON so.Transaction_ID = d.Issue_Request_ID 
+										,	IR AS (		
+														SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
+														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR so (NOLOCK)
+														INNER JOIN mrr_master d (NOLOCK) ON so.Transaction_ID = d.Issue_Request_ID 
 														AND Form_ID = 159 
-														GROUP BY Issue_Request_ID)
+														AND (d.Property_ID = @Property_ID OR @Property_ID = '-1')
+														AND (d.Transaction_ID LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1')
+														AND (CONVERT(date,d.Make_Date) BETWEEN CONVERT(date,@From_Date) AND CONVERT(date,@To_Date))
+														AND (d.Required_For_ID = @Request_By_Depart OR @Request_By_Depart = '-1')
+														AND (d.Store_ID = @Store OR @Store = '-1')
+														AND (CONVERT(NVARCHAR, d.Is_LastApproval) = @LastApproved OR @LastApproved = '-1')													
+														AND (ISNULL(CONVERT(NVARCHAR, d.Is_Closed), 0) = @Closed OR @Closed = '-1')
+														AND (d.IsActive = @Status OR @Status = '-1')
+
+														GROUP BY Issue_Request_ID
+													)
 
 													
 										--,	GetData as(
@@ -156,13 +167,13 @@ AND Form_Id = 330
 												SELECT * FROM 
 												DATA dd 
 												--CROSS JOIN GetData 
-												INNER JOIN IR d ON dd.System_Activity_ID = d.System_Activity_ID
-												--ORDER BY dd.Transaction_ID, dd.item OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
+												INNER JOIN IR d ON dd.System_Activity_ID = d.System_Activity_ID OPTION (RECOMPILE);
+												--ORDER BY dd.Transaction_ID, dd.item OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY 
 						END
 						ELSE
 						BEGIN
 							;WITH DATA AS(
-											SELECT DISTINCT 
+													SELECT DISTINCT 
 													MRR.Issue_Request_ID 
 											 ,		MRR.Transaction_ID
 											 ,      sbm.Branch_Name
@@ -184,38 +195,38 @@ AND Form_Id = 330
 											 ,		AMRR.Reason_Name AS [Pending Action]
 											 ,      '' AS Item_ID
 											 ,      '' AS Item
-											 ,      CAST(0 AS DECIMAL(18,2)) AS Req_Qty
+											 ,      CONVERT(DECIMAL(18,2), 0) AS Req_Qty
 											 ,      '' AS UoM
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
-											 ,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
+											 ,      (SELECT CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
 											 ,      CASE WHEN MRR.Is_LastApproval = 1 THEN 'Yes' ELSE 'No' ENd as Last_Aproved
 											 ,      CASE WHEN MRR.IsActive =  1 THEN 'Active' Else 'Cancelled' End as Status_Name
 											 ,		CASE WHEN MRR.Is_Closed = 1 THEN 'Yes' ELSE 'No' ENd as Closed
 											 ,		'' AS Stock
 											 ,		'' Expenditure_Type_Name
-											 ,		CAST(0 AS DECIMAL(18,2)) AS Unit_Price
-											 ,		CAST(0 AS DECIMAL(18,2)) AS Total_Price
+											 ,		CONVERT(DECIMAL(18,2), 0) AS Unit_Price
+											 ,		CONVERT(DECIMAL(18,2), 0) AS Total_Price
 											 ,		IM.Transaction_ID AS Issue_Note_ID
 											 ,		PSAM.System_Activity_ID
 											 ,		MRR.Material_Required_Date AS Required_Date
 													FROM mrr_master MRR
 													
-													LEFT JOIN ISSUE_MASTER IM								ON IM.External_Ref_No1 = MRR.Transaction_ID AND IM.Is_Active = 1 AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
-													INNER JOIN SETUP_BRANCH_MASTER SBM						ON SBM.Branch_ID = MRR.Property_ID
-													INNER JOIN setup_warehouse_master SWM					ON SWM.Warehouse_ID = MRR.Store_ID																									
-													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM			ON MRR.Make_ID = SEPM.User_ID
-													INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2			ON SECM2.Employee_ID = SEPM.Employee_ID
-													LEFT OUTER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2	ON SEPM2.Employee_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'E'
-													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2			ON SDM2.Department_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'D'
-													LEFT OUTER JOIN setup_supplier_master SSM				ON SSM.Supplier_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL		ON PSL.Branch_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL		ON HHL.Branch_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
-													LEFT OUTER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM		ON SECM.Employee_ID = SEPM2.Employee_ID
-													LEFT OUTER JOIN Meal_Period_Master MPM					ON MPM.Meal_Period_ID = MRR.Meal_Period_ID
-													LEFT OUTER JOIN Meal_Type MP							ON MP.Meal_Type_ID = MRR.Meal_Type_ID 
-													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM				ON SDM.Department_ID = SECM2.Department_Id
-													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR PSAM	ON PSAM.Transaction_ID = MRR.Issue_Request_ID AND Form_ID = 159
-													LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID													
+													LEFT JOIN ISSUE_MASTER IM	(NOLOCK)										ON IM.External_Ref_No1 = MRR.Transaction_ID AND IM.Is_Active = 1 AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
+													INNER JOIN SETUP_BRANCH_MASTER SBM	(NOLOCK)								ON SBM.Branch_ID = MRR.Property_ID
+													INNER JOIN setup_warehouse_master SWM	(NOLOCK)							ON SWM.Warehouse_ID = MRR.Store_ID																									
+													INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM	(NOLOCK)					ON MRR.Make_ID = SEPM.User_ID
+													INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM2	(NOLOCK)					ON SECM2.Employee_ID = SEPM.Employee_ID
+													LEFT OUTER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 (NOLOCK)				ON SEPM2.Employee_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'E'
+													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2	(NOLOCK)					ON SDM2.Department_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'D'
+													LEFT OUTER JOIN setup_supplier_master SSM	(NOLOCK)						ON SSM.Supplier_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'S'
+													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL (NOLOCK)					ON PSL.Branch_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
+													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL	(NOLOCK)				ON HHL.Branch_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
+													LEFT OUTER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM	(NOLOCK)				ON SECM.Employee_ID = SEPM2.Employee_ID
+													LEFT OUTER JOIN Meal_Period_Master MPM				(NOLOCK)				ON MPM.Meal_Period_ID = MRR.Meal_Period_ID
+													LEFT OUTER JOIN Meal_Type MP						(NOLOCK)				ON MP.Meal_Type_ID = MRR.Meal_Type_ID 
+													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM			(NOLOCK)				ON SDM.Department_ID = SECM2.Department_Id
+													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR PSAM (NOLOCK)			ON PSAM.Transaction_ID = MRR.Issue_Request_ID AND Form_ID = 159
+													LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR (NOLOCK) ON PSAM.Reason_ID = AMRR.Reason_ID													
 													WHERE 1=1
                         				
 													AND (MRR.Property_ID = @Property_ID OR @Property_ID = '-1')
@@ -229,18 +240,28 @@ AND Form_Id = 330
 																					 WHEN @Required_For = 'S' THEN (SSM.Supplier_ID)
 																					 WHEN @Required_For = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID)) END) OR @Required_For = '-1')
 													AND (MRR.Store_ID = @Store OR @Store = '-1')
-													AND (CAST(MRR.Is_LastApproval AS NVARCHAR) = @LastApproved OR @LastApproved = '-1')													
-													AND (ISNULL(CAST(MRR.Is_Closed AS NVARCHAR), 0) = @Closed OR @Closed = '-1')
+													AND (CONVERT(NVARCHAR, MRR.Is_LastApproval) = @LastApproved OR @LastApproved = '-1')													
+													AND (ISNULL(CONVERT(NVARCHAR, MRR.Is_Closed), 0) = @Closed OR @Closed = '-1')
 													AND (AMRR.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
 													AND (MPM.Meal_Period_ID = @Meal_Period OR @Meal_Period = '-1')
 													AND (MRR.IsActive = @Status OR @Status = '-1')													)
 
-										,	IR AS (		SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
-														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR so 
-														INNER JOIN mrr_master d
-														ON so.Transaction_ID = d.Issue_Request_ID 
+										,	IR AS (		
+														SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IR so (NOLOCK)
+														INNER JOIN mrr_master d (NOLOCK) ON so.Transaction_ID = d.Issue_Request_ID 
 														AND Form_ID = 159 
-														GROUP BY Issue_Request_ID)
+														AND (d.Property_ID = @Property_ID OR @Property_ID = '-1')
+														AND (d.Transaction_ID LIKE '%' + @Issue_Request_ID + '%' OR @Issue_Request_ID = '-1')
+														AND (CONVERT(date,d.Make_Date) BETWEEN CONVERT(date,@From_Date) AND CONVERT(date,@To_Date))
+														AND (d.Required_For_ID = @Request_By_Depart OR @Request_By_Depart = '-1')
+														AND (d.Store_ID = @Store OR @Store = '-1')
+														AND (CONVERT(NVARCHAR, d.Is_LastApproval) = @LastApproved OR @LastApproved = '-1')													
+														AND (ISNULL(CONVERT(NVARCHAR, d.Is_Closed), 0) = @Closed OR @Closed = '-1')
+														AND (d.IsActive = @Status OR @Status = '-1')
+														GROUP BY Issue_Request_ID
+												
+												  )
 
 													
 										--,	GetData AS(
@@ -255,7 +276,7 @@ AND Form_Id = 330
 														SELECT * 
 														FROM DATA dd 
 														--CROSS JOIN GetData 
-														INNER JOIN IR d ON dd.System_Activity_ID = d.System_Activity_ID
+														INNER JOIN IR d ON dd.System_Activity_ID = d.System_Activity_ID OPTION (RECOMPILE);
 														--ORDER BY dd.Transaction_ID OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
 						END
 

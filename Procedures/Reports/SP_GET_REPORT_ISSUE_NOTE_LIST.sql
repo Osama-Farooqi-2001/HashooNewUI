@@ -31,6 +31,8 @@ CREATE PROCEDURE [dbo].[SP_GET_REPORT_ISSUE_NOTE_LIST]
 ,		@MajorGroupCategory	NVARCHAR(5)
 ,		@IDsPost			NVARCHAR(5)
 
+WITH RECOMPILE
+
 AS 
 BEGIN
 
@@ -242,7 +244,7 @@ BEGIN
 													INNER JOIN ISS_NOTE d ON dd.System_Activity_ID = d.System_Activity_ID
 													WHERE 1=1
 													AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
-													ORDER BY dd.Issue_ID, dd.Item 
+													ORDER BY dd.Issue_ID, dd.Item OPTION (RECOMPILE);
 					END
 				
 					ELSE
@@ -421,7 +423,7 @@ BEGIN
 														INNER JOIN ISS_NOTE d ON dd.System_Activity_ID = d.System_Activity_ID
 														WHERE 1=1
 														AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
-														ORDER BY dd.Issue_ID 
+														ORDER BY dd.Issue_ID OPTION (RECOMPILE);
 														--OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
 					END		
 END

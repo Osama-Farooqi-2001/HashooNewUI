@@ -63,6 +63,34 @@ Public Class PurchaseOrderBusinessObject
     Private _Approved5Comment As String
     Private _IsApproved5Approved As Boolean
 
+    Private _Approved6ByID As String
+    Private _Approved6Date As Date
+    Private _IsApproved6Approved As Boolean
+
+    Private _Approved7ByID As String
+    Private _Approved7Date As Date
+    Private _IsApproved7Approved As Boolean
+
+    Private _Approved8ByID As String
+    Private _Approved8Date As Date
+    Private _IsApproved8Approved As Boolean
+
+    Private _Approved9ByID As String
+    Private _Approved9Date As Date
+    Private _IsApproved9Approved As Boolean
+
+    Private _Approved10ByID As String
+    Private _Approved10Date As Date
+    Private _IsApproved10Approved As Boolean
+
+    Private _Approved11ByID As String
+    Private _Approved11Date As Date
+    Private _IsApproved11Approved As Boolean
+
+    Private _Approved12ByID As String
+    Private _Approved12Date As Date
+    Private _IsApproved12Approved As Boolean
+
     'New Columns in [PURCHASE_ORDER_MASTER]
     Private _Subject As String
     Private _Quotation_No As String
@@ -606,6 +634,195 @@ Public Class PurchaseOrderBusinessObject
         End Get
         Set(ByVal value As Boolean)
             _IsApproved5Approved = value
+        End Set
+    End Property
+
+    Public Property Approved6ByID() As String
+        Get
+            Return _Approved6ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved6ByID = value
+        End Set
+    End Property
+
+    Public Property Approved6Date() As Date
+        Get
+            Return _Approved6Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved6Date = value
+        End Set
+    End Property
+
+    Public Property IsApproved6Approved() As Boolean
+        Get
+            Return Me._IsApproved6Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved6Approved = value
+        End Set
+    End Property
+
+    Public Property Approved7ByID() As String
+        Get
+            Return _Approved7ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved7ByID = value
+        End Set
+    End Property
+
+    Public Property Approved7Date() As Date
+        Get
+            Return _Approved7Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved7Date = value
+        End Set
+    End Property
+
+    Public Property IsApproved7Approved() As Boolean
+        Get
+            Return Me._IsApproved7Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved7Approved = value
+        End Set
+    End Property
+
+    Public Property Approved8ByID() As String
+        Get
+            Return _Approved8ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved8ByID = value
+        End Set
+    End Property
+
+    Public Property Approved8Date() As Date
+        Get
+            Return _Approved8Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved8Date = value
+        End Set
+    End Property
+
+    Public Property IsApproved8Approved() As Boolean
+        Get
+            Return Me._IsApproved8Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved8Approved = value
+        End Set
+    End Property
+
+    Public Property Approved9ByID() As String
+        Get
+            Return _Approved9ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved9ByID = value
+        End Set
+    End Property
+
+    Public Property Approved9Date() As Date
+        Get
+            Return _Approved9Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved9Date = value
+        End Set
+    End Property
+
+    Public Property IsApproved9Approved() As Boolean
+        Get
+            Return Me._IsApproved9Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved9Approved = value
+        End Set
+    End Property
+
+    Public Property Approved10ByID() As String
+        Get
+            Return _Approved10ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved10ByID = value
+        End Set
+    End Property
+
+    Public Property Approved10Date() As Date
+        Get
+            Return _Approved10Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved10Date = value
+        End Set
+    End Property
+
+    Public Property IsApproved10Approved() As Boolean
+        Get
+            Return Me._IsApproved10Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved10Approved = value
+        End Set
+    End Property
+
+    Public Property Approved11ByID() As String
+        Get
+            Return _Approved11ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved11ByID = value
+        End Set
+    End Property
+
+    Public Property Approved11Date() As Date
+        Get
+            Return _Approved11Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved11Date = value
+        End Set
+    End Property
+
+    Public Property IsApproved11Approved() As Boolean
+        Get
+            Return Me._IsApproved11Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved11Approved = value
+        End Set
+    End Property
+
+    Public Property Approved12ByID() As String
+        Get
+            Return _Approved12ByID
+        End Get
+        Set(ByVal value As String)
+            _Approved12ByID = value
+        End Set
+    End Property
+
+    Public Property Approved12Date() As Date
+        Get
+            Return _Approved12Date
+        End Get
+        Set(ByVal value As Date)
+            _Approved12Date = value
+        End Set
+    End Property
+
+    Public Property IsApproved12Approved() As Boolean
+        Get
+            Return Me._IsApproved12Approved
+        End Get
+        Set(ByVal value As Boolean)
+            _IsApproved12Approved = value
         End Set
     End Property
 
@@ -1252,12 +1469,63 @@ Public Class PurchaseOrderBusinessObject
                 params.Add(New SqlParameter("@Approved3_Comment", Me.Approved3Comment))
                 params.Add(New SqlParameter("@IsApproved3Approved", Me.IsApproved3Approved))
             End If
+
             If Me.Approved4ByID <> String.Empty And Me.Approved4ByID <> "" Then
                 params.Add(New SqlParameter("@Approved4_By_ID", Me.Approved4ByID))
                 params.Add(New SqlParameter("@Approved4_Date", Me.Approved4Date))
                 params.Add(New SqlParameter("@Approved4_Comment", Me.Approved4Comment))
                 params.Add(New SqlParameter("@IsApproved4Approved", Me.IsApproved4Approved))
             End If
+
+            If Me.Approved5ByID <> String.Empty And Me.Approved5ByID <> "" Then
+                params.Add(New SqlParameter("@Approved5_By_ID", Me.Approved5ByID))
+                params.Add(New SqlParameter("@Approved5_Date", Me.Approved5Date))
+                params.Add(New SqlParameter("@Approved5_Comment", Me.Approved5Comment))
+                params.Add(New SqlParameter("@IsApproved5Approved", Me.IsApproved5Approved))
+            End If
+
+            If Me.Approved6ByID <> String.Empty And Me.Approved6ByID <> "" Then
+                params.Add(New SqlParameter("@Approved6_By_ID", Me.Approved6ByID))
+                params.Add(New SqlParameter("@Approved6_Date", Me.Approved6Date))
+                params.Add(New SqlParameter("@IsApproved6Approved", Me.IsApproved6Approved))
+            End If
+
+            If Me.Approved7ByID <> String.Empty And Me.Approved7ByID <> "" Then
+                params.Add(New SqlParameter("@Approved7_By_ID", Me.Approved7ByID))
+                params.Add(New SqlParameter("@Approved7_Date", Me.Approved7Date))
+                params.Add(New SqlParameter("@IsApproved7Approved", Me.IsApproved7Approved))
+            End If
+
+            If Me.Approved8ByID <> String.Empty And Me.Approved8ByID <> "" Then
+                params.Add(New SqlParameter("@Approved8_By_ID", Me.Approved8ByID))
+                params.Add(New SqlParameter("@Approved8_Date", Me.Approved8Date))
+                params.Add(New SqlParameter("@IsApproved8Approved", Me.IsApproved8Approved))
+            End If
+
+            If Me.Approved9ByID <> String.Empty And Me.Approved9ByID <> "" Then
+                params.Add(New SqlParameter("@Approved9_By_ID", Me.Approved9ByID))
+                params.Add(New SqlParameter("@Approved9_Date", Me.Approved9Date))
+                params.Add(New SqlParameter("@IsApproved9Approved", Me.IsApproved9Approved))
+            End If
+
+            If Me.Approved10ByID <> String.Empty And Me.Approved10ByID <> "" Then
+                params.Add(New SqlParameter("@Approved10_By_ID", Me.Approved10ByID))
+                params.Add(New SqlParameter("@Approved10_Date", Me.Approved10Date))
+                params.Add(New SqlParameter("@IsApproved10Approved", Me.IsApproved10Approved))
+            End If
+
+            If Me.Approved11ByID <> String.Empty And Me.Approved11ByID <> "" Then
+                params.Add(New SqlParameter("@Approved11_By_ID", Me.Approved11ByID))
+                params.Add(New SqlParameter("@Approved11_Date", Me.Approved11Date))
+                params.Add(New SqlParameter("@IsApproved11Approved", Me.IsApproved11Approved))
+            End If
+
+            If Me.Approved12ByID <> String.Empty And Me.Approved12ByID <> "" Then
+                params.Add(New SqlParameter("@Approved12_By_ID", Me.Approved12ByID))
+                params.Add(New SqlParameter("@Approved12_Date", Me.Approved12Date))
+                params.Add(New SqlParameter("@IsApproved12Approved", Me.IsApproved12Approved))
+            End If
+
             params.Add(New SqlParameter("@Subject", Me.Subject))
             params.Add(New SqlParameter("@Transaction_IDs", Transaction_IDs))
             params.Add(New SqlParameter("@Over_Group_Category_ID", Over_Group_Category_ID))
@@ -1404,6 +1672,49 @@ Public Class PurchaseOrderBusinessObject
                 params.Add(New SqlParameter("@Approved5_Date", Me.Approved5Date))
                 params.Add(New SqlParameter("@Approved5_Comment", Me.Approved5Comment))
                 params.Add(New SqlParameter("@p_IsApproved5Approved", Me.IsApproved5Approved))
+            End If
+
+
+            If Me.Approved6ByID <> String.Empty And Me.Approved6ByID <> "" Then
+                params.Add(New SqlParameter("@Approved6_By_ID", Me.Approved6ByID))
+                params.Add(New SqlParameter("@Approved6_Date", Me.Approved6Date))
+                params.Add(New SqlParameter("@IsApproved6Approved", Me.IsApproved6Approved))
+            End If
+
+            If Me.Approved7ByID <> String.Empty And Me.Approved7ByID <> "" Then
+                params.Add(New SqlParameter("@Approved7_By_ID", Me.Approved7ByID))
+                params.Add(New SqlParameter("@Approved7_Date", Me.Approved7Date))
+                params.Add(New SqlParameter("@IsApproved7Approved", Me.IsApproved7Approved))
+            End If
+
+            If Me.Approved8ByID <> String.Empty And Me.Approved8ByID <> "" Then
+                params.Add(New SqlParameter("@Approved8_By_ID", Me.Approved8ByID))
+                params.Add(New SqlParameter("@Approved8_Date", Me.Approved8Date))
+                params.Add(New SqlParameter("@IsApproved8Approved", Me.IsApproved8Approved))
+            End If
+
+            If Me.Approved9ByID <> String.Empty And Me.Approved9ByID <> "" Then
+                params.Add(New SqlParameter("@Approved9_By_ID", Me.Approved9ByID))
+                params.Add(New SqlParameter("@Approved9_Date", Me.Approved9Date))
+                params.Add(New SqlParameter("@IsApproved9Approved", Me.IsApproved9Approved))
+            End If
+
+            If Me.Approved10ByID <> String.Empty And Me.Approved10ByID <> "" Then
+                params.Add(New SqlParameter("@Approved10_By_ID", Me.Approved10ByID))
+                params.Add(New SqlParameter("@Approved10_Date", Me.Approved10Date))
+                params.Add(New SqlParameter("@IsApproved10Approved", Me.IsApproved10Approved))
+            End If
+
+            If Me.Approved11ByID <> String.Empty And Me.Approved11ByID <> "" Then
+                params.Add(New SqlParameter("@Approved11_By_ID", Me.Approved11ByID))
+                params.Add(New SqlParameter("@Approved11_Date", Me.Approved11Date))
+                params.Add(New SqlParameter("@IsApproved11Approved", Me.IsApproved11Approved))
+            End If
+
+            If Me.Approved12ByID <> String.Empty And Me.Approved12ByID <> "" Then
+                params.Add(New SqlParameter("@Approved12_By_ID", Me.Approved12ByID))
+                params.Add(New SqlParameter("@Approved12_Date", Me.Approved12Date))
+                params.Add(New SqlParameter("@IsApproved12Approved", Me.IsApproved12Approved))
             End If
 
             con.Open()
@@ -1556,6 +1867,49 @@ Public Class PurchaseOrderBusinessObject
                 params.Add(New SqlParameter("@Approved5_Comment", Me.Approved5Comment))
                 params.Add(New SqlParameter("@p_IsApproved5Approved", Me.IsApproved5Approved))
             End If
+
+            If Me.Approved6ByID <> String.Empty And Me.Approved6ByID <> "" Then
+                params.Add(New SqlParameter("@Approved6_By_ID", Me.Approved6ByID))
+                params.Add(New SqlParameter("@Approved6_Date", Me.Approved6Date))
+                params.Add(New SqlParameter("@IsApproved6Approved", Me.IsApproved6Approved))
+            End If
+
+            If Me.Approved7ByID <> String.Empty And Me.Approved7ByID <> "" Then
+                params.Add(New SqlParameter("@Approved7_By_ID", Me.Approved7ByID))
+                params.Add(New SqlParameter("@Approved7_Date", Me.Approved7Date))
+                params.Add(New SqlParameter("@IsApproved7Approved", Me.IsApproved7Approved))
+            End If
+
+            If Me.Approved8ByID <> String.Empty And Me.Approved8ByID <> "" Then
+                params.Add(New SqlParameter("@Approved8_By_ID", Me.Approved8ByID))
+                params.Add(New SqlParameter("@Approved8_Date", Me.Approved8Date))
+                params.Add(New SqlParameter("@IsApproved8Approved", Me.IsApproved8Approved))
+            End If
+
+            If Me.Approved9ByID <> String.Empty And Me.Approved9ByID <> "" Then
+                params.Add(New SqlParameter("@Approved9_By_ID", Me.Approved9ByID))
+                params.Add(New SqlParameter("@Approved9_Date", Me.Approved9Date))
+                params.Add(New SqlParameter("@IsApproved9Approved", Me.IsApproved9Approved))
+            End If
+
+            If Me.Approved10ByID <> String.Empty And Me.Approved10ByID <> "" Then
+                params.Add(New SqlParameter("@Approved10_By_ID", Me.Approved10ByID))
+                params.Add(New SqlParameter("@Approved10_Date", Me.Approved10Date))
+                params.Add(New SqlParameter("@IsApproved10Approved", Me.IsApproved10Approved))
+            End If
+
+            If Me.Approved11ByID <> String.Empty And Me.Approved11ByID <> "" Then
+                params.Add(New SqlParameter("@Approved11_By_ID", Me.Approved11ByID))
+                params.Add(New SqlParameter("@Approved11_Date", Me.Approved11Date))
+                params.Add(New SqlParameter("@IsApproved11Approved", Me.IsApproved11Approved))
+            End If
+
+            If Me.Approved12ByID <> String.Empty And Me.Approved12ByID <> "" Then
+                params.Add(New SqlParameter("@Approved12_By_ID", Me.Approved12ByID))
+                params.Add(New SqlParameter("@Approved12_Date", Me.Approved12Date))
+                params.Add(New SqlParameter("@IsApproved12Approved", Me.IsApproved12Approved))
+            End If
+
 
             Dim ItemDetail = New SqlParameter("@p_PURCHASE_ORDER_ITEM_DETAIL", dtPOItemDetail)
             ItemDetail.SqlDbType = SqlDbType.Structured
@@ -1749,13 +2103,55 @@ Public Class PurchaseOrderBusinessObject
                 params.Add(New SqlParameter("@IsApproved4Approved", Me.IsApproved4Approved))
             End If
 
-
             If Me.Approved5ByID <> String.Empty And Me.Approved5ByID <> "" Then
                 params.Add(New SqlParameter("@Approved5_By_ID", Me.Approved5ByID))
                 params.Add(New SqlParameter("@Approved5_Date", Me.Approved5Date))
                 params.Add(New SqlParameter("@Approved5_Comment", Me.Approved5Comment))
                 params.Add(New SqlParameter("@p_IsApproved5Approved", Me.IsApproved5Approved))
             End If
+
+            If Me.Approved6ByID <> String.Empty And Me.Approved6ByID <> "" Then
+                params.Add(New SqlParameter("@Approved6_By_ID", Me.Approved6ByID))
+                params.Add(New SqlParameter("@Approved6_Date", Me.Approved6Date))
+                params.Add(New SqlParameter("@IsApproved6Approved", Me.IsApproved6Approved))
+            End If
+
+            If Me.Approved7ByID <> String.Empty And Me.Approved7ByID <> "" Then
+                params.Add(New SqlParameter("@Approved7_By_ID", Me.Approved7ByID))
+                params.Add(New SqlParameter("@Approved7_Date", Me.Approved7Date))
+                params.Add(New SqlParameter("@IsApproved7Approved", Me.IsApproved7Approved))
+            End If
+
+            If Me.Approved8ByID <> String.Empty And Me.Approved8ByID <> "" Then
+                params.Add(New SqlParameter("@Approved8_By_ID", Me.Approved8ByID))
+                params.Add(New SqlParameter("@Approved8_Date", Me.Approved8Date))
+                params.Add(New SqlParameter("@IsApproved8Approved", Me.IsApproved8Approved))
+            End If
+
+            If Me.Approved9ByID <> String.Empty And Me.Approved9ByID <> "" Then
+                params.Add(New SqlParameter("@Approved9_By_ID", Me.Approved9ByID))
+                params.Add(New SqlParameter("@Approved9_Date", Me.Approved9Date))
+                params.Add(New SqlParameter("@IsApproved9Approved", Me.IsApproved9Approved))
+            End If
+
+            If Me.Approved10ByID <> String.Empty And Me.Approved10ByID <> "" Then
+                params.Add(New SqlParameter("@Approved10_By_ID", Me.Approved10ByID))
+                params.Add(New SqlParameter("@Approved10_Date", Me.Approved10Date))
+                params.Add(New SqlParameter("@IsApproved10Approved", Me.IsApproved10Approved))
+            End If
+
+            If Me.Approved11ByID <> String.Empty And Me.Approved11ByID <> "" Then
+                params.Add(New SqlParameter("@Approved11_By_ID", Me.Approved11ByID))
+                params.Add(New SqlParameter("@Approved11_Date", Me.Approved11Date))
+                params.Add(New SqlParameter("@IsApproved11Approved", Me.IsApproved11Approved))
+            End If
+
+            If Me.Approved12ByID <> String.Empty And Me.Approved12ByID <> "" Then
+                params.Add(New SqlParameter("@Approved12_By_ID", Me.Approved12ByID))
+                params.Add(New SqlParameter("@Approved12_Date", Me.Approved12Date))
+                params.Add(New SqlParameter("@IsApproved12Approved", Me.IsApproved12Approved))
+            End If
+
             params.Add(New SqlParameter("@Sent_Comments", Sent_Comments))
             con.Open()
 

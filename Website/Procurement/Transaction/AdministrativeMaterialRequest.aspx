@@ -206,8 +206,8 @@
                         <td>
                             <asp:UpdatePanel ID="upRequriedDate" runat="server">
                                 <ContentTemplate>
-                                    <asp:TextBox ID="txtMaterialRequiredDate" runat="server" AutoPostBack="true" SkinID="small-textbox" OnTextChanged="txtMaterialRequiredDate_TextChanged"></asp:TextBox>
-                                    <asp:CalendarExtender ID="txtMaterialRequiredDate_CalendarExtender" Format="dd/MM/yyyy" OnClientDateSelectionChanged="checkDate"
+                                    <asp:TextBox ID="txtMaterialRequiredDate" Enabled="false" runat="server" AutoPostBack="true" SkinID="small-textbox" OnTextChanged="txtMaterialRequiredDate_TextChanged"></asp:TextBox>
+                                    <asp:CalendarExtender ID="txtMaterialRequiredDate_CalendarExtender" Format="dd/MM/yyyy" OnClientDateSelectionChanged="checkDate" 
                                         runat="server" Enabled="True" TargetControlID="txtMaterialRequiredDate" PopupButtonID="imgMaterialRequiredDate">
                                     </asp:CalendarExtender>
 

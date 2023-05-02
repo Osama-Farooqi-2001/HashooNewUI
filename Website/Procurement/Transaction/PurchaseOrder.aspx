@@ -1479,6 +1479,195 @@
 
                 <tr>
                     <td class="tdRight">
+                        <asp:Label ID="lblApproval6" runat="server" Text="Approval 6 PO" Visible="False"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel65" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlApproved6By" runat="server" CssClass="DropDown" EnableTheming="false" Style="width: 200px !important" Visible="False" Enabled="false">
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel66" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtApproved6Date" runat="server" Visible="False" Enabled="false"></asp:TextBox>
+                                <asp:DropDownList ID="ddlIsApproval6" runat="server" AutoPostBack="false" onchange="SelectedApprovalSequence('Approval6')" SkinID="WithOutJquery" Visible="False" Enabled="false">
+                                    <asp:ListItem Selected="True" Text="--Select--" Value=""></asp:ListItem>
+                                    <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                                    <asp:ListItem Text="Disapproved" Value="0"></asp:ListItem>
+                                    <asp:ListItem Text="Sent back for initiator" Value="2"></asp:ListItem>
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="tdRight">
+                        <asp:Label ID="lblApproval7" runat="server" Text="Approval 7 PO" Visible="False"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel67" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlApproved7By" runat="server" CssClass="DropDown" EnableTheming="false" Style="width: 200px !important" Visible="False" Enabled="false">
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel68" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtApproved7Date" runat="server" Visible="False" Enabled="false"></asp:TextBox>
+                                <asp:DropDownList ID="ddlIsApproval7" runat="server" AutoPostBack="false" onchange="SelectedApprovalSequence('Approval7')" SkinID="WithOutJquery" Visible="False" Enabled="false">
+                                    <asp:ListItem Selected="True" Text="--Select--" Value=""></asp:ListItem>
+                                    <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                                    <asp:ListItem Text="Disapproved" Value="0"></asp:ListItem>
+                                    <asp:ListItem Text="Sent back for initiator" Value="2"></asp:ListItem>
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                </tr>
+
+                 <tr>
+                    <td class="tdRight">
+                        <asp:Label ID="lblApproval8" runat="server" Text="Approval 8 PO" Visible="False"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel69" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlApproved8By" runat="server" CssClass="DropDown" EnableTheming="false" Style="width: 200px !important" Visible="False" Enabled="false">
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel70" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtApproved8Date" runat="server" Visible="False" Enabled="false"></asp:TextBox>
+                                <asp:DropDownList ID="ddlIsApproval8" runat="server" AutoPostBack="false" onchange="SelectedApprovalSequence('Approval8')" SkinID="WithOutJquery" Visible="False" Enabled="false">
+                                    <asp:ListItem Selected="True" Text="--Select--" Value=""></asp:ListItem>
+                                    <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                                    <asp:ListItem Text="Disapproved" Value="0"></asp:ListItem>
+                                    <asp:ListItem Text="Sent back for initiator" Value="2"></asp:ListItem>
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="tdRight">
+                        <asp:Label ID="lblApproval9" runat="server" Text="Approval 9 PO" Visible="False"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel71" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlApproved9By" runat="server" CssClass="DropDown" EnableTheming="false" Style="width: 200px !important" Visible="False" Enabled="false">
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel72" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtApproved9Date" runat="server" Visible="False" Enabled="false"></asp:TextBox>
+                                <asp:DropDownList ID="ddlIsApproval9" runat="server" AutoPostBack="false" onchange="SelectedApprovalSequence('Approval9')" SkinID="WithOutJquery" Visible="False" Enabled="false">
+                                    <asp:ListItem Selected="True" Text="--Select--" Value=""></asp:ListItem>
+                                    <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                                    <asp:ListItem Text="Disapproved" Value="0"></asp:ListItem>
+                                    <asp:ListItem Text="Sent back for initiator" Value="2"></asp:ListItem>
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="tdRight">
+                        <asp:Label ID="lblApproval10" runat="server" Text="Approval 10 PO" Visible="False"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel73" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlApproved10By" runat="server" CssClass="DropDown" EnableTheming="false" Style="width: 200px !important" Visible="False" Enabled="false">
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel74" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtApproved10Date" runat="server" Visible="False" Enabled="false"></asp:TextBox>
+                                <asp:DropDownList ID="ddlIsApproval10" runat="server" AutoPostBack="false" onchange="SelectedApprovalSequence('Approval10')" SkinID="WithOutJquery" Visible="False" Enabled="false">
+                                    <asp:ListItem Selected="True" Text="--Select--" Value=""></asp:ListItem>
+                                    <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                                    <asp:ListItem Text="Disapproved" Value="0"></asp:ListItem>
+                                    <asp:ListItem Text="Sent back for initiator" Value="2"></asp:ListItem>
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="tdRight">
+                        <asp:Label ID="lblApproval11" runat="server" Text="Approval 11 PO" Visible="False"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel75" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlApproved11By" runat="server" CssClass="DropDown" EnableTheming="false" Style="width: 200px !important" Visible="False" Enabled="false">
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel76" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtApproved11Date" runat="server" Visible="False" Enabled="false"></asp:TextBox>
+                                <asp:DropDownList ID="ddlIsApproval11" runat="server" AutoPostBack="false" onchange="SelectedApprovalSequence('Approval11')" SkinID="WithOutJquery" Visible="False" Enabled="false">
+                                    <asp:ListItem Selected="True" Text="--Select--" Value=""></asp:ListItem>
+                                    <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                                    <asp:ListItem Text="Disapproved" Value="0"></asp:ListItem>
+                                    <asp:ListItem Text="Sent back for initiator" Value="2"></asp:ListItem>
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="tdRight">
+                        <asp:Label ID="lblApproval12" runat="server" Text="Approval 12 PO" Visible="False"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel77" runat="server">
+                            <ContentTemplate>
+                                <asp:DropDownList ID="ddlApproved12By" runat="server" CssClass="DropDown" EnableTheming="false" Style="width: 200px !important" Visible="False" Enabled="false">
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                    <td>
+                        <asp:UpdatePanel ID="UpdatePanel78" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtApproved12Date" runat="server" Visible="False" Enabled="false"></asp:TextBox>
+                                <asp:DropDownList ID="ddlIsApproval12" runat="server" AutoPostBack="false" onchange="SelectedApprovalSequence('Approval12')" SkinID="WithOutJquery" Visible="False" Enabled="false">
+                                    <asp:ListItem Selected="True" Text="--Select--" Value=""></asp:ListItem>
+                                    <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                                    <asp:ListItem Text="Disapproved" Value="0"></asp:ListItem>
+                                    <asp:ListItem Text="Sent back for initiator" Value="2"></asp:ListItem>
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="tdRight">
                         <asp:Label ID="lblSuppAck" runat="server" Visible="false" Text="Supplier Acknowledgement"></asp:Label>
                     </td>
                     <td class="tdLeft" style="padding-bottom: 8px;">
