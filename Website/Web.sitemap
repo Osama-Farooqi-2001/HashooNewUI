@@ -243,6 +243,7 @@
           <siteMapNode url="~/Inventory/Setups/SetupArticleWorkflow.aspx" title="Article Workflow" description="" roles="*" formID="381"/>
           <siteMapNode url="~/Inventory/Transactions/InventoryMonthlyClosing.aspx" title="Stock Closing Month" description="" roles="*" formID="383"/>
           <siteMapNode url="~/Supplier/Workflow/SupplierApprovalWorkflow.aspx" title="Supplier Approval Workflow"  description="" roles="*" formID="398"/>
+          <siteMapNode url="~/Users/SetupApproverSubstitution.aspx" title="Approver Substitution"  description="" roles="*" formID="408"/>
         </siteMapNode>
       </siteMapNode>
 

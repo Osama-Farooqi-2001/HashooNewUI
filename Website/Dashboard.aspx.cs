@@ -429,7 +429,7 @@ public partial class Dashboard : System.Web.UI.Page
                 {
                     if (rst.ResultSet.Tables[0] != null && rst.ResultSet.Tables[0].Rows.Count > 0)
                     {
-                        Response.Redirect("Procurement/Transaction/AdministrativeMaterialRequest.aspx?OperationMode=Edit&AMRTransactionID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString());
+                        Response.Redirect("Procurement/Transaction/AdministrativeMaterialRequest.aspx?OperationMode=Edit&AMRTransactionID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString() + "&SenTTo=" + rst.ResultSet.Tables[1].Rows[0][0].ToString() + "&AMRID=" + rst.ResultSet.Tables[0].Rows[0][1].ToString());
                     }
                     else
                     {
@@ -440,7 +440,7 @@ public partial class Dashboard : System.Web.UI.Page
                 {
                     if (rst.ResultSet.Tables[0] != null && rst.ResultSet.Tables[0].Rows.Count > 0)
                     {
-                        Response.Redirect("Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Edit&POTransactionID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString());
+                        Response.Redirect("Procurement/Transaction/PurchaseOrder.aspx?OperationMode=Edit&POTransactionID=" + rst.ResultSet.Tables[0].Rows[0][0].ToString() + "&SenTTo=" + rst.ResultSet.Tables[1].Rows[0][0].ToString());
                     }
                     else
                     {
