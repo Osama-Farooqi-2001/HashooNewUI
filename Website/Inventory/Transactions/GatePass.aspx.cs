@@ -13,6 +13,8 @@ using Security.SecurityBOL;
 using System.Web.Services;
 using System.Collections;
 using InventoryData.BLL;
+using System.Configuration;
+using System.IO;
 
 public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 {
@@ -43,6 +45,21 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
     #region Procedure
 
+    public DataTable CreateGPAttachmentDetailTable()
+    {
+        DataTable dt = new DataTable();
+        dt.Columns.Add("GatePassAttachmentId");
+        dt.Columns.Add("AttachmentTypeId");
+        dt.Columns.Add("AttachmentTypeName");
+        dt.Columns.Add("Attachment");
+        dt.Columns.Add("AttachmentRefNo");        
+
+        return dt;
+    }
+    public DataTable fillddlGPAttachmentType()
+    {               
+        return (DataTable)Session["GPAttachmentTypeTable"];
+    }
     public void LoadStartupData()
     {
         //fillddlRequiredForType();
@@ -77,10 +94,11 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 HttpContext.Current.Session["RequiredSuppliers"] = rst.ResultSet.Tables[1];
                 HttpContext.Current.Session["RequiredProperty"] = rst.ResultSet.Tables[4];
                 HttpContext.Current.Session["RequiredOther"] = rst.ResultSet.Tables[6];
+
+                Session["GPAttachmentTypeTable"] = rst.ResultSet.Tables[7];
             }
         }
     }
-
     private void fillDDL()
     {
         try
@@ -92,7 +110,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             this.lblerror.Text = ex.ToString();
         }
     }
-
     private void setDefaults()
     {
         this.ddlPreparedBy.Items.Clear();
@@ -103,7 +120,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         txtGatePassDate.Text = string.Format("{0:dd/MM/yyyy}", DateTime.Today);
         txtTransactionID.ReadOnly = true;
     }
-
     private void sendMail(string Transaction_ID, string EmailTo, string ActionText)
     {
         try
@@ -154,7 +170,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             lblerror.Text = "SMTP problem , email is not sent!";
         }
     }
-
     private void txtClear()
     {
         txtTransactionID.Text = "";
@@ -169,6 +184,9 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.gvItemDetail.Columns[0].Visible = _value;
         this.gvItemDetail.ShowFooter = _value;
         this.gvItemDetail.Enabled = _value;
+
+        this.gvAttachmentDetail.Columns[0].Visible = _value;
+        this.gvAttachmentDetail.ShowFooter = _value;
 
         this.gvSourceDetail.Columns[0].Visible = _value;
         this.gvSourceDetail.ShowFooter = _value;
@@ -571,6 +589,10 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 txtTransactionID.ReadOnly = true;
                 this.fillGVSource(rst.ResultSet.Tables[1]);
                 this.fillGVMRRItem(rst.ResultSet.Tables[2]);
+
+                Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")] = rst.ResultSet.Tables[6];
+                this.LoadGPAttachmentDetail((DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")]);
+
                 this.gvForwardSummary.DataSource = rst.ResultSet.Tables[3];
                 this.gvForwardSummary.DataBind();
             }
@@ -738,6 +760,52 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         return DateTime.Parse((sp[1] + ("/"
                         + (sp[0] + ("/" + sp[2])))));
     }
+    public void LoadGPAttachmentDetail(DataTable dtAMRAttachment)
+    {
+        this.gvAttachmentDetail.Visible = true;
+
+        if (dtAMRAttachment.Rows.Count == 0)
+        {
+            DataRow dr = dtAMRAttachment.NewRow();
+            dtAMRAttachment.Rows.Add(dr);
+            dtAMRAttachment.AcceptChanges();
+
+            this.gvAttachmentDetail.DataSource = dtAMRAttachment;
+            this.gvAttachmentDetail.ShowFooter = true;
+            this.gvAttachmentDetail.DataBind();
+
+            this.gvAttachmentDetail.Rows[0].Visible = false;
+            this.gvAttachmentDetail.Rows[0].Controls.Clear();
+            this.gvAttachmentDetail.Rows[0].Cells.Clear();
+        }
+        else
+        {
+            if ((ddlPreparedBy.SelectedValue == User.Identity.Name) && ((User.Identity.Name == Request.QueryString["SentTo"]) && (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"])))
+            {
+                this.gvAttachmentDetail.DataSource = dtAMRAttachment;
+                this.gvAttachmentDetail.ShowFooter = true;
+                this.gvAttachmentDetail.DataBind();
+            }
+            else
+            {
+                this.gvAttachmentDetail.DataSource = dtAMRAttachment;
+                this.gvAttachmentDetail.DataBind();
+            }
+        }
+
+        ViewState["GPAttachmentDetailID"] = dtAMRAttachment.Rows[dtAMRAttachment.Rows.Count - 1]["GatePassAttachmentId"];
+
+        if (string.IsNullOrEmpty(ViewState["GPAttachmentDetailID"].ToString()))
+        {
+            ViewState["GPAttachmentDetailID"] = 0;
+        }
+    }
+
+    public void AttachmentColumnFooterDisable(bool Status)
+    {
+        this.gvAttachmentDetail.Columns[0].Visible = Status;
+        this.gvAttachmentDetail.ShowFooter = Status;
+    }
     #endregion
 
     #region Events
@@ -750,6 +818,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         {
             // ViewState("QueryString") = Convert.ToString(Request.QueryString("TransactionId"))
             ViewState["QueryString"] = Convert.ToString(Request.QueryString["GPID"]);
+            
             hdnCompanyId.Value = AppUtility.SelectedCompanyID.ToString();
             _cls = new clsSetup();
             objMRR = new GatePassBO();
@@ -758,6 +827,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             cxActualReturnDate.StartDate = DateTime.Now;
             if (!Page.IsPostBack)
             {
+                ViewState["FileName"] = string.Empty;
                 Session["UserName"] = User.Identity.Name;
                 bool blnLogin = false;
                 if ((Session["InventoryUserRights"] == null))
@@ -801,11 +871,15 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                     {
                         Session[txtTransactionID.Text.Trim() + "SourceDetailTable"] = CreateSourceTable();
                         Session[(this.txtTransactionID.Text + "TempItemDetail")] = CreateMRRItemDetailTable();
+
                         setDefaults();
                         LoadStartupData();
                         VisibleApprovals(false);
                         setInputEnabled(true);
                         txtExpectedReturndate.Enabled = true;
+
+                        Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")] = CreateGPAttachmentDetailTable();
+                        LoadGPAttachmentDetail(Session["GPAttachmentDetailTable"] as DataTable);
                     }
                 }
                 else
@@ -824,6 +898,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         if ((ddlPreparedBy.SelectedValue != User.Identity.Name))
                         {
                             VisibleApprovals(true);
+                            AttachmentColumnFooterDisable(false);
                         }
                         else if (((ddlPreparedBy.SelectedValue == User.Identity.Name) && ((ddlCheckedBy.Items.Count != 0) || ((ddlApprovedBy.Items.Count != 0) || (ddlApprovedBy3.Items.Count != 0) || (ddlDisapproved.Items.Count != 0)))))
                         {
@@ -876,6 +951,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                 btnApproved.Visible = false;
                                 btnDisApproved.Visible = false;
                                 btnSentBack.Visible = false;
+                                AttachmentColumnFooterDisable(false);
                             }
                             return;
 
@@ -1291,13 +1367,42 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         approvars = string.Join(",", ApprovarList);
                     }
                     //if (dt.Rows.Count != 0) // IN is not mandatory
-                    rst = objMRR.InsertMasterRecord(Convert.ToInt32(lblPropertyID.Text), Convert.ToDateTime(_MRDate[0]), Convert.ToInt32(lblDepartmentID.Text), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), Convert.ToInt32(hdnCompanyId.Value == "" ? 0 : Convert.ToInt32(hdnCompanyId.Value)), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstSupervisor.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars);
+                    rst = objMRR.InsertMasterRecord(Convert.ToInt32(lblPropertyID.Text), Convert.ToDateTime(_MRDate[0]), Convert.ToInt32(lblDepartmentID.Text), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), Convert.ToInt32(hdnCompanyId.Value == "" ? 0 : Convert.ToInt32(hdnCompanyId.Value)), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstSupervisor.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars, (DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")]);
                     if (Convert.ToBoolean(rst.IsSuccessful))
                     {
                         approvars = (string.IsNullOrEmpty(approvars)) ?
                                 rstSupervisor.ResultSet.Tables[0].Rows[0]["Employee_Name"].ToString()
                                 : string.Join(",", rstSupervisor.ResultSet.Tables[0].AsEnumerable().Select(r => r["Employee_Name"].ToString()));
                         Result rst2 = objMRR.GetIRTransactionID(Convert.ToInt32(rst.Identity), "GP");
+
+                        string strTransactionID;
+                        if (Convert.ToBoolean(rst2.IsSuccessful))
+                        {
+                            strTransactionID = rst2.ResultSet.Tables[0].Rows[0][0].ToString();
+                            txtTransactionID.Text = strTransactionID.ToString();
+                            string companyid = UserProfileInfo.GetProfile.CompanyID.ToString();
+                            object path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
+                            path = (path + ((companyid == "1") ? "PSL/GPAttachment" : "HHL/GPAttachment"));
+                            string line = ViewState["FileName"].ToString();
+                            int i = 0;
+                            if (line != string.Empty)
+                            {
+                                foreach (var ExistingFileName in line.Split(','))
+                                {
+                                    if ((ExistingFileName != ""))
+                                    {
+                                        string NewfileName = string.Concat(strTransactionID + '-' + ExistingFileName);
+                                        FileInfo TheFile = new FileInfo((path + ("\\" + ExistingFileName)));
+                                        if (TheFile.Exists)
+                                        {
+                                            File.Move((path + ("\\" + ExistingFileName)), (path + ("\\" + NewfileName)));
+                                        }
+                                        i = (i + 1);
+                                    }
+                                }
+                            }
+                        }
+
                         RemoveSession();
 
                         // sent to multiple approvars
@@ -1462,7 +1567,34 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             {
                                 actualreturndate = GetMDYDate(txtActualReturnDate.Text).ToString();
                             }
-                            rst = objMRR.UpdateGPMasterRecord(Convert.ToInt32(Request.QueryString["GPID"]), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars, (hdnIsHOD.Value=="1"));
+
+                            Result rst3 = objMRR.GetIRTransactionID(Convert.ToInt32(Request.QueryString["GPID"]), "GP");
+                            string strTransactionID;
+                            if (Convert.ToBoolean(rst3.IsSuccessful))
+                            {
+                                strTransactionID = rst3.ResultSet.Tables[0].Rows[0][0].ToString();
+                                txtTransactionID.Text = strTransactionID.ToString();
+                                string companyid = UserProfileInfo.GetProfile.CompanyID.ToString();
+                                object path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
+                                path = (path + ((companyid == "1") ? "PSL/GPAttachment" : "HHL/GPAttachment"));
+                                string line = ViewState["FileName"].ToString();
+                                int i = 0;
+                                foreach (var ExistingFileName in line.Split(','))
+                                {
+                                    if ((ExistingFileName != ""))
+                                    {
+                                        string NewfileName = string.Concat(ExistingFileName);
+                                        FileInfo TheFile = new FileInfo((path + ("\\" + ExistingFileName)));
+                                        if (TheFile.Exists)
+                                        {
+                                            File.Move((path + ("\\" + ExistingFileName)), (path + ("\\" + NewfileName)));
+                                        }
+                                        i = (i + 1);
+                                    }
+                                }
+                            }
+
+                            rst = objMRR.UpdateGPMasterRecord(Convert.ToInt32(Request.QueryString["GPID"]), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars, (hdnIsHOD.Value=="1"), (DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")]);
                             transactionSuccessfull = Convert.ToBoolean(rst.IsSuccessful);
                         }
                         if (transactionSuccessfull)
@@ -1652,7 +1784,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         rst = objMRR.MarkApprovals(Convert.ToInt32(Request.QueryString["GPID"]), ddlRFTypeID.SelectedValue, User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(hdnCreatedById.Value), txtSendingReasonEdit.Text, RoutingReason, "", "", "", "", "", "","","","","", false, "");
 
                         if (Convert.ToBoolean(rst.IsSuccessful))
-                        {
+                        {                            
                             RemoveSession();
                             sendMail(txtTransactionID.Text.Trim(), emailTo, SentBackActionTxt);
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been sent back to " + EmailSentToName + " for modification. \'); window.location.href=\'../../default4.aspx\'")), true);
@@ -2148,6 +2280,123 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         }
 
     }
+    protected void hlAttachmentView_Click(object sender, EventArgs e)
+    {
+        LinkButton lnk = ((LinkButton)(sender));
+        string filename = lnk.CommandArgument.ToString();
+        Response.ContentType = "application\\octet-stream";
+        System.IO.FileInfo file = new System.IO.FileInfo(filename);
+        Response.AddHeader("Content-Disposition", ("attachment; filename=" + file.Name));
+        //Response.AddHeader("Content-Length", file.Length.ToString());
+        Response.ContentType = "application/octet-stream";
+        //Response.Write("<script>window.open('" + file.Name + "','_blank').focus();</script>");
+        ScriptManager.RegisterStartupScript(this, this.GetType(), "show window", "shwwindow('" + file.Name + "');", true);
+        Response.WriteFile(file.FullName);
+        Response.End();
+        Response.Flush();
+    }
+    protected void gvAttachmentDetail_OnRowDeleting(object sender, System.Web.UI.WebControls.GridViewDeleteEventArgs e)
+    {
+        DataTable dt = (DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")];
+        int companyid = UserProfileInfo.GetProfile.CompanyID;
+        string path = System.Configuration.ConfigurationManager.AppSettings["ProcurementAttachPath"];
+        path = (path + ((companyid == 1) ? "PSL/GPAttachment" : "HHL/GPAttachment"));
+        string SaveLocation = (path + ("\\" + dt.Rows[e.RowIndex]["Attachment"].ToString()));
+        System.IO.File.Delete(SaveLocation);
+        dt.Rows[e.RowIndex].Delete();
+        dt.AcceptChanges();
+        Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")] = dt;
+        LoadGPAttachmentDetail(dt); 
+    }
+    protected void gvAttachmentDetail_RowCommand(object sender, GridViewCommandEventArgs e)
+    {
+        string fileName;
+        if (e.CommandName.Equals("Add"))
+        {
+            DropDownList ddlAMRAttachmentType = (DropDownList)this.gvAttachmentDetail.FooterRow.FindControl("ddlAMRAttachmentTypeAdd");
+
+            RequiredFieldValidator rfvAMRAttachmentType = (RequiredFieldValidator)this.gvAttachmentDetail.FooterRow.FindControl("rfvAMRAttachmentTypeAdd");
+            rfvAMRAttachmentType.Enabled = true;
+
+            FileUpload fuAttachment = (FileUpload)this.gvAttachmentDetail.FooterRow.FindControl("fuAttachmentAdd");
+
+            RequiredFieldValidator rfvAttachment = (RequiredFieldValidator)this.gvAttachmentDetail.FooterRow.FindControl("rfvAttachmentAdd");
+            rfvAttachment.Enabled = true;
+
+            TextBox txtAttachmentRefNo = (TextBox)this.gvAttachmentDetail.FooterRow.FindControl("txtAttachmentRefNoAdd");
+
+            int companyid = UserProfileInfo.GetProfile.CompanyID;
+            if ((Page.IsValid == true))
+            {
+                lblerror.Text = string.Empty;
+                if (fuAttachment.HasFile)
+                {
+                    int filesize = fuAttachment.PostedFile.ContentLength;
+                    int LengthValue = Convert.ToInt32(ConfigurationManager.AppSettings["AttachmentLimits"]);
+                    if ((filesize <= LengthValue))
+                    {
+                        DataTable dt = (DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")];
+                        string path = ConfigurationManager.AppSettings["ProcurementAttachPath"];
+                        path = (path + ((companyid == 1) ? "PSL/GPAttachment" : "HHL/GPAttachment"));
+                        if ((this.gvAttachmentDetail.Rows[0].Visible == false))
+                        {
+                            dt.Rows.Clear();
+                        }
+
+                        DataRow dr = dt.NewRow();
+                        dr["GatePassAttachmentId"] = Convert.ToInt32(ViewState["GPAttachmentDetailID"]) + 1;
+                        dr["AttachmentTypeID"] = ddlAMRAttachmentType.SelectedValue;
+                        dr["AttachmentTypeName"] = ddlAMRAttachmentType.SelectedItem.Text;
+                        dr["AttachmentRefNo"] = txtAttachmentRefNo.Text.Trim();
+
+                        if (fuAttachment.HasFile)
+                        {
+                            // fileName = ddlAMRAttachmentType.SelectedItem.Text & System.IO.Path.GetExtension(fuAttachment.PostedFile.FileName)
+                            fileName = fuAttachment.FileName;
+                            if ((ViewState["RecFound"].ToString() == "1"))
+                            {
+                                fileName = string.Concat((txtTransactionID.Text.Trim() + "-"), ((ViewState["GatePassAttachmentId"]) + "1" + ("-" + fileName)));
+                            }
+                            else
+                            {
+                                fileName = string.Concat(((ViewState["GatePassAttachmentId"]) + "1" + ("-" + fileName)));
+                            }
+
+                            if (!Directory.Exists(path))
+                            {
+                                Directory.CreateDirectory(path);
+                            }
+
+                            string SaveLocation = (path + ("\\" + fileName));
+                            fuAttachment.PostedFile.SaveAs(SaveLocation);
+                            ViewState["FileName"] = (ViewState["FileName"] + ("," + fileName));
+                            dr["Attachment"] = fileName;
+                        }
+
+                        dt.Rows.Add(dr);
+                        dt.AcceptChanges();
+                        ViewState["GatePassAttachmentId"] = Convert.ToInt32(ViewState["GatePassAttachmentId"]) + 1;
+                        Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")] = dt;
+                        this.gvAttachmentDetail.DataSource = dt;
+                        this.gvAttachmentDetail.DataBind();
+                        this.lblerror.Text = string.Empty;
+                        this.lblerror.Visible = false;              
+                    }
+                    else
+                    {
+                        this.lblerror.Visible = true;
+                        this.lblerror.Text = "File size must be equals or less than 15MB";                   
+                        return;
+                    }
+                }
+                else
+                {
+                    lblerror.Text = "Please select a file to upload.";        
+                    return;
+                }
+            }  
+        }
+    }
 
     #endregion
 
@@ -2616,10 +2865,20 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.gvSourceDetail.Enabled = true;
         this.gvSourceDetail.FooterRow.Visible = true;
 
+        this.gvAttachmentDetail.Columns[0].Visible = true;
+        this.gvAttachmentDetail.ShowFooter = true;
+        this.gvAttachmentDetail.Enabled = true;
+        this.gvAttachmentDetail.FooterRow.Visible = true;
+
+        foreach (GridViewRow fdr in gvAttachmentDetail.Rows)
+        {
+            LinkButton btnAttachmentDel = ((LinkButton)(fdr.FindControl("btnAttachmentDel")));
+            btnAttachmentDel.Visible = false;
+        }
+
         txtIssueTo.Enabled = true;
         ddlReason.Enabled = true;
         txtGatePassInstructions.Enabled = true;
-
 
         Session["EmployeeORDepart"] = ddlRFTypeID.SelectedValue;
         hdnIsEditable.Value = "1";

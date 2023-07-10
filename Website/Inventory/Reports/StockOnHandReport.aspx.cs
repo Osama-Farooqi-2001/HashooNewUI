@@ -127,7 +127,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
             {
                 try
                 {
-                    toDate= Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text));
+                    toDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text));
                     ToDate = toDate.ToString();
                 }
                 catch (Exception ex)
@@ -139,7 +139,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
             }
             else
             {
-                toDate=Convert.ToDateTime(UtilityMethods.GetMDYFormat(DateTime.Now.ToString("MM/dd/yyyy")));
+                toDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(DateTime.Now.ToString("MM/dd/yyyy")));
                 ToDate = toDate.ToString();
             }
 
@@ -387,7 +387,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
             string FromDate = null, ToDate = null, item = string.Empty;
             DateTime toDate, fromDate;
             Result rst;
-            
+
             if ((this.txtFromDate.Text.Trim() != String.Empty))
             {
                 try
@@ -457,7 +457,7 @@ public partial class StockOnHandReport : System.Web.UI.Page
             {
                 if (rst.ResultSet.Tables[0].Rows.Count > 0)
                 {
-                    GridViewExportUtil.Export(rst.ResultSet.Tables[0], "StockDetailReport.xls");
+                    GridViewExportUtil.Export(rst.ResultSet.Tables[0], "Stock Detail Report - " + ddlWarehouse.SelectedItem.Text + " - " + ddlProperty.SelectedItem.Text + " - " + User.Identity.Name + ".xls");
                 }
             }
         }

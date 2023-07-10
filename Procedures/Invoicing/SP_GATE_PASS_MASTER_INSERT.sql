@@ -34,8 +34,9 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 		@ActualReturnDate               DATETIME = NULL,
 		@ExpectedReturndate             DATETIME = NULL,
 		@Gatepass_Instructions			nvarchar(1000),
-		@Gatepass_Source_Detail			GATEPASS_SOURCE_DETAIL	READONLY,
-		@Gatepass_Item_Detail			GATE_PASS_DETAIL		READONLY
+		@Gatepass_Source_Detail			GATEPASS_SOURCE_DETAIL		READONLY,
+		@Gatepass_Item_Detail			GATE_PASS_DETAIL			READONLY,
+		@AttachmentDetail				GATEPASS_ATTACHMENT_DETAIL	READONLY
 	)
 
 	AS
@@ -46,6 +47,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 			,       @TransactionID as varchar(20)
 			,       @FiscalYear as varchar(10)
 			,		@Prefix as varchar(5) 
+			,		@Attachment NVARCHAR(MAX)
 
 		BEGIN TRY
 		 BEGIN
@@ -54,6 +56,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 				SELECT  @FiscalYear=RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
 				FROM SETUP_FINANCIAL_YEAR_MASTER
 
+				SELECT @Attachment = Attachment
+				FROM @AttachmentDetail 
 				 
 				 SELECT @Prefix = Prefix FROM [ERPMembership].[dbo].[MEMBERSHIP_COMPANIES]
 				 WHERE 1=1
@@ -151,6 +155,29 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 			  FROM @Gatepass_Item_Detail
 					
 			  END
+
+			  BEGIN
+				   IF @Attachment IS NOT NULL
+				   BEGIN
+						INSERT INTO  GATEPASS_ATTACHMENT_DETAIL
+						(
+						
+								GatePassId
+						,		AttachmentTypeId
+						,		Attachment
+						,		AttachmentRefNo						
+
+						)
+
+						SELECT  
+								@IdentityID
+						,		[AttachmentTypeId]
+						,		@TransactionID + '-' + [Attachment]
+						,		[AttachmentRefNo]						
+
+						FROM @AttachmentDetail
+					END
+			   END
 
 			COMMIT TRANSACTION
 

@@ -40,7 +40,20 @@ DECLARE @BranchType nvarchar(100)
 ,       @Prepared_by_ID nvarchar(100)
 ,       @Employee_ID int
 ,       @Category_ID int
+,		@CompanyId	INT
 ,       @Root_Employee_ID int
+,		@CompanyPrefix VARCHAR(3)
+
+		SELECT @CompanyPrefix = SUBSTRING(@Transaction_ID,0,4)
+
+		IF @CompanyPrefix = 'PSL'
+		BEGIN
+			SET @CompanyId = 1
+		END
+		ELSE 
+		BEGIN
+			SET @CompanyId = 2
+		END
 
 		 SELECT @Category_ID  = Category_ID
 		 FROM SETUP_CATEGORY_MASTER
@@ -48,8 +61,8 @@ DECLARE @BranchType nvarchar(100)
 		 AND Category_Name = @Category_Name
 
         SELECT @Prepared_by_ID = Prepared_By_ID
-		from ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER
-		where Transaction_ID = @Transaction_ID
+		FROM ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER
+		WHERE Transaction_ID = @Transaction_ID
 
 		SELECT @Employee_ID = Employee_ID
 		FROM SETUP_EMPLOYEE_PERSONAL_MASTER
@@ -60,8 +73,8 @@ DECLARE @BranchType nvarchar(100)
 		FROM SETUP_EMPLOYEE_COMPANY_MASTER
 		WHERE 1=1
 		AND Employee_ID = @Employee_ID
-  BEGIN --1
 
+  BEGIN --1
 
            SELECT @BranchType  = Branch_type
 		   FROM SETUP_BRANCH_MASTER 
@@ -82,13 +95,15 @@ DECLARE @BranchType nvarchar(100)
 					   FROM SETUP_POAPPROVAL_HIERARCHY sph
 						INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID  AND sph.Branch_Id = @p_Branch_ID
 						LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code 
-						 LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
+						LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
 						LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+						LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 					WHERE  1=1
 					AND sepm.Branch_ID		=	@p_Branch_ID
 					AND iscatalogue			=	@p_Iscatalogue
 					AND isbudgeted			=	@p_Isbudgeted
 					AND expenditure_type_id =	@p_Expenditure_type_id
+					AND MCU.CompanyID		=	@CompanyId
 					AND	(SPH.First_Level_Category = @Category_ID OR ISNULL(SPH.First_Level_Category,0) = 0)
 					AND sph.Is_Active		=	1
 					AND sepm.IsActive		=	1
@@ -106,10 +121,12 @@ DECLARE @BranchType nvarchar(100)
 					 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code
 					 LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
 					 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+					 LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 					WHERE 1=1
 					AND sepm.Branch_ID		=	@p_Branch_ID
 					AND iscatalogue			=	@p_Iscatalogue
 					AND isbudgeted			=	@p_Isbudgeted
+					AND MCU.CompanyID		=	@CompanyId
 					AND expenditure_type_id =	@p_Expenditure_type_id
 					AND	(SPH.First_Level_Category = @Category_ID OR ISNULL(SPH.First_Level_Category,0) = 0)
 					AND sph.Is_Active		=	1
@@ -131,10 +148,12 @@ DECLARE @BranchType nvarchar(100)
 					LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code and sph.branch_id = @p_Branch_ID
 					INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 					LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+					LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 				WHERE  1=1
 				AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
 				AND iscatalogue			=		@p_Iscatalogue
 				AND isbudgeted			=		@p_Isbudgeted
+				AND MCU.CompanyID		=	@CompanyId
 				AND expenditure_type_id =		@p_Expenditure_type_id
 				AND	(SPH.First_Level_Category = @Category_ID OR ISNULL(SPH.First_Level_Category,0) = 0)
 				AND sph.Is_Active		=		1
@@ -152,14 +171,16 @@ DECLARE @BranchType nvarchar(100)
 					  ,ftm.Designation
 				FROM SETUP_POAPPROVAL_HIERARCHY sph
 				 INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID
-				 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code   and sph.branch_id = @p_Branch_ID
+				 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code AND sph.branch_id = @p_Branch_ID
 				 INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 				 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+				 LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 				WHERE 1=1
 				AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
 				AND iscatalogue			=		@p_Iscatalogue
 				AND isbudgeted			=		@p_Isbudgeted
 				AND expenditure_type_id =		@p_Expenditure_type_id
+				AND MCU.CompanyID		=	@CompanyId
 				AND	(SPH.First_Level_Category = @Category_ID OR ISNULL(SPH.First_Level_Category,0) = 0)
 				AND sph.Is_Active		=		1
 				AND sepm.IsActive		=		1
@@ -182,14 +203,16 @@ DECLARE @BranchType nvarchar(100)
 					   FROM SETUP_POAPPROVAL_HIERARCHY sph
 						INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID  AND sph.Branch_Id = @p_Branch_ID
 						LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code 
-						 LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
+						LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
 						LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+						LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 					WHERE  1=1
 					AND sepm.Branch_ID		=	@p_Branch_ID
 					AND iscatalogue			=	@p_Iscatalogue
 					AND isbudgeted			=	@p_Isbudgeted
 					AND expenditure_type_id =	@p_Expenditure_type_id					
 					AND sph.Is_Active		=	1
+					AND MCU.CompanyID		=	@CompanyId
 					AND sepm.IsActive		=	1
 					AND amr_Type_ID			=	@p_Amr_Type_ID
 					AND (Value_From >= 0 AND Value_To <= @p_PRValue) 
@@ -205,11 +228,13 @@ DECLARE @BranchType nvarchar(100)
 					 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code
 					 LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
 					 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+					 LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 					WHERE 1=1
 					AND sepm.Branch_ID		=	@p_Branch_ID
 					AND iscatalogue			=	@p_Iscatalogue
 					AND isbudgeted			=	@p_Isbudgeted
 					AND expenditure_type_id =	@p_Expenditure_type_id					
+					AND MCU.CompanyID		=	@CompanyId
 					AND sph.Is_Active		=	1
 					AND sepm.IsActive		=	1
 					AND amr_Type_ID			=	@p_Amr_Type_ID
@@ -229,6 +254,7 @@ DECLARE @BranchType nvarchar(100)
 					LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code and sph.branch_id = @p_Branch_ID
 					INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 					LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+					LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 				WHERE  1=1
 				AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
 				AND iscatalogue			=		@p_Iscatalogue
@@ -236,6 +262,7 @@ DECLARE @BranchType nvarchar(100)
 				AND expenditure_type_id =		@p_Expenditure_type_id				
 				AND sph.Is_Active		=		1
 				AND sepm.IsActive		=		1
+				AND MCU.CompanyID		=	@CompanyId
 				AND amr_Type_ID			=		@p_Amr_Type_ID
 				AND (Value_From >= @p_PRValue AND Value_To <= @p_PRValue)
 				AND Approval_Sequence	=		@p_Approval_Sequence
@@ -252,11 +279,13 @@ DECLARE @BranchType nvarchar(100)
 				 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code   and sph.branch_id = @p_Branch_ID
 				 INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 				 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+				 LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 				WHERE 1=1
 				AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
 				AND iscatalogue			=		@p_Iscatalogue
 				AND isbudgeted			=		@p_Isbudgeted
 				AND expenditure_type_id =		@p_Expenditure_type_id				
+				AND MCU.CompanyID		=	@CompanyId
 				AND sph.Is_Active		=		1
 				AND sepm.IsActive		=		1
 				AND amr_Type_ID			=		@p_Amr_Type_ID
@@ -282,12 +311,14 @@ DECLARE @BranchType nvarchar(100)
 						LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code 
 						 LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
 						LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+						LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 					WHERE  1=1
 					AND sepm.Branch_ID		=	@p_Branch_ID
 					AND iscatalogue			=	@p_Iscatalogue
 					AND isbudgeted			=	@p_Isbudgeted
 					AND expenditure_type_id =	@p_Expenditure_type_id
 					AND sph.Is_Active		=	1
+					AND MCU.CompanyID		=	@CompanyId
 					AND sepm.IsActive		=	1
 					AND amr_Type_ID			=	@p_Amr_Type_ID
 					AND (Value_From >= 0 AND Value_To <= @p_PRValue) 
@@ -303,12 +334,14 @@ DECLARE @BranchType nvarchar(100)
 					 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code
 					 LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
 					 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+					 LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 					WHERE 1=1
 					AND sepm.Branch_ID		=	@p_Branch_ID
 					AND iscatalogue			=	@p_Iscatalogue
 					AND isbudgeted			=	@p_Isbudgeted
 					AND expenditure_type_id =	@p_Expenditure_type_id
 					AND sph.Is_Active		=	1
+					AND MCU.CompanyID		=	@CompanyId
 					AND sepm.IsActive		=	1
 					AND amr_Type_ID			=	@p_Amr_Type_ID
 					AND (@p_PRValue Between Value_From AND Value_To)
@@ -327,6 +360,7 @@ DECLARE @BranchType nvarchar(100)
 					LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code and sph.branch_id = @p_Branch_ID
 					INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 					LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+					LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 				WHERE  1=1
 				AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
 				AND iscatalogue			=		@p_Iscatalogue
@@ -334,6 +368,7 @@ DECLARE @BranchType nvarchar(100)
 				AND expenditure_type_id =		@p_Expenditure_type_id
 				AND sph.Is_Active		=		1
 				AND sepm.IsActive		=		1
+				AND MCU.CompanyID		=		@CompanyId
 				AND amr_Type_ID			=		@p_Amr_Type_ID
 				AND (Value_From >= @p_PRValue AND Value_To <= @p_PRValue)
 				AND Approval_Sequence	=		@p_Approval_Sequence
@@ -350,6 +385,7 @@ DECLARE @BranchType nvarchar(100)
 				 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code   and sph.branch_id = @p_Branch_ID
 				 INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 				 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
+				 LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 				WHERE 1=1
 				AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
 				AND iscatalogue			=		@p_Iscatalogue
@@ -357,6 +393,7 @@ DECLARE @BranchType nvarchar(100)
 				AND expenditure_type_id =		@p_Expenditure_type_id
 				AND sph.Is_Active		=		1
 				AND sepm.IsActive		=		1
+				AND MCU.CompanyID		=		@CompanyId
 				AND amr_Type_ID			=		@p_Amr_Type_ID
 				AND (@p_PRValue Between Value_From AND Value_To)
 				AND Approval_Sequence	=		@p_Approval_Sequence

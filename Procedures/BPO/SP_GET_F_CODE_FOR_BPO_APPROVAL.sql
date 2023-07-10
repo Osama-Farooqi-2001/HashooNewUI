@@ -39,6 +39,21 @@ CREATE PROCEDURE [dbo].[SP_GET_F_CODE_FOR_BPO_APPROVAL]
 AS
 
 	DECLARE @p_Property_ID	INT = (SELECT Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE 1=1 AND User_ID = @p_User_ID)
+			
+	--,		@CompanyPrefix VARCHAR(3)
+
+	DECLARE @CompanyId	INT = (SELECT Company_ID FROM SETUP_BRANCH_MASTER WHERE Branch_ID = @p_Property_ID)
+
+	--SELECT @CompanyPrefix = SUBSTRING(@p_BPO_ID,0,4)
+
+	--IF @CompanyPrefix = 'PSL'
+	--BEGIN
+	--	SET @CompanyId = 1
+	--END
+	--ELSE 
+	--BEGIN
+	--	SET @CompanyId = 2
+	--END
 
   BEGIN --1
 	
@@ -58,10 +73,12 @@ AS
 			LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = srah.F_Code
 			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID AND sepm.Branch_Id = @p_Property_ID AND sepm.IsActive = 1
 			LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON ftm.F_Code = smcm.F_Code AND ftm.IsActive = 1
+			LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 			WHERE 1=1		  
 			AND srah.Branch_ID = @p_Property_ID
 			AND Approval_Sequence = @p_Approval_Sequence
 			AND Is_Active = 1
+			AND MCU.CompanyID		=	@CompanyId
 			AND srah.Overgroup_ID = @p_Overgroup_ID
 			AND srah.Is_One_Time = @p_One_Time
 			AND srah.Is_Date_Modification = @p_DateRevision
@@ -84,11 +101,13 @@ AS
 			LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = srah.F_Code
 			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID AND sepm.Branch_Id = @p_Property_ID AND sepm.IsActive = 1
 			LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON ftm.F_Code = smcm.F_Code AND ftm.IsActive = 1
+			LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 			WHERE 1=1		  
 			AND srah.Branch_ID = @p_Property_ID
 			AND Approval_Sequence = @p_Approval_Sequence
 			AND Is_Active = 1
 			AND srah.Is_One_Time = @p_One_Time
+			AND MCU.CompanyID		=	@CompanyId
 			AND srah.Is_Date_Modification = @p_DateRevision
 			AND sepm.isactive = 1
 

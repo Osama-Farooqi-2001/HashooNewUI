@@ -152,6 +152,7 @@
                         <asp:DropDownList ID="ddlPendingAction" runat="server">
                         </asp:DropDownList>
                     </td>
+
                     <td class="tdRight">Final Approval
                     </td>
                     <td class="tdLeft">
@@ -161,11 +162,40 @@
                             <asp:ListItem Text="Not Approved" Value="0"></asp:ListItem>
                         </asp:DropDownList>
                     </td>
+
+                    <td class="tdRight">Expected From Date 
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtExpectedReturnDate" runat="server" MaxLength="10" SkinID="small-textbox"
+                            ReadOnly="false"></asp:TextBox>
+                        <asp:Image ID="imgExpectedReturnDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                        <ajaxToolkit:CalendarExtender ID="ceExpectedReturnDate" CssClass="MyCalendar" runat="server"
+                            TargetControlID="txtExpectedReturnDate" Format="dd/MM/yyyy" PopupButtonID="imgExpectedReturnDate">
+                        </ajaxToolkit:CalendarExtender>
+                    </td>
+
                     <td></td>
                     <td>
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" />
                     </td>
 
+                </tr>
+
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td class="tdRight">Expected To Date 
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtExpectedReturnToDate" runat="server" MaxLength="10" SkinID="small-textbox"
+                            ReadOnly="false"></asp:TextBox>
+                        <asp:Image ID="imgExpectedReturnToDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                        <ajaxToolkit:CalendarExtender ID="ceExpectedReturnToDate" CssClass="MyCalendar" runat="server"
+                            TargetControlID="txtExpectedReturnToDate" Format="dd/MM/yyyy" PopupButtonID="imgExpectedReturnToDate">
+                        </ajaxToolkit:CalendarExtender>
+                    </td>
                 </tr>
 
             </table>

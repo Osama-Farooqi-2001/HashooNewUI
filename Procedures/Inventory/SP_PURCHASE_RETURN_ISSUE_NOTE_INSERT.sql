@@ -68,9 +68,12 @@ FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 WHERE 1=1
 AND User_ID = @Make_ID
 
-SELECT  @FiscalYear=RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
+			SELECT  @FiscalYear=RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
  
-FROM setup_financial_year_master
+			FROM setup_financial_year_master
+			WHERE 1=1
+			AND CONVERT(DATE,@Issue_Date) BETWEEN CONVERT(DATE,Start_Date) AND CONVERT(DATE,End_Date)
+			AND IsActive = 1
 
                    SELECT @GenerateTransactionID =('PSL'+'RS'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
 				   FROM ISSUE_MASTER 

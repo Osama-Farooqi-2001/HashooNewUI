@@ -79,6 +79,9 @@ AND Form_Id = 330
 											 ,      INV.Name AS Item
 											 ,      CONVERT(DECIMAL(18,2), MRRD.Quantity) AS Req_Qty
 											 ,      INV.Measurement_Type AS UoM
+											 ,		MRRD.Modified_By [Last Modified By]
+											 ,		MRRD.Modified_Date [Last Modified Date]
+											 ,		ISNULL(MRRD.Justification,'') AS [Reason/Justification]
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
 											 ,      (SELECT CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
 											 ,      CASE WHEN MRR.Is_LastApproval = 1 THEN 'Yes' ELSE 'No' ENd as Last_Aproved
@@ -197,6 +200,9 @@ AND Form_Id = 330
 											 ,      '' AS Item
 											 ,      CONVERT(DECIMAL(18,2), 0) AS Req_Qty
 											 ,      '' AS UoM
+											 ,		'' [Last Modified By]
+											 ,		'' [Last Modified Date]
+											 ,		'' AS [Reason/Justification]
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
 											 ,      (SELECT CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
 											 ,      CASE WHEN MRR.Is_LastApproval = 1 THEN 'Yes' ELSE 'No' ENd as Last_Aproved

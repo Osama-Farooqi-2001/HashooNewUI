@@ -41,7 +41,11 @@ ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS
 WHERE PO_Routing = 1
 ORDER BY Reason_ID
 
-SELECT Employee_ID, First_Name + ISNULL(Middle_Name, ' ') + Last_Name AS Employee_Name
+SELECT Employee_ID, CONCAT_WS(' ', First_Name, Middle_Name, Last_Name) AS Employee_Name
 FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 WHERE (User_ID IS NOT NULL OR User_ID <> '')
-ORDER BY First_Name
+AND IsActive = 1
+
+SELECT Employee_ID, CONCAT_WS(' ', First_Name, Middle_Name, Last_Name) AS Employee_Name
+FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+WHERE (User_ID IS NOT NULL OR User_ID <> '')

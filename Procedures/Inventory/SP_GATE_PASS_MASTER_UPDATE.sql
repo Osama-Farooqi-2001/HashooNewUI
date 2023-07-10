@@ -33,17 +33,20 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 		@Gatepass_Instructions			nvarchar(1000),
 		@isHODUpdate					BIT,
 		@Gatepass_Source_Detail			GATEPASS_SOURCE_DETAIL	READONLY,
-		@Gatepass_Item_Detail			GATE_PASS_DETAIL		READONLY
+		@Gatepass_Item_Detail			GATE_PASS_DETAIL		READONLY,
+		@AttachmentDetail				GATEPASS_ATTACHMENT_DETAIL	READONLY
 	)
 
 	AS
 	BEGIN --1
 		SET NOCOUNT ON
-			DECLARE	@tState Nvarchar(Max),@version int
+			DECLARE	@tState Nvarchar(Max)
+			,		@version int
 
 		BEGIN TRY
 		 BEGIN
-		   BEGIN Transaction
+		   BEGIN TRANSACTION
+
 		   if(@ExpectedReturndate='1800-01-01')
 			begin
 			set @ExpectedReturndate =null
@@ -70,7 +73,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 			,[Approval5_Date],[Approval6_By_ID],[Approval6_Date],[Is_Closed],[Closed_By_ID],[Closed_Date],[Last_Approved],[Gatepass_Instructions],[Actual_Return_Date]
 			,[Expected_Return_Date],[Approval7_By_ID],[Approval7_Date],[Approval8_By_ID],[Approval8_Date],[Approval9_By_ID],[Approval9_Date],[Approval10_By_ID]
 			,[Approval10_Date],[Version],@isHODUpdate
-  FROM [dbo].[Gatepass_Master] where Gatepass_ID=@Gatepass_ID
+			FROM [dbo].[Gatepass_Master] where Gatepass_ID=@Gatepass_ID
 			END
 			--item detail history
 			BEGIN
@@ -147,6 +150,30 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 			  FROM @Gatepass_Item_Detail
 					
 			  END
+
+			
+			BEGIN
+							  
+				DELETE GATEPASS_ATTACHMENT_DETAIL
+				WHERE 1=1
+				AND	[GatePassId] = @Gatepass_ID
+							 
+				INSERT INTO GATEPASS_ATTACHMENT_DETAIL
+				(
+					GatePassId
+				,	AttachmentTypeId
+				,	Attachment
+				,	AttachmentRefNo				
+				)
+
+				SELECT 
+						@Gatepass_ID
+				,		AttachmentTypeId
+				,		Attachment
+				,		AttachmentRefNo
+				FROM @AttachmentDetail
+
+			END
 
 			COMMIT TRANSACTION
 

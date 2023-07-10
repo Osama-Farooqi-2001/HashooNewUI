@@ -250,12 +250,39 @@ BEGIN
 			AND psm.Sent_To=@Employee_ID)
 		BEGIN -- success you can proceed
 				SELECT 1 AS isLastSentToLogedInUser
-				return
+
+				SELECT
+				ROW_NUMBER() OVER (ORDER BY GatePassAttachmentId)  AS GatePassAttachmentId			
+			,	BPOATT.AttachmentTypeId
+			,	SATM.AMR_Attachment_Type_Name AS AttachmentTypeName
+			,	Attachment
+			,	AttachmentRefNo
+				FROM GATEPASS_ATTACHMENT_DETAIL BPOATT
+				INNER JOIN SETUP_AMR_Attachment_TYPE_MASTER SATM ON BPOATT.AttachmentTypeId = SATM.AMR_Attachment_Type_ID
+				WHERE 1=1
+				AND GatePassId = @Gatepass_ID
+				
+				RETURN
 		END
 		ELSE
 		BEGIN -- already approved
+
 				SELECT 0 AS isLastSentToLogedInUser
+
+				SELECT
+				ROW_NUMBER() OVER (ORDER BY GatePassAttachmentId)  AS GatePassAttachmentId			
+			,	BPOATT.AttachmentTypeId
+			,	SATM.AMR_Attachment_Type_Name AS AttachmentTypeName
+			,	Attachment
+			,	AttachmentRefNo
+				FROM GATEPASS_ATTACHMENT_DETAIL BPOATT
+				INNER JOIN SETUP_AMR_Attachment_TYPE_MASTER SATM ON BPOATT.AttachmentTypeId = SATM.AMR_Attachment_Type_ID
+				WHERE 1=1
+				AND GatePassId = @Gatepass_ID
+
 				return
 		END
+
+	
 
 END

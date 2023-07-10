@@ -7,22 +7,24 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [dbo].[SP_GET_REPORT_GATE_PASS_LIST_EXCEL]
-		@Property_ID		BIGINT
-,		@Form_ID			INT
-,		@Transaction_ID		NVARCHAR(25)
-,		@Department_ID		INT
-,		@Issue_Type			VARCHAR(2)
-,		@Issue_To			NVARCHAR(15)
-,		@Item				NVARCHAR(25)
-,		@From_Date			DATETIME = NULL
-,		@To_Date			DATETIME = NULL 
-,		@Show_Articles		INT
-,		@Closed				VARCHAR(2)
-,		@Reason				VARCHAR(2)
-,		@Status				VARCHAR(2)
-,		@Is_Returnable		VARCHAR(2) 
-,		@Pending_Action		NVARCHAR(25)
-,		@LastApproved		VARCHAR(2)
+		@Property_ID			BIGINT
+,		@Form_ID				INT
+,		@Transaction_ID			NVARCHAR(25)
+,		@Department_ID			INT
+,		@Issue_Type				VARCHAR(2)
+,		@Issue_To				NVARCHAR(15)
+,		@Item					NVARCHAR(25)
+,		@From_Date				DATETIME = NULL
+,		@To_Date				DATETIME = NULL 
+,		@Show_Articles			INT
+,		@Closed					VARCHAR(2)
+,		@Reason					VARCHAR(2)
+,		@Status					VARCHAR(2)
+,		@Is_Returnable			VARCHAR(2) 
+,		@Pending_Action			NVARCHAR(25)
+,		@LastApproved			VARCHAR(2)
+,		@ExpectedReturnDate		DATETIME = NULL
+,		@ExpectedReturnToDate	DATETIME = NULL
 AS 
 BEGIN
 
@@ -36,6 +38,16 @@ BEGIN
 					IF @To_Date IS NULL OR @To_Date =''
 					BEGIN
 						SELECT @To_Date = '1/1/2999'
+					END
+
+					IF @ExpectedReturnDate IS NULL OR @ExpectedReturnDate = ''
+					BEGIN
+						SELECT @ExpectedReturnDate = '1/1/1990'
+					END
+
+					IF @ExpectedReturnToDate IS NULL OR @ExpectedReturnToDate = ''
+					BEGIN
+						SELECT @ExpectedReturnToDate = '1/1/2999'
 					END
 
 					IF @Show_Articles = 1
@@ -117,6 +129,7 @@ BEGIN
 													AND (GPM.Department_ID = @Department_ID OR @Department_ID = '-1')
 													AND (ISNULL(CAST(GPM.Is_Returnable AS NVARCHAR), 0) = @Is_Returnable OR @Is_Returnable = '-1')
 													AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
+													AND CONVERT(DATE,ISNULL(GPM.Expected_Return_Date,'1/1/1990')) >= CONVERT(DATE,@ExpectedReturnDate) AND CONVERT(DATE,ISNULL(GPM.Expected_Return_Date,'1/1/2999')) <= CONVERT(DATE,@ExpectedReturnToDate)
 												  )
 
 									 
@@ -215,6 +228,7 @@ BEGIN
 													AND (GPM.Department_ID = @Department_ID OR @Department_ID = '-1')
 													AND (ISNULL(CAST(GPM.Is_Returnable AS NVARCHAR), 0) = @Is_Returnable OR @Is_Returnable = '-1')
 													AND (PSAM.Reason_ID = @Pending_Action OR @Pending_Action = '-1')
+													AND CONVERT(DATE,ISNULL(GPM.Expected_Return_Date,'1/1/1990')) >= CONVERT(DATE,@ExpectedReturnDate) AND CONVERT(DATE,ISNULL(GPM.Expected_Return_Date,'1/1/2999')) <= CONVERT(DATE,@ExpectedReturnToDate)
 												  )
 
 										,	GatePass AS (		

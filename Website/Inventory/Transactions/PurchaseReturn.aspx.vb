@@ -349,10 +349,10 @@ Partial Class WebInventory_issue
         Dim sp() As String = dt.Split("/")
         Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
     End Function
-    Private Function getFinancialDate() As DataTable
-        Dim _myTable As DataTable
+    Private Function getFinancialDate(ByVal IssueDate As Date) As Result
+        Dim _myTable As Result
         Try
-            _myTable = CType(_objDataDetail.getFinancialDate(), DataSet).Tables(0)
+            _myTable = CType(_objDataDetail.getFinancialDate(IssueDate), Result)
             Return _myTable
 
         Catch ex As Exception
@@ -683,17 +683,17 @@ Partial Class WebInventory_issue
                 _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0)
 
                 If CDate(_issDate(0)) > Now Then
-                    Me.lblerror.Text = "Issue Date must be less than or equal to current date."
+                    Me.lblerror.Text = "Return Date must be less than or equal to current date."
                     Exit Sub
                 Else
                     Me.lblerror.Text = ""
                 End If
 
-                Dim _dtTemp As DataTable = getFinancialDate()
+                Dim _dtTemp As Result = getFinancialDate(CDate(_issDate(0)))
 
-                If Not (CDate(_issDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.Rows(0)("End_Date"))) Then
+                If Not (CDate(_issDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
                     Me.lblerror.Visible = True
-                    Me.lblerror.Text = "Issue Date must be within the financial year period."
+                    Me.lblerror.Text = "Return Date must be within the financial year period."
                     Exit Sub
                 Else
                     Me.lblerror.Text = ""
@@ -735,11 +735,11 @@ Partial Class WebInventory_issue
                 Dim rst1 As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(_issDate(0), hdnProperty_ID.Value)
 
                 If rst1.ResultSet.Tables(0).Rows.Count > 0 Then
-                    Me.lblerror.Text = "Please note month of the Receipt Date has been closed, please enter valid Receipt Date."
+                    Me.lblerror.Text = "Please note month of the Return Date has been closed, please enter valid Receipt Date."
                     Return
                 ElseIf rst1.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst1.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
 
-                    Me.lblerror.Text = "Please note previous month of the issue Date is not yet closed, Please close previous month prior to making new month's issuance."
+                    Me.lblerror.Text = "Please note previous month of the Return Date is not yet closed, Please close previous month prior to making new month's issuance."
                     Return
                 End If
 
@@ -860,9 +860,9 @@ Partial Class WebInventory_issue
                     Me.lblerror.Text = ""
                 End If
 
-                Dim _dtTemp As DataTable = getFinancialDate()
+                Dim _dtTemp As Result = getFinancialDate(CDate(_issDate(0)))
 
-                If Not (CDate(_issDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.Rows(0)("End_Date"))) Then
+                If Not (CDate(_issDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
                     Me.lblerror.Visible = True
                     Me.lblerror.Text = "Transaction ID and Return Date must be within the financial year period."
                     Exit Sub
@@ -2315,17 +2315,17 @@ Partial Class WebInventory_issue
             _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0)
 
             If CDate(_issDate(0)) > Now Then
-                Me.lblerror.Text = "Issue Date must be less than or equal to current date."
+                Me.lblerror.Text = "Return Date must be less than or equal to current date."
                 Exit Sub
             Else
                 Me.lblerror.Text = ""
             End If
 
-            Dim _dtTemp As DataTable = getFinancialDate()
+            Dim _dtTemp As Result = getFinancialDate(CDate(_issDate(0)))
 
-            If Not (CDate(_issDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.Rows(0)("End_Date"))) Then
+            If Not (CDate(_issDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
                 Me.lblerror.Visible = True
-                Me.lblerror.Text = "Issue Date must be within the financial year period."
+                Me.lblerror.Text = "Return Date must be within the financial year period."
                 Exit Sub
             Else
                 Me.lblerror.Text = ""
@@ -2339,7 +2339,7 @@ Partial Class WebInventory_issue
                 Return
             ElseIf rst3.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst3.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
 
-                Me.lblerror.Text = "Please note previous month of the issue Date is not yet closed, Please close previous month prior to making new month's issuance."
+                Me.lblerror.Text = "Please note previous month of the Return Date is not yet closed, Please close previous month prior to making new month's issuance."
                 Return
             End If
             ''comment out on HG request to allow back dated transaction
@@ -2562,13 +2562,13 @@ Partial Class WebInventory_issue
 
             Dim TolRecQty As Decimal = lblTolRecQty.Text
             If (txtTransfertqty.Text = "" Or txtTransfertqty.Text = "0.00") Then
-                lblerror.Text = "Please enter Issue Quantity and click Add Item."
+                lblerror.Text = "Please enter Return Quantity and click Add Item."
                 Return
                 Exit Sub
             End If
 
             If (txtTransfertqty.Text > (StockQty)) Then
-                lblerror.Text = "Issue quantity cannot exceed Stock quantity."
+                lblerror.Text = "Return quantity cannot exceed Stock quantity."
                 Return
                 Exit Sub
             End If
@@ -2584,17 +2584,17 @@ Partial Class WebInventory_issue
             _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0)
 
             If CDate(_issDate(0)) > Now Then
-                Me.lblerror.Text = "Issue Date must be less than or equal to current date."
+                Me.lblerror.Text = "Return Date must be less than or equal to current date."
                 Exit Sub
             Else
                 Me.lblerror.Text = ""
             End If
 
-            Dim _dtTemp As DataTable = getFinancialDate()
+            Dim _dtTemp As Result = getFinancialDate(CDate(_issDate(0)))
 
-            If Not (CDate(_issDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.Rows(0)("End_Date"))) Then
+            If Not (CDate(_issDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
                 Me.lblerror.Visible = True
-                Me.lblerror.Text = "Issue Date must be within the financial year period."
+                Me.lblerror.Text = "Return Date must be within the financial year period."
                 Exit Sub
             Else
                 Me.lblerror.Text = ""
@@ -2603,11 +2603,11 @@ Partial Class WebInventory_issue
             Dim rst3 As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(_issDate(0), hdnProperty_ID.Value)
 
             If rst3.ResultSet.Tables(0).Rows.Count > 0 Then
-                Me.lblerror.Text = "Please note month of the Issue Date has been closed, please enter valid Issue Date."
+                Me.lblerror.Text = "Please note month of the Return Date has been closed, please enter valid Return Date."
                 Return
             ElseIf rst3.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst3.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
 
-                Me.lblerror.Text = "Please note previous month of the issue Date is not yet closed, Please close previous month prior to making new month's issuance."
+                Me.lblerror.Text = "Please note previous month of the Return Date is not yet closed, Please close previous month prior to making new month's issuance."
                 Return
             End If
             ''comment out on HG request to allow back dated transaction
@@ -2743,11 +2743,11 @@ Partial Class WebInventory_issue
                 Me.lblerror.Text = ""
             End If
 
-            Dim _dtTemp As DataTable = getFinancialDate()
+            Dim _dtTemp As Result = getFinancialDate(CDate(_issDate(0)))
 
-            If Not (CDate(_issDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.Rows(0)("End_Date"))) Then
+            If Not (CDate(_issDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
                 Me.lblerror.Visible = True
-                Me.lblerror.Text = "Issue Date must be within the financial year period."
+                Me.lblerror.Text = "Return Date must be within the financial year period."
                 Exit Sub
             Else
                 Me.lblerror.Text = ""
@@ -2756,11 +2756,11 @@ Partial Class WebInventory_issue
             Dim rst3 As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(_issDate(0), hdnProperty_ID.Value)
 
             If rst3.ResultSet.Tables(0).Rows.Count > 0 Then
-                Me.lblerror.Text = "Please note month of the Issue Date has been closed, please enter valid Issue Date."
+                Me.lblerror.Text = "Please note month of the Return Date has been closed, please enter valid Return Date."
                 Return
             ElseIf rst3.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst3.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
 
-                Me.lblerror.Text = "Please note previous month of the issue Date is not yet closed, Please close previous month prior to making new month's issuance."
+                Me.lblerror.Text = "Please note previous month of the Return Date is not yet closed, Please close previous month prior to making new month's issuance."
                 Return
             End If
 

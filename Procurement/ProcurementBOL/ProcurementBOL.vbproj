@@ -111,6 +111,9 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>dsPurchaseOrderReport.xsd</DependentUpon>
     </Compile>
+    <Compile Include="ApplicationDAL\dsPurchaseOrderReport.vb">
+      <DependentUpon>dsPurchaseOrderReport.xsd</DependentUpon>
+    </Compile>
     <Compile Include="ApplicationDAL\MasterCatalogueDataSet.Designer.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

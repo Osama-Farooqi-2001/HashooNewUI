@@ -53,7 +53,7 @@ public partial class FinancialIntegration_FxFinancePosting : System.Web.UI.Page
              if (isMonthlyPosted == 0)
              {
                  btnPostFxFinance.Visible=false;
-                 btnUnPostFXFinance.Visible = true;
+                 //btnUnPostFXFinance.Visible = true;
                  //lblError.Text = "Month is not closed yet! You cannot proceed.";
              }
          }

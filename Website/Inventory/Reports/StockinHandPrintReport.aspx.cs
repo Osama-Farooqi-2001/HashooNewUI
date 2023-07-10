@@ -237,6 +237,7 @@ public partial class Inventory_Reports_StockinHandPrintReport : System.Web.UI.Pa
                 rptDocument.SetDataSource(rst.ResultSet);
                 this.StockinHandReport.ReportSource = rptDocument;
                 StockinHandReport.ToolPanelView = CrystalDecisions.Web.ToolPanelViewType.None;
+
                 this.lblerror.Text = "";
 
             }

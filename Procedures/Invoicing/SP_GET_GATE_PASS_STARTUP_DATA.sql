@@ -98,4 +98,9 @@ BEGIN
 	AND Property_ID=@Branch_ID
 	--AND Is_Active = 1
 	ORDER BY Gatepass_Other_Detail
+
+	SELECT 
+	AMR_Attachment_Type_ID as AttachmentTypeID, 
+	AMR_Attachment_Type_Name as AttachmentTypeName
+	FROM SETUP_AMR_ATTACHMENT_TYPE_MASTER
 END

@@ -2569,7 +2569,7 @@ Partial Class MasterSupplierSetup
 
                     Dim rstCheckUserinWorkflow = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, txtSupplierRequestMasterID.Text, User.Identity.Name)
 
-                    If User.Identity.Name = ViewState("PreparedByID").ToString And rstCheckUserinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And lbl_Current_Reason_ID.Text <> 24 Then '' Resubmit by Initiator For Versioning
+                    If User.Identity.Name = ViewState("PreparedByID").ToString And rstCheckUserinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And lbl_Current_Reason_ID.Text <> AMR_ROUTING_REASONS.Draft Then '' Resubmit by Initiator For Versioning
 
                         Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
@@ -2641,7 +2641,7 @@ Partial Class MasterSupplierSetup
                             Return
                         End If
 
-                    ElseIf User.Identity.Name = ViewState("PreparedByID").ToString And rstCheckUserinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And lbl_Current_Reason_ID.Text = 24 Then '' For Update While Saved As Draft
+                    ElseIf User.Identity.Name = ViewState("PreparedByID").ToString And rstCheckUserinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And lbl_Current_Reason_ID.Text = AMR_ROUTING_REASONS.Draft Then '' For Update While Saved As Draft
 
                         Dim rstNextLevelUser = _objData.GetApprovalSequenceAftertheApproval(lbl_Property_ID.Text, User.Identity.Name, 1, Convert.ToInt32(AppUtility.SelectedCompanyID))
 
@@ -4850,7 +4850,7 @@ Partial Class MasterSupplierSetup
         If Not String.IsNullOrEmpty(txtNTRNo.Text.Trim()) Then
             If txtNTRNo.Text.Trim().Length > 7 Then
                 txtNTRNo1.Text = txtNTRNo.Text.Trim().Substring(0, 7)
-                txtNTRNo2.Text = txtNTRNo.Text.Trim().Substring(4, txtNTRNo.Text.Trim().Length - 7)
+                txtNTRNo2.Text = txtNTRNo.Text.Trim().Substring(7, 1)
             Else
                 txtNTRNo1.Text = txtNTRNo.Text.Trim()
             End If

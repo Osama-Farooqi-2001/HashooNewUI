@@ -5,6 +5,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+
 /*
 *******************************************************************************
 
@@ -21,7 +22,8 @@ _________    ___________    _______		_____________________________________
 </ChangeLog>
 *******************************************************************************
 */
-CREATE PROCEDURE [dbo].[SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA]
+
+CREATE PROCEDURE [dbo].[SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA] 
 (
 	@CurrentDate AS Datetime,
 	@PropertyID	AS INT
@@ -35,11 +37,11 @@ DECLARE --@Year					as Varchar(5)
 ,       @Purchase_Journal_Types Varchar(50)
 ,       @Tax_Journal_Types		Varchar(50)
 ,	    @Supplier_Journal_Types Varchar(50)
-,       @Property_ID			int
+,       @Property_ID			int = @PropertyID
 ,       @LENGTH					INT,      
         @StartDate				Datetime
-,       @Property_Code		Nvarchar(100),@tState varchar(max)
-,       @Prefix             NVarchar(100)
+,       @Property_Code			Nvarchar(100),@tState varchar(max)
+,       @Prefix					NVarchar(100)
  
  
  BEGIN 
@@ -57,13 +59,13 @@ DECLARE --@Year					as Varchar(5)
 										THEN 'Issue Return' 
 										ELSE 'Receipt' END 															AS 'DocumentType'
 																						
-							,	FORMAT(rm.receipt_date,N'yyyy-MM-dd')														AS 'DocumentDate'
+							,	FORMAT(rm.receipt_date,N'yyyy-MM-dd')												AS 'DocumentDate'
 							,	1																					AS 'IsItemRecord'
 							,	0																					AS 'IsTaxRecord'
-							,	ISNULL(ssm.COA_ID,'')																AS 'SupplierCode'
+							,	LTRIM(ISNULL(ssm.COA_ID,''))														AS 'SupplierCode'
 							,	FORMAT(GETDATE(),N'yyyyMM')															AS 'INVCCYYMM'
-						    ,  Case WhEn RM.InvoiceNo = '' OR RM.InvoiceNo IS NULL
-							     Then Substring(rm.DeliveryChallanNo,1,30) ELSE Substring(RM.InvoiceNo,1,30) END	AS 'BillNumber'
+						    ,   Case WhEn RM.InvoiceNo = '' OR RM.InvoiceNo IS NULL
+							    Then Substring(rm.DeliveryChallanNo,1,30) ELSE Substring(RM.InvoiceNo,1,30) END	AS 'BillNumber'
 							,	ISNULL(FORMAT(RM.InvoiceDate,N'yyyy-MM-dd'),'')										AS 'BillDate'
 							,	''																					AS 'StoreCode'
 							,	scm.Category_Code																	AS 'ItemCode'
@@ -125,7 +127,7 @@ DECLARE --@Year					as Varchar(5)
 							--	and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
 								and rm.Branch_ID = @PropertyID
 				                and rm.Is_Active = 1
-								 
+								 and rm.DocumentTR_ID <> 'Store Return'
 								GROUP BY  
 										rm.Transaction_ID
 									,	RM.DocumentTR_ID
@@ -152,7 +154,7 @@ DECLARE --@Year					as Varchar(5)
 							,	FORMAT(rm.receipt_date,N'yyyy-MM-dd')														AS 'DocumentDate'
 							,	1																					AS 'IsItemRecord'
 							,	0																					AS 'IsTaxRecord'
-							,	ISNULL(ssm.COA_ID,'')																AS 'SupplierCode'
+							,	LTRIM(ISNULL(ssm.COA_ID,''))																AS 'SupplierCode'
 							,	FORMAT(GETDATE(),N'yyyyMM')															AS 'INVCCYYMM'
 						    ,	Case WhEn RM.InvoiceNo = '' OR RM.InvoiceNo IS NULL
 							   Then  Substring(rm.DeliveryChallanNo,1,30) ELSE Substring(RM.InvoiceNo,1,30)   END										AS 'BillNumber'
@@ -212,12 +214,13 @@ DECLARE --@Year					as Varchar(5)
 								INNER JOIN SETUP_EXPENDITURE_TYPE SE				ON SE.Expenditure_Type_ID		=		inv.Expenditure_Type_ID
 								inner join setup_supplier_master ssm on             ssm.Supplier_ID					= rm.Origin_ID and Origin_Type= 'S'
 								INNER JOIN ISSUE_MASTER im ON im.Receipt_Transaction_ID = rm.Transaction_ID
-								inner join ISSUE_DETAIL id on id.Transaction_ID = im.Transaction_ID and id.Item_ID = rd.Item_ID
+								inner join ISSUE_DETAIL id on id.Transaction_ID = im.Transaction_ID and id.Item_ID = rd.Item_ID  AND RD.ID = ID.Receipt_Item_Detail_ID
 								WHERE 1=1
 							  	and convert(date,rm.Receipt_Date) between @CurrentDate and @CurrentDate
 								and (ISNULL(rm.Is_IDs_Posted,0) = 0)
 								and rm.Branch_ID = @PropertyID
 				                and rm.Is_Active = 1
+								and im.Document_ID = 7
 								--and rm.IDs_Posted_By <> 'Service'
 								GROUP BY  
 										rm.Transaction_ID
@@ -247,7 +250,7 @@ DECLARE --@Year					as Varchar(5)
 							,	FORMAT(rm.receipt_date,N'yyyy-MM-dd')														AS 'DocumentDate'
 							,	0																					AS 'IsItemRecord'
 							,	1																					AS 'IsTaxRecord'
-							,	ISNULL(ssm.COA_ID,'')																AS 'SupplierCode'
+							,	LTRIM(ISNULL(ssm.COA_ID,''))																AS 'SupplierCode'
 							,	FORMAT(GETDATE(),N'yyyyMM')															AS 'INVCCYYMM'
 						   ,	Case WhEn RM.InvoiceNo = '' OR RM.InvoiceNo IS NULL
 							   Then Substring(rm.DeliveryChallanNo,1,30) ELSE Substring(RM.InvoiceNo,1,30)   END	AS 'BillNumber'
@@ -313,6 +316,7 @@ DECLARE --@Year					as Varchar(5)
 								and convert(date,rm.Receipt_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
 								and (ISNULL(rm.Is_IDs_Posted,0) = 0)
 								and rm.Branch_ID = @PropertyID
+								and rm.DocumentTR_ID <> 'Store Return'
 								--and rm.IDs_Posted_By <> 'Service'
 								GROUP BY 
 								RM.Transaction_ID							
@@ -401,6 +405,7 @@ DECLARE --@Year					as Varchar(5)
 								and IM.Branch_ID = @PropertyID
 								--and IM.IDs_Posted_By <> 'Service'
 								and im.Is_Active =  1
+								and im.Document_ID <> 7
 								GROUP BY 
 								scm.Category_Name
 							,	IM.Transaction_ID
@@ -470,12 +475,12 @@ DECLARE --@Year					as Varchar(5)
 								INNER JOIN SETUP_EXPENDITURE_TYPE SE				ON SE.Expenditure_Type_ID		=		inv.Expenditure_Type_ID																
 								INNER JOIN INVENTORY_setup_form_master IFM			ON IFM.Form_ID					=		IM.Document_ID
 								INNER JOIN RECEIPT_MASTER rm						on rm.Issue_Note_Transaction_ID = im.Transaction_ID
-								inner join RECEIPT_DETAIL rd on rd.Receipt_Master_ID =  rm.Receipt_Master_ID and rd.item_id = id.Item_ID
+								inner join RECEIPT_DETAIL rd on rd.Receipt_Master_ID =  rm.Receipt_Master_ID and rd.item_id = id.Item_ID 
 								WHERE 1=1
 								and convert(date,im.Issue_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
 								and (ISNULL(IM.Is_IDs_Posted,0) = 0)
 								and IM.Branch_ID = @PropertyID
-								--and IM.IDs_Posted_By <> 'Service'
+								and rm.DocumentTR_ID= 'Store Return'
 								and im.Is_Active =  1
 								GROUP BY 
 								scm.Category_Name

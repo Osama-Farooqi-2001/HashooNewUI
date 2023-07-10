@@ -173,7 +173,7 @@ public partial class GatePassReport : System.Web.UI.Page
     {
         try
         {
-            string sDate, eDate, GatePassID, Issue_To, Item = string.Empty;
+            string sDate, eDate, expecteddate, exepectedtodate, GatePassID, Issue_To, Item = string.Empty;
             int showItems = 0;
 
             Session["startRowIndex"] = ViewState["startRowIndex"];
@@ -215,6 +215,42 @@ public partial class GatePassReport : System.Web.UI.Page
                 eDate = string.Empty;
             }
 
+            if ((this.txtExpectedReturnDate.Text.Trim() != String.Empty))
+            {
+                try
+                {
+                    expecteddate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtExpectedReturnDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid Expected From Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+            }
+            else
+            {
+                expecteddate = string.Empty;
+            }
+
+            if ((this.txtExpectedReturnToDate.Text.Trim() != String.Empty))
+            {
+                try
+                {
+                    exepectedtodate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtExpectedReturnToDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid Expected To Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+            }
+            else
+            {
+                exepectedtodate = string.Empty;
+            }
+
             GatePassID = string.IsNullOrEmpty(txtGatePassID.Text) ? "-1" : txtGatePassID.Text.Trim();
 
             Issue_To = string.IsNullOrEmpty(txtIssueTo.Text) ? "-1" : hdnIssueTo.Value;
@@ -223,7 +259,7 @@ public partial class GatePassReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = CBO.GetGatePassReportData(SOListID, Convert.ToInt32(ddlProperty.SelectedValue), GatePassID, ddlDepartment.SelectedValue, ddlRequiredType.SelectedValue, Issue_To, Item, sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), showItems, ddlClosed.SelectedValue, ddlReasons.SelectedValue, ddlStatus.SelectedValue, ddlReturnType.SelectedValue, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue);
+            Result rst = CBO.GetGatePassReportData(SOListID, Convert.ToInt32(ddlProperty.SelectedValue), GatePassID, ddlDepartment.SelectedValue, ddlRequiredType.SelectedValue, Issue_To, Item, sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), showItems, ddlClosed.SelectedValue, ddlReasons.SelectedValue, ddlStatus.SelectedValue, ddlReturnType.SelectedValue, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue, expecteddate, exepectedtodate);
 
             if ((bool)rst.IsSuccessful)
             {
@@ -335,7 +371,7 @@ public partial class GatePassReport : System.Web.UI.Page
     {
         try
         {
-            string sDate, eDate, GatePassID, Issue_To, Item = string.Empty;
+            string sDate, eDate, GatePassID, expecteddate, exepectedtodate, Issue_To, Item = string.Empty;
             int showItems = 0;
 
             if ((this.txtFromDate.Text.Trim() != String.Empty))
@@ -374,6 +410,43 @@ public partial class GatePassReport : System.Web.UI.Page
                 eDate = string.Empty;
             }
 
+            if ((this.txtExpectedReturnDate.Text.Trim() != String.Empty))
+            {
+                try
+                {
+                    expecteddate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtExpectedReturnDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid Expected From Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+            }
+            else
+            {
+                expecteddate = string.Empty;
+            }
+
+            if ((this.txtExpectedReturnToDate.Text.Trim() != String.Empty))
+            {
+                try
+                {
+                    exepectedtodate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtExpectedReturnToDate.Text)).ToString();
+                }
+                catch (Exception ex)
+                {
+                    this.LblError.Text = "Invalid Expected To Date format!";
+                    this.LblError.Visible = true;
+                    return;
+                }
+            }
+            else
+            {
+                exepectedtodate = string.Empty;
+            }
+
+
             GatePassID = string.IsNullOrEmpty(txtGatePassID.Text) ? "-1" : txtGatePassID.Text.Trim();
 
             Item = string.IsNullOrEmpty(txtItemID.Text) ? "-1" : txtItemID.Text.Trim();
@@ -382,13 +455,13 @@ public partial class GatePassReport : System.Web.UI.Page
 
             showItems = ChkShowArticles.Checked == true ? 1 : 0;
 
-            Result rst = CBO.GetGatePassReportDataExcel(SOListID, Convert.ToInt32(ddlProperty.SelectedValue), GatePassID, ddlDepartment.SelectedValue, ddlRequiredType.SelectedValue, Issue_To, Item, sDate, eDate, showItems, ddlClosed.SelectedValue, ddlReasons.SelectedValue, ddlStatus.SelectedValue, ddlReturnType.SelectedValue, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue);
+            Result rst = CBO.GetGatePassReportDataExcel(SOListID, Convert.ToInt32(ddlProperty.SelectedValue), GatePassID, ddlDepartment.SelectedValue, ddlRequiredType.SelectedValue, Issue_To, Item, sDate, eDate, showItems, ddlClosed.SelectedValue, ddlReasons.SelectedValue, ddlStatus.SelectedValue, ddlReturnType.SelectedValue, ddlPendingAction.SelectedValue, ddlLastApproved.SelectedValue, expecteddate, exepectedtodate);
 
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count > 0)
                 {
-               
+
 
                     GridViewExportUtil.Export(rst.ResultSet.Tables[0], "GatePassReport.xls");
                 }

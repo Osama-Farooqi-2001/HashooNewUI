@@ -42,6 +42,7 @@ BEGIN
 		;WITH DATA AS (
 							SELECT	
 									SSM.COA_ID AS Supplier_Code,
+									CM.Category_Name AS [Supplier Group],
 									SSM.Transaction_Id AS [Transaction Id],
 									SSM.Secondary_Email [Secondary Email],
 									SSM.Supplier_Request_Master_ID,
@@ -103,6 +104,8 @@ BEGIN
 									INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
 
 									LEFT OUTER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = SSM.Property_ID
+
+									LEFT JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = SSM.SupplierOverGroupID
 
 									WHERE 1=1
 

@@ -613,6 +613,7 @@ Partial Class AdministrativeMaterialRequest
 
                 If _TransactionID <> Nothing Then
                     rst = Me.AMRBO.GetAMRData(Me._TransactionID, User.Identity.Name)
+                    _ID = CType(Request.QueryString("AMRID"), String)
                 Else
                     rst = Me.AMRBO.GetAMRData(CType(Request.QueryString("AMRID"), Long), User.Identity.Name) 'if calling from other List Forms
                     _ID = CType(Request.QueryString("AMRID"), String)
@@ -4628,82 +4629,24 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 2
         Activity_Type_ID = 2
         ddlIsApproved1.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
-
     Protected Function Approval1_ddlIsApproved1_SelectedValue_2() As Boolean '' For First Approval Sent to Initiator
-        Dim rst As Result
-
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        PendingActionEmail = "Modification"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproved1.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click2", "alert('The Purchase Request ID: " + txtTransactionID.Text + " has been sent back to initiator for modification.); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
-
     Protected Function Approval1_ddlIsApproved1_SelectedValue_3() As Boolean '' For First Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        PendingActionEmail = "Cancelled PR"
-        Activity_Type_ID = 21
-        ddlIsApproved1.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text + " has been cancelled.); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval2_ddlIsApproved2_SelectedValue_1() As Boolean '' For Second Approval
@@ -4715,81 +4658,24 @@ Partial Class AdministrativeMaterialRequest
         Activity_Type_ID = 3
         RoutingReason = 3
         ddlIsddlApproval2.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
-
     Protected Function Approval2_ddlIsApproved2_SelectedValue_2() As Boolean '' For Second Approval Sent to Initiator
-        Dim rst As Result
-
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        PendingActionEmail = "Modification"
-        EmailRole = "Purchase Request"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval2.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval2_ddlIsApproved2_SelectedValue_3() As Boolean '' For Second Approval Cancelled
-        Dim rst As Result
-
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        PendingActionEmail = "Cancelled PR"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        ddlIsddlApproval2.SelectedValue = "0"
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval3_ddlIsApproved3_SelectedValue_1() As Boolean '' For Third Approval
@@ -4802,80 +4688,24 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 4
         Activity_Type_ID = 3
         ddlIsddlApproval3.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval3_ddlIsApproved3_SelectedValue_2() As Boolean '' For Third Approval Sent to Initiator
-        Dim rst As Result
-
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        PendingActionEmail = "Modification"
-        EmailRole = "Purchase Request"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval2.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            RemoveSession()
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval3_ddlIsApproved3_SelectedValue_3() As Boolean '' For Third Approval Cancelled
-        Dim rst As Result
-
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        PendingActionEmail = "Cancelled PR"
-        Activity_Type_ID = 21
-        ddlIsddlApproval2.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval4_ddlIsApproved4_SelectedValue_1() As Boolean '' For Four Approval
@@ -4891,80 +4721,25 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 5
         Activity_Type_ID = 4
         ddlIsddlApproval4.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval4_ddlIsApproved4_SelectedValue_2() As Boolean '' For Four Approval Sent to Initiator
-        Dim rst As Result
-
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        PendingActionEmail = "Modification"
-        EmailRole = "Purchase Request"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval4.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
 
     End Function
     Protected Function Approval4_ddlIsApproved4_SelectedValue_3() As Boolean '' For Four Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        PendingActionEmail = "Cancelled PR"
-        ddlIsddlApproval4.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval5_ddlIsApproved5_SelectedValue_1() As Boolean '' For Fifth Approval
@@ -4981,79 +4756,24 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 6
         Activity_Type_ID = 5
         ddlIsddlApproval5.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval5_ddlIsApproved5_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
-        Dim rst As Result
-
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Request"
-        PendingActionEmail = "Modification"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval5.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval5_ddlIsApproved5_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        PendingActionEmail = "Cancelled PR"
-        ddlIsddlApproval5.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval6_ddlIsApproved6_SelectedValue_1() As Boolean '' For six Approval
@@ -5070,79 +4790,24 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 7
         Activity_Type_ID = 6
         ddlIsddlApproval6.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval6_ddlIsApproved6_SelectedValue_2() As Boolean '' For six Approval Sent to Initiator
-        Dim rst As Result
-
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Request"
-        PendingActionEmail = "Modification"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval6.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval6_ddlIsApproved6_SelectedValue_3() As Boolean '' For six Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        PendingActionEmail = "Cancelled PR"
-        ddlIsddlApproval6.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval7_ddlIsApproved7_SelectedValue_1() As Boolean '' For Seven Approval
@@ -5159,80 +4824,24 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 8
         Activity_Type_ID = 7
         ddlIsddlApproval7.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval7_ddlIsApproved7_SelectedValue_2() As Boolean '' For Seven Approval Sent to Initiator
-        Dim rst As Result
-
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        PendingActionEmail = "Modification"
-        EmailRole = "Purchase Request"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval7.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval7_ddlIsApproved7_SelectedValue_3() As Boolean '' For Seven Approval Cancelled
-
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        PendingActionEmail = "Cancelled PR"
-        Activity_Type_ID = 21
-        ddlIsddlApproval7.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval8_ddlIsApproved8_SelectedValue_1() As Boolean '' For Eight Approval 
@@ -5248,78 +4857,24 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 18
         Activity_Type_ID = 8
         ddlIsddlApproval8.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval8_ddlIsApproved8_SelectedValue_2() As Boolean '' For Eight Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        PendingActionEmail = "Modification"
-        EmailRole = "Purchase Request"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval8.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval8_ddlIsApproved8_SelectedValue_3() As Boolean '' For Eight Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        PendingActionEmail = "Cancelled PR"
-        Activity_Type_ID = 21
-        ddlIsddlApproval8.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
 
@@ -5408,78 +4963,24 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 19
         Activity_Type_ID = 8
         ddlIsddlApproval9.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval9_ddlIsApproved9_SelectedValue_2() As Boolean '' For Eight Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        PendingActionEmail = "Modification"
-        EmailRole = "Purchase Request"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval9.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval9_ddlIsApproved9_SelectedValue_3() As Boolean '' For Eight Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        PendingActionEmail = "Cancelled PR"
-        Activity_Type_ID = 21
-        ddlIsddlApproval9.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval10_ddlIsApproved10_SelectedValue_1() As Boolean '' For Tenth Approval 
@@ -5495,78 +4996,24 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 32
         Activity_Type_ID = 12
         ddlIsddlApproval10.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval10_ddlIsApproved10_SelectedValue_2() As Boolean '' For Eight Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Request"
-        PendingActionEmail = "Modification"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval8.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval10_ddlIsApproved10_SelectedValue_3() As Boolean '' For Eight Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        PendingActionEmail = "Cancelled PR"
-        Activity_Type_ID = 21
-        ddlIsddlApproval8.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval11_ddlIsApproved11_SelectedValue_1() As Boolean '' For Tenth Approval 
@@ -5582,78 +5029,24 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 33
         Activity_Type_ID = 13
         ddlIsddlApproval11.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval11_ddlIsApproved11_SelectedValue_2() As Boolean '' For Eight Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Request"
-        PendingActionEmail = "Modification"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval11.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval11_ddlIsApproved11_SelectedValue_3() As Boolean '' For Eight Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        PendingActionEmail = "Cancelled PR"
-        Activity_Type_ID = 21
-        ddlIsddlApproval11.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            Display.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval12_ddlIsApproved12_SelectedValue_1() As Boolean '' For Tenth Approval 
@@ -5669,38 +5062,42 @@ Partial Class AdministrativeMaterialRequest
         RoutingReason = 33
         Activity_Type_ID = 23
         ddlIsddlApproval12.SelectedValue = "1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Return True
     End Function
     Protected Function Approval12_ddlIsApproved12_SelectedValue_2() As Boolean '' For Eight Approval Sent to Initiator
+        Try
+            SendBackCodeRefactored()
+            Return False
+        Catch ex As Exception
+            Return True
+        End Try
+    End Function
+    Protected Function Approval12_ddlIsApproved12_SelectedValue_3() As Boolean '' For Twelvth Approval Cancelled
+        Try
+            DisApprovalCodeRefactored()
+            Return False
+        Catch ex As Exception
+            Return True
+        End Try
+    End Function
+
+    Protected Function DisApprovalCodeRefactored() As Boolean
         Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back to Initiator"
+        txtSendTo.Text = ddlPreparedBy.SelectedValue
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Request"
-        PendingActionEmail = "Modification"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsddlApproval12.SelectedValue = "2"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        EmailRole = "Initiator"
+        RoutingReason = AMR_ROUTING_REASONS.CancelledPR
+        PendingActionEmail = "Cancelled PR"
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
+        ddlIsddlApproval12.SelectedValue = "0"
+        EnableDisableApprovalButtons()
+        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
+            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
             Display.Visible = False
             DisplayApprovalButtons.Visible = False
             Return False
@@ -5709,30 +5106,25 @@ Partial Class AdministrativeMaterialRequest
             Me.lblerror.Text = rst.Message
             Return True
         End If
-
     End Function
-    Protected Function Approval12_ddlIsApproved12_SelectedValue_3() As Boolean '' For Eight Approval Cancelled
+
+    Protected Function SendBackCodeRefactored() As Boolean
         Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back to Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        PendingActionEmail = "Cancelled PR"
-        Activity_Type_ID = 21
-        ddlIsddlApproval12.SelectedValue = "0"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
+        EmailRole = "Purchase Request"
+        PendingActionEmail = "Modification"
+        RoutingReason = AMR_ROUTING_REASONS.Modification
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
+        ddlIsddlApproval12.SelectedValue = "2"
+        EnableDisableApprovalButtons()
+        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
+            sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
             RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Request ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
             Display.Visible = False
             DisplayApprovalButtons.Visible = False
             Return False
@@ -5765,13 +5157,7 @@ Partial Class AdministrativeMaterialRequest
         Me.lblApprovedBy1.Visible = True
         Me.ApprovalSequence_1.Text = 1
         Me.txthdnApprovalSequence.Text = "Approval1"
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
     End Sub
     Private Sub EnableNDisableApproval_2()
 
@@ -5782,13 +5168,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
 
         If Request.QueryString("SentTo") = User.Identity.Name Then
             Me.ddlIsddlApproval2.Visible = False
@@ -5816,13 +5196,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -5858,13 +5232,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -5907,13 +5275,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -5964,13 +5326,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -6029,13 +5385,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -6102,13 +5452,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -6183,13 +5527,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -6271,13 +5609,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -6367,13 +5699,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -6470,13 +5796,7 @@ Partial Class AdministrativeMaterialRequest
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1.Visible = True
-        If Request.QueryString("SentTo") = User.Identity.Name Then
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-        End If
+        EnableDisableApprovalButtons()
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Enabled = False
         Me.lblApproval2Df.Visible = True
@@ -6571,6 +5891,16 @@ Partial Class AdministrativeMaterialRequest
         Me.ApprovalSequence_1.Text = 12
         Me.txthdnApprovalSequence.Text = "Approval12"
 
+    End Sub
+
+    Private Sub EnableDisableApprovalButtons()
+        If Request.QueryString("SentTo") = User.Identity.Name Then
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+            btnApproved.Visible = True
+            btnDisApproved.Visible = True
+            btnSentBack.Visible = True
+        End If
     End Sub
 
 #End Region

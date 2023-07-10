@@ -158,7 +158,7 @@ namespace InventoryData.DAL
                             Result rst1;
                             foreach (var item in listApp)
                             {
-                                rst1 = InsertRecord(userID.ToString(), transactionID.ToString(), FormID, Activity_Type_ID,Convert.ToInt32(item), sentComments, requiredType, RoutingReason);
+                                rst1 = InsertRecord(userID.ToString(), transactionID.ToString(), FormID, Activity_Type_ID, Convert.ToInt32(item), sentComments, requiredType, RoutingReason);
                             }
                             return rst;
                         }
@@ -192,7 +192,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList)
+        public Result InsertMasterRecord(long Property_ID, DateTime GatePassDate, long Department_ID, bool IsReturnable, long requiredForID, string requiredType, long makeID, long Reason_ID, int Company_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList, DataTable AttachmentDetailTable)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -214,6 +214,9 @@ namespace InventoryData.DAL
 
                 objCommand.Parameters.Add("@Gatepass_Source_Detail", SqlDbType.Structured).Value = SourceDetail;
                 objCommand.Parameters.Add("@Gatepass_Item_Detail", SqlDbType.Structured).Value = ItemDetail;
+
+                objCommand.Parameters.Add("@AttachmentDetail", SqlDbType.Structured).Value = AttachmentDetailTable;
+
                 rst = objDataBase.ExecuteScalar("SP_GATE_PASS_MASTER_INSERT", objCommand, false);
                 if (Convert.ToBoolean(rst.IsSuccessful))
                 {
@@ -254,7 +257,7 @@ namespace InventoryData.DAL
             }
 
         }
-        public Result UpdateGPMasterRecord(long Gatepass_ID, bool IsReturnable, long requiredForID, string requiredType, long modifiedID, long Reason_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList,bool isHODUpdate)
+        public Result UpdateGPMasterRecord(long Gatepass_ID, bool IsReturnable, long requiredForID, string requiredType, long modifiedID, long Reason_ID, DataTable SourceDetail, DataTable ItemDetail, string userID, int FormID, int Activity_Type_ID, int sentTo, string sentComments, int RoutingReason, DateTime? ExpectedReturndate, DateTime? ActualReturnDate, string Gatepass_Instructions, string ApprovarList, bool isHODUpdate, DataTable AttachmentDetailTable)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -270,10 +273,13 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@ActualReturnDate", SqlDbType.DateTime).Value = ActualReturnDate;
                 objCommand.Parameters.Add("@ExpectedReturndate", SqlDbType.DateTime).Value = ExpectedReturndate;
                 objCommand.Parameters.Add("@Gatepass_Instructions", SqlDbType.NVarChar).Value = Gatepass_Instructions;
-                objCommand.Parameters.Add("@isHODUpdate", SqlDbType.Bit).Value =isHODUpdate;
+                objCommand.Parameters.Add("@isHODUpdate", SqlDbType.Bit).Value = isHODUpdate;
 
                 objCommand.Parameters.Add("@Gatepass_Source_Detail", SqlDbType.Structured).Value = SourceDetail;
                 objCommand.Parameters.Add("@Gatepass_Item_Detail", SqlDbType.Structured).Value = ItemDetail;
+
+                objCommand.Parameters.Add("@AttachmentDetail", SqlDbType.Structured).Value = AttachmentDetailTable;
+
                 rst = objDataBase.ExecuteScalar("SP_GATE_PASS_MASTER_UPDATE", objCommand, false);
                 if (Convert.ToBoolean(rst.IsSuccessful))
                 {
@@ -350,7 +356,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetGatePassRequestData(long Gatepass_ID,int UserId)
+        public Result GetGatePassRequestData(long Gatepass_ID, int UserId)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -394,7 +400,7 @@ namespace InventoryData.DAL
             SqlCommand objCommand = new SqlCommand();
             try
             {
-                objCommand.Parameters.Add("@GatePass_ID", SqlDbType.Int).Value = GatePass_ID;  
+                objCommand.Parameters.Add("@GatePass_ID", SqlDbType.Int).Value = GatePass_ID;
                 rst = objDataBase.FillDataSet("SP_GET_GATEPASS_MASTER_REPORT", objCommand);
                 return rst;
             }
@@ -407,7 +413,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID,bool Is_Returnable , string Issue_Type,string userId="")
+        public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID, bool Is_Returnable, string Issue_Type, string userId = "")
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -726,7 +732,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetGatePassReportData(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int Start_Row_Index, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable, string PendingAction, string LastApproved)
+        public Result GetGatePassReportData(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int Start_Row_Index, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable, string PendingAction, string LastApproved, string ExpectedReturnDate, string ExpectedReturnToDate)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -749,7 +755,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Is_Returnable", SqlDbType.VarChar).Value = Returnable;
                 objCommand.Parameters.Add("@Pending_Action", SqlDbType.NVarChar).Value = (PendingAction == "" ? "-1" : PendingAction);
                 objCommand.Parameters.Add("@LastApproved", SqlDbType.NVarChar).Value = (LastApproved == "" ? "-1" : LastApproved);
-
+                objCommand.Parameters.Add("@ExpectedReturnDate", SqlDbType.VarChar).Value = ExpectedReturnDate;
+                objCommand.Parameters.Add("@ExpectedReturnToDate", SqlDbType.VarChar).Value = ExpectedReturnToDate;
                 rst = objDataBase.FillDataSet("SP_GET_REPORT_GATE_PASS_LIST", objCommand);
                 return rst;
             }
@@ -763,7 +770,7 @@ namespace InventoryData.DAL
         }
 
 
-        public Result GetGatePassReportDataExcel(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable, string PendingAction, string LastApproved)
+        public Result GetGatePassReportDataExcel(int Form_ID, int Property_ID, string GatePassID, string Department_ID, string Issue_Type, string Issue_To, string Item_ID, string From_Date, string To_Date, int ShowArticles, string Closed, string Reason_ID, string Status, string Returnable, string PendingAction, string LastApproved, string ExpectedReturnDate, string ExpectedReturnToDate)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -785,6 +792,8 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Is_Returnable", SqlDbType.VarChar).Value = Returnable;
                 objCommand.Parameters.Add("@Pending_Action", SqlDbType.NVarChar).Value = (PendingAction == "" ? "-1" : PendingAction);
                 objCommand.Parameters.Add("@LastApproved", SqlDbType.NVarChar).Value = (LastApproved == "" ? "-1" : LastApproved);
+                objCommand.Parameters.Add("@ExpectedReturnDate", SqlDbType.VarChar).Value = ExpectedReturnDate;
+                objCommand.Parameters.Add("@ExpectedReturnToDate", SqlDbType.VarChar).Value = ExpectedReturnToDate;
                 rst = objDataBase.FillDataSet("SP_GET_REPORT_GATE_PASS_LIST_EXCEL", objCommand);
                 return rst;
             }
@@ -797,7 +806,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason="",int Active=-1)
+        public Result GetGPReasonMasterData(int Property_ID, string Issue_Type, string Gatepass_Reason = "", int Active = -1)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
