@@ -83,17 +83,21 @@ namespace FxIntegration
                         LogToFile("Attempting to post fx finance.........");
                         using (var client = new HttpClient())
                         {
-                           
+
                             var request = new IdxRequest();
 
                             request.PRODUCTID = property.FXProductId;
                             request.FXPROPERTYCODE = property.FXPropertyCode;
-                            request.USERID = property.IsPostedBy;                           
+                            request.USERID = property.IsPostedBy;
                             //request.USERID = "demouser7758@idsnext.com";                           
                             request.MESSAGE = data;
 
+                            LogToFile($"Serializing content for post");
+                            var requestContent = System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request);
+                            LogToFile(requestContent);
+
                             var httpContent = new StringContent(
-                                System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request)
+                                  requestContent
                                 , Encoding.UTF8, "application/json");
 
                             string URL = System.Configuration.ConfigurationManager.AppSettings["FxURL"];
@@ -106,13 +110,15 @@ namespace FxIntegration
                             {
                                 //Sent Successfully
                                 string responsecontent = await httpResponse.Content.ReadAsStringAsync();
+                                LogToFile($"Response content:\n{responsecontent}");
                                 var response = System.Text.Json.JsonSerializer.Deserialize<IdxResponse>(responsecontent);
+
                                 if (response.Status == 1) //  success case 
                                 {
                                     // update recipt and issue
 
                                     foreach (var a in data)
-                                    {                       
+                                    {
                                         conn.Execute("update RECEIPT_MASTER set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
                                         conn.Execute("update Issue_Master set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
                                         LogToFile("Successfully updated record in the RECEIPT_MASTER and Issue_Master. Posted_Date = " + a.DOCUMENTDATE + ", Transaction_ID = " + a.DocumentNumber);
@@ -121,6 +127,17 @@ namespace FxIntegration
                                     //ToDo mark closing as posted
                                     conn.Execute("update SETUP_MONTHLY_CLOSING_MASTER set IsPosted = @IsPosted where convert(date,Closing_Month) = @Closing_Month and Property_id = @Property_id", new { @IsPosted = 1, @Closing_Month = property.MonthClosingDate, @Property_id = property.PropertyId });
                                     LogToFile("Successfully posted fx finance data for Closing_Month = " + property.MonthClosingDate + ", Property_id = " + property.PropertyId);
+
+                                    // Success Case
+                                    IDsLogs dsLogs = new IDsLogs();
+                                    dsLogs.ResponseMessage = responsecontent;
+                                    dsLogs.RequestBody = System.Text.Json.JsonSerializer.Serialize<IdxRequest>(request);
+                                    dsLogs.LogDate = dsLogs.LastProcess = DateTime.Now;
+                                    dsLogs.StatusCode = response.Status;
+                                    dsLogs.FailureAttempt = 0;
+                                    dsLogs.IsDirty = true;
+                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, @PropertyId = property.PropertyId });
+                                    LogToFile("Failure : Inserting fx finance logs : LogDate = " + dsLogs.LogDate + ", statuscode = " + dsLogs.StatusCode + ", RequestBody = " + dsLogs.RequestBody + ", ResponseMessage = " + dsLogs.ResponseMessage + ", LastProcess = " + dsLogs.LastProcess + ", FailureAttempt = " + dsLogs.FailureAttempt + ", IsDirty = " + dsLogs.IsDirty + ", PropertyId = " + property.PropertyId);
                                 }
                                 else  //fail case
                                 {

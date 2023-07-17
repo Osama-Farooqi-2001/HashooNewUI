@@ -115,15 +115,18 @@ BEGIN
 	,	AMRR.Reason_Name AS [Pending Action]
 	,	CASE WHEN AMR.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval]
 	,   stuff((
-		SELECT  ' | ' + scm.Transaction_ID
-		FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
-		LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.Purchase_Order_ID
-		WHERE 1=1
-		AND dd.Source_Transaction_ID = AMR.Transaction_ID
-		AND Status_ID <> 3
-		Order BY scm.Transaction_ID
-		for xml path('')
-			),1,1,'')   as [PO ID]
+								SELECT  ' | ' + scm.Transaction_ID
+								FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
+								LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.Purchase_Order_ID
+								left join PURCHASE_ORDER_ITEM_DETAIL poidd on poidd.Purchase_Order_ID= scm.Purchase_Order_ID
+								WHERE 1=1
+								and poidd.AMR_Item_Detail_ID = AMRID.AMR_Item_Detail_ID
+								AND dd.Source_Transaction_ID = AMR.Transaction_ID
+								AND Status_ID <> 3
+								Order BY scm.Transaction_ID
+								for xml path('')
+									),1,1,'')  
+		as [PO ID]
 	,	CASE WHEN AMR.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = AMR.Is_Closed_By) AS [Closed By]
 	,	AMR.Is_Closed_Date AS [Closed Date]
@@ -152,7 +155,7 @@ BEGIN
 		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER (nolock) SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
 
 		WHERE 1=1
-
+		and amr.Transaction_ID = 'PSLPR2223005365'
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
 		AND (CONVERT(DATE,AMR.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 		AND (AMR.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
@@ -258,6 +261,7 @@ BEGIN
 															LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.Purchase_Order_ID
 															WHERE 1=1
 															AND dd.Source_Transaction_ID = AMR.Transaction_ID
+															
 															AND Status_ID <> 3
 															Order BY scm.Transaction_ID
 															for xml path('')

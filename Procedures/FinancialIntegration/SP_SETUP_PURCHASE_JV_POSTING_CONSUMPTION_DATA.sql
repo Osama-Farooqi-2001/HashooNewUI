@@ -122,7 +122,7 @@ DECLARE --@Year					as Varchar(5)
 								WHERE 1=1
 							
 							    and convert(date,rm.Receipt_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
-							--	and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+							    and (ISNULL(rm.Is_IDs_Posted,0) = 0)
 								and rm.Branch_ID = @PropertyID
 				                and rm.Is_Active = 1
 								 
