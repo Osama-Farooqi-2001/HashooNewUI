@@ -137,7 +137,7 @@ public partial class Supplier_SupplierCOA : System.Web.UI.Page
                             return;
                         }
 
-                        Result rst2 = this.SUBB.InsertSupplierTableData(Convert.ToInt32(txtSupplier_ID.Text), txtSupplier_COA_Code.Text, User.Identity.Name);
+                        Result rst2 = this.SUBB.InsertSupplierTableData(Convert.ToInt32(txtSupplier_ID.Text), txtSupplier_COA_Code.Text.Trim(), User.Identity.Name);
                         if ((bool)rst2.IsSuccessful == true)
                         {
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The record has been updated successfully.\'); window.location.href='SupplierIDSCOA.aspx'"), true);

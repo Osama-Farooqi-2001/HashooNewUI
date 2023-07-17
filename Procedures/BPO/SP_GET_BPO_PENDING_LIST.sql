@@ -104,6 +104,7 @@ AND Form_Id = 390
 																						GROUP BY Transaction_ID
 																					)						
 													AND (BOM.Branch_ID = @Branch_ID OR @Branch_ID = -1)
+													AND (PSAM.Sent_To_Type = @User_Type)
 													AND (BOM.Transaction_ID LIKE '%' + @BPO_List_ID + '%' OR @BPO_List_ID = '-1')
 													AND (SSM.Supplier_Name LIKE '%' + @SupplierName + '%' OR @SupplierName = '-1')														
 													AND (

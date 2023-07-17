@@ -545,12 +545,10 @@ Partial Class WebInventory_Receipt
         Dim sp() As String = dt.Split("/")
         Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
     End Function
-    Private Function getFinancialDate() As DataTable
-        Dim _myTable As DataTable
+    Private Function getFinancialDate(ByVal IssueDate As Date) As Result
+        Dim _myTable As Result
         Try
-
-            _myTable = CType(_objDataDetail.getFinancialDate(), DataSet).Tables(0)
-
+            _myTable = CType(_objDataDetail.getFinancialDate(IssueDate), Result)
             Return _myTable
 
         Catch ex As Exception
@@ -1230,9 +1228,9 @@ Partial Class WebInventory_Receipt
                     Me.lblerror.Text = ""
                 End If
 
-                Dim _dtTemp As DataTable = getFinancialDate()  'CType(HttpContext.Current.Session("DSFinancialDate"), DataTable)
+                Dim _dtTemp As Result = getFinancialDate(CDate(_recDate(0)))
 
-                If Not (CDate(_recDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date")) And CDate(_recDate(0)) <= CDate(_dtTemp.Rows(0)("End_Date"))) Then
+                If Not (CDate(_recDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_recDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
                     Me.lblerror.Visible = True
                     Me.lblerror.Text = "Receipt Date must be within the financial year period!"
                     Exit Sub
@@ -1379,6 +1377,7 @@ Partial Class WebInventory_Receipt
             lblerror.Text = "Please enter Required for Department for direct article."
             Return
         End If
+
         Try
             rfvDocumentID.Enabled = True
             rfvReceiveDate.Enabled = True
@@ -1413,13 +1412,13 @@ Partial Class WebInventory_Receipt
                     Me.lblerror.Text = ""
                 End If
 
-                Dim _dtTemp As DataTable = getFinancialDate() 'CType(HttpContext.Current.Session("DSFinancialDate"), DataTable)
+                Dim _dtTemp As Result = getFinancialDate(CDate(_recDate(0)))
 
                 If (txtApprove2By.Text = String.Empty And txtApprove2By.Text = User.Identity.Name) Then
 
                     If txtApprove2By.Text = String.Empty And txtApprove2By.Text = "" Then
 
-                        If Not (CDate(_recDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date")) And CDate(_recDate(0)) <= CDate(_dtTemp.Rows(0)("End_Date"))) Then
+                        If Not (CDate(_recDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_recDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
                             Me.lblerror.Visible = True
                             Me.lblerror.Text = "Transaction ID and Receipt Date must be within the financial year period!"
                             Exit Sub
@@ -3668,9 +3667,9 @@ ByVal count As Integer) As String()
             Me.lblerror.Text = ""
         End If
 
-        Dim _dtTemp As DataTable = getFinancialDate()
+        Dim _dtTemp As Result = getFinancialDate(CDate(_recDate(0)))
 
-        If Not (CDate(_recDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date")) And CDate(_recDate(0)) <= CDate(_dtTemp.Rows(0)("End_Date"))) Then
+        If Not (CDate(_recDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_recDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
             Me.lblerror.Visible = True
             Me.lblerror.Text = "Return Date must be within the financial year period."
             Exit Sub

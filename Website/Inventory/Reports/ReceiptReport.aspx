@@ -449,6 +449,7 @@
                         <asp:BoundField DataField="Department_Name" HeaderText="PO Department"></asp:BoundField>
                         <asp:BoundField DataField="posted_in_gl" HeaderText="MFF Post"></asp:BoundField>
                         <asp:BoundField DataField="IDsPost" HeaderText="IDs Post"></asp:BoundField>
+                        <asp:BoundField DataField="IDs Posted Date" HeaderText="IDs Posted Date"  DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>
                         <asp:BoundField DataField="DeliveryChallanNo" HeaderText="DC No."></asp:BoundField>
                         <asp:BoundField DataField="InvoiceNo" HeaderText="Invoice No."></asp:BoundField>
                         <asp:BoundField DataField="InvoiceDate" HeaderText="Invoice Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>

@@ -33,6 +33,9 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT]
 		@IsLastApproval					BIT,
 		@IsActive						BIT,
 		@Created_By						NVARCHAR(60)
+		
+		,@Is_Returnable					BIT
+		,@Issue_Type					CHAR(2)
 	)
 
 	AS
@@ -57,6 +60,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT]
 			,		Is_Active
 			,		Created_By
 			,		Created_Date
+			,		Is_Returnable
+			,		Issue_Type
 				
 				)
 
@@ -71,6 +76,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT]
 			,		@IsActive
 			,		@Created_By
 			,		GETDATE()
+			,		@Is_Returnable
+			,		@Issue_Type
 				)
 
 				SET @IdentityID = @@IDENTITY

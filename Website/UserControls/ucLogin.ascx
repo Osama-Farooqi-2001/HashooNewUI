@@ -14,7 +14,7 @@
                 <asp:Login ID="LoginCntrl" runat="server" SkinID="ah-login-container" OnLoggingIn="LoginCntrl_LoggingIn">
                     <LayoutTemplate>
                         <div>
-                            <div class="ah-logo" style="margin-left: 100px;">
+                            <div class="ah-logo" style="margin-left: 125px;">
                                 <asp:Image ID="imglogo" runat="server" ImageUrl="~/images/newimageassets/Hashoo Hotels Pvt Ltd.png" Height="110px" Width="99px" />
                             </div>
 
@@ -54,7 +54,7 @@
     <ContentTemplate>
         <div id="divCompanies" runat="server" visible="false">
             <div class="AHDashboardRow">
-                <div class="ah-logo" style="margin-left: 116px;">
+                <div class="ah-logo" style="margin-left: 135px;">
                                 <asp:Image ID="imglogo" runat="server" ImageUrl="~/images/newimageassets/logo.png" Height="112px" Width="108px" />
                             </div>
 

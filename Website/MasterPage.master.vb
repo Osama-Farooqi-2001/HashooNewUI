@@ -225,6 +225,7 @@ Partial Class MasterHome
                 'HyperLink2.Visible = False
                 HyperLink1.Visible = True
                 Image1.ImageUrl = "~/Images/newImageAssets/header_01.jpg"
+                Image1.Width = "80"
 
             End If
 

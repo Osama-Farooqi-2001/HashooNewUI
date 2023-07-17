@@ -59,7 +59,7 @@ BEGIN
 	AND POM.IsSupplierApproved IS NULL
 	AND DATEDIFF(SECOND, GLAHHL.SendDate, GETDATE()) / 3600.0 >= 48
 	AND AMR_TYPE_ID <> 10
-	AND Branch_ID <> 1
+	--AND Branch_ID <> 1
 
 	;WITH GetLastApprovalHHLPOSendDate AS (
 										SELECT MAX(Send_Date) AS SendDate, POPSAM.Transaction_ID
@@ -83,7 +83,7 @@ BEGIN
 	AND IsSupplierApproved  IS NULL
 	AND DATEDIFF(SECOND, GLAHHL.SendDate, GETDATE()) / 3600.0 >= 48
 	AND AMR_TYPE_ID <> 10
-	AND Branch_ID <> 1
+	--AND Branch_ID <> 1
 
 -- Master Catalogue HHL Start Acceptance
 	--;WITH GetLastApprovalHHLMCSendDate AS (
@@ -191,7 +191,7 @@ BEGIN
 	AND POM.IsSupplierApproved  IS NULL
 	AND DATEDIFF(SECOND, GLAPSL.SendDate, GETDATE()) / 3600.0 >= 48
 	AND AMR_TYPE_ID <> 10
-	AND Branch_ID <> 1
+	--AND Branch_ID <> 1
 
 	;WITH GetLastApprovalPSLPOSendDate AS (
 											SELECT MAX(Send_Date) AS SendDate, POPSAM.Transaction_ID
@@ -214,7 +214,7 @@ BEGIN
 	AND IsSupplierApproved  IS NULL
 	AND DATEDIFF(SECOND, GLAPSL.SendDate, GETDATE()) / 3600.0 >= 48
 	AND AMR_TYPE_ID <> 10
-	AND Branch_ID <> 1
+	--AND Branch_ID <> 1
 
 -- Master Catalogue PSL Start Acceptance
 

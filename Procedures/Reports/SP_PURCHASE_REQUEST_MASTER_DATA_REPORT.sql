@@ -135,7 +135,9 @@ AND Form_Id = 330
 				SELECT  ' | ' + scm.Transaction_ID
 				FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
 				LEFT JOIN PURCHASE_ORDER_MASTER scm ON scm.Purchase_Order_ID = dd.Purchase_Order_ID
+				left join PURCHASE_ORDER_ITEM_DETAIL poidd on poidd.Purchase_Order_ID= scm.Purchase_Order_ID
 				WHERE 1=1
+				and poidd.AMR_Item_Detail_ID = AMRID.AMR_Item_Detail_ID
 				AND dd.Source_Transaction_ID = AMR.Transaction_ID
 				AND Status_ID <> 3
 				ORDER BY scm.Transaction_ID

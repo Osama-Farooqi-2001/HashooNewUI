@@ -64,6 +64,9 @@ AS
 			,		ISM.Name AS Item_Name
 			,		ID.Serial_No
 			,		ID.Quantity
+			,		ID.Quantity as IssueQuantity
+			,		1 as Is_IN
+			,		ID.Transaction_ID as IN_ID
 			,		ID.UnitPrice
 			,		ISM.Description
 			,		ISM.Measurement_Type

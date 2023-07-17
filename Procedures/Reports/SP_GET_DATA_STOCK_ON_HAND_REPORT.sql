@@ -150,7 +150,9 @@ SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDI
                        ,GetAllissueance		AS (SELECT SUM(Quantity) Issue_Quantity ,Item_ID, SUM(Quantity * UnitPrice) AS IN_Total_Price
 											  from GetDetailAllissueance GROUP BY Item_ID)
 
-            ,FinalQuery AS(    SELECT	SBM.Branch_Name As Property
+            ,FinalQuery AS(				 
+										SELECT	
+										 SBM.Branch_Name As Property
 										,swm.Warehouse_Name as Store
 										,scm.Category_Name as Item_Group_Category
 										,inv.Item_ID  'Article ID'
@@ -179,29 +181,29 @@ SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDI
 										,CASE WHEN inv.Is_Store_Item = 1 THEN 'Yes' ELSE 'No' END AS Stock_Item
 										,SETT.Expenditure_Type_Name AS Exp_Type
 
-								from INVENTORY_setup_item_master inv 
-								LEFT JOIN MONTHLY_STOCK_DETAIL_BY_PROPERTY msdp  ON msdp.Item_ID = inv.Item_ID AND  CONVERT(DATE,msdp.Balance_Date)  
-																													BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE, @MOnthendDate) 
-																													AND Property_ID = @Property_ID 																													
-																													AND (msdp.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
+										from INVENTORY_setup_item_master inv 
+										LEFT JOIN MONTHLY_STOCK_DETAIL_BY_PROPERTY msdp  ON msdp.Item_ID = inv.Item_ID AND  CONVERT(DATE,msdp.Balance_Date)  
+																															BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE, @MOnthendDate) 
+																															AND Property_ID = @Property_ID 																													
+																															AND (msdp.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
 																												
-								FULL OUTER JOIN GetAllReceiving rc			     ON rc.Item_ID = inv.Item_ID
-								FULL OUTER JOIN GetAllissueance rm1				 ON rm1.Item_ID = ISNULL(inv.Item_ID,ISNULL(inv.item_id,rc.Item_ID))
-								LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT		 ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
-								LEFT JOIN SETUP_CATEGORY_MASTER scm				 ON scm.category_ID = inv.Category_ID
-								LEFT JOIN setup_warehouse_master swm			 ON swm.Warehouse_ID = ISNULL(msdp.Warehouse_ID,rc.warehouse_id)
-								INNER JOIN SETUP_BRANCH_MASTER SBM				 ON SBM.Branch_ID = @Property_ID
-								LEFT JOIN GetPurchaseReturnQty PRQ				 ON PRQ.Item_ID = inv.Item_ID 
-								LEFT JOIN StoreReturnQty SRQ					 ON SRQ.Item_ID = inv.Item_ID
-								WHERE 1=1
-								AND inv.Name <> ''
-								AND inv.Is_Active = 1
-								AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR(25)) = @Stock_Item OR @Stock_Item = '-1')
-								AND (scm.Category_ID = @Category_ID OR @Category_ID = '-1')
-								AND (inv.Item_ID = @Item_ID OR @Item_ID = '-1')
-								AND (SETT.Expenditure_Type_ID = @Exp_Type OR @Exp_Type = '-1')
-								AND (swm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
-								AND (SBM.Branch_Id = @Property_ID OR @Property_ID = -1))
+										FULL OUTER JOIN GetAllReceiving rc			     ON rc.Item_ID = inv.Item_ID
+										FULL OUTER JOIN GetAllissueance rm1				 ON rm1.Item_ID = ISNULL(inv.Item_ID,ISNULL(inv.item_id,rc.Item_ID))
+										LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT		 ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
+										LEFT JOIN SETUP_CATEGORY_MASTER scm				 ON scm.category_ID = inv.Category_ID
+										LEFT JOIN setup_warehouse_master swm			 ON swm.Warehouse_ID = ISNULL(msdp.Warehouse_ID,rc.warehouse_id)
+										INNER JOIN SETUP_BRANCH_MASTER SBM				 ON SBM.Branch_ID = @Property_ID
+										LEFT JOIN GetPurchaseReturnQty PRQ				 ON PRQ.Item_ID = inv.Item_ID 
+										LEFT JOIN StoreReturnQty SRQ					 ON SRQ.Item_ID = inv.Item_ID
+										WHERE 1=1
+										AND inv.Name <> ''
+										AND inv.Is_Active = 1
+										AND (CAST(ISNULL(inv.Is_Store_Item, 0) AS NVARCHAR(25)) = @Stock_Item OR @Stock_Item = '-1')
+										AND (scm.Category_ID = @Category_ID OR @Category_ID = '-1')
+										AND (inv.Item_ID = @Item_ID OR @Item_ID = '-1')
+										AND (SETT.Expenditure_Type_ID = @Exp_Type OR @Exp_Type = '-1')
+										AND (swm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
+										AND (SBM.Branch_Id = @Property_ID OR @Property_ID = -1))
 																				                 
 				,GetData as(SELECT COUNT(*) AS Count,(SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize FROM FinalQuery )
 		

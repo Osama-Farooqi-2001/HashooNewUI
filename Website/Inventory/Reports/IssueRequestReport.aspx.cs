@@ -314,6 +314,9 @@ public partial class IssueRequestReport : System.Web.UI.Page
                     this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = true;
                     this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = true;
                     this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = true;
+                    this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Last Modified By").Visible = true;
+                    this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Last Modified Date").Visible = true;
+                    this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Reason/Justification").Visible = true;
                     ViewState["QtyTotal"] = rst.ResultSet.Tables[0].Compute("Sum(Req_Qty)", "");
                     ViewState["UnitPriceTotal"] = rst.ResultSet.Tables[0].Compute("Sum(Unit_Price)", "");
                     ViewState["TotalPrice"] = rst.ResultSet.Tables[0].Compute("Sum(Total_Price)", "");
@@ -329,6 +332,9 @@ public partial class IssueRequestReport : System.Web.UI.Page
                     this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = false;
                     this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Unit Price").Visible = false;
                     this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Total Price").Visible = false;
+                    this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Last Modified By").Visible = false;
+                    this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Last Modified Date").Visible = false;
+                    this.gvIssueRequestReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Reason/Justification").Visible = false;
                     ViewState["QtyTotal"] = 0;
                     ViewState["UnitPriceTotal"] = 0;
                     ViewState["TotalPrice"] = 0;
@@ -470,6 +476,10 @@ public partial class IssueRequestReport : System.Web.UI.Page
                     rst.ResultSet.Tables[0].Columns.Remove("UoM");
                     rst.ResultSet.Tables[0].Columns.Remove("Unit Price");
                     rst.ResultSet.Tables[0].Columns.Remove("Total Price");
+
+                    rst.ResultSet.Tables[0].Columns.Remove("Last Modified By");
+                    rst.ResultSet.Tables[0].Columns.Remove("Last Modified Date");
+                    rst.ResultSet.Tables[0].Columns.Remove("Reason/Justification");
                 }
                 else
                 {
@@ -486,7 +496,7 @@ public partial class IssueRequestReport : System.Web.UI.Page
                 rst.ResultSet.Tables[0].Columns.Remove("System_Activity_ID");
                 rst.ResultSet.Tables[0].Columns.Remove("System_Activity_ID1");
 
-                GridViewExportUtil.Export(rst.ResultSet.Tables[0], "IssueRequestReport.xls");
+                GridViewExportUtil.Export(rst.ResultSet.Tables[0], "IssueRequestReport - " + User.Identity.Name + ".xls");
             }
         }
 

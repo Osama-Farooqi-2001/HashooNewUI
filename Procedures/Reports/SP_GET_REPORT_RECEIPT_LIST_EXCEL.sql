@@ -1,4 +1,4 @@
- IF OBJECTPROPERTY(OBJECT_ID('SP_GET_REPORT_RECEIPT_LIST_EXCEL'), N'IsProcedure') = 1
+IF OBJECTPROPERTY(OBJECT_ID('SP_GET_REPORT_RECEIPT_LIST_EXCEL'), N'IsProcedure') = 1
 DROP PROCEDURE SP_GET_REPORT_RECEIPT_LIST_EXCEL
 GO
 SET ANSI_NULLS ON
@@ -82,7 +82,8 @@ BEGIN
 									LEFT OUTER JOIN SETUP_EXPENDITURE_TYPE SETT (NOLOCK) ON SETT.Expenditure_Type_ID = inv.Expenditure_Type_ID
 									INNER JOIN setup_warehouse_master swm (NOLOCK) ON swm.Warehouse_ID = IM.Warehouse_ID	
 									INNER JOIN RECEIPT_MASTER RM (NOLOCK) ON RM.Transaction_ID = IM.Receipt_Transaction_ID
-									INNER JOIN RECEIPT_DETAIL RD (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID OR RD.ID = ID.Receipt_Item_Detail_ID
+									--INNER JOIN RECEIPT_DETAIL RD (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND RD.Item_ID = ID.Item_ID OR RD.ID = ID.Receipt_Item_Detail_ID
+									INNER JOIN RECEIPT_DETAIL RD (NOLOCK) ON RD.Receipt_Master_ID = RM.Receipt_Master_ID AND  ISNULL(CONVERT(NVARCHAR,RD.ID),ID.Item_ID) = ISNULL(CONVERT(NVARCHAR,ID.Receipt_Item_Detail_ID),RD.Item_ID)
 									WHERE 1=1
 									AND (IM.Document_ID = 7)
 									AND (IM.Is_Active = 1)
@@ -119,14 +120,18 @@ BEGIN
 
 								, MasterCatalogueData AS
 								(
-									SELECT DISTINCT pom.Purchase_Order_ID,bm.Branch_Name, pom.Branch_ID
-									FROM PURCHASE_ORDER_MASTER pom
-									LEFT JOIN purchase_order_source_detail pos ON pos.Purchase_Order_ID = pom.Purchase_Order_ID
+									SELECT DISTINCT pom.Purchase_Order_ID,bm.Branch_Name, pom.Branch_ID, POID.PO_Item_Detail_ID, POID.Item_ID
+									
+									FROM RECEIPT_MASTER RM																		
+									LEFT JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID
+									LEFT JOIN PURCHASE_ORDER_ITEM_DETAIL POID ON POID.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = POID.Item_ID
+									LEFT JOIN PURCHASE_ORDER_MASTER POM ON POM.Purchase_Order_ID = POID.Purchase_Order_ID
+									LEFT JOIN PURCHASE_ORDER_SOURCE_DETAIL POS ON pos.Purchase_Order_ID = pom.Purchase_Order_ID
 									LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm ON amrm.Transaction_ID = pos.Source_Transaction_ID
-									LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL amrid ON amrid.Administrative_Material_Requisition_ID = amrm.Administrative_Material_Requisition_ID
+									LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL amrid ON amrid.Administrative_Material_Requisition_ID = amrm.Administrative_Material_Requisition_ID AND POID.AMR_Item_Detail_ID = AMRID.AMR_Item_Detail_ID
 									LEFT JOIN SETUP_CATALOG_MASTER cm ON cm.Catalog_ID = amrid.Catalog_ID
 									LEFT JOIN BLANKET_PURCHASE_ORDER_MASTER bpo ON bpo.BPO_ID = cm.BPO_ID
-									LEFT JOIN SETUP_BRANCH_MASTER bm ON bm.Branch_ID = bpo.Branch_ID
+									LEFT JOIN SETUP_BRANCH_MASTER bm ON bm.Branch_ID = bpo.Branch_ID AND BPO.Branch_ID = BPO.Branch_ID
 									WHERE 1=1
 									AND Is_Catalogue = 1
 									AND (pom.Branch_ID = @Property_ID OR @Property_ID = '-1')	
@@ -197,6 +202,7 @@ BEGIN
 								 ,      CASE WHEN (rm.Is_IDs_Posted) = 1
 											  THEN 'Posted'
 											  ELSE 'Un-Posted' END AS [IDs Post]
+								 ,		FORMAT(RM.IDs_Posted_Date,'dd/MM/yyyy') AS [IDs Posted Date]
 								 ,		ISNULL(rm.DeliveryChallanNo,'') as [DC No]
 								 ,      ISNULL(rm.InvoiceNo,'') as [Invoice No]
 								 ,      rm.InvoiceDate as [Invoice Date]
@@ -225,8 +231,9 @@ BEGIN
 										INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM (NOLOCK) ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
 										LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR (NOLOCK) ON PSAM.Reason_ID = AMRR.Reason_ID 
 										LEFT JOIN SETUP_DEPARTMENT_MASTER SDM (NOLOCK) ON SDM.Department_ID = POM.PR_Department_ID
-										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID OR RND.Receipt_Detail_ID = RD.ID
-										LEFT JOIN MasterCatalogueData MCD (NOLOCK) ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID
+										--LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID OR RND.Receipt_Detail_ID = RD.ID
+										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND (ISNULL(RND.Receipt_Detail_ID,rnd.Item_ID) = ISNULL(RD.ID,RD.Item_ID))
+										LEFT JOIN MasterCatalogueData MCD (NOLOCK)										ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
 										WHERE 1=1
                         				AND rm.DocumentTR_ID <> 'Store Return'
 										AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')
@@ -362,6 +369,7 @@ BEGIN
 									,	dd.System_Activity_ID AS System_Activity_ID1
 									,	[MFF Post]
 									,	[IDs Post]
+									,	[IDs Posted Date]
 									,	[DC No]
 									,	[Invoice No]
 									,	[Invoice Date]
@@ -426,14 +434,18 @@ BEGIN
 
 								, MasterCatalogueData AS
 								(
-									SELECT DISTINCT pom.Purchase_Order_ID,bm.Branch_Name, pom.Branch_ID
-									FROM PURCHASE_ORDER_MASTER pom
-									LEFT JOIN purchase_order_source_detail pos ON pos.Purchase_Order_ID = pom.Purchase_Order_ID
+									SELECT DISTINCT pom.Purchase_Order_ID,bm.Branch_Name, pom.Branch_ID, POID.PO_Item_Detail_ID, POID.Item_ID
+									
+									FROM RECEIPT_MASTER RM
+									LEFT JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID
+									LEFT JOIN PURCHASE_ORDER_ITEM_DETAIL POID ON POID.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = POID.Item_ID
+									LEFT JOIN PURCHASE_ORDER_MASTER POM ON POM.Purchase_Order_ID = POID.Purchase_Order_ID
+									LEFT JOIN PURCHASE_ORDER_SOURCE_DETAIL POS ON pos.Purchase_Order_ID = pom.Purchase_Order_ID
 									LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER amrm ON amrm.Transaction_ID = pos.Source_Transaction_ID
-									LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL amrid ON amrid.Administrative_Material_Requisition_ID = amrm.Administrative_Material_Requisition_ID
+									LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL amrid ON amrid.Administrative_Material_Requisition_ID = amrm.Administrative_Material_Requisition_ID AND POID.AMR_Item_Detail_ID = AMRID.AMR_Item_Detail_ID
 									LEFT JOIN SETUP_CATALOG_MASTER cm ON cm.Catalog_ID = amrid.Catalog_ID
 									LEFT JOIN BLANKET_PURCHASE_ORDER_MASTER bpo ON bpo.BPO_ID = cm.BPO_ID
-									LEFT JOIN SETUP_BRANCH_MASTER bm ON bm.Branch_ID = bpo.Branch_ID
+									LEFT JOIN SETUP_BRANCH_MASTER bm ON bm.Branch_ID = bpo.Branch_ID AND BPO.Branch_ID = BPO.Branch_ID
 									WHERE 1=1
 									AND Is_Catalogue = 1
 									AND (pom.Branch_ID = @Property_ID OR @Property_ID = '-1')	
@@ -513,6 +525,7 @@ BEGIN
 								,		CASE WHEN (rm.Is_IDs_Posted) = 1
 											  THEN 'Posted'
 											  ELSE 'Un-Posted' END AS [IDs Post]
+								 ,		FORMAT(RM.IDs_Posted_Date,'dd/MM/yyyy') AS [IDs Posted Date]
 								 ,		ISNULL(rm.DeliveryChallanNo,'') as [DC No]
 								 ,      ISNULL(rm.InvoiceNo,'') as [Invoice No]
 								 ,      FORMAT(rm.InvoiceDate, 'dd/MM/yyyy hh:mm tt') as [Invoice Date]
@@ -541,7 +554,7 @@ BEGIN
 										LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR (NOLOCK)		ON PSAM.Reason_ID = AMRR.Reason_ID 
 										LEFT JOIN SETUP_DEPARTMENT_MASTER SDM	(NOLOCK)								ON SDM.Department_ID = POM.PR_Department_ID
 										LEFT JOIN RNDATA RND	(NOLOCK)												ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID
-										LEFT JOIN MasterCatalogueData MCD (NOLOCK)										ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID
+										LEFT JOIN MasterCatalogueData MCD (NOLOCK)										ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
 										WHERE 1=1
 										AND rm.DocumentTR_ID <> 'Store Return'
 										AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')
@@ -667,6 +680,7 @@ BEGIN
 									,	dd.System_Activity_ID AS System_Activity_ID1
 									,	[MFF Post]
 									,	[IDs Post]
+									,	[IDs Posted Date]
 									,	[DC No]
 									,	[Invoice No]
 									,	[Invoice Date]

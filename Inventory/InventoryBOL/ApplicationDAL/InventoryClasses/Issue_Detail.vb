@@ -950,7 +950,7 @@ Public Class Issue_Detail
             objCommand.Parameters.Add("@Sending_Reason", SqlDbType.NText).Value = SendingReason
             objCommand.Parameters.Add("@External_Ref_No2", SqlDbType.NVarChar).Value = ExternalRefNo2
             objCommand.Parameters.Add("@Is_Active", SqlDbType.Bit).Value = 1
-            objCommand.Parameters.Add("@Expense_Type_ID", SqlDbType.Int).Value = Expense_Type_ID
+            objCommand.Parameters.Add("@Expense_Type_ID", SqlDbType.Int).Value = Expense_Type_ID            
             'objCommand.Parameters.Add("@Job_Code", SqlDbType.VarChar).Value = JobCode
             'objCommand.Parameters.Add("@Projection_Code", SqlDbType.VarChar).Value = ProjectionCode
             'If Not Me.BillingDate = Nothing Then
@@ -2084,17 +2084,37 @@ Public Class Issue_Detail
         End Try
     End Function
 
-    Public Function getFinancialDate() As DataSet
-        Dim _ds As DataSet
+    'Public Function getFinancialDate(ByVal IssueDate As Date) As DataSet
+    '    Dim _ds As DataSet
+    '    Try
+
+    '        _ds = objDataBase.FillDataSet("SP_FINANCIAL_YEAR_MASTER_GET")
+    '        Return _ds
+
+    '    Catch ex As Exception
+    '        ex.ToString()
+    '    End Try
+    'End Function
+
+    Public Function getFinancialDate(ByVal IssueDate As Date) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
         Try
-
-            _ds = objDataBase.FillDataSet("SP_FINANCIAL_YEAR_MASTER_GET")
-            Return _ds
-
+            param.Add("IssueDate")
+            paramValues.Add(IssueDate)
+            rst = objDataBase.FillResultDataSet("SP_FINANCIAL_YEAR_MASTER_GET", param, paramValues)
+            Return rst
         Catch ex As Exception
-            ex.ToString()
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
         End Try
     End Function
+
     Public Function GetExpenseType(ByVal OriginID As String, ByVal Origin_Type As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand

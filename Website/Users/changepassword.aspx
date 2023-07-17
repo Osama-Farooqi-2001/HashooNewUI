@@ -41,7 +41,7 @@
                 <td>
                     <asp:TextBox ID="txtbxOldPassword" runat="server" autocomplete="off" AutoCompleteType="Disabled" Height="28px" TextMode="Password" CssClass="textBoxLeft"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvLName0" runat="server" AutoPostBack="true" ClientIDMode="Static" ControlToValidate="txtbxOldPassword"
-                        ErrorMessage="Old Password is required!" SetFocusOnError="true"></asp:RequiredFieldValidator>
+                        ErrorMessage="Old Password is required." SetFocusOnError="true"></asp:RequiredFieldValidator>
                 </td>
 
             </tr>
@@ -51,12 +51,17 @@
                 <td>
                     <asp:TextBox ID="txtbxNewPassword" runat="server" autocomplete="off" Height="28px" AutoCompleteType="Disabled" CssClass="textBoxLeft"
                         TextMode="Password"></asp:TextBox>
-                    <span class="error">Password must contain 10 characters.  </span>
+                    <span class="error">Password must contain 10 alphanumeric characters.  </span>
                     <asp:RequiredFieldValidator ID="rfvLName1" runat="server" EnableClientScript="true" ControlToValidate="txtbxNewPassword"
-                        ErrorMessage="New Password is required!" SetFocusOnError="true"></asp:RequiredFieldValidator>
-                    <asp:RegularExpressionValidator ID="revbxNewPassword" EnableClientScript="true" runat="server" ControlToValidate="txtbxNewPassword"
+                        ErrorMessage="New Password is required." SetFocusOnError="true"></asp:RequiredFieldValidator>
+         <%--           <asp:RegularExpressionValidator ID="revbxNewPassword" EnableClientScript="true" runat="server" ControlToValidate="txtbxNewPassword"
                         ValidationExpression="^(?=.*[a-z])(?=.*\d)[A-Za-z\d$@$!%*~?&_!^|]{8,}" Display="Dynamic"
                         ErrorMessage="New Password must have 10 characters!"
+                        Text=" " />--%>
+
+                         <asp:RegularExpressionValidator ID="revbxNewPassword" EnableClientScript="true" runat="server" ControlToValidate="txtbxNewPassword"
+                        ValidationExpression="^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{10,}$" Display="Dynamic"
+                        ErrorMessage="New Password must have 10 alphanumeric characters."
                         Text=" " />
                 </td>
             </tr>
@@ -66,7 +71,7 @@
                 <td>
                     <asp:TextBox ID="txtConfirmPassword" runat="server" autocomplete="off" Height="28px" AutoCompleteType="Disabled" CssClass="textBoxLeft"
                         TextMode="Password"></asp:TextBox>
-                    <span class="error">Password must contain 10 characters.  </span>
+                    <span class="error">Password must contain 10 alphanumeric characters.  </span>
                     <%--<asp:CustomValidator ID="CustomValidator1" runat="server" Display="Dynamic" ControlToValidate="txtConfirmPassword"
                     ErrorMessage="Minimum 8 characters required!" ClientValidationFunction="MinLength"
                     Text=""></asp:CustomValidator>--%>
@@ -75,8 +80,8 @@
                     ErrorMessage="New Password must have alpha-numeric characters and minimum 8 letters!"
                     Text=" " />--%>
                     <asp:RequiredFieldValidator ID="rfvLName2" runat="server" ControlToValidate="txtConfirmPassword" EnableClientScript="true"
-                        ErrorMessage="Confirmation Password is required!" SetFocusOnError="true"></asp:RequiredFieldValidator>
-                    <asp:CompareValidator ID="compareValidator" runat="server" Display="Dynamic" EnableClientScript="true" ErrorMessage="New Password and Confirm Password must be same!"
+                        ErrorMessage="Confirmation Password is required." SetFocusOnError="true"></asp:RequiredFieldValidator>
+                    <asp:CompareValidator ID="compareValidator" runat="server" Display="Dynamic" EnableClientScript="true" ErrorMessage="New Password and Confirm Password must be same."
                         ControlToValidate="txtConfirmPassword" ControlToCompare="txtbxNewPassword" Operator="Equal"
                         Text="" />
                 </td>

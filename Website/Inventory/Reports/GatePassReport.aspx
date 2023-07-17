@@ -70,8 +70,10 @@
                     </td>
                     <td class="tdLeft">
                         <asp:DropDownList ID="ddlRequiredType" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlRequiredType_SelectedIndexChanged">
-                            <asp:ListItem Text="Supplier" Value="S" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
                             <asp:ListItem Text="Property" Value="B"></asp:ListItem>
+                            <asp:ListItem Text="Other" Value="O"></asp:ListItem>
                         </asp:DropDownList>
                     </td>
 
@@ -144,12 +146,56 @@
                 </tr>
 
                 <tr>
+                    <td class="tdRight">Pending Action
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlPendingAction" runat="server">
+                        </asp:DropDownList>
+                    </td>
+
+                    <td class="tdRight">Final Approval
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlLastApproved" runat="server">
+                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Approved" Value="1"></asp:ListItem>
+                            <asp:ListItem Text="Not Approved" Value="0"></asp:ListItem>
+                        </asp:DropDownList>
+                    </td>
+
+                    <td class="tdRight">Expected From Date 
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtExpectedReturnDate" runat="server" MaxLength="10" SkinID="small-textbox"
+                            ReadOnly="false"></asp:TextBox>
+                        <asp:Image ID="imgExpectedReturnDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                        <ajaxToolkit:CalendarExtender ID="ceExpectedReturnDate" CssClass="MyCalendar" runat="server"
+                            TargetControlID="txtExpectedReturnDate" Format="dd/MM/yyyy" PopupButtonID="imgExpectedReturnDate">
+                        </ajaxToolkit:CalendarExtender>
+                    </td>
 
                     <td></td>
                     <td>
                         <asp:CheckBox ID="ChkShowArticles" Text="Show Articles" runat="server" />
                     </td>
 
+                </tr>
+
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td class="tdRight">Expected To Date 
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtExpectedReturnToDate" runat="server" MaxLength="10" SkinID="small-textbox"
+                            ReadOnly="false"></asp:TextBox>
+                        <asp:Image ID="imgExpectedReturnToDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                        <ajaxToolkit:CalendarExtender ID="ceExpectedReturnToDate" CssClass="MyCalendar" runat="server"
+                            TargetControlID="txtExpectedReturnToDate" Format="dd/MM/yyyy" PopupButtonID="imgExpectedReturnToDate">
+                        </ajaxToolkit:CalendarExtender>
+                    </td>
                 </tr>
 
             </table>
@@ -206,29 +252,13 @@
 
                         <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By"></asp:BoundField>
                         <asp:BoundField DataField="Prepared_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-
-                        <asp:BoundField DataField="Approval1_By_ID" HeaderText="Approval 1 By"></asp:BoundField>
-                        <asp:BoundField DataField="Approval1_Date" HeaderText="Approval 1 Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-
-                        <asp:BoundField DataField="Approval2_By_ID" HeaderText="Approval 2 By"></asp:BoundField>
-                        <asp:BoundField DataField="Approval2_Date" HeaderText="Approval 2 Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-
-                        <asp:BoundField DataField="Approval3_By_ID" HeaderText="Approval 3 By"></asp:BoundField>
-                        <asp:BoundField DataField="Approval3_Date" HeaderText="Approval 3 Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-
-                        <asp:BoundField DataField="Approval4_By_ID" HeaderText="Approval 4 By"></asp:BoundField>
-                        <asp:BoundField DataField="Approval4_Date" HeaderText="Approval 4 Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-
-                        <asp:BoundField DataField="Approval5_By_ID" HeaderText="Approval 5 By"></asp:BoundField>
-                        <asp:BoundField DataField="Approval5_Date" HeaderText="Approval 5 Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
-
-                        <asp:BoundField DataField="Approval6_By_ID" HeaderText="Approval 6 By"></asp:BoundField>
-                        <asp:BoundField DataField="Approval6_Date" HeaderText="Approval 6 Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="Reason_Name" HeaderText="Pending Action"></asp:BoundField>
 
                         <asp:BoundField DataField="Sent_To" HeaderText="Sent To"></asp:BoundField>
 
                         <asp:BoundField DataField="Closed" HeaderText="Closed"></asp:BoundField>
                         <asp:BoundField DataField="Status_Name" HeaderText="Status"></asp:BoundField>
+                        <asp:BoundField DataField="Last_Approved" HeaderText="Final Approved"></asp:BoundField>
                     </Columns>
                     <EmptyDataRowStyle CssClass="emptyrow" />
                     <HeaderStyle CssClass="headerstyle2" />

@@ -59,7 +59,7 @@ AS
 				SET 
 				Is_Closed = 0
 			,	Is_Closed_By = NULL
-			,	Is_Closed_Date = NULL
+			,	Is_Closed_Date = NULL			
 				WHERE 1=1
 				AND Transaction_ID IN (SELECT Source_Transaction_ID FROM GetallDatabyPoTransaction)
 

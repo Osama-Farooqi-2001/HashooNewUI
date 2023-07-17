@@ -61,6 +61,9 @@ AS
 				 /* getting 0809 into fiscalyear */
 				 SELECT  @FiscalYear= RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
 				 FROM SETUP_FINANCIAL_YEAR_MASTER
+				 WHERE 1=1
+				 AND CONVERT(DATE,@Receipt_Date) BETWEEN CONVERT(DATE,Start_Date) AND CONVERT(DATE,End_Date)
+				 AND IsActive = 1
 
 				 SELECT @Prefix = Prefix FROM [ERPMembership].[dbo].[MEMBERSHIP_COMPANIES]
 				 WHERE 1=1

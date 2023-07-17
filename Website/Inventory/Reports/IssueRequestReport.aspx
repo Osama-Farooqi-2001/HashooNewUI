@@ -256,7 +256,7 @@
             <div class="clear">
             </div>
             <div class="gridscroll">
-                <asp:GridView ID="gvIssueRequestReport" SkinID="WithOutPaging" runat="server" Width="100%" EmptyDataText="No Data Found!"
+                <asp:GridView ID="gvIssueRequestReport" SkinID="WithOutPaging" runat="server" Width="150%" EmptyDataText="No Data Found!"
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
 
@@ -272,6 +272,14 @@
                             </FooterTemplate>
                         </asp:TemplateField>
 
+                        <asp:TemplateField HeaderText="Version">
+                            <ItemTemplate>
+                                <a href='<%# "../../Inventory/Reports/IssueRequestVersioning.aspx?IRTID=" + DataBinder.Eval(Container.DataItem, "Transaction_ID")%>'
+                                    onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%>);"
+                                    target="_blank">View Version</a>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+
                         <asp:BoundField DataField="Issue_Note_ID" HeaderText="Issue Note ID"></asp:BoundField>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="Required_For" HeaderText="Required For"></asp:BoundField>
@@ -282,7 +290,7 @@
                         <asp:BoundField DataField="Category" HeaderText="Item Group"></asp:BoundField>
                         <asp:BoundField DataField="Item_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Item" HeaderText="Item / Article Name"></asp:BoundField>
-                        <%--<asp:BoundField DataField="Req_Qty" HeaderText="Quantity"></asp:BoundField>--%>
+
 
                         <asp:TemplateField HeaderText="Quantity" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" FooterStyle-HorizontalAlign="Right">
                             <ItemTemplate>
@@ -294,6 +302,9 @@
                         </asp:TemplateField>
 
                         <asp:BoundField DataField="UoM" HeaderText="UoM"></asp:BoundField>
+                        <asp:BoundField DataField="Last Modified By" HeaderText="Last Modified By"></asp:BoundField>
+                        <asp:BoundField DataField="Last Modified Date" HeaderText="Last Modified Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
+                        <asp:BoundField DataField="Reason/Justification" HeaderText="Reason/Justification"></asp:BoundField>
                         <%--<asp:BoundField DataField="Unit_Price" HeaderText="Unit Price"></asp:BoundField>--%>
 
                         <asp:TemplateField HeaderText="Unit Price" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" FooterStyle-HorizontalAlign="Right">
