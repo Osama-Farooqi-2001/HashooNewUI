@@ -51,6 +51,7 @@ BEGIN
 			AND ISNull(is_closed,0) <> 1
 			AND sbm.Branch_ID = @Property_ID
 			AND (POID.Item_ID = @Item_ID OR @Item_ID = NULL OR @Item_ID = '')
+			ORDER BY POM.Transaction_ID
   END
 
  ELSE
@@ -77,6 +78,7 @@ BEGIN
 			AND ISNull(is_closed,0) <> 1
 			AND sbm.Branch_ID = @Property_ID
 			AND (POID.Item_ID = @Item_ID OR @Item_ID = NULL OR @Item_ID = '')
+			
 
 			UNION ALL
 
@@ -102,6 +104,7 @@ BEGIN
 			AND ISNull(is_closed,0) <> 1
 			AND sbm.Branch_ID = @Head_office_ID
 			AND (POID.Item_ID = @Item_ID OR @Item_ID = NULL OR @Item_ID = '')
+			ORDER BY POM.Transaction_ID
 
 		 END
 

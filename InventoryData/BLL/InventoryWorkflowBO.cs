@@ -28,6 +28,8 @@ namespace InventoryData.BLL
         private bool _Is_Active;
         private bool _Is_HOD;
         private bool _Is_LastApproved;
+        private bool _Is_Returnable;
+        private string _Issue_Type;
 
 
         public int GatePassWorkflow_Id
@@ -90,14 +92,26 @@ namespace InventoryData.BLL
             set { _Is_LastApproved = value; }
         }
 
+        public bool Is_Returnable
+        {
+            get { return _Is_Returnable; }
+            set { _Is_Returnable = value; }
+        }
+
+        public string Issue_Type
+        {
+            get { return _Issue_Type; }
+            set { _Issue_Type = value; }
+        }
+
         public Result GetPropertyData(string UserId)
         {
             return GPDO.GetPropertyData(UserId);
         }
 
-        public Result GetGatePassWorkflowData(int Property_ID)
+        public Result GetGatePassWorkflowData(int Property_ID, bool? Is_Returnable=null , string Issue_Type ="-1")
         {
-            return GPDO.GetGatePassWorkflowData(Property_ID);
+            return GPDO.GetGatePassWorkflowData(Property_ID,Is_Returnable, Issue_Type);
         }
 
         public Result fillddlFunctionalCode(int Property_ID)
@@ -107,12 +121,12 @@ namespace InventoryData.BLL
 
         public Result UpdateGatePassWorkflowMasterRecord()
         {
-            return GPDO.UpdateGatePassWorkflowMasterRecord(GatePassWorkflow_Id, Modified_By, Form_ID, Property_Id, Functional_Code, Approval_Sequence, Is_HOD, Is_LastApproved, Is_Active);
+            return GPDO.UpdateGatePassWorkflowMasterRecord(GatePassWorkflow_Id, Modified_By, Form_ID, Property_Id, Functional_Code, Approval_Sequence, Is_HOD, Is_LastApproved, Is_Active,Is_Returnable,Issue_Type);
         }
 
         public Result InsertGatePassWorkflowRecord()
         {
-            return GPDO.InsertGatePassWorkflowRecord(Created_By, Form_ID, Property_Id, Functional_Code, Approval_Sequence, Is_HOD, Is_LastApproved, Is_Active);
+            return GPDO.InsertGatePassWorkflowRecord(Created_By, Form_ID, Property_Id, Functional_Code, Approval_Sequence, Is_HOD, Is_LastApproved, Is_Active, Is_Returnable, Issue_Type);
         }
 
         #endregion

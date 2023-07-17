@@ -1902,15 +1902,34 @@ Public Class Receipt_Detail
         End Try
     End Function
 
-    Public Function getFinancialDate() As DataSet
-        Dim _ds As DataSet
+    'Public Function getFinancialDate() As DataSet
+    '    Dim _ds As DataSet
+    '    Try
+
+    '        _ds = objDataBase.FillDataSet("SP_FINANCIAL_YEAR_MASTER_GET")
+    '        Return _ds
+
+    '    Catch ex As Exception
+    '        ex.ToString()
+    '    End Try
+    'End Function
+
+    Public Function getFinancialDate(ByVal IssueDate As Date) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Dim param As New ArrayList
+        Dim paramValues As New ArrayList
         Try
-
-            _ds = objDataBase.FillDataSet("SP_FINANCIAL_YEAR_MASTER_GET")
-            Return _ds
-
+            param.Add("IssueDate")
+            paramValues.Add(IssueDate)
+            rst = objDataBase.FillResultDataSet("SP_FINANCIAL_YEAR_MASTER_GET", param, paramValues)
+            Return rst
         Catch ex As Exception
-            ex.ToString()
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
         End Try
     End Function
 
@@ -3053,6 +3072,54 @@ Public Class Receipt_Detail
         Finally
             objCommand = Nothing
         End Try
+
+    End Function
+
+#End Region
+
+#Region "Issue Request Versioning Report"
+
+    Public Function GetChildIRReport(ByVal IRTransactionID As String) As Result
+
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@IRTransactionID", SqlDbType.NVarChar).Value = IRTransactionID
+            rst = objDataBase.FillDataSet("SP_ISSUE_REQUEST_VERSIONING_DATA_REPORT", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
+
+
+    Public Function GetChildIRReportExcel(ByVal IRTransactionID As String) As Result
+
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@IRTransactionID", SqlDbType.NVarChar).Value = IRTransactionID
+            rst = objDataBase.FillDataSet("SP_ISSUE_REQUEST_VERSIONING_DATA_REPORT", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
 
     End Function
 

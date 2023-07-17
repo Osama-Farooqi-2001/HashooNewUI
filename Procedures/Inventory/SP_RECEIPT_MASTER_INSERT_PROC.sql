@@ -179,7 +179,10 @@ AS
 		   BEGIN Transaction
 				   /* getting 0809 into fiscalyear */
 				  SELECT  @FiscalYear= RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
-				   FROM SETUP_FINANCIAL_YEAR_MASTER
+				  FROM SETUP_FINANCIAL_YEAR_MASTER
+				  WHERE 1=1
+				  AND CONVERT(DATE,@Receipt_Date) BETWEEN CONVERT(DATE,Start_Date) AND CONVERT(DATE,End_Date)
+				  AND IsActive = 1
 
 				   IF EXISTS (select 1
 							from SETUP_MONTHLY_CLOSING_MASTER 
@@ -192,9 +195,6 @@ AS
 							END
 				   
 							 
-					               
-             
-
 				 SELECT @Prefix = Prefix FROM [ERPMembership].[dbo].[MEMBERSHIP_COMPANIES]
 				 WHERE 1=1
 				 AND CompanyID = (SELECT Company_ID FROM SETUP_BRANCH_MASTER
@@ -202,8 +202,8 @@ AS
 								 AND Branch_ID = @Branch_ID)
 				 
 				 
-				 SELECT @TransactionID = ('PSL'+'RN'+@FiscalYear + SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
-				   From RECEIPT_MASTER where SUBSTRING(Transaction_ID, 6 ,4) =@FiscalYear
+				 SELECT @TransactionID = (@Prefix+'RN'+@FiscalYear + SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
+				 From RECEIPT_MASTER where SUBSTRING(Transaction_ID, 6 ,4) =@FiscalYear
 
 				BEGIN 
 					INSERT INTO [RECEIPT_MASTER]

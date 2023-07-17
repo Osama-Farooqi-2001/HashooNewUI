@@ -12,6 +12,10 @@
         #ctl00_BodyContentPlaceHolder_ctl01 {
             width: 100%;
         }
+        .AHDashboardRow .AHColumnOne {
+        overflow: scroll;
+        padding-bottom: 25px;
+    }
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
@@ -28,7 +32,7 @@
                     ID="txtSearchGlobally"
                     runat="server"
                     SkinID="ah-textbox-dashboard"
-                    placeholder="Search by Item Name / PR ID / PO ID"
+                    placeholder="Search by Item Name / PR ID / PO ID / GP ID"
                     MaxLength="50"></asp:TextBox>
                 <asp:AutoCompleteExtender ID="aceSearchByItem" runat="server" ServiceMethod="GetTransactionByItemName"
                     TargetControlID="txtSearchGlobally" CompletionListElementID="Div1" CompletionInterval="0"
@@ -152,6 +156,14 @@
                             Text="Pending Payment Advice">
                         </asp:HyperLink>
                         <%--Changes by Owais--%>
+                    </dd>
+                     <dd style="background: #35465C">
+                        <asp:HyperLink
+                            ID="hyplnkGatePass"
+                            runat="server"
+                            NavigateUrl="~/Inventory/Transactions/GatePass.aspx"
+                            Text="Create Gate Pass">
+                        </asp:HyperLink>
                     </dd>
                 </dl>
             </div>

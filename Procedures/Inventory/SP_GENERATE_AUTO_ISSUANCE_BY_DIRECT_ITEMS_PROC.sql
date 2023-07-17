@@ -44,14 +44,18 @@ AS
 			,       @IssuanceTransactionID Nvarchar(255)
 			,		@Project bit
 			,		@Employee_ID	INT = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID)
+			,		@Receipt_Date DATE = (SELECT CONVERT(DATE,Receipt_Date) FROM RECEIPT_MASTER WHERE Transaction_ID = @Receipt_Transaction_ID)
 		 
 		BEGIN TRY
 		 BEGIN
 		   BEGIN Transaction
 				   /* getting 0809 into fiscalyear */
-				  SELECT  @FiscalYear= RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
-				   FROM SETUP_FINANCIAL_YEAR_MASTER 
-					  
+					SELECT  @FiscalYear= RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
+					FROM SETUP_FINANCIAL_YEAR_MASTER 				  
+					WHERE 1=1
+					AND CONVERT(DATE,@Receipt_Date) BETWEEN CONVERT(DATE,Start_Date) AND CONVERT(DATE,End_Date)
+					AND IsActive = 1
+				  
 				 BEGIN
 					SELECT @TransactionID = ('PSL'+'IN'+@FiscalYear + SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,10,13)) END)),3,10))
 					FROM ISSUE_MASTER 
@@ -165,7 +169,7 @@ AS
 											   , NULL
 											   , 1
 											   , 'O'
-										       ,convert(decimal(18,2), dbo.GET_AVG_UNIT_PRICE(inv.Item_ID,Getdate(),rm.Warehouse_ID,Getdate()))
+										       , convert(decimal(18,2), dbo.GET_AVG_UNIT_PRICE(inv.Item_ID,Getdate(),rm.Warehouse_ID,Getdate()))
 										       , inv.Description 
 											   
 										FROM RECEIPT_DETAIL md 

@@ -199,7 +199,7 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
                 PreparedBy = "-1";
             }
 
-            rst = GPBO.GetGatePassListData(Convert.ToInt32(ViewState["startRowIndex"]), pageSize, GatePassListFormID, TransactionID, Status, FromDate, ToDate, User.Identity.Name, ddlReturnType.SelectedValue, ddlOriginType.SelectedValue, txtOriginID.Text, ItemID, txtPreparedByID.Text);
+            rst = GPBO.GetGatePassListData(Convert.ToInt32(ViewState["startRowIndex"]), pageSize, GatePassListFormID, txtTransactionID.Text, Status, FromDate, ToDate, User.Identity.Name, ddlReturnType.SelectedValue, ddlOriginType.SelectedValue, txtOriginID.Text, ItemID, txtPreparedByID.Text);
             _myDs = rst.ResultSet;
             ViewState["TotalRows"] = _myDs.Tables[1].Rows[0][0];
             _myDs.Tables[1].Rows.Clear();

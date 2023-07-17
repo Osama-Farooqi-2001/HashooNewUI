@@ -198,6 +198,8 @@
                         <asp:BoundField DataField="User_ID" HeaderText="User ID"></asp:BoundField>
                         <asp:BoundField DataField="Supplier_Code" HeaderText="Supplier Code"></asp:BoundField>
 
+                        <asp:BoundField DataField="Supplier Group" HeaderText="Supplier Group"></asp:BoundField>
+
                         <asp:BoundField DataField="Distributor Name" HeaderText="Distributor Name"></asp:BoundField>
                         <asp:BoundField DataField="Distributor City" HeaderText="Distributor City"></asp:BoundField>
                         <asp:BoundField DataField="Contact_Person" HeaderText="Contact Person"></asp:BoundField>

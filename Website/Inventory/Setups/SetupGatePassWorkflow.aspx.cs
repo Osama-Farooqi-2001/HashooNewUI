@@ -66,7 +66,12 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
         else
         {
             lblerror.Text = "";
-            Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue));
+            bool? isReturnable=null;
+            if (ddlSearchReturnType.SelectedValue != "-1")
+            {
+                isReturnable=Convert.ToBoolean(Convert.ToInt32(ddlSearchReturnType.SelectedValue));
+            }
+            Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), isReturnable, ddlSearchIssueType.SelectedValue.ToString());
             this.gv_GatePassWorkflow.Visible = true;
             this.gv_GatePassWorkflow.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_GatePassWorkflow.DataBind();
@@ -82,6 +87,8 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
         this.ddlFunctionalCode.SelectedValue = "-1";
         this.chkbx_IsActive.Checked = true;
         this.chkbx_IsHod.Checked = false;
+        this.ddlReturnType.SelectedValue = "-1";
+        this.ddlIssueType.SelectedValue = "-1";
     }
 
     private bool Validate()
@@ -171,10 +178,17 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
                     GPWS.Is_Active = this.chkbx_IsActive.Checked;
                     GPWS.Is_HOD = this.chkbx_IsHod.Checked;
                     GPWS.Is_LastApproved = this.chkbx_IsLastApproved.Checked;
+                    GPWS.Is_Returnable = Convert.ToBoolean(Convert.ToInt32(ddlReturnType.SelectedValue));
+                    GPWS.Issue_Type = ddlIssueType.SelectedValue.ToString();
                     rst = GPWS.InsertGatePassWorkflowRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue));
+                        bool? isReturnable = null;
+                        if (ddlSearchReturnType.SelectedValue != "-1")
+                        {
+                            isReturnable = Convert.ToBoolean(Convert.ToInt32(ddlSearchReturnType.SelectedValue));
+                        }
+                        Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), isReturnable, ddlSearchIssueType.SelectedValue.ToString());
                         this.gv_GatePassWorkflow.Visible = true;
                         this.gv_GatePassWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_GatePassWorkflow.DataBind();
@@ -195,10 +209,17 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
                     GPWS.Is_Active = this.chkbx_IsActive.Checked;
                     GPWS.Is_HOD = this.chkbx_IsHod.Checked;
                     GPWS.Is_LastApproved = this.chkbx_IsLastApproved.Checked;
+                    GPWS.Is_Returnable = Convert.ToBoolean(Convert.ToInt32(ddlReturnType.SelectedValue));
+                    GPWS.Issue_Type = ddlIssueType.SelectedValue.ToString();
                     rst = GPWS.UpdateGatePassWorkflowMasterRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue));
+                        bool? isReturnable = null;
+                        if (ddlSearchReturnType.SelectedValue != "-1")
+                        {
+                            isReturnable = Convert.ToBoolean(Convert.ToInt32(ddlSearchReturnType.SelectedValue));
+                        }
+                        Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), isReturnable, ddlSearchIssueType.SelectedValue.ToString());
                         this.gv_GatePassWorkflow.Visible = true;
                         this.gv_GatePassWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_GatePassWorkflow.DataBind();
@@ -261,6 +282,8 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
         this.chkbx_IsHod.Checked = row.Cells[7].Text.Trim() == "Yes" ? true : false;
         this.chkbx_IsLastApproved.Checked = row.Cells[8].Text.Trim() == "Yes" ? true : false;
         this.chkbx_IsActive.Checked = row.Cells[13].Text.Trim() == "Yes" ? true : false;
+        this.ddlReturnType.SelectedValue = (row.Cells[14].Text.Trim() == "Yes") ? "1" : "0";
+        this.ddlIssueType.SelectedValue= ddlIssueType.Items.FindByText(row.Cells[15].Text.Trim()).Value;
         this.btnSave.Text = "Update";
     }
 

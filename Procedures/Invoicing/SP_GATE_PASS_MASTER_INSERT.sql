@@ -33,8 +33,10 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 		@Created_ID						BIGINT,
 		@ActualReturnDate               DATETIME = NULL,
 		@ExpectedReturndate             DATETIME = NULL,
-		@Gatepass_Source_Detail			GATEPASS_SOURCE_DETAIL	READONLY,
-		@Gatepass_Item_Detail			GATE_PASS_DETAIL		READONLY
+		@Gatepass_Instructions			nvarchar(1000),
+		@Gatepass_Source_Detail			GATEPASS_SOURCE_DETAIL		READONLY,
+		@Gatepass_Item_Detail			GATE_PASS_DETAIL			READONLY,
+		@AttachmentDetail				GATEPASS_ATTACHMENT_DETAIL	READONLY
 	)
 
 	AS
@@ -45,6 +47,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 			,       @TransactionID as varchar(20)
 			,       @FiscalYear as varchar(10)
 			,		@Prefix as varchar(5) 
+			,		@Attachment NVARCHAR(MAX)
 
 		BEGIN TRY
 		 BEGIN
@@ -53,6 +56,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 				SELECT  @FiscalYear=RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2) 
 				FROM SETUP_FINANCIAL_YEAR_MASTER
 
+				SELECT @Attachment = Attachment
+				FROM @AttachmentDetail 
 				 
 				 SELECT @Prefix = Prefix FROM [ERPMembership].[dbo].[MEMBERSHIP_COMPANIES]
 				 WHERE 1=1
@@ -62,7 +67,15 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 				
 				SELECT @TransactionID = (@Prefix+'GP'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,12)) END)),3,10)) 
 				FROM Gatepass_Master WHERE SUBSTRING(Transaction_ID, 6 ,4) =@FiscalYear
-
+				
+				if(@ExpectedReturndate='1800-01-01')
+				begin
+					set @ExpectedReturndate =null
+				end
+					if(@ActualReturnDate='1800-01-01')
+				begin
+					set @ActualReturnDate =null
+				end
 			 BEGIN
 				INSERT INTO [Gatepass_Master]
 					 (
@@ -79,7 +92,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 						[Created_By_ID],
 						[Created_Date],
 						Actual_Return_Date,
-						Expected_Return_Date
+						Expected_Return_Date,
+						Gatepass_Instructions
 					)
 				  VALUES
 						 (
@@ -96,7 +110,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 							@Created_ID,
 							GETDATE(),
 							@ActualReturnDate,
-							@ExpectedReturndate
+							@ExpectedReturndate,
+							@Gatepass_Instructions
 						 )
 			      END
 
@@ -113,6 +128,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 				    @IdentityID
 				   ,Issue_Name
 				   FROM @Gatepass_Source_Detail
+				   where Issue_ID is not null
 			  END
 				  
               BEGIN
@@ -122,7 +138,10 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 							[Item_ID],
 							[Description],
 							[Serial_No],
-							[Quantity]
+							[Quantity],
+							[IssueQuantity],
+							[IS_IN],
+							[IN_ID]
 					)
 
 			  SELECT @IdentityID
@@ -130,9 +149,35 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 			  ,      Description
 			  ,      Serial_No
 			  ,      Quantity
+			  ,		 IssueQuantity
+			  ,		 IS_IN
+			  ,		 IN_ID
 			  FROM @Gatepass_Item_Detail
 					
 			  END
+
+			  BEGIN
+				   IF @Attachment IS NOT NULL
+				   BEGIN
+						INSERT INTO  GATEPASS_ATTACHMENT_DETAIL
+						(
+						
+								GatePassId
+						,		AttachmentTypeId
+						,		Attachment
+						,		AttachmentRefNo						
+
+						)
+
+						SELECT  
+								@IdentityID
+						,		[AttachmentTypeId]
+						,		@TransactionID + '-' + [Attachment]
+						,		[AttachmentRefNo]						
+
+						FROM @AttachmentDetail
+					END
+			   END
 
 			COMMIT TRANSACTION
 

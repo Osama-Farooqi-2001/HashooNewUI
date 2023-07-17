@@ -135,6 +135,7 @@ BEGIN
 											 ,      CASE WHEN (IM.Is_IDs_Posted)=1
 													THEN 'Posted'
 													ELSE 'Un-Posted' END AS IDsPost
+											 ,		IM.IDs_Posted_Date AS [IDs Posted Date]
 											 ,		CASE WHEN IM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS Is_Active
 											 ,		CASE WHEN (IM.Checked_Date IS NOT NULL OR IM.Checked_Date <> '') THEN 1 ELSE 0 END AS CheckedByStatus
 													FROM	ISSUE_MASTER IM
@@ -229,6 +230,7 @@ BEGIN
 													,		IM.Checked_Date
 													,		IM.posted_in_gl
 													,		IM.Is_IDs_Posted
+													,		IM.IDs_Posted_Date
 													,		IM.Is_Active													
 													
 													)
@@ -323,6 +325,7 @@ BEGIN
 											 ,      CASE WHEN (IM.Is_IDs_Posted) = 1
 													THEN 'Posted'
 													ELSE 'Un-Posted' END AS IDsPost
+											 ,		IM.IDs_Posted_Date AS [IDs Posted Date]
 											 ,		CASE WHEN IM.Is_Active = 1 THEN 'Active' ELSE 'Cancelled' END AS Is_Active
 											 ,		CASE WHEN (IM.Checked_Date IS NOT NULL OR IM.Checked_Date <> '') THEN 1 ELSE 0 END AS CheckedByStatus
 													FROM	ISSUE_MASTER IM

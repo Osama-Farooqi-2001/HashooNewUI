@@ -30,6 +30,7 @@ using CrystalDecisions.Shared;
 using Modules.Common;
 using CrystalDecisions.Reporting;
 using CrystalDecisions.CrystalReports;
+using Procurement.ProcurementBOL;
 
 public partial class CreateMasterCatalogue : System.Web.UI.Page
 {
@@ -417,6 +418,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             }
 
         }
+
         else if ((txthdnApprovalSequence.Text == "Approval4"))
         {
             if ((btnApproved.Text == txtApprovals.Text))
@@ -433,9 +435,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             {
                 ReturnedValue = Approval4_ddlIsApproved4_SelectedValue_2();
                 return ReturnedValue;
-            }
+            } 
         }
-
+        
         return true;
     }
     public void LoadBranches()
@@ -822,6 +824,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         lblApprovedBy3.Text = ("Approval 3 By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
+
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approved4_By"] != ""))
                 {
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approved4_By"].ToString()))
@@ -842,6 +845,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     }
                 }
 
+                
                 ViewState["RecFound"] = "1";
                 txtBPOID.ReadOnly = true;
                 Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")] = rst.ResultSet.Tables[1];
@@ -1081,6 +1085,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     CBO.Is_Approved4 = ((ddlIsddlApproval4.SelectedValue == "1") ? true : false);
                 }
             }
+
         }
     }
     protected void LoadSignatories()
@@ -1142,6 +1147,13 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     lblApprovedBy3.Visible = true;
                     ddlApprovedBy3.Visible = true;
                     txtApprovedDate3.Visible = true;
+                }
+
+                if ((ddlApprovedBy4.Items.Count != 0))
+                {
+                    lblApprovedBy4.Visible = true;
+                    ddlApprovedBy4.Visible = true;
+                    txtApproved4Date.Visible = true;
                 }
             }
             else
@@ -1665,9 +1677,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     private void GenerateEmailPDF(string Transaction_ID)
     {
         Result rst;
-        string Logo2 = "";
-        object FooterText = "";
-        object Logo1 = "";
+        string Logo1 = string.Empty;
+   
         try
         {
             string reportPath;
@@ -1676,6 +1687,28 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             rptDocument = new ReportDocument();
             rptDocument.Load(reportPath);
             BPO_BAL POBO = new BPO_BAL();
+
+            //Logo Working
+            Procurement_Lib.BAL.BPO_BAL objCompany = new Procurement_Lib.BAL.BPO_BAL();
+            rst = objCompany.Company_Footer(UserProfileInfo.GetProfile.CompanyName);
+            System.Data.DataTable dtFooter;
+            if ((bool)rst.IsSuccessful)
+            {
+                dtFooter = rst.ResultSet.Tables[0];
+                if ((dtFooter.Rows.Count > 0))
+                {
+                    Logo1 = Convert.ToString(dtFooter.Rows[0].IsNull("Logo1")) == "" || Convert.ToString(dtFooter.Rows[0].IsNull("Logo1")) == "False" ? dtFooter.Rows[0]["Logo1"].ToString() : Convert.ToString(dtFooter.Rows[0].IsNull("Logo1"));
+                    this.lblError.Text = "";
+                }
+                else
+                {
+                    this.lblError.Visible = true;
+                    this.lblError.Text = "Company Name in profile is mismatched.";
+                    return;
+                }
+            }
+
+
             rst = POBO.GetMCEmailPdfReport(Transaction_ID);
             if ((bool)rst.IsSuccessful)
             {
@@ -1695,6 +1728,26 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 rst.ResultSet.Tables[1].TableName = "SP_BPO_PRINTABLE_ITEM_DETAIL_GET_REPORT";
                 rst.ResultSet.Tables[2].TableName = "SP_BPO_PRINTABLE_SPECIAL_TERMS_GET_REPORT";
                 rst.ResultSet.Tables[3].TableName = "SP_BPO_PRINTABLE_GENERAL_TERMS_GET_REPORT";
+
+                Procurement.ProcurementBOL.MasterCatalogueDataSet.BuyeLogoDataTable dt = new Procurement.ProcurementBOL.MasterCatalogueDataSet.BuyeLogoDataTable();
+                MasterCatalogueDataSet.BuyeLogoRow row;
+                row = dt.NewBuyeLogoRow();
+
+                byte[] logoimage = null;
+                if (LogoExists(Logo1.ToString(), ref logoimage))
+                {
+                    row["LOGO1"] = logoimage;
+                }
+                else
+                {
+                    row.SetLogo1Null();
+                }
+
+                dt.Rows.Add(row);
+                dt.AcceptChanges();
+                rst.ResultSet.Tables.Add(dt);
+                rst.ResultSet.Tables[4].TableName = "BuyeLogo";
+                rst.ResultSet.AcceptChanges();
 
                 rptDocument.SetDataSource(rst.ResultSet);
                 ExportOptions CrExportOptions;
@@ -1739,6 +1792,29 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             this.rptDocument.Close();
             this.rptDocument.Dispose();
         }
+    }
+
+    bool LogoExists(string Logofile, ref byte[] LogoImage)
+    {
+        if ((Logofile == String.Empty))
+        {
+            return false;
+        }
+        else if (File.Exists(Server.MapPath(string.Concat("~/", Logofile))))
+        {
+            FileStream fs = new FileStream(Server.MapPath(string.Concat("~/", Logofile)), FileMode.Open, FileAccess.Read);
+            BinaryReader br = new BinaryReader(fs);
+            LogoImage = br.ReadBytes((int)br.BaseStream.Length);
+            br = null;
+            fs.Close();
+            fs = null;
+        }
+        else
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private void showHideBPOItemFooter()
@@ -1802,12 +1878,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
     protected void Page_Load(object sender, EventArgs e)
     {
-
         CBO = new BPO_BAL();
         LoginBusinessObject userBO = new LoginBusinessObject();
         Result rst = userBO.GetUserRightsNew(User.Identity.Name);
         ViewState["QueryString"] = Convert.ToString(Request.QueryString["BPOID"]);
-
+        //CalendarExtender1.StartDate = DateTime.Now;
         if (!IsPostBack)
         {
             if (UserRights == null)
@@ -2607,7 +2682,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     CBO.Approved1_By_Date = string.IsNullOrEmpty(txtCheckedDate.Text) ? (DateTime?)null : GetMDYDate(txtCheckedDate.Text);
                     CBO.Approved2_By_Date = string.IsNullOrEmpty(txtApprovedDate.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate.Text);
                     CBO.Approved3_By_Date = string.IsNullOrEmpty(txtApprovedDate3.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate3.Text);
-                    CBO.Approved4_By_Date = string.IsNullOrEmpty(txtApproved4Date.Text) ? (DateTime?)null : GetMDYDate(txtApproved4Date.Text);
+                    CBO.Approved4_By_Date = string.IsNullOrEmpty(txtApproved4Date.Text) ? (DateTime?)null : GetMDYDate(txtApproved4Date.Text);                    
 
                     if (button.Text == "Save as Draft")
                     {
@@ -2765,6 +2840,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                 {
                                     Supplier_Name = rstNextLevelSupplier.ResultSet.Tables[0].Rows[0][1].ToString();
                                     Sent_To = Convert.ToInt32(rstNextLevelSupplier.ResultSet.Tables[0].Rows[0][0]);
+
+                                    Routing = "for Supplier Approval";
+                                    RoutingReason = 28;
+                                    Activity_Type_ID = 23;
                                 }
                                 else
                                 {
@@ -5479,7 +5558,18 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     protected bool Approval4_ddlIsApproved4_SelectedValue_1()
     {
         // ' For Four Approval
-        Routing = "for Supplier Approval";
+        if (_IsLastApproval)
+        {
+            Routing = "for Supplier Approval";
+            RoutingReason = 28;
+            Activity_Type_ID = 23;
+        }
+        else
+        {
+            Routing = "Approval 5";
+            RoutingReason = 5;
+            Activity_Type_ID = 6;
+        }
         EmailSentToName = ddlPreparedBy.SelectedItem.Text;
         if ((EmailLastApproved == true))
         {
@@ -5490,9 +5580,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             PendingActionEmail = "Approval 5";
         }
 
-        RoutingReason = 28;
+        
         EmailRole = "Master Catalogue";
-        Activity_Type_ID = 4;
+        
         ddlIsddlApproval4.SelectedValue = "1";
         if ((Request.QueryString["SentTo"] == User.Identity.Name))
         {
@@ -5588,7 +5678,6 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             return true;
         }
     }
-
 
     #endregion
 

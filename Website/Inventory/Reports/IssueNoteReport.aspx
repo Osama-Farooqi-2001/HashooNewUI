@@ -366,6 +366,7 @@
                         <asp:BoundField DataField="Expenditure_Type_Name" HeaderText="Expenditure Type"></asp:BoundField>
                         <asp:BoundField DataField="posted_in_gl" HeaderText="MFF Post"></asp:BoundField>
                         <asp:BoundField DataField="IDsPost" HeaderText="IDs Post"></asp:BoundField>
+                        <asp:BoundField DataField="IDs Posted Date" HeaderText="IDs Posted Date"  DataFormatString="{0:dd/MM/yyyy hh:mm tt}"></asp:BoundField>
                         <asp:BoundField DataField="Is_Active" HeaderText="Status"></asp:BoundField>
                     </Columns>
                     <EmptyDataRowStyle CssClass="emptyrow" />

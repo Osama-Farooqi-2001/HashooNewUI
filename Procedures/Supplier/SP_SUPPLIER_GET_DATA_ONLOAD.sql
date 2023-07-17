@@ -56,25 +56,25 @@ AS
       ,		[Edit_By]
       ,		[Edit_Date]
       ,		[Supplier_Type]
-      ,		AMR.[City_Id]
-      ,		[CNIC_No]
-      ,		[Tax_Exempt]
-      ,		[Tax_Exempt_Certificate_No]
+      ,		ISNULL(AMR.[City_Id],-1) AS [City_Id]
+      ,		ISNULL([CNIC_No],'') AS [CNIC_No]
+      ,		ISNULL([Tax_Exempt],0) AS Tax_Exempt
+      ,		ISNULL([Tax_Exempt_Certificate_No],'') AS Tax_Exempt_Certificate_No
 	  ,		CASE WHEN CONVERT(DATE, Tax_Exempt_Expiry_Date) = '1900-01-01'
 			THEN ''  else Tax_Exempt_Expiry_Date
 			END AS Tax_Exempt_Expiry_Date
-      ,		AMR.[URL]
-      ,		AMR.[Postal_Code]
+      ,		ISNULL(AMR.[URL],'') AS [URL]
+      ,		ISNULL(AMR.[Postal_Code],'') AS [Postal_Code]
 	  ,		ISNULL(AMR.Secondary_Email,'') AS Secondary_Email
-	  ,		AMR.Business_Nature_ID
-      ,		[Designation]
+	  ,		ISNULL(AMR.Business_Nature_ID,-1) AS Business_Nature_ID
+      ,		ISNULL([Designation],'') AS [Designation]
       ,		AMR.[IsActive]
-      ,		[User_ID]
-      ,		[Vendor_Category_ID]
-      ,		[Vendor_Type_ID]
-      ,		[Registration_Status_ID]
+      ,		ISNULL([User_ID],'') AS [User_ID]
+      ,		ISNULL([Vendor_Category_ID],-1) AS [Vendor_Category_ID]
+      ,		ISNULL([Vendor_Type_ID],-1) AS [Vendor_Type_ID]
+      ,		ISNULL([Registration_Status_ID],-1) AS [Registration_Status_ID]
       ,		[Validity_Date]
-      ,		[Credit_Term_ID]
+      ,		ISNULL([Credit_Term_ID],-1) AS Credit_Term_ID
       ,		ISNULL(AMR.[Bank_Id],-1) AS Bank_Id
       ,		ISNULL(AMR.[Branch_Name],'') AS Branch_Name
       ,		ISNULL(AMR.[Branch_Code],'') AS Branch_Code
@@ -84,7 +84,7 @@ AS
       ,		ISNULL([IBAN],'') AS IBAN
 	  ,		AMR.Fax_No
 	  ,		AMR.Jaggaer_Code
-	  ,		AMR.User_ID
+	  ,		ISNULL(AMR.User_ID,'') AS [User_ID]
 	  ,		ISNULL(AMR.Country_Id,-1) AS Country_Id
 	  ,		ISNULL(AMR.Country_Code,'') AS Country_Code
 	  ,		ISNULL(AMR.Bank_City_Id, -1) AS Bank_City_Id	  

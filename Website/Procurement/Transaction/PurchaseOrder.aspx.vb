@@ -351,6 +351,25 @@ Partial Class PurchaseOrder
             rptDocument.Load(reportPath)
 
             Dim POBO As PurchaseOrderBusinessObject = New PurchaseOrderBusinessObject()
+
+            Dim objCompany As New Procurement.ProcurementBOL.PurchaseOrderReportBusinessObject
+            rst = objCompany.Company_Footer(UserProfileInfo.GetProfile.CompanyName)
+
+            Dim dtFooter As System.Data.DataTable
+            If rst.IsSuccessful Then
+                dtFooter = rst.ResultSet.Tables(0)
+                If dtFooter.Rows.Count > 0 Then
+                    'FooterText = dtFooter.Rows(0)("FooterText")
+                    Logo1 = IIf(dtFooter.Rows(0).IsNull("Logo1"), "", dtFooter.Rows(0)("Logo1"))
+                    'Logo2 = IIf(dtFooter.Rows(0).IsNull("Logo2"), "", dtFooter.Rows(0)("Logo2"))
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Visible = True
+                    Me.lblerror.Text = "Company Name in profile is mismatched!"
+                    Exit Sub
+                End If
+            End If
+
             rst = POBO.GetPOEmailPdfReport(Transaction_ID)
 
             If rst.IsSuccessful Then
@@ -370,6 +389,23 @@ Partial Class PurchaseOrder
                 rst.ResultSet.Tables(4).TableName = "SP_PURCHASE_ORDER_PAYMENT_TERMS_DETAIL_GET_REPORT"
                 rst.ResultSet.Tables(5).TableName = "SP_PURCHASE_ORDER_PAYMENT_TERMS_GET_REPORT"
                 rst.ResultSet.Tables(6).TableName = "SP_PURCHASE_ORDER_SPECIAL_PAYMENT_TERMS_GET_REPORT"
+
+                Dim dt As New Procurement.ProcurementBOL.dsPOReport.BuyeLogoDataTable
+                Dim row As dsPOReport.BuyeLogoRow = dt.NewRow
+
+                Dim logoimage As Byte() = Nothing
+                If LogoExists(Logo1, logoimage) Then
+                    row("LOGO1") = logoimage
+                Else
+                    row.SetLogo1Null()
+                End If
+
+                dt.Rows.Add(row)
+                dt.AcceptChanges()
+                rst.ResultSet.Tables.Add(dt)
+                rst.ResultSet.Tables(7).TableName = "BuyeLogo"
+                rst.ResultSet.AcceptChanges()
+
                 rptDocument.SetDataSource(rst.ResultSet)
 
                 Dim CrExportOptions As ExportOptions
@@ -427,6 +463,25 @@ Partial Class PurchaseOrder
             Me.rptDocument.Dispose()
         End Try
     End Sub
+    Function LogoExists(ByVal Logofile As String, ByRef LogoImage As Byte()) As Boolean
+        If Logofile = String.Empty Then
+            Return False
+        Else
+            If My.Computer.FileSystem.FileExists(Server.MapPath(String.Concat("~/", Logofile))) Then
+                Dim fs As New FileStream(Server.MapPath(String.Concat("~/", Logofile)), FileMode.Open, FileAccess.Read)
+                Dim br As New BinaryReader(fs)
+                LogoImage = br.ReadBytes(br.BaseStream.Length)
+
+                br = Nothing
+                fs.Close()
+                fs = Nothing
+            Else
+                Return False
+            End If
+        End If
+        Return True
+    End Function
+
     Public Sub fillGVClosureAttachmentDetail(ByVal dtPOClosureAttachment As DataTable)
 
         Dim rst As Result = POBO.GetAttachmentDetailData(ViewState("POID"))
@@ -1258,7 +1313,7 @@ Partial Class PurchaseOrder
 
             Dim rst2 As Result = POBO.GetExistsUserInApprovalWorkflowSetup(txtBranch_ID.Text, rdbListedItems1.Checked, Budgeted.Checked, ItemTypeID.Text, ddlPRType.SelectedValue, AppUtility.GetEmployeeID, ViewState("POID"), User.Identity.Name)
             If ViewState("PreparedByID") = User.Identity.Name And rst2.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And User.Identity.Name = Request.QueryString("SentTo") And ds.Tables(0).Rows(0)("Status_ID") <> 3 Then
-                
+
                 Dim rst1 As Result = POBO.GetPOSourceTransactionData(hdnSupplierId.Value, AppUtility.GetEmployeeID, chkShowNonCataloguePR.Checked, User.Identity.Name, ViewState("POID"))
                 Me.gvPOSourceDetail.DataSource = rst1.ResultSet.Tables(0)
                 Me.gvPOSourceDetail.DataBind()
@@ -1334,9 +1389,11 @@ Partial Class PurchaseOrder
                 If Session("UserType") = "S" And User.Identity.Name = Request.QueryString("SentTo") Then
                     btnSubmit.Visible = True
                     chkShowNonCataloguePR.Enabled = False
+                    ddlCERType.Enabled = False
                 Else
                     btnSubmit.Visible = False
                     chkShowNonCataloguePR.Enabled = False
+                    ddlCERType.Enabled = False
                 End If
                 Me.chkShowNonCataloguePR.Enabled = False
             Else
@@ -1385,10 +1442,12 @@ Partial Class PurchaseOrder
                     isClosed.Visible = False
                     chkIsClosed.Visible = False
                     chkIsClosed.Enabled = False
+                    ddlCERType.Enabled = False
                 Else
                     btnSubmit.Visible = False
                     btnSaveasDraft.Visible = False
                     chkShowNonCataloguePR.Enabled = False
+                    ddlCERType.Enabled = False
                     'Me.lblSuppAck.Visible = True
                     'Me.lblAcceptanceDate.Visible = True
                     'Me.lblAcceptanceDate.Text = "Date: " + ds.Tables(0).Rows(0)("IsSupplierApprovedDate").ToString
@@ -2213,7 +2272,7 @@ Partial Class PurchaseOrder
 
 
                             'HA for update expType,Potype and cerType
-                            If ddlPRType.SelectedValue = "8" And ddlCERType.SelectedValue <> "" Then
+                            If ddlPRType.SelectedValue = AMRTypeMaster.CER And ddlCERType.SelectedValue <> "" Then
                                 cerType = ddlCERType.SelectedValue
                             End If
 
@@ -4754,56 +4813,20 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval1_ddlIsApproved1_SelectedValue_2() As Boolean '' For First Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Request"
-        EmailPendingAction = "Modification"
-        RoutingReason = 10
-        Activity_Type_ID = 24
-        ddlIsApproved1.SelectedValue = "2"
-
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            RemoveSession()
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
     Protected Function Approval1_ddlIsApproved1_SelectedValue_3() As Boolean '' For First Approval Cancelled
-        Dim rst, rstUnclosed As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproved1.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        rstUnclosed = Me.POBO.UpdateUnClosedPR(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ' ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been cancelled); window.location.href='../../default4.aspx'", True)
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval2_ddlIsApproved2_SelectedValue_1() As Boolean '' For Second Approval
@@ -4818,55 +4841,20 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval2_ddlIsApproved2_SelectedValue_2() As Boolean '' For Second Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailPendingAction = "Modification"
-        EmailRole = "Purchase Request"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval2.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval2_ddlIsApproved2_SelectedValue_3() As Boolean '' For Second Approval Cancelled
-        Dim rst As Result
-
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval2.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval3_ddlIsApproved3_SelectedValue_1() As Boolean '' For Third Approval
@@ -4887,53 +4875,20 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval3_ddlIsApproved3_SelectedValue_2() As Boolean '' For Third Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval3.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
     Protected Function Approval3_ddlIsApproved3_SelectedValue_3() As Boolean '' For Third Approval Cancelled
-        Dim rst As Result
-        ddlIsApproval3.SelectedValue = "0"
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        EmailPendingAction = "PO Cancelled"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval4_ddlIsApproved4_SelectedValue_1() As Boolean '' For Four Approval
@@ -4954,55 +4909,20 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval4_ddlIsApproved4_SelectedValue_2() As Boolean '' For Four Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval4.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval4_ddlIsApproved4_SelectedValue_3() As Boolean '' For Four Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval4.SelectedValue = "0"
-
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval5_ddlIsApproved5_SelectedValue_1() As Boolean '' For Fifth Approval
@@ -5027,54 +4947,20 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval5_ddlIsApproved5_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval5.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval5_ddlIsApproved5_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval5.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval6_ddlIsApproved6_SelectedValue_1() As Boolean '' For Sixth Approval
@@ -5100,54 +4986,20 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval6_ddlIsApproved6_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval6.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval6_ddlIsApproved6_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval6.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval7_ddlIsApproved7_SelectedValue_1() As Boolean '' For Sixth Approval
@@ -5166,54 +5018,20 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval7_ddlIsApproved7_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval7.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval7_ddlIsApproved7_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval7.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval8_ddlIsApproved8_SelectedValue_1() As Boolean '' For Sixth Approval
@@ -5232,54 +5050,21 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval8_ddlIsApproved8_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval8.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
 
     End Function
     Protected Function Approval8_ddlIsApproved8_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval8.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval9_ddlIsApproved9_SelectedValue_1() As Boolean '' For Sixth Approval
@@ -5298,54 +5083,21 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval9_ddlIsApproved9_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval9.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
 
     End Function
     Protected Function Approval9_ddlIsApproved9_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval9.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval10_ddlIsApproved10_SelectedValue_1() As Boolean '' For Sixth Approval
@@ -5364,54 +5116,21 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval10_ddlIsApproved10_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval10.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
 
     End Function
     Protected Function Approval10_ddlIsApproved10_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval10.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval11_ddlIsApproved11_SelectedValue_1() As Boolean '' For Sixth Approval
@@ -5430,54 +5149,20 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval11_ddlIsApproved11_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval11.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            SendBackCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
-
+        End Try
     End Function
     Protected Function Approval11_ddlIsApproved11_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
-        Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval11.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
-        If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
-            RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
-            DisplaySaveButtons.Visible = False
-            DisplayApprovalButtons.Visible = False
+        Try
+            DisApprovalCodeRefactored()
             Return False
-        Else
-            Me.lblerror.Visible = True
-            Me.lblerror.Text = rst.Message
+        Catch ex As Exception
             Return True
-        End If
+        End Try
     End Function
 
     Protected Function Approval12_ddlIsApproved12_SelectedValue_1() As Boolean '' For Sixth Approval
@@ -5496,21 +5181,39 @@ Partial Class PurchaseOrder
         Return True
     End Function
     Protected Function Approval12_ddlIsApproved12_SelectedValue_2() As Boolean '' For Fifth Approval Sent to Initiator
-        Dim rst As Result
-        txtSendTo.Text = User.Identity.Name
-        Routing = "Sent Back For Initiator"
-        EmailPendingAction = "Modification"
+        Try
+            SendBackCodeRefactored()
+            Return False
+        Catch ex As Exception
+            Return True
+        End Try
+    End Function
+    Protected Function Approval12_ddlIsApproved12_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
+        Try
+            DisApprovalCodeRefactored()
+            Return False
+        Catch ex As Exception
+            Return True
+        End Try
+    End Function
+
+    Protected Function DisApprovalCodeRefactored() As Boolean
+        Dim rst, rstUnclosed As Result
+        txtSendTo.Text = ddlPreparedBy.SelectedValue
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Purchase Order"
-        RoutingReason = 10
-        Activity_Type_ID = 17
-        ddlIsApproval12.SelectedValue = "2"
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        EmailRole = "Initiator"
+        RoutingReason = AMR_ROUTING_REASONS.CancelledPR
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
+        EmailPendingAction = "PO Cancelled"
+        ddlIsApproved1.SelectedValue = "0"
+        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        rstUnclosed = Me.POBO.UpdateUnClosedPR(txtTransactionID.Text.Trim, User.Identity.Name, txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
+            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
+            ' ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been cancelled); window.location.href='../../default4.aspx'", True)
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
             DisplaySaveButtons.Visible = False
             DisplayApprovalButtons.Visible = False
             Return False
@@ -5519,23 +5222,25 @@ Partial Class PurchaseOrder
             Me.lblerror.Text = rst.Message
             Return True
         End If
-
     End Function
-    Protected Function Approval12_ddlIsApproved12_SelectedValue_3() As Boolean '' For Fifth Approval Cancelled
+
+    Protected Function SendBackCodeRefactored() As Boolean
         Dim rst As Result
-        txtSendTo.Text = ddlPreparedBy.SelectedValue
+        txtSendTo.Text = User.Identity.Name
+        Routing = "Sent Back For Initiator"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
-        EmailRole = "Initiator"
-        RoutingReason = 9
-        Activity_Type_ID = 21
-        EmailPendingAction = "PO Cancelled"
-        ddlIsApproval12.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        EmailRole = "Purchase Request"
+        EmailPendingAction = "Modification"
+        RoutingReason = AMR_ROUTING_REASONS.Modification
+        Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
+        ddlIsApproved1.SelectedValue = "2"
+
+        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
         If rst.IsSuccessful Then
-            txtSendTo.Text = Prepare_By_Employee_ID.Text
-            sendMail(txtTransactionID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", Disapprovedfromapprovalauthorit, False)
             RemoveSession()
-            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been cancelled" + ". '); window.location.href='../../default4.aspx'", True)
+            txtSendTo.Text = Prepare_By_Employee_ID.Text
+            sendMail(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "U", SentBackfromApprovalAuthority, False)
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text.Trim + " has been sent back to initiator for modification" + ". '); window.location.href='../../default4.aspx'", True)
             DisplaySaveButtons.Visible = False
             DisplayApprovalButtons.Visible = False
             Return False
@@ -5567,13 +5272,7 @@ Partial Class PurchaseOrder
 
         Me.ApprovalSequence_1.Text = 1
         Me.txthdnApprovalSequence.Text = "Approval1"
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
 
     End Sub
     Private Sub EnableNDisableApproval_2()
@@ -5585,13 +5284,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval2"
         Me.ddlApproved2By.Visible = True
         Me.ddlApproved2By.Items.Add(New ListItem(User.Identity.Name, User.Identity.Name))
@@ -5620,13 +5313,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval3"
         Me.ddlApproved2By.Visible = True
 
@@ -5663,13 +5350,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval4"
         Me.ddlApproved2By.Visible = True
 
@@ -5716,13 +5397,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval5"
         Me.ddlApproved2By.Visible = True
 
@@ -5777,13 +5452,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval6"
         Me.ddlApproved2By.Visible = True
 
@@ -5844,13 +5513,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval7"
         Me.ddlApproved2By.Visible = True
 
@@ -5917,13 +5580,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval8"
         Me.ddlApproved2By.Visible = True
 
@@ -5994,13 +5651,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval9"
         Me.ddlApproved2By.Visible = True
 
@@ -6076,13 +5727,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval10"
         Me.ddlApproved2By.Visible = True
 
@@ -6163,13 +5808,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval11"
         Me.ddlApproved2By.Visible = True
 
@@ -6255,13 +5894,7 @@ Partial Class PurchaseOrder
         Me.ddlIsApproved1.Enabled = False
         Me.ddlIsApproved1.Visible = True
         Me.lblApprovedBy1PM.Visible = True
-        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
-            btnApproved.Visible = True
-            btnDisApproved.Visible = True
-            btnSentBack.Visible = True
-            btnSubmit.Visible = False
-            btnSaveasDraft.Visible = False
-        End If
+        ApprovalButtonsEnableDisabled()
         Me.txthdnApprovalSequence.Text = "Approval12"
         Me.ddlApproved2By.Visible = True
 
@@ -6336,6 +5969,16 @@ Partial Class PurchaseOrder
         Me.txtApproved10Date.Visible = True
         Me.txtApproved10Date.Enabled = False
 
+    End Sub
+
+    Private Sub ApprovalButtonsEnableDisabled()
+        If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then
+            btnApproved.Visible = True
+            btnDisApproved.Visible = True
+            btnSentBack.Visible = True
+            btnSubmit.Visible = False
+            btnSaveasDraft.Visible = False
+        End If
     End Sub
 
 #End Region

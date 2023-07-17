@@ -41,6 +41,7 @@ public partial class Procurement_Reports_MasterCataloguePrint : System.Web.UI.Pa
             string BPOID;
             BPOID = Request.QueryString["BPOID"];
             BPO_BAL POBO = new BPO_BAL();
+
             Procurement_Lib.BAL.BPO_BAL objCompany = new Procurement_Lib.BAL.BPO_BAL();
             rst = objCompany.Company_Footer(UserProfileInfo.GetProfile.CompanyName);
             System.Data.DataTable dtFooter;

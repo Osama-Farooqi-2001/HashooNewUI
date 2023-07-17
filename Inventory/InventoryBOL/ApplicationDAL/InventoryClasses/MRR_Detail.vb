@@ -34,6 +34,23 @@ Public Class MRR_Detail
 
     End Function
 
+    Public Function MONTHCHECKBYUSERDETAIL(ByVal BalanceDate As DateTime, ByVal Property_ID As Integer) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@Date", SqlDbType.VarChar).Value = BalanceDate
+            objCommand.Parameters.Add("@Property_ID", SqlDbType.VarChar).Value = Property_ID
+            rst = objDataBase.FillDataSet("SP_MONTH_CHECK_BY_USER_DETAIL", objCommand)
+            Return rst
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+        Finally
+            objCommand = Nothing
+        End Try
+    End Function
+
     Public Function DualApprovalCheck(ByVal Transaction_ID As String, ByVal ApprovalSequence As Integer, ByVal Branch_ID As Integer, ByVal Employee_ID As Integer) As Result
         Dim rst As Result = New Result
         Dim objCommand As SqlCommand = New SqlCommand

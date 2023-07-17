@@ -145,6 +145,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 	INNER JOIN [PSL].dbo.setup_supplier_master SSM ON SSM.Supplier_ID = SCM.Supplier_ID
 	INNER JOIN [PSL].dbo.SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = SCM.Branch_ID
 	INNER JOIN [PSL].dbo.SETUP_CATEGORY_MASTER CM ON CM.Category_ID = SCM.OverGroup_Category_ID
+	INNER JOIN [PSL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON EPM.User_ID = SCM.Created_By AND EPM.Branch_Id = SCM.Branch_ID
 	WHERE 1=1
 	AND SCM.Is_Active = 1
 	AND ISNULL(SCM.Is_Last_Approved,0) = 1
@@ -186,7 +187,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 										
 	ELSE
 
-	CONVERT(NVARCHAR(MAX), (SELECT Email FROM [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = SCM.Created_By) + ';  ' + 
+	CONVERT(NVARCHAR(MAX), (SELECT Email FROM [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = SCM.Created_By AND Is_Active = 1) + ';  ' + 
 		(					SELECT Email 
 							FROM [HHL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM 
 							LEFT JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON ECM.Employee_ID = EPM.Employee_ID
@@ -217,6 +218,7 @@ INSERT INTO @EmailTableCatalogue ([Transaction_ID],[Subject],[Supplier_Name],[Ef
 	INNER JOIN [HHL].dbo.setup_supplier_master SSM ON SSM.Supplier_ID = SCM.Supplier_ID
 	INNER JOIN [HHL].dbo.SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = SCM.Branch_ID
 	INNER JOIN [HHL].dbo.SETUP_CATEGORY_MASTER CM ON CM.Category_ID = SCM.OverGroup_Category_ID
+	INNER JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON EPM.User_ID = SCM.Created_By AND EPM.Branch_Id = SCM.Branch_ID
 	WHERE 1=1
 	AND SCM.Is_Active = 1
 	AND ISNULL(SCM.Is_Last_Approved,0) = 1

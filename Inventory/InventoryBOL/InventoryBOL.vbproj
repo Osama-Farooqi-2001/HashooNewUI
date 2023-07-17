@@ -125,6 +125,9 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>GatePass.xsd</DependentUpon>
     </Compile>
+    <Compile Include="ApplicationDAL\GatePass.vb">
+      <DependentUpon>GatePass.xsd</DependentUpon>
+    </Compile>
     <Compile Include="ApplicationDAL\InventoryClasses\Assign_Service_Item_Setup.vb" />
     <Compile Include="ApplicationDAL\InventoryClasses\Category_Detail.vb" />
     <Compile Include="ApplicationDAL\InventoryClasses\clsSetup.vb" />

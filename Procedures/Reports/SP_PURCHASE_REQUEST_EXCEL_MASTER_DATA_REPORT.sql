@@ -155,7 +155,7 @@ BEGIN
 		LEFT JOIN	SETUP_AMR_SUB_TYPE_MASTER (nolock) SASTM ON SASTM.AMR_SUB_Type_ID = AMR.CER_Type_Id 
 
 		WHERE 1=1
-		and amr.Transaction_ID = 'PSLPR2223005365'
+		
 		AND (AMR.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
 		AND (CONVERT(DATE,AMR.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 		AND (AMR.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')

@@ -81,6 +81,7 @@
                                                                     <asp:ListItem Text="All" Value="0" Selected="True"></asp:ListItem>
                                                                     <asp:ListItem Text="Property" Value="B"></asp:ListItem>
                                                                     <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
+                                                                    <asp:ListItem Text="Other" Value="O"></asp:ListItem>
                                                                 </asp:DropDownList>
                                                             </td>
                                                             <td>

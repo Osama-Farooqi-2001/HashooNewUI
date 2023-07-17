@@ -1,11 +1,10 @@
-USE [PSL]
-GO
+
 /****** Object:  StoredProcedure [dbo].[SP_GET_PASSWORD_HISTORY]    Script Date: 2/28/2018 4:02:12 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
---SP_GET_PASSWORD_HISTORY 'mehjabeen.ayub'
+--SP_GET_PASSWORD_HISTORY 'azhar.ayoub'
 ALTER PROCEDURE [dbo].[SP_GET_PASSWORD_HISTORY]
 @user_ID varchar(50)
 AS
@@ -23,9 +22,8 @@ BEGIN
 	SELECT '0'
 
 	ELSE
-	SELECT * FROM dbo.Password_History
-	where userID = @user_ID
+
+	SELECT TOP 10 * FROM dbo.Password_History
+	WHERE 1=1
+	AND USERID = @user_ID
 END
-
-
-

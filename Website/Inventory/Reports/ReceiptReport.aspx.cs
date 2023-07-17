@@ -532,7 +532,9 @@ public partial class ReceiptReport : System.Web.UI.Page
             txtserialNo.Text = string.Empty;
         }
     }
+
     #endregion
+
     #region PopUp
 
     protected void btnPopup_Click(object sender, EventArgs e)

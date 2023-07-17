@@ -48,6 +48,7 @@ BEGIN
 
 									SSM.User_ID AS [User ID],
 									SSM.COA_ID AS [Supplier Code],
+									CM.Category_Name AS [Supplier Group],
 									ISNULL(SMDIST.Supplier_Name,'') AS [Distributor Name],
 
 									SCMDIST.City_Name AS [Distributor City],
@@ -103,6 +104,8 @@ BEGIN
 									INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
 
 									LEFT OUTER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = SSM.Property_ID
+
+									LEFT JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = SSM.SupplierOverGroupID
 
 									WHERE 1=1
 

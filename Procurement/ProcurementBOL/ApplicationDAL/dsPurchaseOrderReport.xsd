@@ -859,7 +859,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="BuyeLogo" msprop:Generator_TableClassName="BuyeLogoDataTable" msprop:Generator_TableVarName="tableBuyeLogo" msprop:Generator_RowChangedName="BuyeLogoRowChanged" msprop:Generator_TablePropName="BuyeLogo" msprop:Generator_RowDeletingName="BuyeLogoRowDeleting" msprop:Generator_RowChangingName="BuyeLogoRowChanging" msprop:Generator_RowEvHandlerName="BuyeLogoRowChangeEventHandler" msprop:Generator_RowDeletedName="BuyeLogoRowDeleted" msprop:Generator_RowClassName="BuyeLogoRow" msprop:Generator_UserTableName="BuyeLogo" msprop:Generator_RowEvArgName="BuyeLogoRowChangeEvent">
+        <xs:element name="BuyeLogo" msprop:Generator_TableClassName="BuyeLogoDataTable" msprop:Generator_TableVarName="tableBuyeLogo" msprop:Generator_TablePropName="BuyeLogo" msprop:Generator_RowDeletingName="BuyeLogoRowDeleting" msprop:Generator_RowChangingName="BuyeLogoRowChanging" msprop:Generator_RowEvHandlerName="BuyeLogoRowChangeEventHandler" msprop:Generator_RowDeletedName="BuyeLogoRowDeleted" msprop:Generator_UserTableName="BuyeLogo" msprop:Generator_RowChangedName="BuyeLogoRowChanged" msprop:Generator_RowEvArgName="BuyeLogoRowChangeEvent" msprop:Generator_RowClassName="BuyeLogoRow">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Logo1" msprop:Generator_ColumnVarNameInTable="columnLogo1" msprop:Generator_ColumnPropNameInRow="Logo1" msprop:Generator_ColumnPropNameInTable="Logo1Column" msprop:Generator_UserColumnName="Logo1" type="xs:base64Binary" minOccurs="0" />

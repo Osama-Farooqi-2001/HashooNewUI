@@ -1,0 +1,72 @@
+IF OBJECTPROPERTY(OBJECT_ID('SP_GP_OTHER_DETAIL_UPDATE'), N'IsProcedure') = 1
+DROP PROCEDURE SP_GP_OTHER_DETAIL_UPDATE
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+/*
+*******************************************************************************
+
+-- Description / Purpose: -- Create procedure to Get Pass Workflow Setup Update.
+
+AA = Azhar Ayub
+ZA = Zuhair Ali
+OJ = Owais Jawed
+
+<ChangeLog>
+
+Change No:   Date:          Author:			Description:                          
+_________    ___________    _______			_____________________________________
+   001       15-04-2020       ZA			  Created.  
+   
+</ChangeLog>
+*******************************************************************************
+*/
+CREATE PROCEDURE [dbo].[SP_GP_OTHER_DETAIL_UPDATE] 
+	(
+		@Gatepass_Other_Detail_ID		BIGINT,
+		@Gatepass_Other_Detail			NVARCHAR(50),
+		@Property_ID					INT,
+		@Modified_By_ID					NVARCHAR(50),
+		@Modified_Date					DATETIME,
+		@Is_Active						BIT
+	)
+
+	AS
+	BEGIN --1
+
+		SET NOCOUNT ON
+			DECLARE @IdentityID int
+			,       @tState Nvarchar(Max)	
+
+		BEGIN TRY
+		 BEGIN
+		   BEGIN TRANSACTION
+
+					UPDATE SETUP_GATEPASS_OTHER_DETAIL_MASTER
+					SET
+					Gatepass_Other_Detail			=			@Gatepass_Other_Detail
+			,		Property_ID						=			@Property_ID
+			,		Modified_By_ID					=			@Modified_By_ID
+			,		Modified_Date					=			@Modified_Date
+			,		Is_Active						=			@Is_Active
+					WHERE 1=1
+					AND Gatepass_Other_Detail_ID = @Gatepass_Other_Detail_ID
+					
+				SET @IdentityID = @Gatepass_Other_Detail_ID
+				
+			COMMIT TRANSACTION
+
+			SELECT @IdentityID
+						
+			END	
+	
+		END TRY
+	
+	BEGIN CATCH
+			SET @tState = ERROR_MESSAGE()
+			SELECT @tState		
+			ROLLBACK TRANSACTION
+	END CATCH
+END --1

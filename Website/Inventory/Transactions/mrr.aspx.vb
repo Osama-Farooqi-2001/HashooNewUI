@@ -601,7 +601,12 @@ Partial Class WebInventory_mrr
                             PanelPRClone.Visible = False
                             btnPRTemplateClone.Visible = False
                             lblAddItem.Visible = True
-                            btnGenerateIssueNote.Visible = True
+
+                            Dim rst1 As Result = objMRR.MONTHCHECKBYUSERDETAIL((DateTime.Now()), lblPropertyID.Text.Trim())
+
+                            If rst1.ResultSet.Tables(0).Rows.Count > 0 And rst1.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst1.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
+                                btnGenerateIssueNote.Visible = True
+                            End If
 
                             Dim Category As Result
                             Category = objMRR.GetItemSearchIssueRequest(ddlStore.SelectedValue)
@@ -727,35 +732,35 @@ Partial Class WebInventory_mrr
                     Dim lblSerialized As Label = DirectCast(gvr.FindControl("lblSerialized"), Label)
                     Dim lblPerishable As Label = DirectCast(gvr.FindControl("lblPerishable"), Label)
 
-                    If Convert.ToDouble(txtItemQuantityEdit.Text) <> 0 Then
+                    ''If Convert.ToDouble(txtItemQuantityEdit.Text) <> 0 Then
 
-                        Dim dt As DataTable = CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable)
+                    Dim dt As DataTable = CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable)
 
-                        Dim dr As DataRow = dt.NewRow()
+                    Dim dr As DataRow = dt.NewRow()
 
-                        If dt.Rows.Count = 0 Then
-                            dr("SNO") = 1
-                        Else
-                            dr("SNO") = CType(dt.Rows(dt.Rows.Count - 1)("SNO"), Integer) + 1
-                        End If
-
-                        dr("Item_ID") = lblItemID.Text
-                        dr("Item_Name") = lblItemName.Text
-
-                        dr("Quantity") = CDbl(txtItemQuantityEdit.Text.Trim())
-                        dr("Unit_Price") = IIf(lblUnitPrice.Text = "", "0", lblUnitPrice.Text)
-                        dr("Description") = lblDescription.Text.Trim()
-                        dr("StockQty") = lblStock.Text.ToString().Trim()
-                        dr("Measurement_Type") = lblMeasurementType.Text.Trim()
-                        dr("StockNonStock") = lblStockNonStock.Text.Trim()
-                        dr("Serialized") = lblSerialized.Text.Trim()
-                        dr("Perishable") = lblPerishable.Text.Trim()
-
-                        dt.Rows.Add(dr)
-                        dt.AcceptChanges()
-
-                        Session(Me.txtTransactionID.Text & "MRR") = dt
+                    If dt.Rows.Count = 0 Then
+                        dr("SNO") = 1
+                    Else
+                        dr("SNO") = CType(dt.Rows(dt.Rows.Count - 1)("SNO"), Integer) + 1
                     End If
+
+                    dr("Item_ID") = lblItemID.Text
+                    dr("Item_Name") = lblItemName.Text
+
+                    dr("Quantity") = CDbl(txtItemQuantityEdit.Text.Trim())
+                    dr("Unit_Price") = IIf(lblUnitPrice.Text = "", "0", lblUnitPrice.Text)
+                    dr("Description") = lblDescription.Text.Trim()
+                    dr("StockQty") = lblStock.Text.ToString().Trim()
+                    dr("Measurement_Type") = lblMeasurementType.Text.Trim()
+                    dr("StockNonStock") = lblStockNonStock.Text.Trim()
+                    dr("Serialized") = lblSerialized.Text.Trim()
+                    dr("Perishable") = lblPerishable.Text.Trim()
+
+                    dt.Rows.Add(dr)
+                    dt.AcceptChanges()
+
+                    Session(Me.txtTransactionID.Text & "MRR") = dt
+                    ''End If
                 Next
 
                 Dim dtCheckItems As DataTable = CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable)
@@ -2224,8 +2229,15 @@ Partial Class WebInventory_mrr
         Me.txtApprovedDate3.Enabled = False
         Me.gvItemDetail.ShowFooter = False
         Me.gvItemDetail.DataBind()
+
         If ValidateGenerateButton.ResultSet.Tables(3).Rows.Count = 0 And ValidateGenerateButton.ResultSet.Tables(1).Rows.Count = 1 And ValidateGenerateButton.ResultSet.Tables(4).Rows.Count = 0 And _IsLastApproval = True Then
-            btnGenerateIssueNote.Visible = True
+
+            Dim rst1 As Result = objMRR.MONTHCHECKBYUSERDETAIL((DateTime.Now()), lblPropertyID.Text.Trim())
+
+            If rst1.ResultSet.Tables(0).Rows.Count > 0 And rst1.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst1.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
+                btnGenerateIssueNote.Visible = True
+            End If
+
         End If
     End Sub
 

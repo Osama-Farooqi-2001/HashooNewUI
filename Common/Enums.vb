@@ -57,3 +57,39 @@ Public Enum SETUP_ACTIVITY_TYPES As Integer
     SaveAsDraft = 25
 End Enum
 
+Public Enum AMR_ROUTING_REASONS As Integer
+    Approved1 = 1
+    Approved2 = 2
+    Approved3 = 3
+    Approved4 = 4
+    Approved5 = 5
+    Approved6 = 6
+    Approved7 = 7
+    Approved8 = 8
+    Approved9 = 18
+    Approved10 = 19
+    CancelledAR = 22
+    CancelledIR = 20
+    CancelledMasterCatalogue = 27
+    CancelledPO = 14
+    CancelledPR = 9
+    CancelledSupplierRequest = 31
+    DeclinedPO = 15
+    Draft = 24
+    ForDelivery = 13
+    FullyGenerated = 30
+    Issuance = 21
+    MasterCatalogueAccepted = 25
+    MasterCatalogueDeclined = 26
+    Modification = 10
+    OpenedAR = 23
+    PartiallyGenerated = 29
+    POAccepted = 16
+    POCreated = 17
+    POinProcess = 12
+    Resubmit = 11
+    SupplierApproval = 28
+    Created = 32
+    Cancelled = 33
+End Enum
+

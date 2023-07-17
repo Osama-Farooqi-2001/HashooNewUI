@@ -37,6 +37,20 @@ AS
 		DECLARE @BPO_ID INT = (SELECT BPO_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID)
 		DECLARE @p_SecondaryEmail NVARCHAR(MAX) = (SELECT ISNULL(Secondary_Email,'') FROM BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS WHERE 1=1 AND BPO_ID = @BPO_ID)
 
+		DECLARE @CompanyPrefix VARCHAR(3)
+		,		@CompanyId	INT
+
+		SELECT @CompanyPrefix = SUBSTRING(@Transaction_ID,0,4)
+
+		IF @CompanyPrefix = 'PSL'
+		BEGIN
+			SET @CompanyId = 1
+		END
+		ELSE 
+		BEGIN
+			SET @CompanyId = 2
+		END
+
 		IF @Is_Last_Approved = 0
 		
 		BEGIN
@@ -47,8 +61,10 @@ AS
 		,	SBM.Branch_Name
 			FROM SETUP_EMPLOYEE_PERSONAL_MASTER EPM
 			INNER JOIN SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = EPM.Branch_Id
+			LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = EPM.User_ID 
 			WHERE 1=1
 			AND Employee_ID = @Employee_ID
+			AND MCU.CompanyID = @CompanyId
 
 			SELECT
 			SSM.Supplier_Name
@@ -76,8 +92,10 @@ AS
 			STRING_AGG(EPM.Email,';') AS CC
 			FROM SETUP_EMPLOYEE_PERSONAL_MASTER EPM
 			INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ECM ON ECM.Employee_ID = EPM.Employee_ID
+			LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = EPM.User_ID 
 			WHERE 1=1
 			AND ECM.Department_Id IN (1,7)
+			AND MCU.CompanyID = @CompanyId
 			AND EPM.Branch_Id IN (SELECT Property_ID FROM BLANKET_PURCHASE_ORDER_BRANCH_MAPPING BOM WHERE BPO_ID = @BPO_ID)
 			AND EPM.IsActive = 1
 
@@ -108,8 +126,12 @@ AS
 			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON EPM.User_ID = BPO.Created_By
 			INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ECM ON ECM.Employee_ID = EPM.Employee_ID
 			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER EPM2 ON EPM2.Employee_ID = ECM.Root_Employee_ID
+			LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = EPM.User_ID 
+			LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU2 ON MCU.UserName = EPM2.User_ID 
 			WHERE 1=1
 			AND ECM.Department_Id = 7
+			AND MCU.CompanyID = @CompanyId
+			AND MCU.CompanyID = @CompanyId
 			AND EPM.Branch_Id = @Branch_ID
 			AND EPM.IsActive = 1
 
