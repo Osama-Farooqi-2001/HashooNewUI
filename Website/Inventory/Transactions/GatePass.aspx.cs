@@ -2870,10 +2870,16 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.gvAttachmentDetail.Enabled = true;
         this.gvAttachmentDetail.FooterRow.Visible = true;
 
-        foreach (GridViewRow fdr in gvAttachmentDetail.Rows)
+        if (gvAttachmentDetail.Rows.Count > 0)
         {
-            LinkButton btnAttachmentDel = ((LinkButton)(fdr.FindControl("btnAttachmentDel")));
-            btnAttachmentDel.Visible = false;
+            if (!string.IsNullOrWhiteSpace(Convert.ToString(ViewState["FileName"])))
+            {
+                foreach (GridViewRow fdr in gvAttachmentDetail.Rows)
+                {
+                    LinkButton btnAttachmentDel = ((LinkButton)(fdr.FindControl("btnAttachmentDel")));
+                    btnAttachmentDel.Visible = false;
+                }
+            }
         }
 
         txtIssueTo.Enabled = true;
