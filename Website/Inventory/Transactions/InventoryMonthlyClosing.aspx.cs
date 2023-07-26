@@ -157,9 +157,8 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
             lblError.Text = ex.ToString();
         }
     }
-
     protected void btnSave_Click(object sender, EventArgs e)
-    {
+    {        
         Result rst;
         try
         {
@@ -182,6 +181,7 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
                         {
                             lblError.Text = "Please first clear pending transactions before month closing.";
                             return;
+
                         }
 
                         rst = _objDataDetail.MONTHCHECKBYUSERDETAIL(UtilityMethods.GetMDYFormat(this.txtClosingDate.Text + " 23:59"), Convert.ToInt32(ddlproperty.SelectedValue));
@@ -190,8 +190,8 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
                         {
                             lblError.Text = "Please note month of the Closing Date is already closed, please enter valid Closing Date.";
                             return;
-                        }
 
+                        }
                         else if (Convert.ToInt32(rst.ResultSet.Tables[1].Rows[0]["StatusCheck"]) != 1 && rst.ResultSet.Tables[1].Rows.Count != 0)
                         {
                             lblError.Text = "Please note previous month of the Closing Date is not yet closed. Please first close previous month.";
@@ -199,35 +199,41 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
                         }
 
                         rst = _objDataDetail.CHECKCLOSINGSTORESTATUS(UtilityMethods.GetMDYFormat(this.txtClosingDate.Text), Convert.ToInt32(ddlStore.SelectedValue), Convert.ToInt32(ddlproperty.SelectedValue));
-
-                        if (Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["CheckValue"]) == "1")
+                        if (rst.ResultSet.Tables[0].Rows[0]["CheckValue"] == "1")
                         {
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", "alert('This store is already closed.');", true);
+
                             return;
+
                         }
 
-                        //rst = _objDataDetail.InsertMonthlyClosingRecord(Convert.ToInt32(ddlStore.SelectedValue), UtilityMethods.GetMDYFormat(this.txtClosingDate.Text + " 23:59"), Convert.ToInt32(ddlproperty.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID));
-                        rst = _objDataDetail.UpdateStoreCount(Convert.ToInt32(ddlStore.SelectedValue), UtilityMethods.GetMDYFormat(this.txtClosingDate.Text + " 23:59"), Convert.ToInt32(ddlproperty.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID));
+                        rst = _objDataDetail.InsertMonthlyClosingRecord(Convert.ToInt32(ddlStore.SelectedValue), UtilityMethods.GetMDYFormat(this.txtClosingDate.Text + " 23:59"), Convert.ToInt32(ddlproperty.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID));
                         if ((bool)rst.IsSuccessful)
                         {
-                            //rst = _objDataDetail.InsertCLosingBalanceintoTable(Convert.ToInt32(ddlStore.SelectedValue), UtilityMethods.GetMDYFormat(this.txtClosingDate.Text + " 23:59"), Convert.ToInt32(ddlproperty.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID), chkClose.Checked);
-                            //if ((bool)rst.IsSuccessful)
-                            //{
-                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", "alert('Background process is running you will receive an email.'); window.location.href=\'/Inventory/Transaction/InventoryMonthlyClosing.aspx\'", true);
-                            return;
-                            //}                           
+                            rst = _objDataDetail.InsertCLosingBalanceintoTable(Convert.ToInt32(ddlStore.SelectedValue), UtilityMethods.GetMDYFormat(this.txtClosingDate.Text + " 23:59"), Convert.ToInt32(ddlproperty.SelectedValue), Convert.ToInt32(AppUtility.GetEmployeeID), chkClose.Checked);
+                            if ((bool)rst.IsSuccessful)
+                            {
+
+                                ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", "alert('The store has been closed successfully.'); window.location.href=\'/Inventory/Transaction/InventoryMonthlyClosing.aspx\'", true);
+                                return;
+                            }
+                            else
+                            {
+                                lblError.Text = rst.Message.ToString();
+       
+                                return;
+                            }
                         }
                         else
                         {
                             lblError.Text = rst.Message.ToString();
+          
                             return;
                         }
-                        //else
-                        //{
-                        //    lblError.Text = rst.Message.ToString();          
-                        //    return;
-                        //}
+
                     }
+
+
                 }
             }
         }
@@ -235,6 +241,7 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
         {
             lblError.Text = ex.ToString();
         }
+
     }
 
     protected void btnView_Click(object sender, EventArgs e)
@@ -306,6 +313,9 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
             sDate = string.Empty;
         }
 
+
+
+
         Result rst = _objDataDetail.ClosingGridExcel(sDate, Convert.ToInt32(ddlproperty.SelectedValue), Convert.ToInt32(ddlStore.SelectedValue));
 
         if ((bool)rst.IsSuccessful)
@@ -316,6 +326,7 @@ public partial class Inventory_Transactions_InventoryMonthlyClosing : System.Web
                 GridViewExportUtil.Export(rst.ResultSet.Tables[0], "Pending_Receipt_Issuance.xls");
             }
         }
+
 
     }
 
