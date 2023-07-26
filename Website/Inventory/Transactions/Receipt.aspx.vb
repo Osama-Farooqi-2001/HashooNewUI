@@ -1631,6 +1631,7 @@ Partial Class WebInventory_Receipt
 
                             If dt.Tables(0).Rows.Count > 0 Then
                                 lblerror.Text = "The transaction is already Checked By."
+                                btnApprove.Enabled = False
                                 Exit Sub
                             Else
                                 Me.lblerror.Text = ""
@@ -1641,6 +1642,7 @@ Partial Class WebInventory_Receipt
                         strTransactions = _objDataDetail.GetUnCheckedTransaction(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue, CDate(_recDate(0)))
                         If strTransactions <> String.Empty Then
                             Me.lblerror.Text = String.Concat("The earlier transaction(s) ", strTransactions, IIf(strTransactions.IndexOf(",") >= 0, " are ", " is "), "pending; please Check-by it first!")
+                            btnApprove.Enabled = False
                             Exit Sub
                         End If
 
@@ -1709,9 +1711,10 @@ Partial Class WebInventory_Receipt
 
                             If (chkIssueNoteGeneration.Checked = True) Then
                                 ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Receipt Note ID: " + txtTransactionID.Text.Trim() + " has been saved successfully and sent to " + NextLevelEmployee.Tables(0).Rows(0)(1).ToString() + " - " + NextLevelEmployee.Tables(0).Rows(0)("Designation").ToString() + ".'); window.location.href='Issue.aspx?OperationMode=DIN&RID=" + txtTransactionID.Text.ToString() + "'", True)
+                                btnApprove.Enabled = False
                             Else
                                 ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Receipt Note ID: " + txtTransactionID.Text.ToString() + " has been saved successfully and sent to " + NextLevelEmployee.Tables(0).Rows(0)(1).ToString() + " - " + NextLevelEmployee.Tables(0).Rows(0)("Designation").ToString() + ".'); window.location.href='../../Inventory/Transactions/ReceiptList.aspx'", True)
-
+                                btnApprove.Enabled = False
                             End If
                         End If
 
@@ -1733,8 +1736,10 @@ Partial Class WebInventory_Receipt
                             sendMail(Me.txtTransactionID.Text.Trim(), Me.lblProperty.Text.Trim(), Me.ddlDocumentID.SelectedItem.ToString().Trim(), InvoiceCreationAct, AppUtility.GetEmployeeID, LastApproval)
                             PaymentAdviceGenerationProcess()
                             ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, "click1", "alert('The Receipt Note ID: " + txtTransactionID.Text + " has been saved successfully and The Payment Advice ID: " + SalesTaxInvoiceBO.PaymentAdvTransactionID.ToString() + " has been generated" + ".'); window.location.href='../../default4.aspx'", True)
+                            btnApprove.Enabled = False
                         Else
                             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Receipt Note ID: " + txtTransactionID.Text.ToString() + " has been saved successfully" + ".'); window.location.href='../../Inventory/Transactions/ReceiptList.aspx'", True)
+                            btnApprove.Enabled = False
                         End If
                         _ActivityType = "Approve2By"
                     End If

@@ -924,6 +924,7 @@ Partial Class WebInventory_issue
                         rst = _objDataDetail.GetIssueMasterDataTransaction(txtTransactionID.Text.Trim)
                         If rst.ResultSet.Tables(0).Rows.Count > 0 Then
                             lblerror.Text = "The transaction is already Checked By."
+                            btnSave.Enabled = False
                             Exit Sub
                         Else
                             Me.lblerror.Text = ""
@@ -935,6 +936,7 @@ Partial Class WebInventory_issue
                         strTransactions = _objDataDetail.GetUnCheckedTransaction(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue, CDate(_issDate(0)), ddlDocumentID.SelectedValue)
                         If strTransactions <> String.Empty Then
                             Me.lblerror.Text = String.Concat("The earlier transaction(s) ", strTransactions, IIf(strTransactions.IndexOf(",") >= 0, " are ", " is "), "pending; please Check-by it first.")
+                            btnSave.Enabled = False
                             Exit Sub
                         End If
                         '''' temp lock
@@ -1080,13 +1082,16 @@ Partial Class WebInventory_issue
                         '' if prepared by then blank form otherwise go back to transaction status
                         If ViewState("QueryString") = "" Then
                             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href='mrrList.aspx'", True)
+                            btnSave.Enabled = False
 
                         Else
                             ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href ='mrrList.aspx'", True)
+                            btnSave.Enabled = False
 
                         End If
                     Else
                         ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href ='IssueList.aspx'", True)
+                        btnSave.Enabled = False
                     End If
                 End If
             End If
@@ -3080,5 +3085,4 @@ Partial Class WebInventory_issue
     End Sub
 #End Region
 
-   
 End Class

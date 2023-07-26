@@ -37,19 +37,10 @@ AS
 		DECLARE @BPO_ID INT = (SELECT BPO_ID FROM BLANKET_PURCHASE_ORDER_MASTER WHERE Transaction_ID = @Transaction_ID)
 		DECLARE @p_SecondaryEmail NVARCHAR(MAX) = (SELECT ISNULL(Secondary_Email,'') FROM BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS WHERE 1=1 AND BPO_ID = @BPO_ID)
 
-		DECLARE @CompanyPrefix VARCHAR(3)
-		,		@CompanyId	INT
+		DECLARE 
+				@CompanyId	INT = (SELECT Company_ID FROM SETUP_BRANCH_MASTER WHERE 1=1 AND Branch_ID = @Branch_ID)
 
-		SELECT @CompanyPrefix = SUBSTRING(@Transaction_ID,0,4)
-
-		IF @CompanyPrefix = 'PSL'
-		BEGIN
-			SET @CompanyId = 1
-		END
-		ELSE 
-		BEGIN
-			SET @CompanyId = 2
-		END
+		
 
 		IF @Is_Last_Approved = 0
 		
