@@ -189,7 +189,7 @@
                                 <asp:Label ID="lblDelivery" runat="server" Visible="true" Text="Delivery Challan No."></asp:Label><span id="dcnumber" runat="server" class="error"> *</span>
                             </td>
                             <td id="tdtxtDeliveryChallan" runat="server" class="tdLeft">
-                                <asp:TextBox ID="txtdeliverychallan" runat="server" MaxLength="50"></asp:TextBox>
+                                <asp:TextBox ID="txtdeliverychallan" runat="server" MaxLength="20"></asp:TextBox>
                                 <asp:RequiredFieldValidator ID="rfvDeliveryChallan" ValidationGroup="Save" runat="server" CssClass="error" ErrorMessage="Delivery Challan No. is required."
                                     Display="Dynamic" ControlToValidate="txtdeliverychallan" EnableClientScript="true"></asp:RequiredFieldValidator>
                             </td>

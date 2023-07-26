@@ -39,7 +39,7 @@ BEGIN
 	pom.Transaction_ID AS 'PO_ID'
 ,	pom.Purchase_Order_ID AS 'POID'
 ,	pom.Transaction_Date AS 'PO_DATE'
-,	sepm.First_Name + '' + ISNULL(sepm.Middle_Name,'') + '' + sepm.Last_Name AS Sent_To
+,	CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) AS Sent_To
 ,	psam.Sent_To AS LastSentTo
 ,	AMRR.Reason_Name
 ,	PSAM.System_Activity_ID
@@ -52,7 +52,7 @@ BEGIN
 	AND POM.Transaction_ID = CASE WHEN ISNULL(@PR_ID, '') = '' THEN POM.Transaction_ID ELSE @PR_ID END
        
 	AND PSAM.Sent_To = CASE WHEN ISNULL(@Last_Sent_To, '') = '' THEN PSAM.Sent_To ELSE @Last_Sent_To END
-
+	AND PSAM.Sent_To_Type = 'E'
 	AND POM.Status_ID = 1
 	AND ISNULL(POM.Is_Closed,0) = 0
 
