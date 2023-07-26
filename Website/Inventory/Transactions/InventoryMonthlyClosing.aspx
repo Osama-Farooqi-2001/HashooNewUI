@@ -78,8 +78,8 @@
                             <ContentTemplate>
 
                                 <asp:Button ID="btnView" runat="server" Text="View Pending Transaction" OnClick="btnView_Click" ValidationGroup="Save" />
-                                <asp:Button ID="btnUpdateDateTime" runat="server" Visible="false" Text="Update Date & Time" ValidationGroup="Save" OnClick="btnUpdateDateTime_Click" />
-                                <asp:Button ID="btnSave" runat="server" Text="Month Close" Visible="true" ValidationGroup="Save" OnClick="btnSave_Click" />
+                                <asp:Button ID="btnUpdateDateTime" runat="server" Text="Update Date & Time" ValidationGroup="Save" OnClick="btnUpdateDateTime_Click" />
+                                <asp:Button ID="btnSave" runat="server" Text="Month Close" Visible="false" ValidationGroup="Save" OnClick="btnSave_Click" />
                                 <asp:ImageButton ID="btnExcel" runat="server" ValidationGroup="Save" ImageUrl="~/App_Themes/Main/img/excel2.jpg"
                                     Width="90px" Height="23px" Style="margin-left: 15px;" OnClick="btnExcel_Click" ToolTip="Excel" />
 
