@@ -605,6 +605,8 @@ Partial Class WebInventory_mrr
                             Dim rst1 As Result = objMRR.MONTHCHECKBYUSERDETAIL((DateTime.Now()), lblPropertyID.Text.Trim())
 
                             If rst1.ResultSet.Tables(0).Rows.Count > 0 And rst1.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst1.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
+                                btnGenerateIssueNote.Visible = False
+                            Else
                                 btnGenerateIssueNote.Visible = True
                             End If
 
@@ -2235,6 +2237,8 @@ Partial Class WebInventory_mrr
             Dim rst1 As Result = objMRR.MONTHCHECKBYUSERDETAIL((DateTime.Now()), lblPropertyID.Text.Trim())
 
             If rst1.ResultSet.Tables(0).Rows.Count > 0 And rst1.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst1.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
+                btnGenerateIssueNote.Visible = False
+            Else
                 btnGenerateIssueNote.Visible = True
             End If
 
