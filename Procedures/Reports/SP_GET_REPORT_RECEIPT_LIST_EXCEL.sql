@@ -131,11 +131,20 @@ BEGIN
 									LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ITEM_DETAIL amrid ON amrid.Administrative_Material_Requisition_ID = amrm.Administrative_Material_Requisition_ID AND POID.AMR_Item_Detail_ID = AMRID.AMR_Item_Detail_ID
 									LEFT JOIN SETUP_CATALOG_MASTER cm ON cm.Catalog_ID = amrid.Catalog_ID
 									LEFT JOIN BLANKET_PURCHASE_ORDER_MASTER bpo ON bpo.BPO_ID = cm.BPO_ID
-									LEFT JOIN SETUP_BRANCH_MASTER bm ON bm.Branch_ID = bpo.Branch_ID AND BPO.Branch_ID = BPO.Branch_ID
+									LEFT JOIN SETUP_BRANCH_MASTER bm ON bm.Branch_ID = bpo.Branch_ID --AND BPO.Branch_ID = BPO.Branch_ID
 									WHERE 1=1
 									AND Is_Catalogue = 1
-									AND (pom.Branch_ID = @Property_ID OR @Property_ID = '-1')	
-									AND (CONVERT(DATE,pom.Prepared_Date) BETWEEN CONVERT(DATE, @From_Date) AND CONVERT(DATE, @To_Date))									
+									AND (rm.DocumentTR_ID <> 'Store Return')
+									AND (pom.Branch_ID = @Property_ID OR @Property_ID = '-1')
+									AND (CONVERT(NVARCHAR, ISNULL(rm.Is_Active,0)) = @Status OR @Status = '-1')
+									AND (CONVERT(NVARCHAR, ISNULL(rm.is_CLosed,0)) = @Last_Approved_ID OR @Last_Approved_ID = '-1')
+									AND (rm.DocumentTR_ID = CASE WHEN @Receipt_Type = '1' THEN 'Purchase'
+																		WHEN @Receipt_Type = '4' THEN 'Store Return' 
+																		WHEN @Receipt_Type = '43' THEN 'Store Transfer'
+																		WHEN @Receipt_Type = '56' THEN 'Department Transfer' END OR @Receipt_Type = '-1')
+									AND (rm.Warehouse_ID = @Store_ID OR @Store_ID = '-1')
+									AND (rm.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
+									AND (CONVERT(DATE,RM.Receipt_Date) BETWEEN CONVERT(DATE, @From_Date) AND CONVERT(DATE, @To_Date))									
 
 								)
 
@@ -175,8 +184,8 @@ BEGIN
 								 ,      inv.Name AS [Item / Article Name]
 								 ,		CONVERT(DECIMAL(18,2), ISNULL(RND.PurchaseReturnQty,0.00)) AS [Purchase Return Qty]
 								 ,      CONVERT(DECIMAL(18,2),rd.Quantity) AS [Rec Qty]
-								 ,		CONVERT(DECIMAL(18,2), rd.Quantity - ISNULL(RND.PurchaseReturnQty,0.00)) AS [Total Rec Qty]
 								 ,      CONVERT(DECIMAL(18,2), rd.Tolerance_Quantity) AS [Tolerance Qty]
+								 ,		CONVERT(DECIMAL(18,2), (rd.Quantity + ISNULL(RD.Tolerance_Quantity,0)) - ISNULL(RND.PurchaseReturnQty,0.00)) AS [Total Rec Qty]								 
 								 ,		CONVERT(DECIMAL(18,2), ISNULL(rd.Rejected_Qty, 0)) AS [Rej Qty]
 								 ,      rd.Measurement_type AS [UoM]
 								 ,      rd.Serial_No AS [Serial No.]

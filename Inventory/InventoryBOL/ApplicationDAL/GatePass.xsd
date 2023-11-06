@@ -107,7 +107,7 @@
   <xs:element name="GatePass" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="true" msprop:Generator_DataSetName="GatePass" msprop:Generator_UserDSName="GatePass">
     <xs:complexType>
       <xs:choice minOccurs="0" maxOccurs="unbounded">
-        <xs:element name="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_TableClassName="SP_GET_GATEPASS_MASTER_REPORTDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowChangedName="SP_GET_GATEPASS_MASTER_REPORTRowChanged" msprop:Generator_TablePropName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_MASTER_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_MASTER_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_MASTER_REPORTRowDeleted" msprop:Generator_RowClassName="SP_GET_GATEPASS_MASTER_REPORTRow" msprop:Generator_UserTableName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEvent">
+        <xs:element name="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_TableClassName="SP_GET_GATEPASS_MASTER_REPORTDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_TablePropName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_MASTER_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_MASTER_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_MASTER_REPORTRowDeleted" msprop:Generator_UserTableName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowChangedName="SP_GET_GATEPASS_MASTER_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_GET_GATEPASS_MASTER_REPORTRow">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Transaction_ID" msprop:Generator_ColumnVarNameInTable="columnTransaction_ID" msprop:Generator_ColumnPropNameInRow="Transaction_ID" msprop:Generator_ColumnPropNameInTable="Transaction_IDColumn" msprop:Generator_UserColumnName="Transaction_ID">
@@ -259,7 +259,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_LIST_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_LIST_DETAILRowChanged" msprop:Generator_TablePropName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_LIST_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_LIST_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_LIST_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_LIST_DETAILRowDeleted" msprop:Generator_RowClassName="SP_GET_GATEPASS_LIST_DETAILRow" msprop:Generator_UserTableName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_LIST_DETAILRowChangeEvent">
+        <xs:element name="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_LIST_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_TablePropName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_LIST_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_LIST_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_LIST_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_LIST_DETAILRowDeleted" msprop:Generator_UserTableName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_LIST_DETAILRowChanged" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_LIST_DETAILRowChangeEvent" msprop:Generator_RowClassName="SP_GET_GATEPASS_LIST_DETAILRow">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Item_ID" msprop:Generator_ColumnVarNameInTable="columnItem_ID" msprop:Generator_ColumnPropNameInRow="Item_ID" msprop:Generator_ColumnPropNameInTable="Item_IDColumn" msprop:Generator_UserColumnName="Item_ID" minOccurs="0">
@@ -287,7 +287,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_SOURCE_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_TablePropName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_SOURCE_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleted" msprop:Generator_UserTableName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_SOURCE_DETAILRowChanged" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEvent" msprop:Generator_RowClassName="SP_GET_GATEPASS_SOURCE_DETAILRow">
+        <xs:element name="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_SOURCE_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_SOURCE_DETAILRowChanged" msprop:Generator_TablePropName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_SOURCE_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleted" msprop:Generator_RowClassName="SP_GET_GATEPASS_SOURCE_DETAILRow" msprop:Generator_UserTableName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEvent">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Transaction_ID" msprop:Generator_ColumnVarNameInTable="columnTransaction_ID" msprop:Generator_ColumnPropNameInRow="Transaction_ID" msprop:Generator_ColumnPropNameInTable="Transaction_IDColumn" msprop:Generator_UserColumnName="Transaction_ID" minOccurs="0">
@@ -304,6 +304,13 @@
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="BuyeLogo" msprop:Generator_TableClassName="BuyeLogoDataTable" msprop:Generator_TableVarName="tableBuyeLogo" msprop:Generator_TablePropName="BuyeLogo" msprop:Generator_RowDeletingName="BuyeLogoRowDeleting" msprop:Generator_RowChangingName="BuyeLogoRowChanging" msprop:Generator_RowEvHandlerName="BuyeLogoRowChangeEventHandler" msprop:Generator_RowDeletedName="BuyeLogoRowDeleted" msprop:Generator_UserTableName="BuyeLogo" msprop:Generator_RowChangedName="BuyeLogoRowChanged" msprop:Generator_RowEvArgName="BuyeLogoRowChangeEvent" msprop:Generator_RowClassName="BuyeLogoRow">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Logo1" msprop:Generator_ColumnVarNameInTable="columnLogo1" msprop:Generator_ColumnPropNameInRow="Logo1" msprop:Generator_ColumnPropNameInTable="Logo1Column" msprop:Generator_UserColumnName="Logo1" type="xs:base64Binary" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>

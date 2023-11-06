@@ -197,6 +197,8 @@ public partial class SetupGatePassReasonMaster : System.Web.UI.Page
         this.txtSearchReason.Text = string.Empty;
         ddlSearchIssueType.SelectedValue = "-1";
         gv_GatePassOtherDetail.Visible = false;
+        this.ddlRFTypeID.Enabled = true;
+        this.txtReason.Enabled = true;
     }
 
     protected void btnFind_Click(object sender, EventArgs e)
@@ -216,6 +218,8 @@ public partial class SetupGatePassReasonMaster : System.Web.UI.Page
         this.hdnGatePassReasonMaster_Id.Value = row.Cells[1].Text.Trim();
         this.ddlProperty.SelectedValue = row.Cells[2].Text.Trim();
         this.ddlRFTypeID.SelectedValue = row.Cells[3].Text.Trim();
+        this.txtReason.Enabled = false;
+        this.ddlRFTypeID.Enabled = false;
         this.txtReason.Text = HttpUtility.HtmlDecode(row.Cells[4].Text.Trim());
         this.chkbx_Active.Checked = row.Cells[9].Text.Trim() == "Yes" ? true : false;
         this.btnSave.Text = "Update";

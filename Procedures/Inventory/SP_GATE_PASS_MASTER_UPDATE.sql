@@ -32,6 +32,9 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 		@ExpectedReturndate             DATETIME = NULL,
 		@Gatepass_Instructions			nvarchar(1000),
 		@isHODUpdate					BIT,
+		@IsItemCheckedOut				BIT,
+		@TotalAmount					NVARCHAR(10),
+		@RequestForDepartmentId			NVARCHAR(20),
 		@Gatepass_Source_Detail			GATEPASS_SOURCE_DETAIL	READONLY,
 		@Gatepass_Item_Detail			GATE_PASS_DETAIL		READONLY,
 		@AttachmentDetail				GATEPASS_ATTACHMENT_DETAIL	READONLY
@@ -41,7 +44,15 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 	BEGIN --1
 		SET NOCOUNT ON
 			DECLARE	@tState Nvarchar(Max)
-			,		@version int
+			,		@version			INT
+			,		@Count				INT
+			,		@Index				INT
+			,		@ItemId				VARCHAR(25)
+			,		@ActReqQty			DECIMAL(18,2)
+			,		@ActItemId			VARCHAR(25)
+			,		@ReqQty				DECIMAL(18,2)
+			,		@NotAvailble		INT
+			,		@NotAvailableItemId	NVARCHAR(25)
 
 		BEGIN TRY
 		 BEGIN
@@ -61,28 +72,258 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 			BEGIN
 			Insert into Gatepass_Master_History
 			([Gatepass_ID],[Transaction_ID],[Gatepass_Date],[Department_ID],[Property_ID],[Gatepass_Reason_ID],[Is_Returnable]
-			,[Issue_Type],[Issue_To_ID],[Company_ID],[Is_Active],[Created_By_ID],[Created_Date],[Modified_By_ID],[Modified_Date],[Approval1_By_ID]
+			,[Issue_Type],[Issue_To_ID],[Company_ID],[TotalAmount],[RequestForDepartment],[Is_Active],[Created_By_ID],[Created_Date],[Modified_By_ID],[Modified_Date],[Approval1_By_ID]
 			,[Approval1_Date],[Approval2_By_ID],[Approval2_Date],[Approval3_By_ID],[Approval3_Date],[Approval4_By_ID],[Approval4_Date],[Approval5_By_ID]
 			,[Approval5_Date],[Approval6_By_ID],[Approval6_Date],[Is_Closed],[Closed_By_ID],[Closed_Date],[Last_Approved],[Gatepass_Instructions],[Actual_Return_Date]
 			,[Expected_Return_Date],[Approval7_By_ID],[Approval7_Date],[Approval8_By_ID],[Approval8_Date],[Approval9_By_ID],[Approval9_Date],[Approval10_By_ID]
 			,[Approval10_Date],[Version],[isHODUpdate])
-			SELECT 
+				SELECT 
 				[Gatepass_ID],[Transaction_ID],[Gatepass_Date],[Department_ID],[Property_ID],[Gatepass_Reason_ID],[Is_Returnable]
-			,[Issue_Type],[Issue_To_ID],[Company_ID],[Is_Active],[Created_By_ID],[Created_Date],[Modified_By_ID],[Modified_Date],[Approval1_By_ID]
-			,[Approval1_Date],[Approval2_By_ID],[Approval2_Date],[Approval3_By_ID],[Approval3_Date],[Approval4_By_ID],[Approval4_Date],[Approval5_By_ID]
-			,[Approval5_Date],[Approval6_By_ID],[Approval6_Date],[Is_Closed],[Closed_By_ID],[Closed_Date],[Last_Approved],[Gatepass_Instructions],[Actual_Return_Date]
-			,[Expected_Return_Date],[Approval7_By_ID],[Approval7_Date],[Approval8_By_ID],[Approval8_Date],[Approval9_By_ID],[Approval9_Date],[Approval10_By_ID]
-			,[Approval10_Date],[Version],@isHODUpdate
-			FROM [dbo].[Gatepass_Master] where Gatepass_ID=@Gatepass_ID
+			,	[Issue_Type],[Issue_To_ID],[Company_ID],[TotalAmount],[RequestForDepartment],[Is_Active],[Created_By_ID],[Created_Date],[Modified_By_ID],[Modified_Date],[Approval1_By_ID]
+			,	[Approval1_Date],[Approval2_By_ID],[Approval2_Date],[Approval3_By_ID],[Approval3_Date],[Approval4_By_ID],[Approval4_Date],[Approval5_By_ID]
+			,	[Approval5_Date],[Approval6_By_ID],[Approval6_Date],[Is_Closed],[Closed_By_ID],[Closed_Date],[Last_Approved],[Gatepass_Instructions],[Actual_Return_Date]
+			,	[Expected_Return_Date],[Approval7_By_ID],[Approval7_Date],[Approval8_By_ID],[Approval8_Date],[Approval9_By_ID],[Approval9_Date],[Approval10_By_ID]
+			,	[Approval10_Date],[Version],@isHODUpdate
+				FROM [dbo].[Gatepass_Master] where Gatepass_ID=@Gatepass_ID
 			END
+			
+			
 			--item detail history
-			BEGIN
-			INSERT INTO [Gatepass_Item_Detail_History]
-			([Gatepass_ID],[Item_ID],[Description],[Serial_No],[Quantity],[IssueQuantity],[Is_IN],[IN_ID],[Version],[isHODUpdate])
-			SELECT 
-				[Gatepass_ID],[Item_ID],[Description],[Serial_No],[Quantity],[IssueQuantity],[Is_IN],[IN_ID],@version,@isHODUpdate
-			FROM [dbo].[Gatepass_Item_Detail] where Gatepass_ID=@Gatepass_ID
-			END
+
+					DECLARE @GatePassItemDetail TABLE
+					(
+						iSNo			INT IDENTITY(1,1)
+					,	iItemId			VARCHAR(60)
+					,	iQuantity		DECIMAL(18,2)
+					,	iAvailable		INT
+					)
+
+					INSERT INTO @GatePassItemDetail
+					(
+
+						iItemId			
+					,	iQuantity		
+					,	iAvailable
+					)
+					SELECT
+					GPID.Item_ID
+				,	GPID.Quantity
+				,	1
+					FROM @Gatepass_Item_Detail GPID
+					
+					UNION 
+					
+					SELECT
+					GPID.Item_ID
+				,	GPID.Quantity
+				,	0
+					FROM Gatepass_Item_Detail GPID
+					WHERE Gatepass_ID = @Gatepass_ID
+					AND Item_ID NOT IN (SELECT Item_ID FROM @Gatepass_Item_Detail)
+					
+					BEGIN -- LOOP BEGIN
+
+						SELECT @Count  = COUNT(iSNo) FROM @GatePassItemDetail
+
+						SELECT @Index = 1
+
+						IF @Count > 0
+									 
+							BEGIN -- COUNT 
+										
+							WHILE (@Index <= @Count)
+							BEGIN --WHILE BEGIN
+
+								SELECT @ItemId = ISNULL(iItemId,''), @ReqQty = ISNULL(iQuantity,0), @NotAvailble = iAvailable FROM @GatePassItemDetail WHERE 1=1 AND iSNo = @Index
+
+								SELECT @NotAvailableItemId = iItemId FROM @GatePassItemDetail WHERE 1=1 AND iSNo = @Index AND iAvailable = 0
+
+								SELECT @ActItemId = ISNULL(Item_ID,''), @ActReqQty = ISNULL(Quantity,0) FROM Gatepass_Item_Detail WHERE 1=1 AND Gatepass_ID = @Gatepass_ID AND Item_ID = @ItemId
+
+								--WHEN QUANTITY IS MISMATCHED
+								IF @ReqQty <> @ActReqQty AND @ItemId = @ActItemId AND @ReqQty <> 0
+								BEGIN
+									
+								INSERT INTO Gatepass_Item_Detail_History
+								(
+									Gatepass_ID
+								,	Item_ID
+								,	Quantity								
+								,	[Description]
+								,	Serial_No
+								,	IssueQuantity
+								,	Is_IN
+								,	IN_ID
+								,	[Version]
+								,	isHODUpdate								
+								,	ModifiedBy
+								,	ModifiedDate
+								,	Justification
+								)
+
+								SELECT
+									@Gatepass_ID
+								,	Item_ID
+								,	Quantity
+								,	Description	
+								,	Serial_No
+								,	IssueQuantity
+								,	Is_IN
+								,	IN_ID
+								,	@version
+								,	@isHODUpdate
+								,	@Modified_BY_ID
+								,	GETDATE()
+								,	'Quantity Modified'
+								FROM Gatepass_Item_Detail
+								WHERE 1=1
+								AND Gatepass_ID = @Gatepass_ID
+								AND Item_ID = @ItemId
+
+								UPDATE Gatepass_Item_Detail
+								SET Justification = 'Quantity Modified'
+								,	ModifiedBy = @Modified_BY_ID
+								,	ModifiedDate = GETDATE()
+								,	Quantity = @ReqQty								
+								WHERE 1=1
+								AND Gatepass_ID = @Gatepass_ID
+								AND Item_ID = @ItemId
+
+								END
+
+								--WHEN ITEM ID MISMATCHED MEANS NEWLY INSERTED
+								IF ISNULL(@ActItemId,'') <> @ItemId AND @ReqQty <> ISNULL(@ActReqQty,0) AND @ReqQty <> 0
+								BEGIN
+									
+									INSERT INTO Gatepass_Item_Detail_History
+									(
+										Gatepass_ID
+									,	Item_ID
+									,	Quantity								
+									,	[Description]
+									,	Serial_No
+									,	IssueQuantity
+									,	Is_IN
+									,	IN_ID
+									,	[Version]
+									,	isHODUpdate								
+									,	ModifiedBy
+									,	ModifiedDate
+									,	Justification
+									)
+									SELECT
+										@Gatepass_ID
+									,	Item_ID
+									,	Quantity
+									,	Description
+									,	Serial_No
+									,	IssueQuantity
+									,	Is_IN
+									,	IN_ID
+									,	@version
+									,	@isHODUpdate
+									,	@Modified_BY_ID
+									,	GETDATE()
+									,	'New Record Inserted'
+									FROM @Gatepass_Item_Detail
+									WHERE 1=1
+									AND Item_ID = @ItemId									
+
+									INSERT INTO Gatepass_Item_Detail
+									(
+										Gatepass_ID
+									,	Item_ID
+									,	Quantity								
+									,	[Description]
+									,	Serial_No
+									,	IssueQuantity
+									,	Is_IN
+									,	IN_ID							
+									,	ModifiedBy
+									,	ModifiedDate
+									,	Justification
+									)
+									SELECT
+										@Gatepass_ID
+									,	Item_ID
+									,	Quantity
+									,	Description
+									,	Serial_No
+									,	IssueQuantity
+									,	Is_IN
+									,	IN_ID
+									,	@Modified_BY_ID
+									,	GETDATE()
+									,	'New Record Inserted'
+									FROM @Gatepass_Item_Detail
+									WHERE 1=1
+									AND Item_ID = @ItemId
+
+								END
+
+								--WHEN USER TRY TO REMOVE ITEM FROM TABLE MAINTAIN A HISTORY
+								IF @NotAvailble = 0 
+
+								BEGIN
+
+								INSERT INTO Gatepass_Item_Detail_History
+								(
+										Gatepass_ID
+									,	Item_ID
+									,	Quantity								
+									,	[Description]
+									,	Serial_No
+									,	IssueQuantity
+									,	Is_IN
+									,	IN_ID
+									,	[Version]
+									,	isHODUpdate								
+									,	ModifiedBy
+									,	ModifiedDate
+									,	Justification
+								)
+								SELECT
+										Gatepass_ID
+									,	Item_ID
+									,	Quantity
+									,	Description
+									,	Serial_No
+									,	IssueQuantity
+									,	Is_IN
+									,	IN_ID
+									,	@version
+									,	@isHODUpdate									
+									,	@Modified_BY_ID
+									,	GETDATE()
+									,	'Item Removed'
+								FROM Gatepass_Item_Detail
+								WHERE 1=1
+								AND Gatepass_ID = @Gatepass_ID								
+								AND Item_ID = @NotAvailableItemId
+
+								DELETE Gatepass_Item_Detail
+								WHERE 1=1
+								AND Gatepass_ID = @Gatepass_ID
+								AND Item_ID = @NotAvailableItemId
+
+								END
+
+								SET @Index = @Index + 1
+
+							END --WHILE END
+
+							END -- COUNT
+
+					END -- LOOP END
+
+
+			--BEGIN
+			--INSERT INTO [Gatepass_Item_Detail_History]
+			--([Gatepass_ID],[Item_ID],[Description],[Serial_No],[Quantity],[IssueQuantity],[Is_IN],[IN_ID],[Version],[isHODUpdate])
+			--SELECT 
+			--	[Gatepass_ID],[Item_ID],[Description],[Serial_No],[Quantity],[IssueQuantity],[Is_IN],[IN_ID],@version,@isHODUpdate
+			--FROM [dbo].[Gatepass_Item_Detail] where Gatepass_ID=@Gatepass_ID
+			--END
 			--source detail history
 			BEGIN
 			Insert into [Gatepass_Source_Detail_History]
@@ -106,6 +347,9 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 						Actual_Return_Date=@ActualReturnDate,
 						Expected_Return_Date=@ExpectedReturndate,
 						Gatepass_Instructions=@Gatepass_Instructions,
+						IsCheckedOut = @IsItemCheckedOut,
+						TotalAmount = @TotalAmount,
+						RequestForDepartment = @RequestForDepartmentId,
 						[Version]=(@version+1)
 				where
 				Gatepass_ID=@Gatepass_ID
@@ -125,31 +369,33 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 				   where Issue_ID is not null
 			  END
 			  -- update item detail
-              BEGIN
-			  delete from [Gatepass_Item_Detail] where Gatepass_ID=@Gatepass_ID
-			  INSERT INTO [Gatepass_Item_Detail]
-					(
-							[Gatepass_ID],
-							[Item_ID],
-							[Description],
-							[Serial_No],
-							[Quantity],
-							[IssueQuantity],
-							[IS_IN],
-							[IN_ID]
-					)
+     --         BEGIN
+			  --delete from [Gatepass_Item_Detail] where Gatepass_ID=@Gatepass_ID
+			  --INSERT INTO [Gatepass_Item_Detail]
+					--(
+					--		[Gatepass_ID],
+					--		[Item_ID],
+					--		[Description],
+					--		[Serial_No],
+					--		[Quantity],
+					--		[IssueQuantity],
+					--		[ReceivedQuantity],
+					--		[IS_IN],
+					--		[IN_ID]
+					--)
 
-			  SELECT @Gatepass_ID
-			  ,      Item_ID
-			  ,      Description
-			  ,      Serial_No
-			  ,      Quantity
-			  ,		 IssueQuantity
-			  ,		 IS_IN
-			  ,		 IN_ID
-			  FROM @Gatepass_Item_Detail
+			  --SELECT @Gatepass_ID
+			  --,      Item_ID
+			  --,      Description
+			  --,      Serial_No
+			  --,      Quantity
+			  --,		 IssueQuantity
+			  --,		 ReceivedQuantity
+			  --,		 IS_IN
+			  --,		 IN_ID
+			  --FROM @Gatepass_Item_Detail
 					
-			  END
+			  --END
 
 			
 			BEGIN

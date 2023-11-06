@@ -16,9 +16,10 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
 {
     #region Declaration
     private clsSetup _cls;
-    int pageSize = 20;
+    int pageSize;
     GatePassBO GPBO;
     int GatePassListFormID = 323;
+
     #endregion
 
     #region Procedures
@@ -178,7 +179,7 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
             }
             else
             {
-                Returnable = null;
+                Returnable = -1;
             }
 
             if (!string.IsNullOrEmpty(this.txtItem.Text))
@@ -199,18 +200,28 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
                 PreparedBy = "-1";
             }
 
-            rst = GPBO.GetGatePassListData(Convert.ToInt32(ViewState["startRowIndex"]), pageSize, GatePassListFormID, txtTransactionID.Text, Status, FromDate, ToDate, User.Identity.Name, ddlReturnType.SelectedValue, ddlOriginType.SelectedValue, txtOriginID.Text, ItemID, txtPreparedByID.Text);
-            _myDs = rst.ResultSet;
-            ViewState["TotalRows"] = _myDs.Tables[1].Rows[0][0];
-            _myDs.Tables[1].Rows.Clear();
-            if (Convert.ToInt64(ViewState["currentPageNumber"]) == 0)
-            {
-                ViewState["currentPageNumber"] = 1;
-            }
+            rst = GPBO.GetGatePassListData(Convert.ToInt32(ViewState["startRowIndex"]), pageSize, GatePassListFormID, txtTransactionID.Text, Status, FromDate, ToDate, User.Identity.Name, ddlReturnType.SelectedValue, ddlOriginType.SelectedValue, txtOriginID.Text, ItemID, txtPreparedByID.Text, Convert.ToInt32(ddlCheckInCheckOut.SelectedValue));
 
-            gvGatePass.DataSource = _myDs.Tables[0];
-            gvGatePass.DataBind();
-            this.setPages();
+            if (rst.ResultSet.Tables[0].Rows.Count > 0)
+            {
+                _myDs = rst.ResultSet;
+                ViewState["TotalRows"] = _myDs.Tables[0].Rows[0]["Count"];
+                pageSize = Convert.ToInt32(_myDs.Tables[0].Rows[0]["PageSize"]);
+                // _myDs.Tables[1].Rows.Clear();
+                if (Convert.ToInt64(ViewState["currentPageNumber"]) == 0)
+                {
+                    ViewState["currentPageNumber"] = 1;
+                }
+
+                gvGatePass.DataSource = _myDs.Tables[0];
+                gvGatePass.DataBind();
+                this.setPages();
+            }
+            else
+            {
+                gvGatePass.DataSource = null;
+                gvGatePass.DataBind();
+            }
         }
         catch (Exception ex)
         {
@@ -359,7 +370,7 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
     }
     protected void ChangePage(object sender, CommandEventArgs e)
     {
-        DataTable _dtTemp = ((DataSet)(Session["GVTransaction"])).Tables[0];
+        //DataTable _dtTemp = ((DataSet)(Session["GVTransaction"])).Tables[0];
         switch (e.CommandName)
         {
             case "First":
@@ -381,10 +392,16 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
         }
         this.fillGridView1(ddlStatus.SelectedValue);
     }
-    private int CalculateTotalPages(int totalrows)
+    //private int CalculateTotalPages(int totalrows)
+    //{
+    //    return ((totalrows / pageSize));
+    //}
+
+    private int CalculateTotalPages(double totalrows)
     {
-        return ((totalrows / pageSize));
+        return (Convert.ToInt32(Math.Ceiling(totalrows / pageSize)));
     }
+
     private void setPages()
     {
         lbltotalPages.Text = "";
@@ -392,7 +409,7 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
         try
         {
             int TotalRows = this.CalculateTotalPages(Convert.ToInt32(ViewState["TotalRows"]));
-            lbltotalPages.Text = this.CalculateTotalPages(TotalRows).ToString();
+            lbltotalPages.Text = this.CalculateTotalPages(Convert.ToInt32(ViewState["TotalRows"])).ToString();
             lblCurrentPage.Text = ((ViewState["currentPageNumber"] == null) ? "0" : ViewState["currentPageNumber"].ToString());
             if (((Convert.ToInt32(lblCurrentPage.Text) == 0) || (Convert.ToInt32(TotalRows) == 0)))
             {

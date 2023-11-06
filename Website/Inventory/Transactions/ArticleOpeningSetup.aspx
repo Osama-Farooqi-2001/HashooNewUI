@@ -322,7 +322,7 @@
                             <td class="tdLeft">
                                 <asp:UpdatePanel ID="UpdatePanel15" runat="server">
                                     <ContentTemplate>
-                                        <asp:CheckBox ID="chkPerishable" runat="server" />
+                                        <asp:CheckBox ID="chkPerishable" Enabled="false" runat="server" />
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
                             </td>
@@ -342,7 +342,7 @@
                             <td class="tdLeft">
                                 <asp:UpdatePanel ID="UpdatePanel17" runat="server">
                                     <ContentTemplate>
-                                        <asp:CheckBox ID="chkSerialized" runat="server" />
+                                        <asp:CheckBox ID="chkSerialized" Enabled="false" runat="server" />
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
                             </td>

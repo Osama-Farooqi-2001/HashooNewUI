@@ -89,6 +89,8 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
         this.chkbx_IsHod.Checked = false;
         this.ddlReturnType.SelectedValue = "-1";
         this.ddlIssueType.SelectedValue = "-1";
+        this.chkbx_chkoutuser.Checked = false;
+        this.chkbxIsFirstApprovedUser.Checked = false;
     }
 
     private bool Validate()
@@ -111,6 +113,8 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
         this.ddlApprovalSequence.Enabled = status;
         this.chkbx_IsHod.Enabled = status;
         this.chkbx_IsActive.Enabled = status;
+        this.chkbx_chkoutuser.Enabled = status;
+        this.chkbxIsFirstApprovedUser.Enabled = status;
         this.btnReset.Visible = status;
         this.btnSave.Visible = status;
     }
@@ -180,6 +184,8 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
                     GPWS.Is_LastApproved = this.chkbx_IsLastApproved.Checked;
                     GPWS.Is_Returnable = Convert.ToBoolean(Convert.ToInt32(ddlReturnType.SelectedValue));
                     GPWS.Issue_Type = ddlIssueType.SelectedValue.ToString();
+                    GPWS.IsCheckOutUser = chkbx_chkoutuser.Checked;
+                    GPWS.IsFirstApproveUser = chkbxIsFirstApprovedUser.Checked;
                     rst = GPWS.InsertGatePassWorkflowRecord();
                     if ((bool)rst.IsSuccessful)
                     {
@@ -211,6 +217,8 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
                     GPWS.Is_LastApproved = this.chkbx_IsLastApproved.Checked;
                     GPWS.Is_Returnable = Convert.ToBoolean(Convert.ToInt32(ddlReturnType.SelectedValue));
                     GPWS.Issue_Type = ddlIssueType.SelectedValue.ToString();
+                    GPWS.IsCheckOutUser = chkbx_chkoutuser.Checked;
+                    GPWS.IsFirstApproveUser = chkbxIsFirstApprovedUser.Checked;
                     rst = GPWS.UpdateGatePassWorkflowMasterRecord();
                     if ((bool)rst.IsSuccessful)
                     {
@@ -284,6 +292,8 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
         this.chkbx_IsActive.Checked = row.Cells[13].Text.Trim() == "Yes" ? true : false;
         this.ddlReturnType.SelectedValue = (row.Cells[14].Text.Trim() == "Yes") ? "1" : "0";
         this.ddlIssueType.SelectedValue= ddlIssueType.Items.FindByText(row.Cells[15].Text.Trim()).Value;
+        this.chkbx_chkoutuser.Checked = row.Cells[16].Text.Trim() == "Yes" ? true : false;
+        this.chkbxIsFirstApprovedUser.Checked = row.Cells[17].Text.Trim() == "Yes" ? true : false;
         this.btnSave.Text = "Update";
     }
 

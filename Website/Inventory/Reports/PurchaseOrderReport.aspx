@@ -586,7 +586,7 @@
         }
 
         function SelectedItemIDPopup(source, eventArgs) {
-            debugger;
+
             var name = source._element.value.split(' | ');
             source._element.value = name[0].trim();
             $("#<%=txtSearchGlobally.ClientID%>").val(name[1].trim())

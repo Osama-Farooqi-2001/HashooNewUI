@@ -27,10 +27,12 @@ _________    ___________    _______		_____________________________________
 */
 CREATE PROCEDURE [dbo].[SP_UPDATE_GATE_PASS_IS_CLOSED] 
 (
-	@Gatepass_ID bigint,
-	@Closed_By_ID varchar(20)	,
-	@ExpectedReturndate             Datetime,
-		@ActualReturnDate               Datetime
+	@Gatepass_ID												BIGINT,
+	@Closed_By_ID												VARCHAR(20),
+	@ExpectedReturndate											DATETIME,
+	@ActualReturnDate											DATETIME
+	--@Gatepass_Item_Detail			GATE_PASS_DETAIL			READONLY
+
 )
 
 AS
@@ -52,6 +54,7 @@ AS
 					set @ActualReturnDate =null
 				end
 
+				BEGIN
 				UPDATE Gatepass_Master
 				SET 
 					Is_Closed = 1,
@@ -60,7 +63,45 @@ AS
 					Modified_Date = GETDATE(),
 					Actual_Return_Date = @ActualReturnDate,
 					Expected_Return_Date = @ExpectedReturndate
-				WHERE Gatepass_ID = @Gatepass_ID	
+				WHERE Gatepass_ID = @Gatepass_ID
+				END
+
+			--	BEGIN
+
+			--	DELETE Gatepass_Item_Detail
+			--	WHERE Gatepass_ID = @Gatepass_ID
+
+			--	INSERT INTO Gatepass_Item_Detail
+			--	(
+			--		Gatepass_ID
+			--	,	Item_ID
+			--	,	Description
+			--	,	Serial_No
+			--	,	Quantity
+			--	,	IssueQuantity
+			--	,	Pre_Receive_Quantity
+			--	,	ReceivedQuantity
+			--	,	Is_IN
+			--	,	IN_ID
+
+			--	)
+			--	SELECT 
+			--		@Gatepass_ID
+			--,		Item_ID
+			--,		Description
+			--,		Serial_No
+			--,		Quantity
+			--,		IssueQuantity
+			--,		ReceivedQuantity
+			--,		0.00
+			--,		Is_IN
+			--,		IN_ID
+
+			--	FROM @Gatepass_Item_Detail
+
+
+
+			--	END
 			  END
 			Commit Transaction
 			END

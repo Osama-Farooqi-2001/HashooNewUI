@@ -235,6 +235,15 @@
                                     runat="server" Target="_parent">View</asp:HyperLink>
                             </ItemTemplate>
                         </asp:TemplateField>
+
+                        <asp:TemplateField HeaderText="Version">
+                            <ItemTemplate>
+                                <a href='<%# "../../Inventory/Reports/GatePassVersioningReport.aspx?GPTID=" + DataBinder.Eval(Container.DataItem, "Transaction_ID")%>'
+                                    onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%>);"
+                                    target="_blank">View Version</a>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="Department" HeaderText="Department"></asp:BoundField>
                         <asp:BoundField DataField="Is_Returnable" HeaderText="Return Type"></asp:BoundField>
@@ -244,6 +253,10 @@
                         <asp:BoundField DataField="Item_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Item" HeaderText="Item / Article Name"></asp:BoundField>
                         <asp:BoundField DataField="GatePass_Qty" HeaderText="Quantity"></asp:BoundField>
+                        <asp:BoundField DataField="ReceivedQuantity" HeaderText="Received Quantity"></asp:BoundField>
+                        <asp:BoundField DataField="ReceiveQuantity" HeaderText="Receive Quantity"></asp:BoundField>
+                        <asp:BoundField DataField="BalanceQuantity" HeaderText="Balance Quantity"></asp:BoundField>
+
                         <asp:BoundField DataField="UoM" HeaderText="UoM"></asp:BoundField>
 
                         <asp:BoundField DataField="Expected_Return_Date" HeaderText="Expected Return Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>

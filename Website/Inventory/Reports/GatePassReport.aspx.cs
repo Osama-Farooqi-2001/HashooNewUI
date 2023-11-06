@@ -296,6 +296,9 @@ public partial class GatePassReport : System.Web.UI.Page
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = true;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = true;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = true;
+                    this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = true;
+                    this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Received Quantity").Visible = true;
+                    this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = true;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = true;
                 }
                 else
@@ -303,6 +306,9 @@ public partial class GatePassReport : System.Web.UI.Page
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Article ID").Visible = false;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Item / Article Name").Visible = false;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Quantity").Visible = false;
+                    this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = false;
+                    this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Received Quantity").Visible = false;
+                    this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = false;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = false;
                 }
 

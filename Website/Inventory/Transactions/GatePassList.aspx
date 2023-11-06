@@ -156,6 +156,7 @@
                                             <asp:HiddenField ID="hdnitemCode" runat="server" Value="" />
                                             <asp:HiddenField ID="hdnItemName" runat="server" Value="" />
                                         </td>
+
                                         <td class="tdRight">Prepared By </td>
                                         <td class="tdLeft">
                                             <asp:UpdatePanel ID="UpdatePanel505" runat="server">
@@ -180,6 +181,7 @@
                                             <div id="AutoCompleteMyElement3"></div>
                                             <asp:HiddenField ID="hdnPreparedByID" runat="server" Value="" />
                                         </td>
+
                                         <td class="tdRight">Return Type</td>
                                         <td class="tdLeft">
                                             <asp:DropDownList ID="ddlReturnType" runat="server" SkinID="WithOutJquery">
@@ -188,6 +190,17 @@
                                                 <asp:ListItem Text="Non-Returnable" Value="0"></asp:ListItem>
                                             </asp:DropDownList>
                                         </td>
+
+
+                                        <td class="tdRight">Check Out/In </td>
+                                        <td class="tdLeft">
+                                            <asp:DropDownList ID="ddlCheckInCheckOut" runat="server" SkinID="WithOutJquery">
+                                                <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
+                                                <asp:ListItem Text="Ready for Check-Out" Value="39"></asp:ListItem>
+                                                <asp:ListItem Text="Check-In" Value="35"></asp:ListItem>
+                                            </asp:DropDownList>
+                                        </td>
+
                                     </tr>
                                     <tr>
                                         <td class="tdRight" style="display: none">Purpose</td>
@@ -240,17 +253,18 @@
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:BoundField DataField="Issue_Type" HeaderText="Issue Type" />
-                         <asp:BoundField DataField="IssueTO" HeaderText="Issue To" />
+                        <asp:BoundField DataField="IssueTO" HeaderText="Issue To" />
                         <asp:BoundField DataField="Is_Returnable" HeaderText="Return Type" />
                         <asp:BoundField DataField="Created_By_ID" HeaderText="Prepared By" />
                         <asp:BoundField DataField="Created_Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}" />
                         <asp:BoundField DataField="Sent_By" HeaderText="Sent By" />
                         <asp:BoundField DataField="Sent_To_Name" HeaderText="Sent To" />
                         <asp:BoundField DataField="Send_Date" HeaderText="Sent Date" DataFormatString="{0:dd/MM/yyyy hh:mm tt}" />
+                        <asp:BoundField DataField="Reason_Name" HeaderText="Pending Action" />
                         <asp:BoundField DataField="Is_Closed" HeaderText="Closed" />
                         <asp:BoundField DataField="Is_Active" HeaderText="Status" />
 
-                         <asp:TemplateField HeaderText="Print">
+                        <asp:TemplateField HeaderText="Print">
                             <ItemTemplate>
                                 <asp:HyperLink ID="lnkPrint" NavigateUrl='<%# "../Reports/rptGatePass.aspx?Gatepass_ID="+ DataBinder.Eval(Container.DataItem,"Gatepass_ID") %>'
                                     runat="server" Target="_parent">View</asp:HyperLink>

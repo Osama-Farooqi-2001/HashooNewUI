@@ -106,11 +106,16 @@ select @LastApprovalNumber=Approval_Sequence,@SecondLastApprovalNumber=(Approval
  and Gatepass_ID=  @GatePass_ID
 
 
- Select GID.Item_ID,INV.Name as Description,Quantity,INV.Measurement_Type AS UOM
- from Gatepass_Item_Detail GID
- INNER JOIN INVENTORY_setup_item_master INV ON INV.Item_ID= GID.Item_ID
- WHERE 1=1
- and Gatepass_ID = @GatePass_ID
+	SELECT 
+	ISNULL(INV.Item_ID,GPA.SubArticleId) AS Item_ID
+,	ISNULL(INV.Name, GPA.SubArticleName) as Description
+,	Quantity
+,	ISNULL(INV.Measurement_Type,GPA.SubUoM) AS UOM
+	FROM Gatepass_Item_Detail GID
+	LEFT JOIN INVENTORY_setup_item_master INV ON INV.Item_ID= GID.Item_ID
+	LEFT JOIN GatePassArticles GPA ON GPA.SubArticleId = GID.Item_ID
+	WHERE 1=1
+	AND Gatepass_ID = @GatePass_ID
 
  select im.Transaction_ID,sdm.Name as DepartmentNmae
  from Gatepass_Source_Detail gsd
@@ -119,7 +124,3 @@ select @LastApprovalNumber=Approval_Sequence,@SecondLastApprovalNumber=(Approval
  where 1=1
  and Gatepass_ID = @GatePass_ID
 END
-
-
-
-

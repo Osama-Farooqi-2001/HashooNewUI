@@ -47,6 +47,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     int Sent_To = 0;
     int PreparedByEmployeeID = 0;
     bool _IsLastApproval = false;
+    bool OneTimeApproval = false;
     string PendingActionEmail = string.Empty;
     string EmailRole = string.Empty;
     string EmailSentToName = string.Empty;
@@ -435,9 +436,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             {
                 ReturnedValue = Approval4_ddlIsApproved4_SelectedValue_2();
                 return ReturnedValue;
-            } 
+            }
         }
-        
+
         return true;
     }
     public void LoadBranches()
@@ -610,6 +611,16 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 chkbx_OneTime.Enabled = false;
                 btnCancel.Text = "Cancel";
                 lbtnRef.Visible = true;
+
+                if (Convert.ToInt32(AppUtility.SelectedCompanyID).Equals(Convert.ToInt32(Companies.PSL)))
+                {
+                    var OneTimeApprovalCheck = rst.ResultSet.Tables[4].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("10")).Select(r => r["Reason_ID"].ToString().Trim());
+
+                    foreach (var appcheck in OneTimeApprovalCheck)
+                    {
+                        OneTimeApproval = true;
+                    }
+                }
 
                 if (ExpiryDate == string.Empty)
                 {
@@ -845,7 +856,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     }
                 }
 
-                
+
                 ViewState["RecFound"] = "1";
                 txtBPOID.ReadOnly = true;
                 Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")] = rst.ResultSet.Tables[1];
@@ -874,7 +885,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         ddlPaymentTerms.DataTextField = "Payment_Terms";
                         ddlPaymentTerms.DataBind();
                         ddlPaymentTerms.Items.Insert(0, new ListItem("--Select--", ""));
-                    }         
+                    }
                 }
 
                 if (chkbx_Distributor.Checked)
@@ -892,7 +903,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 {
                     ViewState["isDistributor"] = "0";
                 }
- 
+
                 if (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"] && ddlPreparedBy.SelectedValue == User.Identity.Name && AppUtility.GetEmployeeBranchID != "1" && chkbx_OneTime.Checked == false && (ViewState["isDistributor"].ToString() == "1"))// HA do not show when isDistributor and parent MC
                 {
                     gvBPOItemDetail.FooterRow.Visible = false;
@@ -1369,7 +1380,13 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             txtDeliveryTerms.Enabled = true;
             ddlCompetitiveBidding.Enabled = true;
             imgValidityDate.Visible = true;
-            imgEffectiveDate.Visible = true;
+
+            if (Convert.ToInt32(AppUtility.SelectedCompanyID).Equals(Convert.ToInt32(Companies.PSL)))
+            {
+                //As Per New Development of MC Back Date Lock in Full Revision Date is Editable Defined By Mr. Ehtesham Bangash in Email Developed By Zuhair Ali 18-09-2023
+                imgEffectiveDate.Visible = true;
+            }
+
             imgRfqDate.Visible = true;
             txtSubject.Enabled = true;
 
@@ -1387,7 +1404,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
             txtParentBPORef.Enabled = false;
             txtReasonBPO.Enabled = false;
-           
+
             gvBPOItemDetail.ShowFooter = false;
             gvAttachmentDetail.ShowFooter = true;
             gvSpecialTerms.Enabled = true;
@@ -1678,7 +1695,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     {
         Result rst;
         string Logo1 = string.Empty;
-   
+
         try
         {
             string reportPath;
@@ -1829,7 +1846,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             btnAddItemArticle.Visible = true;
             btnBulkUploadItems.Visible = true;
             btnTemplateDownload.Visible = true;
-            fupBulkUpload.Visible = true;            
+            fupBulkUpload.Visible = true;
             Panl1.Visible = true;
 
             gvBPOItemDetail.FooterRow.Visible = true;
@@ -1872,6 +1889,20 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         }
     }
 
+    //private bool MCBackDateSelection()
+    //{
+    //    //MC Back Date For PSL Only (31-08-2023 By Zuhair Ali)
+    //    if (Convert.ToInt32(AppUtility.SelectedCompanyID).Equals(Convert.ToInt32(Companies.PSL)))
+    //    {
+    //        CalendarExtender1.StartDate = DateTime.Now;
+    //        return true;
+    //    }
+    //    else
+    //    {
+    //        return false;
+    //    }
+    //}
+
     #endregion
 
     #region Events
@@ -1882,7 +1913,12 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         LoginBusinessObject userBO = new LoginBusinessObject();
         Result rst = userBO.GetUserRightsNew(User.Identity.Name);
         ViewState["QueryString"] = Convert.ToString(Request.QueryString["BPOID"]);
-        //CalendarExtender1.StartDate = DateTime.Now;
+
+        if (Convert.ToInt32(AppUtility.SelectedCompanyID).Equals(Convert.ToInt32(Companies.PSL)))
+        {
+            CalendarExtender1.StartDate = DateTime.Now;
+        }
+
         if (!IsPostBack)
         {
             if (UserRights == null)
@@ -1955,8 +1991,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
                             else if (UtilityMethods.IsRightAllowed(UserRights, FormID, "CanView"))
                             {
+                                //Below if is use for modification on User Level
+                                #region Below if is use for modification on User Level
                                 if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "E" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name == Request.QueryString["SentTo"])
                                 {
+
                                     lbtnRef.Visible = true;
                                     // HA added a button for supplier print
                                     hideFieldsForSupplier();
@@ -1978,6 +2017,20 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                             btnRevision.Visible = false;
                                             btnCancelBPO.Visible = false;
                                         }
+
+                                        if (Convert.ToInt32(AppUtility.SelectedCompanyID).Equals(Convert.ToInt32(Companies.PSL)))
+                                        {
+                                            //Below lines are for enable/disable date selection on the modification/draft mode Zuhair 19-09-2023
+                                            if (!OneTimeApproval)
+                                            {
+                                                imgEffectiveDate.Visible = true;
+                                            }
+                                            else
+                                            {
+                                                imgEffectiveDate.Visible = false;
+                                            }
+                                        }
+
                                     }
 
                                     if (chkbx_OneTime.Checked)
@@ -1996,6 +2049,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                         btnCancel.Visible = false;
                                     }
                                 }
+
+                                #endregion
 
                                 else if ((ViewState["QueryString"] != "" || ViewState["QueryString"] != null) && Session["UserType"].ToString() == "S" && Request.QueryString["OperationMode"] == "Edit" && User.Identity.Name == Request.QueryString["SentTo"])
                                 {
@@ -2355,11 +2410,6 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     lblError.Visible = true;
                     return;
                 }
-                //var duplicates = dtCheckDuplication.AsEnumerable().GroupBy(r => r[1]).Where(gr => gr.Count() > 1).ToList();
-                //if (duplicates.Count > 0)
-                //{
-
-                //}
             }
 
             DataTable dtPaymentTermsAdding;
@@ -2471,20 +2521,20 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     {
                         CBO.Is_Draft_Saved = true;
                         CBO.Is_Final_Saved = false;
-                        RoutingReason = 24;
+                        RoutingReason = (int)AMR_ROUTING_REASONS.Draft;
                     }
                     else if (button.Text == "Submit")
                     {
                         CBO.Is_Final_Saved = true;
                         CBO.Is_Draft_Saved = false;
-                        RoutingReason = 1;
+                        RoutingReason = (int)AMR_ROUTING_REASONS.Approved1;
                     }
 
                     Result rstApprovalUser = CBO.GetApprovalSequence(User.Identity.Name, Convert.ToInt32(1), txtBPOID.Text.Trim(), Convert.ToInt32(ddlOverGroupCategory.SelectedValue), chkbx_OneTime.Checked, false, rdbDateRevision.Checked);
 
                     if (rstApprovalUser.ResultSet.Tables[0].Rows[0][0].ToString() != string.Empty && rstApprovalUser.ResultSet.Tables[0].Rows[0][0].ToString() != null)
                     {
-                        Activity_Type_ID = 1;
+                        Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.Prepared;
                         Sent_To = Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0][0]);
                         txtSendTo.Text = rstApprovalUser.ResultSet.Tables[0].Rows[0][5].ToString();
                     }
@@ -2555,13 +2605,13 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         if (button.Text == "Submit")
                         {
                             PendingActionEmail = "Approval 1";
-                            Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(rst.Identity), FormID, Activity_Type_ID, Sent_To, txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
+                            Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(rst.Identity), FormID, Activity_Type_ID, Sent_To, "Created: " + txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
                             sendMail(txtBPOID.Text, ApprovalActionTxt, false);
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (rst3.ResultSet.Tables[0].Rows[0][0].ToString() + (" has been submitted successfully and sent to " + (rstApprovalUser.ResultSet.Tables[0].Rows[0][1].ToString() + (".\'); window.location.href=\'/Procurement/Transaction/CreateMasterCatalogue.aspx?OperationMode=Add\'"))))), true);
                         }
                         else if (button.Text == "Save as Draft")
                         {
-                            Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(rst.Identity), FormID, Activity_Type_ID, Convert.ToInt32(AppUtility.GetEmployeeID), txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
+                            Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(rst.Identity), FormID, Activity_Type_ID, Convert.ToInt32(AppUtility.GetEmployeeID), "Saved as Draft: " + txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (rst3.ResultSet.Tables[0].Rows[0][0].ToString() + (" has been saved as draft successfully.\'); window.location.href=\'/Procurement/Transaction/MasterCatalogueList.aspx\'"))), true);
                         }
 
@@ -2586,7 +2636,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     rfvRFQType.Visible = false;
                 }
 
-       
+
 
                 if (Page.IsValid == true)
                 {
@@ -2682,20 +2732,20 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     CBO.Approved1_By_Date = string.IsNullOrEmpty(txtCheckedDate.Text) ? (DateTime?)null : GetMDYDate(txtCheckedDate.Text);
                     CBO.Approved2_By_Date = string.IsNullOrEmpty(txtApprovedDate.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate.Text);
                     CBO.Approved3_By_Date = string.IsNullOrEmpty(txtApprovedDate3.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate3.Text);
-                    CBO.Approved4_By_Date = string.IsNullOrEmpty(txtApproved4Date.Text) ? (DateTime?)null : GetMDYDate(txtApproved4Date.Text);                    
+                    CBO.Approved4_By_Date = string.IsNullOrEmpty(txtApproved4Date.Text) ? (DateTime?)null : GetMDYDate(txtApproved4Date.Text);
 
                     if (button.Text == "Save as Draft")
                     {
                         CBO.Is_Draft_Saved = true;
                         CBO.Is_Final_Saved = false;
-                        RoutingReason = 24;
+                        RoutingReason = (int)AMR_ROUTING_REASONS.Draft;
 
                     }
                     else if (button.Text == "Submit")
                     {
                         CBO.Is_Final_Saved = true;
                         CBO.Is_Draft_Saved = false;
-                        RoutingReason = 1;
+                        RoutingReason = (int)AMR_ROUTING_REASONS.Approved1;
                     }
                     else if (button.Text == "Approve")
                     {
@@ -2711,7 +2761,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
                         if (rstApprovalUser.ResultSet.Tables[0].Rows[0][0].ToString() != string.Empty && rstApprovalUser.ResultSet.Tables[0].Rows[0][0].ToString() != null)
                         {
-                            Activity_Type_ID = 1;
+                            Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.Prepared;
                             Sent_To = Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0][0]);
                             txtSendTo.Text = rstApprovalUser.ResultSet.Tables[0].Rows[0][5].ToString();
                         }
@@ -2777,7 +2827,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                             }
                             else if (button.Text == "Save as Draft")
                             {
-                                Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(rstUpdate.Identity), FormID, Activity_Type_ID, Convert.ToInt32(AppUtility.GetEmployeeID), txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
+                                Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(rstUpdate.Identity), FormID, Activity_Type_ID, Convert.ToInt32(AppUtility.GetEmployeeID), "Saved as Draft: " + txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
                                 ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been saved as draft successfully.\'); window.location.href=\'/Procurement/Transaction/MasterCatalogueList.aspx\'"))), true);
                             }
 
@@ -3771,7 +3821,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     {
                         RemoveSessions();
 
-                        Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(rstUpdateVersion.Identity), FormID, Activity_Type_ID, Sent_To, txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
+                        Result rstInsertProcurement = CBO.InsertProcurementActivities(User.Identity.Name, Convert.ToInt32(rstUpdateVersion.Identity), FormID, Activity_Type_ID, Sent_To, rdbDateRevision.Checked == true ? "Date Revision: " + txtSendingReasonEdit.Text : "Full Revision: " + txtSendingReasonEdit.Text, Session["UserType"].ToString(), RoutingReason);
                         ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been revised successfully and sent to " + (rstApprovalUser.ResultSet.Tables[0].Rows[0][1].ToString() + (".\'); window.location.href=\'/Procurement/Transaction/MasterCatalogueList.aspx\'"))))), true);
 
                         ClearFileds();
@@ -4162,7 +4212,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             {
                 ddlDeliveryTerms.SelectedValue = rstParentBPO.ResultSet.Tables[5].Rows[0]["Delivery_Terms_ID"].ToString();
             }
-            
+
             ddlPaymentTerms.SelectedValue = rstParentBPO.ResultSet.Tables[5].Rows[0]["CreditTermID"].ToString();
 
             if (Convert.ToString(rstParentBPO.ResultSet.Tables[5].Rows[0]["RFQType_ID"]) == "3")
@@ -4178,7 +4228,12 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             txtPaymentTerms.Text = rstParentBPO.ResultSet.Tables[5].Rows[0]["Payment_Terms_Description"].ToString();
             txtExpiryAlert.Text = rstParentBPO.ResultSet.Tables[5].Rows[0]["Expiry_Alert"].ToString();
             txtQuotationID.Text = rstParentBPO.ResultSet.Tables[5].Rows[0]["RFQ_No"].ToString();
-            EffectiveDate.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["Effective_Date"]);
+
+            if (Convert.ToInt32(AppUtility.SelectedCompanyID).Equals(Convert.ToInt32(Companies.HHL)))
+            {
+                EffectiveDate.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["Effective_Date"]);
+            }
+
             ValidityTextBox.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["Validity_Date"]);
             txtRfqDate.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["RFQ_Date"]);
             bltotalprice.Text = rstParentBPO.ResultSet.Tables[0].Rows[0]["GrandTotal"].ToString();
@@ -4203,7 +4258,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             {
                 //chkbx_Distributor.Visible = true;
                 //chkbx_Distributor.Enabled = false;
-
+                if (Convert.ToInt32(AppUtility.SelectedCompanyID).Equals(Convert.ToInt32(Companies.PSL)))
+                {
+                    EffectiveDate.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["Effective_Date"]);
+                }
                 ddlSupplier.DataSource = rstParentBPO.ResultSet.Tables[4];
                 ddlSupplier.DataValueField = "Distributor_ID";
                 ddlSupplier.DataTextField = "Supplier_Name";
@@ -4258,6 +4316,12 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 {
                     gvBPOItemDetail.Columns[1].Visible = false;
                     gvBPOItemDetail.Columns[0].Visible = false;
+                }
+
+                if (Convert.ToInt32(AppUtility.SelectedCompanyID).Equals(Convert.ToInt32(Companies.PSL)))
+                {
+                    //MC Back Date Work (By Zuhair 31-8-2023)
+                    CalendarExtender1.StartDate = DateTime.Now;
                 }
 
                 txtBranch.Enabled = false;
@@ -5238,15 +5302,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
     #region BPO Work Flow Approval Settings
 
-    protected bool Approval1_ddlIsApproved1_SelectedValue_1()
+    private void CodeRefactoredSelectedValue01()
     {
-        // ' For First Approval        
-        Routing = "for Approval 2";
-        PendingActionEmail = "Approval 2";
         EmailSentToName = ddlPreparedBy.SelectedItem.Text;
         EmailRole = "Master Catalogue";
-        RoutingReason = 2;
-        Activity_Type_ID = 2;
         ddlIsApproved1.SelectedValue = "1";
         if ((Request.QueryString["SentTo"] == User.Identity.Name))
         {
@@ -5255,19 +5314,16 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             btnDisApproved.Visible = true;
             btnSentBack.Visible = true;
         }
-
-        return true;
     }
 
-    protected bool Approval1_ddlIsApproved1_SelectedValue_2()
+    private bool CodeRefactoredSendBack()
     {
-        // ' For First Approval Sent to Initiator
         Result rst;
         Routing = "Sent Back to Initiator";
         EmailSentToName = ddlPreparedBy.SelectedItem.Text;
         PendingActionEmail = "Modification";
-        RoutingReason = 10;
-        Activity_Type_ID = 17;
+        RoutingReason = (int)AMR_ROUTING_REASONS.Modification;
+        Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.SentBacked;
         ddlIsApproved1.SelectedValue = "2";
         if ((Request.QueryString["SentTo"] == User.Identity.Name))
         {
@@ -5277,7 +5333,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             btnSentBack.Visible = true;
         }
 
-        rst = this.CBO.SentBackForInitiator(Convert.ToInt32(Request.QueryString["BPOID"]), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReasonEdit.Text, Session["UserType"].ToString());
+        rst = this.CBO.SentBackForInitiator(Convert.ToInt32(Request.QueryString["BPOID"]), User.Identity.Name, ddlPreparedBy.SelectedValue, "Sent Back to Initiator: " + txtSendingReasonEdit.Text, Session["UserType"].ToString());
         if (Convert.ToBoolean(rst.IsSuccessful))
         {
             txtSendTo.Text = Prepare_By_Employee_ID.Text;
@@ -5294,223 +5350,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         }
     }
 
-    protected bool Approval1_ddlIsApproved1_SelectedValue_3()
+    private bool CodeRefactoredDisapproval()
     {
-        //For First Approval Cancelled
-        if (string.IsNullOrWhiteSpace(txtSendingReasonEdit.Text.Trim()))
-        {
-            spnComments.Visible = true;
-            lblCommentsError.Visible = true;
-            btnDisApproved.Visible = true;
-            return false;
-        }
-
-        lblCommentsError.Visible = false;
-        spnComments.Visible = false;
-
-        Result rst;
-        txtSendTo.Text = ddlPreparedBy.SelectedValue;
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text;
-        EmailRole = "Initiator";
-        RoutingReason = 27;
-        PendingActionEmail = "Cancelled Master Catalogue";
-        Activity_Type_ID = 21;
-        ddlIsApproved1.SelectedValue = "0";
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
-
-        rst = this.CBO.UpdateStatusForCancelBPO(Convert.ToInt32(Request.QueryString["BPOID"]), ddlPreparedBy.SelectedValue, txtSendingReasonEdit.Text, Session["UserType"].ToString());
-        if (Convert.ToBoolean(rst.IsSuccessful))
-        {
-            txtSendTo.Text = Prepare_By_Employee_ID.Text;
-            sendMail(txtBPOID.Text, Disapprovedfromapprovalauthorit, false);
-            RemoveSessions();
-            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been cancelled" + ". \'); window.location.href=\'/Procurement/Transaction/MasterCatalogueList.aspx\'"))), true);
-            return false;
-        }
-        else
-        {
-            this.lblError.Visible = true;
-            this.lblError.Text = rst.Message.ToString();
-            return true;
-        }
-    }
-
-    protected bool Approval2_ddlIsApproved2_SelectedValue_1()
-    {
-        // ' For Second Approval
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text;
-        EmailRole = "Master Catalogue";
-        Routing = "for Approval 3";
-        PendingActionEmail = "Approval 3";
-        Activity_Type_ID = 3;
-        RoutingReason = 3;
-        ddlIsddlApproval.SelectedValue = "1";
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
-
-        return true;
-    }
-
-    protected bool Approval2_ddlIsApproved2_SelectedValue_2()
-    {
-        // ' For Second Approval Sent to Initiator
-        Result rst;
-        txtSendTo.Text = User.Identity.Name;
-        Routing = "Sent Back to Initiator";
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text;
-        PendingActionEmail = "Modification";
-        EmailRole = "Master Catalogue";
-        RoutingReason = 10;
-        Activity_Type_ID = 17;
-        ddlIsddlApproval.SelectedValue = "2";
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
-
-        rst = this.CBO.SentBackForInitiator(Convert.ToInt32(Request.QueryString["BPOID"]), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReasonEdit.Text, Session["UserType"].ToString());
-        if (Convert.ToBoolean(rst.IsSuccessful))
-        {
-            txtSendTo.Text = Prepare_By_Employee_ID.Text;
-            sendMail(txtBPOID.Text, Sentbackfromapprovalauthority, false);
-            RemoveSessions();
-            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been sent back to initiator for modification" + ". \'); window.location.href=\'/Procurement/Transaction/MasterCatalogueList.aspx\'"))), true);
-            return false;
-        }
-        else
-        {
-            this.lblError.Visible = true;
-            this.lblError.Text = rst.Message.ToString();
-            return true;
-        }
-
-    }
-
-    protected bool Approval2_ddlIsApproved2_SelectedValue_3()
-    {
-        // ' For Second Approval Cancelled
-
-        if (string.IsNullOrWhiteSpace(txtSendingReasonEdit.Text.Trim()))
-        {
-            spnComments.Visible = true;
-            lblCommentsError.Visible = true;
-            btnDisApproved.Visible = true;
-            return false;
-        }
-
-        lblCommentsError.Visible = false;
-        spnComments.Visible = false;
-
-        Result rst;
-        txtSendTo.Text = ddlPreparedBy.SelectedValue;
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text;
-        EmailRole = "Initiator";
-        RoutingReason = 27;
-        Activity_Type_ID = 21;
-        PendingActionEmail = "Cancelled Master Catalogue";
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
-
-        ddlIsddlApproval.SelectedValue = "0";
-        rst = this.CBO.UpdateStatusForCancelBPO(Convert.ToInt32(Request.QueryString["AMRID"]), ddlPreparedBy.SelectedValue, txtSendingReasonEdit.Text, Session["UserType"].ToString());
-        if (Convert.ToBoolean(rst.IsSuccessful))
-        {
-            txtSendTo.Text = Prepare_By_Employee_ID.Text;
-            sendMail(txtBPOID.Text, Disapprovedfromapprovalauthorit, false);
-            RemoveSessions();
-            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been cancelled" + ". \'); window.location.href=\'/Procurement/Transaction/MasterCatalogueList.aspx\'"))), true);
-            return false;
-        }
-        else
-        {
-            this.lblError.Visible = true;
-            this.lblError.Text = rst.Message.ToString();
-            return true;
-        }
-
-    }
-
-    protected bool Approval3_ddlIsApproved3_SelectedValue_1()
-    {
-        // ' For Third Approval       
-        Routing = "for Approval 4";
-        PendingActionEmail = "Approval 4";
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text;
-        EmailRole = "Master Catalogue";
-        RoutingReason = 4;
-        Activity_Type_ID = 3;
-        ddlIsddlApproval3.SelectedValue = "1";
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
-
-        return true;
-    }
-
-    protected bool Approval3_ddlIsApproved3_SelectedValue_2()
-    {
-        // ' For Third Approval Sent to Initiator
-        Result rst;
-        Routing = "Sent Back to Initiator";
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text;
-        PendingActionEmail = "Modification";
-        EmailRole = "Master Catalogue";
-        RoutingReason = 10;
-        Activity_Type_ID = 17;
-        ddlIsddlApproval3.SelectedValue = "2";
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
-
-        rst = this.CBO.SentBackForInitiator(Convert.ToInt32(Request.QueryString["BPOID"]), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReasonEdit.Text, Session["UserType"].ToString());
-        if (Convert.ToBoolean(rst.IsSuccessful))
-        {
-            RemoveSessions();
-            txtSendTo.Text = Prepare_By_Employee_ID.Text;
-            sendMail(txtBPOID.Text, Sentbackfromapprovalauthority, false);
-            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been sent back to initiator for modification" + ". \'); window.location.href=\'/Procurement/Transaction/MasterCatalogueList.aspx\'"))), true);
-            return false;
-        }
-        else
-        {
-            this.lblError.Visible = true;
-            this.lblError.Text = rst.Message.ToString();
-            return true;
-        }
-
-    }
-
-    protected bool Approval3_ddlIsApproved3_SelectedValue_3()
-    {
-        // ' For Third Approval Cancelled
-
         if (string.IsNullOrWhiteSpace(txtSendingReasonEdit.Text.Trim()))
         {
             spnComments.Visible = true;
@@ -5525,133 +5366,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         Result rst;
         EmailSentToName = ddlPreparedBy.SelectedItem.Text;
         EmailRole = "Initiator";
-        RoutingReason = 27;
-        PendingActionEmail = "Cancelled Master Catalogue";
-        Activity_Type_ID = 21;
-        ddlIsddlApproval3.SelectedValue = "0";
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
-
-        rst = this.CBO.UpdateStatusForCancelBPO(Convert.ToInt32(Request.QueryString["BPOID"]), ddlPreparedBy.SelectedValue, txtSendingReasonEdit.Text, Session["UserType"].ToString());
-        if (Convert.ToBoolean(rst.IsSuccessful))
-        {
-            txtSendTo.Text = Prepare_By_Employee_ID.Text;
-            sendMail(txtBPOID.Text, Disapprovedfromapprovalauthorit, false);
-            RemoveSessions();
-            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been cancelled" + ". \'); window.location.href=\'/Procurement/Transaction/MasterCatalogueList.aspx\'"))), true);
-            return false;
-        }
-        else
-        {
-            this.lblError.Visible = true;
-            this.lblError.Text = rst.Message.ToString();
-            return true;
-        }
-
-    }
-
-    protected bool Approval4_ddlIsApproved4_SelectedValue_1()
-    {
-        // ' For Four Approval
-        if (_IsLastApproval)
-        {
-            Routing = "for Supplier Approval";
-            RoutingReason = 28;
-            Activity_Type_ID = 23;
-        }
-        else
-        {
-            Routing = "Approval 5";
-            RoutingReason = 5;
-            Activity_Type_ID = 6;
-        }
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text;
-        if ((EmailLastApproved == true))
-        {
-            PendingActionEmail = "Supplier Approval";
-        }
-        else
-        {
-            PendingActionEmail = "Approval 5";
-        }
-
-        
-        EmailRole = "Master Catalogue";
-        
-        ddlIsddlApproval4.SelectedValue = "1";
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
-
-        return true;
-    }
-
-    protected bool Approval4_ddlIsApproved4_SelectedValue_2()
-    {
-        // ' For Four Approval Sent to Initiator
-        Result rst;
-        Routing = "Sent Back to Initiator";
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text;
-        PendingActionEmail = "Modification";
-        EmailRole = "Master Catalogue";
-        RoutingReason = 10;
-        Activity_Type_ID = 17;
-        ddlIsddlApproval4.SelectedValue = "2";
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
-
-        rst = this.CBO.SentBackForInitiator(Convert.ToInt32(Request.QueryString["BPOID"]), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReasonEdit.Text, Session["UserType"].ToString());
-        if (Convert.ToBoolean(rst.IsSuccessful))
-        {
-            txtSendTo.Text = Prepare_By_Employee_ID.Text;
-            sendMail(txtBPOID.Text, Sentbackfromapprovalauthority, false);
-            RemoveSessions();
-            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Master Catalogue ID: " + (txtBPOID.Text.Trim() + (" has been sent back to initiator for modification" + ". \'); window.location.href=\'/Procurement/Transaction/MasterCatalogueList.aspx\'"))), true);
-            return false;
-        }
-        else
-        {
-            this.lblError.Visible = true;
-            this.lblError.Text = rst.Message.ToString();
-            return true;
-        }
-
-    }
-
-    protected bool Approval4_ddlIsApproved4_SelectedValue_3()
-    {
-        // ' For Four Approval Cancelled
-
-        if (string.IsNullOrWhiteSpace(txtSendingReasonEdit.Text.Trim()))
-        {
-            spnComments.Visible = true;
-            lblCommentsError.Visible = true;
-            btnDisApproved.Visible = true;
-            return false;
-        }
-
-        lblCommentsError.Visible = false;
-        spnComments.Visible = false;
-
-        Result rst;
-        EmailSentToName = ddlPreparedBy.SelectedItem.Text;
-        EmailRole = "Initiator";
-        RoutingReason = 27;
-        Activity_Type_ID = 21;
+        RoutingReason = (int)AMR_ROUTING_REASONS.CancelledMasterCatalogue;
+        Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.Cancelled;
         PendingActionEmail = "Cancelled Master Catalogue";
         ddlIsddlApproval4.SelectedValue = "0";
         if ((Request.QueryString["SentTo"] == User.Identity.Name))
@@ -5662,7 +5378,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             btnSentBack.Visible = true;
         }
 
-        rst = this.CBO.UpdateStatusForCancelBPO(Convert.ToInt32(Request.QueryString["BPOID"]), ddlPreparedBy.SelectedValue, txtSendingReasonEdit.Text, Session["UserType"].ToString());
+        rst = this.CBO.UpdateStatusForCancelBPO(Convert.ToInt32(Request.QueryString["BPOID"]), ddlPreparedBy.SelectedValue, "Disapproved: " + txtSendingReasonEdit.Text, Session["UserType"].ToString());
         if (Convert.ToBoolean(rst.IsSuccessful))
         {
             txtSendTo.Text = Prepare_By_Employee_ID.Text;
@@ -5677,6 +5393,122 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             this.lblError.Text = rst.Message.ToString();
             return true;
         }
+    }
+
+    protected bool Approval1_ddlIsApproved1_SelectedValue_1()
+    {
+        // ' For First Approval        
+        Routing = "for Approval 2";
+        PendingActionEmail = "Approval 2";
+        RoutingReason = (int)AMR_ROUTING_REASONS.Approved2;
+        Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.Approved2;
+        CodeRefactoredSelectedValue01();
+
+        return true;
+    }
+
+    protected bool Approval1_ddlIsApproved1_SelectedValue_2()
+    {
+        // ' For First Approval Sent to Initiator
+        return CodeRefactoredSendBack();
+    }
+
+
+
+    protected bool Approval1_ddlIsApproved1_SelectedValue_3()
+    {
+        //For First Approval Cancelled
+        return CodeRefactoredDisapproval();
+    }
+
+    protected bool Approval2_ddlIsApproved2_SelectedValue_1()
+    {
+        // ' For Second Approval
+        Routing = "for Approval 3";
+        PendingActionEmail = "Approval 3";
+        RoutingReason = (int)AMR_ROUTING_REASONS.Approved3;
+        Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.Approved3;
+        CodeRefactoredSelectedValue01();
+
+        return true;
+    }
+
+    protected bool Approval2_ddlIsApproved2_SelectedValue_2()
+    {
+        // ' For Second Approval Sent to Initiator
+        return CodeRefactoredSendBack();
+    }
+
+    protected bool Approval2_ddlIsApproved2_SelectedValue_3()
+    {
+        // ' For Second Approval Cancelled
+        return CodeRefactoredDisapproval();
+    }
+
+    protected bool Approval3_ddlIsApproved3_SelectedValue_1()
+    {
+        // ' For Third Approval       
+        Routing = "for Approval 4";
+        PendingActionEmail = "Approval 4";
+        RoutingReason = (int)AMR_ROUTING_REASONS.Approved4;
+        Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.Approved4;
+        CodeRefactoredSelectedValue01();
+
+        return true;
+    }
+
+    protected bool Approval3_ddlIsApproved3_SelectedValue_2()
+    {
+        // ' For Third Approval Sent to Initiator
+        return CodeRefactoredSendBack();
+    }
+
+    protected bool Approval3_ddlIsApproved3_SelectedValue_3()
+    {
+        // ' For Third Approval Cancelled
+        return CodeRefactoredDisapproval();
+    }
+
+    protected bool Approval4_ddlIsApproved4_SelectedValue_1()
+    {
+        // ' For Four Approval
+        if (_IsLastApproval)
+        {
+            Routing = "for Supplier Approval";
+            RoutingReason = (int)AMR_ROUTING_REASONS.SupplierApproval;
+            Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.LastApproved;
+        }
+        else
+        {
+            Routing = "Approval 5";
+            RoutingReason = (int)AMR_ROUTING_REASONS.Approved5;
+            Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.Approved5;
+        }
+
+        if ((EmailLastApproved == true))
+        {
+            PendingActionEmail = "Supplier Approval";
+        }
+        else
+        {
+            PendingActionEmail = "Approval 5";
+        }
+
+        CodeRefactoredSelectedValue01();
+
+        return true;
+    }
+
+    protected bool Approval4_ddlIsApproved4_SelectedValue_2()
+    {
+        // ' For Four Approval Sent to Initiator
+        return CodeRefactoredSendBack();
+    }
+
+    protected bool Approval4_ddlIsApproved4_SelectedValue_3()
+    {
+        // ' For Four Approval Cancelled
+        return CodeRefactoredDisapproval();
     }
 
     #endregion

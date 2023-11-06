@@ -77,6 +77,7 @@ AS
 						,	Unit_Amount DECIMAL(18,2)
 						,	GST_Percentage DECIMAL(18,2)
 						,	Additional_Tax_Percentage DECIMAL(18,2)
+						,	Receipt_Item_Detail_ID BIGINT
 						)
 
 						DECLARE @SALES_TAX_INVOICE_SOURCE_DETAIL TABLE
@@ -101,6 +102,7 @@ AS
 						,	Unit_Amount
 						,	GST_Percentage
 						,	Additional_Tax_Percentage
+						,	Receipt_Item_Detail_ID
 						)
 							SELECT 
 							Item_ID
@@ -108,6 +110,7 @@ AS
 						,	Unit_Price
 						,	GstTax
 						,	0.00
+						,	ID
 							FROM RECEIPT_DETAIL
 							WHERE Receipt_Master_ID = @Receipt_ID
 
@@ -222,21 +225,23 @@ AS
 							[Unit_Amount] ,
 							[GST_Percentage] , 
 							[Additional_Tax_Percentage],
-							[Serial_No]
+							[Serial_No],
+							[Receipt_Item_Detail_Id]
     
 						)
 
-						SELECT 
-						@IdentityID
-					,	Item_ID
-					,	''
-					,	Quantity
-					,	Unit_Price
-					,	GstTax
-					,	0.00
-					,	Serial_No
-						FROM RECEIPT_DETAIL
-						WHERE Receipt_Master_ID = @Receipt_ID							
+							SELECT 
+							@IdentityID
+						,	Item_ID
+						,	''
+						,	Quantity
+						,	Unit_Price
+						,	GstTax
+						,	0.00
+						,	Serial_No
+						,	[ID]
+							FROM RECEIPT_DETAIL
+							WHERE Receipt_Master_ID = @Receipt_ID							
 
 				 END
 

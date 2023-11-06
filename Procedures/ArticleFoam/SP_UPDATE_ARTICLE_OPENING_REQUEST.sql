@@ -184,28 +184,26 @@ AS
                         WHILE (@Index <= @Count)
                          BEGIN --1
 
-                           
-                                                   SELECT @Item_Group_ID = iItem_Group 
-                                                      FROM @temp_table 
-                                                   where iSNO  = @Index
+                                                   SELECT	@Item_Group_ID = iItem_Group 
+                                                   FROM		@temp_table 
+                                                   WHERE	iSNO  = @Index
 
-                                                   
-                                                   SELECT @Category_Code = Category_Code 
-                                                     FROM SETUP_CATEGORY_MASTER 
-                                                   where Category_ID = @Item_Group_ID
+                                                   SELECT	@Category_Code = Category_Code 
+                                                   FROM		SETUP_CATEGORY_MASTER 
+                                                   WHERE	Category_ID = @Item_Group_ID
 
                                                    SELECT @LENGHTCHECK = LEN(SUBSTRING(MAX(Item_ID),10,10000)  + 1)
-                                                      FROM INVENTORY_setup_item_master 
+                                                   FROM INVENTORY_setup_item_master 
                                                    WHERE Category_ID = @Item_Group_ID
 
-                                                   
                                                    SELECT @Item_ID = SUBSTRING(MAX(Item_ID),10,10000)  + 1
-                                                      FROM INVENTORY_setup_item_master 
+                                                   FROM INVENTORY_setup_item_master 
                                                    WHERE Category_ID = @Item_Group_ID
 
                                                    IF @LENGHTCHECK IS NULL 
                                                              BEGIN
-                                                                 SET @final_Item_ID = @Category_Code +'-'+ '0001'
+                                                   
+																SET @final_Item_ID = @Category_Code +'-'+ '0001'
                                                                            
                                                               END
                                                        ELSE IF @LENGHTCHECK = 1

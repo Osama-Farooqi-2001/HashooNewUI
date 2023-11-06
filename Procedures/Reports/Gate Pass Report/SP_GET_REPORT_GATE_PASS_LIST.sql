@@ -78,10 +78,13 @@ AND Form_Id = @Form_ID
 											 ,		SDM.Name AS Department
 											 ,		CASE WHEN GPM.Issue_Type = 'O' THEN 'Other' WHEN GPM.Issue_Type = 'B' THEN 'Property' ELSE 'Supplier' END AS Issue_Type
 											 ,		GPRM.Gatepass_Reason AS Reason
-											 ,      INV.Item_ID
-											 ,      INV.Name AS Item
+											 ,      ISNULL(INV.Item_ID,GPA.SubArticleId) AS Item_ID
+											 ,      ISNULL(INV.Name,GPA.SubArticleName) AS Item
 											 ,      CAST(GPID.Quantity AS DECIMAL(18,2)) AS GatePass_Qty
-											 ,      INV.Measurement_Type AS UoM
+											 ,      CAST(GPID.Pre_Receive_Quantity AS DECIMAL(18,2)) AS ReceivedQuantity
+											 ,      CAST(GPID.ReceivedQuantity AS DECIMAL(18,2)) AS ReceiveQuantity													 
+											 ,		CAST(GPID.Quantity AS INT) - CAST(ISNULL(GPID.Pre_Receive_Quantity,0) AS INT) AS BalanceQuantity
+											 ,      ISNULL(INV.Measurement_Type,GPA.SubUoM) AS UoM
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
 											 --,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
 											 ,		STUFF((SELECT ',' +  SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,'') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM  WHERE SEPM.Employee_ID in 
@@ -100,9 +103,10 @@ AND Form_Id = @Form_ID
 					                         ,      GPM.Actual_Return_Date
 											 ,      GPM.Expected_Return_Date
 													FROM Gatepass_Master GPM
-													LEFT JOIN Gatepass_Item_Detail GPID								ON		GPID.Gatepass_ID		= GPM.Gatepass_ID													
+													LEFT JOIN Gatepass_Item_Detail GPID									ON		GPID.Gatepass_ID		= GPM.Gatepass_ID													
 													LEFT JOIN SETUP_BRANCH_MASTER SBM									ON		SBM.Branch_ID			= GPM.Property_ID													
 													LEFT OUTER JOIN INVENTORY_setup_item_master INV						ON		INV.Item_ID				= GPID.Item_ID													
+													LEFT JOIN GatePassArticles GPA										ON		GPA.SubArticleId		= GPID.Item_ID
 													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM						ON		GPM.Created_By_ID		= SEPM.Employee_ID
 													LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'S'
 													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
@@ -181,6 +185,9 @@ AND Form_Id = @Form_ID
 											 ,      '' AS Item_ID
 											 ,      '' AS Item
 											 ,      '' AS GatePass_Qty
+											 ,		'' AS ReceiveQuantity
+											 ,		'' AS ReceivedQuantity
+											 ,		'' AS BalanceQuantity
 											 ,      '' AS UoM
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
 											 --,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To

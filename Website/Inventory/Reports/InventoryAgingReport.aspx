@@ -65,7 +65,7 @@
             <div class="clear">
             </div>
             <div class="gridscroll">
-                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="130%" EmptyDataText="No Data Found!"
+                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="200%" EmptyDataText="No Data Found!"
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
 
@@ -83,7 +83,7 @@
 
                         <asp:BoundField DataField="PerUnitCost" HeaderText="Per Unit Cost" DataFormatString="{0:N2}"></asp:BoundField>
 
-                        <asp:BoundField DataField="Inv_Holding" HeaderText="Inventory Holding Period" DataFormatString="{0:N2}"></asp:BoundField>
+<%--                        <asp:BoundField DataField="Inv_Holding" HeaderText="Inventory Holding Period" DataFormatString="{0:N2}"></asp:BoundField>--%>
 
                         <asp:BoundField DataField="LessThirty" HeaderText="<30" DataFormatString="{0:N2}"></asp:BoundField>
                         <asp:BoundField DataField="LessThirtyAmount" HeaderText="<30 Total Value" DataFormatString="{0:N2}"></asp:BoundField>

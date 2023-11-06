@@ -50,11 +50,13 @@ BEGIN --1
 			LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = srah.F_Code
 			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID AND sepm.Branch_Id = @p_Property_ID AND sepm.IsActive = 1
 			LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON ftm.F_Code = smcm.F_Code AND ftm.IsActive = 1
+			LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID
 			WHERE 1=1		  
 			AND srah.Property_Id = @p_Property_ID
 			AND srah.Company_Id = @p_Company_Id
 			AND Approval_Sequence = @p_Approval_Sequence
 			AND srah.Is_Active = 1
+			AND MCU.CompanyID = @p_Company_Id
 			AND (srah.Is_Ho_Authority = 1 AND srah.Property_Id	= @p_Property_ID OR sepm.Branch_ID = @p_Property_ID)
 			AND sepm.isactive = 1
 	

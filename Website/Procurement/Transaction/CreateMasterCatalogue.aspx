@@ -36,7 +36,7 @@
                                 <asp:TextBox ID="txtApprovals" runat="server" Style="display: none;"></asp:TextBox>
                                 <asp:TextBox ID="txtPaymentTerm" Visible="false" runat="server"></asp:TextBox>
                                 <asp:TextBox ID="Prepare_By_Employee_ID" Visible="false" runat="server"></asp:TextBox>
-                                <asp:RadioButton ID="IsthislastApproval" Visible="false" runat="server"></asp:RadioButton>
+                                <asp:RadioButton ID="IsthislastApproval" Visible="false" runat="server"></asp:RadioButton>                                
                                 <asp:CheckBox ID="chkbx_Is_LastApproval" Visible="false" runat="server"></asp:CheckBox>
                             </ContentTemplate>
                         </asp:UpdatePanel>
@@ -87,7 +87,7 @@
 
                                 <asp:TextBox ID="EffectiveDate" Enabled="false" runat="server" MaxLength="10" SkinID="small-textbox"
                                     ReadOnly="false"></asp:TextBox>
-                                <asp:Image ID="imgEffectiveDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                                <asp:Image ID="imgEffectiveDate" runat="server" CommandArgument='<%# (UserProfileInfo.GetProfile.CompanyID.ToString() == "1" ?  Visible=false :  Visible=true)%>' ImageUrl="~/App_Themes/Main/img/Calender.png" />
                                 <ajaxToolkit:CalendarExtender ID="CalendarExtender1" CssClass="MyCalendar" runat="server"
                                     TargetControlID="EffectiveDate" Format="dd/MM/yyyy" PopupButtonID="imgEffectiveDate">
                                 </ajaxToolkit:CalendarExtender>
@@ -1591,16 +1591,10 @@
 
     }
 
-    <%--function add(ctrl) {
-        debugger;
-        var qty = 0;
-        var TotalPrice = 0;
-        var unitprice = 0;
-        var grid = document.getElementById("<%= gvBPOItemDetail.ClientID%>");
 
-        if (grid.rows.length - 2 == 0) {
+    function add(ctrl) {
 
-            var OneTime = document.getElementById("<%=chkbx_OneTime.ClientID%>");
+        var OneTime = document.getElementById("<%=chkbx_OneTime.ClientID%>");
 
             if (OneTime.checked == true) {
                 var requestqty = ctrl.value; //for request qty
@@ -1611,59 +1605,13 @@
                 totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
             }
             else {
+
                 var requestqty = ctrl.value; //for request qty
                 var row = ctrl.parentNode.parentNode //for gridview row
                 var Qty = row.cells[10].children[0].value; // for unit price
                 var uprice = row.cells[11].children[0].value; // for unit price
                 var totprice = row.cells[12].children[0]; // for total price
-                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
-            }
-        }
-
-        else {
-
-            for (var i = 0; i < grid.rows.length - 2; i++) {
-
-                var txtqty = $("input[id*=txtQty]")
-                var lblUnitPrice = $("input[id*=txtUnitPrice]")
-                var witoutcommaunitprice = lblUnitPrice[i].value.replace(/,/g, '');
-
-                if (txtqty[i].value != "0") {
-                    var gQty = txtqty[i].value
-                    qty = qty + parseFloat(gQty)
-                    unitprice = unitprice + parseFloat(witoutcommaunitprice)
-                    $("input[id*=lblTotalPrice]")[i].value = (parseFloat(gQty) * parseFloat(witoutcommaunitprice)).toFixed(2)
-                    TotalPrice = TotalPrice + parseFloat((parseFloat(gQty) * parseFloat(witoutcommaunitprice)).toFixed(2))
-
-                }
-                else {
-                    $("input[id*=lblTotalPrice]")[i].value = 0;
-                }
-            }
-            $('#<%=bltotalprice.ClientID%>').html(parseFloat(TotalPrice.toFixed(2)));
-        }
-    }--%>
-
-        function add(ctrl) {
-
-            var OneTime = document.getElementById("<%=chkbx_OneTime.ClientID%>");
-
-            if (OneTime.checked == true) {
-                var requestqty = ctrl.value; //for request qty
-                var row = ctrl.parentNode.parentNode //for gridview row
-                var Qty = row.cells[9].children[0].value; // for unit price
-                var uprice = row.cells[10].children[0].value; // for unit price
-                var totprice = row.cells[11].children[0]; // for total price
-                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
-            }
-            else {
-
-                    var requestqty = ctrl.value; //for request qty
-                    var row = ctrl.parentNode.parentNode //for gridview row
-                    var Qty = row.cells[10].children[0].value; // for unit price
-                    var uprice = row.cells[11].children[0].value; // for unit price
-                    var totprice = row.cells[12].children[0]; // for total price
-                    totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value                
+                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value                
             }
         }
 
