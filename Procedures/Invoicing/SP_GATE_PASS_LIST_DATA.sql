@@ -194,9 +194,9 @@ SET @SQL = @SQL+ @SQLWHERE + ' )
 					FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER so 
 					INNER JOIN Gatepass_Master d ON d.Gatepass_ID = so.Transaction_ID 
 					AND so.Form_ID					=		322
-					AND ISNULL(d.Is_Closed,0) <> 1
+					--AND ISNULL(d.Is_Closed,0) <> 1
 					AND d.Is_Active = 1
-					AND so.Sent_To =''' + CAST(@EmployeeID AS VARCHAR(MAX)) + '''
+					--AND so.Sent_To =''' + CAST(@EmployeeID AS VARCHAR(MAX)) + '''
 					Group by d.Gatepass_ID
 				)
 ,GetDatabySno AS (		SELECT dd.*
@@ -210,7 +210,7 @@ SET @SQL = @SQL+ @SQLWHERE + ' )
 				) 
 
 SELECT * FROM GetDatabySno dd 
-CROSS JOIN GetData ORDER BY dd.Gatepass_ID OFFSET '+CONVERT(VARCHAR(MAX),@startRowIndex)+ ' ROWS FETCH NEXT '+ CONVERT(VARCHAR(MAX),@PageSize) +'ROWS ONLY OPTION (RECOMPILE);'
+CROSS JOIN GetData ORDER BY dd.Gatepass_ID OFFSET '+CONVERT(VARCHAR(MAX),@startRowIndex)+ ' ROWS FETCH NEXT '+ CONVERT(VARCHAR(MAX),@PageSize) +'ROWS ONLY OPTION (RECOMPILE); '
 
 
 --SELECT * FROM GetData WHERE SNO BETWEEN ' + CONVERT(Varchar,@startRowIndex) + ' AND ' + CONVERT(Varchar,@startRowIndex+@Page_Size) + ' ORDER BY SNO'

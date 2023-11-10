@@ -27,9 +27,9 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_MANUAL_PAYMENT_ADVICE] 
 (
-	@Receipt_Transaction_ID NVARCHAR(MAX)
-,	@PreParedbyID  NVARCHAR(MAX)
-,   @OutPut           Nvarchar(100) Output
+	@Receipt_Transaction_ID		NVARCHAR(MAX)
+,	@PreParedbyID				NVARCHAR(MAX)
+,   @OutPut						Nvarchar(100) Output
 
 )
 AS
@@ -456,6 +456,7 @@ AS
 					)
 
 				 END
+
 				 SET @OutPut = @TransactionID
 				 COMMIT TRANSACTION
 				SELECT @IdentityID 

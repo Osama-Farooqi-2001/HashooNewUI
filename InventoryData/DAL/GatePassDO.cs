@@ -96,7 +96,6 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Closed_By_ID", SqlDbType.VarChar).Value = Is_Closed_By;
                 objCommand.Parameters.Add("@ExpectedReturndate", SqlDbType.DateTime).Value = ExpectedReturndate;
                 objCommand.Parameters.Add("@ActualReturnDate", SqlDbType.DateTime).Value = ActualReturnDate;
-                objCommand.Parameters.Add("@Gatepass_Item_Detail", SqlDbType.Structured).Value = dtonClose;
                 rst = objDataBase.FillDataSet("SP_UPDATE_GATE_PASS_IS_CLOSED", objCommand);
                 return rst;
             }

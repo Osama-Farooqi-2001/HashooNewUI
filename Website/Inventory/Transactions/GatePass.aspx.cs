@@ -333,12 +333,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             lbtnRef.Visible = true;
             chkIsClosed.Checked = Convert.ToBoolean(rst.ResultSet.Tables[0].Rows[0]["Is_Closed"]);
 
-            if (chkIsClosed.Checked)
-            {
-                chkIsClosed.Visible = true;
-                isClosed.Visible = true;
-                chkIsClosed.Enabled = false;
-            }
+   
 
             if (rst.ResultSet.Tables[4].Rows.Count > 0)
             {
@@ -371,27 +366,10 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 hdnRequestForDepartment.Value = Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["RequestForDepartment"]);
                 txtRequestForDepartment.Text = Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["Requested_For_Department_Name"]);
 
-                //For Loggedin User From Cost Control Department Closed Check Enabled For Them By Zuhair 16-10-2023
+
                 //if (hdnDepartmentId.Value.Equals("49") && lblPropertyID.Text.Equals(rst.ResultSet.Tables[0].Rows[0]["Property_ID"].ToString()))
                 //{
-                hdnDepartmentId.Value = Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["ClosingManualRights"]);
 
-                if (hdnDepartmentId.Value.Equals("1"))
-                {
-                    if (chkIsClosed.Checked)
-                    {
-                        chkIsClosed.Visible = true;
-                        isClosed.Visible = true;
-                        chkIsClosed.Enabled = false;
-                    }
-                    else
-                    {
-                        chkIsClosed.Visible = true;
-                        isClosed.Visible = true;
-                        chkIsClosed.Enabled = true;
-                        btnSave.Visible = true;
-                    }
-                }
 
                 lblProperty.Text = rst.ResultSet.Tables[0].Rows[0]["Property_Name"].ToString();
                 lblPropertyID.Text = rst.ResultSet.Tables[0].Rows[0]["Property_ID"].ToString();
@@ -710,13 +688,56 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = false;
                 this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = false;
 
+                if (chkIsClosed.Checked)
+                {
+                    chkIsClosed.Visible = true;
+                    isClosed.Visible = true;
+                    chkIsClosed.Enabled = false;
+
+                    if (rblIsReturnable.SelectedValue.Equals("1"))
+                    {
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Received Quantity").Visible = true;
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = false;
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = true;
+                    }
+                }
+
+
+
+                //For Loggedin User From GatePassManualRights Table Closed Check Enabled For Them By Zuhair 16-10-2023
+                hdnDepartmentId.Value = Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["ClosingManualRights"]);
+
+                if (hdnDepartmentId.Value.Equals("1"))
+                {
+                    if (chkIsClosed.Checked)
+                    {
+                        chkIsClosed.Visible = true;
+                        isClosed.Visible = true;
+                        chkIsClosed.Enabled = false;
+                    }
+                    else
+                    {
+                        chkIsClosed.Visible = true;
+                        isClosed.Visible = true;
+                        chkIsClosed.Enabled = true;
+                        btnSave.Visible = true;
+                    }
+
+                    if (rblIsReturnable.SelectedValue.Equals("1"))
+                    {
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Received Quantity").Visible = true;
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = false;
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = true;
+                    }
+                }
+
                 var ReadyForCheckOut = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("39")).Select(r => r["Reason_ID"].ToString().Trim());
-                var ReadyForCheckIn = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("34")).Select(r => r["Reason_ID"].ToString().Trim());
-                var ReadyForPartialCheckIn = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("36")).Select(r => r["Reason_ID"].ToString().Trim());
+                //var ReadyForCheckIn = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("34")).Select(r => r["Reason_ID"].ToString().Trim());
+                //var ReadyForPartialCheckIn = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("36")).Select(r => r["Reason_ID"].ToString().Trim());
 
                 hdnReadyForCheckOut.Value = ReadyForCheckOut.FirstOrDefault();
-                hdnForCheckIn.Value = ReadyForCheckIn.FirstOrDefault();
-                hdnPartialCheckIn.Value = ReadyForPartialCheckIn.FirstOrDefault();
+                //hdnForCheckIn.Value = ReadyForCheckIn.FirstOrDefault();
+                //hdnPartialCheckIn.Value = ReadyForPartialCheckIn.FirstOrDefault();
 
                 if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false)
                 {
@@ -1961,9 +1982,9 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                                     //if (txtReceivedItemQuantityEdit.Text.Equals("0") && !lblBalanceQuantity.Text.Equals("0") && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
                                     //{
-                                    if (txtReceivedItemQuantityEdit.Text.Equals("0") && !lblBalanceQuantity.Text.Equals("0") && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) < 0 && !lblBalanceQuantity.Text.Equals("0") && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
                                     {
-                                        lblerror.Text = "Received Quantity of Item " + lblItemName.Text + " must be greater than zero (0).";
+                                        lblerror.Text = "Received Quantity of Item " + lblItemName.Text + " must be greater than or equal to zero (0).";
                                         //btnApproved.Visible = true;
                                         //btnDisApproved.Visible = false;
                                         //btnSentBack.Visible = false;

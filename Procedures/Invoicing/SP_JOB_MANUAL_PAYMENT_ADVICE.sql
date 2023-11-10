@@ -44,7 +44,7 @@ Declare @From_Date varchar(20)='2023-01-01'
 			(
 				Transaction_ID,PreParedbyID
 			)
-			select rm.Transaction_ID,rm.Approved2_By
+			select rm.Transaction_ID,ISNULL(rm.Approved2_By,'')
 			from RECEIPT_MASTER rm full outer join SALES_TAX_INVOICE_SOURCE_DETAIL scd 
 			ON scd.Receipt_ID = rm.Receipt_Master_ID
 			where scd.Receipt_ID is null
@@ -52,7 +52,8 @@ Declare @From_Date varchar(20)='2023-01-01'
 			AND (CONVERT(DATE,rm.Receipt_Date) > CONVERT(DATE, @From_Date))
 			AND rm.is_CLosed=1
 			AND rm.Is_Active=1
-			AND  (rm.Checked_Date IS NOT NULL OR rm.Checked_Date <> '')
+			AND ISNULL(RM.Approved2_By,'') <> ''
+			AND (rm.Checked_Date IS NOT NULL OR rm.Checked_Date <> '')
 
 			--looping through transactionIds
 
@@ -492,6 +493,7 @@ Declare @From_Date varchar(20)='2023-01-01'
 													)
 
 												 END
+
 												 COMMIT TRANSACTION
 												SELECT @IdentityID 
 												END	

@@ -130,7 +130,7 @@ AND Form_Id = 329
 
 								, MasterCatalogueData AS
 								(
-									SELECT DISTINCT pom.Purchase_Order_ID,bm.Branch_Name, pom.Branch_ID, POID.PO_Item_Detail_ID, POID.Item_ID
+									SELECT DISTINCT RM.Receipt_Master_ID,pom.Purchase_Order_ID,bm.Branch_Name, pom.Branch_ID, POID.PO_Item_Detail_ID, POID.Item_ID
 									
 									FROM RECEIPT_MASTER RM
 									LEFT JOIN RECEIPT_DETAIL RD ON RD.Receipt_Master_ID = RM.Receipt_Master_ID
@@ -246,7 +246,8 @@ AND Form_Id = 329
 												LEFT JOIN SETUP_DEPARTMENT_MASTER SDM (NOLOCK) ON SDM.Department_ID = POM.PR_Department_ID
 												--LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID OR RND.Receipt_Detail_ID = RD.ID
 												LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND (ISNULL(RND.Receipt_Detail_ID,rnd.Item_ID) = ISNULL(RD.ID,RD.Item_ID))
-												LEFT JOIN MasterCatalogueData MCD (NOLOCK)										ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
+												--LEFT JOIN MasterCatalogueData MCD (NOLOCK)										ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
+												LEFT JOIN MasterCatalogueData MCD (NOLOCK) ON MCD.Receipt_Master_ID = RM.Receipt_Master_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
 												WHERE 1=1   
 												and rm.DocumentTR_ID <> 'Store Return'
 												AND (CONVERT(NVARCHAR, ISNULL(rm.Is_IDs_Posted,0)) = @IDsPosted OR @IDsPosted = '-1')

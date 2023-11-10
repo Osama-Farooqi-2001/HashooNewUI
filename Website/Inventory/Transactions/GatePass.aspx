@@ -44,8 +44,8 @@
                                         <asp:HiddenField ID="hdnRequestForDepartment" runat="server" />
                                         <asp:HiddenField ID="hdnReadyForCheckOut" runat="server" />
                                         <asp:HiddenField ID="hdnIsUserReadyForCheckOut" runat="server" />
-                                        <asp:HiddenField ID="hdnForCheckIn" runat="server" />
-                                        <asp:HiddenField ID="hdnPartialCheckIn" runat="server" />
+     <%--                                   <asp:HiddenField ID="hdnForCheckIn" runat="server" />
+                                        <asp:HiddenField ID="hdnPartialCheckIn" runat="server" />--%>
                                         <asp:HiddenField ID="hdnLoggedInUserReasonId" runat="server" />
                                         <asp:TextBox ID="txtTransaction_ID" runat="server" Visible="false"></asp:TextBox>
                                     </ContentTemplate>

@@ -213,6 +213,7 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
                     ViewState["currentPageNumber"] = 1;
                 }
 
+                Session["GVTransaction"] = _myDs.Tables[0];
                 gvGatePass.DataSource = _myDs.Tables[0];
                 gvGatePass.DataBind();
                 this.setPages();
@@ -370,7 +371,8 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
     }
     protected void ChangePage(object sender, CommandEventArgs e)
     {
-        //DataTable _dtTemp = ((DataSet)(Session["GVTransaction"])).Tables[0];
+        DataTable _dtTemp = ((DataTable)Session["GVTransaction"]);
+        pageSize = Convert.ToInt32(_dtTemp.Rows[0]["PageSize"]);
         switch (e.CommandName)
         {
             case "First":
@@ -411,6 +413,7 @@ public partial class Inventory_Transactions_GatePassList : System.Web.UI.Page
             int TotalRows = this.CalculateTotalPages(Convert.ToInt32(ViewState["TotalRows"]));
             lbltotalPages.Text = this.CalculateTotalPages(Convert.ToInt32(ViewState["TotalRows"])).ToString();
             lblCurrentPage.Text = ((ViewState["currentPageNumber"] == null) ? "0" : ViewState["currentPageNumber"].ToString());
+
             if (((Convert.ToInt32(lblCurrentPage.Text) == 0) || (Convert.ToInt32(TotalRows) == 0)))
             {
                 this.btnPrevious.Enabled = false;

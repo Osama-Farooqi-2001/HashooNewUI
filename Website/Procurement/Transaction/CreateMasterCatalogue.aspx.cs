@@ -4233,6 +4233,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             {
                 EffectiveDate.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["Effective_Date"]);
             }
+            else
+            {
+                EffectiveDate.Text = string.Empty;
+            }
 
             ValidityTextBox.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["Validity_Date"]);
             txtRfqDate.Text = string.Format("{0:dd/MM/yyyy}", rstParentBPO.ResultSet.Tables[5].Rows[0]["RFQ_Date"]);
