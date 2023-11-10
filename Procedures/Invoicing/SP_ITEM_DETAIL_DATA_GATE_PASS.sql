@@ -37,13 +37,27 @@ BEGIN
 	FROM		INVENTORY_setup_item_master ISIM
 	INNER JOIN	RECEIPT_DETAIL RD ON RD.Item_ID = ISIM.Item_ID
 	INNER JOIN	RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
+	
 
 	WHERE	1=1
 	AND		ISIM.Is_Active = 1
+	AND		RM.Is_Active = 1
 	AND		(RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
 	AND		RM.Branch_ID = @Property_ID
-	ORDER BY 
-			Item_ID
-		,	Name
+	
+	UNION ALL
+
+			SELECT DISTINCT
+		   GPA.SubArticleId + ' | ' + GPA.SubArticleName + ' | ' + '' + ' | ' + '0' + ' | ' + GPA.SubUoM AS Item,
+		   GPA.SubArticleName AS Item_Name,
+		   GPA.SubArticleId
+
+	FROM		INVENTORY_setup_item_master ISIM
+	LEFT JOIN	GatePassArticles GPA ON GPA.RootArticleId = ISIM.Item_ID
+	
+
+	WHERE	1=1
+	AND		GPA.IsActive = 1
+	AND		GPA.PropertyId = @Property_ID
 
 END --1

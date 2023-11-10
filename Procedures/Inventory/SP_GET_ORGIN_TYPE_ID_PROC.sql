@@ -36,6 +36,7 @@ FROM setup_supplier_master ssm
 INNER JOIN setup_supplier_detail ssd ON ssm.Supplier_ID = ssd.Supplier_ID
 INNER JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER mcu ON mcu.UserName = ssd.User_ID and mcu.CompanyID = @Company_ID 
 WHERE  IsActive=1
+AND COA_ID <> ''
 order by 2
 END
 

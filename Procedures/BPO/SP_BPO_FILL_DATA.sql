@@ -123,7 +123,7 @@ BEGIN
 									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 									WHERE User_ID = BPO.Approved4_By  
 						  ),
-		ISNULL(BPO.[Version],0) AS [Version]
+		ISNULL(BPO.[Version],0) AS [Version]		
 
 		FROM BLANKET_PURCHASE_ORDER_MASTER BPO
 		INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = BPO.Supplier_ID AND SSM.BPO_ID = BPO.BPO_ID
@@ -218,6 +218,7 @@ BEGIN
 		,	ISNULL(SEPM.User_ID,SSM.User_ID) AS [Sent_To]
 		,	CONVERT(DATETIME,[Send_Date],103) AS [Sent_Date]
 		,	[Sent_Comments]
+		,	Reason_ID
 			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_BPO PSAM
 			LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = PSAM.Sent_To AND PSAM.Sent_To_Type = 'E'
 			LEFT JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = PSAM.Sent_To AND PSAM.Sent_To_Type = 'S' AND SSM.BPO_ID = @BPO_ID
@@ -301,5 +302,7 @@ BEGIN
 			WHERE BPOH.BPO_ID = @BPO_ID
 
 			--Table 12 Added by HA for checking Is_Distributor_Allowed
-			select ISNULL(Is_Distributor_Allowed,0) as Is_Distributor_Allowed from BLANKET_PURCHASE_ORDER_MASTER where Transaction_ID =  (select top 1 Parent_BPO_Ref from BLANKET_PURCHASE_ORDER_MASTER where BPO_ID = @BPO_ID)
+			select ISNULL(Is_Distributor_Allowed,0) as Is_Distributor_Allowed 
+			from BLANKET_PURCHASE_ORDER_MASTER 
+			where Transaction_ID =  (select top 1 Parent_BPO_Ref from BLANKET_PURCHASE_ORDER_MASTER where BPO_ID = @BPO_ID)
 END

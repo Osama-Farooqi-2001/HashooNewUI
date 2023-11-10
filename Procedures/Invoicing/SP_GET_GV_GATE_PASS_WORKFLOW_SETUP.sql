@@ -50,6 +50,8 @@ BEGIN TRY
 		,	GPWS.Created_Date
 		,	GPWS.Modified_By
 		,	GPWS.Modified_Date
+		,	CASE WHEN GPWS.IsCheckOutUser = 1 THEN 'Yes' ELSE 'No' END AS IsCheckOutUser
+		,	CASE WHEN GPWS.IsFirstApproved = 1 THEN 'Yes' ELSE 'No' END AS IsFirstApproved
 		,	CASE WHEN GPWS.Is_Returnable = 1 THEN 'Yes' ELSE 'No' END AS Is_Returnable
 		,	CASE WHEN GPWS.Issue_Type='O' Then 'Other' when GPWS.Issue_Type='B' then 'Property' else 'Supplier' end as Issue_Type
 			FROM Gatepass_Workflow_Setup GPWS

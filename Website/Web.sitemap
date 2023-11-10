@@ -294,6 +294,7 @@
           <siteMapNode url="~/Inventory/Setups/SetupGatePassWorkflow.aspx" title="Gate Pass Workflow" description="" roles="*" formID="379"/>
           <siteMapNode url="~/Inventory/Setups/SetupGatePassOtherDetails.aspx" title="Gate Pass Other Details"  description="" roles="*" formID="406"/>
           <siteMapNode url="~/Inventory/Setups/SetupGatePassReasonMaster.aspx" title="Gate Pass Reasons"  description="" roles="*" formID="407"/>
+          <siteMapNode url="~/Inventory/Setups/SetupGatePassArticles.aspx" title="Gate Pass Articles"  description="" roles="*" formID="410"/>
         </siteMapNode>
       </siteMapNode>
       

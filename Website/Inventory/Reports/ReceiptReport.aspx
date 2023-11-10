@@ -429,8 +429,8 @@
                         <asp:BoundField DataField="Name" HeaderText="Item / Article Name"></asp:BoundField>
                         <asp:BoundField DataField="PurchaseReturnQty" HeaderText="Purchase Return Qty"></asp:BoundField>
                         <asp:BoundField DataField="Rec_Qty" HeaderText="Rec Qty"></asp:BoundField>
-                        <asp:BoundField DataField="Total_Received_Qty" HeaderText="Total Rec Qty"></asp:BoundField>
                         <asp:BoundField DataField="Tolerance_Quantity" HeaderText="Tolerance Qty"></asp:BoundField>
+                        <asp:BoundField DataField="Total_Received_Qty" HeaderText="Total Rec Qty"></asp:BoundField>                        
                         <asp:BoundField DataField="Rejected_Qty" HeaderText="Rej Qty"></asp:BoundField>
                         <asp:BoundField DataField="Measurement_type" HeaderText="UoM"></asp:BoundField>
                         <asp:BoundField DataField="Serial_No" HeaderText="Serial No."></asp:BoundField>

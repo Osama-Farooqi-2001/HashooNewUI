@@ -7,18 +7,18 @@
        
         </p>
     </div>
-   
-            <table style="width: 100%; position: relative; top: -11px;">
-                <tr>
-                    <td class="req-msg" colspan="10" align="right">
-                        <span>Fields marked with * are mandatory</span>
-                    </td>
-                </tr>
-            </table>
-    <div class="tbl-content" >
+
+    <table style="width: 100%; position: relative; top: -11px;">
+        <tr>
+            <td class="req-msg" colspan="10" align="right">
+                <span>Fields marked with * are mandatory</span>
+            </td>
+        </tr>
+    </table>
+    <div class="tbl-content">
         <asp:UpdatePanel ID="Upd" runat="server">
             <ContentTemplate>
-                
+
                 <table id="MasterInformation" align="center" class="tbl-content-cms">
                     <tr>
                         <td colspan="4" class="tdCenter">
@@ -80,7 +80,7 @@
                             <label for="chkIsHod">Is HOD</label>
                         </td>
                         <td class="tdLeft">
-                            <asp:CheckBox ID="chkbx_IsHod" runat="server"/>
+                            <asp:CheckBox ID="chkbx_IsHod" runat="server" />
                         </td>
 
                         <td></td>
@@ -90,14 +90,14 @@
 
                     <tr>
 
-                       <td class="tdRight">Issue Type <span class="error">*</span></td>
+                        <td class="tdRight">Issue Type <span class="error">*</span></td>
                         <td class="tdLeft">
                             <asp:DropDownList ID="ddlIssueType" runat="server" AutoPostBack="True" Enabled="true">
-                                            <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
-                                            <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
-                                            <asp:ListItem Text="Property" Value="B"></asp:ListItem>
-                                            <asp:ListItem Text="Other" Value="O"></asp:ListItem>
-                                        </asp:DropDownList>
+                                <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
+                                <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
+                                <asp:ListItem Text="Property" Value="B"></asp:ListItem>
+                                <asp:ListItem Text="Other" Value="O"></asp:ListItem>
+                            </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfvddlIssueType" runat="server" ControlToValidate="ddlIssueType" InitialValue="-1"
                                 ErrorMessage="Issue Type is required." CssClass="error" Display="Dynamic" EnableClientScript="false"></asp:RequiredFieldValidator>
                         </td>
@@ -106,7 +106,7 @@
                             <label for="chkIsLastApproved">Last Approved</label>
                         </td>
                         <td class="tdLeft">
-                            <asp:CheckBox ID="chkbx_IsLastApproved" runat="server"/>
+                            <asp:CheckBox ID="chkbx_IsLastApproved" runat="server" />
                         </td>
 
                         <td></td>
@@ -114,14 +114,14 @@
                     </tr>
 
                     <tr>
-                        
-                       <td class="tdRight">Return Type <span class="error">*</span></td>
+
+                        <td class="tdRight">Return Type <span class="error">*</span></td>
                         <td class="tdLeft">
                             <asp:DropDownList ID="ddlReturnType" runat="server" AutoPostBack="True" Enabled="true">
-                                           <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
-                                           <asp:ListItem Text="Returnable" Value="1"></asp:ListItem>
-                                           <asp:ListItem Text="Non-Returnable" Value="0"></asp:ListItem>
-                                        </asp:DropDownList>
+                                <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
+                                <asp:ListItem Text="Returnable" Value="1"></asp:ListItem>
+                                <asp:ListItem Text="Non-Returnable" Value="0"></asp:ListItem>
+                            </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfvReturnType" runat="server" ControlToValidate="ddlReturnType" InitialValue="-1"
                                 ErrorMessage="Return Type is required." CssClass="error" Display="Dynamic" EnableClientScript="false"></asp:RequiredFieldValidator>
                         </td>
@@ -130,11 +130,26 @@
                             <label for="chkIsActive">Active</label>
                         </td>
                         <td class="tdLeft">
-                            <asp:CheckBox ID="chkbx_IsActive" Checked="true" runat="server"/>
+                            <asp:CheckBox ID="chkbx_IsActive" Checked="true" runat="server" />
                         </td>
 
+                    </tr>
+                    <tr>
                         <td></td>
                         <td></td>
+                        <td class="tdRight">Check-Out User </td>
+                        <td>
+                            <asp:CheckBox ID="chkbx_chkoutuser" Checked="false" runat="server" />
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td class="tdRight">Is First Approve User </td>
+                        <td>
+                            <asp:CheckBox ID="chkbxIsFirstApprovedUser" Checked="false" runat="server" />
+                        </td>
                     </tr>
 
                 </table>
@@ -164,21 +179,21 @@
                         <td class="tdRight">Issue Type
                         </td>
                         <td class="tdLeft">
-                             <asp:DropDownList ID="ddlSearchIssueType" runat="server" AutoPostBack="True" Enabled="true">
-                                            <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
-                                            <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
-                                            <asp:ListItem Text="Property" Value="B"></asp:ListItem>
-                                            <asp:ListItem Text="Other" Value="O"></asp:ListItem>
-                                        </asp:DropDownList>
+                            <asp:DropDownList ID="ddlSearchIssueType" runat="server" AutoPostBack="True" Enabled="true">
+                                <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
+                                <asp:ListItem Text="Supplier" Value="S"></asp:ListItem>
+                                <asp:ListItem Text="Property" Value="B"></asp:ListItem>
+                                <asp:ListItem Text="Other" Value="O"></asp:ListItem>
+                            </asp:DropDownList>
                         </td>
                         <td class="tdRight">Return Type
                         </td>
                         <td class="tdLeft">
                             <asp:DropDownList ID="ddlSearchReturnType" runat="server" AutoPostBack="True" Enabled="true">
-                                           <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
-                                           <asp:ListItem Text="Returnable" Value="1"></asp:ListItem>
-                                           <asp:ListItem Text="Non-Returnable" Value="0"></asp:ListItem>
-                                        </asp:DropDownList>
+                                <asp:ListItem Text="-- Select --" Selected="True" Value="-1"></asp:ListItem>
+                                <asp:ListItem Text="Returnable" Value="1"></asp:ListItem>
+                                <asp:ListItem Text="Non-Returnable" Value="0"></asp:ListItem>
+                            </asp:DropDownList>
                         </td>
 
                         <td class="tdRight"></td>
@@ -211,6 +226,9 @@
                             <asp:BoundField DataField="Active" HeaderText="Active" />
                             <asp:BoundField DataField="Is_Returnable" HeaderText="Is Returnable" />
                             <asp:BoundField DataField="Issue_Type" HeaderText="Issue Type" />
+                            <asp:BoundField DataField="IsCheckOutUser" HeaderText="Is Check-out User" />
+                            <asp:BoundField DataField="IsFirstApproved" HeaderText="Is First Approved" />
+
                         </Columns>
                     </asp:GridView>
                 </div>

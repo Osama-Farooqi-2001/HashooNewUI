@@ -10,6 +10,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Inventory.InventoryBOL;
 using InventoryData.BLL;
+using System.IO;
 public partial class GatePass_GatePassReport : System.Web.UI.Page
 {
     ReportDocument rptDocument = new ReportDocument();
@@ -40,27 +41,45 @@ public partial class GatePass_GatePassReport : System.Web.UI.Page
             string Gatepass_ID;
             Gatepass_ID = Convert.ToString(Request.QueryString["Gatepass_ID"]);
 
-
-            GatePassBO GatePassID = new GatePassBO();
-            Procurement.ProcurementBOL.PurchaseOrderReportBusinessObject objCompany = new Procurement.ProcurementBOL.PurchaseOrderReportBusinessObject();
+            Procurement_Lib.BAL.BPO_BAL objCompany = new Procurement_Lib.BAL.BPO_BAL();
             rst = objCompany.Company_Footer(UserProfileInfo.GetProfile.CompanyName);
-
             System.Data.DataTable dtFooter;
             if ((bool)rst.IsSuccessful)
             {
                 dtFooter = rst.ResultSet.Tables[0];
-                if (dtFooter.Rows.Count > 0)
+                if ((dtFooter.Rows.Count > 0))
                 {
-                    Logo1 = Convert.ToString(dtFooter.Rows[0].IsNull("Logo1")) == "" ? dtFooter.Rows[0]["Logo1"].ToString() : Convert.ToString(dtFooter.Rows[0].IsNull("Logo1"));
+                    Logo1 = Convert.ToString(dtFooter.Rows[0].IsNull("Logo1")) == "" || Convert.ToString(dtFooter.Rows[0].IsNull("Logo1")) == "False" ? dtFooter.Rows[0]["Logo1"].ToString() : Convert.ToString(dtFooter.Rows[0].IsNull("Logo1"));
                     this.lblerror.Text = "";
                 }
                 else
                 {
                     this.lblerror.Visible = true;
-                    this.lblerror.Text = "Company Name in profile is mismatched!";
+                    this.lblerror.Text = "Company Name in profile is mismatched.";
                     return;
                 }
             }
+
+            GatePassBO GatePassID = new GatePassBO();
+            //Procurement.ProcurementBOL.PurchaseOrderReportBusinessObject objCompany = new Procurement.ProcurementBOL.PurchaseOrderReportBusinessObject();
+            //rst = objCompany.Company_Footer(UserProfileInfo.GetProfile.CompanyName);
+
+            //System.Data.DataTable dtFooter;
+            //if ((bool)rst.IsSuccessful)
+            //{
+            //    dtFooter = rst.ResultSet.Tables[0];
+            //    if (dtFooter.Rows.Count > 0)
+            //    {
+            //        Logo1 = Convert.ToString(dtFooter.Rows[0].IsNull("Logo1")) == "" ? dtFooter.Rows[0]["Logo1"].ToString() : Convert.ToString(dtFooter.Rows[0].IsNull("Logo1"));
+            //        this.lblerror.Text = "";
+            //    }
+            //    else
+            //    {
+            //        this.lblerror.Visible = true;
+            //        this.lblerror.Text = "Company Name in profile is mismatched!";
+            //        return;
+            //    }
+            //}
 
             rst = GatePassID.GetGatePassReport(Convert.ToInt16(Gatepass_ID));
            
@@ -88,28 +107,30 @@ public partial class GatePass_GatePassReport : System.Web.UI.Page
                     rptDocument.ReportDefinition.Sections["DetailSection1"].SectionFormat.EnableSuppress = true;
                 }
 
-                //rst = RecipeID.GetDetail(RecID);
-                //rst1.ResultSet.Tables[0].TableName = "";
-                Procurement.ProcurementBOL.dsPOReport.BuyeLogoDataTable dt = new Procurement.ProcurementBOL.dsPOReport.BuyeLogoDataTable();
-               // dsPOReport.BuyeLogoRow row = dt.NewRow;
-                //RecipeReport.BuyeLogoRow row = dt.NewRow;
-                //byte[] logoimage = null;                             
-                //if (LogoExists[Logo1, logoimage])
-                //    row("LOGO1") = logoimage;
-                //else
-                //    row.SetLOGO1Null();
+                Inventory.InventoryBOL.GatePass.BuyeLogoDataTable dt = new Inventory.InventoryBOL.GatePass.BuyeLogoDataTable();
+                GatePass.BuyeLogoRow row;
+                row = dt.NewBuyeLogoRow();
 
-                //dt.Rows.Add(row);
-                //dt.AcceptChanges();
-                //rst.ResultSet.Tables.Add(dt);
-                //rst.ResultSet.Tables[6].TableName = "BuyeLogo";
-                //rst.ResultSet.AcceptChanges();
+                byte[] logoimage = null;
+                if (LogoExists(Logo1.ToString(), ref logoimage))
+                {
+                    row["LOGO1"] = logoimage;
+                }
+                else
+                {
+                    row.SetLogo1Null();
+                }
+
+                dt.Rows.Add(row);
+                dt.AcceptChanges();
+                rst.ResultSet.Tables.Add(dt);
+                rst.ResultSet.Tables[3].TableName = "BuyeLogo";
+                rst.ResultSet.AcceptChanges();
 
                 rptDocument.SetDataSource(rst.ResultSet);
                 this.CRVReportGatePass.ReportSource = rptDocument;
 
                 CRVReportGatePass.ToolPanelView = CrystalDecisions.Web.ToolPanelViewType.None;
-
 
                 this.lblerror.Text = "";
             }
@@ -123,5 +144,28 @@ public partial class GatePass_GatePassReport : System.Web.UI.Page
         {
             this.lblerror.Text = ex.ToString();
         }
+    }
+
+    bool LogoExists(string Logofile, ref byte[] LogoImage)
+    {
+        if ((Logofile == String.Empty))
+        {
+            return false;
+        }
+        else if (File.Exists(Server.MapPath(string.Concat("~/", Logofile))))
+        {
+            FileStream fs = new FileStream(Server.MapPath(string.Concat("~/", Logofile)), FileMode.Open, FileAccess.Read);
+            BinaryReader br = new BinaryReader(fs);
+            LogoImage = br.ReadBytes((int)br.BaseStream.Length);
+            br = null;
+            fs.Close();
+            fs = null;
+        }
+        else
+        {
+            return false;
+        }
+
+        return true;
     }
 }

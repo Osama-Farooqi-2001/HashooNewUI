@@ -34,6 +34,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 		@ActualReturnDate               DATETIME = NULL,
 		@ExpectedReturndate             DATETIME = NULL,
 		@Gatepass_Instructions			nvarchar(1000),
+		@TotalAmount					NVARCHAR(10),
+		@RequestForDepartmentId			NVARCHAR(20),
 		@Gatepass_Source_Detail			GATEPASS_SOURCE_DETAIL		READONLY,
 		@Gatepass_Item_Detail			GATE_PASS_DETAIL			READONLY,
 		@AttachmentDetail				GATEPASS_ATTACHMENT_DETAIL	READONLY
@@ -93,7 +95,10 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 						[Created_Date],
 						Actual_Return_Date,
 						Expected_Return_Date,
-						Gatepass_Instructions
+						Gatepass_Instructions,
+						TotalAmount,
+						RequestForDepartment,
+						IsCheckedOut
 					)
 				  VALUES
 						 (
@@ -111,7 +116,10 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 							GETDATE(),
 							@ActualReturnDate,
 							@ExpectedReturndate,
-							@Gatepass_Instructions
+							@Gatepass_Instructions,
+							@TotalAmount,
+							@RequestForDepartmentId,
+							0
 						 )
 			      END
 
@@ -140,6 +148,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 							[Serial_No],
 							[Quantity],
 							[IssueQuantity],
+							[Pre_Receive_Quantity],
+							[ReceivedQuantity],
 							[IS_IN],
 							[IN_ID]
 					)
@@ -150,6 +160,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 			  ,      Serial_No
 			  ,      Quantity
 			  ,		 IssueQuantity
+			  ,		 0.00
+			  ,		 ReceivedQuantity
 			  ,		 IS_IN
 			  ,		 IN_ID
 			  FROM @Gatepass_Item_Detail

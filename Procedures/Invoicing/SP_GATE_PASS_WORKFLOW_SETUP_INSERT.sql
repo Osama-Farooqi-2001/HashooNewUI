@@ -24,7 +24,7 @@ _________    ___________    _______			_____________________________________
 *******************************************************************************
 */
 CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT] 
-	(
+(
 		@Property_ID					INT,
 		@Form_ID						INT,
 		@F_Code							INT,
@@ -32,11 +32,12 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT]
 		@IsHOD							BIT,
 		@IsLastApproval					BIT,
 		@IsActive						BIT,
-		@Created_By						NVARCHAR(60)
-		
-		,@Is_Returnable					BIT
-		,@Issue_Type					CHAR(2)
-	)
+		@Created_By						NVARCHAR(60),		
+		@Is_Returnable					BIT,
+		@Issue_Type						CHAR(2),
+		@IsCheckOutUser					BIT,
+		@IsFirstApproveUser				BIT
+)
 
 	AS
 	BEGIN --1
@@ -62,7 +63,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT]
 			,		Created_Date
 			,		Is_Returnable
 			,		Issue_Type
-				
+			,		IsCheckOutUser
+			,		IsFirstApproved
 				)
 
 				VALUES
@@ -78,6 +80,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT]
 			,		GETDATE()
 			,		@Is_Returnable
 			,		@Issue_Type
+			,		@IsCheckOutUser
+			,		@IsFirstApproveUser
 				)
 
 				SET @IdentityID = @@IDENTITY

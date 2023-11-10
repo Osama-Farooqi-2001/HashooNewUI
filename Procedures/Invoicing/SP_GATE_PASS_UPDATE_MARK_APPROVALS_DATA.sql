@@ -50,7 +50,9 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_UPDATE_MARK_APPROVALS_DATA]
 	@Approval10				varchar(60)		,
 	@Approval10Date			datetime = NULL	,
 	@User_ID				varchar(60)		,
-	@Last_Approval			bit
+	@Last_Approval			bit				,
+	@IsItemCheckOut			BIT				,
+	@ItemOutValue			NVARCHAR(10)
 )
 
 AS
@@ -60,8 +62,12 @@ AS
 
 		BEGIN TRY
 		 BEGIN
-		   BEGIN Transaction
+		   BEGIN TRANSACTION
 			  BEGIN 
+
+					IF @IsItemCheckOut = 0
+					BEGIN
+
 					UPDATE Gatepass_Master
 					SET 
 
@@ -90,7 +96,241 @@ AS
 					Last_Approved = @Last_Approval
 
 					WHERE 1=1
-					AND Gatepass_ID = @TransactionID	
+					AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '1'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '2'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '3'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+						Approval2_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval2),
+						Approval2_Date = @Approval2Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '4'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+						Approval2_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval2),
+						Approval2_Date = @Approval2Date,
+						Approval3_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval3),
+						Approval3_Date = @Approval3Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '5'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+						Approval2_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval2),
+						Approval2_Date = @Approval2Date,
+						Approval3_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval3),
+						Approval3_Date = @Approval3Date,
+						Approval4_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval4),
+						Approval4_Date = @Approval4Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '6'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+						Approval2_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval2),
+						Approval2_Date = @Approval2Date,
+						Approval3_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval3),
+						Approval3_Date = @Approval3Date,
+						Approval4_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval4),
+						Approval4_Date = @Approval4Date,
+						Approval5_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval5),
+						Approval5_Date = @Approval5Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '7'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+						Approval2_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval2),
+						Approval2_Date = @Approval2Date,
+						Approval3_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval3),
+						Approval3_Date = @Approval3Date,
+						Approval4_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval4),
+						Approval4_Date = @Approval4Date,
+						Approval5_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval5),
+						Approval5_Date = @Approval5Date,
+						Approval6_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval6),
+						Approval6_Date = @Approval6Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '8'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+						Approval2_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval2),
+						Approval2_Date = @Approval2Date,
+						Approval3_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval3),
+						Approval3_Date = @Approval3Date,
+						Approval4_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval4),
+						Approval4_Date = @Approval4Date,
+						Approval5_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval5),
+						Approval5_Date = @Approval5Date,
+						Approval6_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval6),
+						Approval6_Date = @Approval6Date,
+						Approval7_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval7),
+						Approval7_Date = @Approval7Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '9'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+						Approval2_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval2),
+						Approval2_Date = @Approval2Date,
+						Approval3_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval3),
+						Approval3_Date = @Approval3Date,
+						Approval4_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval4),
+						Approval4_Date = @Approval4Date,
+						Approval5_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval5),
+						Approval5_Date = @Approval5Date,
+						Approval6_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval6),
+						Approval6_Date = @Approval6Date,
+						Approval7_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval7),
+						Approval7_Date = @Approval7Date,
+						Approval8_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval8),
+						Approval8_Date = @Approval8Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
+					IF @IsItemCheckOut = 1 AND @ItemOutValue = '10'
+					BEGIN
+						UPDATE Gatepass_Master
+						SET 
+
+						Approval1_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval1), 
+						Approval1_Date = @Approval1Date,
+						Approval2_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval2),
+						Approval2_Date = @Approval2Date,
+						Approval3_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval3),
+						Approval3_Date = @Approval3Date,
+						Approval4_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval4),
+						Approval4_Date = @Approval4Date,
+						Approval5_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval5),
+						Approval5_Date = @Approval5Date,
+						Approval6_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval6),
+						Approval6_Date = @Approval6Date,
+						Approval7_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval7),
+						Approval7_Date = @Approval7Date,
+						Approval8_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval8),
+						Approval8_Date = @Approval8Date,
+						Approval9_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @Approval9),
+						Approval9_Date = @Approval9Date,
+
+						Modified_By_ID = (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = @User_ID),
+						Modified_Date = GETDATE(),
+						IsCheckedOut = @IsItemCheckOut,
+						Last_Approved = @Last_Approval
+						WHERE 1=1
+						AND Gatepass_ID = @TransactionID
+					END
+
 			  END
 			COMMIT TRANSACTION
 			END

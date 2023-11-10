@@ -28,16 +28,15 @@ CREATE PROCEDURE [dbo].[SP_GET_GATEPASS_LIST_DETAIL]
 AS
 BEGIN
  
+	SELECT 
+	ISNULL(GID.Item_ID, GPA.SubArticleId) AS Item_ID
+,	ISNULL(INV.Name, GPA.SubArticleName) as Description
+,	Quantity
+,	ISNULL(INV.Measurement_Type,GPA.SubUoM) AS UOM
+	FROM Gatepass_Item_Detail GID
+	LEFT JOIN INVENTORY_setup_item_master INV ON INV.Item_ID= GID.Item_ID
+	LEFT JOIN GatePassArticles GPA ON GPA.SubArticleId = GID.Item_ID
+	WHERE 1=1
+	AND Gatepass_ID = @GatePass_ID
 
-
-
- Select GID.Item_ID,INV.Name as Description,Quantity,INV.Measurement_Type AS UOM
- from Gatepass_Item_Detail GID
- INNER JOIN INVENTORY_setup_item_master INV ON INV.Item_ID= GID.Item_ID
- WHERE 1=1
- and Gatepass_ID = @GatePass_ID
 END
-
-
-
-

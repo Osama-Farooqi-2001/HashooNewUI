@@ -41,13 +41,6 @@ BEGIN
 		,	@MOnthendDate DATETIME
 		,	@WareHouse_ID INT = (SELECT WM.Warehouse_ID FROM SETUP_WAREHOUSE_DETAIL WD INNER JOIN setup_warehouse_master WM ON WM.Warehouse_ID = WD.Warehouse_ID WHERE Category_ID = @CategoryId AND WM.Branch_Id = @Property_ID)
 
-			SELECT 
-			@PageSize = Page_Size
-			FROM SETUP_PAGING_MASTER
-			WHERE 
-			1 = 1
-			AND Form_Id = 338
-			
 			SET @MonthStartDate	= DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@ToDate,GETDATE())) , 0) 
 			SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@ToDate,GETDATE())), 0))) 
 
@@ -301,8 +294,8 @@ BEGIN
 										,inv.Item_ID  'Article ID'
 										,inv.Name As 'Article Name'
 										,inv.Measurement_Type
-										,ISNULL(msdp.Balance_Quantity,0) as Opening_Qty
-										,ISNULL(msdp.Balance_Quantity,0) * ISNULL(msdp.Unit_Price,0) AS OpeningTotal
+										,ISNULL(msdp.Balance_Quantity,0.00) as Opening_Qty
+										,ISNULL(msdp.Balance_Quantity,0.00) * ISNULL(msdp.Unit_Price,0.00) AS OpeningTotal
 
 										,ISNULL(rc.Receiving,0.00) - ISNULL(PRQ.PurchaseReturnQty,0.00) AS Total_Rec_Qty 
 										,ISNULL(rc.Re_Total_Price,0.00) - ISNULL(PRQ.PurchaseReturnTotal,0.00) AS Total_Re_Total_Price
@@ -338,7 +331,8 @@ BEGIN
 										AND inv.Is_Active = 1
 										AND (OG.Category_ID = @CategoryId OR @CategoryId = '-1')
 										AND (swm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
-										AND (SBM.Branch_Id = @Property_ID OR @Property_ID = -1))
+										AND (SBM.Branch_Id = @Property_ID OR @Property_ID = -1)
+						)
 																				                 
 				,AvailableBalanceData AS 
 				(
@@ -368,27 +362,52 @@ BEGIN
 					 ,CAST(AvailableBalanceAmount AS DECIMAL(18,2)) AS [Closing (SOH) Total Value]
 					 ,CAST(PerUnitCost AS DECIMAL(18,2)) AS [Per Unit Cost]
 					 
-					 
-					  
-					,CASE When AvailableBalance Between 1 and ff.[i30DaysReceivingQty] 
+					,CASE WHEN AvailableBalance BETWEEN 0.01 AND ff.[i30DaysReceivingQty] 
 					         THEN AvailableBalance 
 							 ELSE  ISNULL(ff.[i30DaysReceivingQty],0)
 					  END  AS [<30] -- for less then 30
 					 
-
 					,CASE WHEN (AvailableBalance - ff.[i30DaysReceivingQty]) <= 0 THEN 0 
 					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty]) > 0 AND (AvailableBalance - ff.[i30DaysReceivingQty]) BETWEEN 0 AND FF.[i60DaysReceivingQty]
 						       THEN (AvailableBalance - ff.[i30DaysReceivingQty])
 						  ELSE FF.[i60DaysReceivingQty] END AS [30-60]
 					
+							 ELSE  ISNULL(ff.[i30DaysReceivingQty],0)
+					  END  AS [<30] -- for less then 30
 					 
 					,CASE WHEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty])) <= 0 THEN 0 
 					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty])) BETWEEN 0 AND FF.[i90DaysReceivingQty]
 						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty]))
 						  ELSE FF.[i90DaysReceivingQty] END AS [60-90] 
 					
-
-
+					,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) BETWEEN 0 AND FF.[i120DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]))
+						  ELSE FF.[i120DaysReceivingQty] END AS [90-120]
+					
+				    ,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty])) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty])) BETWEEN 0 AND FF.[i180DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty]))
+						  ELSE FF.[i180DaysReceivingQty] END AS [120-180]
+					
+					 ,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty]+ ff.[i180DaysReceivingQty])) BETWEEN 0 AND FF.[i360DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty]))
+						  ELSE FF.[i360DaysReceivingQty] END AS [180-360]
+					
+					,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty]+ ff.[i180DaysReceivingQty]+ ff.[i360DaysReceivingQty])) BETWEEN 0 AND FF.[i729DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty]))
+						  ELSE FF.[i729DaysReceivingQty] END AS [>1 Year]
+				
+					 ,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty]+ ff.[i180DaysReceivingQty]+ ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty])) BETWEEN 0 AND FF.[i2YearDaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty]))
+						  ELSE FF.[i2YearDaysReceivingQty] END AS [>2 Year] 
+					  
+					 FROM AvailableBalanceData aa
+					 LEFT JOIN @ReceivingValues ff on ff.iItemID = aa.[Article ID]
+					 
 					,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) <= 0 THEN 0 
 					      WHEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) BETWEEN 0 AND FF.[i120DaysReceivingQty]
 						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]))

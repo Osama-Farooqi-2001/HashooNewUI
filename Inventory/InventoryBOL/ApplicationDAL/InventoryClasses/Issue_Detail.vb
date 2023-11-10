@@ -1225,13 +1225,16 @@ Public Class Issue_Detail
 
     End Function
 
-    Public Function GetTransactionID(ByVal _MakeID As String) As DataSet
+    Public Function GetTransactionID(ByVal _MakeID As String, ByVal DocumentId As Integer) As DataSet
         Dim param As New ArrayList
         Dim paramValues As New ArrayList
         Dim _ds As DataSet
         Try
             param.Add("Make_ID")
             paramValues.Add(_MakeID)
+
+            param.Add("DocumentId")
+            paramValues.Add(DocumentId)
 
             _ds = objDataBase.FillDataSet("SP_INVENTORY_TRANSACTION_MASTER_GET_TRANSACTION_NO", param, paramValues)
             Return _ds

@@ -33,8 +33,19 @@ CREATE PROCEDURE [dbo].[SP_SUPPLIER_GET_EMAIL]
 ,	@Transaction_ID			VARCHAR(25)
 
 AS
+		DECLARE @p_CompanyId INT = (SELECT Company_ID FROM Supplier_Request_Master WHERE Transaction_Id = @Transaction_ID)
 		DECLARE @p_SecondaryEmail NVARCHAR(MAX) = (SELECT ISNULL(Secondary_Email,'') FROM Supplier_Request_Master WHERE 1=1 AND Supplier_Request_Master_ID = @OrderFor)
-		DECLARE @p_CCEmail NVARCHAR(50) = (SELECT Email FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE 1=1 AND User_ID = 'mansoor.alam')
+		DECLARE @p_CCEmail NVARCHAR(70)
+
+		IF @p_CompanyId = 1
+		BEGIN
+		 SELECT @p_CCEmail = Email FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE 1=1 AND User_ID = 'mansoor.alam'
+		END
+
+		ELSE IF @p_CompanyId = 2 
+		BEGIN
+		SELECT @p_CCEmail = Email FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE 1=1 AND User_ID = 'zeeshan.siddique'
+		END
 
 		SELECT 
 		Email

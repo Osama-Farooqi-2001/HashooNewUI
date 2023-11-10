@@ -244,8 +244,6 @@ public partial class PurchaseReturnReport : System.Web.UI.Page
 
             IssueID = string.IsNullOrEmpty(txtIssueNoteID.Text) ? "-1" : txtIssueNoteID.Text.Trim();
 
-         
-
             //Store = string.IsNullOrEmpty() ? "-1" : txtIssueNoteID.Text.Trim();
 
             Item = string.IsNullOrEmpty(txtItemID.Text) ? "-1" : hdnItemID.Value.Trim();

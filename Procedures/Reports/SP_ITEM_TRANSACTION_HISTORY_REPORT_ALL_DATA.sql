@@ -47,11 +47,11 @@ IF @To_Date IS NULL OR @To_Date =''
 								  '' 'Meal_Type',
 								  INV.Name 'Item_Name', 
 								  rd.Serial_No, 
-								  rd.Quantity 'Rec_Quantity', 0 Iss_Quantity,
+								  rd.Quantity  + ISNULL(rd.Tolerance_Quantity,0) 'Rec_Quantity', 0 Iss_Quantity,
 								  rd.ID, 
 								  r.Receipt_Date 'Date2', 
 								  rd.Unit_Price, 
-								  (rd.Quantity * rd.Unit_Price) As 'Total_Price' ,
+								  ((rd.Quantity  + ISNULL(rd.Tolerance_Quantity,0)) * rd.Unit_Price) As 'Total_Price' ,
 								  ISNULL(r.Checked_Date,r.Receipt_Date) 'Checked_Date2'  
 								FROM receipt_master r  
 								INNER JOIN receipt_detail rd ON rd.Receipt_Master_ID = r.Receipt_Master_ID 
@@ -91,12 +91,12 @@ IF @To_Date IS NULL OR @To_Date =''
 									  '' 'Meal_Type', 
 									  INV.Name 'Item_Name', 
 									  rd.Serial_No, 
-									  rd.Quantity 'Rec_Quantity',
+									  rd.Quantity  + ISNULL(rd.Tolerance_Quantity,0) 'Rec_Quantity',
 									  0 AS Iss_Quantity,
 									  rd.ID, 
 									  r.Receipt_Date 'Date2', 
 									  rd.Unit_Price, 
-									  (rd.Quantity * rd.Unit_Price) As 'Total_Price' ,
+									  ((rd.Quantity  + ISNULL(rd.Tolerance_Quantity,0)) * rd.Unit_Price) As 'Total_Price' ,
 									  r.Receipt_Date 'Checked_Date2'  
 
 									FROM RECEIPT_MASTER r  
@@ -136,7 +136,7 @@ IF @To_Date IS NULL OR @To_Date =''
 												  sd.Quantity 'Iss_Quantity', 
 												  sd.ID,r.Issue_Date 'Date2', 
 												  sd.UnitPrice 'Unit_Price', 
-												  (sd.Quantity * sd.UnitPrice) As 'Total_Price',  
+												  (sd.Quantity  * sd.UnitPrice) As 'Total_Price',  
 												  ISNULL(r.Checked_Date,r.Issue_Date) 'Checked_Date2'   
 									FROM issue_master r  
 									INNER JOIN issue_detail sd ON sd.Transaction_ID= r.Transaction_ID
@@ -220,11 +220,11 @@ IF @To_Date IS NULL OR @To_Date =''
 			  '' 'Meal_Type', 
               INV.Name 'Item_Name', 
               rd.Serial_No, 
-              rd.Quantity 'Rec_Quantity', '' Iss_Quantity,
+              rd.Quantity + ISNULL(rd.Tolerance_Quantity,0) 'Rec_Quantity', '' Iss_Quantity,
 			  rd.ID, 
               r.Receipt_Date 'Date2', 
               rd.Unit_Price, 
-              (rd.Quantity * rd.Unit_Price) As 'Total_Price' ,
+              ((rd.Quantity  + ISNULL(rd.Tolerance_Quantity,0)) * rd.Unit_Price) As 'Total_Price' ,
               r.Receipt_Date 'Checked_Date2'  
 
 			FROM receipt_master r  
@@ -262,11 +262,11 @@ IF @To_Date IS NULL OR @To_Date =''
 			  '' 'Meal_Type', 
               INV.Name 'Item_Name', 
               rd.Serial_No, 
-              rd.Quantity 'Rec_Quantity', '' Iss_Quantity,
+              rd.Quantity  + ISNULL(rd.Tolerance_Quantity,0) 'Rec_Quantity', '' Iss_Quantity,
 			  rd.ID, 
               r.Receipt_Date 'Date2', 
               rd.Unit_Price, 
-              (rd.Quantity * rd.Unit_Price) As 'Total_Price' ,
+              ((rd.Quantity  + ISNULL(rd.Tolerance_Quantity,0)) * rd.Unit_Price) As 'Total_Price' ,
               r.Receipt_Date 'Checked_Date2'  
 
 			FROM RECEIPT_MASTER r  
