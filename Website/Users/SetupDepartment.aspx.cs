@@ -286,7 +286,6 @@ public partial class Users_BusinessUnit : System.Web.UI.Page
     {
         if (e.CommandName == "Select")
         {
-            txtDepartmentCode.ReadOnly = true;
             int row = int.Parse(e.CommandArgument.ToString());
             hdnRegionID.Value = gvDepartment.DataKeys[row].Values[0].ToString();
             txtDepartmentName.Text = gvDepartment.Rows[row].Cells[4].Text.Trim();

@@ -33,10 +33,11 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_UPDATE]
 		@IsHOD							BIT,
 		@IsLastApproval					BIT,
 		@IsActive						BIT,
-		@Modified_By					NVARCHAR(60)
-
-		,@Is_Returnable					BIT
-		,@Issue_Type					CHAR(2)
+		@Modified_By					NVARCHAR(60),
+		@Is_Returnable					BIT,
+		@Issue_Type						CHAR(2),
+		@IsCheckOutUser					BIT,
+		@IsFinalApproveUser				BIT
 	)
 
 	AS
@@ -63,10 +64,13 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_UPDATE]
 			,		Modified_Date					=			GETDATE()
 			,		Is_Returnable					=			@Is_Returnable
 			,		Issue_Type						=			@Issue_Type
+			,		IsCheckOutUser					=			@IsCheckOutUser
+			,		IsFirstApproved					=			@IsFinalApproveUser
+
 					WHERE 1=1
 					AND GatePass_Workflow_ID = @GatePassWorkflow_ID
 					
-				SET @IdentityID = @GatePassWorkflow_ID
+					SET @IdentityID = @GatePassWorkflow_ID
 				
 			COMMIT TRANSACTION
 

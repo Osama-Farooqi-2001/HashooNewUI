@@ -93,6 +93,7 @@ AS
 								,	Is_Closed_By = @Employee_ID
 								,	Is_Closed_Date =  GetDate()
 								,	Is_Auto_Closed = 1
+					
 									WHERE 1=1
 									AND Purchase_Order_ID IN (	
 																SELECT P.Purchase_Order_ID 
@@ -100,7 +101,20 @@ AS
 																INNER JOIN  GETRECEIVINGQTY r ON p.Purchase_Order_ID = r.Purchase_Order_ID
 																GROUP BY P.Purchase_Order_ID,POQuantity ,reQuantity
 																HAVING POQuantity = reQuantity 
-															 )													
+															 )	
+															 
+
+									UPDATE RECEIPT_MASTER
+									SET
+									Approved2_By			=	@Approved_By,
+									Approved2_Date			=	GetDate(),
+									Edit_By					=	@Modified_By_ID,
+									Edit_Date				=	GetDate(),
+									Is_Closed				=	1,
+									Closed_Date				=	GetDate(),
+									Closed_By_ID			=	@Modified_By_ID
+									WHERE 1=1
+									AND	Receipt_Master_ID	=	@Receipt_Master_ID
 
 			
 		COMMIT TRANSACTION		

@@ -42,6 +42,7 @@ BEGIN TRY
 			WHERE 1=1
 			AND CM.IsActive = 1
 			AND TM.IsActive = 1
+			AND TM.IsActive = 1
 			AND Sepm.User_ID IS NOT NULL
 			AND Sepm.Branch_Id = @Property_ID
 			ORDER BY CM.Designation

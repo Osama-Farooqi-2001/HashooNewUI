@@ -93,13 +93,13 @@ DECLARE --@Year					as Varchar(5)
 											),1,1,'')																AS 'PONumber'
 							, ''																					AS 'POSerial'
 							,	1																					AS 'INVQuantity'
-							,	Convert(Decimal(18,3),SUM(RD.Quantity * RD.Unit_Price))								AS 'Rate'
-							,	Convert(Decimal(18,3),SUM(RD.Quantity * RD.Unit_Price))								AS 'ItemValue'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))								AS 'Rate'
+							,	Convert(Decimal(18,3),SUM(RD.Quantity + ISNULL(Tolerance_Quantity,0) * RD.Unit_Price))								AS 'ItemValue'
 							,	'0'																					AS 'TaxStructure'
 							,	'PKR'																				AS 'TransactionCurrency'
 							,	1																					AS 'TransactionExchangeRate'
-							,	Convert(Decimal(18,3),SUM(RD.Quantity * RD.Unit_Price))								AS 'TransactionRate'
-							,	Convert(Decimal(18,3),SUM(RD.Quantity * RD.Unit_Price))								AS 'TransactionValue'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))								AS 'TransactionRate'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))								AS 'TransactionValue'
 							,   '0'																					AS 'ITCApplicable'
 							,	CASE WHEN SE.Expenditure_Type_ID = 1
 								THEN 1
@@ -277,31 +277,31 @@ DECLARE --@Year					as Varchar(5)
 											AND Status_ID <> 3
 											ORDER BY POM.Transaction_ID
 											FOR XML PATH('')
-											),1,1,'')																AS 'PONumber'
-							, ''																					AS 'POSerial'
-							,	1																					AS 'INVQuantity'
-							,	Convert(Decimal(18,3),SUM(RD.Quantity * RD.Unit_Price))													AS 'Rate'
-							,	Convert(Decimal(18,3),SUM(RD.Quantity * RD.Unit_Price))													AS 'ItemValue'
-							,	'0'																					AS 'TaxStructure'
-							,	'PKR'																				AS 'TransactionCurrency'
-							,	1																					AS 'TransactionExchangeRate'
-							,	SUM(RD.Quantity * RD.Unit_Price)													AS 'TransactionRate'
-							,	SUM(RD.Quantity * RD.Unit_Price)													AS 'TransactionValue'
-							,   '0'																					AS 'ITCApplicable'
+											),1,1,'')																	AS 'PONumber'
+							, ''																						AS 'POSerial'
+							,	1																						AS 'INVQuantity'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))	AS 'Rate'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))	AS 'ItemValue'
+							,	'0'																						AS 'TaxStructure'
+							,	'PKR'																					AS 'TransactionCurrency'
+							,	1																						AS 'TransactionExchangeRate'
+							,	SUM(RD.Quantity + ISNULL(Tolerance_Quantity,0) * RD.Unit_Price)							AS 'TransactionRate'
+							,	SUM(RD.Quantity + ISNULL(Tolerance_Quantity,0) * RD.Unit_Price)							AS 'TransactionValue'
+							,   '0'																						AS 'ITCApplicable'
 							,	CASE WHEN ISM.Expenditure_Type_ID = 1
 								THEN 1
 								ELSE 0
-								END																					AS 'IsCaptialGoods' 
-							,	'GST'																				AS 'TaxCode'
+								END																						AS 'IsCaptialGoods' 
+							,	'GST'																					AS 'TaxCode'
 							,	CASE WHEN ISNULL(RD.GstTax,0) <> 0
-								THEN Convert(decimal(18,2),SUM(RD.Quantity * RD.Unit_Price)) END											AS 'TaxableAmount'
-							,	0																					AS 'CalculationType'
-							,	ISNULL(RD.GstTax,0.00)																AS 'TaxPercentage'
+								THEN Convert(decimal(18,2),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price)) END						AS 'TaxableAmount'
+							,	0																						AS 'CalculationType'
+							,	ISNULL(RD.GstTax,0.00)																	AS 'TaxPercentage'
 							,	CASE WHEN ISNULL(RD.GstTax,0) <> 0  THEN
-								SUM(rd.Quantity * rd.Unit_Price) * ISNULL(RD.GstTax,0) / 100	END					AS 'TAXAMOUNT'
-							,	'Sales Tax'																			AS 'TaxType'
-							,	1																					AS 'IsExempted'
-							,	'Regular'																			AS 'PJVType' 
+								SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * rd.Unit_Price) * ISNULL(RD.GstTax,0) / 100	END						AS 'TAXAMOUNT'
+							,	'Sales Tax'																				AS 'TaxType'
+							,	1																						AS 'IsExempted'
+							,	'Regular'																				AS 'PJVType' 
 							 ,   0 orderby
 								FROM RECEIPT_MASTER RM
 								INNER JOIN RECEIPT_DETAIL RD									ON rm.Receipt_Master_ID			=		RD.Receipt_Master_ID 
@@ -446,13 +446,13 @@ DECLARE --@Year					as Varchar(5)
 							,	''													AS 'PONumber'
 							,   ''													AS 'POSerial'
 							,	1													AS 'INVQuantity'
-							,	Convert(Decimal(18,3),SUM(rd.Quantity * rd.Unit_Price))						AS 'Rate'
-							,	Convert(Decimal(18,3),SUM(rd.Quantity * rd.Unit_Price))						AS 'ItemValue'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * rd.Unit_Price))						AS 'Rate'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * rd.Unit_Price))						AS 'ItemValue'
 							,	'0'													AS 'TaxStructure'
 							,	'PKR'												AS 'TransactionCurrency'
 							,	1													AS 'TransactionExchangeRate'
-							,	Convert(Decimal(18,3),SUM(rd.Quantity * rd.Unit_Price))						AS 'TransactionRate'
-							,	Convert(Decimal(18,3),SUM(rd.Quantity * rd.Unit_Price))						AS 'TransactionValue'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * rd.Unit_Price))						AS 'TransactionRate'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * rd.Unit_Price))						AS 'TransactionValue'
 							,   '0'													AS 'ITCApplicable'
 							,	CASE WHEN SE.Expenditure_Type_ID = 1
 								THEN 1

@@ -65,8 +65,7 @@ BEGIN
 											 ,		SCMM.Category_Name AS [Major Group]
 											 ,		SCM.Category_Name AS [Item Group]
 											 ,      INV.Item_ID AS [Article ID]
-											 ,      INV.Name AS [Item / Article Name]
-											
+											 ,      INV.Name AS [Item / Article Name]											
 											 ,		ID.Quantity AS [Return Qty]
 											 ,		CAST((ID.Quantity) AS DECIMAL(18,2)) AS [Total Return Qty]
 											 ,		INV.Measurement_Type AS UoM
@@ -101,8 +100,7 @@ BEGIN
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
 													LEFT OUTER JOIN ISSUE_MASTER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
 													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
-													
+													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'													
 													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN PSAM ON PSAM.Transaction_ID = IM.Transaction_ID AND Form_ID = 161
 													LEFT JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = IM.Receipt_Master_ID													
 													
@@ -227,8 +225,6 @@ BEGIN
 													AND (IM.Branch_ID = @Property_ID OR @Property_ID = '-1')
 													AND (IM.Warehouse_ID = @Store OR @Store = '-1')
 													
-												
-
 													GROUP BY 
 													IM.Transaction_ID
 												,	SBM.Branch_Name
@@ -259,7 +255,8 @@ BEGIN
 												 
 													)
 													
-									,	ISS_NOTE AS (	SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
+									,	ISS_NOTE AS (	
+														SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
 														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN so 
 														INNER JOIN ISSUE_MASTER d
 														ON so.Transaction_ID = d.Transaction_ID 

@@ -30,6 +30,7 @@ Public Enum Companies As Integer
 End Enum
 
 Public Enum SETUP_ACTIVITY_TYPES As Integer
+
     Prepared = 1
     Approved1 = 2
     Approved2 = 3
@@ -55,6 +56,17 @@ Public Enum SETUP_ACTIVITY_TYPES As Integer
     LastApproved = 23
     POGenerated = 24
     SaveAsDraft = 25
+    CheckIn = 26
+    CheckedIn = 27
+    PartialCheckIn = 28
+    ManuallyClosed = 29
+    ReadyforCheckout = 30
+    Checkedout = 31
+    GatePassApproved = 32
+End Enum
+
+Public Enum SETUP_DEPARTMENT_MASTER As Integer
+    CostControl = 49
 End Enum
 
 Public Enum AMR_ROUTING_REASONS As Integer
@@ -91,5 +103,13 @@ Public Enum AMR_ROUTING_REASONS As Integer
     SupplierApproval = 28
     Created = 32
     Cancelled = 33
+    CheckIn = 34
+    CheckedIn = 35
+    PartialCheckIn = 36
+    LastApproved = 37
+    ManuallyClosed = 38
+    ReadyforCheckout = 39
+    Checkedout = 40
+    GatePassApproved = 41
 End Enum
 

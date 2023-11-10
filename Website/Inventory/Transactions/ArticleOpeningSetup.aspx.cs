@@ -231,7 +231,7 @@ public partial class ArticleOpeningSetup : System.Web.UI.Page
             txtEffectiveDate.Text = string.Format("{0:dd/MM/yyy}", Convert.ToDateTime(rstARO.ResultSet.Tables[0].Rows[0]["Effective_Date"].ToString()));
             ddlStatus.SelectedValue = (Convert.ToBoolean(rstARO.ResultSet.Tables[0].Rows[0]["Active"]) == true ? "1" : "0");
             ddlOverGroup.SelectedValue = rstARO.ResultSet.Tables[1].Rows[0]["Over_Group_ID"].ToString();
-           ViewState["LastApproved"] = Convert.ToBoolean(rstARO.ResultSet.Tables[0].Rows[0]["LastApproved"]);
+            ViewState["LastApproved"] = Convert.ToBoolean(rstARO.ResultSet.Tables[0].Rows[0]["LastApproved"]);
             hdnCategoryID.Value = rstARO.ResultSet.Tables[1].Rows[0]["Over_Group_ID"].ToString();
 
             if (Convert.ToBoolean(rstARO.ResultSet.Tables[0].Rows[0]["LastApproved"]) == true)
@@ -889,7 +889,7 @@ public partial class ArticleOpeningSetup : System.Web.UI.Page
             {
                 DataTable dtdetail = default(DataTable);
 
-                Result DualApprovalCheck = AOBO.DualApprovalCheck(txtRequestID.Text, Convert.ToInt32(ApprovalSequence_1.Text), Convert.ToInt32(lblPropertyID.Text),Convert.ToInt32(AppUtility.GetEmployeeID));
+                Result DualApprovalCheck = AOBO.DualApprovalCheck(txtRequestID.Text, Convert.ToInt32(ApprovalSequence_1.Text), Convert.ToInt32(lblPropertyID.Text), Convert.ToInt32(AppUtility.GetEmployeeID));
                 if (DualApprovalCheck.ResultSet.Tables[0].Rows[0]["VAL"].ToString() == "0")
                 {
                     ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", "alert('The Article Opening Request ID: " + txtRequestID.Text.Trim() + " has already been approved.'); window.location.href='../../default4.aspx'", true);
@@ -1063,6 +1063,30 @@ public partial class ArticleOpeningSetup : System.Web.UI.Page
             ddlMajorGroup.Items.Insert(0, new ListItem("--Select--", "-1"));
             ddlItemGroup.Items.Clear();
             ddlItemGroup.Items.Insert(0, new ListItem("--Select--", "-1"));
+        }
+
+        //Condition of Food & Beverages Upon True Persihable Check Has been Enabled. Added By Zuhair (30-10-2023)
+        if (ddlOverGroup.SelectedValue.Equals("1") || ddlOverGroup.SelectedValue.Equals("21"))
+        {
+            chkPerishable.Enabled = true;
+            chkSerialized.Enabled = false;
+            chkSerialized.Checked = false;
+        }
+
+        //Condition of General & Engineering Upon True Serialized Check Has been Enabled. Added By Zuhair (30-10-2023)
+        if (ddlOverGroup.SelectedValue.Equals("43") || ddlOverGroup.SelectedValue.Equals("30"))
+        {
+            chkSerialized.Enabled = true;
+            chkPerishable.Enabled = false;
+            chkPerishable.Checked = false;
+        }
+
+        if (ddlOverGroup.SelectedValue.Equals("-1"))
+        {
+            chkPerishable.Enabled = false;
+            chkPerishable.Checked = false;
+            chkSerialized.Enabled = false;
+            chkSerialized.Checked = false;
         }
     }
 

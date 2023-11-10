@@ -65,10 +65,13 @@ AS
 			,		ID.Serial_No
 			,		ID.Quantity
 			,		ID.Quantity as IssueQuantity
+			,		0.00 AS Pre_Receive_Quantity
+			,		ID.Quantity as ReceivedQuantity
 			,		1 as Is_IN
 			,		ID.Transaction_ID as IN_ID
 			,		ID.UnitPrice
 			,		ISM.Description
+			,		ID.Quantity AS Balance_Quantity
 			,		ISM.Measurement_Type
 					FROM ISSUE_DETAIL ID
 					INNER JOIN INVENTORY_setup_Item_master ISM ON ID.Item_ID = ISM.Item_ID

@@ -43,9 +43,8 @@ DECLARE @BranchType nvarchar(100)
 			WHERE 1=1
 			AND Branch_ID = @p_Branch_ID
           
-			
-		  IF @p_Isbudgeted <> 0
-		   BEGIN
+			IF @p_Isbudgeted <> 0
+			BEGIN -- BUDGETED NOT EQUAL 0
 					IF EXISTS(	SELECT 1 FROM SETUP_PRAPPROVAL_HIERARCHY sph
 								INNER JOIN PR_APPROVAL_DETAIL_MAPPING_WITH_CATEGORY padmwc ON sph.PRApproval_Id = padmwc.PRApproval_Id
 								WHERE 1=1
@@ -60,7 +59,7 @@ DECLARE @BranchType nvarchar(100)
 							)
 
 
-						BEGIN
+					BEGIN -- IF EXISTS BUDGETED NOT EQUAL 0
 							 SELECT smcm.F_Code
 								  ,sph.IslastApproved
 								  ,smcm.Employee_ID
@@ -87,9 +86,10 @@ DECLARE @BranchType nvarchar(100)
 								AND MCU.CompanyID		=	@CompanyId
 								AND Approval_Sequence	=	@p_Approval_Sequence
 								AND padmwc.Category_ID  =   @Major_Group_Category_ID 
-						END 
-				ELSE
-				 BEGIN
+					END  -- IF EXISTS BUDGETED NOT EQUAL 0
+
+					ELSE -- IF NOT EXISTS ELSE BUDGETED NOT EQUAL 0
+					BEGIN -- ELSE BEGIN
 					SELECT smcm.F_Code,sph.IslastApproved,smcm.Employee_ID
 					  ,CONCAT_WS(' ',sepm.First_Name, sepm.Middle_Name, sepm.Last_Name) AS Name
 					  ,ftm.Designation 
@@ -136,14 +136,15 @@ DECLARE @BranchType nvarchar(100)
 					AND (@p_PRValue Between Value_From AND Value_To)
 					AND Approval_Sequence	=	@p_Approval_Sequence
 					AND sph.Branch_Type		=	@BranchType
-				END
-			 END
-			ELSE
-			 BEGIN
+				END	-- END OF ELSE
+			END -- BUDGETED NOT EQUAL 0
+			
+			ELSE -- BUDGETED EQUAL TO 0
+			BEGIN
 
-			  IF EXISTS(SELECT 1 FROM SETUP_PRAPPROVAL_HIERARCHY sph
-							inner join PR_APPROVAL_DETAIL_MAPPING_WITH_CATEGORY padmwc ON sph.PRApproval_Id = padmwc.PRApproval_Id
-							 WHERE 1=1
+			  IF EXISTS(	SELECT 1 FROM SETUP_PRAPPROVAL_HIERARCHY sph
+							INNER JOIN PR_APPROVAL_DETAIL_MAPPING_WITH_CATEGORY padmwc ON sph.PRApproval_Id = padmwc.PRApproval_Id
+							WHERE 1=1
 							AND sph.Branch_ID		=	@p_Branch_ID
 							AND iscatalogue			=	@p_Iscatalogue
 							AND isbudgeted			=	@p_Isbudgeted
@@ -151,10 +152,10 @@ DECLARE @BranchType nvarchar(100)
 							AND sph.Is_Active		=	1 
 							AND sph.amr_Type_ID		=	@p_Amr_Type_ID
 							AND Approval_Sequence	=	@p_Approval_Sequence
-							AND padmwc.Category_ID  IS NOT NULL)
+							AND padmwc.Category_ID  IS NOT NULL
+						)
 
-
-					BEGIN
+				BEGIN --IF EXISTS
 					     SELECT smcm.F_Code
 							  ,sph.IslastApproved
 							  ,smcm.Employee_ID
@@ -182,10 +183,10 @@ DECLARE @BranchType nvarchar(100)
 							AND sph.amr_Type_ID		=	@p_Amr_Type_ID
 							AND Approval_Sequence	=	@p_Approval_Sequence
 							AND padmwc.Category_ID  =   @Major_Group_Category_ID 
-					END 
+				END --IF EXISTS
 
-              ELSE
-			    BEGIN
+				ELSE
+				BEGIN
 				SELECT smcm.F_Code
 				      ,sph.IslastApproved
 					  ,smcm.Employee_ID
@@ -236,6 +237,6 @@ DECLARE @BranchType nvarchar(100)
 				AND (@p_PRValue Between Value_From AND Value_To)
 				AND Approval_Sequence	=		@p_Approval_Sequence
 				AND sph.Branch_Type		=		@BranchType
-			   END
-			END
+				END
+			END -- BUDGETED EQUAL TO 0
    END --1

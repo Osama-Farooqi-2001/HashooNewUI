@@ -24,7 +24,7 @@ _________    ___________    _______		_____________________________________
 *******************************************************************************
 */
 
-CREATE PROCEDURE [dbo].[SP_GET_DATA_AGING_REPORT_EXCEL]
+Create PROCEDURE [dbo].[SP_GET_DATA_AGING_REPORT_EXCEL]
 
 			@FromDate				DATETIME = NULL
 	,       @ToDate					DATETIME
@@ -41,57 +41,172 @@ BEGIN
 		,	@MOnthendDate DATETIME
 		,	@WareHouse_ID INT = (SELECT WM.Warehouse_ID FROM SETUP_WAREHOUSE_DETAIL WD INNER JOIN setup_warehouse_master WM ON WM.Warehouse_ID = WD.Warehouse_ID WHERE Category_ID = @CategoryId AND WM.Branch_Id = @Property_ID)
 
-			SELECT 
-			@PageSize = Page_Size
-			FROM SETUP_PAGING_MASTER
-			WHERE 
-			1 = 1
-			AND Form_Id = 338
-			
 			SET @MonthStartDate	= DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@ToDate,GETDATE())) , 0) 
 			SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@ToDate,GETDATE())), 0))) 
 
 			 
-			 ;WITH GetInventoryHoldingOpening as (select MIN(Balance_Date) as  balanceDate , Item_ID,Property_ID,Warehouse_ID
-																	   from FINANCIAL_YEAR_BALANCE
-																	   where Property_ID= @Property_ID
-																	   and Warehouse_ID =@WareHouse_ID
-																	   and Balance_Quantity <> 0
-																	   GROUP  by Item_ID,Property_ID,Warehouse_ID)
-								
-				,InventoryHoldingDays as (select ISNULL(DATEDIFF(dd, MIN(ISNULL(op.balanceDate,Receipt_Date)), @ToDate),0) AS InventoryHolding ,ISNULL(rdd.Item_ID,op.Item_ID) Item_ID
-														from GetInventoryHoldingOpening op
-														FULL OUTER JOIN RECEIPT_DETAIL rdd on rdd.Item_ID = op.Item_ID
-														LEFT JOIN RECEIPT_MASTER  rmm on rmm.Receipt_Master_ID = rdd.Receipt_Master_ID and rmm.Is_Active = 1 and rmm.DocumenttR_id <> 'Store Return'
-														LEFT JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rmm.Transaction_ID and cb.Item_ID =  rdd.Item_ID 
+			 Declare @ReceivingValues  Table  (
+						iSno						int identity(1,1)
+					  ,	i30DaysReceivingQty			Decimal(18,2)
+					  ,	i60DaysReceivingQty			Decimal(18,2)
+					  ,	i90DaysReceivingQty			Decimal(18,2)
+					  ,	i120DaysReceivingQty		Decimal(18,2)
+					  ,	i180DaysReceivingQty		Decimal(18,2)
+					  ,	i360DaysReceivingQty		Decimal(18,2)
+					  ,	i729DaysReceivingQty		Decimal(18,2)
+					  ,	i2YearDaysReceivingQty		Decimal(18,2) 
+					  , iItemID						NVarchar(255)
+			 )			  
+			 
+			 ;with GetAll30Days as (select  Sum(rd.quantity) as quantity,rd.Item_ID ,30 InventoryHoldingDays  
+											from RECEIPT_MASTER rm
+											inner join RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
+											INNER JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rm.Transaction_ID and cb.Item_ID =  rd.Item_ID 
+											where 1=1
+											AND (ISNULL(rm.Branch_ID,rm.Branch_ID) = @Property_ID OR @Property_ID = -1)
+											AND (ISNULL(rm.Is_Active,-1) = 1)
+														
+											AND (ISNULL(rm.Checked_By,-1) IS NOT NULL OR ISNULL(rm.Checked_By,-1) <> '')
+											AND  (rm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1') 
+											 
+											and convert(date,rm.Receipt_Date) between Convert(Date,DATEADD(day, -30,@ToDate)) and convert(Date,@ToDate)
+											and rm.Is_Active = 1 and rm.DocumenttR_id <> 'Store Return' Group by rd.Item_ID)
+
+
+				,GetAll31to60Days as (select  Sum(rd.quantity) as quantity,rd.Item_ID  , 60  InventoryHoldingDays
+											from RECEIPT_MASTER rm
+											inner join RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
+											INNER JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rm.Transaction_ID and cb.Item_ID =  rd.Item_ID 
+											where 1=1
+											AND (ISNULL(rm.Branch_ID,rm.Branch_ID) = @Property_ID OR @Property_ID = -1)
+											AND (ISNULL(rm.Is_Active,-1) = 1)
+											 
+											AND (ISNULL(rm.Checked_By,-1) IS NOT NULL OR ISNULL(rm.Checked_By,-1) <> '')
+											AND  (rm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
+											and convert(date,rm.Receipt_Date) between Convert(Date,DATEADD(day, -60, convert(date,@ToDate))) and Convert(Date,DATEADD(day, -31, convert(date,@ToDate))) -- for last 31 to 60 days
+
+											and rm.Is_Active = 1 and rm.DocumenttR_id <> 'Store Return' Group by rd.Item_ID)
+
+				,GetAll61to90Days as (select  Sum(rd.quantity) as quantity,rd.Item_ID , 90  InventoryHoldingDays   
+															from RECEIPT_MASTER rm
+															inner join RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
+															INNER JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rm.Transaction_ID and cb.Item_ID =  rd.Item_ID 
+															where 1=1
+															AND (ISNULL(rm.Branch_ID,rm.Branch_ID) = @Property_ID OR @Property_ID = -1)
+															AND (ISNULL(rm.Is_Active,-1) = 1)
 														 
-														where 1=1
-														AND (ISNULL(op.Property_ID,rmm.Branch_ID) = @Property_ID OR @Property_ID = -1)
-														AND (ISNULL(rmm.Is_Active,-1) = 1)
-														--and rdd.Item_ID=  '02-01-01-0020'
-														AND (ISNULL(rmm.Checked_By,-1) IS NOT NULL OR ISNULL(rmm.Checked_By,-1) <> '')
-														AND (ISNULL(op.Warehouse_ID,rmm.Warehouse_ID) = @WareHouse_ID OR @WareHouse_ID = '-1')
-														--AND ISNULL(rmm.DocumenttR_id,-1) <> 'Store Return'
-														GROUP BY rdd.Item_ID,op.Item_ID	)					                                    
-					  ,  GetAllReceiving AS 
+															AND (ISNULL(rm.Checked_By,-1) IS NOT NULL OR ISNULL(rm.Checked_By,-1) <> '')
+															AND  (rm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
+															and convert(date,rm.Receipt_Date) between Convert(Date,DATEADD(day, -90, convert(date,@ToDate))) and Convert(Date,DATEADD(day, -61, convert(date,@ToDate))) -- for last 61 to 90 days
+															and rm.Is_Active = 1 and rm.DocumenttR_id <> 'Store Return' Group by rd.Item_ID)
+
+
+				,GetAll91to120Days as (select  Sum(rd.quantity) as quantity,rd.Item_ID ,  120  InventoryHoldingDays 
+															from RECEIPT_MASTER rm
+															inner join RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
+															INNER JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rm.Transaction_ID and cb.Item_ID =  rd.Item_ID 
+															where 1=1
+															AND (ISNULL(rm.Branch_ID,rm.Branch_ID) = @Property_ID OR @Property_ID = -1)
+															AND (ISNULL(rm.Is_Active,-1) = 1)
+														 
+															AND (ISNULL(rm.Checked_By,-1) IS NOT NULL OR ISNULL(rm.Checked_By,-1) <> '')
+															AND  (rm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1') 
+															and convert(date,rm.Receipt_Date) between Convert(Date,DATEADD(day, -120, convert(date,@ToDate))) and Convert(Date,DATEADD(day, -91, convert(date,@ToDate))) -- for last 91 to 120 days
+															and rm.Is_Active = 1 and rm.DocumenttR_id <> 'Store Return' Group by rd.Item_ID)
+
+					,GetAll121to180Days as (select  Sum(rd.quantity) as quantity,rd.Item_ID ,180  InventoryHoldingDays 
+															from RECEIPT_MASTER rm
+															inner join RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
+															INNER JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rm.Transaction_ID and cb.Item_ID =  rd.Item_ID 
+															where 1=1
+															AND (ISNULL(rm.Branch_ID,rm.Branch_ID) = @Property_ID OR @Property_ID = -1)
+															AND (ISNULL(rm.Is_Active,-1) = 1)
+														
+															AND (ISNULL(rm.Checked_By,-1) IS NOT NULL OR ISNULL(rm.Checked_By,-1) <> '')
+															AND  (rm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1') 
+															and convert(date,rm.Receipt_Date) between Convert(Date,DATEADD(day, -180, convert(date,@ToDate))) and Convert(Date,DATEADD(day, -121, convert(date,@ToDate))) -- for last 121 to 180 days
+															and rm.Is_Active = 1 and rm.DocumenttR_id <> 'Store Return' Group by rd.Item_ID)
+						,GetAll181to360Days as (select  Sum(rd.quantity) as quantity,rd.Item_ID   ,360 InventoryHoldingDays 
+															from RECEIPT_MASTER rm
+															inner join RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
+															INNER JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rm.Transaction_ID and cb.Item_ID =  rd.Item_ID 
+															where 1=1
+															AND (ISNULL(rm.Branch_ID,rm.Branch_ID) = @Property_ID OR @Property_ID = -1)
+															AND (ISNULL(rm.Is_Active,-1) = 1)
+														
+															AND (ISNULL(rm.Checked_By,-1) IS NOT NULL OR ISNULL(rm.Checked_By,-1) <> '')
+															AND  (rm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
+															and convert(date,rm.Receipt_Date) between  Convert(Date,DATEADD(day, -360, convert(date,@ToDate))) and Convert(Date,DATEADD(day, -181, convert(date,@ToDate))) -- for last 181 to 360 days
+															and rm.Is_Active = 1 and rm.DocumenttR_id <> 'Store Return' Group by rd.Item_ID)
+
+						,GetAll361to729Days as (select  Sum(rd.quantity) as quantity,rd.Item_ID    , 729 InventoryHoldingDays
+															from RECEIPT_MASTER rm
+															inner join RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
+															INNER JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rm.Transaction_ID and cb.Item_ID =  rd.Item_ID 
+															where 1=1
+															AND (ISNULL(rm.Branch_ID,rm.Branch_ID) = @Property_ID OR @Property_ID = -1)
+															AND (ISNULL(rm.Is_Active,-1) = 1)
+														
+															AND (ISNULL(rm.Checked_By,-1) IS NOT NULL OR ISNULL(rm.Checked_By,-1) <> '')
+															AND  (rm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1') 
+															and convert(date,rm.Receipt_Date) between Convert(Date,DATEADD(day, -729, convert(date,@ToDate))) and Convert(Date,DATEADD(day, -361, convert(date,@ToDate))) -- for last 181 to 360 days
+															and rm.Is_Active = 1 and rm.DocumenttR_id <> 'Store Return' Group by rd.Item_ID)
+
+					,GetAllgreatorthen2years as (select  Sum(rd.quantity) as quantity,rd.Item_ID ,   2000 InventoryHoldingDays
+															from RECEIPT_MASTER rm
+															inner join RECEIPT_DETAIL rd on rm.Receipt_Master_ID = rd.Receipt_Master_ID
+															INNER JOIN CURRENT_BALANCE cb ON cb.Transaction_ID = rm.Transaction_ID and cb.Item_ID =  rd.Item_ID 
+															where 1=1
+															AND (ISNULL(rm.Branch_ID,rm.Branch_ID) = @Property_ID OR @Property_ID = -1)
+															AND (ISNULL(rm.Is_Active,-1) = 1)
+														
+															AND (ISNULL(rm.Checked_By,-1) IS NOT NULL OR ISNULL(rm.Checked_By,-1) <> '')
+															AND  (rm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
+															and convert(date,rm.Receipt_Date) between Convert(Date,DATEADD(day, -10000, convert(date,@ToDate))) and Convert(Date,DATEADD(day, -730, convert(date,@ToDate))) -- for last 181 to 360 daysr
+															and rm.Is_Active = 1 and rm.DocumenttR_id <> 'Store Return' Group by rd.Item_ID)
+
+					          
+
+								 INsert into @ReceivingValues(iItemID
+															,i30DaysReceivingQty
+															,i60DaysReceivingQty
+															,i90DaysReceivingQty
+															,i120DaysReceivingQty
+															,i180DaysReceivingQty
+															,i360DaysReceivingQty
+															,i729DaysReceivingQty
+															,i2YearDaysReceivingQty
+														 
+															)
+													select inv.Item_ID  
+													 
+													,ISNULL(a.quantity,0) 
+													,ISNULL(b.quantity ,0) 
+													,ISNULL(c.quantity,0) 
+													,ISNULL(d.quantity,0) 
+													,ISNULL(e.quantity,0) 
+													,ISNULL(f.quantity,0) 
+													,ISNULL(g.quantity,0) 
+													,ISNULL(h.quantity,0) 
+													 
+													from INVENTORY_setup_item_master inv
+													LEFT JOIN GetAll30Days a on a.Item_ID = inv.Item_ID
+													LEFT JOIN GetAll31to60Days b on b.Item_ID = inv.Item_ID
+													LEFT JOIN GetAll61to90Days c on c.Item_ID = inv.Item_ID 
+													LEFT JOIN GetAll91to120Days d on d.Item_ID = inv.Item_ID
+													LEFT JOIN GetAll121to180Days e on e.Item_ID = inv.Item_ID
+													LEFT JOIN GetAll181to360Days f on f.Item_ID = inv.Item_ID
+													LEFT JOIN GetAll361to729Days g on g.Item_ID = inv.Item_ID
+													LEFT JOIN GetAllgreatorthen2years h on h.Item_ID = inv.Item_ID 
+													 
+					  ;WITH GetAllReceiving AS 
 											(
 
 												SELECT 
 												SUM(rd.Quantity + ISNULL(Tolerance_Quantity,0)) Receiving, cb.Item_ID,
 												SUM(((rd.Quantity + ISNULL(rd.Tolerance_Quantity,0)) * rd.Unit_Price)) AS Re_Total_Price 
 											 ,  RM.Warehouse_ID
-											-- , (			select ISNULL(DATEDIFF(dd, MIN(rmm.Receipt_Date), @ToDate),0) AS InventoryHolding 
-											--			   from RECEIPT_MASTER rmm 
-											--			inner join RECEIPT_DETAIL rdd on rdd.Receipt_Master_ID = rmm.Receipt_Master_ID --and rdd.Item_ID = rd.Item_ID
-											--			where 1=1
-											--			AND (rmm.Branch_ID = @Property_ID OR @Property_ID = -1)
-											--			AND (rmm.Is_Active = 1)
-											--			AND (rmm.Checked_By IS NOT NULL OR rmm.Checked_By <> '')
-											--			AND (rmm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
-											--			AND rmm.DocumenttR_id <> 'Store Return'
-
-											--)		as InventoryHolding	
-											-- ,	MIN(ISNULL(DATEDIFF(dd, RM.Receipt_Date, @ToDate),0)) AS InventoryHolding
+										
 												FROM CURRENT_BALANCE cb 
 												INNER JOIN RECEIPT_MASTER RM ON RM.Transaction_ID  = cb.transaction_ID
 												INNER JOIN RECEIPT_DETAIL rd ON rd.Receipt_Master_ID = rm.Receipt_Master_ID and cb.Item_ID =  rd.Item_ID
@@ -110,7 +225,7 @@ BEGIN
 													SELECT
 													SUM(ID.Quantity) AS PurchaseReturnQty
 												,	ID.Item_ID
-												--,	IM.Receipt_Transaction_ID
+											 
 												,	SUM(ID.Quantity * ID.UnitPrice) AS PurchaseReturnTotal
 													FROM ISSUE_DETAIL ID
 													INNER JOIN ISSUE_MASTER IM ON IM.Transaction_ID = ID.Transaction_ID
@@ -126,7 +241,7 @@ BEGIN
 													AND (IM.Checked_By <> '' OR IM.Checked_By IS NOT NULL)
 													AND (IM.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
 													AND (IM.Branch_ID = @Property_ID OR @Property_ID = -1)
-													GROUP BY ID.Item_ID)--, IM.Receipt_Transaction_ID
+													GROUP BY ID.Item_ID) 
 
 												
 					, StoreReturnQty	 AS
@@ -154,7 +269,7 @@ BEGIN
 
 					  ,GetDetailAllissueance AS (
 												
-												SELECT DISTINCT id.*-- SUM(id.Quantity) Issue_Quantity ,cb.Item_ID, SUM(id.Quantity * id.UnitPrice) AS IN_Total_Price
+												SELECT DISTINCT id.* 
 												FROM current_Balance cb 
 												INNER JOIN ISSUE_MASTER rm ON rm.Transaction_ID  = cb.transaction_ID
 												INNER JOIN ISSUE_DETAIL id ON id.Transaction_ID = rm.Transaction_ID and cb.Item_ID=  id.Item_ID
@@ -179,8 +294,8 @@ BEGIN
 										,inv.Item_ID  'Article ID'
 										,inv.Name As 'Article Name'
 										,inv.Measurement_Type
-										,ISNULL(msdp.Balance_Quantity,0) as Opening_Qty
-										,ISNULL(msdp.Balance_Quantity,0) * ISNULL(msdp.Unit_Price,0) AS OpeningTotal
+										,ISNULL(msdp.Balance_Quantity,0.00) as Opening_Qty
+										,ISNULL(msdp.Balance_Quantity,0.00) * ISNULL(msdp.Unit_Price,0.00) AS OpeningTotal
 
 										,ISNULL(rc.Receiving,0.00) - ISNULL(PRQ.PurchaseReturnQty,0.00) AS Total_Rec_Qty 
 										,ISNULL(rc.Re_Total_Price,0.00) - ISNULL(PRQ.PurchaseReturnTotal,0.00) AS Total_Re_Total_Price
@@ -190,11 +305,11 @@ BEGIN
 
 										,CASE WHEN inv.Is_Store_Item = 1 THEN 'Yes' ELSE 'No' END AS Stock_Item
 										,SETT.Expenditure_Type_Name AS Exp_Type
-										,f.InventoryHolding
+										,10 as InventoryHolding
 										,(ISNULL(msdp.Balance_Quantity,0) + ISNULL(rc.Receiving,0.00) +  ISNULL(SRQ.StoreReturnQty,0.00)) - (ISNULL(PRQ.PurchaseReturnQty,0.00) + ISNULL(rm1.Issue_Quantity,0.00)) AS AvailableBalance
 										,(ISNULL(msdp.Balance_Quantity,0) * (ISNULL(msdp.Unit_Price,0)) + ISNULL(rc.Re_Total_Price,0.00) + ISNULL(SRQ.TotalStoreReturn,0.00)) - (ISNULL(PRQ.PurchaseReturnTotal,0.00) + ISNULL(rm1.IN_Total_Price,0.00)) AS AvailableBalanceAmount
-
-
+										,swm.Warehouse_ID 
+										,SBM.Branch_ID Property_ID
 										FROM INVENTORY_setup_item_master inv 
 										LEFT JOIN MONTHLY_STOCK_DETAIL_BY_PROPERTY msdp  ON msdp.Item_ID = inv.Item_ID	AND  CONVERT(DATE,msdp.Balance_Date)  
 																														BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE, @MOnthendDate) 
@@ -210,14 +325,14 @@ BEGIN
 										LEFT JOIN setup_warehouse_master swm			 ON swm.Warehouse_ID = ISNULL(msdp.Warehouse_ID,rc.warehouse_id)
 										INNER JOIN SETUP_BRANCH_MASTER SBM				 ON SBM.Branch_ID = @Property_ID
 										LEFT JOIN GetPurchaseReturnQty PRQ				 ON PRQ.Item_ID = inv.Item_ID
-										LEFT JOIN StoreReturnQty SRQ					 ON SRQ.Item_ID = inv.Item_ID
-										LEFT JOIN InventoryHoldingDays f on f.Item_ID = inv.Item_ID
+										LEFT JOIN StoreReturnQty SRQ					 ON SRQ.Item_ID = inv.Item_ID 
 										WHERE 1=1
 										AND inv.Name <> ''
 										AND inv.Is_Active = 1
 										AND (OG.Category_ID = @CategoryId OR @CategoryId = '-1')
 										AND (swm.Warehouse_ID = @WareHouse_ID OR @WareHouse_ID = '-1')
-										AND (SBM.Branch_Id = @Property_ID OR @Property_ID = -1))
+										AND (SBM.Branch_Id = @Property_ID OR @Property_ID = -1)
+						)
 																				                 
 				,AvailableBalanceData AS 
 				(
@@ -230,14 +345,14 @@ BEGIN
 					 ,AvailableBalanceAmount
 					 ,ISNULL(AvailableBalanceAmount,0.00) / ISNULL(AvailableBalance,0.00) AS PerUnitCost
 					 ,InventoryHolding
-					 FROM FinalQuery 
-
-					 WHERE 1 = 1  
-
-					AND (AvailableBalance > 0)
-
-				)
-					SELECT 
+					 ,Property_ID
+					 ,Warehouse_ID
+					 FROM FinalQuery  
+					 WHERE 1 = 1   
+					AND (AvailableBalance > 0) 
+				) 							   
+     				  
+	, FinalResult as (SELECT 
 
 					  Property
 					 ,Item_Group_Category AS [Item Group Category]
@@ -246,34 +361,127 @@ BEGIN
 					 ,CAST(AvailableBalance AS DECIMAL(18,2)) AS [Closing (SOH) Quantity]
 					 ,CAST(AvailableBalanceAmount AS DECIMAL(18,2)) AS [Closing (SOH) Total Value]
 					 ,CAST(PerUnitCost AS DECIMAL(18,2)) AS [Per Unit Cost]
-					 ,ISNULL(InventoryHolding,0) AS [Inventory Holding Period]
+					 
+					,CASE WHEN AvailableBalance BETWEEN 0.01 AND ff.[i30DaysReceivingQty] 
+					         THEN AvailableBalance 
+							 ELSE  ISNULL(ff.[i30DaysReceivingQty],0)
+					  END  AS [<30] -- for less then 30
+					 
+					,CASE WHEN (AvailableBalance - ff.[i30DaysReceivingQty]) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty]) > 0 AND (AvailableBalance - ff.[i30DaysReceivingQty]) BETWEEN 0 AND FF.[i60DaysReceivingQty]
+						       THEN (AvailableBalance - ff.[i30DaysReceivingQty])
+						  ELSE FF.[i60DaysReceivingQty] END AS [30-60]
+					
+							 ELSE  ISNULL(ff.[i30DaysReceivingQty],0)
+					  END  AS [<30] -- for less then 30
+					 
+					,CASE WHEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty])) BETWEEN 0 AND FF.[i90DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty]))
+						  ELSE FF.[i90DaysReceivingQty] END AS [60-90] 
+					
+					,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) BETWEEN 0 AND FF.[i120DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]))
+						  ELSE FF.[i120DaysReceivingQty] END AS [90-120]
+					
+				    ,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty])) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty])) BETWEEN 0 AND FF.[i180DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty]))
+						  ELSE FF.[i180DaysReceivingQty] END AS [120-180]
+					
+					 ,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty]+ ff.[i180DaysReceivingQty])) BETWEEN 0 AND FF.[i360DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty]))
+						  ELSE FF.[i360DaysReceivingQty] END AS [180-360]
+					
+					,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty]+ ff.[i180DaysReceivingQty]+ ff.[i360DaysReceivingQty])) BETWEEN 0 AND FF.[i729DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty]))
+						  ELSE FF.[i729DaysReceivingQty] END AS [>1 Year]
+				
+					 ,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty]+ ff.[i180DaysReceivingQty]+ ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty])) BETWEEN 0 AND FF.[i2YearDaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty]))
+						  ELSE FF.[i2YearDaysReceivingQty] END AS [>2 Year] 
+					  
+					 FROM AvailableBalanceData aa
+					 LEFT JOIN @ReceivingValues ff on ff.iItemID = aa.[Article ID]
+					 
+					,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty])) BETWEEN 0 AND FF.[i120DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]))
+						  ELSE FF.[i120DaysReceivingQty] END AS [90-120]
+					
 
-					 ,CASE WHEN InventoryHolding < 30 THEN CAST((AvailableBalance) AS VARCHAR) ELSE '' END AS [<30]
-					 ,CASE WHEN InventoryHolding < 30 THEN CAST(CAST((AvailableBalance) * PerUnitCost AS DECIMAL(18,2)) AS VARCHAR) ELSE '' END AS [<30 Total Value]
+ 
+				    ,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty])) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty])) BETWEEN 0 AND FF.[i180DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty]))
+						  ELSE FF.[i180DaysReceivingQty] END AS [120-180]
+					
+			 
+					 
+					 ,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty]+ ff.[i180DaysReceivingQty])) BETWEEN 0 AND FF.[i360DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty]))
+						  ELSE FF.[i360DaysReceivingQty] END AS [180-360]
+					
 
-					 ,CASE WHEN InventoryHolding BETWEEN 30 AND 60 THEN CAST((AvailableBalance) AS VARCHAR) ELSE '' END AS [30-60]
-					 ,CASE WHEN InventoryHolding BETWEEN 30 AND 60 THEN CAST(CAST((AvailableBalance) * PerUnitCost AS DECIMAL(18,2)) AS VARCHAR) ELSE '' END AS [30-60 Total Value]
+					,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty]+ ff.[i180DaysReceivingQty]+ ff.[i360DaysReceivingQty])) BETWEEN 0 AND FF.[i729DaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty]))
+						  ELSE FF.[i729DaysReceivingQty] END AS [>1 Year]
+				
 
-					 ,CASE WHEN InventoryHolding BETWEEN 61 AND 90 THEN CAST((AvailableBalance) AS VARCHAR) ELSE '' END AS [60-90]
-					 ,CASE WHEN InventoryHolding BETWEEN 61 AND 90 THEN CAST(CAST((AvailableBalance) * PerUnitCost AS DECIMAL(18,2)) AS VARCHAR) ELSE '' END AS [60-90 Total Value]
-
-					 ,CASE WHEN InventoryHolding BETWEEN 91 AND 120 THEN CAST((AvailableBalance) AS VARCHAR) ELSE '' END AS [90-120]
-					 ,CASE WHEN InventoryHolding BETWEEN 91 AND 120 THEN CAST(CAST((AvailableBalance) * PerUnitCost AS DECIMAL(18,2)) AS VARCHAR) ELSE '' END AS [90-120 Total Value]
-
-					 ,CASE WHEN InventoryHolding BETWEEN 121 AND 180 THEN CAST((AvailableBalance) AS VARCHAR) ELSE '' END AS [120-180]
-					 ,CASE WHEN InventoryHolding BETWEEN 121 AND 180 THEN CAST(CAST((AvailableBalance) * PerUnitCost AS DECIMAL(18,2)) AS VARCHAR) ELSE '' END AS [120-180 Total Value]
-
-					 ,CASE WHEN InventoryHolding BETWEEN 181 AND 360 THEN CAST((AvailableBalance) AS VARCHAR) ELSE '' END AS [180-360]
-					 ,CASE WHEN InventoryHolding BETWEEN 181 AND 360 THEN CAST(CAST((AvailableBalance) * PerUnitCost AS DECIMAL(18,2)) AS VARCHAR) ELSE '' END AS [180-360 Total Value]
-
-					 ,CASE WHEN InventoryHolding BETWEEN 361 AND 729 THEN CAST((AvailableBalance) AS VARCHAR) ELSE '' END AS [>1 Year]
-					 ,CASE WHEN InventoryHolding BETWEEN 361 AND 729 THEN CAST(CAST((AvailableBalance) * PerUnitCost AS DECIMAL(18,2)) AS VARCHAR) ELSE '' END AS [>1 Year Total Value]
-
-					 ,CASE WHEN InventoryHolding > 730 THEN CAST((AvailableBalance) AS VARCHAR) ELSE '' END AS [>2 Year]
-					 ,CASE WHEN InventoryHolding > 730 THEN CAST(CAST((AvailableBalance) * PerUnitCost AS DECIMAL(18,2)) AS VARCHAR) ELSE '' END AS [>2 Year Total Value]
-
-					 FROM AvailableBalanceData 
+					 ,CASE WHEN (AvailableBalance - (ISNULL(ff.[i30DaysReceivingQty],0) + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty])) <= 0 THEN 0 
+					      WHEN (AvailableBalance - ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty]) > 0 AND (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty]  +ff.[i120DaysReceivingQty]+ ff.[i180DaysReceivingQty]+ ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty])) BETWEEN 0 AND FF.[i2YearDaysReceivingQty]
+						       THEN (AvailableBalance - (ff.[i30DaysReceivingQty] + FF.[i60DaysReceivingQty] + ff.[i90DaysReceivingQty] + ff.[i120DaysReceivingQty] + ff.[i180DaysReceivingQty] + ff.[i360DaysReceivingQty] + FF.[i729DaysReceivingQty]))
+						  ELSE FF.[i2YearDaysReceivingQty] END AS [>2 Year] 
+					  
+					 FROM AvailableBalanceData aa
+					 LEFT JOIN @ReceivingValues ff on ff.iItemID = aa.[Article ID]
+					 
 					 WHERE 1 = 1   
 					 AND (AvailableBalance > 0) 
-					 ORDER BY Item_Group_Category,[Article Name]
+					 )
+
+				,Result as (	 select Property
+								 ,[Item Group Category]
+								 ,[Article ID]
+								 ,[Article Name]
+								 ,[Closing (SOH) Quantity]
+								 ,[Closing (SOH) Total Value]
+								 ,[Per Unit Cost]
+								 ,[<30]
+							 ,Convert(decimal(18,2) , [<30] * [Per Unit Cost] ) as  [<30 Total Value]
+							 ,[30-60]
+							 ,Convert(decimal(18,2) , [30-60] * [Per Unit Cost] ) as  [30-60 Total Value]
+							 ,[60-90] 
+							 ,Convert(decimal(18,2) ,[60-90]  * [Per Unit Cost] ) as  [60-90 Total Value]
+							 ,[90-120]
+							 ,Convert(decimal(18,2) , [90-120] * [Per Unit Cost] ) as  [90-120 Total Value]
+							 ,[120-180]
+							 ,Convert(decimal(18,2) , [120-180] * [Per Unit Cost] ) as  [120-180 Total Value]
+							 ,[180-360]
+							 ,Convert(decimal(18,2) , [180-360] * [Per Unit Cost] ) as  [180-360 Total Value]
+							 ,[>1 Year]
+							 ,Convert(decimal(18,2) , [>1 Year] * [Per Unit Cost] ) as  [>1 Year Total Value]
+
+						 ,CASE WHEN ([>2 Year] = 0 and [<30] = 0 and [30-60] = 0 and [60-90]  = 0 and [90-120] = 0  and [120-180] = 0 and [180-360] = 0 and [>1 Year] = 0)  
+						  THEN ISNULL([Closing (SOH) Quantity],0) 
+						  WHEN ([<30] + [30-60] + [60-90]  + [90-120] + [120-180] + [180-360] + [>1 Year] = [Closing (SOH) Quantity]) THEN 0
+						  WHEN ISNULL([Closing (SOH) Quantity],0)  > ([<30] + [30-60] + [60-90]  + [90-120] + [120-180] + [180-360] + [>1 Year] + [>2 Year]) THEN [>2 Year] + (ISNULL([Closing (SOH) Quantity],0) - ([<30] + [30-60] + [60-90]  + [90-120] + [120-180] + [180-360] + [>1 Year] + [>2 Year]))
+						  ELSE [>2 Year]
+						  end [>2 Year] 
+
+					 from FinalResult fr)
+				 
+
+					select *,[>2 Year] * [Per Unit Cost]as [>2 Year Total Value]
+					from Result 
+					ORDER BY [Item Group Category],[Article Name]
+  
+
+					  
 END

@@ -110,8 +110,7 @@ BEGIN
 													LEFT	JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
 													LEFT	JOIN ISSUE_MASTER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
 													LEFT	OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
-													LEFT	OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
-													 
+													LEFT	OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'													 
 													INNER	JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN PSAM ON PSAM.Transaction_ID = IM.Transaction_ID AND Form_ID = 161
 													LEFT	JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = IM.Receipt_Master_ID
 												 
@@ -145,11 +144,13 @@ BEGIN
 													AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')
 													AND (SCMM.Category_ID = @MajorGroupCategory OR @MajorGroupCategory = '-1'))
 
-												,	ISS_NOTE AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID
-														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN so 
-														INNER JOIN ISSUE_MASTER d ON so.Transaction_ID = d.Transaction_ID
-														AND Form_ID = 161 
-														GROUP BY d.Transaction_ID)
+												,	ISS_NOTE AS (
+																	SELECT Max(so.System_Activity_ID) AS System_Activity_ID
+																	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN so 
+																	INNER JOIN ISSUE_MASTER d ON so.Transaction_ID = d.Transaction_ID
+																	AND Form_ID = 161 
+																	GROUP BY d.Transaction_ID
+																)
 														
 													SELECT *
 													FROM DATA dd 

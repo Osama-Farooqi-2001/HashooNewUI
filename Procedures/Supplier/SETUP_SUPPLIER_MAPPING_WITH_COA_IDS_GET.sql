@@ -39,7 +39,7 @@ AS
 	  AND	 IsActive = 1
 	  AND	 (User_ID IS NOT NULL OR User_ID <> '')
 	  AND	 (SSM.Supplier_ID = @Supplier_ID OR @Supplier_ID = -1)		
-	  AND (SSM.Property_ID = @Property_Id OR @Property_Id = -1)	
-	  AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)
+	  AND	 (SSM.Property_ID = @Property_Id OR @Property_Id = -1)	
+	  --AND	 (SSM.Company_ID = @Company_Id OR @Company_Id = -1)
       ORDER  BY SSm.supplier_name 
   END 

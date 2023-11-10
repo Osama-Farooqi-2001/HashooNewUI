@@ -1319,6 +1319,8 @@ Partial Class WebInventory_Receipt
                     Me.FillReceiptDetailPO()
                     Me.fillReceiptFinancialSummary()
 
+                    txtdeliverychallan.Enabled = False
+
                 End If
 
             End If

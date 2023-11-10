@@ -40,7 +40,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_LIST_DATA]
 	@Issue_Type varchar(2) = NULL,
 	@Issue_To varchar(100) = NULL,
 	@Item varchar(500) = NULL,
-    @PreparedByID varchar(20) = NULL
+    @PreparedByID varchar(20) = NULL,
+	@CheckInCheckOut INT
 )
 AS
 
@@ -48,6 +49,7 @@ DECLARE @EmployeeID INT
 ,		@SQL varchar(max)
 ,		@SQLSAEmp varchar(max)
 ,		@SQLWHERE varchar(max)
+,		@PageSize INT
 
 
 IF @From_Date IS NULL OR @From_Date = ''
@@ -65,6 +67,13 @@ IF @From_Date IS NULL OR @From_Date = ''
 	AND User_ID = @UserID
 
 
+	SELECT 
+	@PageSize = Page_Size
+	FROM SETUP_PAGING_MASTER
+	WHERE 
+	1 = 1
+	AND Form_Id = 322
+	
 	IF @Status='1'
 	BEGIN
 		SET @SQLSAEmp = ' AND Sent_To=''' + CAST(@EmployeeID AS VARCHAR(MAX)) + ''' '
@@ -75,7 +84,7 @@ IF @From_Date IS NULL OR @From_Date = ''
 	END
 
 Set @SQL = 'WITH data AS (
-	SELECT DISTINCT 
+		SELECT DISTINCT 
 		GM.Gatepass_ID
 	,	GM.Transaction_ID
 	,	CASE WHEN GM.Issue_Type = ''S'' THEN ''Supplier'' WHEN GM.Issue_Type = ''O'' THEN ''Other'' ELSE ''Property'' END AS Issue_Type
@@ -91,19 +100,22 @@ Set @SQL = 'WITH data AS (
 				FROM [SETUP_EMPLOYEE_PERSONAL_MASTER]
 				WHERE [USER_ID] = SA.[User_ID])
 	,	SA.Send_Date
-	,      CASE WHEN gm.Issue_Type= ''S'' THEN ssm.Supplier_Name  WHEN gm.Issue_Type= ''O'' THEN sgodm.Gatepass_Other_Detail ELSE ISNULL(sbmm.Branch_Name,sbmm1.Branch_Name) END as IssueTO
+	,	AMRR.Reason_Name
+	,	SA.System_Activity_ID
+	,   CASE WHEN gm.Issue_Type= ''S'' THEN ssm.Supplier_Name  WHEN gm.Issue_Type= ''O'' THEN sgodm.Gatepass_Other_Detail ELSE ISNULL(sbmm.Branch_Name,sbmm1.Branch_Name) END as IssueTO
 		 '
 	
 SET @SQLWHERE = 'FROM Gatepass_Master GM
 		
 		LEFT JOIN Gatepass_Item_Detail GPID ON GPID.Gatepass_ID = GM.Gatepass_ID
-		LEFT OUTER JOIN dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER AS SA ON GM.Gatepass_ID = SA.Transaction_ID			
+		LEFT OUTER JOIN dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER AS SA ON GM.Gatepass_ID = SA.Transaction_ID
+		INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = SA.Reason_ID
 		LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = SA.Sent_To
 		LEFT JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = GPID.Item_ID
 		LEFT JOIN setup_supplier_master ssm on ssm.Supplier_ID					= gm.Issue_To_ID
-	     LEFT JOIN PSL.dbo.SETUP_BRANCH_MASTER sbmm on sbmm.Branch_ID					= gm.Issue_To_ID
-		  LEFT JOIN HHL.dbo.SETUP_BRANCH_MASTER sbmm1 on sbmm1.Branch_ID					= gm.Issue_To_ID
-		  LEFT JOIN SETUP_GATEPASS_OTHER_DETAIL_MASTER  sgodm on sgodm.Gatepass_Other_Detail_ID=gm.Issue_To_ID
+	    LEFT JOIN PSL.dbo.SETUP_BRANCH_MASTER sbmm on sbmm.Branch_ID					= gm.Issue_To_ID
+		LEFT JOIN HHL.dbo.SETUP_BRANCH_MASTER sbmm1 on sbmm1.Branch_ID					= gm.Issue_To_ID
+		LEFT JOIN SETUP_GATEPASS_OTHER_DETAIL_MASTER  sgodm on sgodm.Gatepass_Other_Detail_ID=gm.Issue_To_ID
 		WHERE 1=1			
 			
 		AND SA.Form_ID = 322	
@@ -118,7 +130,9 @@ SET @SQLWHERE = 'FROM Gatepass_Master GM
 										And System_Activity_ID > isnull((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =GM.Gatepass_ID  AND Form_ID = 322	AND ActivityType_ID <> 18 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =GM.Gatepass_ID  AND Form_ID = 322	AND ActivityType_ID <> 18 ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0)
 										'+@SQLSAEmp+'
 										ORDER BY System_Activity_ID DESC
-									) '
+									) 
+		
+		'
 
 									-- old condition for single approvar
 									--'SA.System_Activity_ID = (
@@ -147,6 +161,9 @@ IF (@Issue_Type  IS NOT NULL AND @Issue_Type <> '' AND @Issue_Type <> '0' )
 IF (@Item IS NOT NULL AND @Item <> '' AND @Item <> '-1')
 	SET @SQLWHERE = @SQLWHERE + ' AND ISIM.Name = ''' + CONVERT(VARCHAR,@Item) + ''' '
 
+IF (@CheckInCheckOut IS NOT NULL AND @CheckInCheckOut <> '' AND @CheckInCheckOut <> '-1')
+	SET @SQLWHERE = @SQLWHERE + ' SA.Reason_ID = ''' + CONVERT(VARCHAR,@CheckInCheckOut) + ''' '
+
 IF (@PreparedByID IS NOT NULL AND  @PreparedByID <> '' AND @PreparedByID <> -1)
 	SET @SQLWHERE = @SQLWHERE + ' AND GM.Created_By_ID =''' + CONVERT(VARCHAR,@PreparedByID) + ''' '
 
@@ -170,12 +187,33 @@ BEGIN
 	END
 END		
 
-SET @SQL = @SQL+ @SQLWHERE + ' ),
+SET @SQL = @SQL+ @SQLWHERE + ' )
 
-GetData as(SELECT *,ROW_NUMBER() OVER (ORDER BY Gatepass_ID ASC ) SNO
-													from data )
+, GPLIST AS     (	
+					SELECT MAX(so.System_Activity_ID) AS System_Activity_ID_PSAM
+					FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER so 
+					INNER JOIN Gatepass_Master d ON d.Gatepass_ID = so.Transaction_ID 
+					AND so.Form_ID					=		322
+					--AND ISNULL(d.Is_Closed,0) <> 1
+					AND d.Is_Active = 1
+					--AND so.Sent_To =''' + CAST(@EmployeeID AS VARCHAR(MAX)) + '''
+					Group by d.Gatepass_ID
+				)
+,GetDatabySno AS (		SELECT dd.*
+						FROM DATA dd						
+						INNER JOIN GPLIST d ON dd.System_Activity_ID = d.System_Activity_ID_PSAM
+				  )
+ 
+,GetData AS		(	SELECT	COUNT(*) AS Count	
+					,		(SELECT ' + CONVERT(VARCHAR(MAX),@PageSize) + ') AS PageSize
+					FROM GetDatabySno
+				) 
 
-SELECT * FROM GetData WHERE SNO BETWEEN ' + CONVERT(Varchar,@startRowIndex) + ' AND ' + CONVERT(Varchar,@startRowIndex+@Page_Size) + ' ORDER BY SNO'
+SELECT * FROM GetDatabySno dd 
+CROSS JOIN GetData ORDER BY dd.Gatepass_ID OFFSET '+CONVERT(VARCHAR(MAX),@startRowIndex)+ ' ROWS FETCH NEXT '+ CONVERT(VARCHAR(MAX),@PageSize) +'ROWS ONLY OPTION (RECOMPILE); '
+
+
+--SELECT * FROM GetData WHERE SNO BETWEEN ' + CONVERT(Varchar,@startRowIndex) + ' AND ' + CONVERT(Varchar,@startRowIndex+@Page_Size) + ' ORDER BY SNO'
 EXEC(@SQL +';SELECT COUNT(*) ''Count'' '+ @SQLWHERE)
 PRINT(@SQL +';SELECT COUNT(*) ''Count'' ' + @SQLWHERE)
 

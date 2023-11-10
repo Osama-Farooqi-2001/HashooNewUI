@@ -66,6 +66,19 @@ Public Class AppUtility
         End Get
     End Property
 
+    Public Shared ReadOnly Property GetEmployeeFCode() As String
+        Get
+            If HttpContext.Current.Session("FCode") IsNot Nothing Then
+                Return HttpContext.Current.Session("FCode")
+            Else
+                Dim userBO As New LoginBusinessObject()
+                Dim rstID As Result = userBO.GetEmployeeIDbyUserID(HttpContext.Current.User.Identity.Name)
+                HttpContext.Current.Session("FCode") = rstID.ResultSet.Tables(0).Rows(0)("FCode")
+                Return rstID.ResultSet.Tables(0).Rows(0)("FCode")
+            End If
+        End Get
+    End Property
+
     Public Shared ReadOnly Property GetEmployeeEmailAddress() As String
         Get
             If HttpContext.Current.Session("GetEmployeeEmailAddress") IsNot Nothing Then

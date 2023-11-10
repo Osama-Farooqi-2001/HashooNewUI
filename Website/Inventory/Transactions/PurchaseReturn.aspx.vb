@@ -790,7 +790,7 @@ Partial Class WebInventory_issue
                         Exit Sub
                     Else
 
-                        _myDt = _objDataDetail.GetTransactionID(User.Identity.Name).Tables(0)
+                        _myDt = _objDataDetail.GetTransactionID(User.Identity.Name, ddlDocumentID.SelectedValue).Tables(0)
 
                         If _myDt.Rows.Count > 0 Then
 

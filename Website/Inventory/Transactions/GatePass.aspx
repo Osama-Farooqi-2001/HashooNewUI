@@ -22,6 +22,13 @@
                     <tbody>
                         <tr>
                             <td colspan="4">
+
+                                <asp:UpdatePanel ID="updpnl_PrintGP" runat="server">
+                                    <ContentTemplate>
+                                        <asp:LinkButton ID="lbtnRef" runat="server" Visible="false" OnClick="lbtnRef_Click">Print GP </asp:LinkButton>
+                                    </ContentTemplate>
+                                </asp:UpdatePanel>
+
                                 <asp:UpdatePanel ID="UpdatePanel1" runat="server">
                                     <ContentTemplate>
                                         <asp:Label ID="lblerror" runat="server" ForeColor="red"></asp:Label>
@@ -31,7 +38,15 @@
                                         <asp:HiddenField ID="hdnCreatedById" runat="server" Value="0" />
                                         <asp:HiddenField ID="isLastSentToLogedInUser" runat="server" Value="0" />
                                         <asp:HiddenField ID="hdnActive" runat="server" Value="1" />
+                                        <asp:HiddenField ID="hdnItemOut" runat="server" />
+                                        <asp:HiddenField ID="hdnDepartmentId" runat="server" />
                                         <asp:HiddenField ID="hdnIsHOD" runat="server" Value="0" />
+                                        <asp:HiddenField ID="hdnRequestForDepartment" runat="server" />
+                                        <asp:HiddenField ID="hdnReadyForCheckOut" runat="server" />
+                                        <asp:HiddenField ID="hdnIsUserReadyForCheckOut" runat="server" />
+     <%--                                   <asp:HiddenField ID="hdnForCheckIn" runat="server" />
+                                        <asp:HiddenField ID="hdnPartialCheckIn" runat="server" />--%>
+                                        <asp:HiddenField ID="hdnLoggedInUserReasonId" runat="server" />
                                         <asp:TextBox ID="txtTransaction_ID" runat="server" Visible="false"></asp:TextBox>
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
@@ -113,6 +128,24 @@
                         </tr>
                         <tr>
 
+                            <td class="tdRight">Request For Department <span class="error">*</span></td>
+                            <td class="tdLeft">
+                                <asp:TextBox ID="txtRequestForDepartment" runat="server"></asp:TextBox>
+
+                                <asp:RequiredFieldValidator ID="rfvRequestForDepartment" runat="server" ControlToValidate="txtRequestForDepartment"
+                                    ErrorMessage="Request For Department is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="Save">
+                                </asp:RequiredFieldValidator>
+
+                                <asp:AutoCompleteExtender ID="aceRequestForDepartment" runat="server" ServiceMethod="GetDepartmentList"
+                                    TargetControlID="txtRequestForDepartment" CompletionListElementID="DivRFD" CompletionInterval="0"
+                                    EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                    CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                                    CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedDepartmentValue">
+                                </asp:AutoCompleteExtender>
+                                <div id="DivRFD">
+                                </div>
+                            </td>
+
                             <td class="tdRight">Return Type <span class="error">*</span>
                             </td>
                             <td class="tdLeft">
@@ -125,6 +158,10 @@
                                 <asp:RequiredFieldValidator runat="server" ID="rfvReturnType" Display="Dynamic" ControlToValidate="rblIsReturnable" ErrorMessage="Return type is required."
                                     ValidationGroup="Save"></asp:RequiredFieldValidator>
                             </td>
+
+
+                        </tr>
+                        <tr>
 
                             <td class="tdRight">Issue To <span class="error">*</span>
                             </td>
@@ -143,8 +180,7 @@
                                 <div id="Div">
                                 </div>
                             </td>
-                        </tr>
-                        <tr>
+
                             <td class="tdRight">Reason <span class="error">*</span>
                             </td>
 
@@ -159,6 +195,21 @@
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
                             </td>
+
+
+                        </tr>
+                        <tr>
+                            <td class="tdRight">Gate Pass Instructions 
+                            </td>
+
+                            <td class="tdLeft">
+                                <asp:UpdatePanel ID="UpdatePanel5" runat="server">
+                                    <ContentTemplate>
+                                        <asp:TextBox ID="txtGatePassInstructions" runat="server" Width="300px" TextMode="MultiLine" Rows="1" MaxLength="1000"></asp:TextBox>
+                                    </ContentTemplate>
+                                </asp:UpdatePanel>
+                            </td>
+
                             <td class="tdRight">
                                 <asp:Label ID="lblExpectedReturndate" runat="server" Visible="true"> Expected Return Date <span class="error">*</span></asp:Label>
                             </td>
@@ -174,22 +225,17 @@
                                 </asp:RequiredFieldValidator>
                             </td>
 
-                        </tr>
-                        <tr>
-                            <td class="tdRight">Gate Pass Instructions 
-                            </td>
 
-                            <td class="tdLeft">
-                                <asp:UpdatePanel ID="UpdatePanel5" runat="server">
-                                    <ContentTemplate>
-                                        <asp:TextBox ID="txtGatePassInstructions" runat="server" Width="300px" TextMode="MultiLine" Rows="1" MaxLength="1000"></asp:TextBox>
-                                    </ContentTemplate>
-                                </asp:UpdatePanel>
-                            </td>
+                        </tr>
+
+                        <tr>
+
+                            <td></td>
+                            <td></td>
+
                             <td class="tdRight">
                                 <asp:Label ID="lblActualreturndate" Visible="false" runat="server"> Actual Return Date <span class="error">*</span></asp:Label>
                             </td>
-
                             <td class="tdLeft">
                                 <asp:TextBox ID="txtActualReturnDate" Visible="false" runat="server" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
                                 <asp:Image ID="imgActualReturnDate" Visible="false" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
@@ -200,97 +246,208 @@
                                     ErrorMessage="Actual date is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="Save" Enabled="false">
                                 </asp:RequiredFieldValidator>
                             </td>
+
+                        </tr>
+
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td class="tdRight">
+                                <asp:Label ID="isClosed" runat="server" Text="Closed" Visible="false"> </asp:Label>
+                            </td>
+                            <td>
+                                <asp:UpdatePanel ID="UpdatePanel35" runat="server">
+                                    <ContentTemplate>
+                                        <asp:CheckBox ID="chkIsClosed" runat="server" Enabled="false" Visible="false"></asp:CheckBox>
+                                    </ContentTemplate>
+                                </asp:UpdatePanel>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
                 <br />
-                <ajaxToolkit:CollapsiblePanelExtender ID="cpeSourceDetails" runat="server" CollapseControlID="pnlCollapsible_SourceDetails"
-                    ExpandControlID="pnlCollapsible_SourceDetails" TargetControlID="pnlSourceDetails"
-                    ImageControlID="pnlCollapsible_SourceDetails_Image1" Enabled="true" ExpandDirection="Vertical"
-                    ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png" Collapsed="false"
-                    CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png">
-                </ajaxToolkit:CollapsiblePanelExtender>
-                <asp:Panel ID="pnlCollapsible_SourceDetails" runat="server" CssClass="collapsible-header">
-                    <p class="p" style="cursor: pointer;">
-                        <asp:Image ID="pnlCollapsible_SourceDetails_Image1" runat="server" ImageAlign="AbsMiddle" />
-                        Issue Detail
+
+                <div style="display: none;">
+                    <ajaxToolkit:CollapsiblePanelExtender ID="cpeSourceDetails" runat="server" CollapseControlID="pnlCollapsible_SourceDetails"
+                        ExpandControlID="pnlCollapsible_SourceDetails" TargetControlID="pnlSourceDetails"
+                        ImageControlID="pnlCollapsible_SourceDetails_Image1" Enabled="true" ExpandDirection="Vertical"
+                        ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png" Collapsed="false"
+                        CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png">
+                    </ajaxToolkit:CollapsiblePanelExtender>
+                    <asp:Panel ID="pnlCollapsible_SourceDetails" runat="server" CssClass="collapsible-header">
+                        <p class="p" style="cursor: pointer;">
+                            <asp:Image ID="pnlCollapsible_SourceDetails_Image1" runat="server" ImageAlign="AbsMiddle" />
+                            Issue Detail
                 <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: -12px; width: 99.7%;" />
-                    </p>
-                </asp:Panel>
-                <asp:Panel ID="pnlSourceDetails" runat="server">
-                    <div class="gridscroll" style="overflow-x: hidden;">
-                        <asp:UpdatePanel ID="UpdatePanel3" runat="server">
-                            <ContentTemplate>
-                                <asp:GridView ID="gvSourceDetail" runat="server" Width="100%" ShowFooter="true" AutoGenerateSelectButton="false"
-                                    AutoGenerateColumns="false" AutoGenerateDeleteButton="false" OnRowDeleting="gvSourceDetail_RowDeleting"
-                                    OnRowCommand="gvSourceDetail_RowCommand" ItemCommand="gvSourceDetail_ItemCommand">
-                                    <Columns>
+                        </p>
+                    </asp:Panel>
+                    <asp:Panel ID="pnlSourceDetails" runat="server">
+                        <div class="gridscroll" style="overflow-x: hidden;">
+                            <asp:UpdatePanel ID="UpdatePanel3" runat="server">
+                                <ContentTemplate>
+                                    <asp:GridView ID="gvSourceDetail" runat="server" Width="100%" ShowFooter="true" AutoGenerateSelectButton="false"
+                                        AutoGenerateColumns="false" AutoGenerateDeleteButton="false" OnRowDeleting="gvSourceDetail_RowDeleting"
+                                        OnRowCommand="gvSourceDetail_RowCommand" ItemCommand="gvSourceDetail_ItemCommand">
+                                        <Columns>
 
-                                        <asp:TemplateField>
-                                            <FooterTemplate>
-                                                <asp:LinkButton ID="btnAddItem" Text="Add" runat="server" CommandName="Add" ValidationGroup="gvSourceDetail"></asp:LinkButton>
-                                            </FooterTemplate>
-                                            <ItemTemplate>
-                                                <asp:LinkButton ID="btnDelItem" runat="server" CausesValidation="false" Text="Delete" CommandName="Delete"></asp:LinkButton>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
+                                            <asp:TemplateField>
+                                                <FooterTemplate>
+                                                    <asp:LinkButton ID="btnAddItem" Text="Add" runat="server" CommandName="Add" ValidationGroup="gvSourceDetail"></asp:LinkButton>
+                                                </FooterTemplate>
+                                                <ItemTemplate>
+                                                    <asp:LinkButton ID="btnDelItem" runat="server" CausesValidation="false" Text="Delete" CommandName="Delete"></asp:LinkButton>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
 
-                                        <asp:TemplateField HeaderText="Issue Note ID">
-                                            <FooterTemplate>
-                                                <asp:TextBox ID="txtIssueID" runat="server" AutoPostBack="true" OnTextChanged="txtIssueID_TextChanged"></asp:TextBox>
-                                                <asp:AutoCompleteExtender ID="txtIssueID_AutoCompleteExtender" runat="server"
-                                                    ServiceMethod="GetIssueIDList" TargetControlID="txtIssueID"
-                                                    CompletionListElementID="AutoCompleteMyElement3"
-                                                    CompletionInterval="0" EnableCaching="True"
-                                                    MinimumPrefixLength="1" FirstRowSelected="true"
-                                                    CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
-                                                    CompletionListItemCssClass="CompletionListItemCssClass"
-                                                    CompletionListCssClass="CompletionListCssClass"
-                                                    CompletionSetCount="30"
-                                                    UseContextKey="true">
-                                                </asp:AutoCompleteExtender>
-                                                <asp:RequiredFieldValidator ID="rfvIssueID" ValidationGroup="gvSourceDetail" runat="server" CssClass="error" ErrorMessage="Issue ID is required."
-                                                    ControlToValidate="txtIssueID">*</asp:RequiredFieldValidator>
-                                                <div id="AutoCompleteMyElement3">
-                                                </div>
+                                            <asp:TemplateField HeaderText="Issue Note ID">
+                                                <FooterTemplate>
+                                                    <asp:TextBox ID="txtIssueID" runat="server" AutoPostBack="true" OnTextChanged="txtIssueID_TextChanged"></asp:TextBox>
+                                                    <asp:AutoCompleteExtender ID="txtIssueID_AutoCompleteExtender" runat="server"
+                                                        ServiceMethod="GetIssueIDList" TargetControlID="txtIssueID"
+                                                        CompletionListElementID="AutoCompleteMyElement3"
+                                                        CompletionInterval="0" EnableCaching="True"
+                                                        MinimumPrefixLength="1" FirstRowSelected="true"
+                                                        CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                                        CompletionListItemCssClass="CompletionListItemCssClass"
+                                                        CompletionListCssClass="CompletionListCssClass"
+                                                        CompletionSetCount="30"
+                                                        UseContextKey="true">
+                                                    </asp:AutoCompleteExtender>
+                                                    <asp:RequiredFieldValidator ID="rfvIssueID" ValidationGroup="gvSourceDetail" runat="server" CssClass="error" ErrorMessage="Issue ID is required."
+                                                        ControlToValidate="txtIssueID">*</asp:RequiredFieldValidator>
+                                                    <div id="AutoCompleteMyElement3">
+                                                    </div>
 
-                                            </FooterTemplate>
+                                                </FooterTemplate>
 
-                                            <ItemTemplate>
-                                                <a href='<%# "/Inventory/Transactions/Issue.aspx?OperationMode=Edit&SentTo=" + "&TransactionID="+ DataBinder.Eval(Container.DataItem,"Issue_Name") %>'
-                                                    onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Issue_ID")%>);"
-                                                    target="_parent"><%# DataBinder.Eval(Container.DataItem, "Issue_Name")%>
-                                                    <asp:Label ID="lblIssueID" Visible="false" runat="server" Text='<%#Eval("Issue_Name")%>'></asp:Label>
-                                                </a>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
+                                                <ItemTemplate>
+                                                    <a href='<%# "/Inventory/Transactions/Issue.aspx?OperationMode=Edit&SentTo=" + "&TransactionID="+ DataBinder.Eval(Container.DataItem,"Issue_Name") %>'
+                                                        onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Issue_ID")%>);"
+                                                        target="_parent"><%# DataBinder.Eval(Container.DataItem, "Issue_Name")%>
+                                                        <asp:Label ID="lblIssueID" Visible="false" runat="server" Text='<%#Eval("Issue_Name")%>'></asp:Label>
+                                                    </a>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
 
-                                        <asp:TemplateField HeaderText="Issue To">
-                                            <FooterTemplate>
-                                                <asp:Label ID="lblIssueTo" runat="server" Text='<%#Eval("Required_For")%>'></asp:Label>
-                                                <asp:Label Visible="false" ID="lblIssueID" runat="server"></asp:Label>
-                                            </FooterTemplate>
-                                            <ItemTemplate>
-                                                <asp:Label ID="lblIssueTo" runat="server" Text='<%#Eval("Required_For")%>'></asp:Label>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Issue To">
+                                                <FooterTemplate>
+                                                    <asp:Label ID="lblIssueTo" runat="server" Text='<%#Eval("Required_For")%>'></asp:Label>
+                                                    <asp:Label Visible="false" ID="lblIssueID" runat="server"></asp:Label>
+                                                </FooterTemplate>
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblIssueTo" runat="server" Text='<%#Eval("Required_For")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
 
-                                    </Columns>
-                                </asp:GridView>
-                                <asp:HiddenField ID="hdnIssueID" runat="server" Value="" />
-                                <asp:HiddenField ID="hdnIssueTo" runat="server" Value="" />
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </div>
-                </asp:Panel>
+                                        </Columns>
+                                    </asp:GridView>
+                                    <asp:HiddenField ID="hdnIssueID" runat="server" Value="" />
+                                    <asp:HiddenField ID="hdnIssueTo" runat="server" Value="" />
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                        </div>
+                    </asp:Panel>
 
-                <table class="tbl-content-cms" cellpadding="0" cellspacing="0" width="100%">
-                    <tr>
-                        <td align="center">
-                            <asp:Button ID="btnAddItem" AccessKey="I" runat="server" Visible="false" CssClass="Button" Text="Load Item" OnClick="btnAddItem_Click"></asp:Button>
-                        </td>
-                    </tr>
-                </table>
+                    <table class="tbl-content-cms" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td align="center">
+                                <asp:Button ID="btnAddItem" AccessKey="I" runat="server" Visible="false" CssClass="Button" Text="Load Item" OnClick="btnAddItem_Click"></asp:Button>
+                            </td>
+                        </tr>
+                    </table>
+
+                </div>
+
+                <div id="divHistory">
+
+                    <ajaxToolkit:CollapsiblePanelExtender ID="cpeHistory" runat="server" CollapseControlID="pnlCollapsible_HistoryItemDetails"
+                        ExpandControlID="pnlCollapsible_HistoryItemDetails" TargetControlID="pnlHistoryItemDetails"
+                        ImageControlID="pnlCollapsible_HistoryItemDetails_Image1" Enabled="true" ExpandDirection="Vertical"
+                        ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png" Collapsed="false"
+                        CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png">
+                    </ajaxToolkit:CollapsiblePanelExtender>
+
+                    <asp:Panel ID="pnlCollapsible_HistoryItemDetails" Visible="false" runat="server" CssClass="collapsible-header">
+                        <p class="p" style="cursor: pointer;">
+                            <asp:Image ID="pnlCollapsible_HistoryItemDetails_Image1" runat="server" ImageAlign="AbsMiddle" />
+                            History Item/Article Detail
+                <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: -12px; width: 99.7%;" />
+                        </p>
+                    </asp:Panel>
+
+                    <asp:Panel ID="pnlHistoryItemDetails" Visible="false" runat="server">
+                        <div class="gridscroll" style="overflow-x: hidden;">
+                            <asp:UpdatePanel ID="UpdatePanel6" runat="server">
+                                <ContentTemplate>
+                                    <asp:GridView ID="gvHistory" runat="server" Width="100%" ShowFooter="False" SkinID="WithOutPaging" AllowPaging="false" AutoGenerateColumns="False">
+                                        <Columns>
+
+                                            <asp:TemplateField HeaderText="Item ID">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblItemID" runat="server" Text='<%#Eval("Item_ID")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+
+                                            <asp:TemplateField HeaderText="Item/Article Name">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblItemName" runat="server" Text='<%#Eval("Item_Name")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+
+                                            <asp:TemplateField HeaderText="Description">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblDescription" runat="server" Text='<%#Eval("Description")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+
+                                            <asp:TemplateField HeaderText="Serial No." Visible="false">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblSerialNo" runat="server" Text='<%#Eval("Serial_No")%>'></asp:Label>
+                                                </ItemTemplate>
+
+                                            </asp:TemplateField>
+
+                                            <asp:TemplateField HeaderText="Issue Quantity" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblQuantity" CssClass="hiddencol" runat="server" Text='<%#Eval(String.Format("{0:0.##}","IssueQuantity")) %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+
+                                            <asp:TemplateField HeaderText="Issue Note" Visible="false">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblIs_IN" runat="server" Text='<%#Eval("Is_IN")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+
+                                            <asp:TemplateField HeaderText="Issue Note ID" Visible="false">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblIN_ID" runat="server" Text='<%#Eval("IN_ID")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+
+                                            <asp:TemplateField HeaderText="Quantity">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="txtItemQuantityEdit" runat="server" Text='<%# String.Format("{0:0.##}",Eval("Quantity")) %>' SkinID="text-small" AutoPostBack="true" OnTextChanged="txtItemQuantityEdit_TextChanged"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+
+                                            <asp:TemplateField HeaderText="UoM">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblMeasurementType" runat="server" Text='<%#Eval("Measurement_Type")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+
+                                        </Columns>
+                                    </asp:GridView>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                        </div>
+
+                    </asp:Panel>
+
+                </div>
+
+                <br />
 
                 <ajaxToolkit:CollapsiblePanelExtender ID="cpeItemDetails" runat="server" CollapseControlID="pnlCollapsible_ItemDetails"
                     ExpandControlID="pnlCollapsible_ItemDetails" TargetControlID="pnlItemDetails"
@@ -382,10 +539,10 @@
                                             </FooterTemplate>
                                         </asp:TemplateField>
 
-                                        <asp:TemplateField HeaderText="Issue Quantity">
+                                        <asp:TemplateField HeaderText="Issue Quantity" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
                                             <ItemTemplate>
                                                 <%--<asp:Label ID="lblQuantity" runat="server" Text='<%#Eval(String.Format("{0:0.##}","Quantity")) %>'></asp:Label>--%>
-                                                <asp:Label ID="lblQuantity" runat="server" Text='<%#Eval(String.Format("{0:0.##}","IssueQuantity")) %>'></asp:Label>
+                                                <asp:Label ID="lblQuantity" CssClass="hiddencol" runat="server" Text='<%#Eval(String.Format("{0:0.##}","IssueQuantity")) %>'></asp:Label>
                                             </ItemTemplate>
                                         </asp:TemplateField>
 
@@ -421,6 +578,47 @@
 
                                             </FooterTemplate>
                                         </asp:TemplateField>
+
+                                        <asp:TemplateField HeaderText="Received Quantity">
+                                            <ItemTemplate>
+                                                <asp:Label ID="lblReceivedQuantity" runat="server" Text='<%#Eval("Pre_Receive_Quantity")%>'></asp:Label>
+                                            </ItemTemplate>
+                                            <FooterTemplate>
+                                                <asp:Label ID="lblReceivedQuantity" runat="server" Text='<%#Eval("Pre_Receive_Quantity")%>'></asp:Label>
+                                            </FooterTemplate>
+                                        </asp:TemplateField>
+
+                                        <asp:TemplateField HeaderText="Receive Quantity">
+                                            <ItemTemplate>
+                                                <asp:TextBox ID="txtReceivedItemQuantityEdit" Enabled="false" runat="server" Text='<%# String.Format("{0:0.##}",Eval("ReceivedQuantity")) %>' SkinID="text-small"></asp:TextBox>
+                                                <%--<asp:TextBox ID="txtItemQuantityEdit" runat="server" SkinID="text-small">0</asp:TextBox>--%>
+                                                <asp:RequiredFieldValidator ID="rfvReceivedItemQuantityEdit" ValidationGroup="gvItemDetail" runat="server" Enabled="False"
+                                                    ControlToValidate="txtReceivedItemQuantityEdit" CssClass="error"
+                                                    ErrorMessage="Received Quantity is required!">*</asp:RequiredFieldValidator>
+                                                <asp:FilteredTextBoxExtender ID="fteReceivedtxtItemQuantityEdit" runat="server" TargetControlID="txtReceivedItemQuantityEdit"
+                                                    FilterType="Custom" ValidChars=".0123456789" />
+
+                                            </ItemTemplate>
+                                            <FooterTemplate>
+                                                <asp:TextBox ID="txtReceivedItemQuantityEdit" Enabled="false" runat="server" Text="0" SkinID="text-small"></asp:TextBox>
+                                                <asp:RequiredFieldValidator ID="rfvReceivedItemQuantityEdit" ValidationGroup="gvItemDetail" runat="server" Enabled="False"
+                                                    ControlToValidate="txtReceivedItemQuantityEdit" CssClass="error"
+                                                    ErrorMessage="Received Quantity is required!">*</asp:RequiredFieldValidator>
+                                                <asp:FilteredTextBoxExtender ID="fteReceivedtxtItemQuantityEdit" runat="server" TargetControlID="txtReceivedItemQuantityEdit"
+                                                    FilterType="Custom" ValidChars=".0123456789" />
+
+                                            </FooterTemplate>
+                                        </asp:TemplateField>
+
+                                        <asp:TemplateField HeaderText="Balance Quantity">
+                                            <ItemTemplate>
+                                                <asp:Label ID="lblBalanceQuantity" runat="server" Enabled="false" Text='<%#Eval("Balance_Quantity")%>'></asp:Label>
+                                            </ItemTemplate>
+                                            <FooterTemplate>
+                                                <asp:Label ID="lblBalanceQuantity" Enabled="false" runat="server"></asp:Label>
+                                            </FooterTemplate>
+                                        </asp:TemplateField>
+
                                         <asp:TemplateField HeaderText="UoM">
                                             <ItemTemplate>
                                                 <asp:Label ID="lblMeasurementType" runat="server" Text='<%#Eval("Measurement_Type")%>'></asp:Label>
@@ -449,6 +647,20 @@
                                                 <asp:Label ID="lbtQuantityofItems" Text="0" runat="server"></asp:Label>
                                             </strong>
                                         </td>
+
+
+                                        <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp</td>
+
+
+                                        <td>
+                                            <asp:Label ID="lblTotalAmount" runat="server" Text="Total Amount" Visible="false"> </asp:Label>
+                                        </td>
+                                        <td>
+                                            <asp:TextBox ID="txtTotalAmount" Visible="false" runat="server" onkeypress="if(isNaN(String.fromCharCode(event.keyCode))) return false;" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
+                                        </td>
+
+
+
                                     </tr>
                                 </table>
                                 <asp:HiddenField ID="hdnitemCode" runat="server" Value="" />
@@ -781,7 +993,7 @@
                             <td class="tdLeft">
                                 <asp:UpdatePanel ID="Ajaxpanel19" runat="server">
                                     <ContentTemplate>
-                                        <asp:TextBox ID="txtSendingReasonEdit" runat="server" Width="588px" TextMode="MultiLine" Rows="1"></asp:TextBox>
+                                        <asp:TextBox ID="txtSendingReasonEdit" runat="server" MaxLength="700" Width="588px" TextMode="MultiLine" Rows="1"></asp:TextBox>
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
                             </td>
@@ -914,6 +1126,21 @@
 
         }
 
+        function SelectedDepartmentValue(source, eventArgs) {
+
+            var evalue = eventArgs.get_value();
+            var ReqForDepCode = document.getElementById('<% = hdnRequestForDepartment.ClientID%>');
+
+            ReqForDepCode.value = evalue;
+            var name = source._element.value.split(' | ');
+            var SplittedString = evalue.split(' | ');
+
+            ReqForDepCode.value = SplittedString[0].trim();
+            source._element.value = SplittedString[1].trim();
+
+        }
+
+
         function onclickChkTrunsactionID(s, e) {
 
             var Transaction_ID = $("#<%=txtTransaction_ID.ClientID%>").val();
@@ -958,11 +1185,12 @@
         }--%>
 
         function SelectedItem(source, eventArgs) {
+            debugger;
             var evalue = eventArgs.get_value();
             var hdnitemcode = document.getElementById('<% = hdnitemCode.ClientID %>');
             hdnitemcode.value = evalue;
-            var name = source._element.value.split(' -- ');
-            source._element.value = name.trim();
+            var name = source._element.value.split(' | ');
+            source._element.value = (name[0].trim());
         }
 
         function scrollOnErrors() {
@@ -973,6 +1201,17 @@
                 }
             }, 500)
         }
+
+        //function add(ctrl) {
+        //    debugger;
+        //    var requestqty = ctrl.value; //for Balance qty
+        //    var row = ctrl.parentNode.parentNode; //for gridview row
+        //    var IssuedQty = row.cells[10].children[0].value; // for Issued Quantity
+        //    var Qty = row.cells[11].children[0].value; // for Balance Quantity
+        //    var totprice = row.cells[12].children[0]; // for total price
+        //    totprice.value = Number(Math.round(IssuedQty - Qty + 'e2') + 'e-2'); // for setting the total value
+
+        //}
     </script>
 
 </asp:Content>

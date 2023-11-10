@@ -1807,6 +1807,7 @@ Partial Class AdministrativeMaterialRequest
                             Return
                         End If
                     End If
+
                     If CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString = Nothing Or String.IsNullOrEmpty(CType(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), DataTable).Rows(0)("Item_ID").ToString) Then
                         lblerror.Text = "Please add an item to continue."
                         btnSubmit.Enabled = True

@@ -7,7 +7,6 @@ using System.Web.UI.WebControls;
 using System.Data.SqlClient;
 using System.Net.Mail;
 using System.Data;
-using Modules.Common;
 using Inventory.InventoryBOL;
 using Security.SecurityBOL;
 using System.Web.Services;
@@ -15,6 +14,7 @@ using System.Collections;
 using InventoryData.BLL;
 using System.Configuration;
 using System.IO;
+using Modules.Common;
 
 public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 {
@@ -30,10 +30,15 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
     string EmailSentToName = String.Empty;
     int RoutingReason;
     int Activity_Type_ID;
+    int TotalReceivingQuantity;
     int Sent_To = 0;
+    bool IsItemCheckedOut = false;
     bool _IsLastApproval = false;
     bool _IsSecondLastApproval = false;
+    bool _IsThirdLastApproval = false;
+    bool IsTransactionAlreadyLastApproved = false;
     int lastApprovalNumber = -1;
+    int intvalReadyForCheckOut;
     int secondLastApprovalNumber = -1;
     bool _itemCheckIn = false;
     string CompanyName = string.Empty;
@@ -52,12 +57,12 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         dt.Columns.Add("AttachmentTypeId");
         dt.Columns.Add("AttachmentTypeName");
         dt.Columns.Add("Attachment");
-        dt.Columns.Add("AttachmentRefNo");        
+        dt.Columns.Add("AttachmentRefNo");
 
         return dt;
     }
     public DataTable fillddlGPAttachmentType()
-    {               
+    {
         return (DataTable)Session["GPAttachmentTypeTable"];
     }
     public void LoadStartupData()
@@ -72,6 +77,10 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 lblPropertyID.Text = rst.ResultSet.Tables[0].Rows[0][1].ToString();
                 lblDepartment.Text = rst.ResultSet.Tables[0].Rows[0][2].ToString();
                 lblDepartmentID.Text = rst.ResultSet.Tables[0].Rows[0][3].ToString();
+                
+
+                hdnRequestForDepartment.Value = rst.ResultSet.Tables[0].Rows[0][3].ToString();
+                txtRequestForDepartment.Text = rst.ResultSet.Tables[0].Rows[0][2].ToString();
 
                 DataTable dataddlReason = rst.ResultSet.Tables[5];
                 if (!string.IsNullOrEmpty(ddlRFTypeID.SelectedValue))
@@ -119,6 +128,28 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         txtPreparedDate.Text = string.Format("{0:dd/MM/yyyy}", DateTime.Today);
         txtGatePassDate.Text = string.Format("{0:dd/MM/yyyy}", DateTime.Today);
         txtTransactionID.ReadOnly = true;
+    }
+    private void OnCheckInButtonDisappear()
+    {
+        if (rblIsReturnable.SelectedValue == "1" && chkIsClosed.Checked == false)
+        {
+            Result rstFillData = objMRR.GetGatePassRequestData(Convert.ToInt32(ViewState["QueryString"]), Convert.ToInt32(AppUtility.GetEmployeeID));
+
+            IsItemCheckedOut = Convert.ToBoolean(rstFillData.ResultSet.Tables[0].Rows[0]["IsCheckedOut"]);
+
+            if (IsItemCheckedOut)
+            {
+                btnApproved.Visible = true;
+            }
+            //if (hdnReadyForCheckOut.Value.Equals("39"))
+            //{
+            if (hdnLoggedInUserReasonId.Value.Equals("39"))
+            {
+                btnApproved.Visible = true;
+                btnDisApproved.Visible = true;
+                btnSentBack.Visible = true;
+            }
+        }
     }
     private void sendMail(string Transaction_ID, string EmailTo, string ActionText)
     {
@@ -213,7 +244,9 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         rfvPreparedDate.Enabled = false;
         txtGatePassInstructions.Enabled = _value;
         txtExpectedReturndate.Enabled = _value;
+        txtRequestForDepartment.Enabled = _value;
         imgExpectedReturndate.Visible = (txtExpectedReturndate.Visible && txtExpectedReturndate.Enabled);
+
     }
     private void VisibleApprovals(bool Visibility)
     {
@@ -260,7 +293,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             this.gvItemDetail.Rows[0].Visible = false;
             this.gvItemDetail.Rows[0].Controls.Clear();
             this.gvItemDetail.Rows[0].Cells.Clear();
-            
+
             lbtCountofItems.Text = "0";
             lbtQuantityofItems.Text = "0";
         }
@@ -293,16 +326,29 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         try
         {
             this.rfvTransactionID.Enabled = true;
-            rst = objMRR.GetGatePassRequestData(Convert.ToInt32(ViewState["QueryString"]),Convert.ToInt32(AppUtility.GetEmployeeID));
+            rst = objMRR.GetGatePassRequestData(Convert.ToInt32(ViewState["QueryString"]), Convert.ToInt32(AppUtility.GetEmployeeID));
+
+            IsTransactionAlreadyLastApproved = Convert.ToBoolean(rst.ResultSet.Tables[0].Rows[0]["Last_Approved"]);
+            IsItemCheckedOut = Convert.ToBoolean(rst.ResultSet.Tables[0].Rows[0]["IsCheckedOut"]);
+            lbtnRef.Visible = true;
+            chkIsClosed.Checked = Convert.ToBoolean(rst.ResultSet.Tables[0].Rows[0]["Is_Closed"]);
+
+   
+
             if (rst.ResultSet.Tables[4].Rows.Count > 0)
             {
                 lastApprovalNumber = Convert.ToInt32(rst.ResultSet.Tables[4].Rows[0]["lastApproval"]);
+                hdnItemOut.Value = Convert.ToString(rst.ResultSet.Tables[4].Rows[0]["lastApproval"]);
                 secondLastApprovalNumber = Convert.ToInt32(rst.ResultSet.Tables[4].Rows[0]["secondLastApproval"]);
+                hdnIsUserReadyForCheckOut.Value = Convert.ToString(rst.ResultSet.Tables[4].Rows[0]["IsCurrentUserReadyForCheckOut"]);
+                hdnLoggedInUserReasonId.Value = Convert.ToString(rst.ResultSet.Tables[4].Rows[0]["CurrentUserReasonId"]);
             }
+
             if (rst.ResultSet.Tables[5].Rows.Count > 0)
             {
                 isLastSentToLogedInUser.Value = rst.ResultSet.Tables[5].Rows[0]["isLastSentToLogedInUser"].ToString();
             }
+
             if ((rst.ResultSet.Tables[0].Rows.Count > 0))
             {
                 txtTransactionID.Text = rst.ResultSet.Tables[0].Rows[0]["Transaction_ID"].ToString();
@@ -316,11 +362,30 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 txtPreparedDate.Text = string.Format("{0:dd/MM/yyyy hh:mm tt}", rst.ResultSet.Tables[0].Rows[0]["Created_Date"]);
                 ddlRFTypeID.SelectedValue = (rst.ResultSet.Tables[0].Rows[0].IsNull("Issue_Type") ? "S" : rst.ResultSet.Tables[0].Rows[0]["Issue_Type"].ToString().Trim());
                 this.LoadStartupData();
+
+                hdnRequestForDepartment.Value = Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["RequestForDepartment"]);
+                txtRequestForDepartment.Text = Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["Requested_For_Department_Name"]);
+
+
+                //if (hdnDepartmentId.Value.Equals("49") && lblPropertyID.Text.Equals(rst.ResultSet.Tables[0].Rows[0]["Property_ID"].ToString()))
+                //{
+
+
                 lblProperty.Text = rst.ResultSet.Tables[0].Rows[0]["Property_Name"].ToString();
                 lblPropertyID.Text = rst.ResultSet.Tables[0].Rows[0]["Property_ID"].ToString();
                 lblDepartment.Text = rst.ResultSet.Tables[0].Rows[0]["Requested_By_Department_Name"].ToString();
                 lblDepartmentID.Text = rst.ResultSet.Tables[0].Rows[0]["Department_ID"].ToString();
                 rblIsReturnable.SelectedValue = rst.ResultSet.Tables[0].Rows[0]["Is_Returnable"].ToString() == "False" ? "0" : "1";
+
+                if (!rblIsReturnable.SelectedValue.Equals("1"))
+                {
+                    lblTotalAmount.Visible = true;
+                    txtTotalAmount.Visible = true;
+                    txtTotalAmount.Enabled = false;
+
+                    txtTotalAmount.Text = Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["TotalAmount"]);
+                }
+
                 ddlReason.SelectedValue = rst.ResultSet.Tables[0].Rows[0]["Gatepass_Reason_ID"].ToString();
                 txtIssueTo.Text = rst.ResultSet.Tables[0].Rows[0]["Required_For"].ToString();
                 hdnIssueToID.Value = rst.ResultSet.Tables[0].Rows[0]["Issue_To_ID"].ToString();
@@ -328,6 +393,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 hdnCreatedById.Value = Sent_To.ToString();
                 txtActualReturnDate.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Actual_Return_Date"]).ToString();
                 txtExpectedReturndate.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Expected_Return_Date"]).ToString();
+                
                 if (rblIsReturnable.SelectedItem.Text == "Returnable")
                 {
                     lblExpectedReturndate.Visible = true;
@@ -342,15 +408,19 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                     imgExpectedReturndate.Visible = false;
                     rfvExpectedReturndate.Enabled = false;
                 }
+
                 txtGatePassInstructions.Text = rst.ResultSet.Tables[0].Rows[0]["Gatepass_Instructions"].ToString();
                 hdnIsClosed.Value = (Convert.ToBoolean(rst.ResultSet.Tables[0].Rows[0]["Is_Closed"])) ? "1" : "0";
                 hdnActive.Value = (Convert.ToBoolean(rst.ResultSet.Tables[0].Rows[0]["Is_Active"])) ? "1" : "0";
 
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval1_By_ID"] != ""))
+                #region Approvals Tab
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval1_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 1) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 1) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 1) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrEmpty((rst.ResultSet.Tables[0].Rows[0]["Approval1_By_ID"].ToString().Trim())))
                     {
                         ddlCheckedBy.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval1Name"].ToString(), rst.ResultSet.Tables[0].Rows[0]["Approval1Name"].ToString()));
@@ -367,11 +437,13 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         lblApprovedBy1.Text = ("Approval 1 " + itemInOutTxt + " By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval2_By_ID"] != ""))
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval2_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 2) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 2) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 2) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrEmpty((rst.ResultSet.Tables[0].Rows[0]["Approval2_By_ID"].ToString().Trim())))
                     {
                         ddlApprovedBy.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval2Name"].ToString(), rst.ResultSet.Tables[0].Rows[0]["Approval2Name"].ToString()));
@@ -390,11 +462,13 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                     }
                 }
 
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval3_By_ID"] != ""))
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval3_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 3) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 3) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 3) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrEmpty(rst.ResultSet.Tables[0].Rows[0]["Approval3_By_ID"].ToString().Trim()))
                     {
                         ddlApprovedBy3.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval3Name"].ToString().Trim(), rst.ResultSet.Tables[0].Rows[0]["Approval3Name"].ToString().Trim()));
@@ -412,11 +486,14 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         lblApprovedBy3.Text = ("Approval 3 " + itemInOutTxt + " By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval4_By_ID"] != ""))
+
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval4_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 4) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 4) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 4) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval4_By_ID"].ToString()))
                     {
                         ddlApprovedBy4.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval4Name"].ToString().Trim(), rst.ResultSet.Tables[0].Rows[0]["Approval4Name"].ToString().Trim()));
@@ -434,11 +511,14 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         lblApprovedBy4.Text = ("Approval 4 " + itemInOutTxt + " By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval5_By_ID"] != ""))
+
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval5_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 5) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 5) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 5) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval5_By_ID"].ToString()))
                     {
                         ddlApprovedBy5.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval5Name"].ToString().Trim(), rst.ResultSet.Tables[0].Rows[0]["Approval5Name"].ToString().Trim()));
@@ -456,11 +536,13 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         lblApprovedBy5.Text = ("Approval 5 " + itemInOutTxt + " By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval6_By_ID"] != ""))
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval6_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 6) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 6) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 6) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval6_By_ID"].ToString()))
                     {
                         ddlApprovedBy6.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval6Name"].ToString().Trim(), rst.ResultSet.Tables[0].Rows[0]["Approval6Name"].ToString().Trim()));
@@ -478,11 +560,14 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         lblApprovedBy6.Text = ("Approval 6 " + itemInOutTxt + " By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval7_By_ID"] != ""))
+
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval7_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 7) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 7) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 7) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval7_By_ID"].ToString()))
                     {
                         ddlApprovedBy7.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval7Name"].ToString().Trim(), rst.ResultSet.Tables[0].Rows[0]["Approval7Name"].ToString().Trim()));
@@ -500,11 +585,13 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         lblApprovedBy7.Text = ("Approval 7 " + itemInOutTxt + " By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval8_By_ID"] != ""))
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval8_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 8) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 8) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 8) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval8_By_ID"].ToString()))
                     {
                         ddlApprovedBy8.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval8Name"].ToString().Trim(), rst.ResultSet.Tables[0].Rows[0]["Approval8Name"].ToString().Trim()));
@@ -522,11 +609,13 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         lblApprovedBy8.Text = ("Approval 8 " + itemInOutTxt + " By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval9_By_ID"] != ""))
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval9_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 9) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 9) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 9) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval9_By_ID"].ToString()))
                     {
                         ddlApprovedBy9.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval9Name"].ToString().Trim(), rst.ResultSet.Tables[0].Rows[0]["Approval9Name"].ToString().Trim()));
@@ -544,11 +633,13 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         lblApprovedBy9.Text = ("Approval 9 " + itemInOutTxt + " By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
-                if ((rst.ResultSet.Tables[0].Rows[0]["Approval10_By_ID"] != ""))
+
+                if ((rst.ResultSet.Tables[0].Rows[0]["Approval10_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
                     itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 10) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 10) ? "(Item out)" : "");
                     itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 10) ? "(Item out)" : itemInOutTxt;
+
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval10_By_ID"].ToString()))
                     {
                         ddlApprovedBy10.Items.Add(new ListItem(rst.ResultSet.Tables[0].Rows[0]["Approval10Name"].ToString().Trim(), rst.ResultSet.Tables[0].Rows[0]["Approval10Name"].ToString().Trim()));
@@ -566,11 +657,14 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         lblApprovedBy10.Text = ("Approval 10 " + itemInOutTxt + " By " + AppUtility.GetEmployeeDesignation);
                     }
                 }
+
+                #endregion
+
                 int SACount = rst.ResultSet.Tables[3].Rows.Count;
-                if (hdnActive.Value == "0" && SACount>0) // show for disapproved
+                if (hdnActive.Value == "0" && SACount > 0) // show for disapproved
                 {
-                    string disapprovedBy = rst.ResultSet.Tables[3].Rows[SACount-1]["User_ID"].ToString();
-                    string disapprovedDate =  string.Format("{0:dd/MM/yyyy hh:mm tt}",rst.ResultSet.Tables[3].Rows[SACount - 1]["Sent_Date"]);
+                    string disapprovedBy = rst.ResultSet.Tables[3].Rows[SACount - 1]["User_ID"].ToString();
+                    string disapprovedDate = string.Format("{0:dd/MM/yyyy hh:mm tt}", rst.ResultSet.Tables[3].Rows[SACount - 1]["Sent_Date"]);
                     if (!string.IsNullOrEmpty(disapprovedBy))
                     {
                         ddlDisapproved.Items.Add(new ListItem(disapprovedBy, disapprovedBy));
@@ -589,6 +683,123 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 txtTransactionID.ReadOnly = true;
                 this.fillGVSource(rst.ResultSet.Tables[1]);
                 this.fillGVMRRItem(rst.ResultSet.Tables[2]);
+
+                this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Received Quantity").Visible = false;
+                this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = false;
+                this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = false;
+
+                if (chkIsClosed.Checked)
+                {
+                    chkIsClosed.Visible = true;
+                    isClosed.Visible = true;
+                    chkIsClosed.Enabled = false;
+
+                    if (rblIsReturnable.SelectedValue.Equals("1"))
+                    {
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Received Quantity").Visible = true;
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = false;
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = true;
+                    }
+                }
+
+
+
+                //For Loggedin User From GatePassManualRights Table Closed Check Enabled For Them By Zuhair 16-10-2023
+                hdnDepartmentId.Value = Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["ClosingManualRights"]);
+
+                if (hdnDepartmentId.Value.Equals("1"))
+                {
+                    if (chkIsClosed.Checked)
+                    {
+                        chkIsClosed.Visible = true;
+                        isClosed.Visible = true;
+                        chkIsClosed.Enabled = false;
+                    }
+                    else
+                    {
+                        chkIsClosed.Visible = true;
+                        isClosed.Visible = true;
+                        chkIsClosed.Enabled = true;
+                        btnSave.Visible = true;
+                    }
+
+                    if (rblIsReturnable.SelectedValue.Equals("1"))
+                    {
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Received Quantity").Visible = true;
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = false;
+                        this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = true;
+                    }
+                }
+
+                var ReadyForCheckOut = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("39")).Select(r => r["Reason_ID"].ToString().Trim());
+                //var ReadyForCheckIn = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("34")).Select(r => r["Reason_ID"].ToString().Trim());
+                //var ReadyForPartialCheckIn = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("36")).Select(r => r["Reason_ID"].ToString().Trim());
+
+                hdnReadyForCheckOut.Value = ReadyForCheckOut.FirstOrDefault();
+                //hdnForCheckIn.Value = ReadyForCheckIn.FirstOrDefault();
+                //hdnPartialCheckIn.Value = ReadyForPartialCheckIn.FirstOrDefault();
+
+                if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false)
+                {
+                    Result rstIsCheckout = objMRR.GetHistoryGatePassData(Convert.ToInt32(ViewState["QueryString"]), Convert.ToInt32(AppUtility.GetEmployeeID));
+                    gvHistory.DataSource = rstIsCheckout.ResultSet.Tables[0];
+                    gvHistory.DataBind();
+                    pnlCollapsible_HistoryItemDetails.Visible = true;
+                    pnlHistoryItemDetails.Visible = true;
+                }
+
+                //To Editable Row of Item Recieved While Check-in
+                //if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
+                //{
+                if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                {
+                    foreach (GridViewRow item in gvItemDetail.Rows)
+                    {
+                        gvItemDetail.Enabled = true;
+                        TextBox txtReceivedItemQuantityEdit = ((TextBox)(item.FindControl("txtReceivedItemQuantityEdit")));
+                        TextBox txtItemQuantityEdit = ((TextBox)(item.FindControl("txtItemQuantityEdit")));
+                        TextBox txtItemDescriptionEdit = ((TextBox)(item.FindControl("txtItemDescriptionEdit")));
+                        Label lblBalanceQuantity = ((Label)(item.FindControl("lblBalanceQuantity")));
+
+                        txtReceivedItemQuantityEdit.Enabled = true;
+                        txtItemQuantityEdit.Enabled = false;
+                        txtItemDescriptionEdit.Enabled = false;
+
+                        isClosed.Visible = true;
+                        chkIsClosed.Visible = true;
+                        chkIsClosed.Enabled = true;
+
+                        if (lblBalanceQuantity.Text.Equals("0"))
+                        {
+                            txtReceivedItemQuantityEdit.Enabled = false;
+                        }
+                    }
+                    this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Received Quantity").Visible = true;
+                    this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = true;
+                    this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = true;
+
+                }
+
+                //To Editable Quantity When User Pending Action Ready For Check Out.
+                if (rblIsReturnable.SelectedValue.Equals("1") && !IsItemCheckedOut && chkIsClosed.Checked == false && Convert.ToInt32(hdnReadyForCheckOut.Value.Equals(string.Empty) ? 0 : Convert.ToInt32(hdnReadyForCheckOut.Value)) == (int)AMR_ROUTING_REASONS.ReadyforCheckout)
+                {
+                    foreach (GridViewRow item in gvItemDetail.Rows)
+                    {
+                        gvItemDetail.Enabled = true;
+                        TextBox txtReceivedItemQuantityEdit = ((TextBox)(item.FindControl("txtReceivedItemQuantityEdit")));
+                        TextBox txtItemQuantityEdit = ((TextBox)(item.FindControl("txtItemQuantityEdit")));
+                        TextBox txtItemDescriptionEdit = ((TextBox)(item.FindControl("txtItemDescriptionEdit")));
+                        Label lblBalanceQuantity = ((Label)(item.FindControl("lblBalanceQuantity")));
+
+                        txtReceivedItemQuantityEdit.Enabled = false;
+                        txtItemQuantityEdit.Enabled = true;
+                        txtItemDescriptionEdit.Enabled = false;
+
+                        isClosed.Visible = false;
+                        chkIsClosed.Visible = false;
+                        chkIsClosed.Enabled = false;
+                    }
+                }
 
                 Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")] = rst.ResultSet.Tables[6];
                 this.LoadGPAttachmentDetail((DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")]);
@@ -747,9 +958,12 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         dt.Columns.Add("Serial_No");
         dt.Columns.Add("Quantity");
         dt.Columns.Add("IssueQuantity");
+        dt.Columns.Add("Pre_Receive_Quantity");
+        dt.Columns.Add("ReceivedQuantity");
         dt.Columns.Add("Is_IN");
         dt.Columns.Add("IN_ID");
         dt.Columns.Add("Description");
+        dt.Columns.Add("Balance_Quantity");
         dt.Columns.Add("Measurement_Type");
         Session[(this.txtTransactionID.Text + "TempItemDetail")] = dt;
         return dt;
@@ -800,7 +1014,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             ViewState["GPAttachmentDetailID"] = 0;
         }
     }
-
     public void AttachmentColumnFooterDisable(bool Status)
     {
         this.gvAttachmentDetail.Columns[0].Visible = Status;
@@ -818,7 +1031,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         {
             // ViewState("QueryString") = Convert.ToString(Request.QueryString("TransactionId"))
             ViewState["QueryString"] = Convert.ToString(Request.QueryString["GPID"]);
-            
+
             hdnCompanyId.Value = AppUtility.SelectedCompanyID.ToString();
             _cls = new clsSetup();
             objMRR = new GatePassBO();
@@ -937,6 +1150,13 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             btnDisApproved.Visible = false;
                             btnSentBack.Visible = false;
 
+                            if (!rblIsReturnable.SelectedValue.Equals("1"))
+                            {
+                                lblTotalAmount.Visible = true;
+                                txtTotalAmount.Visible = true;       
+                                txtTotalAmount.Enabled = true;
+                            }
+
                             if (ViewState["RecFound"] == "1" && (ddlPreparedBy.SelectedValue == Request.QueryString["SentTo"]) && ddlRFTypeID.SelectedValue != "O")
                             {
                                 Result rstSourceDetail = objMRR.GetGatePassSourceDetailData(ddlRFTypeID.SelectedValue, hdnIssueToID.Value, Convert.ToInt32(lblPropertyID.Text));
@@ -956,52 +1176,52 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             return;
 
                         }
-                        else if (((this.ddlCheckedBy.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove1") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlCheckedBy.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove1") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_1();
                             showHideActualReturnDate(lastApprovalNumber, 1);
                         }
-                        else if (((this.ddlApprovedBy.Items.Count == 0 && hdnActive.Value!="0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove2") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove2") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_2();
                             showHideActualReturnDate(lastApprovalNumber, 2);
                         }
-                        else if (((this.ddlApprovedBy3.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove3") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy3.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove3") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_3();
                             showHideActualReturnDate(lastApprovalNumber, 3);
                         }
-                        else if (((this.ddlApprovedBy4.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove4") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy4.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove4") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_4();
                             showHideActualReturnDate(lastApprovalNumber, 4);
                         }
-                        else if (((this.ddlApprovedBy5.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove5") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy5.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove5") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_5();
                             showHideActualReturnDate(lastApprovalNumber, 5);
                         }
-                        else if (((this.ddlApprovedBy6.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove6") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy6.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove6") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_6();
                             showHideActualReturnDate(lastApprovalNumber, 6);
                         }
-                        else if (((this.ddlApprovedBy7.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove7") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy7.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove7") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_7();
                             showHideActualReturnDate(lastApprovalNumber, 7);
                         }
-                        else if (((this.ddlApprovedBy8.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove8") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy8.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove8") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_8();
                             showHideActualReturnDate(lastApprovalNumber, 8);
                         }
-                        else if (((this.ddlApprovedBy9.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove9") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy9.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove9") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_9();
                             showHideActualReturnDate(lastApprovalNumber, 9);
                         }
-                        else if (((this.ddlApprovedBy10.Items.Count == 0 && hdnActive.Value != "0") && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove10") && (User.Identity.Name == Request.QueryString["SentTo"]))))
+                        else if (((this.ddlApprovedBy10.Items.Count == 0 && hdnActive.Value != "0" && !chkIsClosed.Checked) && (UtilityMethods.IsRightAllowed(rows[0], "CanApprove10") && (User.Identity.Name == Request.QueryString["SentTo"]))))
                         {
                             EnableNDisableApproval_10();
                             showHideActualReturnDate(lastApprovalNumber, 10);
@@ -1015,6 +1235,17 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                 btnApproved.Visible = false;
                                 btnDisApproved.Visible = false;
                                 btnSentBack.Visible = false;
+                            }
+                            if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false)
+                            {
+                                btnApproved.Visible = true;
+                            }
+                            if (hdnDepartmentId.Value.Equals("1"))
+                            {
+                                if (!chkIsClosed.Checked)
+                                {
+                                    btnSave.Visible = true;
+                                }
                             }
                             return;
                         }
@@ -1036,6 +1267,10 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                 btnApproved.Visible = false;
                                 btnDisApproved.Visible = false;
                                 btnSentBack.Visible = false;
+                            }
+                            if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false)
+                            {
+                                btnApproved.Visible = true;
                             }
                             return;
                         }
@@ -1129,12 +1364,16 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         hdnIsHOD.Value = "1";
                         showEditable();
                     }
-                    if (hdnIsClosed.Value == "1" || isLastSentToLogedInUser.Value == "0" || hdnActive.Value=="0")
+                    if (hdnIsClosed.Value == "1" || isLastSentToLogedInUser.Value == "0" || hdnActive.Value == "0")
                     {
                         btnSave.Visible = false;
                         btnApproved.Visible = false;
                         btnDisApproved.Visible = false;
                         btnSentBack.Visible = false;
+                    }
+                    if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false)
+                    {
+                        btnApproved.Visible = true;
                     }
 
                 }
@@ -1163,6 +1402,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             btnDisApproved.Visible = false;
                             btnSentBack.Visible = false;
                         }
+                        OnCheckInButtonDisappear();
                         return;
                     }
                     else if (
@@ -1195,6 +1435,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             btnDisApproved.Visible = false;
                             btnSentBack.Visible = false;
                         }
+                        OnCheckInButtonDisappear();
                         return;
                     }
 
@@ -1205,6 +1446,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         btnDisApproved.Visible = false;
                         btnSentBack.Visible = false;
                     }
+                    OnCheckInButtonDisappear();
 
                 }
 
@@ -1244,7 +1486,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         gvItemDetail.DataBind();
         btnAddItem.Visible = false;
 
-        Result rstReason = objMRR.GetGPReasonMasterData(Convert.ToInt32(lblPropertyID.Text), ddlRFTypeID.SelectedValue,"",1);
+        Result rstReason = objMRR.GetGPReasonMasterData(Convert.ToInt32(lblPropertyID.Text), ddlRFTypeID.SelectedValue, "", 1);
         ddlReason.DataSource = rstReason.ResultSet.Tables[0];
         ddlReason.DataTextField = "Gatepass_Reason";
         ddlReason.DataValueField = "Gatepass_Reason_ID";
@@ -1271,19 +1513,28 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             Page.Validate("Save");
             if ((Page.IsValid == true) || (button.Text == "Send Back To Initiator"))
             {
-                DataTable dtItemCheck = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
-                dtItemCheck.DefaultView.RowFilter = "Item_ID <> ''";
-                dtItemCheck = dtItemCheck.DefaultView.ToTable();
-                if (dtItemCheck.Rows.Count == 0) // Item is mandatory
-                {
-                    lblerror.Text = "Gate Pass cannot be generated without Items/Articles!";
-                    return;
-                }
+                
                 _MRDate = txtGatePassDate.Text.Split('/');
                 _MRDate[0] = (_MRDate[2] + ("-" + (_MRDate[1] + ("-" + _MRDate[0]))));
 
+                #region Add/Insert
+
                 if ((ViewState["RecFound"].ToString() == "0"))
                 {
+                    DataTable dtItemCheck = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
+
+                    //To Remove Balance Quantity Column While Saving Because We are not Saving this Column into the Database. By Zuhair 24-08-2023
+                    dtItemCheck.Columns.Remove("Balance_Quantity");
+
+
+                    dtItemCheck.DefaultView.RowFilter = "Item_ID <> ''";
+                    dtItemCheck = dtItemCheck.DefaultView.ToTable();
+                    if (dtItemCheck.Rows.Count == 0) // Item is mandatory
+                    {
+                        lblerror.Text = "Gate Pass cannot be generated without Items/Articles!";
+                        return;
+                    }
+
                     DataTable dtSession = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
                     if (dtSession == null || dtSession.Rows.Count == 0)
                     {
@@ -1302,7 +1553,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             lblerror.Focus();
                             return;
                         }
-                        else if (!string.IsNullOrEmpty(txtItemQuantityEdit.Text) && (Convert.ToDecimal(txtItemQuantityEdit.Text.Trim()) > 0) && (Convert.ToDecimal(txtItemQuantityEdit.Text) <= Convert.ToDecimal(lblQuantity.Text) || lblIs_IN.Text=="False"))
+                        else if (!string.IsNullOrEmpty(txtItemQuantityEdit.Text) && (Convert.ToDecimal(txtItemQuantityEdit.Text.Trim()) > 0) && (Convert.ToDecimal(txtItemQuantityEdit.Text) <= Convert.ToDecimal(lblQuantity.Text) || lblIs_IN.Text == "False"))
                         {
                             DataRow[] resultupdate = dtSession.Select("Item_ID ='" + lblItemID.Text.Trim() + "'");
                             if (resultupdate.Count() > 0)
@@ -1335,7 +1586,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                 Routing += " (HOD)";
                             }
                             RoutingReason = (int)AMR_ROUTING_REASONS.Approved1;
-                            Activity_Type_ID = 1;
+                            Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.Prepared;
                         }
                         else
                         {
@@ -1367,7 +1618,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         approvars = string.Join(",", ApprovarList);
                     }
                     //if (dt.Rows.Count != 0) // IN is not mandatory
-                    rst = objMRR.InsertMasterRecord(Convert.ToInt32(lblPropertyID.Text), Convert.ToDateTime(_MRDate[0]), Convert.ToInt32(lblDepartmentID.Text), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), Convert.ToInt32(hdnCompanyId.Value == "" ? 0 : Convert.ToInt32(hdnCompanyId.Value)), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstSupervisor.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars, (DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")]);
+                    rst = objMRR.InsertMasterRecord(Convert.ToInt32(lblPropertyID.Text), Convert.ToDateTime(_MRDate[0]), Convert.ToInt32(lblDepartmentID.Text), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), Convert.ToInt32(hdnCompanyId.Value == "" ? 0 : Convert.ToInt32(hdnCompanyId.Value)), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstSupervisor.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars, (DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")], !string.IsNullOrWhiteSpace(txtTotalAmount.Text.Trim()) ? txtTotalAmount.Text.Trim() : "0.00", hdnRequestForDepartment.Value);
                     if (Convert.ToBoolean(rst.IsSuccessful))
                     {
                         approvars = (string.IsNullOrEmpty(approvars)) ?
@@ -1416,10 +1667,21 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                     }
                 }
 
+                #endregion Add/Insert
+
+                #region Main of Update
                 if ((ViewState["RecFound"].ToString() == "1"))
                 {
                     if ((button.Text == "Approve") || (button.Text.Trim() == "Save"))
                     {
+                        //Close if Department of Cost Control Need to Be Close any GatePass
+                        if (hdnDepartmentId.Value.Equals("1") && chkIsClosed.Checked)
+                        {
+                            Result rstClosed = objMRR.CloseManualGatePass(Convert.ToInt32(Request.QueryString["GPID"]), User.Identity.Name, txtSendingReasonEdit.Text.Trim());
+                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been closed successfully." + ".\'); window.location.href=\'../../default4.aspx\'")), true);
+                            return;
+                        }
+
                         this.txtSendingReasonEdit.Text = this.txtSendingReasonEdit.Text.Replace("\'", "\'\'");
 
                         Result rstLastApproval = objMRR.GetApprovalSequence(Convert.ToInt32(GatePassFormID), Convert.ToInt32(lblPropertyID.Text), Convert.ToInt32(ApprovalSequence_1.Text), txtTransactionID.Text, Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), ddlRFTypeID.SelectedValue);
@@ -1460,6 +1722,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                 TextBox txtItemQuantityEdit = ((TextBox)(gvr.FindControl("txtItemQuantityEdit")));
                                 Label lblIs_IN = ((Label)(gvr.FindControl("lblIs_IN")));
                                 Label lblQuantity = ((Label)(gvr.FindControl("lblQuantity")));
+
+
                                 if (string.IsNullOrEmpty(txtItemQuantityEdit.Text))
                                 {
                                     lblerror.Text = "Item is not added please click on add button.";
@@ -1473,6 +1737,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                     {
                                         resultupdate[0]["Quantity"] = txtItemQuantityEdit.Text;
                                         resultupdate[0]["Description"] = txtDescription.Text;
+                                        resultupdate[0]["ReceivedQuantity"] = txtItemQuantityEdit.Text;
                                         dtSession.AcceptChanges();
                                     }
                                     Session[(this.txtTransactionID.Text + "TempItemDetail")] = dtSession;
@@ -1483,7 +1748,21 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                     return;
                                 }
                             }
+                            DataTable dtItemCheck = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
+
+                            //To Remove Balance Quantity Column While Saving Because We are not Saving this Column into the Database. By Zuhair 24-08-2023
+                            dtItemCheck.Columns.Remove("Balance_Quantity");
+
+
+                            dtItemCheck.DefaultView.RowFilter = "Item_ID <> ''";
+                            dtItemCheck = dtItemCheck.DefaultView.ToTable();
+                            if (dtItemCheck.Rows.Count == 0) // Item is mandatory
+                            {
+                                lblerror.Text = "Gate Pass cannot be generated without Items/Articles!";
+                                return;
+                            }
                         }
+
                         Result DualApprovalCheck = objMRR.DualApprovalCheck(txtTransactionID.Text, Convert.ToInt32(Sequence), Convert.ToInt32(lblPropertyID.Text), Convert.ToInt32(AppUtility.GetEmployeeID));
                         if ((DualApprovalCheck.ResultSet.Tables[0].Rows[0]["VAL"].ToString() == "2"))
                         {
@@ -1504,7 +1783,16 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             return;
                         }
 
-                        Result rstApprovalUser = objMRR.GetApprovalSequence(Convert.ToInt32(GatePassFormID), Convert.ToInt32(lblPropertyID.Text), Convert.ToInt32(Sequence), txtTransactionID.Text, Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), ddlRFTypeID.SelectedValue);
+                        Result rstApprovalUser = objMRR.GetApprovalSequence(Convert.ToInt32(GatePassFormID), Convert.ToInt32(lblPropertyID.Text), Convert.ToInt32(Sequence), txtTransactionID.Text, Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), ddlRFTypeID.SelectedValue, User.Identity.Name);
+  
+
+                        if (rblIsReturnable.SelectedValue == "1")
+                        {
+                            if (Convert.ToString(Sequence) == hdnItemOut.Value)
+                            {
+                                IsItemCheckedOut = true;
+                            }
+                        }
 
                         if (Convert.ToBoolean(rstApprovalUser.IsSuccessful))
                         {
@@ -1512,11 +1800,53 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             {
                                 if ((!string.IsNullOrEmpty(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"].ToString()) && !string.IsNullOrEmpty(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_Name"].ToString())))
                                 {
+                                    _IsSecondLastApproval = Convert.ToBoolean(rstApprovalUser.ResultSet.Tables[0].Rows[0]["isSecondLastApproval"]);
+                                    _IsThirdLastApproval = Convert.ToBoolean(rstApprovalUser.ResultSet.Tables[0].Rows[0]["isThirdLastApproval"]);
                                     EmailSentToName = rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_Name"].ToString();
-                                    EmailRole = rstApprovalUser.ResultSet.Tables[0].Rows[0]["Designation"].ToString(); 
-                                    Routing = rstApprovalUser.ResultSet.Tables[0].Rows[0]["Designation"].ToString(); 
-                                    RoutingReason = Convert.ToInt32(lblRoutingReason.Text);
-                                    Activity_Type_ID = Convert.ToInt32(Sequence);
+                                    EmailRole = rstApprovalUser.ResultSet.Tables[0].Rows[0]["Designation"].ToString();
+                                    Routing = rstApprovalUser.ResultSet.Tables[0].Rows[0]["Designation"].ToString();
+
+                                    if (!_IsLastApproval)
+                                    {
+                                        if (rblIsReturnable.SelectedValue.Equals("1"))
+                                        {
+                                            if (_IsThirdLastApproval)
+                                            {
+                                                RoutingReason = (int)AMR_ROUTING_REASONS.GatePassApproved;
+                                                Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.GatePassApproved;
+                                            }
+                                            else if (_IsSecondLastApproval)
+                                            {
+                                                RoutingReason = (int)AMR_ROUTING_REASONS.ReadyforCheckout;
+                                                Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.ReadyforCheckout;
+                                            }
+                                            else
+                                            {
+                                                RoutingReason = Convert.ToInt32(lblRoutingReason.Text);
+                                                Activity_Type_ID = Convert.ToInt32(Sequence);
+                                            }
+                                        }
+
+                                        if (rblIsReturnable.SelectedValue.Equals("0"))
+                                        {
+
+                                            //if (_IsThirdLastApproval)
+                                            //{
+                                            //    RoutingReason = (int)AMR_ROUTING_REASONS.LastApproved;
+                                            //    Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.LastApproved;
+                                            //}
+                                            if (_IsThirdLastApproval)
+                                            {
+                                                RoutingReason = (int)AMR_ROUTING_REASONS.ReadyforCheckout;
+                                                Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.ReadyforCheckout;
+                                            }
+                                            else
+                                            {
+                                                RoutingReason = Convert.ToInt32(lblRoutingReason.Text);
+                                                Activity_Type_ID = Convert.ToInt32(Sequence);
+                                            }
+                                        }
+                                    }
                                 }
                                 else
                                 {
@@ -1526,7 +1856,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             }
                             else
                             {
-
                                 lblerror.Text = "P2P profile of next level approver is not available or may not be active, hence Gate Pass cannot be approved.";
                                 return;
                             }
@@ -1554,7 +1883,10 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             var ApprovarList = rstApprovalUser.ResultSet.Tables[0].AsEnumerable().Select(r => r["Employee_ID"].ToString());
                             approvars = string.Join(",", ApprovarList);
                         }
+
                         bool transactionSuccessfull = true;
+                        bool transactionSuccessfull1 = true;
+
                         if (hdnIsEditable.Value == "1")
                         {
                             var expectedRetrundate = "";
@@ -1594,20 +1926,208 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                 }
                             }
 
-                            rst = objMRR.UpdateGPMasterRecord(Convert.ToInt32(Request.QueryString["GPID"]), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars, (hdnIsHOD.Value=="1"), (DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")]);
+                            rst = objMRR.UpdateGPMasterRecord(Convert.ToInt32(Request.QueryString["GPID"]), Convert.ToBoolean(rblIsReturnable.SelectedValue == "1" ? true : false), Convert.ToInt32(hdnIssueToID.Value), ddlRFTypeID.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeID), Convert.ToInt32(ddlReason.SelectedValue), ((DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")]), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]), txtSendingReasonEdit.Text.Trim(), RoutingReason, Convert.ToString(expectedRetrundate) == "" ? (DateTime?)null : Convert.ToDateTime(expectedRetrundate), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), txtGatePassInstructions.Text.Trim(), approvars, (hdnIsHOD.Value == "1"), (DataTable)Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")], IsItemCheckedOut, !string.IsNullOrWhiteSpace(txtTotalAmount.Text.Trim()) ? txtTotalAmount.Text.Trim() : "0.00", hdnRequestForDepartment.Value);
+
                             transactionSuccessfull = Convert.ToBoolean(rst.IsSuccessful);
+
                         }
                         if (transactionSuccessfull)
                         {
-                            rst = objMRR.MarkApprovals(Convert.ToInt32(Request.QueryString["GPID"]), ddlRFTypeID.SelectedValue, User.Identity.Name, GatePassFormID, Activity_Type_ID
-                                , ((_IsLastApproval) ? Convert.ToInt32(hdnCreatedById.Value) : Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]))
-                                , txtSendingReasonEdit.Text, RoutingReason, ddlCheckedBy.SelectedValue, ddlApprovedBy.SelectedValue, ddlApprovedBy3.SelectedValue, ddlApprovedBy4.SelectedValue, ddlApprovedBy5.SelectedValue, ddlApprovedBy6.SelectedValue, ddlApprovedBy7.SelectedValue, ddlApprovedBy8.SelectedValue, ddlApprovedBy9.SelectedValue, ddlApprovedBy10.SelectedValue, _IsLastApproval, approvars);
-                            if (Convert.ToBoolean(rst.IsSuccessful))
+                            if (Convert.ToString(Sequence) != hdnItemOut.Value && rblIsReturnable.SelectedValue.Equals("1"))
                             {
-                                RemoveSession();
+                                rst = objMRR.MarkApprovals(Convert.ToInt32(Request.QueryString["GPID"]), ddlRFTypeID.SelectedValue, User.Identity.Name, GatePassFormID, Activity_Type_ID
+                                    , ((_IsLastApproval) ? Convert.ToInt32(AppUtility.GetEmployeeID) : Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]))
+                                    , txtSendingReasonEdit.Text, RoutingReason, ddlCheckedBy.SelectedValue, ddlApprovedBy.SelectedValue, ddlApprovedBy3.SelectedValue, ddlApprovedBy4.SelectedValue, ddlApprovedBy5.SelectedValue, ddlApprovedBy6.SelectedValue, ddlApprovedBy7.SelectedValue, ddlApprovedBy8.SelectedValue, ddlApprovedBy9.SelectedValue, ddlApprovedBy10.SelectedValue, _IsLastApproval, approvars, IsItemCheckedOut, hdnItemOut.Value);
+                            }
+
+                            if (Convert.ToString(Sequence).Equals(hdnItemOut.Value) && rblIsReturnable.SelectedValue.Equals("0") && !_IsLastApproval || !Convert.ToString(Sequence).Equals(hdnItemOut.Value) && rblIsReturnable.SelectedValue.Equals("0") && !_IsLastApproval)
+                            {
+                                rst = objMRR.MarkApprovals(Convert.ToInt32(Request.QueryString["GPID"]), ddlRFTypeID.SelectedValue, User.Identity.Name, GatePassFormID, Activity_Type_ID
+                                    , ((_IsLastApproval) ? Convert.ToInt32(AppUtility.GetEmployeeID) : Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]))
+                                    , txtSendingReasonEdit.Text, RoutingReason, ddlCheckedBy.SelectedValue, ddlApprovedBy.SelectedValue, ddlApprovedBy3.SelectedValue, ddlApprovedBy4.SelectedValue, ddlApprovedBy5.SelectedValue, ddlApprovedBy6.SelectedValue, ddlApprovedBy7.SelectedValue, ddlApprovedBy8.SelectedValue, ddlApprovedBy9.SelectedValue, ddlApprovedBy10.SelectedValue, _IsLastApproval, approvars, IsItemCheckedOut, hdnItemOut.Value);
+                            }
+
+                            #region On Returnable Partial Receiving
+                            if (rblIsReturnable.SelectedValue.Equals("1") && IsItemCheckedOut)
+                            {
+                                var RoutingText = string.Empty;
+                                var expectedRetrundate = string.Empty;
+                                var actualreturndate = string.Empty;
+                                if (!string.IsNullOrWhiteSpace(txtExpectedReturndate.Text))
+                                {
+                                    expectedRetrundate = GetMDYDate(txtExpectedReturndate.Text).ToString();
+                                }
+                                if (!string.IsNullOrWhiteSpace(txtActualReturnDate.Text))
+                                {
+                                    actualreturndate = GetMDYDate(txtActualReturnDate.Text).ToString();
+                                }
+
+                                DataTable dtReturnQty = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
+                                dtReturnQty = CreateMRRItemDetailTable();
+
+                                foreach (GridViewRow gvr in gvItemDetail.Rows)
+                                {
+                                    //Session[(txtTransactionID.Text.Trim() + "TempItemDetail")] = CreateMRRItemDetailTable();
+                                    TextBox txtReceivedItemQuantityEdit = ((TextBox)(gvr.FindControl("txtReceivedItemQuantityEdit")));
+                                    TextBox txtItemQuantityEdit = ((TextBox)(gvr.FindControl("txtItemQuantityEdit")));
+                                    Label lblQuantity = ((Label)(gvr.FindControl("lblQuantity")));
+                                    Label lblIs_IN = ((Label)(gvr.FindControl("lblIs_IN")));
+                                    Label lblSerialNo = ((Label)(gvr.FindControl("lblSerialNo")));
+                                    TextBox txtItemDescriptionEdit = ((TextBox)(gvr.FindControl("txtItemDescriptionEdit")));
+                                    Label lblItemID = ((Label)(gvr.FindControl("lblItemID")));
+                                    Label lblMeasurementType = ((Label)(gvr.FindControl("lblMeasurementType")));
+                                    Label lblItemName = ((Label)(gvr.FindControl("lblItemName")));
+                                    Label lblReceivedQuantity = ((Label)(gvr.FindControl("lblReceivedQuantity")));
+                                    Label lblBalanceQuantity = ((Label)(gvr.FindControl("lblBalanceQuantity")));
+
+                                    //if (txtReceivedItemQuantityEdit.Text.Equals("0") && !lblBalanceQuantity.Text.Equals("0") && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
+                                    //{
+                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) < 0 && !lblBalanceQuantity.Text.Equals("0") && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                    {
+                                        lblerror.Text = "Received Quantity of Item " + lblItemName.Text + " must be greater than or equal to zero (0).";
+                                        //btnApproved.Visible = true;
+                                        //btnDisApproved.Visible = false;
+                                        //btnSentBack.Visible = false;
+                                        return;
+                                    }
+
+                                    //if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > Convert.ToInt32(txtItemQuantityEdit.Text) && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
+                                    //{
+
+                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > Convert.ToInt32(txtItemQuantityEdit.Text) && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                    {
+                                        lblerror.Text = "Received Quantity of Item " + lblItemName.Text + " cannot be greater than Quantity.";
+                                        //btnApproved.Visible = true;
+                                        //btnDisApproved.Visible = false;
+                                        //btnSentBack.Visible = false;
+                                        return;
+                                    }
+
+                                    //if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > (Convert.ToInt32(lblBalanceQuantity.Text)) && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
+                                    //{
+                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > (Convert.ToInt32(lblBalanceQuantity.Text)) && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                    {
+                                        lblerror.Text = "Received Quantity of Item " + lblItemName.Text + " cannot be greater than Balance Quantity.";
+                                        //btnApproved.Visible = true;
+                                        //btnDisApproved.Visible = false;
+                                        //btnSentBack.Visible = false;
+                                        return;
+                                    }
+
+                                    //if (Convert.ToInt32(txtItemQuantityEdit.Text) > Convert.ToInt32(txtReceivedItemQuantityEdit.Text) && hdnReadyForCheckOut.Value.Equals("39"))
+                                    //{
+                                    if (Convert.ToInt32(txtItemQuantityEdit.Text) > Convert.ToInt32(txtReceivedItemQuantityEdit.Text) && hdnLoggedInUserReasonId.Value.Equals("39"))
+                                    {
+                                        lblerror.Text = "Quantity of Item " + lblItemName.Text + " cannot be exceed.";
+                                        return;
+                                    }
+
+                                    if (!string.IsNullOrWhiteSpace(txtReceivedItemQuantityEdit.Text))
+                                    {
+                                        dtReturnQty = (DataTable)(Session[(txtTransactionID.Text.Trim() + "TempItemDetail")]);
+
+                                        DataRow dr = dtReturnQty.NewRow();
+
+                                        dr["SNO"] = Convert.ToInt32(ViewState["SNO"]) + 1;
+                                        dr["Item_ID"] = lblItemID.Text;
+                                        dr["Item_Name"] = lblItemName.Text;
+                                        dr["Serial_No"] = lblSerialNo.Text;
+                                        dr["Quantity"] = txtItemQuantityEdit.Text;
+                                        dr["IssueQuantity"] = lblQuantity.Text;
+
+                                        //if ((Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && !Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
+                                        //{
+                                        if ((Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && !Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                        {
+                                            dr["Pre_Receive_Quantity"] = txtReceivedItemQuantityEdit.Text;
+                                            dr["ReceivedQuantity"] = txtReceivedItemQuantityEdit.Text;
+                                        }
+
+                                        //else if (!(Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
+                                        //{
+                                        else if (!(Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                        {
+                                            dr["Pre_Receive_Quantity"] = Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text);
+                                            dr["ReceivedQuantity"] = Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text);
+                                        }
+                                        //else if (Convert.ToInt32(lblReceivedQuantity.Text).Equals(0) && chkIsClosed.Visible == false && !hdnReadyForCheckOut.Value.Equals("39"))
+                                        //{
+                                        else if (Convert.ToInt32(lblReceivedQuantity.Text).Equals(0) && chkIsClosed.Visible == false)
+                                        {
+                                            dr["Pre_Receive_Quantity"] = 0.00;
+                                            dr["ReceivedQuantity"] = 0.00;
+                                        }
+                                        dr["Is_IN"] = lblIs_IN.Text;
+                                        dr["Description"] = txtItemDescriptionEdit.Text;
+                                        dr["Measurement_Type"] = lblMeasurementType.Text;
+
+                                        dtReturnQty.Rows.Add(dr);
+                                        dtReturnQty.AcceptChanges();
+
+                                        Session[(txtTransactionID.Text.Trim() + "TempItemDetail")] = dtReturnQty;
+
+                                        TotalReceivingQuantity += Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text);
+                                    }
+                                }
+                                DataTable dtItemCheck = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
+
+                                ////To Remove Balance Quantity Column While Saving Because We are not Saving this Column into the Database. By Zuhair 24-08-2023
+                                //dtItemCheck.Columns.Remove("Balance_Quantity");
+
+                                dtItemCheck.DefaultView.RowFilter = "Item_ID <> ''";
+                                dtItemCheck = dtItemCheck.DefaultView.ToTable();
+                                if (dtItemCheck.Rows.Count == 0) // Item is mandatory
+                                {
+                                    lblerror.Text = "Gate Pass cannot be generated without Items/Articles!";
+                                    return;
+                                }
+
+                                //if (TotalReceivingQuantity.Equals(Convert.ToInt32(lbtQuantityofItems.Text)) && !chkIsClosed.Checked && chkIsClosed.Visible == false && IsItemCheckedOut && hdnReadyForCheckOut.Value.Equals("39"))
+                                //{
+                                //if (!chkIsClosed.Checked && chkIsClosed.Visible == false && IsItemCheckedOut && hdnReadyForCheckOut.Value.Equals("39"))
+                                //{
+                                if (!chkIsClosed.Checked && chkIsClosed.Visible == false && IsItemCheckedOut && hdnLoggedInUserReasonId.Value.Equals("39"))
+                                {
+                                    RoutingReason = (int)AMR_ROUTING_REASONS.CheckIn;
+                                    RoutingText = "Check-In";
+                                    Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.CheckIn;
+                                }
+
+                                else if (!TotalReceivingQuantity.Equals(Convert.ToInt32(lbtQuantityofItems.Text)) && !chkIsClosed.Checked || !TotalReceivingQuantity.Equals(Convert.ToInt32(lbtQuantityofItems.Text)) && chkIsClosed.Checked)
+                                {
+                                    RoutingReason = (int)AMR_ROUTING_REASONS.PartialCheckIn;
+                                    RoutingText = "Partial Check-In";
+                                    Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.PartialCheckIn;
+                                }
+
+                                else if (TotalReceivingQuantity.Equals(Convert.ToInt32(lbtQuantityofItems.Text)) && chkIsClosed.Checked || TotalReceivingQuantity.Equals(Convert.ToInt32(lbtQuantityofItems.Text)))
+                                {
+                                    RoutingReason = (int)AMR_ROUTING_REASONS.CheckedIn;
+                                    RoutingText = "Checked-In";
+                                    chkIsClosed.Checked = true;
+                                    Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.CheckedIn;
+                                }
+
+                                //To Remove Balance Quantity Column on Update, Because We aren't Saving this Column in to the Database. Zuhair Ali 24-08-2023
+                                dtReturnQty.Columns.Remove("Balance_Quantity");
+
+                                Result rstUpdateonReturnable = objMRR.UpdateGPMasterRecordOnReturnable(Convert.ToInt32(Request.QueryString["GPID"]), Convert.ToInt32(AppUtility.GetEmployeeID), ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")])), Convert.ToString(actualreturndate) == "" ? (DateTime?)null : Convert.ToDateTime(actualreturndate), Convert.ToString(RoutingReason));
+
+                                rst = objMRR.MarkApprovals(Convert.ToInt32(Request.QueryString["GPID"]), ddlRFTypeID.SelectedValue, User.Identity.Name, GatePassFormID, Activity_Type_ID
+                                , ((_IsLastApproval) ? Convert.ToInt32(AppUtility.GetEmployeeID) : Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]))
+                                , RoutingText + ": " + txtSendingReasonEdit.Text, RoutingReason, ddlCheckedBy.SelectedValue, ddlApprovedBy.SelectedValue, ddlApprovedBy3.SelectedValue, ddlApprovedBy4.SelectedValue, ddlApprovedBy5.SelectedValue, ddlApprovedBy6.SelectedValue, ddlApprovedBy7.SelectedValue, ddlApprovedBy8.SelectedValue, ddlApprovedBy9.SelectedValue, ddlApprovedBy10.SelectedValue, _IsLastApproval, approvars, IsItemCheckedOut, hdnItemOut.Value);
+
+                                transactionSuccessfull1 = Convert.ToBoolean(rst.IsSuccessful);
+
+                            }
+
+                            #endregion
+
+                            if (Convert.ToBoolean(transactionSuccessfull1))
+                            {
+
                                 if (User.Identity.Name == Request.QueryString["SentTo"] && ddlApprovedBy6.SelectedValue != string.Empty)
                                 {
-
                                     sendMail(txtTransactionID.Text.Trim(), rstApprovalUser.ResultSet.Tables[1].Rows[0]["InitiatorHODEmail"].ToString().Trim(), ApprovalActionTxt);
                                 }
                                 else
@@ -1619,8 +2139,9 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                         sendMail(txtTransactionID.Text.Trim(), item, ApprovalActionTxt);
                                     }
                                 }
+
                                 Result rstLastApprovalCheck = objMRR.GetLastApproval(Convert.ToInt32(Request.QueryString["GPID"]));
-                                _IsLastApproval = Convert.ToBoolean(rstLastApprovalCheck.ResultSet.Tables[0].Rows[0][0]);
+                                //_IsLastApproval = Convert.ToBoolean(rstLastApprovalCheck.ResultSet.Tables[0].Rows[0][0]);
                                 _itemCheckIn = Convert.ToBoolean(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Is_Last_Approval"]);
                                 if (rblIsReturnable.SelectedValue == "1")
                                 {
@@ -1638,30 +2159,66 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                 }
                                 if ((_IsLastApproval))
                                 {
-                                    if (rblIsReturnable.SelectedValue == "0")
+                                    if (rblIsReturnable.SelectedValue.Equals("0"))
                                     {
                                         expectedRetrundate = (string.IsNullOrEmpty(expectedRetrundate)) ? ("01/01/1800") : expectedRetrundate;
                                         actualreturndate = (string.IsNullOrEmpty(actualreturndate)) ? ("01/01/1800") : actualreturndate;
-                                        Result rstClosed = objMRR.UpdateClosedGatePass(Convert.ToInt32(Request.QueryString["GPID"]), User.Identity.Name, Convert.ToDateTime(expectedRetrundate), Convert.ToDateTime(actualreturndate));
+
+                                        DataTable dtOnClose = (DataTable)Session[(this.txtTransactionID.Text + "TempItemDetail")];
+                                        Result rstClosed = objMRR.UpdateClosedGatePass(Convert.ToInt32(Request.QueryString["GPID"]), User.Identity.Name, Convert.ToDateTime(expectedRetrundate), Convert.ToDateTime(actualreturndate), dtOnClose);
+
+                                        rst = objMRR.MarkApprovals(Convert.ToInt32(Request.QueryString["GPID"]), ddlRFTypeID.SelectedValue, User.Identity.Name, GatePassFormID, (int)SETUP_ACTIVITY_TYPES.GatePassApproved
+                                              , ((_IsLastApproval) ? Convert.ToInt32(AppUtility.GetEmployeeID) : Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]))
+                                              , "Checked Out: " + txtSendingReasonEdit.Text, (int)AMR_ROUTING_REASONS.Checkedout, ddlCheckedBy.SelectedValue, ddlApprovedBy.SelectedValue, ddlApprovedBy3.SelectedValue, ddlApprovedBy4.SelectedValue, ddlApprovedBy5.SelectedValue, ddlApprovedBy6.SelectedValue, ddlApprovedBy7.SelectedValue, ddlApprovedBy8.SelectedValue, ddlApprovedBy9.SelectedValue, ddlApprovedBy10.SelectedValue, _IsLastApproval, approvars, IsItemCheckedOut, hdnItemOut.Value);
+
+
                                         if (Convert.ToBoolean(rstClosed.IsSuccessful))
                                         {
                                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + (" has been checked-out and saved successfully.\'); window.location.href=\'../../default4.aspx\'"))), true);
                                         }
                                     }
-                                    else if (rblIsReturnable.SelectedValue == "1")
+                                    else if (rblIsReturnable.SelectedValue.Equals("1"))
                                     {
                                         expectedRetrundate = (string.IsNullOrEmpty(expectedRetrundate)) ? ("01/01/1800") : expectedRetrundate;
                                         actualreturndate = (string.IsNullOrEmpty(actualreturndate)) ? ("01/01/1800") : actualreturndate;
-                                        Result rstClosed = objMRR.UpdateClosedGatePass(Convert.ToInt32(Request.QueryString["GPID"]), User.Identity.Name, Convert.ToDateTime(expectedRetrundate), Convert.ToDateTime(actualreturndate));
-                                        if (Convert.ToBoolean(rstClosed.IsSuccessful))
+                                        //Commented out Closing on Returnable
+                                        //Result rstClosed = objMRR.UpdateClosedGatePass(Convert.ToInt32(Request.QueryString["GPID"]), User.Identity.Name, Convert.ToDateTime(expectedRetrundate), Convert.ToDateTime(actualreturndate));
+                                        //if (Convert.ToBoolean(rstClosed.IsSuccessful))
+                                        //{
+                                        //    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been checked-in and saved successfully" + ".\'); window.location.href=\'../../default4.aspx\'")), true);
+                                        //}
+
+                                        if (chkIsClosed.Checked)
                                         {
-                                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been checked-in and saved successfully" + ".\'); window.location.href=\'../../default4.aspx\'")), true);
+                                            objMRR.Approval1Date = string.IsNullOrEmpty(txtCheckedDate.Text) ? (DateTime?)null : GetMDYDate(txtCheckedDate.Text);
+                                            objMRR.Approval2Date = string.IsNullOrEmpty(txtApprovedDate.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate.Text);
+                                            objMRR.Approval3Date = string.IsNullOrEmpty(txtApprovedDate3.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate3.Text);
+                                            objMRR.Approval4Date = string.IsNullOrEmpty(txtApprovedDate4.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate4.Text);
+                                            objMRR.Approval5Date = string.IsNullOrEmpty(txtApprovedDate5.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate5.Text);
+                                            objMRR.Approval6Date = string.IsNullOrEmpty(txtApprovedDate6.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate6.Text);
+                                            objMRR.Approval7Date = string.IsNullOrEmpty(txtApprovedDate7.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate7.Text);
+                                            objMRR.Approval8Date = string.IsNullOrEmpty(txtApprovedDate8.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate8.Text);
+                                            objMRR.Approval9Date = string.IsNullOrEmpty(txtApprovedDate9.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate9.Text);
+                                            objMRR.Approval10Date = string.IsNullOrEmpty(txtApprovedDate10.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate10.Text);
+
+                                            Result rstClosed = objMRR.UpdateClosedReturnableGatePass(Convert.ToInt32(Request.QueryString["GPID"]), User.Identity.Name, ddlCheckedBy.SelectedValue, ddlApprovedBy.SelectedValue, ddlApprovedBy3.SelectedValue, ddlApprovedBy4.SelectedValue, ddlApprovedBy5.SelectedValue, ddlApprovedBy6.SelectedValue, ddlApprovedBy7.SelectedValue, ddlApprovedBy8.SelectedValue, ddlApprovedBy9.SelectedValue, ddlApprovedBy10.SelectedValue);
+                                            if (Convert.ToBoolean(rstClosed.IsSuccessful))
+                                            {
+                                                //rst = objMRR.MarkApprovals(Convert.ToInt32(Request.QueryString["GPID"]), ddlRFTypeID.SelectedValue, User.Identity.Name, GatePassFormID, (int)SETUP_ACTIVITY_TYPES.CheckedIn
+                                                //, ((_IsLastApproval) ? Convert.ToInt32(AppUtility.GetEmployeeID) : Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]))
+                                                //, txtSendingReasonEdit.Text, (int)AMR_ROUTING_REASONS.CheckedIn, ddlCheckedBy.SelectedValue, ddlApprovedBy.SelectedValue, ddlApprovedBy3.SelectedValue, ddlApprovedBy4.SelectedValue, ddlApprovedBy5.SelectedValue, ddlApprovedBy6.SelectedValue, ddlApprovedBy7.SelectedValue, ddlApprovedBy8.SelectedValue, ddlApprovedBy9.SelectedValue, ddlApprovedBy10.SelectedValue, _IsLastApproval, approvars, IsItemCheckedOut, hdnItemOut.Value);
+
+                                                ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been closed successfully." + ".\'); window.location.href=\'../../default4.aspx\'")), true);
+                                            }
                                         }
+
+                                        ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been checked-in and saved successfully" + ".\'); window.location.href=\'../../default4.aspx\'")), true);
                                     }
                                 }
                                 else
                                 {
                                     string approvalText = "Approval";
+
                                     if (rblIsReturnable.SelectedValue == "1" && _IsSecondLastApproval)
                                     {
                                         approvalText = "item check-out";
@@ -1674,6 +2231,11 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                     {
                                         approvalText = "item check-out";
                                     }
+                                    if (rblIsReturnable.SelectedValue == "1" && _IsThirdLastApproval)
+                                    {
+                                        approvalText = "Ready for Check-Out Approval";
+                                    }
+
                                     approvars = (string.IsNullOrEmpty(approvars)) ?
                                         rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_Name"].ToString()
                                         : string.Join(",", rstApprovalUser.ResultSet.Tables[0].AsEnumerable().Select(r => r["Employee_Name"].ToString()));
@@ -1683,6 +2245,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                     }
                                     ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + (" has been saved successfully and sent to " + (approvars + " for " + approvalText + ".\'); window.location.href=\'../../default4.aspx\'")))), true);
                                 }
+
+                                RemoveSession();
                             }
 
                         }
@@ -1735,7 +2299,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             // adding record in system activity
                             RoutingReason = (int)AMR_ROUTING_REASONS.Cancelled;
                             Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.Cancelled;
-                            rst = objMRR.InsertRecord(User.Identity.Name, Request.QueryString["GPID"].ToString(), GatePassFormID, Activity_Type_ID, Convert.ToInt32(hdnCreatedById.Value), txtSendingReasonEdit.Text, ddlRFTypeID.SelectedValue, RoutingReason);
+                            rst = objMRR.InsertRecord(User.Identity.Name, Request.QueryString["GPID"].ToString(), GatePassFormID, Activity_Type_ID, Convert.ToInt32(hdnCreatedById.Value), "Disapproved: " + txtSendingReasonEdit.Text, ddlRFTypeID.SelectedValue, RoutingReason);
 
                             RemoveSession();
                             //comment out because email is not getting in case of first approval
@@ -1746,12 +2310,12 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                     else if ((button.Text == "Send Back To Initiator"))
                     {
                         Routing = "For Send Back To Initiator";
-                        int approvalSequence = (int)SETUP_ACTIVITY_TYPES.SentBacked; 
-                        
+                        int approvalSequence = (int)SETUP_ACTIVITY_TYPES.SentBacked;
+
                         EmailSentToName = ddlPreparedBy.SelectedValue;
                         EmailRole = "";
                         string emailTo = "";
-                        Result userRst= objMRR.GetUserData(ddlPreparedBy.SelectedValue);
+                        Result userRst = objMRR.GetUserData(ddlPreparedBy.SelectedValue);
                         if (userRst != null && userRst.ResultSet.Tables[0].Rows.Count > 0)
                         {
                             emailTo = userRst.ResultSet.Tables[0].Rows[0]["Email"].ToString();
@@ -1767,7 +2331,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has already been disapproved.\'); window.location.href=\'../../default4.aspx\'")), true);
                             btnSave.Visible = false;
                             return;
-                        } 
+                        }
                         else if ((DualApprovalCheck.ResultSet.Tables[0].Rows[0]["VAL"].ToString() == "3"))
                         {
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has already been sent back.\'); window.location.href=\'../../default4.aspx\'")), true);
@@ -1781,16 +2345,17 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             return;
                         }
 
-                        rst = objMRR.MarkApprovals(Convert.ToInt32(Request.QueryString["GPID"]), ddlRFTypeID.SelectedValue, User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(hdnCreatedById.Value), txtSendingReasonEdit.Text, RoutingReason, "", "", "", "", "", "","","","","", false, "");
+                        rst = objMRR.MarkApprovals(Convert.ToInt32(Request.QueryString["GPID"]), ddlRFTypeID.SelectedValue, User.Identity.Name, GatePassFormID, Activity_Type_ID, Convert.ToInt32(hdnCreatedById.Value), "Send Back to Initiator: " + txtSendingReasonEdit.Text, RoutingReason, "", "", "", "", "", "", "", "", "", "", false, "", false, hdnItemOut.Value);
 
                         if (Convert.ToBoolean(rst.IsSuccessful))
-                        {                            
+                        {
                             RemoveSession();
                             sendMail(txtTransactionID.Text.Trim(), emailTo, SentBackActionTxt);
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been sent back to " + EmailSentToName + " for modification. \'); window.location.href=\'../../default4.aspx\'")), true);
                         }
                     }
                 }
+                #endregion Main of Update
             }
         }
         catch (Exception ex)
@@ -1802,6 +2367,10 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             _myCnn.Close();
             _myCnn.Dispose();
         }
+    }
+    protected void lbtnRef_Click(object sender, EventArgs e)
+    {
+        ScriptManager.RegisterStartupScript(this.Page, this.GetType(), (new Guid().ToString()), ("window.open(\'../Reports/rptGatePass.aspx?Gatepass_ID=" + (this.Request.QueryString["GPID"].ToString() + "\')")), true);
     }
     protected void btnAddItem_Click(object sender, EventArgs e)
     {
@@ -1853,9 +2422,12 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                 dr["Serial_No"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Serial_No"].ToString();
                                 dr["Quantity"] = Convert.ToDouble(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Quantity"].ToString());
                                 dr["IssueQuantity"] = Convert.ToDouble(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["IssueQuantity"].ToString());
+                                dr["Pre_Receive_Quantity"] = Convert.ToDouble(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Pre_Receive_Quantity"].ToString());
+                                dr["ReceivedQuantity"] = Convert.ToDouble(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["ReceivedQuantity"].ToString());
                                 dr["Is_IN"] = Convert.ToBoolean(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Is_IN"].ToString());
                                 dr["IN_ID"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["IN_ID"].ToString();
                                 dr["Description"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Description"].ToString();
+                                dr["Balance_Quantity"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Balance_Quantity"].ToString();
                                 dr["Measurement_Type"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Measurement_Type"].ToString();
                                 // add row int
                                 dt.Rows.Add(dr);
@@ -1896,7 +2468,9 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             //Label lblDescription = ((Label)(this.gvItemDetail.FooterRow.FindControl("lblDescription")));
             TextBox txtDescription = ((TextBox)(this.gvItemDetail.FooterRow.FindControl("txtItemDescriptionEdit")));
             TextBox txtItemQuantityEdit = ((TextBox)(this.gvItemDetail.FooterRow.FindControl("txtItemQuantityEdit")));
+            TextBox txtReceivedItemQuantityEdit = ((TextBox)(this.gvItemDetail.FooterRow.FindControl("txtReceivedItemQuantityEdit")));
             Label lblMeasurementType = ((Label)(this.gvItemDetail.FooterRow.FindControl("lblMeasurementType")));
+            Label lblBalanceQuantity = ((Label)(this.gvItemDetail.FooterRow.FindControl("lblBalanceQuantity")));
 
             string[] splitChar = new string[2];
             splitChar[0] = "|";
@@ -1968,6 +2542,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             RequiredFieldValidator rfvItemQuantityEdit = (RequiredFieldValidator)this.gvItemDetail.FooterRow.FindControl("rfvItemQuantityEdit");
             rfvItemQuantityEdit.Enabled = true;
             Label lblMeasurementType = ((Label)(this.gvItemDetail.FooterRow.FindControl("lblMeasurementType")));
+            Label lblBalanceQuantity = ((Label)(this.gvItemDetail.FooterRow.FindControl("lblBalanceQuantity")));
+
             string[] splitChar = new string[2];
             splitChar[0] = "|";
             string[] item = hdnitemCode.Value.Split(splitChar, StringSplitOptions.None);
@@ -2040,10 +2616,12 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 dr["Serial_No"] = txtSerialNoEdit.Text;
                 dr["Quantity"] = double.Parse(txtItemQuantityEdit.Text.Trim());
                 dr["IssueQuantity"] = 0;
+                dr["Pre_Receive_Quantity"] = 0;
+                dr["ReceivedQuantity"] = double.Parse(txtItemQuantityEdit.Text.Trim());
                 dr["Is_IN"] = false;
                 dr["IN_ID"] = "";
-                //dr["Description"] = lblDescription.Text.Trim();
                 dr["Description"] = txtDescription.Text.Trim();
+                dr["Balance_Quantity"] = double.Parse(txtItemQuantityEdit.Text.Trim());
                 dr["Measurement_Type"] = lblMeasurementType.Text.Trim();
                 // add row int
                 dt.Rows.Add(dr);
@@ -2155,9 +2733,12 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                             drItem["Serial_No"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Serial_No"].ToString();
                             drItem["Quantity"] = Convert.ToDouble(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Quantity"].ToString());
                             drItem["IssueQuantity"] = Convert.ToDouble(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["IssueQuantity"].ToString());
+                            drItem["Pre_Receive_Quantity"] = Convert.ToDouble(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Pre_Receive_Quantity"].ToString());
+                            drItem["ReceivedQuantity"] = Convert.ToDouble(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["ReceivedQuantity"].ToString());
                             drItem["Is_IN"] = Convert.ToBoolean(rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Is_IN"]);
                             drItem["IN_ID"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["IN_ID"].ToString();
                             drItem["Description"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Description"].ToString();
+                            drItem["Balance_Quantity"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Balance_Quantity"].ToString();
                             drItem["Measurement_Type"] = rstLoadItemDetail.ResultSet.Tables[0].Rows[index]["Measurement_Type"].ToString();
                             // add row int
                             dtItem.Rows.Add(drItem);
@@ -2183,7 +2764,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
     {
         DataTable dt, dtDetail;
         dt = (DataTable)Session[(this.txtTransactionID.Text + "SourceDetailTable")];
-        string IssueID=dt.Rows[e.RowIndex]["Issue_Name"].ToString();
+        string IssueID = dt.Rows[e.RowIndex]["Issue_Name"].ToString();
         dt.Rows[e.RowIndex].Delete();
         dt.AcceptChanges();
         fillGVSource(dt);
@@ -2249,6 +2830,10 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                     DataTable dt = CreateMRRItemDetailTable();// ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
                     fillGVMRRItem(dt);
 
+                    this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Received Quantity").Visible = false;
+                    this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Receive Quantity").Visible = false;
+                    this.gvItemDetail.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = false;
+
                     HttpContext.Current.Session["IssueIDs"] = rstSourceDetail.ResultSet.Tables[0];
                 }
             }
@@ -2306,7 +2891,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         dt.Rows[e.RowIndex].Delete();
         dt.AcceptChanges();
         Session[(txtTransactionID.Text.Trim() + "GPAttachmentDetailTable")] = dt;
-        LoadGPAttachmentDetail(dt); 
+        LoadGPAttachmentDetail(dt);
     }
     protected void gvAttachmentDetail_RowCommand(object sender, GridViewCommandEventArgs e)
     {
@@ -2380,22 +2965,103 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                         this.gvAttachmentDetail.DataSource = dt;
                         this.gvAttachmentDetail.DataBind();
                         this.lblerror.Text = string.Empty;
-                        this.lblerror.Visible = false;              
+                        this.lblerror.Visible = false;
                     }
                     else
                     {
                         this.lblerror.Visible = true;
-                        this.lblerror.Text = "File size must be equals or less than 15MB";                   
+                        this.lblerror.Text = "File size must be equals or less than 15MB";
                         return;
                     }
                 }
                 else
                 {
-                    lblerror.Text = "Please select a file to upload.";        
+                    lblerror.Text = "Please select a file to upload.";
                     return;
                 }
-            }  
+            }
         }
+    }
+    protected void rblIsReturnable_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        if (rblIsReturnable.SelectedItem.Text == "Returnable")
+        {
+            lblExpectedReturndate.Visible = true;
+            txtExpectedReturndate.Visible = true;
+            imgExpectedReturndate.Visible = (txtExpectedReturndate.Visible && txtExpectedReturndate.Enabled);
+            rfvExpectedReturndate.Enabled = (txtExpectedReturndate.Visible && txtExpectedReturndate.Enabled);
+
+            lblTotalAmount.Visible = false;
+            txtTotalAmount.Visible = false;
+            txtTotalAmount.Text = string.Empty;
+
+            lblActualreturndate.Visible = false;
+            txtActualReturnDate.Visible = false;
+            imgActualReturnDate.Visible = false;
+            rfvActualReturnDate.Enabled = false;
+        }
+        else
+        {
+            lblExpectedReturndate.Visible = false;
+            txtExpectedReturndate.Visible = false;
+            imgExpectedReturndate.Visible = false;
+            rfvExpectedReturndate.Enabled = false;
+
+            lblTotalAmount.Visible = true;
+            txtTotalAmount.Visible = true;
+
+            lblActualreturndate.Visible = false;
+            txtActualReturnDate.Visible = false;
+            imgActualReturnDate.Visible = false;
+            rfvActualReturnDate.Enabled = false;
+        }
+    }
+    private void showHideActualReturnDate(int lastApprovalNumber, int currentApprovalNumber)
+    {
+        if (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == currentApprovalNumber)
+        {
+            lblActualreturndate.Visible = true;
+            txtActualReturnDate.Visible = true;
+            imgActualReturnDate.Visible = true;
+            txtActualReturnDate.Enabled = true;
+            rfvActualReturnDate.Enabled = true;
+            //txtExpectedReturndate.Enabled = true;
+        }
+    }
+    protected void txtItemQuantityEdit_TextChanged(object sender, EventArgs e)
+    {
+        TextBox txtBox = sender as TextBox;
+        DataTable dtSession = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
+        GridViewRow gvr = (GridViewRow)txtBox.NamingContainer;
+        int rowindex = gvr.RowIndex;
+        string lblItemID = ((Label)gvItemDetail.Rows[rowindex].FindControl("lblItemID")).Text;
+        DataRow[] resultupdate = dtSession.Select("Item_ID ='" + lblItemID + "'");
+
+        if (resultupdate.Count() > 0)
+        {
+            resultupdate[0]["Quantity"] = txtBox.Text;
+            dtSession.AcceptChanges();
+        }
+        Session[(this.txtTransactionID.Text + "TempItemDetail")] = dtSession;
+
+        decimal quantity = dtSession.AsEnumerable().Select(x => Convert.ToDecimal(x["Quantity"])).Sum();
+        lbtQuantityofItems.Text = quantity.ToString();
+    }
+    protected void txtItemDescriptionEdit_TextChanged(object sender, EventArgs e)
+    {
+        TextBox txtBox = sender as TextBox;
+        DataTable dtSession = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
+        GridViewRow gvr = (GridViewRow)txtBox.NamingContainer;
+        int rowindex = gvr.RowIndex;
+        string lblItemID = ((Label)gvItemDetail.Rows[rowindex].FindControl("lblItemID")).Text;
+        DataRow[] resultupdate = dtSession.Select("Item_ID ='" + lblItemID + "'");
+
+        if (resultupdate.Count() > 0)
+        {
+            resultupdate[0]["Description"] = txtBox.Text;
+            dtSession.AcceptChanges();
+        }
+        Session[(this.txtTransactionID.Text + "TempItemDetail")] = dtSession;
     }
 
     #endregion
@@ -2410,13 +3076,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.ddlCheckedBy.Enabled = false;
         this.txtCheckedDate.Visible = true;
         this.lblApprovedBy1.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ApprovalSequence_1.Text = "1";
         lblRoutingReason.Text = ((int)AMR_ROUTING_REASONS.Approved2).ToString();
@@ -2430,13 +3090,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.txtCheckedDate.Enabled = false;
         this.txtCheckedDate.Visible = true;
         this.lblApprovedBy1.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ddlApprovedBy.Visible = true;
         this.txtApprovedDate.Visible = true;
@@ -2459,13 +3113,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.ddlApprovedBy.Visible = true;
         this.txtApprovedDate.Visible = true;
         this.lblApprovedBy2.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ddlApprovedBy3.Visible = true;
         this.txtApprovedDate3.Visible = true;
@@ -2488,13 +3136,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.ddlApprovedBy.Visible = true;
         this.txtApprovedDate.Visible = true;
         this.lblApprovedBy2.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ddlApprovedBy3.Visible = true;
         this.txtApprovedDate3.Visible = true;
@@ -2523,13 +3165,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.ddlApprovedBy.Visible = true;
         this.txtApprovedDate.Visible = true;
         this.lblApprovedBy2.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ddlApprovedBy3.Visible = true;
         this.txtApprovedDate3.Visible = true;
@@ -2564,13 +3200,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.ddlApprovedBy.Visible = true;
         this.txtApprovedDate.Visible = true;
         this.lblApprovedBy2.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ddlApprovedBy3.Visible = true;
         this.txtApprovedDate3.Visible = true;
@@ -2612,13 +3242,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.ddlApprovedBy.Visible = true;
         this.txtApprovedDate.Visible = true;
         this.lblApprovedBy2.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ddlApprovedBy3.Visible = true;
         this.txtApprovedDate3.Visible = true;
@@ -2666,13 +3290,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.ddlApprovedBy.Visible = true;
         this.txtApprovedDate.Visible = true;
         this.lblApprovedBy2.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ddlApprovedBy3.Visible = true;
         this.txtApprovedDate3.Visible = true;
@@ -2726,13 +3344,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.ddlApprovedBy.Visible = true;
         this.txtApprovedDate.Visible = true;
         this.lblApprovedBy2.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ddlApprovedBy3.Visible = true;
         this.txtApprovedDate3.Visible = true;
@@ -2781,6 +3393,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         lblRoutingReason.Text = ((int)AMR_ROUTING_REASONS.Approved10).ToString();
 
     }
+
     private void EnableNDisableApproval_10()
     {
         this.ddlCheckedBy.Enabled = false;
@@ -2791,13 +3404,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         this.ddlApprovedBy.Visible = true;
         this.txtApprovedDate.Visible = true;
         this.lblApprovedBy2.Visible = true;
-        if ((Request.QueryString["SentTo"] == User.Identity.Name))
-        {
-            btnSave.Visible = false;
-            btnApproved.Visible = true;
-            btnDisApproved.Visible = true;
-            btnSentBack.Visible = true;
-        }
+        ButtonAppDisAppShowHide();
 
         this.ddlApprovedBy3.Visible = true;
         this.txtApprovedDate3.Visible = true;
@@ -2852,6 +3459,25 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
     }
 
+    private void ButtonAppDisAppShowHide()
+    {
+        if ((Request.QueryString["SentTo"] == User.Identity.Name))
+        {
+            btnSave.Visible = false;
+            btnApproved.Visible = true;
+            if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false)
+            {
+                btnDisApproved.Visible = false;
+                btnSentBack.Visible = false;
+            }
+            else
+            {
+                btnDisApproved.Visible = true;
+                btnSentBack.Visible = true;
+            }
+        }
+    }
+
     private void showEditable()
     {
         rblIsReturnable.Enabled = false;
@@ -2882,9 +3508,18 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             }
         }
 
+        if (!rblIsReturnable.SelectedValue.Equals("1"))
+        {
+            lblTotalAmount.Visible = true;
+            txtTotalAmount.Visible = true;
+            txtTotalAmount.Enabled = true;
+        }
+
         txtIssueTo.Enabled = true;
         ddlReason.Enabled = true;
         txtGatePassInstructions.Enabled = true;
+
+        txtRequestForDepartment.Enabled = true;
 
         Session["EmployeeORDepart"] = ddlRFTypeID.SelectedValue;
         hdnIsEditable.Value = "1";
@@ -3043,80 +3678,38 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
 
     }
-    protected void rblIsReturnable_SelectedIndexChanged(object sender, EventArgs e)
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetDepartmentList(string prefixText, int count)
     {
-        if (rblIsReturnable.SelectedItem.Text == "Returnable")
+        DataTable dt;
+        DataView dv;
+        List<string> suggestions = new List<string>();
+
+        GatePassBO objMRR = new GatePassBO();
+        dt = objMRR.GetDepartmentAllData().ResultSet.Tables[0];
+        if ((!(dt == null) || (dt.Rows.Count == 0)))
         {
-            lblExpectedReturndate.Visible = true;
-            txtExpectedReturndate.Visible = true;
-            imgExpectedReturndate.Visible = (txtExpectedReturndate.Visible && txtExpectedReturndate.Enabled);
-            rfvExpectedReturndate.Enabled = (txtExpectedReturndate.Visible && txtExpectedReturndate.Enabled);
-
-
-            lblActualreturndate.Visible = false;
-            txtActualReturnDate.Visible = false;
-            imgActualReturnDate.Visible = false;
-            rfvActualReturnDate.Enabled = false;
-        }
-        else
-        {
-            lblExpectedReturndate.Visible = false;
-            txtExpectedReturndate.Visible = false;
-            imgExpectedReturndate.Visible = false;
-            rfvExpectedReturndate.Enabled = false;
-
-            lblActualreturndate.Visible = false;
-            txtActualReturnDate.Visible = false;
-            imgActualReturnDate.Visible = false;
-            rfvActualReturnDate.Enabled = false;
-        }
-    }
-    private void showHideActualReturnDate(int lastApprovalNumber, int currentApprovalNumber)
-    {
-        if (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == currentApprovalNumber)
-        {
-            lblActualreturndate.Visible = true;
-            txtActualReturnDate.Visible = true;
-            imgActualReturnDate.Visible = true;
-            txtActualReturnDate.Enabled = true;
-            rfvActualReturnDate.Enabled = true;
-            //txtExpectedReturndate.Enabled = true;
-        }
-    }
-    protected void txtItemQuantityEdit_TextChanged(object sender, EventArgs e)
-    {
-            TextBox txtBox = sender as TextBox;
-            DataTable dtSession = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
-            GridViewRow gvr = (GridViewRow)txtBox.NamingContainer;
-            int rowindex = gvr.RowIndex;
-            string lblItemID = ((Label)gvItemDetail.Rows[rowindex].FindControl("lblItemID")).Text;
-            DataRow[] resultupdate = dtSession.Select("Item_ID ='" + lblItemID + "'");
-
-            if (resultupdate.Count() > 0)
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = ("Department_Name LIKE \'%" + (prefixText + ("%\' OR Department_Name Like \'%" + (prefixText + "%\'"))));
+            dv.Sort = "Department_Name Asc";
+            string c = prefixText;
+            int indx = 0;
+            foreach (DataRowView dvr in dv)
             {
-                resultupdate[0]["Quantity"] = txtBox.Text;
-                dtSession.AcceptChanges();
+                if ((indx <= count))
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Department_Name"].ToString(), dvr["Department"].ToString()));
+                    indx++;
+                }
+
             }
-            Session[(this.txtTransactionID.Text + "TempItemDetail")] = dtSession;
-
-            decimal quantity = dtSession.AsEnumerable().Select(x => Convert.ToDecimal(x["Quantity"])).Sum();
-            lbtQuantityofItems.Text = quantity.ToString();
-    }
-    protected void txtItemDescriptionEdit_TextChanged(object sender, EventArgs e)
-    {
-        TextBox txtBox = sender as TextBox;
-        DataTable dtSession = ((DataTable)(Session[(this.txtTransactionID.Text + "TempItemDetail")]));
-        GridViewRow gvr = (GridViewRow)txtBox.NamingContainer;
-        int rowindex = gvr.RowIndex;
-        string lblItemID = ((Label)gvItemDetail.Rows[rowindex].FindControl("lblItemID")).Text;
-        DataRow[] resultupdate = dtSession.Select("Item_ID ='" + lblItemID + "'");
-
-        if (resultupdate.Count() > 0)
-        {
-            resultupdate[0]["Description"] = txtBox.Text;
-            dtSession.AcceptChanges();
         }
-        Session[(this.txtTransactionID.Text + "TempItemDetail")] = dtSession;
+
+        return suggestions.ToArray();
+
+
     }
 }
     #endregion
