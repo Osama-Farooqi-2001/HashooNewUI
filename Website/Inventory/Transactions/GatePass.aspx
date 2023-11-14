@@ -42,7 +42,7 @@
                                         <asp:HiddenField ID="hdnDepartmentId" runat="server" />
                                         <asp:HiddenField ID="hdnIsHOD" runat="server" Value="0" />
                                         <asp:HiddenField ID="hdnRequestForDepartment" runat="server" />
-                                        <asp:HiddenField ID="hdnReadyForCheckOut" runat="server" />
+                                        <%--<asp:HiddenField ID="hdnReadyForCheckOut" runat="server" />--%>
                                         <asp:HiddenField ID="hdnIsUserReadyForCheckOut" runat="server" />
      <%--                                   <asp:HiddenField ID="hdnForCheckIn" runat="server" />
                                         <asp:HiddenField ID="hdnPartialCheckIn" runat="server" />--%>

@@ -5206,7 +5206,7 @@ Partial Class PurchaseOrder
         Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         EmailPendingAction = "PO Cancelled"
         ddlIsApproved1.SelectedValue = "0"
-        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, txtSendingReason.Text)
+        rst = Me.POBO.UpdateStatusForCancelPO(Request.QueryString("POID"), User.Identity.Name, "Disapproved: " + txtSendingReason.Text)
         rstUnclosed = Me.POBO.UpdateUnClosedPR(txtTransactionID.Text.Trim, User.Identity.Name, txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text
@@ -5235,7 +5235,7 @@ Partial Class PurchaseOrder
         Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsApproved1.SelectedValue = "2"
 
-        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        rst = Me.POBO.SentBackForPOInitiator(Request.QueryString("POID"), User.Identity.Name, ddlPreparedBy.SelectedValue, "Send Back to Initiator: " + txtSendingReason.Text)
         If rst.IsSuccessful Then
             RemoveSession()
             txtSendTo.Text = Prepare_By_Employee_ID.Text

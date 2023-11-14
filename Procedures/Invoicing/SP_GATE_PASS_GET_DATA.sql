@@ -265,7 +265,7 @@ BEGIN
 				AND d.Gatepass_ID			=	@Gatepass_ID 
 				AND ISNULL(d.Is_Closed,0)	<>	1 									
 				WHERE psm.Form_ID			=	322	
-				AND PSM.Reason_ID			=	39
+				AND PSM.Reason_ID			=	41
 				AND psm.ActivityType_ID		=	30
 				AND psm.Sent_To				=	@Employee_ID
 			  )
