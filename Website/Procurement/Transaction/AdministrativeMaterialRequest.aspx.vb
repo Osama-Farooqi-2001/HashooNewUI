@@ -52,7 +52,7 @@ Partial Class AdministrativeMaterialRequest
     Dim Sentbackfromprocurement As String = "Your Purchase Request has been sent back by Purchase department for necessary action. Details are as follows:" ''Sent Back From Procurement
     Dim Senttoprocurementuser As String = "A Purchase Request is pending in your bucket for Purchase Order generation. Details are as follows:" '' Sent to procurement User 
     Dim Is_Closed_Purchase_Request As String = "Your Purchase Request has been closed by Procurment user. Details are as follows:"
-#End Regiontestestestes
+#End Region
 
 #Region "Procedure"
 
