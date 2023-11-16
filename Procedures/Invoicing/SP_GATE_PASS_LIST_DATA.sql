@@ -197,6 +197,7 @@ SET @SQL = @SQL+ @SQLWHERE + ' )
 					--AND ISNULL(d.Is_Closed,0) <> 1
 					AND d.Is_Active = 1
 					--AND so.Sent_To =''' + CAST(@EmployeeID AS VARCHAR(MAX)) + '''
+					'+@SQLSAEmp+'
 					Group by d.Gatepass_ID
 				)
 ,GetDatabySno AS (		SELECT dd.*

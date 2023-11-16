@@ -2892,7 +2892,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                     Sent_To = Convert.ToInt32(rstNextLevelSupplier.ResultSet.Tables[0].Rows[0][0]);
 
                                     Routing = "for Supplier Approval";
-                                    RoutingReason = 28;
+                                    RoutingReason = (int) AMR_ROUTING_REASONS.SupplierApproval;
                                     Activity_Type_ID = 23;
                                 }
                                 else
@@ -5417,14 +5417,13 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         return CodeRefactoredSendBack();
     }
 
-
-
     protected bool Approval1_ddlIsApproved1_SelectedValue_3()
     {
         //For First Approval Cancelled
         return CodeRefactoredDisapproval();
     }
 
+    
     protected bool Approval2_ddlIsApproved2_SelectedValue_1()
     {
         // ' For Second Approval
@@ -5449,6 +5448,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         return CodeRefactoredDisapproval();
     }
 
+    
     protected bool Approval3_ddlIsApproved3_SelectedValue_1()
     {
         // ' For Third Approval       
@@ -5473,6 +5473,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         return CodeRefactoredDisapproval();
     }
 
+    
     protected bool Approval4_ddlIsApproved4_SelectedValue_1()
     {
         // ' For Four Approval

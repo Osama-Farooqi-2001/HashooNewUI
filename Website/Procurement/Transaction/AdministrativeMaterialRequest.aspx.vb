@@ -1156,35 +1156,32 @@ Partial Class AdministrativeMaterialRequest
                 Me.lblApproved10FA.Text = "Approval 10 By " + AppUtility.GetEmployeeDesignation()
             End If
 
-            If AppUtility.SelectedCompanyID = Companies.HHL Then
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved11_By_ID")) Then
+                Me.ddlApproved11By.Items.Clear()
+                Me.ddlApproved11By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved11_EMP_Name"), ds.Tables(0).Rows(0)("Approved11_By_ID")))
+                Me.txtApproved11Date.Text = Format(ds.Tables(0).Rows(0)("Approved11_Date"), "dd/MM/yyyy hh:mm tt")
+                Me.ddlIsddlApproval11.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved11"), "", IIf(ds.Tables(0).Rows(0)("IsApproved11").ToString = "True", 1, 0))
+                Me.ddlApproved11By.Visible = True
+                Me.txtApproved11Date.Visible = True
+                Me.ddlIsddlApproval11.Visible = True
+                Me.lblApproved11FA.Visible = True
+                Me.lblApproved11FA.Text = "Approval 11 By " + ds.Tables(0).Rows(0)("Designation_Approval_11")
+            Else
+                Me.lblApproved11FA.Text = "Approval 11 By " + AppUtility.GetEmployeeDesignation()
+            End If
 
-                If Not IsDBNull(ds.Tables(0).Rows(0)("Approved11_By_ID")) Then
-                    Me.ddlApproved11By.Items.Clear()
-                    Me.ddlApproved11By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved11_EMP_Name"), ds.Tables(0).Rows(0)("Approved11_By_ID")))
-                    Me.txtApproved11Date.Text = Format(ds.Tables(0).Rows(0)("Approved11_Date"), "dd/MM/yyyy hh:mm tt")
-                    Me.ddlIsddlApproval11.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved11"), "", IIf(ds.Tables(0).Rows(0)("IsApproved11").ToString = "True", 1, 0))
-                    Me.ddlApproved11By.Visible = True
-                    Me.txtApproved11Date.Visible = True
-                    Me.ddlIsddlApproval11.Visible = True
-                    Me.lblApproved11FA.Visible = True
-                    Me.lblApproved11FA.Text = "Approval 11 By " + ds.Tables(0).Rows(0)("Designation_Approval_11")
-                Else
-                    Me.lblApproved11FA.Text = "Approval 11 By " + AppUtility.GetEmployeeDesignation()
-                End If
-
-                If Not IsDBNull(ds.Tables(0).Rows(0)("Approved12_By_ID")) Then
-                    Me.ddlApproved12By.Items.Clear()
-                    Me.ddlApproved12By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved12_EMP_Name"), ds.Tables(0).Rows(0)("Approved12_By_ID")))
-                    Me.txtApproved12Date.Text = Format(ds.Tables(0).Rows(0)("Approved12_Date"), "dd/MM/yyyy hh:mm tt")
-                    Me.ddlIsddlApproval12.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved12"), "", IIf(ds.Tables(0).Rows(0)("IsApproved12").ToString = "True", 1, 0))
-                    Me.ddlApproved12By.Visible = True
-                    Me.txtApproved12Date.Visible = True
-                    Me.ddlIsddlApproval12.Visible = True
-                    Me.lblApproved12FA.Visible = True
-                    Me.lblApproved12FA.Text = "Approval 12 By " + ds.Tables(0).Rows(0)("Designation_Approval_12")
-                Else
-                    Me.lblApproved12FA.Text = "Approval 12 By " + AppUtility.GetEmployeeDesignation()
-                End If
+            If Not IsDBNull(ds.Tables(0).Rows(0)("Approved12_By_ID")) Then
+                Me.ddlApproved12By.Items.Clear()
+                Me.ddlApproved12By.Items.Add(New ListItem(ds.Tables(0).Rows(0)("Approved12_EMP_Name"), ds.Tables(0).Rows(0)("Approved12_By_ID")))
+                Me.txtApproved12Date.Text = Format(ds.Tables(0).Rows(0)("Approved12_Date"), "dd/MM/yyyy hh:mm tt")
+                Me.ddlIsddlApproval12.SelectedValue = IIf(ds.Tables(0).Rows(0).IsNull("IsApproved12"), "", IIf(ds.Tables(0).Rows(0)("IsApproved12").ToString = "True", 1, 0))
+                Me.ddlApproved12By.Visible = True
+                Me.txtApproved12Date.Visible = True
+                Me.ddlIsddlApproval12.Visible = True
+                Me.lblApproved12FA.Visible = True
+                Me.lblApproved12FA.Text = "Approval 12 By " + ds.Tables(0).Rows(0)("Designation_Approval_12")
+            Else
+                Me.lblApproved12FA.Text = "Approval 12 By " + AppUtility.GetEmployeeDesignation()
             End If
 
             If UtilityMethods.IsRightAllowed(Session("UserRights"), AMRFormID, "CanEdit") And User.Identity.Name = Me.ddlPreparedBy.SelectedValue And Me.ddlApproved1By.Items.Count = 0 And Request.QueryString("SentTo") = User.Identity.Name Then
@@ -4627,7 +4624,7 @@ Partial Class AdministrativeMaterialRequest
         PendingActionEmail = "Approval 2"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = 2
+        RoutingReason = AMR_ROUTING_REASONS.Approved2
         Activity_Type_ID = 2
         ddlIsApproved1.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -4656,7 +4653,7 @@ Partial Class AdministrativeMaterialRequest
         EmailRole = "Purchase Request"
         Routing = "for PR Approval 3"
         PendingActionEmail = "Approval 3"
-        Activity_Type_ID = 3
+        Activity_Type_ID = AMR_ROUTING_REASONS.Approved3
         RoutingReason = 3
         ddlIsddlApproval2.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -4686,7 +4683,7 @@ Partial Class AdministrativeMaterialRequest
         PendingActionEmail = "Approval 4"
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = 4
+        RoutingReason = AMR_ROUTING_REASONS.Approved4
         Activity_Type_ID = 3
         ddlIsddlApproval3.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -4719,7 +4716,7 @@ Partial Class AdministrativeMaterialRequest
             PendingActionEmail = "Approval 5"
         End If
         EmailRole = "Purchase Request"
-        RoutingReason = 5
+        RoutingReason = AMR_ROUTING_REASONS.Approved5
         Activity_Type_ID = 4
         ddlIsddlApproval4.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -4754,7 +4751,7 @@ Partial Class AdministrativeMaterialRequest
         End If
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = 6
+        RoutingReason = AMR_ROUTING_REASONS.Approved6
         Activity_Type_ID = 5
         ddlIsddlApproval5.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -4788,7 +4785,7 @@ Partial Class AdministrativeMaterialRequest
         End If
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = 7
+        RoutingReason = AMR_ROUTING_REASONS.Approved7
         Activity_Type_ID = 6
         ddlIsddlApproval6.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -4822,7 +4819,7 @@ Partial Class AdministrativeMaterialRequest
         End If
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = 8
+        RoutingReason = AMR_ROUTING_REASONS.Approved8
         Activity_Type_ID = 7
         ddlIsddlApproval7.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -4855,7 +4852,7 @@ Partial Class AdministrativeMaterialRequest
         End If
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = 18
+        RoutingReason = AMR_ROUTING_REASONS.Approved9
         Activity_Type_ID = 8
         ddlIsddlApproval8.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -4961,7 +4958,7 @@ Partial Class AdministrativeMaterialRequest
         End If
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = 19
+        RoutingReason = AMR_ROUTING_REASONS.Approved10
         Activity_Type_ID = 8
         ddlIsddlApproval9.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -4994,7 +4991,7 @@ Partial Class AdministrativeMaterialRequest
         End If
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = 32
+        RoutingReason = AMR_ROUTING_REASONS.Approval11
         Activity_Type_ID = 12
         ddlIsddlApproval10.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -5027,7 +5024,7 @@ Partial Class AdministrativeMaterialRequest
         End If
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = 33
+        RoutingReason = AMR_ROUTING_REASONS.Approval12
         Activity_Type_ID = 13
         ddlIsddlApproval11.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -5093,7 +5090,7 @@ Partial Class AdministrativeMaterialRequest
         Activity_Type_ID = SETUP_ACTIVITY_TYPES.Cancelled
         ddlIsddlApproval12.SelectedValue = "0"
         EnableDisableApprovalButtons()
-        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, txtSendingReason.Text)
+        rst = Me.AMRBO.UpdateStatusForCancelPR(Request.QueryString("AMRID"), User.Identity.Name, "Disapproved: " + txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Disapprovedfromapprovalauthorit, False)
@@ -5120,7 +5117,7 @@ Partial Class AdministrativeMaterialRequest
         Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval12.SelectedValue = "2"
         EnableDisableApprovalButtons()
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, txtSendingReason.Text)
+        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, "Send Back to Initiator: " + txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
