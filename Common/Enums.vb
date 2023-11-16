@@ -101,15 +101,17 @@ Public Enum AMR_ROUTING_REASONS As Integer
     POinProcess = 12
     Resubmit = 11
     SupplierApproval = 28
-    Created = 32
-    Cancelled = 33
-    CheckIn = 34
-    CheckedIn = 35
-    PartialCheckIn = 36
-    LastApproved = 37
-    ManuallyClosed = 38
-    ReadyforCheckout = 39
-    Checkedout = 40
-    GatePassApproved = 41
+    Approval11 = 32
+    Approval12 = 33
+    Created = 34
+    Cancelled = 35
+    CheckIn = 36
+    CheckedIn = 37
+    PartialCheckIn = 38
+    LastApproved = 39
+    ManuallyClosed = 40
+    ReadyforCheckout = 41
+    Checkedout = 42
+    GatePassApproved = 43
 End Enum
 

@@ -68,12 +68,12 @@ AS
 					@Closed_By_ID
 				,	@Gatepass_ID
 				,	322
-				,	29
+				,	29 --Activity Type Manullay Close
 				,	GETDATE()				
 				,	@PreparedById
 				,	GETDATE()
 				,	'Manual Close from Cost Control: ' + @Comments
-				,	38
+				,	40 --Routing Reason Manually Close
 				,	'E'
 				)
 			  END

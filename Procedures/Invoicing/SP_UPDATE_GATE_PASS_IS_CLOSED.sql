@@ -28,7 +28,7 @@ _________    ___________    _______		_____________________________________
 CREATE PROCEDURE [dbo].[SP_UPDATE_GATE_PASS_IS_CLOSED] 
 (
 	@Gatepass_ID												BIGINT,
-	@Closed_By_ID												VARCHAR(20),
+	@Closed_By_ID												VARCHAR(60),
 	@ExpectedReturndate											DATETIME,
 	@ActualReturnDate											DATETIME
 	--@Gatepass_Item_Detail			GATE_PASS_DETAIL			READONLY

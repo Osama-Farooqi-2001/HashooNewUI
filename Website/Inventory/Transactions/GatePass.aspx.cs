@@ -143,7 +143,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             }
             //if (hdnReadyForCheckOut.Value.Equals("39"))
             //{
-            if (hdnLoggedInUserReasonId.Value.Equals("39"))
+            if (hdnLoggedInUserReasonId.Value.Equals("41"))
             {
                 btnApproved.Visible = true;
                 btnDisApproved.Visible = true;
@@ -333,8 +333,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
             lbtnRef.Visible = true;
             chkIsClosed.Checked = Convert.ToBoolean(rst.ResultSet.Tables[0].Rows[0]["Is_Closed"]);
 
-   
-
             if (rst.ResultSet.Tables[4].Rows.Count > 0)
             {
                 lastApprovalNumber = Convert.ToInt32(rst.ResultSet.Tables[4].Rows[0]["lastApproval"]);
@@ -394,7 +392,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 txtActualReturnDate.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Actual_Return_Date"]).ToString();
                 txtExpectedReturndate.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Expected_Return_Date"]).ToString();
                 
-                if (rblIsReturnable.SelectedItem.Text == "Returnable")
+                if (rblIsReturnable.SelectedValue.Equals("1"))
                 {
                     lblExpectedReturndate.Visible = true;
                     txtExpectedReturndate.Visible = true;
@@ -702,8 +700,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                     }
                 }
 
-
-
                 //For Loggedin User From GatePassManualRights Table Closed Check Enabled For Them By Zuhair 16-10-2023
                 hdnDepartmentId.Value = Convert.ToString(rst.ResultSet.Tables[0].Rows[0]["ClosingManualRights"]);
 
@@ -731,11 +727,11 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                     }
                 }
 
-                var ReadyForCheckOut = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("39")).Select(r => r["Reason_ID"].ToString().Trim());
+                //var ReadyForCheckOut = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals(Convert.ToString(41))).Select(r => r["Reason_ID"].ToString().Trim());
                 //var ReadyForCheckIn = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("34")).Select(r => r["Reason_ID"].ToString().Trim());
                 //var ReadyForPartialCheckIn = rst.ResultSet.Tables[3].AsEnumerable().Where(r => r["Reason_ID"].ToString().Trim().Equals("36")).Select(r => r["Reason_ID"].ToString().Trim());
 
-                hdnReadyForCheckOut.Value = ReadyForCheckOut.FirstOrDefault();
+                //hdnReadyForCheckOut.Value = ReadyForCheckOut.FirstOrDefault();
                 //hdnForCheckIn.Value = ReadyForCheckIn.FirstOrDefault();
                 //hdnPartialCheckIn.Value = ReadyForPartialCheckIn.FirstOrDefault();
 
@@ -751,7 +747,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 //To Editable Row of Item Recieved While Check-in
                 //if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
                 //{
-                if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false && (Convert.ToInt32(hdnLoggedInUserReasonId.Value).Equals(Convert.ToInt32(AMR_ROUTING_REASONS.CheckIn))) || (Convert.ToInt32(hdnLoggedInUserReasonId.Value).Equals(Convert.ToInt32(AMR_ROUTING_REASONS.PartialCheckIn))))
                 {
                     foreach (GridViewRow item in gvItemDetail.Rows)
                     {
@@ -781,7 +777,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 }
 
                 //To Editable Quantity When User Pending Action Ready For Check Out.
-                if (rblIsReturnable.SelectedValue.Equals("1") && !IsItemCheckedOut && chkIsClosed.Checked == false && Convert.ToInt32(hdnReadyForCheckOut.Value.Equals(string.Empty) ? 0 : Convert.ToInt32(hdnReadyForCheckOut.Value)) == (int)AMR_ROUTING_REASONS.ReadyforCheckout)
+                if (rblIsReturnable.SelectedValue.Equals("1") && !IsItemCheckedOut && chkIsClosed.Checked == false && Convert.ToInt32(hdnLoggedInUserReasonId.Value.Equals(string.Empty) ? 0 : Convert.ToInt32(hdnLoggedInUserReasonId.Value)) == (int)AMR_ROUTING_REASONS.ReadyforCheckout)
                 {
                     foreach (GridViewRow item in gvItemDetail.Rows)
                     {
@@ -1982,7 +1978,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                                     //if (txtReceivedItemQuantityEdit.Text.Equals("0") && !lblBalanceQuantity.Text.Equals("0") && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
                                     //{
-                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) < 0 && !lblBalanceQuantity.Text.Equals("0") && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) < 0 && !lblBalanceQuantity.Text.Equals("0") && (hdnLoggedInUserReasonId.Value.Equals("36") || hdnLoggedInUserReasonId.Value.Equals("38")))
                                     {
                                         lblerror.Text = "Received Quantity of Item " + lblItemName.Text + " must be greater than or equal to zero (0).";
                                         //btnApproved.Visible = true;
@@ -1994,7 +1990,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                     //if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > Convert.ToInt32(txtItemQuantityEdit.Text) && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
                                     //{
 
-                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > Convert.ToInt32(txtItemQuantityEdit.Text) && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > Convert.ToInt32(txtItemQuantityEdit.Text) && (hdnLoggedInUserReasonId.Value.Equals("36") || hdnLoggedInUserReasonId.Value.Equals("38")))
                                     {
                                         lblerror.Text = "Received Quantity of Item " + lblItemName.Text + " cannot be greater than Quantity.";
                                         //btnApproved.Visible = true;
@@ -2005,7 +2001,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                                     //if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > (Convert.ToInt32(lblBalanceQuantity.Text)) && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
                                     //{
-                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > (Convert.ToInt32(lblBalanceQuantity.Text)) && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                    if (Convert.ToInt32(txtReceivedItemQuantityEdit.Text) > (Convert.ToInt32(lblBalanceQuantity.Text)) && (hdnLoggedInUserReasonId.Value.Equals("36") || hdnLoggedInUserReasonId.Value.Equals("38")))
                                     {
                                         lblerror.Text = "Received Quantity of Item " + lblItemName.Text + " cannot be greater than Balance Quantity.";
                                         //btnApproved.Visible = true;
@@ -2016,7 +2012,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                                     //if (Convert.ToInt32(txtItemQuantityEdit.Text) > Convert.ToInt32(txtReceivedItemQuantityEdit.Text) && hdnReadyForCheckOut.Value.Equals("39"))
                                     //{
-                                    if (Convert.ToInt32(txtItemQuantityEdit.Text) > Convert.ToInt32(txtReceivedItemQuantityEdit.Text) && hdnLoggedInUserReasonId.Value.Equals("39"))
+                                    if (Convert.ToInt32(txtItemQuantityEdit.Text) > Convert.ToInt32(txtReceivedItemQuantityEdit.Text) && hdnLoggedInUserReasonId.Value.Equals("41"))
                                     {
                                         lblerror.Text = "Quantity of Item " + lblItemName.Text + " cannot be exceed.";
                                         return;
@@ -2037,7 +2033,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                                         //if ((Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && !Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
                                         //{
-                                        if ((Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && !Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                        if ((Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && !Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnLoggedInUserReasonId.Value.Equals("36") || hdnLoggedInUserReasonId.Value.Equals("38")))
                                         {
                                             dr["Pre_Receive_Quantity"] = txtReceivedItemQuantityEdit.Text;
                                             dr["ReceivedQuantity"] = txtReceivedItemQuantityEdit.Text;
@@ -2045,7 +2041,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                                         //else if (!(Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnForCheckIn.Value.Equals("34") || hdnPartialCheckIn.Value.Equals("36")))
                                         //{
-                                        else if (!(Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnLoggedInUserReasonId.Value.Equals("34") || hdnLoggedInUserReasonId.Value.Equals("36")))
+                                        else if (!(Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text)).Equals(0) && Convert.ToString(Sequence).Equals(Convert.ToString(hdnItemOut.Value)) && chkIsClosed.Visible == true && (hdnLoggedInUserReasonId.Value.Equals("36") || hdnLoggedInUserReasonId.Value.Equals("38")))
                                         {
                                             dr["Pre_Receive_Quantity"] = Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text);
                                             dr["ReceivedQuantity"] = Convert.ToInt32(lblReceivedQuantity.Text) + Convert.ToInt32(txtReceivedItemQuantityEdit.Text);
@@ -2086,7 +2082,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                 //{
                                 //if (!chkIsClosed.Checked && chkIsClosed.Visible == false && IsItemCheckedOut && hdnReadyForCheckOut.Value.Equals("39"))
                                 //{
-                                if (!chkIsClosed.Checked && chkIsClosed.Visible == false && IsItemCheckedOut && hdnLoggedInUserReasonId.Value.Equals("39"))
+                                if (!chkIsClosed.Checked && chkIsClosed.Visible == false && IsItemCheckedOut && Convert.ToInt32(hdnLoggedInUserReasonId.Value).Equals(Convert.ToInt32(AMR_ROUTING_REASONS.ReadyforCheckout)))
                                 {
                                     RoutingReason = (int)AMR_ROUTING_REASONS.CheckIn;
                                     RoutingText = "Check-In";
