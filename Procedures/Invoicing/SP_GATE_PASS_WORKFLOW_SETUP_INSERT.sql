@@ -35,7 +35,6 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT]
 		@Created_By						NVARCHAR(60),		
 		@Is_Returnable					BIT,
 		@Issue_Type						CHAR(2),
-		@IsCheckOutUser					BIT,
 		@IsFirstApproveUser				BIT
 )
 
@@ -63,7 +62,6 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT]
 			,		Created_Date
 			,		Is_Returnable
 			,		Issue_Type
-			,		IsCheckOutUser
 			,		IsFirstApproved
 				)
 
@@ -80,7 +78,6 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_INSERT]
 			,		GETDATE()
 			,		@Is_Returnable
 			,		@Issue_Type
-			,		@IsCheckOutUser
 			,		@IsFirstApproveUser
 				)
 

@@ -34,9 +34,10 @@ AS
 
 BEGIN
 	
-	DECLARE @IsCurrentUserReadyForCheckOut INT = 0
-	,		@CurrentUserLoggedInReasonId INT = 0
+	DECLARE 
+			@CurrentUserLoggedInReasonId INT = 0
 	,		@CurrentEmployeeManualRights INT = (SELECT COUNT(F_Code) FROM GatePassClosingRights WHERE PropertyId = (SELECT Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = @Employee_ID) AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE Employee_ID = @Employee_ID) AND IsActive = 1)
+
 	SELECT 
 		  Gatepass_ID,
 		  Transaction_ID,
@@ -258,23 +259,6 @@ BEGIN
 		 And ActivityType_ID <> 18
 	ORDER By Send_Date
 
-	IF EXISTS (
-				SELECT System_Activity_ID
-				FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psm 
-				INNER JOIN Gatepass_Master d on psm.Transaction_ID = d.Gatepass_ID 
-				AND d.Gatepass_ID			=	@Gatepass_ID 
-				AND ISNULL(d.Is_Closed,0)	<>	1 									
-				WHERE psm.Form_ID			=	322	
-				AND PSM.Reason_ID			=	41
-				AND psm.ActivityType_ID		=	30
-				AND psm.Sent_To				=	@Employee_ID
-			  )
-
-	BEGIN
-		SET @IsCurrentUserReadyForCheckOut = 1
-	END
-
-
 	SELECT	TOP 1 	@CurrentUserLoggedInReasonId = (Reason_ID)
 				FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psm 
 				INNER JOIN Gatepass_Master d on psm.Transaction_ID = d.Gatepass_ID 
@@ -284,7 +268,7 @@ BEGIN
 				AND psm.Sent_To				=	@Employee_ID
 				ORDER BY System_Activity_ID DESC
 			
-	select top 1 Approval_Sequence AS lastApproval, (Approval_Sequence-1) AS secondLastApproval, @IsCurrentUserReadyForCheckOut AS IsCurrentUserReadyForCheckOut, @CurrentUserLoggedInReasonId AS CurrentUserReasonId
+	select top 1 Approval_Sequence AS lastApproval, (Approval_Sequence-1) AS secondLastApproval, @CurrentUserLoggedInReasonId AS CurrentUserReasonId
 	from Gatepass_Workflow_Setup gws inner join Gatepass_Master gm on 
 	gm.Property_ID=gws.Property_ID and gws.Is_Active=1 and gws.Is_Returnable=gm.Is_Returnable and gws.Issue_Type=gm.Issue_Type
 	And gws.Form_ID = 322 AND gws.Is_Last_Approval=1 And gm.Gatepass_ID = @Gatepass_ID

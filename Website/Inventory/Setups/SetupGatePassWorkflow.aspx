@@ -134,14 +134,6 @@
                         </td>
 
                     </tr>
-                    <tr>
-                        <td></td>
-                        <td></td>
-                        <td class="tdRight">Check-Out User </td>
-                        <td>
-                            <asp:CheckBox ID="chkbx_chkoutuser" Checked="false" runat="server" />
-                        </td>
-                    </tr>
 
                     <tr>
                         <td></td>
@@ -225,8 +217,7 @@
                             <asp:BoundField DataField="Modified_Date" HeaderText="Modified Date" DataFormatString="{0:dd/MM/yyyy}" />
                             <asp:BoundField DataField="Active" HeaderText="Active" />
                             <asp:BoundField DataField="Is_Returnable" HeaderText="Is Returnable" />
-                            <asp:BoundField DataField="Issue_Type" HeaderText="Issue Type" />
-                            <asp:BoundField DataField="IsCheckOutUser" HeaderText="Is Check-out User" />
+                            <asp:BoundField DataField="Issue_Type" HeaderText="Issue Type" />                            
                             <asp:BoundField DataField="IsFirstApproved" HeaderText="Is First Approved" />
 
                         </Columns>

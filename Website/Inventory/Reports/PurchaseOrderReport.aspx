@@ -481,6 +481,7 @@
                                     target="_parent"><%# DataBinder.Eval(Container.DataItem, "Transaction_ID")%></a>
                             </ItemTemplate>
                         </asp:TemplateField>
+                        <asp:BoundField DataField="Subject" HeaderText="Subject" ></asp:BoundField>
                         <asp:BoundField DataField="PR_Transaction_ID" HeaderText="PR ID" ItemStyle-Wrap="true"></asp:BoundField>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="POPreparedFor" HeaderText="PO Prepared For"></asp:BoundField>

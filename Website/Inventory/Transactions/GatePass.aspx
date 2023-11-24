@@ -43,7 +43,7 @@
                                         <asp:HiddenField ID="hdnIsHOD" runat="server" Value="0" />
                                         <asp:HiddenField ID="hdnRequestForDepartment" runat="server" />
                                         <%--<asp:HiddenField ID="hdnReadyForCheckOut" runat="server" />--%>
-                                        <asp:HiddenField ID="hdnIsUserReadyForCheckOut" runat="server" />
+                                        <%--<asp:HiddenField ID="hdnIsUserReadyForCheckOut" runat="server" />--%>
      <%--                                   <asp:HiddenField ID="hdnForCheckIn" runat="server" />
                                         <asp:HiddenField ID="hdnPartialCheckIn" runat="server" />--%>
                                         <asp:HiddenField ID="hdnLoggedInUserReasonId" runat="server" />
@@ -99,7 +99,7 @@
                         </tr>
                         <tr>
 
-                            <td class="tdRight">Department </span>
+                            <td class="tdRight">Request by Department </span>
                             </td>
                             <td class="tdLeft">
                                 <asp:Label ID="lblDepartment" runat="server"> </asp:Label>
@@ -382,7 +382,7 @@
                                     <asp:GridView ID="gvHistory" runat="server" Width="100%" ShowFooter="False" SkinID="WithOutPaging" AllowPaging="false" AutoGenerateColumns="False">
                                         <Columns>
 
-                                            <asp:TemplateField HeaderText="Item ID">
+                                            <asp:TemplateField HeaderText="Item/Article ID">
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblItemID" runat="server" Text='<%#Eval("Item_ID")%>'></asp:Label>
                                                 </ItemTemplate>
@@ -485,7 +485,7 @@
                                                 <asp:Label ID="lblSNo" runat="server"></asp:Label>
                                             </FooterTemplate>
                                         </asp:TemplateField>
-                                        <asp:TemplateField HeaderText="Item ID">
+                                        <asp:TemplateField HeaderText="Item/Article ID">
                                             <FooterTemplate>
                                                 <asp:Label ID="lblItemID" runat="server"></asp:Label>
                                             </FooterTemplate>
@@ -649,7 +649,7 @@
                                         </td>
 
 
-                                        <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp</td>
+                                        <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp</td>
 
 
                                         <td>

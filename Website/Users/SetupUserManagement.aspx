@@ -70,7 +70,7 @@
                     <td class="tdRight">User ID
                     </td>
                     <td>
-                        <asp:TextBox ID="txtUserID" runat="server" Text=""></asp:TextBox>
+                        <asp:TextBox ID="txtUserID" runat="server" MaxLength="50" Text=""></asp:TextBox>
                     </td>
 
                 </tr>
@@ -226,7 +226,7 @@
                                         <td width="200px" class="tdRight">User ID:
                                         </td>
                                         <td>
-                                            <asp:TextBox ID="User_IDTextBox" runat="server" Text='<%# Eval("User_ID") %>' ValidationGroup="editmember" />
+                                            <asp:TextBox ID="User_IDTextBox" runat="server" MaxLength="50" Text='<%# Eval("User_ID") %>' ValidationGroup="editmember" />
                                             <asp:Label ID="lblstatus" runat="server" Text=""></asp:Label>
                                             <asp:RequiredFieldValidator ID="RFUID" runat="server" ControlToValidate="User_IDTextBox"
                                                 Display="Dynamic" Text="*" ErrorMessage="Please enter User ID!" ValidationGroup="editmember" />

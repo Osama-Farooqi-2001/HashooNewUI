@@ -93,12 +93,17 @@ BEGIN
 		WHERE 1 = 1
 		ORDER BY Expenditure_Type_Name
 
-		SELECT DISTINCT
-		SCM.Category_ID
-	,	SCM.Category_Name
-		FROM SETUP_CATEGORY_MASTER CM
-		INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID
-		ORDER BY SCM.Category_Name
+	--	SELECT DISTINCT
+	--	SCM.Category_ID
+	--,	SCM.Category_Name
+	--	FROM SETUP_CATEGORY_MASTER CM
+	--	INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID
+	--	ORDER BY SCM.Category_Name
+		SELECT
+		Category_ID
+	,	Category_Name
+		FROM View_MajorGroupCategory
+		ORDER BY Category_Name
 
 		SELECT DISTINCT SEPM.Employee_ID, SEPM.First_Name + '' + CASE WHEN SEPM.Middle_Name IS NULL OR SEPM.Middle_Name = '' THEN ' ' ELSE SEPM.Middle_Name END + '' + SEPM.Last_Name AS Employee_Name, SEPM.User_ID
 		FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM
