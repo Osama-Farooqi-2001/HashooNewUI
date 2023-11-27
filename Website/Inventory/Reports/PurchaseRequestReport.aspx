@@ -458,6 +458,7 @@
                                 </a>
                             </ItemTemplate>
                         </asp:TemplateField>
+                        <asp:BoundField DataField="Subject" HeaderText="Subject"></asp:BoundField>
                         <asp:BoundField DataField="AMR_Type_Name" HeaderText="PR Type"></asp:BoundField>
                         <asp:BoundField DataField="CER_Type_Name" HeaderText="CER Type"></asp:BoundField>
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>

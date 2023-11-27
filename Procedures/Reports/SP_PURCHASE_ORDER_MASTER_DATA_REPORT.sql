@@ -216,7 +216,7 @@ DECLARE @PageSize   int
 	,	PSAM.System_Activity_ID
 	,   ISNULL(POM.CER_Type_Id,0) AS CER_Type_Id
 	,   ISNULL(SASTM.AMR_SUB_Type_Name,'') AS CER_Type_Name --CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0))
-	,	CONVERT(NVARCHAR,ISNULL(POM.Comment,'')) AS [Subject]
+	,	CONVERT(NVARCHAR(MAX),ISNULL(POM.Comment,'')) AS [Subject]
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM (NOLOCK)
@@ -609,7 +609,7 @@ DECLARE @PageSize   int
 	,	PSAM.System_Activity_ID
 	,   ISNULL(POM.CER_Type_Id,0) AS CER_Type_Id
 	,   ISNULL(SASTM.AMR_SUB_Type_Name,'') AS CER_Type_Name --CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0))
-	,	CONVERT(NVARCHAR,ISNULL(POM.Comment,'')) AS [Subject]
+	,	CONVERT(NVARCHAR(MAX),ISNULL(POM.Comment,'')) AS [Subject]
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM (NOLOCK)
@@ -783,7 +783,7 @@ DECLARE @PageSize   int
 	,	PSAM.System_Activity_ID
 	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
 	,   isNull(SASTM.AMR_SUB_Type_Name,'') as CER_Type_Name -- CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0)) 
-	,	CONVERT(NVARCHAR,POM.Comment) AS [Subject]	
+	,	CONVERT(NVARCHAR(MAX),POM.Comment) AS [Subject]	
 
 		FROM PURCHASE_ORDER_MASTER POM (NOLOCK)
 	
@@ -839,7 +839,7 @@ DECLARE @PageSize   int
 	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No,POM.CER_Type_Id
 	,   POM.RFQ_Date,POM.Delivery_Date,POM.RFQType_ID,POM.Delivery_Terms_ID,POM.Competitive_Bidding_ID,POM.Payment_Terms_ID
 	,   BPORT.RFQType_Name,BPODT.Delivery_Code,BPODT.Delivery_Terms,BPOCB.Bidding_Code,BPOCB.Bidding_Process,BPOPT.Payment_Code
-	,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name, CONVERT(NVARCHAR,POM.Comment)
+	,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name, CONVERT(NVARCHAR(MAX),POM.Comment)
 		)
 		,	PRANDPO AS (
 						SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
