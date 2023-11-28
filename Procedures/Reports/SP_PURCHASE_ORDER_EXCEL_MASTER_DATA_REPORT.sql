@@ -121,6 +121,7 @@ BEGIN
 		(
 		SELECT DISTINCT
 		POM.Transaction_ID AS [PO ID]
+	,	CONVERT(NVARCHAR(MAX),POM.Comment) AS [Subject]
 	,   stuff((
 				SELECT  ' | ' + dd.Source_Transaction_ID
 				FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
@@ -285,6 +286,7 @@ BEGIN
 		
 			SELECT 
 			[PO ID] 
+		,	[Subject]
 		,	[PR ID]
 		,	[Property]
 		,	[PO Prepared For]
@@ -332,6 +334,7 @@ BEGIN
 	;with DATA AS
 	(SELECT DISTINCT 
 	POM.Transaction_ID AS [PO ID]
+	,	CONVERT(NVARCHAR(MAX),POM.Comment) AS [Subject]
 	,             stuff((
 														SELECT  ' | ' + dd.Source_Transaction_ID
 														FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
@@ -455,6 +458,7 @@ BEGIN
 		AND (POM.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
 
 	GROUP BY		POM.Transaction_ID
+	,				CONVERT(NVARCHAR(MAX),POM.Comment)
 	,				POM.Purchase_Order_ID
 	,				SEPM.First_Name
 	,				SEPM.Middle_Name
@@ -523,6 +527,7 @@ BEGIN
 
 		SELECT 
 		[PO ID] 
+	,	[Subject]
 	,	[PR ID]
 	,	[Property]
 	,	[PO Prepared For]
@@ -563,6 +568,7 @@ BEGIN
 		(
 		SELECT DISTINCT
 		POM.Transaction_ID AS [PO ID]
+	,	CONVERT(NVARCHAR(MAX),POM.Comment) AS [Subject]
 	,             stuff((
 															SELECT  ' | ' + dd.Source_Transaction_ID
 															FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
@@ -720,7 +726,8 @@ BEGIN
 						GROUP BY Purchase_Order_ID )
 		
 			SELECT 
-			[PO ID] 
+			[PO ID]
+		,	[Subject]
 		,	[PR ID]
 		,	[Property]
 		,	[PO Prepared For]
@@ -769,6 +776,7 @@ BEGIN
 	(
 		SELECT DISTINCT 
 		POM.Transaction_ID AS [PO ID]
+	,	CONVERT(NVARCHAR(MAX),POM.Comment) AS [Subject]
 	,	Stuff((
 		SELECT  ' | ' + dd.Source_Transaction_ID
 		FROM  PURCHASE_ORDER_SOURCE_DETAIL dd
@@ -889,6 +897,7 @@ BEGIN
 		AND (POM.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
 
 		GROUP BY		POM.Transaction_ID
+		,				CONVERT(NVARCHAR(MAX),POM.Comment)
 		,				POM.Purchase_Order_ID
 		,				SEPM.First_Name
 		,				SEPM.Middle_Name
@@ -947,6 +956,7 @@ BEGIN
 
 			SELECT 
 			[PO ID] 
+		,	[Subject]
 		,	[PR ID]
 		,	[Property]
 		,	[PO Prepared For]

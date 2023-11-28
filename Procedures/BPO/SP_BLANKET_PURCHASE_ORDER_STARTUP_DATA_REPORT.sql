@@ -62,10 +62,15 @@ DECLARE @branchID INT
 		AND BPOM.Branch_ID = @branchID
 		ORDER BY Name
 
-		SELECT DISTINCT CM.Category_ID,CM.Category_Name 
-		FROM SETUP_CATEGORY_MASTER CM		
-		WHERE CM.Root_Category_ID = 0 
-		ORDER BY CM.Category_Name
+		--SELECT DISTINCT CM.Category_ID,CM.Category_Name 
+		--FROM SETUP_CATEGORY_MASTER CM		
+		--WHERE CM.Root_Category_ID = 0 
+		--ORDER BY CM.Category_Name
+		SELECT
+		Category_ID
+	,	Category_Name
+		FROM View_OverGroupCategory
+		ORDER BY Category_Name
 
 		SELECT DISTINCT SEPM.Employee_ID, SEPM.First_Name + '' + CASE WHEN SEPM.Middle_Name IS NULL OR SEPM.Middle_Name = '' THEN ' ' ELSE SEPM.Middle_Name END + '' + SEPM.Last_Name AS Employee_Name, SEPM.User_ID
 		FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM

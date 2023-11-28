@@ -101,6 +101,7 @@ AND Form_Id = 330
 	(
 		SELECT DISTINCT
 		AMR.Transaction_ID
+	,	CONVERT(VARCHAR(MAX),AMR.Comment) AS [Subject]
 	,	AMR.Administrative_Material_Requisition_ID
 	,	SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name AS Prepared_By
 	,	AMR.Prepared_Date
@@ -224,6 +225,7 @@ AND Form_Id = 330
 	(
 		SELECT DISTINCT
 		AMR.Transaction_ID
+	,	CONVERT(VARCHAR(MAX),AMR.Comment) AS [Subject]
 	,	AMR.Administrative_Material_Requisition_ID
 	,	SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name AS Prepared_By
 	,	AMR.Prepared_Date

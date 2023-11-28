@@ -198,22 +198,22 @@
                         <asp:BoundField DataField="PropertyId" HeaderText="PropertyId" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
                         <%--3--%>
 
-                        <asp:BoundField DataField="Major Group Category" HeaderText="Major Group Category" HtmlEncode="false" />
+                        <asp:BoundField DataField="Major Group Category" HeaderText="Major Group" HtmlEncode="false" />
                         <%--4--%>
                         <asp:BoundField DataField="MajorGroupCategoryId" HeaderText="MajorGroupCategoryId" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
                         <%--5--%>
 
-                        <asp:BoundField DataField="Item Group Category" HeaderText="Item Group Category" HtmlEncode="false" />
+                        <asp:BoundField DataField="Item Group Category" HeaderText="Item Group" HtmlEncode="false" />
                         <%--6--%>
                         <asp:BoundField DataField="ItemGroupCategoryId" HeaderText="ItemGroupCategoryId" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
                         <%--7--%>
 
-                        <asp:BoundField DataField="Root Article Id" HeaderText="Root Article Id" HtmlEncode="false" />
+                        <asp:BoundField DataField="Root Article Id" HeaderText="Article ID" HtmlEncode="false" />
                         <%--8--%>
-                        <asp:BoundField DataField="Root Article Name" HeaderText="Root Article Name" HtmlEncode="false" />
+                        <asp:BoundField DataField="Root Article Name" HeaderText="Article Name" HtmlEncode="false" />
                         <%--9--%>
 
-                        <asp:BoundField DataField="Sub Article Id" HeaderText="Sub Article Id" />
+                        <asp:BoundField DataField="Sub Article Id" HeaderText="Sub Article ID" />
                         <%--10--%>
                         <asp:BoundField DataField="Sub Article Name" HeaderText="Sub Article Name" />
                         <%--11--%>

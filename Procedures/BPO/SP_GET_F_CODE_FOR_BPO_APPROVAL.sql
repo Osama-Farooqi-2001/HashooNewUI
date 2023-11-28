@@ -71,10 +71,13 @@ AS
 	,		sepm.User_ID
 			FROM BLANKET_PURCHASE_ORDER_WORKFLOW srah
 			LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = srah.F_Code
-			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID AND sepm.Branch_Id = @p_Property_ID AND sepm.IsActive = 1
+			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID AND sepm.IsActive = 1
 			LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON ftm.F_Code = smcm.F_Code AND ftm.IsActive = 1
 			LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 			WHERE 1=1		  
+			AND sepm.Branch_Id = CASE WHEN srah.Is_HO_Authority = 1  
+							         THEN 1
+									 ELSE @p_Property_ID END
 			AND srah.Branch_ID = @p_Property_ID
 			AND Approval_Sequence = @p_Approval_Sequence
 			AND Is_Active = 1
@@ -99,10 +102,13 @@ AS
 	,		sepm.User_ID
 			FROM BLANKET_PURCHASE_ORDER_WORKFLOW srah
 			LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = srah.F_Code
-			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID AND sepm.Branch_Id = @p_Property_ID AND sepm.IsActive = 1
+			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID  AND sepm.IsActive = 1
 			LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON ftm.F_Code = smcm.F_Code AND ftm.IsActive = 1
 			LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 			WHERE 1=1		  
+			AND sepm.Branch_Id = CASE WHEN srah.Is_HO_Authority = 1  
+							         THEN 1
+									 ELSE @p_Property_ID END
 			AND srah.Branch_ID = @p_Property_ID
 			AND Approval_Sequence = @p_Approval_Sequence
 			AND Is_Active = 1

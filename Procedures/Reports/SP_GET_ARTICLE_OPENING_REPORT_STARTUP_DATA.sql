@@ -43,11 +43,16 @@ BEGIN
 	WHERE 1=1
 	AND SPEC.User_ID = @UserID
 
-	SELECT DISTINCT Category_Name, Category_ID, Category_Code
-	FROM SETUP_CATEGORY_MASTER CM 
-	WHERE 1 = 1
-		  AND Root_Category_ID = 0
-		  ORDER BY 1 ASC
+	--SELECT DISTINCT Category_Name, Category_ID, Category_Code
+	--FROM SETUP_CATEGORY_MASTER CM 
+	--WHERE 1 = 1
+	--	  AND Root_Category_ID = 0
+	--	  ORDER BY 1 ASC
+	SELECT
+	Category_ID
+,	Category_Name
+	FROM View_OverGroupCategory
+	ORDER BY Category_Name
 
 	SELECT Reason_ID, Reason_Name 
 	FROM ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS

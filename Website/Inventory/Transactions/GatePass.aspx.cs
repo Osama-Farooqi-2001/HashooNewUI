@@ -338,7 +338,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 lastApprovalNumber = Convert.ToInt32(rst.ResultSet.Tables[4].Rows[0]["lastApproval"]);
                 hdnItemOut.Value = Convert.ToString(rst.ResultSet.Tables[4].Rows[0]["lastApproval"]);
                 secondLastApprovalNumber = Convert.ToInt32(rst.ResultSet.Tables[4].Rows[0]["secondLastApproval"]);
-                hdnIsUserReadyForCheckOut.Value = Convert.ToString(rst.ResultSet.Tables[4].Rows[0]["IsCurrentUserReadyForCheckOut"]);
                 hdnLoggedInUserReasonId.Value = Convert.ToString(rst.ResultSet.Tables[4].Rows[0]["CurrentUserReasonId"]);
             }
 
@@ -367,7 +366,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                 //if (hdnDepartmentId.Value.Equals("49") && lblPropertyID.Text.Equals(rst.ResultSet.Tables[0].Rows[0]["Property_ID"].ToString()))
                 //{
-
 
                 lblProperty.Text = rst.ResultSet.Tables[0].Rows[0]["Property_Name"].ToString();
                 lblPropertyID.Text = rst.ResultSet.Tables[0].Rows[0]["Property_ID"].ToString();
@@ -416,8 +414,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval1_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 1) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 1) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 1) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 1) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 1) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 1) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrEmpty((rst.ResultSet.Tables[0].Rows[0]["Approval1_By_ID"].ToString().Trim())))
                     {
@@ -439,8 +437,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval2_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 2) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 2) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 2) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 2) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 2) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 2) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrEmpty((rst.ResultSet.Tables[0].Rows[0]["Approval2_By_ID"].ToString().Trim())))
                     {
@@ -464,8 +462,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval3_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 3) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 3) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 3) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 3) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 3) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 3) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrEmpty(rst.ResultSet.Tables[0].Rows[0]["Approval3_By_ID"].ToString().Trim()))
                     {
@@ -489,8 +487,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval4_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 4) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 4) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 4) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 4) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 4) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 4) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval4_By_ID"].ToString()))
                     {
@@ -514,8 +512,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval5_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 5) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 5) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 5) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 5) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 5) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 5) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval5_By_ID"].ToString()))
                     {
@@ -538,8 +536,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval6_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 6) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 6) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 6) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 6) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 6) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 6) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval6_By_ID"].ToString()))
                     {
@@ -563,8 +561,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval7_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 7) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 7) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 7) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 7) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 7) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 7) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval7_By_ID"].ToString()))
                     {
@@ -587,8 +585,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval8_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 8) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 8) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 8) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 8) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 8) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 8) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval8_By_ID"].ToString()))
                     {
@@ -611,8 +609,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval9_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 9) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 9) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 9) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 9) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 9) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 9) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval9_By_ID"].ToString()))
                     {
@@ -635,8 +633,8 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 if ((rst.ResultSet.Tables[0].Rows[0]["Approval10_By_ID"]) != string.Empty)
                 {
                     string itemInOutTxt = "";
-                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 10) ? "(Item in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 10) ? "(Item out)" : "");
-                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 10) ? "(Item out)" : itemInOutTxt;
+                    itemInOutTxt = (rblIsReturnable.SelectedValue == "1" && lastApprovalNumber == 10) ? "(Item check-in)" : ((rblIsReturnable.SelectedValue == "1" && secondLastApprovalNumber == 10) ? "(Item check-out)" : "");
+                    itemInOutTxt = (rblIsReturnable.SelectedValue != "1" && lastApprovalNumber == 10) ? "(Item check-out)" : itemInOutTxt;
 
                     if (!string.IsNullOrWhiteSpace(rst.ResultSet.Tables[0].Rows[0]["Approval10_By_ID"].ToString()))
                     {
@@ -735,13 +733,16 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                 //hdnForCheckIn.Value = ReadyForCheckIn.FirstOrDefault();
                 //hdnPartialCheckIn.Value = ReadyForPartialCheckIn.FirstOrDefault();
 
-                if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut && chkIsClosed.Checked == false)
+                if (rblIsReturnable.SelectedValue == "1" && IsItemCheckedOut)
                 {
                     Result rstIsCheckout = objMRR.GetHistoryGatePassData(Convert.ToInt32(ViewState["QueryString"]), Convert.ToInt32(AppUtility.GetEmployeeID));
-                    gvHistory.DataSource = rstIsCheckout.ResultSet.Tables[0];
-                    gvHistory.DataBind();
-                    pnlCollapsible_HistoryItemDetails.Visible = true;
-                    pnlHistoryItemDetails.Visible = true;
+                    if (rstIsCheckout.ResultSet.Tables[0].Rows.Count > 0)
+                    {
+                        gvHistory.DataSource = rstIsCheckout.ResultSet.Tables[0];
+                        gvHistory.DataBind();
+                        pnlCollapsible_HistoryItemDetails.Visible = true;
+                        pnlHistoryItemDetails.Visible = true;
+                    }         
                 }
 
                 //To Editable Row of Item Recieved While Check-in
@@ -1825,12 +1826,6 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                                         if (rblIsReturnable.SelectedValue.Equals("0"))
                                         {
-
-                                            //if (_IsThirdLastApproval)
-                                            //{
-                                            //    RoutingReason = (int)AMR_ROUTING_REASONS.LastApproved;
-                                            //    Activity_Type_ID = (int)SETUP_ACTIVITY_TYPES.LastApproved;
-                                            //}
                                             if (_IsThirdLastApproval)
                                             {
                                                 RoutingReason = (int)AMR_ROUTING_REASONS.ReadyforCheckout;
@@ -2204,7 +2199,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
                                                 //, ((_IsLastApproval) ? Convert.ToInt32(AppUtility.GetEmployeeID) : Convert.ToInt32(rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_ID"]))
                                                 //, txtSendingReasonEdit.Text, (int)AMR_ROUTING_REASONS.CheckedIn, ddlCheckedBy.SelectedValue, ddlApprovedBy.SelectedValue, ddlApprovedBy3.SelectedValue, ddlApprovedBy4.SelectedValue, ddlApprovedBy5.SelectedValue, ddlApprovedBy6.SelectedValue, ddlApprovedBy7.SelectedValue, ddlApprovedBy8.SelectedValue, ddlApprovedBy9.SelectedValue, ddlApprovedBy10.SelectedValue, _IsLastApproval, approvars, IsItemCheckedOut, hdnItemOut.Value);
 
-                                                ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been closed successfully." + ".\'); window.location.href=\'../../default4.aspx\'")), true);
+                                                ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "click1", ("alert(\'The Gate Pass ID: " + (txtTransactionID.Text.Trim() + " has been completely checked-in and auto closed successfully" + ".\'); window.location.href=\'../../default4.aspx\'")), true);
                                             }
                                         }
 
@@ -2217,21 +2212,21 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                                     if (rblIsReturnable.SelectedValue == "1" && _IsSecondLastApproval)
                                     {
-                                        approvalText = "item check-out";
+                                        approvalText = "Item Ready for check-out";
                                     }
                                     if (rblIsReturnable.SelectedValue == "1" && _itemCheckIn)
                                     {
-                                        approvalText = "item check-in";
+                                        approvalText = "Item check-in";
                                     }
                                     if (rblIsReturnable.SelectedValue != "1" && _itemCheckIn)
                                     {
-                                        approvalText = "item check-out";
+                                        approvalText = "Item check-out";
                                     }
-                                    if (rblIsReturnable.SelectedValue == "1" && _IsThirdLastApproval)
+                                    if (rblIsReturnable.SelectedValue.Equals("1") && _IsThirdLastApproval)
                                     {
-                                        approvalText = "Ready for Check-Out Approval";
+                                        approvalText = "further approval process";
                                     }
-
+                       
                                     approvars = (string.IsNullOrEmpty(approvars)) ?
                                         rstApprovalUser.ResultSet.Tables[0].Rows[0]["Employee_Name"].ToString()
                                         : string.Join(",", rstApprovalUser.ResultSet.Tables[0].AsEnumerable().Select(r => r["Employee_Name"].ToString()));

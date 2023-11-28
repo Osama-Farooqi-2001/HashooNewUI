@@ -43,6 +43,7 @@ DECLARE @BranchType nvarchar(100)
 ,		@CompanyId	INT
 ,       @Root_Employee_ID int
 ,		@CompanyPrefix VARCHAR(3)
+,		@HoAuthorityBranchId INT = 1
 
 		SELECT @CompanyPrefix = SUBSTRING(@Transaction_ID,0,4)
 
@@ -387,7 +388,7 @@ DECLARE @BranchType nvarchar(100)
 				 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
 				 LEFT JOIN ERPMembership.dbo.MEMBERSHIP_COMPANIES_USER MCU ON MCU.UserName = SEPM.User_ID 
 				WHERE 1=1
-				AND (sph.IsHOAuthority = 1 AND  sph.Branch_ID		=		@p_Branch_ID OR sepm.Branch_ID = @p_Branch_ID)
+				AND (sph.IsHOAuthority = 1 AND  sepm.Branch_ID		=		@HoAuthorityBranchId OR sepm.Branch_ID = @p_Branch_ID)
 				AND iscatalogue			=		@p_Iscatalogue
 				AND isbudgeted			=		@p_Isbudgeted
 				AND expenditure_type_id =		@p_Expenditure_type_id
