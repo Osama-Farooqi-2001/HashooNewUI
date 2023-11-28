@@ -30,7 +30,6 @@ namespace InventoryData.BLL
         private bool _Is_LastApproved;
         private bool _Is_Returnable;
         private string _Issue_Type;
-        private bool _CheckOut_User;
         private bool _FirstApprove_User;
 
         public int GatePassWorkflow_Id
@@ -105,12 +104,6 @@ namespace InventoryData.BLL
             set { _Issue_Type = value; }
         }
 
-        public bool IsCheckOutUser
-        {
-            get { return _CheckOut_User; }
-            set { _CheckOut_User = value; }
-        }
-
         public bool IsFirstApproveUser
         {
             get { return _FirstApprove_User; }
@@ -134,12 +127,12 @@ namespace InventoryData.BLL
 
         public Result UpdateGatePassWorkflowMasterRecord()
         {
-            return GPDO.UpdateGatePassWorkflowMasterRecord(GatePassWorkflow_Id, Modified_By, Form_ID, Property_Id, Functional_Code, Approval_Sequence, Is_HOD, Is_LastApproved, Is_Active, Is_Returnable, Issue_Type, IsCheckOutUser, IsFirstApproveUser);
+            return GPDO.UpdateGatePassWorkflowMasterRecord(GatePassWorkflow_Id, Modified_By, Form_ID, Property_Id, Functional_Code, Approval_Sequence, Is_HOD, Is_LastApproved, Is_Active, Is_Returnable, Issue_Type, IsFirstApproveUser);
         }
 
         public Result InsertGatePassWorkflowRecord()
         {
-            return GPDO.InsertGatePassWorkflowRecord(Created_By, Form_ID, Property_Id, Functional_Code, Approval_Sequence, Is_HOD, Is_LastApproved, Is_Active, Is_Returnable, Issue_Type, IsCheckOutUser, IsFirstApproveUser);
+            return GPDO.InsertGatePassWorkflowRecord(Created_By, Form_ID, Property_Id, Functional_Code, Approval_Sequence, Is_HOD, Is_LastApproved, Is_Active, Is_Returnable, Issue_Type, IsFirstApproveUser);
         }
 
         #endregion

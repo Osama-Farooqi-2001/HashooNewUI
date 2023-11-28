@@ -92,6 +92,7 @@ BEGIN
 
 		SELECT DISTINCT
 		AMR.Transaction_ID AS [PR ID]
+	,	CONVERT(VARCHAR(MAX),AMR.Comment) AS [Subject]
 	,	AMTM.AMR_Type_Name AS [PR Type]
 	,	PSAM.System_Activity_ID
 	,	SBM.Branch_Name AS [Property]
@@ -194,6 +195,7 @@ BEGIN
 
 			SELECT 
 			[PR ID] 
+		,	[Subject]
 		,	[PR Type]
 		,   [CER_Type_Name] as [CER Type]
 		,	Property
@@ -233,6 +235,7 @@ BEGIN
 	WITH DATA AS
 			(SELECT DISTINCT
 		AMR.Transaction_ID AS [PR ID]
+	,	CONVERT(VARCHAR(MAX),AMR.Comment) AS [Subject]
 	,	AMTM.AMR_Type_Name AS [PR Type]
 	,	SBM.Branch_Name AS [Property]
 	,	SDM.Name AS Department
@@ -327,6 +330,7 @@ BEGIN
 
 			SELECT 
 			[PR ID] 
+		,	[Subject]
 		,	[PR Type]
 		,   [CER_Type_Name] as [CER Type]
 		,	Property

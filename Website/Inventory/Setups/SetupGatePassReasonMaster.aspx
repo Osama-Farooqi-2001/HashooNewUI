@@ -118,7 +118,7 @@
                             <asp:BoundField DataField="Property_ID" HeaderText="Branch Id" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
                             <asp:BoundField DataField="Issue_Type" HeaderText="Issue Type" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
 
-                            <asp:BoundField DataField="Gatepass_Reason" HeaderText="Gate Pass Reason" />
+                            <asp:BoundField DataField="Gatepass_Reason" HeaderText="Reasons" />
 
                             <asp:BoundField DataField="Created_By_ID" HeaderText="Created By" />
                             <asp:BoundField DataField="Created_Date" HeaderText="Created Date" DataFormatString="{0:dd/MM/yyyy}" />

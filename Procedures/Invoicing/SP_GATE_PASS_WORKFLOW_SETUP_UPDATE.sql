@@ -36,7 +36,6 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_UPDATE]
 		@Modified_By					NVARCHAR(60),
 		@Is_Returnable					BIT,
 		@Issue_Type						CHAR(2),
-		@IsCheckOutUser					BIT,
 		@IsFinalApproveUser				BIT
 	)
 
@@ -64,7 +63,6 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_WORKFLOW_SETUP_UPDATE]
 			,		Modified_Date					=			GETDATE()
 			,		Is_Returnable					=			@Is_Returnable
 			,		Issue_Type						=			@Issue_Type
-			,		IsCheckOutUser					=			@IsCheckOutUser
 			,		IsFirstApproved					=			@IsFinalApproveUser
 
 					WHERE 1=1

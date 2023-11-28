@@ -27,9 +27,9 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_GET_GV_GATE_PASS_WORKFLOW_SETUP]
 
-	@Property_ID		BIGINT
-	,@Is_Returnable		bit=null
-	,@Issue_Type		char(2)='-1'
+		@Property_ID		BIGINT
+	,	@Is_Returnable		BIT			=	NULL
+	,	@Issue_Type			CHAR(2)		=	'-1'
 AS
 BEGIN
 DECLARE @tState nvarchar(Max)
@@ -50,7 +50,6 @@ BEGIN TRY
 		,	GPWS.Created_Date
 		,	GPWS.Modified_By
 		,	GPWS.Modified_Date
-		,	CASE WHEN GPWS.IsCheckOutUser = 1 THEN 'Yes' ELSE 'No' END AS IsCheckOutUser
 		,	CASE WHEN GPWS.IsFirstApproved = 1 THEN 'Yes' ELSE 'No' END AS IsFirstApproved
 		,	CASE WHEN GPWS.Is_Returnable = 1 THEN 'Yes' ELSE 'No' END AS Is_Returnable
 		,	CASE WHEN GPWS.Issue_Type='O' Then 'Other' when GPWS.Issue_Type='B' then 'Property' else 'Supplier' end as Issue_Type

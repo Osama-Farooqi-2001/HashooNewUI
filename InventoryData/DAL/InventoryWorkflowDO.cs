@@ -86,7 +86,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result UpdateGatePassWorkflowMasterRecord(int GatePassWorkflow_ID, string userID, int formID, int Property_ID, int F_Code, int Approval_Sequence, bool IsHOD, bool IsLastApproval, bool IsActive, bool Is_Returnable, string Issue_Type, bool IsCheckOutUser, bool IsFinalApproveUser)
+        public Result UpdateGatePassWorkflowMasterRecord(int GatePassWorkflow_ID, string userID, int formID, int Property_ID, int F_Code, int Approval_Sequence, bool IsHOD, bool IsLastApproval, bool IsActive, bool Is_Returnable, string Issue_Type, bool IsFinalApproveUser)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -103,7 +103,6 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Modified_By", SqlDbType.VarChar).Value = userID;
                 objCommand.Parameters.Add("@Is_Returnable", SqlDbType.Bit).Value = Is_Returnable;
                 objCommand.Parameters.Add("@Issue_Type", SqlDbType.VarChar).Value = Issue_Type;
-                objCommand.Parameters.Add("@IsCheckOutUser", SqlDbType.Bit).Value = IsCheckOutUser;
                 objCommand.Parameters.Add("@IsFinalApproveUser", SqlDbType.Bit).Value = IsFinalApproveUser;
 
                 rst = objDataBase.ExecuteScalar("SP_GATE_PASS_WORKFLOW_SETUP_UPDATE", objCommand, true);
@@ -121,7 +120,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result InsertGatePassWorkflowRecord(string userID, int formID, int Property_ID, int F_Code, int Approval_Sequence, bool IsHOD, bool IsLastApproval, bool IsActive, bool Is_Returnable, string Issue_Type, bool IsCheckOutUser, bool IsFirstApproveUser)
+        public Result InsertGatePassWorkflowRecord(string userID, int formID, int Property_ID, int F_Code, int Approval_Sequence, bool IsHOD, bool IsLastApproval, bool IsActive, bool Is_Returnable, string Issue_Type, bool IsFirstApproveUser)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -137,7 +136,6 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Created_By", SqlDbType.VarChar).Value = userID;
                 objCommand.Parameters.Add("@Is_Returnable", SqlDbType.Bit).Value = Is_Returnable;
                 objCommand.Parameters.Add("@Issue_Type", SqlDbType.VarChar).Value = Issue_Type;
-                objCommand.Parameters.Add("@IsCheckOutUser", SqlDbType.Bit).Value = IsCheckOutUser;
                 objCommand.Parameters.Add("@IsFirstApproveUser", SqlDbType.Bit).Value = IsFirstApproveUser;
                 rst = objDataBase.ExecuteScalar("SP_GATE_PASS_WORKFLOW_SETUP_INSERT", objCommand, true);
                 return rst;

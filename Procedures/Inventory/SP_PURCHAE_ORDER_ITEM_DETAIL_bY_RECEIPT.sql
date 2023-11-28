@@ -18,6 +18,7 @@ Change No:   Date:          Author:			Description:
 _________    ___________    _______		_____________________________________
    001       20-10-2017       AA			  Created.     
    002		 30-10-2023		  ZA			  Optimizations.
+   003		 21-11-2023		  ZA			  Applied Substring on Import Ref No Because of Limit Characters Limitation.
 
 </ChangeLog>
 *******************************************************************************
@@ -260,7 +261,7 @@ DECLARE @BranchType nvarchar(100)
 						SELECT * FROM GetAllData
 
 						SELECT
-						ISNULL(Import_Ref_No,'') AS RFQNo
+						SUBSTRING(ISNULL(Import_Ref_No,''),1,20) AS RFQNo
 						FROM PURCHASE_ORDER_MASTER
 						WHERE 1=1
 						AND Purchase_Order_ID IN (SELECT iPoID FROM @Purchase_Order_Master)

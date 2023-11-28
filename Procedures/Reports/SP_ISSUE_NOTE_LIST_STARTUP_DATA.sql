@@ -132,12 +132,17 @@ BEGIN
 
 		ORDER BY Branch_Name ASC
 
-		
-		SELECT DISTINCT
-		SCM.Category_ID
-	,	SCM.Category_Name
-		FROM SETUP_CATEGORY_MASTER CM
-		INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID
-		ORDER BY SCM.Category_Name
+		SELECT
+		Category_ID
+	,	Category_Name
+		FROM View_MajorGroupCategory
+		ORDER BY Category_Name
+	--	SELECT DISTINCT
+	--	SCM.Category_ID
+	--,	SCM.Category_Name
+	--,	SCM.Category_Code
+	--	FROM SETUP_CATEGORY_MASTER CM
+	--	INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID
+	--	ORDER BY SCM.Category_Name
 END
 

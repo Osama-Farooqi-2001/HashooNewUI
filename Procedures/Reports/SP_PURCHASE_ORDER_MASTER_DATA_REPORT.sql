@@ -23,6 +23,7 @@ _________    ___________    _______		_____________________________________
    003		 22-08-2022       HA              Updated  (task 476)
    004		 31-08-2022       HA              Updated  filter values for terms
    005		 23-02-2023		  ZA			  Added Prepared By Filters and Joins
+   006		 23-11-2023		  ZA			  Added Subjet Column.
 </ChangeLog>
 
 *******************************************************************************
@@ -215,7 +216,7 @@ DECLARE @PageSize   int
 	,	PSAM.System_Activity_ID
 	,   ISNULL(POM.CER_Type_Id,0) AS CER_Type_Id
 	,   ISNULL(SASTM.AMR_SUB_Type_Name,'') AS CER_Type_Name --CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0))
-
+	,	CONVERT(NVARCHAR(MAX),POM.Comment) AS [Subject]
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM (NOLOCK)
@@ -424,6 +425,7 @@ DECLARE @PageSize   int
 	,	PSAM.System_Activity_ID
 	,   ISNULL(POM.CER_Type_Id,0) AS CER_Type_Id
 	,   ISNULL(SASTM.AMR_SUB_Type_Name,'') AS CER_Type_Name -- CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0)) 
+	,	CONVERT(NVARCHAR(MAX),POM.Comment) AS [Subject]
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM (NOLOCK)
@@ -488,7 +490,7 @@ DECLARE @PageSize   int
 	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No,POM.CER_Type_Id
 	,   POM.RFQ_Date,POM.Delivery_Date,POM.RFQType_ID,POM.Delivery_Terms_ID,POM.Competitive_Bidding_ID,POM.Payment_Terms_ID
 	,   BPORT.RFQType_Name,BPODT.Delivery_Code,BPODT.Delivery_Terms,BPOCB.Bidding_Code,BPOCB.Bidding_Process,BPOPT.Payment_Code
-	,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name, BMS.Branch_Name
+	,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name, BMS.Branch_Name, CONVERT(NVARCHAR(MAX),POM.Comment)
 		)
 		,	PRANDPO AS (
 							SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
@@ -607,7 +609,7 @@ DECLARE @PageSize   int
 	,	PSAM.System_Activity_ID
 	,   ISNULL(POM.CER_Type_Id,0) AS CER_Type_Id
 	,   ISNULL(SASTM.AMR_SUB_Type_Name,'') AS CER_Type_Name --CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0))
-
+	,	CONVERT(NVARCHAR(MAX),POM.Comment) AS [Subject]
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM (NOLOCK)
@@ -781,7 +783,8 @@ DECLARE @PageSize   int
 	,	PSAM.System_Activity_ID
 	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
 	,   isNull(SASTM.AMR_SUB_Type_Name,'') as CER_Type_Name -- CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0)) 
-		
+	,	CONVERT(NVARCHAR(MAX),POM.Comment) AS [Subject]	
+
 		FROM PURCHASE_ORDER_MASTER POM (NOLOCK)
 	
 		INNER JOIN	PURCHASE_ORDER_ITEM_DETAIL POID	(NOLOCK)							ON POM.Purchase_Order_ID		=		POID.Purchase_Order_ID
@@ -836,7 +839,7 @@ DECLARE @PageSize   int
 	,   POM.Is_Closed,POM.Status_ID,PSAM.Send_Date,PSAM.System_Activity_ID, POM.Import_Ref_No,POM.CER_Type_Id
 	,   POM.RFQ_Date,POM.Delivery_Date,POM.RFQType_ID,POM.Delivery_Terms_ID,POM.Competitive_Bidding_ID,POM.Payment_Terms_ID
 	,   BPORT.RFQType_Name,BPODT.Delivery_Code,BPODT.Delivery_Terms,BPOCB.Bidding_Code,BPOCB.Bidding_Process,BPOPT.Payment_Code
-	,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name
+	,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name, CONVERT(NVARCHAR(MAX),POM.Comment)
 		)
 		,	PRANDPO AS (
 						SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
