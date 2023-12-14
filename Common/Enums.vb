@@ -115,3 +115,24 @@ Public Enum AMR_ROUTING_REASONS As Integer
     GatePassApproved = 43
 End Enum
 
+Public Enum Roles As Integer
+    Administrator = 5
+    Procurement = 18
+    Supplier = 20
+    PRInitiator = 21
+    PR_POApproval = 22
+    POInitiator = 23
+    CustomerSupport = 24
+    CostController = 25
+    StoreUser = 26
+    PaymentAdviceApproval = 27
+    POInitiator_Approval = 28
+    ReceiptInitiator = 29
+    Reports = 30
+    PA_COST_PRPOAPPROVAL = 31
+    HO_PRInitiator = 32
+    HO_PR_POApproval = 33
+    HO_POInitiator = 34
+    HO_Finance = 35
+    ReceiptInitiator_StoreUser = 36
+End Enum
