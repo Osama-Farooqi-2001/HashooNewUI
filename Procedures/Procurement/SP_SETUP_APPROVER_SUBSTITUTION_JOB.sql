@@ -35,38 +35,65 @@ AS
 		SET NOCOUNT ON
 			DECLARE @tState NVARCHAR(MAX)
 					,@isJObRun bit, @isResigned bit
-			
+					,@PRIds varchar(max)
+					,@POIds varchar(max)
+					,@PAIds varchar(max)
 		BEGIN TRY
 		 BEGIN
 
 		    BEGIN TRANSACTION
+				select @isJObRun=Is_Job_Run,@isResigned=Is_Resigned,@PRIds=PR_Ids,@POIds=PO_Ids,@PAIds=PA_Ids from SETUP_APPROVER_SUBSTITUTION where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
+				
+				if(@isJObRun=0) --
+				begin
+					--PR IDs
+						set @PRIds=null
+						select @PRIds=coalesce(@PRIds+',','')+convert(varchar(10),PRApproval_Id) from  SETUP_PRAPPROVAL_HIERARCHY
+						WHERE 1=1
+						AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
+						Employee_ID = @User_Id_From) AND Branch_Id = @Branch_ID
+					--PO IDs
+						set @POIds=null
+						select @POIds=coalesce(@POIds+',','')+convert(varchar(10),POApproval_Id) from  SETUP_POAPPROVAL_HIERARCHY
+						WHERE 1=1
+						AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
+						Employee_ID = @User_Id_From) AND Branch_Id = @Branch_ID
+					--PA IDs
+						set @PAIds=null
+						select @PAIds=coalesce(@PAIds+',','')+convert(varchar(10),PAApproval_ID) from  PAYMENT_ADVICE_WORKFLOW_SETUP
+						WHERE 1=1
+						AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
+						Employee_ID = @User_Id_From) AND Property_ID = @Branch_ID
+				end
 
 				UPDATE SETUP_PRAPPROVAL_HIERARCHY
 				SET F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_To) WHERE 1=1
 				AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_From) AND Branch_Id = @Branch_ID
+				AND (PRApproval_Id in (select val from dbo.Split(@PRIds,',')) or (@PRIds is null or @PRIds=''))
 
 				UPDATE SETUP_POAPPROVAL_HIERARCHY
 				SET F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_To) WHERE 1=1
 				AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_From) AND Branch_Id = @Branch_ID
+				AND (POApproval_Id in (select val from dbo.Split(@POIds,',')) or (@POIds is null or @POIds=''))
 				
 				UPDATE PAYMENT_ADVICE_WORKFLOW_SETUP
 				SET F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_To) WHERE 1=1
 				AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_From) AND Property_ID = @Branch_ID
+				AND (PAApproval_ID in (select val from dbo.Split(@PAIds,',')) or (@PAIds is null or @PAIds=''))
 				
-				select @isJObRun=Is_Job_Run,@isResigned=Is_Resigned from SETUP_APPROVER_SUBSTITUTION where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
 				if(@isJObRun=1 or @isResigned=1) --already run and it's runing for second time
 				begin
 					update SETUP_APPROVER_SUBSTITUTION set Is_Closed=1 where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
 				end
 				else
 				begin  --runing job for the first time
-					update SETUP_APPROVER_SUBSTITUTION set Is_Job_Run=1 where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
+					update SETUP_APPROVER_SUBSTITUTION set Is_Job_Run=1,PR_Ids=@PRIds,PO_Ids=@POIds,PA_Ids=@PAIds where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
 				end
 
 			COMMIT TRANSACTION
