@@ -87,6 +87,11 @@ AS
 				Employee_ID = @User_Id_From) AND Property_ID = @Branch_ID
 				AND (PAApproval_ID in (select val from dbo.Split(@PAIds,',')) or (@PAIds is null or @PAIds=''))
 				
+				if(@isResigned=1)-- transfer the second label categories also
+				begin
+				update SETUP_PRAPPROVAL2NDLEVELCATEGORY set Employee_ID=@User_Id_To where Employee_ID=@User_Id_From
+				end
+
 				if(@isJObRun=1 or @isResigned=1) --already run and it's runing for second time
 				begin
 					update SETUP_APPROVER_SUBSTITUTION set Is_Closed=1 where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
