@@ -68,16 +68,6 @@ BEGIN
 	WHERE 1=1
 	AND IsActive = 1
 	AND Branch_ID <> @Branch_ID
-
-	UNION
-
-	SELECT 
-	CAST(Company_ID AS VARCHAR) + ' | ' + CAST(Branch_ID AS VARCHAR) + ' | ' + Branch_Name AS ID
-,	Branch_Name AS Name  
-	FROM [HHL].[dbo].[SETUP_BRANCH_MASTER]
-	WHERE 1=1
-	AND IsActive = 1
-	AND Branch_ID <> @Branch_ID
 	ORDER BY Branch_Name
 
 	SELECT 

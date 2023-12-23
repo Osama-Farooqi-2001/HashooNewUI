@@ -115,3 +115,10 @@ Public Enum AMR_ROUTING_REASONS As Integer
     GatePassApproved = 43
 End Enum
 
+Public Enum EnumGatePass As Integer
+
+    Returnable = 1
+    NonReturnable = 0
+
+End Enum
+

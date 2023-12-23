@@ -932,9 +932,9 @@ Partial Class WebInventory_mrr
                             End If
 
                             If _IsLastApproval = True Then
-                                rst = objMRR.UpdateMasterRecord(Request.QueryString("IRRID"), lblPropertyID.Text, _MRDate(0), lblDepartmentID.Text, hdnRequired.Value, ddlRFTypeID.SelectedValue, User.Identity.Name, ddlStore.SelectedValue, CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable), User.Identity.Name, MRRFormID, Activity_Type_ID, AppUtility.GetEmployeeID(), txtSendingReasonEdit.Text.Trim(), IIf(_IsLastApproval = True, 21, RoutingReason), txtRemarks.Text, Convert.ToInt32(ddlMealPeriod.SelectedValue), Convert.ToInt32(ddlMealType.SelectedValue))
+                                rst = objMRR.UpdateMasterRecord(Request.QueryString("IRRID"), lblPropertyID.Text, _MRDate(0), lblDepartmentID.Text, hdnRequired.Value, ddlRFTypeID.SelectedValue, User.Identity.Name, ddlStore.SelectedValue, CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable), User.Identity.Name, MRRFormID, Activity_Type_ID, AppUtility.GetEmployeeID(), txtSendingReasonEdit.Text.Trim(), IIf(_IsLastApproval = True, 21, RoutingReason), txtRemarks.Text, Convert.ToInt32(ddlMealPeriod.SelectedValue), Convert.ToInt32(ddlMealType.SelectedValue), ddlCheckedBy.SelectedValue)
                             Else
-                                rst = objMRR.UpdateMasterRecord(Request.QueryString("IRRID"), lblPropertyID.Text, _MRDate(0), lblDepartmentID.Text, hdnRequired.Value, ddlRFTypeID.SelectedValue, User.Identity.Name, ddlStore.SelectedValue, CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable), User.Identity.Name, MRRFormID, Activity_Type_ID, rstSupervisor.ResultSet.Tables(0).Rows(0)(3), txtSendingReasonEdit.Text.Trim(), IIf(_IsLastApproval = True, 21, RoutingReason), txtRemarks.Text, Convert.ToInt32(ddlMealPeriod.SelectedValue), Convert.ToInt32(ddlMealType.SelectedValue))
+                                rst = objMRR.UpdateMasterRecord(Request.QueryString("IRRID"), lblPropertyID.Text, _MRDate(0), lblDepartmentID.Text, hdnRequired.Value, ddlRFTypeID.SelectedValue, User.Identity.Name, ddlStore.SelectedValue, CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable), User.Identity.Name, MRRFormID, Activity_Type_ID, rstSupervisor.ResultSet.Tables(0).Rows(0)(3), txtSendingReasonEdit.Text.Trim(), IIf(_IsLastApproval = True, 21, RoutingReason), txtRemarks.Text, Convert.ToInt32(ddlMealPeriod.SelectedValue), Convert.ToInt32(ddlMealType.SelectedValue), ddlCheckedBy.SelectedValue)
                             End If
 
                             If rst.IsSuccessful Then
@@ -947,7 +947,7 @@ Partial Class WebInventory_mrr
                             If chkClosed.Checked Then
                                 rst = objMRR.UpdateClosedMRR(Request.QueryString("IRRID"), lblDepartmentID.Text, hdnRequired.Value, ddlRFTypeID.SelectedValue, User.Identity.Name, User.Identity.Name, MRRFormID, 3, AppUtility.GetEmployeeID, txtSendingReasonEdit.Text.Trim(), 21, txtRemarks.Text)
                             Else
-                                rst = objMRR.UpdateMasterRecord(Request.QueryString("IRRID"), lblPropertyID.Text, _MRDate(0), lblDepartmentID.Text, hdnRequired.Value, ddlRFTypeID.SelectedValue, User.Identity.Name, ddlStore.SelectedValue, CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable), User.Identity.Name, MRRFormID, 2, AppUtility.GetEmployeeID, txtSendingReasonEdit.Text.Trim(), 21, txtRemarks.Text, Convert.ToInt32(ddlMealPeriod.SelectedValue), Convert.ToInt32(ddlMealType.SelectedValue))
+                                rst = objMRR.UpdateMasterRecord(Request.QueryString("IRRID"), lblPropertyID.Text, _MRDate(0), lblDepartmentID.Text, hdnRequired.Value, ddlRFTypeID.SelectedValue, User.Identity.Name, ddlStore.SelectedValue, CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable), User.Identity.Name, MRRFormID, 2, AppUtility.GetEmployeeID, txtSendingReasonEdit.Text.Trim(), 21, txtRemarks.Text, Convert.ToInt32(ddlMealPeriod.SelectedValue), Convert.ToInt32(ddlMealType.SelectedValue), ddlCheckedBy.SelectedValue)
                             End If
 
                             If rst.IsSuccessful Then

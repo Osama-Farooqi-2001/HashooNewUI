@@ -85,6 +85,8 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
         this.ddlDesignation.SelectedIndex = 0;
         this.txtFirstName.Text = "";
         this.txtEmpID.Text = "";
+        this.txtOptionalSupervisorId.Text = string.Empty;
+        this.txtOptionalSupNam.Text = string.Empty;
         this.txtMiddleName.Text = "";
         this.ddlGroupLevel.SelectedIndex = 0;
         this.txtLastName.Text = "";
@@ -133,6 +135,8 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
         this.ddlDesignation.Enabled = status;
         this.txtFirstName.Enabled = status;
         this.txtEmpID.Enabled = status;
+        this.txtOptionalSupervisorId.Enabled = status;
+        this.txtOptionalSupNam.Enabled = status;
         this.txtMiddleName.Enabled = status;
         this.ddlGroupLevel.Enabled = status;
         this.txtLastName.Enabled = status;
@@ -165,6 +169,8 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
         this.ddlDesignation.Enabled = status;
         this.txtFirstName.Enabled = status;
         this.txtEmpID.Enabled = status;
+        this.txtOptionalSupervisorId.Enabled = status;
+        this.txtOptionalSupNam.Enabled = status;
         this.txtMiddleName.Enabled = status;
         this.ddlGroupLevel.Enabled = status;
         this.txtLastName.Enabled = status;
@@ -471,6 +477,7 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
                     SEPB.Department_Detail_ID = 1;
                     SEPB.Designation = ddlDesignation.SelectedItem.Text;
                     SEPB.Root_Employee_ID = Convert.ToInt64(this.txtEmpID.Text);
+                    SEPB.Secondary_Root_Employee_ID = Convert.ToInt64(this.txtOptionalSupervisorId.Text.Trim().Equals(string.Empty) ? 0 : Convert.ToInt64(this.txtOptionalSupervisorId.Text.Trim()));
                     SEPB.Group_Level = this.ddlGroupLevel.SelectedValue;
                     SEPB.Grade = this.ddlGrade.SelectedValue;
                     SEPB.Employment_Status_ID = 1;
@@ -516,6 +523,7 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
                     SEPB.Branch_Id = Convert.ToInt64(this.ddlProperty.SelectedValue);
                     SEPB.Designation = ddlDesignation.SelectedItem.Text;
                     SEPB.Root_Employee_ID = Convert.ToInt64(this.txtEmpID.Text);
+                    SEPB.Secondary_Root_Employee_ID = Convert.ToInt64(this.txtOptionalSupervisorId.Text);
                     SEPB.Group_Level = this.ddlGroupLevel.SelectedValue;
                     SEPB.Grade = this.ddlGrade.SelectedValue;
                     this.lblLock.Visible = false;
@@ -654,24 +662,27 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
         this.txtEmpID.Text = row.Cells[12].Text.Trim(); // rOUTE EMPLOYEE ID
         this.txtSupNam.Text = row.Cells[13].Text.Trim();
 
-        this.txtAddress1.Text = row.Cells[14].Text.Trim();
-        this.txtAddress2.Text = row.Cells[15].Text.Trim();
-        this.txtCity.Text = row.Cells[16].Text.Trim();
-        this.txtPhoneNo.Text = row.Cells[17].Text.Trim();
-        this.txtMobileNo.Text = row.Cells[18].Text.Trim() == "&nbsp;" ? "" : row.Cells[18].Text.Trim();
-        this.txtEmail.Text = row.Cells[19].Text.Trim();
+        this.txtOptionalSupervisorId.Text = row.Cells[14].Text.Trim().Equals(string.Empty) ? "0" : row.Cells[14].Text.Trim();
+        this.txtOptionalSupNam.Text = row.Cells[15].Text.Trim();
+
+        this.txtAddress1.Text = row.Cells[16].Text.Trim();
+        this.txtAddress2.Text = row.Cells[17].Text.Trim();
+        this.txtCity.Text = row.Cells[18].Text.Trim();
+        this.txtPhoneNo.Text = row.Cells[19].Text.Trim();
+        this.txtMobileNo.Text = row.Cells[20].Text.Trim() == "&nbsp;" ? "" : row.Cells[20].Text.Trim();
+        this.txtEmail.Text = row.Cells[21].Text.Trim();
 
         this.lblLock.Visible = true;
         this.chkLockedOut.Visible = true;
-        this.chkLockedOut.Checked = row.Cells[24].Text.Trim() == "Yes" ? true : false;
+        this.chkLockedOut.Checked = row.Cells[26].Text.Trim() == "Yes" ? true : false;
 
-        this.chkActive.Checked = row.Cells[25].Text == "Yes" ? true : false;
+        this.chkActive.Checked = row.Cells[27].Text == "Yes" ? true : false;
 
         this.btnSave.Text = "Update";
         this.txtEmployeeID.ReadOnly = true;
         this.lblSupNam.Visible = true;
         this.txtSupNam.Visible = true;
-        this.chkhod.Checked = row.Cells[26].Text == "Yes" ? true : false;
+        this.chkhod.Checked = row.Cells[28].Text == "Yes" ? true : false;
         Result rst1 = SEPB.Employe_Catalog_Get_Mapping_Data(row.Cells[1].Text);
 
         for (int i = 0; i < rst1.ResultSet.Tables[0].Rows.Count; i++)
@@ -792,6 +803,39 @@ public partial class Users_SetupEmployeeProfile : System.Web.UI.Page
     [System.Web.Script.Services.ScriptMethod()]
     [System.Web.Services.WebMethod]
     public static string[] GetSupervisorList(string prefixText, int count)
+    {
+
+        DataTable dt = null;
+        DataView dv = null;
+        List<string> suggestions = new List<string>();
+        dt = (DataTable)HttpContext.Current.Session["EmployeeName"];
+
+        if ((dt != null))
+        {
+            dv = dt.Copy().DefaultView;
+            dv.RowFilter = "UserName like  '%" + prefixText + "%' ";
+            dv.Sort = "UserName Asc";
+
+            string c = prefixText;
+            double Num = 0;
+            bool isNum = double.TryParse(c, out Num);
+            int indx = 0;
+
+            foreach (DataRowView dvr in dv)
+            {
+                if (indx <= count)
+                {
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr["Employee_ID"].ToString() + " | " + dvr["UserName"].ToString(), dvr["UserName"].ToString()));
+                    indx += 1;
+                }
+            }
+        }
+        return suggestions.ToArray();
+    }
+
+    [System.Web.Script.Services.ScriptMethod()]
+    [System.Web.Services.WebMethod]
+    public static string[] GetOptionalSupervisorList(string prefixText, int count)
     {
 
         DataTable dt = null;

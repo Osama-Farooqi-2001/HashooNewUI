@@ -35,9 +35,10 @@ AS
 BEGIN
 	
 	DECLARE 
-			@CurrentUserLoggedInReasonId INT = 0
-	,		@CurrentEmployeeManualRights INT = (SELECT COUNT(F_Code) FROM GatePassClosingRights WHERE PropertyId = (SELECT Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = @Employee_ID) AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE Employee_ID = @Employee_ID) AND IsActive = 1)
-
+			@CurrentUserLoggedInReasonId	INT = 0
+	,		@CurrentEmployeeManualRights	INT = (SELECT COUNT(F_Code) FROM GatePassClosingRights WHERE PropertyId = (SELECT Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = @Employee_ID) AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE Employee_ID = @Employee_ID) AND IsActive = 1)
+	,		@CurrentUserFCode				INT = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE Employee_ID = @Employee_ID)
+	,		@CurrentUserLastApproval		INT
 	SELECT 
 		  Gatepass_ID,
 		  Transaction_ID,
@@ -64,14 +65,9 @@ BEGIN
 		  THEN (SELECT Supplier_Name FROM setup_supplier_master WHERE Supplier_ID = Issue_To_ID)
 		  WHEN Issue_Type = 'B' 
 		  THEN(					SELECT Branch_Name 
-			                        FROM [PSL].[dbo].SETUP_BRANCH_MASTER
+			                        FROM SETUP_BRANCH_MASTER
 									WHERE 1=1
-									AND [PSL].[dbo].SETUP_BRANCH_MASTER.Branch_ID =GM.Issue_To_ID
-									UNION
-
-									SELECT Branch_Name FROM [HHL].[dbo].SETUP_BRANCH_MASTER
-									WHERE 1=1
-									AND [HHL].[dbo].SETUP_BRANCH_MASTER.Branch_ID  =GM.Issue_To_ID
+									AND SETUP_BRANCH_MASTER.Branch_ID =GM.Issue_To_ID
 									) 
 		  WHEN Issue_Type = 'O'
 		  THEN (Select Gatepass_Other_Detail from SETUP_GATEPASS_OTHER_DETAIL_MASTER where Gatepass_Other_Detail_ID=Issue_To_ID) 
@@ -267,11 +263,19 @@ BEGIN
 				WHERE psm.Form_ID			=	322				
 				AND psm.Sent_To				=	@Employee_ID
 				ORDER BY System_Activity_ID DESC
-			
-	select top 1 Approval_Sequence AS lastApproval, (Approval_Sequence-1) AS secondLastApproval, @CurrentUserLoggedInReasonId AS CurrentUserReasonId
-	from Gatepass_Workflow_Setup gws inner join Gatepass_Master gm on 
-	gm.Property_ID=gws.Property_ID and gws.Is_Active=1 and gws.Is_Returnable=gm.Is_Returnable and gws.Issue_Type=gm.Issue_Type
-	And gws.Form_ID = 322 AND gws.Is_Last_Approval=1 And gm.Gatepass_ID = @Gatepass_ID
+
+	SELECT TOP 1 
+	Approval_Sequence AS lastApproval
+,	(Approval_Sequence-1) AS secondLastApproval
+,	@CurrentUserLoggedInReasonId AS CurrentUserReasonId
+	FROM Gatepass_Workflow_Setup gws 
+	INNER JOIN Gatepass_Master gm ON gm.Property_ID=gws.Property_ID 
+	and gws.Is_Active=1 
+	and gws.Is_Returnable=gm.Is_Returnable 
+	and gws.Issue_Type=gm.Issue_Type
+	And gws.Form_ID = 322 
+	AND gws.Is_Last_Approval=1 
+	And gm.Gatepass_ID = @Gatepass_ID
 	
 	IF EXISTS (SELECT System_Activity_ID
 			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psm INNER JOIN Gatepass_Master d

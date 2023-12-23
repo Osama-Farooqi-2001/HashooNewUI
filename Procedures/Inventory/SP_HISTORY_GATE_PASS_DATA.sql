@@ -34,8 +34,6 @@ AS
 
 BEGIN
 	
-
-			--note please do not shuffle the sequence and let it same as user defined table type
 			SELECT
 			ROW_NUMBER() OVER(ORDER BY ISNULL(ISIM.Item_ID,GPA.SubArticleId)) AS SNO,
 			ISNULL(ISIM.Item_ID,GPA.SubArticleId) AS Item_ID,

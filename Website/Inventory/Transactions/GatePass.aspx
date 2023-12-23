@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" CodeFile="GatePass.aspx.cs" Inherits="Inventory_Transactions_GatePass" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" MaintainScrollPositionOnPostback="true" CodeFile="GatePass.aspx.cs" Inherits="Inventory_Transactions_GatePass" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <asp:UpdatePanel ID="UpdatePanel2" runat="server">
@@ -42,9 +42,11 @@
                                         <asp:HiddenField ID="hdnDepartmentId" runat="server" />
                                         <asp:HiddenField ID="hdnIsHOD" runat="server" Value="0" />
                                         <asp:HiddenField ID="hdnRequestForDepartment" runat="server" />
+                                        <asp:HiddenField ID="hdnCloneGatePass" Value="0" runat="server" />
+                                        <asp:TextBox ID="txthdnGPID" runat="server" Style="display: none;"></asp:TextBox>
                                         <%--<asp:HiddenField ID="hdnReadyForCheckOut" runat="server" />--%>
                                         <%--<asp:HiddenField ID="hdnIsUserReadyForCheckOut" runat="server" />--%>
-     <%--                                   <asp:HiddenField ID="hdnForCheckIn" runat="server" />
+                                        <%--                                   <asp:HiddenField ID="hdnForCheckIn" runat="server" />
                                         <asp:HiddenField ID="hdnPartialCheckIn" runat="server" />--%>
                                         <asp:HiddenField ID="hdnLoggedInUserReasonId" runat="server" />
                                         <asp:TextBox ID="txtTransaction_ID" runat="server" Visible="false"></asp:TextBox>
@@ -54,7 +56,107 @@
                         </tr>
 
                         <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td class="tdLeft">
+
+                                <div style="display: none">
+                                    <asp:Button ID="btnCancel" runat="server" Text="Cancel" />
+                                </div>
+
+                                <asp:Button ID="btnGPTemplateClone" Visible="false" runat="server" CssClass="button" Text="Clone GP" ValidationGroup="Save" UseSubmitBehavior="false" CausesValidation="false" OnClick="btnGPTemplateClone_Click" />
+
+                                <div id="CloID" style="height: 10px;">
+
+                                    <ajaxToolkit:ModalPopupExtender ID="mpClone" runat="server" PopupControlID="PanelGPClone" BehaviorID="GPCloneBehavior"
+                                        TargetControlID="btnGPTemplateClone" OkControlID="btnGPTemplateClone" BackgroundCssClass="Background_AZ">
+                                    </ajaxToolkit:ModalPopupExtender>
+
+                                    <asp:Panel ID="PanelGPClone" runat="server" CssClass="Popup_PRAZ">
+
+                                        <div class="Item-Dailog-content-header">
+                                            <div style="width: 146px !important">
+                                                <p>
+                                                    Item Search  
+                                                </p>
+                                            </div>
+                                            <div style="display: block;">
+                                                <div class="AHSearchWrapper" style="margin: -30px -2px -3px 90px; width: 520px">
+
+                                                    <asp:TextBox
+                                                        ID="txtGPItemSearch"
+                                                        runat="server"
+                                                        SkinID="ah-textbox-dashboard"
+                                                        placeholder="Search by Item / Article Name"
+                                                        MaxLength="100"></asp:TextBox>
+                                                    <asp:AutoCompleteExtender ID="aceSearchByItemonGPClone" runat="server" ServiceMethod="GetItemsByCategoryId"
+                                                        TargetControlID="txtGPItemSearch" CompletionListElementID="DivClone" CompletionInterval="0"
+                                                        EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                                        CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                                                        CompletionSetCount="50000" UseContextKey="false" OnClientItemSelected="SelectedItemID">
+                                                    </asp:AutoCompleteExtender>
+                                                    <asp:Button
+                                                        ID="btnPrCloneSearch"
+                                                        runat="server"
+                                                        SkinID="ah-btn-dashboard"
+                                                        Text="Search" OnClick="btnGPCloneSearch_Click" />
+
+                                                </div>
+                                                <div id="DivClone" style="width: 290px !important;">
+                                                </div>
+                                            </div>
+
+                                            <span style="font-size: 12px; float: left; margin-top: -66px;">
+                                                <asp:Label ID="lblErrorClone" runat="server" CssClass="error"></asp:Label>
+                                            </span>
+
+                                            <span id="ahPrClone">
+                                                <i class="fa fa-times-circle" style="font-size: 24px; float: right; margin-top: -70px;" onclick="GPcancelClick();return false;" aria-hidden="true"></i>
+                                            </span>
+                                        </div>
+
+                                        <div style="margin-left: 533px; margin-bottom: 20px;">
+                                            <asp:Button ID="btnClone" runat="server" Text="Select" OnClick="btnClone_Click" />
+                                        </div>
+
+                                        <div style="width: 563px; height: 400px; overflow-y: scroll; position: relative; left: 40px; margin-top: 0;">
+                                            <asp:GridView ID="gvGPClone" EmptyDataText="No GP is available." DataKeyNames="Gatepass_ID" AutoGenerateColumns="false" runat="server" SkinID="WithOutPaging">
+                                                <Columns>
+
+                                                    <asp:TemplateField>
+                                                        <ItemTemplate>
+                                                            <asp:RadioButton ID="rbdGPIds" ClientIDMode="Static" AutoPostBack="true" GroupName="Fruits" runat="server" OnCheckedChanged="rbdGPIds_CheckedChanged" Checked='<%# Convert.ToBoolean(DataBinder.Eval(Container.DataItem,"Status_ID")) %>' onchange='<%# "SelectedGPID(" + DataBinder.Eval(Container.DataItem,"Gatepass_ID") + ")"%>' />
+                                                        </ItemTemplate>
+                                                    </asp:TemplateField>
+                                                    <asp:BoundField HeaderText="Transaction ID" DataField="Transaction_ID" />
+                                                    <asp:BoundField HeaderText="Returnable/Non-Returnable" DataField="Returnable" />
+                                                    <asp:BoundField HeaderText="Gatepass Reason" DataField="Gatepass_Reason" />
+                                                    <asp:BoundField HeaderText="Issue Type" DataField="IssueType" />
+                                                    <asp:BoundField HeaderText="Gatepass Instructions" DataField="Gatepass_Instructions" />
+
+
+                                                </Columns>
+                                                <EmptyDataRowStyle CssClass="emptyrow" />
+                                                <HeaderStyle CssClass="headerstyle2" />
+                                                <FooterStyle CssClass="footerstyle"></FooterStyle>
+                                                <EditRowStyle CssClass="editrowstyle"></EditRowStyle>
+                                                <SelectedRowStyle CssClass="selectedrowstyle"></SelectedRowStyle>
+                                                <PagerStyle BackColor="#284775" ForeColor="White" HorizontalAlign="Center"></PagerStyle>
+
+                                            </asp:GridView>
+                                        </div>
+
+                                    </asp:Panel>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
                             <td class="tdRight">
+                                <asp:HiddenField ID="hdnItemID" runat="server" />
                                 <%--Issue Request ID <span class="error">*</span>--%>
                                 <asp:Label ID="lblGatePassID" Visible="false" Text="Gate Pass ID" runat="server"> </asp:Label>
                             </td>
@@ -467,7 +569,7 @@
                         <asp:UpdatePanel ID="udp1233" runat="server">
                             <ContentTemplate>
                                 <asp:GridView ID="gvItemDetail" runat="server" Width="100%" ShowFooter="true" AutoGenerateColumns="false"
-                                    OnRowCommand="gvItemDetail_RowCommand" OnRowDeleting="gvItemDetail_RowDeleting">
+                                    OnRowCommand="gvItemDetail_RowCommand" SkinID="WithOutPaging" OnRowDeleting="gvItemDetail_RowDeleting">
                                     <Columns>
                                         <asp:TemplateField>
                                             <FooterTemplate>
@@ -543,6 +645,12 @@
                                             <ItemTemplate>
                                                 <%--<asp:Label ID="lblQuantity" runat="server" Text='<%#Eval(String.Format("{0:0.##}","Quantity")) %>'></asp:Label>--%>
                                                 <asp:Label ID="lblQuantity" CssClass="hiddencol" runat="server" Text='<%#Eval(String.Format("{0:0.##}","IssueQuantity")) %>'></asp:Label>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+
+                                        <asp:TemplateField HeaderText="Quantity" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
+                                            <ItemTemplate>            
+                                                <asp:Label ID="lblItemQuantityEdit" CssClass="hiddencol" runat="server" Text='<%#Eval(String.Format("{0:0.##}","Quantity")) %>'></asp:Label>
                                             </ItemTemplate>
                                         </asp:TemplateField>
 
@@ -1167,25 +1275,7 @@
 
         }
 
-        <%--        function SelectedIssueID(source, eventArgs) {            
-            var evalue = eventArgs.get_value();
-            var hdnissueid = document.getElementById('<% = hdnIssueID.ClientID %>'); 
-            hdnissueid.value = evalue;
-            var name = source._element.value.split('|');
-            source._element.value = name[1].trim();
-        }--%>
-
-<%--        function SelectedIssueTo(source, eventArgs) {
-
-            var evalue = eventArgs.get_value();
-            var hdnitemcode = document.getElementById('<% = hdnIssueTo.ClientID %>');
-            hdnitemcode.value = evalue;
-            var name = source._element.value.split('|');
-            source._element.value = name[1].trim();
-        }--%>
-
         function SelectedItem(source, eventArgs) {
-            debugger;
             var evalue = eventArgs.get_value();
             var hdnitemcode = document.getElementById('<% = hdnitemCode.ClientID %>');
             hdnitemcode.value = evalue;
@@ -1202,16 +1292,32 @@
             }, 500)
         }
 
-        //function add(ctrl) {
-        //    debugger;
-        //    var requestqty = ctrl.value; //for Balance qty
-        //    var row = ctrl.parentNode.parentNode; //for gridview row
-        //    var IssuedQty = row.cells[10].children[0].value; // for Issued Quantity
-        //    var Qty = row.cells[11].children[0].value; // for Balance Quantity
-        //    var totprice = row.cells[12].children[0]; // for total price
-        //    totprice.value = Number(Math.round(IssuedQty - Qty + 'e2') + 'e-2'); // for setting the total value
+        function cancelClick() {
+            $find('modalbehaviorIR').hide();
+        }
 
-        //}
+        function GPcancelClick() {
+            $find('GPCloneBehavior').hide();
+        }
+
+        function SelectedGPID(GPID) {
+            $("#<%=txthdnGPID.ClientID%>").val(GPID);
+        }
+
+
+        function SelectedItemID(source, eventArgs) {
+
+            var evalue = eventArgs.get_value();
+            var DepCode = document.getElementById('<% = hdnItemID.ClientID%>');
+            DepCode.value = evalue;
+
+            var name = source._element.value.split(' | ');
+            $("#hdnItemID").val(name[0].trim());
+            DepCode.value = name[0].trim();
+            console.log(DepCode);
+            source._element.value = name[1].trim();
+        }
+
     </script>
 
 </asp:Content>

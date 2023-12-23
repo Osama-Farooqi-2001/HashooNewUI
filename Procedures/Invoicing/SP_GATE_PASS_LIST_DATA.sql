@@ -102,7 +102,7 @@ Set @SQL = 'WITH data AS (
 	,	SA.Send_Date
 	,	AMRR.Reason_Name
 	,	SA.System_Activity_ID
-	,   CASE WHEN gm.Issue_Type= ''S'' THEN ssm.Supplier_Name  WHEN gm.Issue_Type= ''O'' THEN sgodm.Gatepass_Other_Detail ELSE ISNULL(sbmm.Branch_Name,sbmm1.Branch_Name) END as IssueTO
+	,   CASE WHEN gm.Issue_Type= ''S'' THEN ssm.Supplier_Name  WHEN gm.Issue_Type= ''O'' THEN sgodm.Gatepass_Other_Detail ELSE sbmm.Branch_Name END as IssueTO
 		 '
 	
 SET @SQLWHERE = 'FROM Gatepass_Master GM
@@ -113,8 +113,7 @@ SET @SQLWHERE = 'FROM Gatepass_Master GM
 		LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = SA.Sent_To
 		LEFT JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = GPID.Item_ID
 		LEFT JOIN setup_supplier_master ssm on ssm.Supplier_ID					= gm.Issue_To_ID
-	    LEFT JOIN PSL.dbo.SETUP_BRANCH_MASTER sbmm on sbmm.Branch_ID					= gm.Issue_To_ID
-		LEFT JOIN HHL.dbo.SETUP_BRANCH_MASTER sbmm1 on sbmm1.Branch_ID					= gm.Issue_To_ID
+	    LEFT JOIN SETUP_BRANCH_MASTER sbmm on sbmm.Branch_ID					= gm.Issue_To_ID		
 		LEFT JOIN SETUP_GATEPASS_OTHER_DETAIL_MASTER  sgodm on sgodm.Gatepass_Other_Detail_ID=gm.Issue_To_ID
 		WHERE 1=1			
 			

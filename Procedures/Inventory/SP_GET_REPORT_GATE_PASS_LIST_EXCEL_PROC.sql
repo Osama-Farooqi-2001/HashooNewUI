@@ -62,24 +62,23 @@ BEGIN
 											 ,		CASE WHEN GPM.Issue_Type = 'O' THEN 'Other' WHEN GPM.Issue_Type = 'B' THEN 'Property' ELSE 'Supplier' END AS 'Issue Type'
 											 ,		CASE 
 														 WHEN GPM.Issue_Type = 'S' THEN (SSM.Supplier_Name)														 
-														 WHEN GPM.Issue_Type = 'B'  THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+														 WHEN GPM.Issue_Type = 'B'  THEN (PSL.Branch_Name)
 														 WHEN GPM.Issue_Type = 'O'  THEN (sgodm.Gatepass_Other_Detail)
 													END AS 'Issue To'
 											
-											 		
 											 ,		GPRM.Gatepass_Reason AS Reason
 
 											 ,      ISNULL(INV.Item_ID,GPA.SubArticleId) 'Article ID'
 											 ,      ISNULL(INV.Name,GPA.SubArticleName) AS  'Item / Article Name'
-											 ,      CAST(GPID.Quantity AS DECIMAL(18,2)) AS 'Quantity'
-											 ,		CAST(GPID.Pre_Receive_Quantity AS DECIMAL(18,2)) AS 'Received Quantity'
-											 ,      CAST(GPID.ReceivedQuantity AS DECIMAL(18,2)) AS 'Receive Quantity'
-											 ,		CAST(GPID.Quantity AS INT) - CAST(ISNULL(GPID.Pre_Receive_Quantity,0) AS INT) AS 'Balance Quantity'
+											 ,      CONVERT(DECIMAL(18,2), GPID.Quantity) AS 'Original Quantity'
+											 ,		CONVERT(DECIMAL(18,2), ISNULL(GPIDH.Quantity,0.00)) AS 'Check-Out Quantity'
+											 ,		CONVERT(DECIMAL(18,2), ISNULL(GPID.Pre_Receive_Quantity,0.00)) AS 'Check-In Quantity'											 
+											 ,		CONVERT(INT, ISNULL(GPID.Quantity,0.00)) - CONVERT(INT, ISNULL(GPID.Pre_Receive_Quantity,0.00)) AS 'Balance Quantity'
 											 ,      ISNULL(INV.Measurement_Type,GPA.SubUoM) AS UoM
-											 ,      gpm.Expected_Return_Date 'Expected Return Date'
-											 ,      gpm.Actual_Return_Date as 'Actual Return Date'
-											  ,		SEPM.First_Name + ' ' + SEPM.Middle_Name + ' ' + SEPM.Last_Name AS 'Prepared By'
-											 ,      GPM.Gatepass_Date AS  'Prepared Date' 
+											 ,      FORMAT(gpm.Expected_Return_Date, 'dd/MM/yyyy') as 'Expected Return Date'
+											 ,      FORMAT(gpm.Actual_Return_Date, 'dd/MM/yyyy') as 'Actual Return Date'
+											 ,		CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) AS 'Prepared By'
+											 ,      FORMAT(GPM.Gatepass_Date, 'dd/MM/yyyy') AS  'Prepared Date' 
 											 --,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS 'Sent To'
 											 ,		AMRR.Reason_Name as 'Pending Action'
 											  ,		STUFF((SELECT ',' +  SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,'') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM  WHERE SEPM.Employee_ID in 
@@ -105,8 +104,8 @@ BEGIN
 													LEFT JOIN GatePassArticles GPA											ON		GPA.SubArticleId		= GPID.Item_ID
 													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM							ON		GPM.Created_By_ID		= SEPM.Employee_ID
 													LEFT OUTER JOIN setup_supplier_master SSM								ON		SSM.Supplier_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL						ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL						ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN dbo.SETUP_BRANCH_MASTER PSL								ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN Gatepass_Item_Detail_History GPIDH						ON		GPIDH.Gatepass_ID		= GPM.Gatepass_ID AND GPIDH.Item_ID = GPID.Item_ID AND GPIDH.IsCheckOutUpdate = 1
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM								ON		SDM.Department_ID		= GPM.Department_ID
 													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM					ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
 													LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR	ON		PSAM.Reason_ID = AMRR.Reason_ID 
@@ -121,7 +120,7 @@ BEGIN
 													AND (GPM.Issue_To_ID = @Issue_To OR @Issue_To = '-1')
 													AND ((GPM.Issue_To_ID =			 CASE 
 																					 WHEN @Issue_Type = 'S' THEN (SSM.Supplier_ID)
-																					 WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID)) 
+																					 WHEN @Issue_Type = 'B' THEN (PSL.Branch_ID) 
 																					 WHEN @Issue_Type = 'O' THEN sgodm.Gatepass_Other_Detail_ID
 																					  END) OR @Issue_Type = '-1')
 													AND (GPID.Item_ID = @Item OR @Item = '-1')																										
@@ -147,7 +146,7 @@ BEGIN
 													
 										select [Gate Pass ID],Property,Department,[Return Type]
 										,[Issue Type],[Issue To],Reason,[Article ID],	[Item / Article Name]
-										,Quantity,[Received Quantity],[Receive Quantity],[Balance Quantity],UoM,[Expected Return Date],[Actual Return Date],[Prepared By]
+										,[Original Quantity],[Check-Out Quantity],[Check-In Quantity],[Balance Quantity],UoM,[Expected Return Date],[Actual Return Date],[Prepared By]
 										,[Prepared Date],[Pending Action]
 										,[Sent To],Status,Closed,[Final Approved]
 										
@@ -168,17 +167,17 @@ BEGIN
 											 ,		CASE WHEN GPM.Issue_Type = 'O' THEN 'Other' WHEN GPM.Issue_Type = 'B' THEN 'Property' ELSE 'Supplier' END AS 'Issue Type'
 											 ,		CASE 
 														 WHEN GPM.Issue_Type = 'S' THEN (SSM.Supplier_Name)														 
-														 WHEN GPM.Issue_Type = 'B'  THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+														 WHEN GPM.Issue_Type = 'B'  THEN (PSL.Branch_Name)
 														 WHEN GPM.Issue_Type = 'O'  THEN (sgodm.Gatepass_Other_Detail)
 													END AS 'Issue To'
 											
 											 		
 											 ,		GPRM.Gatepass_Reason AS Reason
 
-											 ,      gpm.Expected_Return_Date 'Expected Return Date'
-											 ,      gpm.Actual_Return_Date as 'Actual Return Date'
-											  ,		SEPM.First_Name + ' ' + SEPM.Middle_Name + ' ' + SEPM.Last_Name AS 'Prepared By'
-											 ,      GPM.Gatepass_Date AS  'Prepared Date' 
+											 ,      FORMAT(gpm.Expected_Return_Date, 'dd/MM/yyyy') as 'Expected Return Date'
+											 ,		FORMAT(gpm.Actual_Return_Date, 'dd/MM/yyyy') as 'Actual Return Date'
+											 ,		CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) AS 'Prepared By'
+											 ,      FORMAT(GPM.Gatepass_Date, 'dd/MM/yyyy') AS  'Prepared Date' 
 											
 											 ,		AMRR.Reason_Name as 'Pending Action'
 											  --,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS 'Sent To' 
@@ -203,7 +202,7 @@ BEGIN
 													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM						ON		GPM.Created_By_ID		= SEPM.Employee_ID
 													LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'S'
 													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													--LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM							ON		SDM.Department_ID		= GPM.Department_ID
 													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM				ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
 													LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
@@ -218,7 +217,7 @@ BEGIN
 													AND (GPM.Issue_To_ID = @Issue_To OR @Issue_To = '-1')
 													AND ((GPM.Issue_To_ID =			 CASE 
 																					 WHEN @Issue_Type = 'S' THEN (SSM.Supplier_ID)
-																					 WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID)) 
+																					 WHEN @Issue_Type = 'B' THEN (PSL.Branch_ID) 
 																					 WHEN @Issue_Type = 'O' THEN sgodm.Gatepass_Other_Detail_ID
 																					 END) OR @Issue_Type = '-1')
 													 																									

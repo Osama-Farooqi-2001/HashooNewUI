@@ -34,6 +34,7 @@ namespace SecurityCS.BAL
         private Int64 _Department_Detail_ID = 1;
         private string _Designation;
         private Int64 _Root_Employee_ID;
+        private Int64 _Secondary_Root_Employee_ID;
         private string _Group_Level;
         private string _Grade;
         private Int64 _Employment_Status_ID = 5;
@@ -171,8 +172,15 @@ namespace SecurityCS.BAL
         public Int64 Root_Employee_ID
         {
             get { return _Root_Employee_ID; }
-            set { _Root_Employee_ID = value; }
+            set { _Root_Employee_ID = value; }        
         }
+
+        public Int64 Secondary_Root_Employee_ID
+        {
+            get { return _Secondary_Root_Employee_ID; }
+            set { _Secondary_Root_Employee_ID = value; }
+        }
+
         public string Group_Level
         {
             get { return _Group_Level; }
@@ -249,6 +257,7 @@ namespace SecurityCS.BAL
                 data.Add(Department_Detail_ID);
                 data.Add(Designation);
                 data.Add(Root_Employee_ID);
+                data.Add(Secondary_Root_Employee_ID);
                 data.Add(Group_Level);
                 data.Add(Grade);
                 data.Add(Employment_Status_ID);
@@ -298,6 +307,7 @@ namespace SecurityCS.BAL
                 data.Add(Branch_Id);
                 data.Add(Designation);
                 data.Add(Root_Employee_ID);
+                data.Add(Secondary_Root_Employee_ID);
                 data.Add(Group_Level);
                 data.Add(Grade);
                 data.Add(FCode);
