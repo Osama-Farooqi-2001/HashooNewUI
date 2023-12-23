@@ -44,8 +44,9 @@ AS
 				,	@EndDate AS DATETIME
 				,	@BalQuantity AS MONEY,@MonthStartDate Datetime,@MonthEndDate Datetime
 	
-		SET @MonthStartDate	= DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@MRR_Date,GETDATE())) , 0) 
-		SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@MRR_Date,GETDATE())), 0)))
+					SET @MonthStartDate	= DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@MRR_Date,GETDATE())) , 0) 
+					SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, ISNULL(@MRR_Date,GETDATE())), 0)))
+					
 					DECLARE @ItemsList Table
 					(
 								iSNo               int IDENTITY(1,1)

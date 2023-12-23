@@ -71,19 +71,20 @@ AND Form_Id = @Form_ID
 											 ,		CASE WHEN GPM.Is_Returnable = 1 THEN 'Returnable' ELSE 'Non-Returnable' END AS Is_Returnable
 											 ,		SEPM.First_Name + ' ' + SEPM.Middle_Name + ' ' + SEPM.Last_Name AS Prepared_By
 											 ,		CASE 
-														 WHEN GPM.Issue_Type = 'S' THEN (SSM.Supplier_Name)														 
-														 WHEN GPM.Issue_Type = 'B'  THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
-														 WHEN GPM.Issue_Type = 'O'  THEN (sgodm.Gatepass_Other_Detail)
+														 WHEN GPM.Issue_Type = 'S'	THEN	(SSM.Supplier_Name)														 
+														 WHEN GPM.Issue_Type = 'B'  THEN	(PSL.Branch_Name)
+														 WHEN GPM.Issue_Type = 'O'  THEN	(sgodm.Gatepass_Other_Detail)
 													END AS [Required_For]
 											 ,		SDM.Name AS Department
 											 ,		CASE WHEN GPM.Issue_Type = 'O' THEN 'Other' WHEN GPM.Issue_Type = 'B' THEN 'Property' ELSE 'Supplier' END AS Issue_Type
 											 ,		GPRM.Gatepass_Reason AS Reason
 											 ,      ISNULL(INV.Item_ID,GPA.SubArticleId) AS Item_ID
 											 ,      ISNULL(INV.Name,GPA.SubArticleName) AS Item
-											 ,      CAST(GPID.Quantity AS DECIMAL(18,2)) AS GatePass_Qty
-											 ,      CAST(GPID.Pre_Receive_Quantity AS DECIMAL(18,2)) AS ReceivedQuantity
-											 ,      CAST(GPID.ReceivedQuantity AS DECIMAL(18,2)) AS ReceiveQuantity													 
-											 ,		CAST(GPID.Quantity AS INT) - CAST(ISNULL(GPID.Pre_Receive_Quantity,0) AS INT) AS BalanceQuantity
+											 ,      CONVERT(DECIMAL(18,2),GPID.Quantity) AS GatePass_Qty
+											 ,		CONVERT(DECIMAL(18,2),ISNULL(GPIDH.Quantity,0.00)) AS CheckOutQuantity
+											 ,      CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2),ISNULL(GPID.Pre_Receive_Quantity,0.00)) ELSE 0.00 END AS ReceivedQuantity
+											 ,      CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2),ISNULL(GPID.ReceivedQuantity,0.00)) ELSE 0.00 END AS ReceiveQuantity													 
+											 ,		CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(INT, GPID.Quantity) - CONVERT(INT,ISNULL(GPID.Pre_Receive_Quantity,0)) ELSE 0.00 END AS BalanceQuantity
 											 ,      ISNULL(INV.Measurement_Type,GPA.SubUoM) AS UoM
 											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
 											 --,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
@@ -93,7 +94,7 @@ AND Form_Id = @Form_ID
 																INNER JOIN Gatepass_Master d ON so.Transaction_ID = d.Gatepass_ID AND  so.Transaction_ID=GPM.Gatepass_ID
 																AND Form_ID = 322 
 																AND ActivityType_ID = (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 ORDER BY System_Activity_ID DESC)
-																AND System_Activity_ID > isnull((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322	ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0))
+																AND System_Activity_ID > ISNULL((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322	ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0))
 																			FOR XML PATH('')), 1, 1, '') Sent_To
 											 ,      CASE WHEN GPM.Is_Active =  1 THEN 'Active' Else 'Cancelled' End as Status_Name
 											 ,		CASE WHEN GPM.Is_Closed = 1 THEN 'Yes' ELSE 'No' ENd as Closed
@@ -109,8 +110,8 @@ AND Form_Id = @Form_ID
 													LEFT JOIN GatePassArticles GPA										ON		GPA.SubArticleId		= GPID.Item_ID
 													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM						ON		GPM.Created_By_ID		= SEPM.Employee_ID
 													LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN dbo.SETUP_BRANCH_MASTER PSL							ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN Gatepass_Item_Detail_History GPIDH					ON		GPIDH.Gatepass_ID		= GPM.Gatepass_ID AND GPIDH.Item_ID = GPID.Item_ID AND GPIDH.IsCheckOutUpdate = 1
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM							ON		SDM.Department_ID		= GPM.Department_ID
 													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM				ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
 													LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
@@ -125,9 +126,9 @@ AND Form_Id = @Form_ID
 													AND (GPM.Issue_To_ID = @Issue_To OR @Issue_To = '-1')
 													AND ((GPM.Issue_To_ID =			 CASE 
 																					 WHEN @Issue_Type = 'S' THEN (SSM.Supplier_ID)
-																					 WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID))
+																					 WHEN @Issue_Type = 'B' THEN (PSL.Branch_ID)
 																					 WHEN @Issue_Type = 'O' THEN sgodm.Gatepass_Other_Detail_ID
-																					  END) OR @Issue_Type = '-1')
+																					 END) OR @Issue_Type = '-1')
 													AND (GPID.Item_ID = @Item OR @Item = '-1')																										
 													AND (ISNULL(CAST(GPM.Is_Closed AS NVARCHAR), 0) = @Closed OR @Closed = '-1')
 													AND (ISNULL(CAST(GPM.Last_Approved AS NVARCHAR), 0) = @LastApproved OR @LastApproved = '-1')
@@ -176,7 +177,7 @@ AND Form_Id = @Form_ID
 											 ,		SEPM.First_Name + ' ' + SEPM.Middle_Name + ' ' + SEPM.Last_Name AS Prepared_By
 											 ,		CASE 
 														 WHEN GPM.Issue_Type = 'S' THEN (SSM.Supplier_Name)														 
-														 WHEN GPM.Issue_Type = 'B'  THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+														 WHEN GPM.Issue_Type = 'B'  THEN (PSL.Branch_Name)
 														 WHEN GPM.Issue_Type = 'O'  THEN (sgodm.Gatepass_Other_Detail)
 													END AS [Required_For]
 											 ,		SDM.Name AS Department
@@ -185,6 +186,7 @@ AND Form_Id = @Form_ID
 											 ,      '' AS Item_ID
 											 ,      '' AS Item
 											 ,      '' AS GatePass_Qty
+											 ,		'' AS CheckOutQuantity
 											 ,		'' AS ReceiveQuantity
 											 ,		'' AS ReceivedQuantity
 											 ,		'' AS BalanceQuantity
@@ -213,7 +215,7 @@ AND Form_Id = @Form_ID
 													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM						ON		GPM.Created_By_ID		= SEPM.Employee_ID
 													LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'S'
 													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													--LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM							ON		SDM.Department_ID		= GPM.Department_ID
 													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM				ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
 													LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 
@@ -228,7 +230,7 @@ AND Form_Id = @Form_ID
 													AND (GPM.Issue_To_ID = @Issue_To OR @Issue_To = '-1')
 													AND ((GPM.Issue_To_ID =			 CASE 
 																					 WHEN @Issue_Type = 'S' THEN (SSM.Supplier_ID)
-																					 WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID))
+																					 WHEN @Issue_Type = 'B' THEN (PSL.Branch_ID)
 																					 WHEN @Issue_Type = 'O' THEN sgodm.Gatepass_Other_Detail_ID
 																					 END) OR @Issue_Type = '-1')
 													AND (GPID.Item_ID = @Item OR @Item = '-1')																										

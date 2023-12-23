@@ -655,6 +655,7 @@ BEGIN
 										[Receipt ID]
 									,	[Purchase Return ID]
 									,	Property
+									,	[MC Prepared From]
 									,	[Receipt Type]
 									,	[Payment Advice ID]
 									,	Origin

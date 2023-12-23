@@ -139,9 +139,32 @@
                     </td>
 
                     <td class="tdRight">
-                        <asp:Label ID="lblSupNam" runat="server" Text="Supervisor Name &nbsp;&nbsp;"> </asp:Label></td>
+                        <asp:Label ID="lblSupNam" runat="server" Text="Supervisor Name"> </asp:Label></td>
                     <td class="tdLeft">
                         <asp:TextBox ID="txtSupNam" runat="server" ReadOnly="true" TabIndex="12"></asp:TextBox>
+                    </td>
+
+                </tr>
+
+                <tr>
+                    <td class="tdRight">Secondary Supervisor ID </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtOptionalSupervisorId" runat="server" SkinID="small-textboxNumeric" MaxLength="50" TabIndex="11"></asp:TextBox>
+
+                        <asp:AutoCompleteExtender ID="aceOptionalSupervisorId" runat="server" ServiceMethod="GetOptionalSupervisorList"
+                            TargetControlID="txtOptionalSupervisorId" CompletionListElementID="DivOptionalSupervisorId" CompletionInterval="0"
+                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedOptionalSuperVisorID">
+                        </asp:AutoCompleteExtender>
+                        <div id="DivOptionalSupervisorId">
+                        </div>
+                    </td>
+
+                    <td class="tdRight">
+                        <asp:Label ID="lblOptionalSupNam" runat="server" Text="Secondary Supervisor Name"> </asp:Label></td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtOptionalSupNam" runat="server" ReadOnly="true" TabIndex="12"></asp:TextBox>
                     </td>
 
                 </tr>
@@ -354,6 +377,10 @@
                                     <asp:BoundField HeaderText="Department" DataField="Department_Name" NullDisplayText=" " />
                                     <asp:BoundField HeaderText="Supervisor ID" DataField="Root_Employee_ID" NullDisplayText=" " />
                                     <asp:BoundField HeaderText="Supervisor Name" DataField="Supervisor" NullDisplayText=" " />
+
+                                    <asp:BoundField HeaderText="Secondary Supervisor ID" DataField="Second_Root_Employee_Id" NullDisplayText=" " />
+                                    <asp:BoundField HeaderText="Secondary Supervisor Name" DataField="SecondSupervisor" NullDisplayText=" " />
+
                                     <asp:BoundField HeaderText="Address 1" DataField="Address1" NullDisplayText=" " />
                                     <asp:BoundField HeaderText="Address 2" DataField="Address2" NullDisplayText=" " />
                                     <asp:BoundField HeaderText="City" DataField="City" NullDisplayText=" " />
@@ -415,6 +442,14 @@
             var name = source._element.value.split(' | ');
             source._element.value = name[0].trim();
             $("#<%=txtSupNam.ClientID%>").val(name[1].trim())
+
+        }
+
+        function SelectedOptionalSuperVisorID(source, eventArgs) {
+
+            var name = source._element.value.split(' | ');
+            source._element.value = name[0].trim();
+            $("#<%=txtOptionalSupNam.ClientID%>").val(name[1].trim())
 
         }
 

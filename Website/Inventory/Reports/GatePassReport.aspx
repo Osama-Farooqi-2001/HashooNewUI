@@ -216,7 +216,7 @@
             </div>
             <div class="gridscroll">
 
-                <asp:GridView ID="gvGatePassReport" SkinID="WithOutPaging" runat="server" Width="100%" EmptyDataText="No Data Found!"
+                <asp:GridView ID="gvGatePassReport" SkinID="WithOutPaging" runat="server" Width="150%" EmptyDataText="No Data Found!"
                     ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
                     <Columns>
 
@@ -252,9 +252,9 @@
                         <asp:BoundField DataField="Reason" HeaderText="Reason"></asp:BoundField>
                         <asp:BoundField DataField="Item_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Item" HeaderText="Item / Article Name"></asp:BoundField>
-                        <asp:BoundField DataField="GatePass_Qty" HeaderText="Quantity"></asp:BoundField>
-                        <asp:BoundField DataField="ReceivedQuantity" HeaderText="Received Quantity"></asp:BoundField>
-                        <asp:BoundField DataField="ReceiveQuantity" HeaderText="Receive Quantity"></asp:BoundField>
+                        <asp:BoundField DataField="GatePass_Qty" HeaderText="Original Quantity"></asp:BoundField>
+                        <asp:BoundField DataField="CheckOutQuantity" HeaderText="Check-Out Quantity"></asp:BoundField>
+                        <asp:BoundField DataField="ReceivedQuantity" HeaderText="Check-In Quantity"></asp:BoundField>                        
                         <asp:BoundField DataField="BalanceQuantity" HeaderText="Balance Quantity"></asp:BoundField>
 
                         <asp:BoundField DataField="UoM" HeaderText="UoM"></asp:BoundField>

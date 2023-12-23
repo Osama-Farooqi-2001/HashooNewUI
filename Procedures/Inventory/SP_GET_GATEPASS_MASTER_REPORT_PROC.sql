@@ -39,49 +39,50 @@ select @LastApprovalNumber=Approval_Sequence,@SecondLastApprovalNumber=(Approval
  ,      sgrm.Gatepass_Reason
  ,      CASE WHEN gm.Is_Returnable = 1 THEN 'Yes' ELSE 'No' END  as Is_Returnable
  ,		CASE WHEN gm.Issue_Type = 'O' THEN 'Other' WHEN gm.Issue_Type = 'B' THEN 'Property' ELSE 'Supplier' END AS IssueType
- ,      CASE WHEN gm.Issue_Type= 'O' THEN  sgodm.Gatepass_Other_Detail WHEN gm.Issue_Type= 'B' THEN  isnull(sbmmPSL.Branch_Name,sbmmHHL.Branch_Name) ELSE  ssm.Supplier_Name END as IssueTO
+ ,      CASE WHEN gm.Issue_Type= 'O' THEN  sgodm.Gatepass_Other_Detail WHEN gm.Issue_Type= 'B' THEN  sbmmPSL.Branch_Name ELSE  ssm.Supplier_Name END as IssueTO
  ,      CASE WHEN gm.Is_Active = 1 THEN 'Yes' Else 'No' end as  Is_Active
  ,      CASE WHEN gm.Is_Closed = 1 THEN 'Yes' Else 'No' end as  Is_Closed
  ,		gm.Expected_Return_Date
  ,		gm.Actual_Return_Date
+ ,		gm.Gatepass_Instructions
  ,      f.User_ID 
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=1) or (@Is_Returnable=1 and @SecondLastApprovalNumber=1)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=1) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=1) or (@Is_Returnable=1 and @SecondLastApprovalNumber=1)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=1) then ' (check-in) ' else '' end) 
 		as ApprovedOne
  ,      gm.Approval1_Date
  ,      f1.User_ID  
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=2) or (@Is_Returnable=1 and @SecondLastApprovalNumber=2)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=2) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=2) or (@Is_Returnable=1 and @SecondLastApprovalNumber=2)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=2) then ' (check-in) ' else '' end) 
 		as ApprovedTwo
  ,      gm.Approval2_Date
  ,      f2.User_ID  
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=3) or (@Is_Returnable=1 and @SecondLastApprovalNumber=3)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=3) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=3) or (@Is_Returnable=1 and @SecondLastApprovalNumber=3)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=3) then ' (check-in) ' else '' end) 
 		as ApprovedThree
  ,      gm.Approval3_Date
  ,      f3.User_ID  
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=4) or (@Is_Returnable=1 and @SecondLastApprovalNumber=4)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=4) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=4) or (@Is_Returnable=1 and @SecondLastApprovalNumber=4)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=4) then ' (check-in) ' else '' end) 
 		as ApprovedFour
  ,      gm.Approval4_Date
  ,      f4.User_ID  
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=5) or (@Is_Returnable=1 and @SecondLastApprovalNumber=5)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=5) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=5) or (@Is_Returnable=1 and @SecondLastApprovalNumber=5)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=5) then ' (check-in) ' else '' end) 
 		as ApprovedFive
  ,      gm.Approval5_Date
  ,      f5.User_ID  
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=6) or (@Is_Returnable=1 and @SecondLastApprovalNumber=6)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=6) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=6) or (@Is_Returnable=1 and @SecondLastApprovalNumber=6)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=6) then ' (check-in) ' else '' end) 
 		as ApprovedSix
  ,      gm.Approval6_Date
  ,      f6.User_ID  
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=7) or (@Is_Returnable=1 and @SecondLastApprovalNumber=7)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=7) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=7) or (@Is_Returnable=1 and @SecondLastApprovalNumber=7)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=7) then ' (check-in) ' else '' end) 
 		as ApprovedSeven
  ,      gm.Approval7_Date
  ,      f7.User_ID  
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=8) or (@Is_Returnable=1 and @SecondLastApprovalNumber=8)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=8) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=8) or (@Is_Returnable=1 and @SecondLastApprovalNumber=8)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=8) then ' (check-in) ' else '' end) 
 		as ApprovedEight
  ,      gm.Approval8_Date
  ,      f8.User_ID  
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=9) or (@Is_Returnable=1 and @SecondLastApprovalNumber=9)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=9) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=9) or (@Is_Returnable=1 and @SecondLastApprovalNumber=9)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=9) then ' (check-in) ' else '' end) 
 		as ApprovedNine
  ,      gm.Approval9_Date
  ,      f9.User_ID  
-		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=10) or (@Is_Returnable=1 and @SecondLastApprovalNumber=10)) then ' (item-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=10) then ' (item-in) ' else '' end) 
+		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=10) or (@Is_Returnable=1 and @SecondLastApprovalNumber=10)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=10) then ' (check-in) ' else '' end) 
 		as ApprovedTen
  ,      gm.Approval10_Date
  from Gatepass_Master gm
@@ -89,8 +90,7 @@ select @LastApprovalNumber=Approval_Sequence,@SecondLastApprovalNumber=(Approval
 	INNER JOIN SETUP_BRANCH_MASTER sbm ON sbm.Branch_ID						= gm.Property_ID
 	INNER JOIN Setup_Gatepass_Reason_Master sgrm on sgrm.Gatepass_Reason_ID = gm.Gatepass_Reason_ID
 	LEFT join setup_supplier_master ssm on ssm.Supplier_ID					= gm.Issue_To_ID AND gm.Issue_Type = 'S'
-	LEFT JOIN [PSL].dbo.SETUP_BRANCH_MASTER sbmmPSL on sbmmPSL.Branch_ID		= gm.Issue_To_ID AND gm.Issue_Type = 'B'
-	LEFT JOIN [HHL].dbo.SETUP_BRANCH_MASTER sbmmHHL on sbmmHHL.Branch_ID		= gm.Issue_To_ID AND gm.Issue_Type = 'B'
+	LEFT JOIN SETUP_BRANCH_MASTER sbmmPSL on sbmmPSL.Branch_ID				= gm.Issue_To_ID AND gm.Issue_Type = 'B'
 	LEFT JOIN GetllEmployee f ON f.Employee_ID								= gm.Approval1_By_ID AND gm.Approval1_By_ID is not null
 	LEFT JOIN GetllEmployee f1 ON f1.Employee_ID							= gm.Approval2_By_ID AND gm.Approval2_By_ID is not null
 	LEFT JOIN GetllEmployee f2 ON f2.Employee_ID							= gm.Approval3_By_ID AND gm.Approval3_By_ID is not null

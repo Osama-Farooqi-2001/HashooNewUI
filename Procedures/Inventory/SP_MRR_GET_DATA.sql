@@ -50,8 +50,8 @@ DECLARE @StoreID int ,
 		  Required_For_Type,
 		 CASE	WHEN mm.Required_For_Type = 'D' THEN (SELECT Name FROM SETUP_DEPARTMENT_MASTER WHERE Department_ID = Required_For_ID)
 				WHEN mm.Required_For_Type = 'S' THEN (SSM.Supplier_Name)														 
-				WHEN mm.Required_For_Type = 'B'  THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
-				WHEN mm.Required_For_Type = 'E' THEN (SELECT (First_Name + ' ' + ISNULL(NULLIF (Middle_Name, '') + ' ', '') + '' + Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = Required_For_ID)
+				WHEN mm.Required_For_Type = 'B'  THEN (PSL.Branch_Name)
+				WHEN mm.Required_For_Type = 'E' THEN (SELECT CONCAT_WS(' ', First_Name, Middle_Name, Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = Required_For_ID)
 			   END AS Required_For,
 		  Required_For_ID,
 		  Store_ID,
@@ -114,7 +114,6 @@ DECLARE @StoreID int ,
 	--LEFT JOIN SETUP_DEPARTMENT_MASTER sdm								ON		sdm.Department_ID		=		secm.Department_Id
 	LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			=		mm.Required_For_ID		AND		mm.Required_For_Type = 'S'
 	LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			=		mm.Required_For_ID		AND		mm.Required_For_Type = 'B'
-	LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			=		mm.Required_For_ID		AND		mm.Required_For_Type = 'B'
 	WHERE Issue_Request_ID = @Issue_Request_ID
 
 	select @Quantity =  sum(Quantity),

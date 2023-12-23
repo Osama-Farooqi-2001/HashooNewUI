@@ -72,15 +72,6 @@ BEGIN
 	FROM [PSL].[dbo].[SETUP_BRANCH_MASTER]
 	WHERE 1=1
 	AND IsActive = 1
-
-	UNION
-
-	SELECT 
-	Branch_ID AS ID
-,	Branch_Name AS Name  
-	FROM [HHL].[dbo].[SETUP_BRANCH_MASTER]
-	WHERE 1=1
-	AND IsActive = 1
 	ORDER BY Branch_Name
 
 	SELECT 
@@ -94,11 +85,12 @@ BEGIN
 	ORDER BY Gatepass_Reason
 
 	SELECT DISTINCT
-	ISIM.Item_ID
-,	ISIM.Name
+	ISNULL(ISIM.Item_ID,GPA.SubArticleId)
+,	ISNULL(ISIM.Name,GPA.SubArticleName)
 	FROM Gatepass_Master GPM
 	INNER JOIN Gatepass_Item_Detail GPID ON GPID.Gatepass_ID = GPM.Gatepass_ID
-	INNER JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = GPID.Item_ID AND ISIM.Is_Active = 1
+	LEFT JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = GPID.Item_ID AND ISIM.Is_Active = 1
+	LEFT JOIN GatePassArticles GPA ON GPA.SubArticleId = GPID.Item_ID
 	WHERE 1=1
 	AND GPM.Property_ID = @Branch_ID
 
