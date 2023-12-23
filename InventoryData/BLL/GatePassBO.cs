@@ -93,9 +93,24 @@ namespace InventoryData.BLL
             return GPDO.GetGatePassSourceDetailData(Issue_Type, ID, Property_ID);
         }
 
-        public Result UpdateClosedGatePass(long Gatepass_ID, string Is_Closed_By, DateTime ExpectedReturndate, DateTime ActualReturnDate, DataTable dtonClose)
+        public Result GetItemByGPClone(int PropertyId, int DepartmentId, string UserId)
         {
-            return GPDO.UpdateClosedGatePass(Gatepass_ID, Is_Closed_By, ExpectedReturndate, ActualReturnDate, dtonClose);
+            return GPDO.GetItemByGPClone(PropertyId, DepartmentId, UserId);
+        }
+
+        public Result PRCloneByGPID(int GatePassId)
+        {
+            return GPDO.PRCloneByGPID(GatePassId);
+        }
+
+        public Result GetSearchItemGPClone(int PropertyId, string GPTItemName, string ItemId, string UserId)
+        {
+            return GPDO.GetSearchItemGPClone(PropertyId, GPTItemName, ItemId, UserId);
+        }
+
+        public Result UpdateClosedGatePass(long Gatepass_ID, string Is_Closed_By, DateTime ExpectedReturndate, DateTime ActualReturnDate, DataTable dtonClose, int RoutingReason, string TotalAmount)
+        {
+            return GPDO.UpdateClosedGatePass(Gatepass_ID, Is_Closed_By, ExpectedReturndate, ActualReturnDate, dtonClose, RoutingReason, TotalAmount);
         }
 
         public Result CloseManualGatePass(long Gatepass_ID, string Is_Closed_By, string Comments)
@@ -171,6 +186,11 @@ namespace InventoryData.BLL
         public Result GetApprovalSequence(int Form_ID, int Branch_ID, int Approval_Sequence, string GatePassID, bool Is_Returnable, string Issue_Type, string userId = "")
         {
             return GPDO.GetApprovalSequence(Form_ID, Branch_ID, Approval_Sequence, GatePassID, Is_Returnable, Issue_Type, userId);
+        }
+
+        public Result GetLastApprovalSequence(int Approval_Sequence, string GatePassID)
+        {
+            return GPDO.GetLastApprovalSequence(Approval_Sequence, GatePassID);
         }
 
         public Result GetSupervisor(string Emp_ID)

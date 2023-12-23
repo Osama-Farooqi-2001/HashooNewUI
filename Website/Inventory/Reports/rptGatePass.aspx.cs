@@ -14,6 +14,7 @@ using System.IO;
 public partial class GatePass_GatePassReport : System.Web.UI.Page
 {
     ReportDocument rptDocument = new ReportDocument();
+   
     protected void Page_Init(object sender, System.EventArgs e)
     {
         if (!User.Identity.IsAuthenticated)
@@ -143,6 +144,15 @@ public partial class GatePass_GatePassReport : System.Web.UI.Page
         catch (Exception ex)
         {
             this.lblerror.Text = ex.ToString();
+        }
+    }
+
+    protected void Page_Unload(object sender, EventArgs e)
+    {
+        if (rptDocument != null)
+        {
+            rptDocument.Close();
+            rptDocument.Dispose();
         }
     }
 

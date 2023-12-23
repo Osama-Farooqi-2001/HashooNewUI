@@ -104,14 +104,15 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.Add("@Department_Detail_ID", SqlDbType.BigInt).Value = data[16];
                 objCommand.Parameters.Add("@Designation", SqlDbType.VarChar).Value = data[17];
                 objCommand.Parameters.Add("@Root_Employee_ID", SqlDbType.BigInt).Value = data[18];
-                objCommand.Parameters.Add("@Group_Level", SqlDbType.VarChar).Value = data[19];
-                objCommand.Parameters.Add("@Grade", SqlDbType.VarChar).Value = data[20];
-                objCommand.Parameters.Add("@Employment_Status_ID", SqlDbType.VarChar).Value = data[21];
-                objCommand.Parameters.Add("@Company_ID", SqlDbType.VarChar).Value = data[22];
-                objCommand.Parameters.Add("@FCode", SqlDbType.VarChar).Value = data[23];
-                objCommand.Parameters.Add("@Department_Id", SqlDbType.Int).Value = data[24];
-                objCommand.Parameters.Add("@CatalogProperty_ID", SqlDbType.NVarChar).Value = data[25];
-                objCommand.Parameters.Add("@HOD", SqlDbType.Bit).Value = data[26];
+                objCommand.Parameters.Add("@Secondary_Root_Employee_ID", SqlDbType.BigInt).Value = data[19];
+                objCommand.Parameters.Add("@Group_Level", SqlDbType.VarChar).Value = data[20];
+                objCommand.Parameters.Add("@Grade", SqlDbType.VarChar).Value = data[21];
+                objCommand.Parameters.Add("@Employment_Status_ID", SqlDbType.VarChar).Value = data[22];
+                objCommand.Parameters.Add("@Company_ID", SqlDbType.VarChar).Value = data[23];
+                objCommand.Parameters.Add("@FCode", SqlDbType.VarChar).Value = data[24];
+                objCommand.Parameters.Add("@Department_Id", SqlDbType.Int).Value = data[25];
+                objCommand.Parameters.Add("@CatalogProperty_ID", SqlDbType.NVarChar).Value = data[26];
+                objCommand.Parameters.Add("@HOD", SqlDbType.Bit).Value = data[27];
                 _RetVal = objDataBase.UpdateBySpParameters("SP_SETUP_EMPLOYEE_PROFILE_INSERT", objCommand);
 
                 return _RetVal;
@@ -214,12 +215,13 @@ namespace SecurityCS.DAL
                 objCommand.Parameters.Add("@Branch_Id", SqlDbType.VarChar).Value = data[16];
                 objCommand.Parameters.Add("@Designation", SqlDbType.VarChar).Value = data[17];
                 objCommand.Parameters.Add("@Root_Employee_ID", SqlDbType.BigInt).Value = data[18];
-                objCommand.Parameters.Add("@Group_Level", SqlDbType.VarChar).Value = data[19];
-                objCommand.Parameters.Add("@Grade", SqlDbType.VarChar).Value = data[20];
-                objCommand.Parameters.Add("@FCode", SqlDbType.VarChar).Value = data[21];
-                objCommand.Parameters.Add("@Department_Id", SqlDbType.Int).Value = data[22];
-                objCommand.Parameters.Add("@CatalogProperty_ID", SqlDbType.NVarChar).Value = data[23];
-                objCommand.Parameters.Add("@HOD", SqlDbType.Bit).Value = data[24];
+                objCommand.Parameters.Add("@Secondary_Root_Employee_ID", SqlDbType.BigInt).Value = data[19];
+                objCommand.Parameters.Add("@Group_Level", SqlDbType.VarChar).Value = data[20];
+                objCommand.Parameters.Add("@Grade", SqlDbType.VarChar).Value = data[21];
+                objCommand.Parameters.Add("@FCode", SqlDbType.VarChar).Value = data[22];
+                objCommand.Parameters.Add("@Department_Id", SqlDbType.Int).Value = data[23];
+                objCommand.Parameters.Add("@CatalogProperty_ID", SqlDbType.NVarChar).Value = data[24];
+                objCommand.Parameters.Add("@HOD", SqlDbType.Bit).Value = data[25];
                 _RetVal = objDataBase.UpdateBySpParameters("SP_SETUP_EMPLOYEE_PROFILE_DATA_UPDATE", objCommand);
 
                 return _RetVal;

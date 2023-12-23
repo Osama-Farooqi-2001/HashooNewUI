@@ -161,7 +161,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_INSERT]
 			  ,      Quantity
 			  ,		 IssueQuantity
 			  ,		 0.00
-			  ,		 ReceivedQuantity
+			  ,		 CASE WHEN @Is_Returnable = 1 THEN ReceivedQuantity ELSE 0.00 END
 			  ,		 IS_IN
 			  ,		 IN_ID
 			  FROM @Gatepass_Item_Detail

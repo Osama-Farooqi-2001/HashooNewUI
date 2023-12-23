@@ -64,7 +64,7 @@ AND Form_Id = 330
 											 ,		CASE WHEN MRR.Required_For_Type = 'D' THEN (SDM2.Name)
 														 WHEN MRR.Required_For_Type = 'S' THEN (SSM.Supplier_Name)
 														 WHEN MRR.Required_For_Type = 'E'  THEN (SEPM2.First_Name + ' ' + SEPM2.Last_Name)
-														 WHEN MRR.Required_For_Type = 'B'  THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+														 WHEN MRR.Required_For_Type = 'B'  THEN (PSL.Branch_Name)
 													END AS [Required_For]
 											 ,		MPM.Meal_Period Segment
 											 ,		MP.Meal_Type Meal_Type
@@ -107,8 +107,7 @@ AND Form_Id = 330
 													LEFT OUTER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2	(NOLOCK)					ON			SEPM2.Employee_ID				=			MRR.Required_For_ID AND MRR.Required_For_Type = 'E'
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2 (NOLOCK)								ON			SDM2.Department_ID				=			MRR.Required_For_ID AND MRR.Required_For_Type = 'D'
 													LEFT OUTER JOIN setup_supplier_master SSM		(NOLOCK)							ON			SSM.Supplier_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL	(NOLOCK)						ON			PSL.Branch_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL (NOLOCK)							ON			HHL.Branch_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
+													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL	(NOLOCK)						ON			PSL.Branch_ID					=			MRR.Required_For_ID AND MRR.Required_For_Type = 'B'													
 													LEFT OUTER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM		(NOLOCK)					ON			SECM.Employee_ID				=			SEPM2.Employee_ID
 													LEFT OUTER JOIN Meal_Period_Master MPM	(NOLOCK)									ON			MPM.Meal_Period_ID				=			MRR.Meal_Period_ID
 													LEFT OUTER JOIN Meal_Type MP	(NOLOCK)											ON			MP.Meal_Type_ID					=			MRR.Meal_Type_ID 													
@@ -128,7 +127,7 @@ AND Form_Id = 330
 																					 WHEN @Required_For = 'D' THEN (SDM2.Department_ID)
 																					 WHEN @Required_For = 'E' THEN (SEPM2.Employee_ID)
 																					 WHEN @Required_For = 'S' THEN (SSM.Supplier_ID)
-																					 WHEN @Required_For = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID)) END) OR @Required_For = '-1')
+																					 WHEN @Required_For = 'B' THEN (PSL.Branch_ID) END) OR @Required_For = '-1')
 													AND (MRR.Store_ID = @Store OR @Store = '-1')
 													AND (MRRD.Item_ID = @Item OR @Item = '-1')
 													AND (CONVERT(NVARCHAR, MRR.Is_LastApproval) = @LastApproved OR @LastApproved = '-1')													
@@ -185,7 +184,7 @@ AND Form_Id = 330
 											 ,		CASE WHEN MRR.Required_For_Type = 'D' THEN (SDM2.Name)
 														 WHEN MRR.Required_For_Type = 'S' THEN (SSM.Supplier_Name)
 														 WHEN MRR.Required_For_Type = 'E'  THEN (SEPM2.First_Name + ' ' + SEPM2.Last_Name) 
-														 WHEN MRR.Required_For_Type = 'B'  THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+														 WHEN MRR.Required_For_Type = 'B'  THEN (PSL.Branch_Name)
 													END AS [Required_For]
 											 ,		MPM.Meal_Period Segment
 											 ,		MP.Meal_Type Meal_Type
@@ -225,8 +224,7 @@ AND Form_Id = 330
 													LEFT OUTER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 (NOLOCK)				ON SEPM2.Employee_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'E'
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2	(NOLOCK)					ON SDM2.Department_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'D'
 													LEFT OUTER JOIN setup_supplier_master SSM	(NOLOCK)						ON SSM.Supplier_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL (NOLOCK)					ON PSL.Branch_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL	(NOLOCK)				ON HHL.Branch_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'B'
+													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL (NOLOCK)					ON PSL.Branch_ID = MRR.Required_For_ID AND MRR.Required_For_Type = 'B'													
 													LEFT OUTER JOIN SETUP_EMPLOYEE_COMPANY_MASTER SECM	(NOLOCK)				ON SECM.Employee_ID = SEPM2.Employee_ID
 													LEFT OUTER JOIN Meal_Period_Master MPM				(NOLOCK)				ON MPM.Meal_Period_ID = MRR.Meal_Period_ID
 													LEFT OUTER JOIN Meal_Type MP						(NOLOCK)				ON MP.Meal_Type_ID = MRR.Meal_Type_ID 
@@ -244,7 +242,7 @@ AND Form_Id = 330
 																					 WHEN @Required_For = 'D' THEN (SDM2.Department_ID)
 																					 WHEN @Required_For = 'E' THEN (SEPM2.Employee_ID)
 																					 WHEN @Required_For = 'S' THEN (SSM.Supplier_ID)
-																					 WHEN @Required_For = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID)) END) OR @Required_For = '-1')
+																					 WHEN @Required_For = 'B' THEN (PSL.Branch_ID) END) OR @Required_For = '-1')
 													AND (MRR.Store_ID = @Store OR @Store = '-1')
 													AND (CONVERT(NVARCHAR, MRR.Is_LastApproval) = @LastApproved OR @LastApproved = '-1')													
 													AND (ISNULL(CONVERT(NVARCHAR, MRR.Is_Closed), 0) = @Closed OR @Closed = '-1')

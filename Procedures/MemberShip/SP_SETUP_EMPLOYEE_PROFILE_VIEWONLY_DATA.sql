@@ -44,12 +44,13 @@ SELECT 			 ROW_NUMBER() OVER (ORDER BY pm.First_Name ASC) SNO
 				,pm.Created_By_ID
 				,pm.Created_Date
 				,(select distinct First_Name + ' ' + ISNULL(NULLIF(Middle_Name, '') + ' ', '') + '' + Last_Name from SETUP_EMPLOYEE_PERSONAL_MASTER EMP where EMP.Employee_ID = CM.Root_Employee_ID ) As Supervisor
+				,(select distinct First_Name + ' ' + ISNULL(NULLIF(Middle_Name, '') + ' ', '') + '' + Last_Name from SETUP_EMPLOYEE_PERSONAL_MASTER EMP where EMP.Employee_ID = CM.Second_Root_Employee_Id ) As SecondSupervisor
 				,pm.Email
 				,CASE WHEN pm.IsActive = 0 THEN 'No' ELSE 'Yes' END AS IsActive				
 				,pm.City
 				,pm.CRC_Code
 				,pm.Branch_Id
-				,cm.Designation,cm.Root_Employee_ID,ISNULL(cm.Group_Level,'01') as Group_Level ,ISNULL(cm.Grade,'0') as Grade  --select * from SETUP_EMPLOYEE_COMPANY_MASTER
+				,cm.Designation,cm.Root_Employee_ID,cm.Second_Root_Employee_Id,ISNULL(cm.Group_Level,'01') as Group_Level ,ISNULL(cm.Grade,'0') as Grade  --select * from SETUP_EMPLOYEE_COMPANY_MASTER
 				,CASE WHEN (AM.IsLockedOut = 0 OR AM.IsLockedOut IS NULL) THEN 'No' ELSE 'Yes' END AS IsLockedOut				
 				,pm.User_ID
 				,cm.Department_Id

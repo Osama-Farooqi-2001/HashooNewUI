@@ -86,7 +86,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result UpdateClosedGatePass(long Gatepass_ID, string Is_Closed_By, DateTime ExpectedReturndate, DateTime ActualReturnDate, DataTable dtonClose)
+        public Result UpdateClosedGatePass(long Gatepass_ID, string Is_Closed_By, DateTime ExpectedReturndate, DateTime ActualReturnDate, DataTable dtonClose, int RoutingReason, string TotalAmount)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -96,6 +96,9 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Closed_By_ID", SqlDbType.VarChar).Value = Is_Closed_By;
                 objCommand.Parameters.Add("@ExpectedReturndate", SqlDbType.DateTime).Value = ExpectedReturndate;
                 objCommand.Parameters.Add("@ActualReturnDate", SqlDbType.DateTime).Value = ActualReturnDate;
+                objCommand.Parameters.Add("@ReasonId", SqlDbType.Int).Value = RoutingReason;
+                objCommand.Parameters.Add("@Gatepass_Item_Detail", SqlDbType.Structured).Value = dtonClose;
+                objCommand.Parameters.Add("@TotalAmount", SqlDbType.VarChar).Value = TotalAmount;
                 rst = objDataBase.FillDataSet("SP_UPDATE_GATE_PASS_IS_CLOSED", objCommand);
                 return rst;
             }
@@ -146,6 +149,80 @@ namespace InventoryData.DAL
                 rst.IsSuccessful = false;
                 rst.Message = ex.Message;
                 return rst;
+            }
+
+        }
+
+        public Result GetItemByGPClone(int PropertyId, int DepartmentId, string UserId)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@p_PropertyId", SqlDbType.Int).Value = PropertyId;
+                objCommand.Parameters.Add("@p_DepartmentId", SqlDbType.Int).Value = DepartmentId;
+                objCommand.Parameters.Add("@p_UserId", SqlDbType.NVarChar).Value = UserId;
+                rst = objDataBase.FillDataSet("SP_GET_ITEM_BY_PRCLONE_GATEPASS", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+
+        }
+
+        public Result PRCloneByGPID(int GPID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@GPID", SqlDbType.Int).Value = GPID;
+                rst = objDataBase.FillDataSet("SP_GET_PRCLONE_GATEPASS_BY_ITEM", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+
+        }
+
+        public Result GetSearchItemGPClone(int PropertyId, string GPTItemName, string ItemId, string UserId)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@p_User_ID", SqlDbType.NVarChar).Value = UserId;
+                objCommand.Parameters.Add("@p_branch_ID", SqlDbType.Int).Value = PropertyId;
+                objCommand.Parameters.Add("@p_Item_Name", SqlDbType.NVarChar).Value = GPTItemName;
+                objCommand.Parameters.Add("@p_Item_ID", SqlDbType.NVarChar).Value = ItemId;
+                rst = objDataBase.FillDataSet("SP_GET_SEARCH_FILTER_GATEPASS_CLONE_BY_ITEM", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
             }
 
         }
@@ -570,6 +647,30 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Issue_Type", SqlDbType.Char).Value = Issue_Type;
                 objCommand.Parameters.Add("@EmployeeID", SqlDbType.NVarChar).Value = userId;
                 rst = objDataBase.FillDataSet("SP_GET_F_CODE_FOR_GATEPASS_APPROVAL", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+
+        }
+
+        public Result GetLastApprovalSequence(int Approval_Sequence, string GatePassID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@p_Approval_Sequence", SqlDbType.Int).Value = Approval_Sequence;
+                objCommand.Parameters.Add("@GatePassID", SqlDbType.VarChar).Value = GatePassID;
+                rst = objDataBase.FillDataSet("SP_GET_LAST_SEQUENCE_FOR_GATEPASS_APPROVAL", objCommand);
                 return rst;
             }
             catch (Exception ex)

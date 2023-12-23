@@ -35,15 +35,15 @@ BEGIN
 		   ISIM.Item_ID
 
 	FROM		INVENTORY_setup_item_master ISIM
-	INNER JOIN	RECEIPT_DETAIL RD ON RD.Item_ID = ISIM.Item_ID
-	INNER JOIN	RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
+	--INNER JOIN	RECEIPT_DETAIL RD ON RD.Item_ID = ISIM.Item_ID
+	--INNER JOIN	RECEIPT_MASTER RM ON RM.Receipt_Master_ID = RD.Receipt_Master_ID
 	
 
 	WHERE	1=1
 	AND		ISIM.Is_Active = 1
-	AND		RM.Is_Active = 1
-	AND		(RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
-	AND		RM.Branch_ID = @Property_ID
+	--AND		RM.Is_Active = 1
+	--AND		(RM.Checked_By <> '' OR RM.Checked_By IS NOT NULL)
+	--AND		RM.Branch_ID = @Property_ID
 	
 	UNION ALL
 

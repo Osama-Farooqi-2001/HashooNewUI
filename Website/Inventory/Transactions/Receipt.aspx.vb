@@ -1286,6 +1286,7 @@ Partial Class WebInventory_Receipt
                     hdnReceiptTime.Value = String.Format("{0:HH:mm:ss}", CDate(_recDate(0)))
                 End If
 
+                ''Code Block For Validation Receipt Date Which Lie in the Current Month Period.
                 Dim rst As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(GetMDYDate(Me.hdnReceiptDate.Value) + " " + Me.hdnReceiptTime.Value, lblPropertyID.Text)
 
 
@@ -1295,6 +1296,20 @@ Partial Class WebInventory_Receipt
                 ElseIf rst.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
 
                     Me.lblerror.Text = "Please note previous month of the Receipt Date is not yet closed, Please close previous month prior to making new month's Receipts."
+                    Return
+
+                End If
+
+                ''Code Block For Validation Invoice Date Which Lie in the Current Month Period.
+                Dim rstInvoiceDate As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(GetMDYDate(Me.txtInVoiceDate.Text), lblPropertyID.Text)
+
+
+                If rstInvoiceDate.ResultSet.Tables(0).Rows.Count > 0 Then
+                    Me.lblerror.Text = "Please note month of the Invoice Date has been closed, please enter valid Invoice Date."
+                    Return
+                ElseIf rstInvoiceDate.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rstInvoiceDate.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
+
+                    Me.lblerror.Text = "Please note previous month of the Invoice Date is not yet closed, Please close previous month prior to making new month's Receipts."
                     Return
 
                 End If
@@ -1431,6 +1446,7 @@ Partial Class WebInventory_Receipt
                     End If
                 End If
 
+                ''Code Block For Validation Receipt Date Which Lie in the Current Month Period.
                 Dim rst As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(_recDate(0), lblPropertyID.Text)
 
                 If rst.ResultSet.Tables(0).Rows.Count > 0 Then
@@ -1439,6 +1455,21 @@ Partial Class WebInventory_Receipt
                 ElseIf rst.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
                     Me.lblerror.Text = "Please note previous month of the Receipt Date is not yet closed, Please close previous month prior to making new month's Receipts."
                     Return
+                End If
+
+
+                ''Code Block For Validation Invoice Date Which Lie in the Current Month Period.
+                Dim rstInvoiceDate As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(GetMDYDate(Me.txtInVoiceDate.Text), lblPropertyID.Text)
+
+
+                If rstInvoiceDate.ResultSet.Tables(0).Rows.Count > 0 Then
+                    Me.lblerror.Text = "Please note month of the Invoice Date has been closed, please enter valid Invoice Date."
+                    Return
+                ElseIf rstInvoiceDate.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rstInvoiceDate.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
+
+                    Me.lblerror.Text = "Please note previous month of the Invoice Date is not yet closed, Please close previous month prior to making new month's Receipts."
+                    Return
+
                 End If
 
                 If ViewState("RecFound") = "1" Then
@@ -2694,189 +2725,189 @@ ByVal count As Integer) As String()
 
         ScriptManager.RegisterClientScriptBlock(Me.Page, GetType(Page), "click", "window.open('/Procurement/Transaction/AdministrativeMaterialRequest.aspx?OperationMode=Edit' ,'_blank')", True)
     End Sub
-    Private Sub GeneratePDF(ByVal Transaction_ID As String)
-        Try
-            Dim rst As Result
-            Dim ReceiptBO As Receipt_Detail = New Receipt_Detail()
-            rst = ReceiptBO.GetReport(Transaction_ID)
-            If rst.IsSuccessful Then
-                If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+    'Private Sub GeneratePDF(ByVal Transaction_ID As String)
+    '    Try
+    '        Dim rst As Result
+    '        Dim ReceiptBO As Receipt_Detail = New Receipt_Detail()
+    '        rst = ReceiptBO.GetReport(Transaction_ID)
+    '        If rst.IsSuccessful Then
+    '            If rst.ResultSet.Tables(0).Rows.Count > 0 Then
 
 
-                    Dim bytes As [Byte]()
-                    Using ms = New MemoryStream()
-                        Using doc = New Document()
-                            Using writer = PdfWriter.GetInstance(doc, ms)
-                                doc.Open()
-                                Dim BuyerLogo As String = ConfigurationManager.AppSettings("ReceiptLogoImage")
-                                Dim img As String = BuyerLogo ' "Images/premier.png"
-                                Dim url2 As String = Request.Url.GetLeftPart(UriPartial.Authority) + VirtualPathUtility.ToAbsolute("~/" + img)
+    '                Dim bytes As [Byte]()
+    '                Using ms = New MemoryStream()
+    '                    Using doc = New Document()
+    '                        Using writer = PdfWriter.GetInstance(doc, ms)
+    '                            doc.Open()
+    '                            Dim BuyerLogo As String = ConfigurationManager.AppSettings("ReceiptLogoImage")
+    '                            Dim img As String = BuyerLogo ' "Images/premier.png"
+    '                            Dim url2 As String = Request.Url.GetLeftPart(UriPartial.Authority) + VirtualPathUtility.ToAbsolute("~/" + img)
 
-                                Dim example_html = "<div style=""width:auto;height:auto;"">" +
-                                                        "<table style='width:100%;'>" +
-                                                            "<tr>" +
-                                                            "<td style='width:40%;'><img height='80'  src='" + url2 + "' /></td><td style='padding-left:0px;'><u><b>RECEIPT</b></u></td>" +
-                                                            "</tr>" +
-                                                        "</table>" +
-                                                        "<div style='padding-top:20px;'>" +
-                                                        "<table style='border: 1px solid #000000;width: 100%;font-size: 9pt;'>" +
-                                                            "<tr>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;' >Receipt ID:</td>" +
-                                                                "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("Transaction_ID").ToString() + "</td>" +
-                                                                "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Receipt Date:</td>" +
-                                                                "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + Convert.ToDateTime(rst.ResultSet.Tables(0).Rows(0)("Receipt_Date").ToString()).ToString("dd/MM/yyyy") + "</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Supplier Name:</td>" +
-                                                                "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("Origin_Name").ToString() + "</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Order For:</td>" +
-                                                                "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("OrderForName").ToString() + "</td>" +
-                                                                "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;' >CRC:</td>" +
-                                                                "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("CRC_Code").ToString() + "</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Delivery Address:</td>" +
-                                                                "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("DeliveryAddress").ToString() + "</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Order for Detail:</td>" +
-                                                                "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("OrderForDetail").ToString() + "</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                            "</tr>" +
-                                                        "</table>" +
-                                                        "</div>" +
-                                                        "<div style='padding-top:10px;'>" +
-                                                        "<table cellspacing='0' style='border:1px solid black;width:40%;font-size:9pt;'>" +
-                                                            "<tr>" +
-                                                                "<td  style='text-align:center;border-bottom:1px solid black;'>PO ID</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td  style='text-align:center;'>" + rst.ResultSet.Tables(1).Rows(0)("PO_ID") + "</td>" +
-                                                            "</tr>" +
-                                                        "</table>" +
-                                                        "</div>" +
-                                                        "<div style='padding-top:10px;'>" +
-                                                        "<table cellspacing='0' style='border:1px solid #000000;width:100%;'>" +
-                                                            "<tr>" +
-                                                               "<td rowspan='2' style='width: 70px;border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'>S.No.</td>" +
-                                                               "<td colspan='3'  style='border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'>Item</td>" +
-                                                               "<td colspan='3'  style='border-bottom: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'>Quantity</td>" +
-                                                            "</tr>" +
-                                                            "<tr>" +
-                                                                "<td style='width:20%; border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Name </td>" +
-                                                                "<td style='width:20%;border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Description </td>" +
-                                                                "<td style='width:18%;border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Serial No. </td>" +
-                                                                "<td style='border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Ordered </td>" +
-                                                                "<td style='border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Received </td>" +
-                                                                "<td style='border-bottom: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Balance </td>" +
-                                                            "</tr>"
-                                For value As Integer = 1 To rst.ResultSet.Tables(2).Rows.Count
-                                    Dim SerialNoExists As Boolean = IIf(Not String.IsNullOrEmpty(rst.ResultSet.Tables(2).Rows(value - 1)("Serial_No").ToString()), True, False)
-                                    example_html += "<tr>" +
-                                                            "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + rst.ResultSet.Tables(2).Rows(value - 1)("SNo").ToString() + "</td>" +
-                                                            "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(2).Rows(value - 1)("Item Name").ToString() + "  </td>" +
-                                                            "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + rst.ResultSet.Tables(2).Rows(value - 1)("Item Description").ToString() + " </td>" +
-                                                            "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + rst.ResultSet.Tables(2).Rows(value - 1)("Serial_No").ToString() + " </td>" +
-                                                            "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + Math.Round(Convert.ToDecimal(IIf(SerialNoExists = True, 1, rst.ResultSet.Tables(2).Rows(value - 1)("Ordered_Quantity").ToString()))).ToString("###,###.##") + " </td>" +
-                                                            "<td style='border-right: 1px solid #000000;text-align:center;font-size: 9pt;font-family: Arial;font-weight: 300;'> " + Math.Round(Convert.ToDecimal(IIf(SerialNoExists = True, 1, rst.ResultSet.Tables(2).Rows(value - 1)("Rec_Quantity").ToString()))).ToString("###,###.##") + "  </td>" +
-                                                            "<td style='text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + Math.Round(Convert.ToDecimal(rst.ResultSet.Tables(2).Rows(value - 1)("POBalanceQty").ToString())).ToString("###,##0.##") + " </td>" +
-                                                        "</tr>"
-                                Next
+    '                            Dim example_html = "<div style=""width:auto;height:auto;"">" +
+    '                                                    "<table style='width:100%;'>" +
+    '                                                        "<tr>" +
+    '                                                        "<td style='width:40%;'><img height='80'  src='" + url2 + "' /></td><td style='padding-left:0px;'><u><b>RECEIPT</b></u></td>" +
+    '                                                        "</tr>" +
+    '                                                    "</table>" +
+    '                                                    "<div style='padding-top:20px;'>" +
+    '                                                    "<table style='border: 1px solid #000000;width: 100%;font-size: 9pt;'>" +
+    '                                                        "<tr>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;' >Receipt ID:</td>" +
+    '                                                            "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("Transaction_ID").ToString() + "</td>" +
+    '                                                            "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Receipt Date:</td>" +
+    '                                                            "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + Convert.ToDateTime(rst.ResultSet.Tables(0).Rows(0)("Receipt_Date").ToString()).ToString("dd/MM/yyyy") + "</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Supplier Name:</td>" +
+    '                                                            "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("Origin_Name").ToString() + "</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Order For:</td>" +
+    '                                                            "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("OrderForName").ToString() + "</td>" +
+    '                                                            "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;' >CRC:</td>" +
+    '                                                            "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("CRC_Code").ToString() + "</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Delivery Address:</td>" +
+    '                                                            "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("DeliveryAddress").ToString() + "</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td style='text-align:right; font-size: 9pt;font-family: Arial;font-weight: 300;'>Order for Detail:</td>" +
+    '                                                            "<td style='text-align:left; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(0).Rows(0)("OrderForDetail").ToString() + "</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                        "</tr>" +
+    '                                                    "</table>" +
+    '                                                    "</div>" +
+    '                                                    "<div style='padding-top:10px;'>" +
+    '                                                    "<table cellspacing='0' style='border:1px solid black;width:40%;font-size:9pt;'>" +
+    '                                                        "<tr>" +
+    '                                                            "<td  style='text-align:center;border-bottom:1px solid black;'>PO ID</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td  style='text-align:center;'>" + rst.ResultSet.Tables(1).Rows(0)("PO_ID") + "</td>" +
+    '                                                        "</tr>" +
+    '                                                    "</table>" +
+    '                                                    "</div>" +
+    '                                                    "<div style='padding-top:10px;'>" +
+    '                                                    "<table cellspacing='0' style='border:1px solid #000000;width:100%;'>" +
+    '                                                        "<tr>" +
+    '                                                           "<td rowspan='2' style='width: 70px;border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'>S.No.</td>" +
+    '                                                           "<td colspan='3'  style='border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'>Item</td>" +
+    '                                                           "<td colspan='3'  style='border-bottom: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'>Quantity</td>" +
+    '                                                        "</tr>" +
+    '                                                        "<tr>" +
+    '                                                            "<td style='width:20%; border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Name </td>" +
+    '                                                            "<td style='width:20%;border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Description </td>" +
+    '                                                            "<td style='width:18%;border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Serial No. </td>" +
+    '                                                            "<td style='border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Ordered </td>" +
+    '                                                            "<td style='border-bottom: 1px solid #000000;border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Received </td>" +
+    '                                                            "<td style='border-bottom: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> Balance </td>" +
+    '                                                        "</tr>"
+    '                            For value As Integer = 1 To rst.ResultSet.Tables(2).Rows.Count
+    '                                Dim SerialNoExists As Boolean = IIf(Not String.IsNullOrEmpty(rst.ResultSet.Tables(2).Rows(value - 1)("Serial_No").ToString()), True, False)
+    '                                example_html += "<tr>" +
+    '                                                        "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + rst.ResultSet.Tables(2).Rows(value - 1)("SNo").ToString() + "</td>" +
+    '                                                        "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'>" + rst.ResultSet.Tables(2).Rows(value - 1)("Item Name").ToString() + "  </td>" +
+    '                                                        "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + rst.ResultSet.Tables(2).Rows(value - 1)("Item Description").ToString() + " </td>" +
+    '                                                        "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + rst.ResultSet.Tables(2).Rows(value - 1)("Serial_No").ToString() + " </td>" +
+    '                                                        "<td style='border-right: 1px solid #000000;text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + Math.Round(Convert.ToDecimal(IIf(SerialNoExists = True, 1, rst.ResultSet.Tables(2).Rows(value - 1)("Ordered_Quantity").ToString()))).ToString("###,###.##") + " </td>" +
+    '                                                        "<td style='border-right: 1px solid #000000;text-align:center;font-size: 9pt;font-family: Arial;font-weight: 300;'> " + Math.Round(Convert.ToDecimal(IIf(SerialNoExists = True, 1, rst.ResultSet.Tables(2).Rows(value - 1)("Rec_Quantity").ToString()))).ToString("###,###.##") + "  </td>" +
+    '                                                        "<td style='text-align:center; font-size: 9pt;font-family: Arial;font-weight: 300;'> " + Math.Round(Convert.ToDecimal(rst.ResultSet.Tables(2).Rows(value - 1)("POBalanceQty").ToString())).ToString("###,##0.##") + " </td>" +
+    '                                                    "</tr>"
+    '                            Next
 
-                                example_html += "</table>" +
-                                                "</div>" +
-                                                "<div style='padding-top:10px;'>" +
-                                                    "<table cellspacing='0' style='border:1px solid black;width:40%;font-size:9pt;'>" +
-                                                        "<tr>" +
-                                                                "<td style='text-align:center;border-bottom:1px solid black;border-right:1px solid black;'>Branch Name</td>" +
-                                                                "<td style='text-align:center;border-bottom:1px solid black;'>Branch Code</td>" +
-                                                        "</tr>" +
-                                                        "<tr>" +
-                                                                "<td style='text-align:center;border-right:1px solid black;'>" + rst.ResultSet.Tables(3).Rows(0)("Branch_Name").ToString() + "</td>" +
-                                                                "<td style='text-align:center;'>" + rst.ResultSet.Tables(3).Rows(0)("Branch_Code").ToString() + "</td>" +
-                                                        "</tr>" +
-                                                "</table>" +
-                                                "</div>" +
-                                                "<div style='padding-top:20px;'>" +
-                                                    "<table style='width:100%;font-size:9pt;text-align:center;border-spacing: 10px;'>" +
-                                                        "<tr>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                                "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
-                                                        "</tr>" +
-                                                        "<tr>" +
-                                                                "<td style='width: 208px; border-bottom: 1px solid #000000;'>" + rst.ResultSet.Tables(0).Rows(0)("Origin_Name").ToString() + "</td>" +
-                                                                "<td style='width: 208px; border-bottom: 1px solid #000000;'>" + rst.ResultSet.Tables(0).Rows(0)("Make_Name").ToString() + "</td>" +
-                                                        "</tr>" +
-                                                         "<tr>" +
-                                                                "<td style='text-align:center; font-size: 9pt;font-family: Arial;font-weight: bold;'>Delivered By</td>" +
-                                                                "<td style='text-align:center; font-size: 9pt;font-family: Arial;font-weight: bold;'>Received By</td>" +
-                                                        "</tr>" +
-                                                "</table>" +
-                                            "<br />" +
-                                            "<br />" +
-                                            "<br />" +
-                                            "<br />" +
-                                            "<br />" +
-                                            "<br />" +
-                                            "<br />" +
-                                            "<br />" +
-                                            "<p style='font-size:9pt;' >Disclaimer: Received goods in working condition.</p>" +
-                                            "<p style='font-size:9pt;' >This is a system generated document and does not require any signature.</p>" +
-                                            "</div>" +
-                                                    "</div>"
+    '                            example_html += "</table>" +
+    '                                            "</div>" +
+    '                                            "<div style='padding-top:10px;'>" +
+    '                                                "<table cellspacing='0' style='border:1px solid black;width:40%;font-size:9pt;'>" +
+    '                                                    "<tr>" +
+    '                                                            "<td style='text-align:center;border-bottom:1px solid black;border-right:1px solid black;'>Branch Name</td>" +
+    '                                                            "<td style='text-align:center;border-bottom:1px solid black;'>Branch Code</td>" +
+    '                                                    "</tr>" +
+    '                                                    "<tr>" +
+    '                                                            "<td style='text-align:center;border-right:1px solid black;'>" + rst.ResultSet.Tables(3).Rows(0)("Branch_Name").ToString() + "</td>" +
+    '                                                            "<td style='text-align:center;'>" + rst.ResultSet.Tables(3).Rows(0)("Branch_Code").ToString() + "</td>" +
+    '                                                    "</tr>" +
+    '                                            "</table>" +
+    '                                            "</div>" +
+    '                                            "<div style='padding-top:20px;'>" +
+    '                                                "<table style='width:100%;font-size:9pt;text-align:center;border-spacing: 10px;'>" +
+    '                                                    "<tr>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                            "<td>&nbsp;&nbsp;</td><td>&nbsp;&nbsp;</td>" +
+    '                                                    "</tr>" +
+    '                                                    "<tr>" +
+    '                                                            "<td style='width: 208px; border-bottom: 1px solid #000000;'>" + rst.ResultSet.Tables(0).Rows(0)("Origin_Name").ToString() + "</td>" +
+    '                                                            "<td style='width: 208px; border-bottom: 1px solid #000000;'>" + rst.ResultSet.Tables(0).Rows(0)("Make_Name").ToString() + "</td>" +
+    '                                                    "</tr>" +
+    '                                                     "<tr>" +
+    '                                                            "<td style='text-align:center; font-size: 9pt;font-family: Arial;font-weight: bold;'>Delivered By</td>" +
+    '                                                            "<td style='text-align:center; font-size: 9pt;font-family: Arial;font-weight: bold;'>Received By</td>" +
+    '                                                    "</tr>" +
+    '                                            "</table>" +
+    '                                        "<br />" +
+    '                                        "<br />" +
+    '                                        "<br />" +
+    '                                        "<br />" +
+    '                                        "<br />" +
+    '                                        "<br />" +
+    '                                        "<br />" +
+    '                                        "<br />" +
+    '                                        "<p style='font-size:9pt;' >Disclaimer: Received goods in working condition.</p>" +
+    '                                        "<p style='font-size:9pt;' >This is a system generated document and does not require any signature.</p>" +
+    '                                        "</div>" +
+    '                                                "</div>"
 
-                                Using srHtml = New StringReader(example_html)
-                                    iTextSharp.tool.xml.XMLWorkerHelper.GetInstance().ParseXHtml(writer, doc, srHtml)
-                                End Using
-                                doc.Close()
-                            End Using
-                        End Using
-                        bytes = ms.ToArray()
-                    End Using
-                    Dim SaveLocation As String = Server.MapPath("~/Inventory/ReceiptPDF")
-                    Dim fileName As String = rst.ResultSet.Tables(0).Rows(0)("Transaction_ID").ToString() + ".pdf"
-                    Dim testFile = Path.Combine(SaveLocation, fileName)
-                    System.IO.File.WriteAllBytes(testFile, bytes)
+    '                            Using srHtml = New StringReader(example_html)
+    '                                iTextSharp.tool.xml.XMLWorkerHelper.GetInstance().ParseXHtml(writer, doc, srHtml)
+    '                            End Using
+    '                            doc.Close()
+    '                        End Using
+    '                    End Using
+    '                    bytes = ms.ToArray()
+    '                End Using
+    '                Dim SaveLocation As String = Server.MapPath("~/Inventory/ReceiptPDF")
+    '                Dim fileName As String = rst.ResultSet.Tables(0).Rows(0)("Transaction_ID").ToString() + ".pdf"
+    '                Dim testFile = Path.Combine(SaveLocation, fileName)
+    '                System.IO.File.WriteAllBytes(testFile, bytes)
 
-                End If
-            End If
-        Catch ex As Exception
-            lblerror.Text = ex.Message.ToString()
-        End Try
-    End Sub
+    '            End If
+    '        End If
+    '    Catch ex As Exception
+    '        lblerror.Text = ex.Message.ToString()
+    '    End Try
+    'End Sub
     Protected Sub txtOriginID_TextChanged(sender As Object, e As EventArgs)
 
         If Not String.IsNullOrEmpty(hdnOriginID.Value) Then
