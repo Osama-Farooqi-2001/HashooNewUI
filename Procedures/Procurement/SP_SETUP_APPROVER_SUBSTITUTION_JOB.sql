@@ -8,7 +8,7 @@ GO
 /*
 *******************************************************************************
 
--- Description / Purpose: -- Create procedure to Update Recipe Master.
+-- Description / Purpose: -- Create procedure to run job for approver substitution.
 
 HA = Hussain Ali
 
@@ -35,71 +35,123 @@ AS
 		SET NOCOUNT ON
 			DECLARE @tState NVARCHAR(MAX)
 					,@isJObRun bit, @isResigned bit
-					,@PRIds varchar(max)
-					,@POIds varchar(max)
-					,@PAIds varchar(max)
+					,@PRApprovalIds varchar(max)
+					,@POApprovalIds varchar(max)
+					,@PAApprovalIds varchar(max)
+					,@GPApprovalIds varchar(max)
+					,@BPOApprovalIds varchar(max)
+					,@AOApprovalIds varchar(max)
+					,@SUPApprovalIds varchar(max)
+					,@REApprovalIds varchar(max)
 		BEGIN TRY
 		 BEGIN
 
 		    BEGIN TRANSACTION
-				select @isJObRun=Is_Job_Run,@isResigned=Is_Resigned,@PRIds=PR_Ids,@POIds=PO_Ids,@PAIds=PA_Ids from SETUP_APPROVER_SUBSTITUTION where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
+				select @isJObRun=Is_Job_Run,@isResigned=Is_Resigned,@PRApprovalIds=PRApproval_Ids,@POApprovalIds=POApproval_Ids,@PAApprovalIds=PAApproval_Ids,
+				@GPApprovalIds=GPApproval_Ids,@BPOApprovalIds=BPOApproval_Ids,@AOApprovalIds=AOApproval_Ids,@SUPApprovalIds=SUPApproval_Ids,@REApprovalIds=REApproval_Ids
+				from SETUP_APPROVER_SUBSTITUTION where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
 				
-				if(@isJObRun=0) --
+				-- 1: getting the Ids which will be affected
+				if(@isJObRun=0) -- runing for first time 
 				begin
 					--PR IDs
-						set @PRIds=null
-						select @PRIds=coalesce(@PRIds+',','')+convert(varchar(10),PRApproval_Id) from  SETUP_PRAPPROVAL_HIERARCHY
+						set @PRApprovalIds=null
+						select @PRApprovalIds=coalesce(@PRApprovalIds+',','')+convert(varchar(10),PRApproval_Id) from  SETUP_PRAPPROVAL_HIERARCHY
 						WHERE 1=1
 						AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 						Employee_ID = @User_Id_From) AND Branch_Id = @Branch_ID
 					--PO IDs
-						set @POIds=null
-						select @POIds=coalesce(@POIds+',','')+convert(varchar(10),POApproval_Id) from  SETUP_POAPPROVAL_HIERARCHY
+						set @POApprovalIds=null
+						select @POApprovalIds=coalesce(@POApprovalIds+',','')+convert(varchar(10),POApproval_Id) from  SETUP_POAPPROVAL_HIERARCHY
 						WHERE 1=1
 						AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 						Employee_ID = @User_Id_From) AND Branch_Id = @Branch_ID
 					--PA IDs
-						set @PAIds=null
-						select @PAIds=coalesce(@PAIds+',','')+convert(varchar(10),PAApproval_ID) from  PAYMENT_ADVICE_WORKFLOW_SETUP
+						set @PAApprovalIds=null
+						select @PAApprovalIds=coalesce(@PAApprovalIds+',','')+convert(varchar(10),PAApproval_ID) from  PAYMENT_ADVICE_WORKFLOW_SETUP
 						WHERE 1=1
 						AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 						Employee_ID = @User_Id_From) AND Property_ID = @Branch_ID
 				end
+				----------------------------------
 
+				-- 2: Updating Approval Workflow Hierarchy
 				UPDATE SETUP_PRAPPROVAL_HIERARCHY
 				SET F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_To) WHERE 1=1
 				AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_From) AND Branch_Id = @Branch_ID
-				AND (PRApproval_Id in (select val from dbo.Split(@PRIds,',')) or (@PRIds is null or @PRIds=''))
+				AND (PRApproval_Id in (select val from dbo.Split(@PRApprovalIds,',')) or (@PRApprovalIds is null or @PRApprovalIds=''))
 
 				UPDATE SETUP_POAPPROVAL_HIERARCHY
 				SET F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_To) WHERE 1=1
 				AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_From) AND Branch_Id = @Branch_ID
-				AND (POApproval_Id in (select val from dbo.Split(@POIds,',')) or (@POIds is null or @POIds=''))
+				AND (POApproval_Id in (select val from dbo.Split(@POApprovalIds,',')) or (@POApprovalIds is null or @POApprovalIds=''))
 				
 				UPDATE PAYMENT_ADVICE_WORKFLOW_SETUP
 				SET F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_To) WHERE 1=1
 				AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
 				Employee_ID = @User_Id_From) AND Property_ID = @Branch_ID
-				AND (PAApproval_ID in (select val from dbo.Split(@PAIds,',')) or (@PAIds is null or @PAIds=''))
+				AND (PAApproval_ID in (select val from dbo.Split(@PAApprovalIds,',')) or (@PAApprovalIds is null or @PAApprovalIds=''))
 				
-				if(@isResigned=1)-- transfer the second label categories also
+				UPDATE Gatepass_Workflow_Setup
+				SET F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
+				Employee_ID = @User_Id_To) WHERE 1=1
+				AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
+				Employee_ID = @User_Id_From) AND Property_ID = @Branch_ID
+				AND (GatePass_Workflow_ID in (select val from dbo.Split(@GPApprovalIds,',')) or (@GPApprovalIds is null or @GPApprovalIds=''))
+				
+				UPDATE BLANKET_PURCHASE_ORDER_WORKFLOW
+				SET F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
+				Employee_ID = @User_Id_To) WHERE 1=1
+				AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
+				Employee_ID = @User_Id_From) AND Branch_ID = @Branch_ID
+				AND (BPO_Workflow_ID in (select val from dbo.Split(@BPOApprovalIds,',')) or (@BPOApprovalIds is null or @BPOApprovalIds=''))
+				
+				UPDATE ARTICLE_OPENING_REQUEST_WORKFLOW
+				SET Employee_ID = @User_Id_To WHERE 1=1
+				AND Employee_ID = @User_Id_From AND Property_ID = @Branch_ID
+				AND (Approval_Workflow_ID in (select val from dbo.Split(@AOApprovalIds,',')) or (@AOApprovalIds is null or @AOApprovalIds=''))
+				
+				UPDATE SUP_SUPPLIER_APPROVALWORKFLOW
+				SET F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
+				Employee_ID = @User_Id_To) WHERE 1=1
+				AND F_Code = (SELECT F_Code FROM SETUP_EMPLOYEE_COMPANY_MASTER WHERE
+				Employee_ID = @User_Id_From) AND Property_ID = @Branch_ID
+				AND (SupplierWorkflowApproval_Id in (select val from dbo.Split(@SUPApprovalIds,',')) or (@SUPApprovalIds is null or @SUPApprovalIds=''))
+				
+				UPDATE SETUP_RECEIPT_APPROVAL_HIERARCHY
+				SET Employee_ID = @User_Id_To WHERE 1=1
+				AND Employee_ID = @User_Id_From AND Property_ID = @Branch_ID
+				AND (RE_Approval_ID in (select val from dbo.Split(@REApprovalIds,',')) or (@REApprovalIds is null or @REApprovalIds=''))
+				---------------------------------
+				
+				-- 3: transfer the second label categories also + Deactive the employee (only in case of resign)
+				if(@isResigned=1)
 				begin
 				update SETUP_PRAPPROVAL2NDLEVELCATEGORY set Employee_ID=@User_Id_To where Employee_ID=@User_Id_From
+				update SETUP_EMPLOYEE_COMPANY_MASTER set IsActive=0 WHERE Employee_ID = @User_Id_From
 				end
+				--------------------------------
 
+				-- 4: setting status after job run 
 				if(@isJObRun=1 or @isResigned=1) --already run and it's runing for second time
 				begin
-					update SETUP_APPROVER_SUBSTITUTION set Is_Closed=1 where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
+					update SETUP_APPROVER_SUBSTITUTION 
+					set Is_Closed=1 
+					where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
 				end
 				else
 				begin  --runing job for the first time
-					update SETUP_APPROVER_SUBSTITUTION set Is_Job_Run=1,PR_Ids=@PRIds,PO_Ids=@POIds,PA_Ids=@PAIds where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
+					update SETUP_APPROVER_SUBSTITUTION 
+					set Is_Job_Run=1,PRApproval_Ids=@PRApprovalIds,POApproval_Ids=@POApprovalIds,PAApproval_Ids=@PAApprovalIds,
+					GPApproval_Ids=@GPApprovalIds,BPOApproval_Ids=@BPOApprovalIds,AOApproval_Ids=@AOApprovalIds,SUPApproval_Ids=@SUPApprovalIds,REApproval_Ids=@REApprovalIds 
+					where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
 				end
+				----------------------------------
 
 			COMMIT TRANSACTION
 
