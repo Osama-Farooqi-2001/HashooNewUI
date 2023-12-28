@@ -31,7 +31,7 @@ BEGIN
 
 select 
 	  AOM.Transaction_ID as 'AR_ID',
-	  SCM.Category_Name AS Over_Group,
+	  isnull(SCM.Category_Name,'') AS OverGroup,
 	  AOM.Prepared_Date as 'AR_DATE',
 	  CONVERT(VARCHAR(50),SEPM2.Employee_ID) AS Prepared_By,
 	  sepm.First_Name + '' + ISNULL(sepm.Middle_Name,'') + '' + sepm.Last_Name AS Sent_To , 
@@ -39,9 +39,9 @@ select
 from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psam
 INNER JOIN Article_Opening_Master  AOM on AOM.Article_Request_ID = psam.Transaction_ID and psam.Form_ID=335
 INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = PSAM.Sent_To
-INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.User_ID = AOM.Prepared_By
-INNER JOIN ARTICLE_OPENING_DETAIL AOD ON AOD.Article_Request_ID = AOM.Article_Request_ID
-INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = AOD.Over_Group_ID	
+INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.Employee_ID = AOM.Prepared_By
+Left JOIN ARTICLE_OPENING_DETAIL AOD ON AOD.Article_Request_ID = AOM.Article_Request_ID
+Left JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = AOD.Over_Group_ID	
 where 
 
 AOM.Transaction_ID = @TransactionID
