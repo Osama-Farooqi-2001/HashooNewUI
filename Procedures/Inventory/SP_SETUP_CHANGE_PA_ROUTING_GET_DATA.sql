@@ -38,7 +38,12 @@ BEGIN
 	SELECT 
 	STIM.Transaction_ID AS 'PA_ID'
 ,	STIM.Sales_Tax_Invoice_ID AS 'PAID'
-,	STIM.Prepared_Date AS 'PA_DATE'
+,	SSM.Supplier_Name as Supplier,
+	  RM.Transaction_ID As RNTransactionId,
+	  STISD1.Source_Ref_ID As POTransactionID,
+	  STIM.Total_Sale_Amount as NetPayableValue,
+	  STIM.Prepared_Date as 'PA_DATE',
+	  CONVERT(VARCHAR(50),SEPM2.Employee_ID) AS Prepared_By
 ,	CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) AS Sent_To
 ,	psam.Sent_To AS LastSentTo
 ,	AMRR.Reason_Name
@@ -49,6 +54,10 @@ BEGIN
 	INNER JOIN SALES_TAX_INVOICE_MASTER STIM ON STIM.Sales_Tax_Invoice_ID = PSAM.Transaction_ID AND PSAM.Form_ID = 116
 	INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON PSAM.Sent_To = SEPM.Employee_ID
 	LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
+	INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.User_ID = STIM.Prepared_By_ID
+	INNER JOIN SALES_TAX_INVOICE_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = STIM.Customer_ID AND SSM.Sales_Tax_Invoice_Id = STIM.Sales_Tax_Invoice_ID
+	INNER JOIN SALES_TAX_INVOICE_SOURCE_DETAIL STISD1 on STISD1.Sales_Tax_Invoice_ID = STIM.Sales_Tax_Invoice_ID
+	INNER JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = STISD1.Receipt_ID
 	WHERE 1=1
 	AND STIM.Transaction_ID = CASE WHEN ISNULL(@PA_ID, '') = '' THEN STIM.Transaction_ID ELSE @PA_ID END
        
@@ -73,13 +82,7 @@ BEGIN
 						)
 
 	SELECT 
-	PA_ID
-,	PAID
-,	PA_DATE
-,	Sent_To
-,	LastSentTo
-,	Reason_Name
-,	Reason_ID
+	PO.*
 	FROM POIDS PO
 	INNER JOIN SystemActivityIDS  SI ON SI.System_Activity_ID = PO.System_Activity_ID
 	ORDER BY PO.PA_ID

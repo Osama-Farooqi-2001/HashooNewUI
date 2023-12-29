@@ -141,13 +141,13 @@ AS
 				if(@isJObRun=1 or @isResigned=1) --already run and it's runing for second time
 				begin
 					update SETUP_APPROVER_SUBSTITUTION 
-					set Is_Closed=1 
+					set Is_Closed=1,JobClosedTime=GETDATE() 
 					where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
 				end
 				else
 				begin  --runing job for the first time
 					update SETUP_APPROVER_SUBSTITUTION 
-					set Is_Job_Run=1,PRApproval_Ids=@PRApprovalIds,POApproval_Ids=@POApprovalIds,PAApproval_Ids=@PAApprovalIds,
+					set Is_Job_Run=1,JobRunTime=GETDATE(),PRApproval_Ids=@PRApprovalIds,POApproval_Ids=@POApprovalIds,PAApproval_Ids=@PAApprovalIds,
 					GPApproval_Ids=@GPApprovalIds,BPOApproval_Ids=@BPOApprovalIds,AOApproval_Ids=@AOApprovalIds,SUPApproval_Ids=@SUPApprovalIds,REApproval_Ids=@REApprovalIds 
 					where Setup_Approver_Substitution_Id=@Approver_Substitution_Id
 				end

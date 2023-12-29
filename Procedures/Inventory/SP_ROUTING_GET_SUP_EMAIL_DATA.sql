@@ -38,8 +38,8 @@ select
 	  CONVERT(VARCHAR(50),SEPM2.Employee_ID) AS Prepared_By,
 	  sepm.First_Name + '' + ISNULL(sepm.Middle_Name,'') + '' + sepm.Last_Name AS Sent_To , 
 	  psam.Sent_To AS LastSentTo
-from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP psam
-INNER JOIN setup_supplier_master  SSM on SSM.Supplier_ID = psam.Transaction_ID and psam.Form_ID=322
+from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST psam
+INNER JOIN Supplier_Request_Master  SSM on SSM.Supplier_Request_Master_ID = psam.Transaction_ID and psam.Form_ID=25
 INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.Employee_ID = PSAM.Sent_To
 INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.User_ID = SSM.Make_ID
 LEFT JOIN SETUP_BRANCH_MASTER SBM	ON	SBM.Branch_ID= SSM.Property_ID	
@@ -49,19 +49,15 @@ SSM.Transaction_ID = @TransactionID
        
 AND psam.System_Activity_ID = (
                                                        SELECT Max(System_Activity_ID) 
-                                                       FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP                                                            
-                                                       where SSM.Supplier_ID = Transaction_ID                                           
+                                                       FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST                                                            
+                                                       where SSM.Supplier_Request_Master_ID = Transaction_ID                                           
                                                               AND Form_ID=25
                                                               And ActivityType_ID <> 18
                                                        GROUP BY Transaction_ID
                                                 )
 and SSM.IsActive = 1
-and SSM.Transaction_ID not in (
-                                        select POSD.Source_Transaction_ID from PURCHASE_ORDER_SOURCE_DETAIL POSD
-                                         inner join PURCHASE_ORDER_MASTER POM
-                                         on POM.Purchase_Order_ID = POSD.Purchase_Order_ID
-										 AND POM.Status_ID <> 3
-)
+and isnull(SSM.Is_Last_Approval,0)=0
+and isnull(SSM.IsSupplierApproved,0)=0
 
 order by SSM.Transaction_ID
 

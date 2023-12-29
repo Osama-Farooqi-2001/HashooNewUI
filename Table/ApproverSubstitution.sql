@@ -15,7 +15,9 @@
 --	[User_Id_From] [bigint] NOT NULL,
 --	[User_Id_To] [bigint] NOT NULL,
 --	[Is_Closed] [bit] NOT NULL,
+--	[JobClosedTime] [datetime] NULL,
 --	[Is_Job_Run] [bit] NOT NULL,
+--	[JobRunTime] [datetime] NULL,
 --	[PRApproval_Ids] [nvarchar](max),
 --	[POApproval_Ids] [nvarchar](max),
 --	[PAApproval_Ids] [nvarchar](max),
@@ -34,4 +36,3 @@
 --	[SETUP_APPROVER_SUBSTITUTION_ID] ASC
 --)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 --) ON [PRIMARY]
-

@@ -55,12 +55,7 @@ AND psam.System_Activity_ID = (
                                                        GROUP BY Transaction_ID
                                                 )
 and AOM.IsActive = 1
-and AOM.Transaction_ID not in (
-                                        select POSD.Source_Transaction_ID from PURCHASE_ORDER_SOURCE_DETAIL POSD
-                                         inner join PURCHASE_ORDER_MASTER POM
-                                         on POM.Purchase_Order_ID = POSD.Purchase_Order_ID
-										 AND POM.Status_ID <> 3
-)
+and isnull(AOM.LastApproved,0)=0
 
 order by AOM.Transaction_ID
 

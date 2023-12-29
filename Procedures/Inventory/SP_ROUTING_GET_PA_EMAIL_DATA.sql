@@ -59,12 +59,7 @@ AND psam.System_Activity_ID = (
                                                        GROUP BY Transaction_ID
                                                 )
 and STIM.Status_ID = 1
-and STIM.Transaction_ID not in (
-                                        select POSD.Source_Transaction_ID from PURCHASE_ORDER_SOURCE_DETAIL POSD
-                                         inner join PURCHASE_ORDER_MASTER POM
-                                         on POM.Purchase_Order_ID = POSD.Purchase_Order_ID
-										 AND POM.Status_ID <> 3
-)
+and STIM.Closed_By_ID is null
 
 order by STIM.Transaction_ID
 

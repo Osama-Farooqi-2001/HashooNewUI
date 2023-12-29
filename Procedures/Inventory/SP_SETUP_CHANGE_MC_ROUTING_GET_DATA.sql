@@ -37,8 +37,12 @@ BEGIN
 
 	SELECT 
 	BPO.Transaction_ID AS 'MC_ID'
-,	BPO.BPO_ID AS 'MCID'
-,	BPO.Created_Date AS 'MC_DATE'
+,	BPO.BPO_ID AS 'MCID',
+SBM.Branch_Name as Property,
+	  SSM.Supplier_Name AS SupplierName,
+	  BPO.Subject AS Subject,
+	  BPO.Created_Date as 'MC_DATE',
+	  CONVERT(VARCHAR(50),SEPM2.Employee_ID) AS Prepared_By
 ,	CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) AS Sent_To
 ,	psam.Sent_To AS LastSentTo
 ,	AMRR.Reason_Name
@@ -49,6 +53,9 @@ BEGIN
 	INNER JOIN BLANKET_PURCHASE_ORDER_MASTER BPO ON BPO.BPO_ID = PSAM.Transaction_ID AND PSAM.Form_ID = 390
 	INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON PSAM.Sent_To = SEPM.Employee_ID
 	LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
+INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.User_ID = BPO.Created_By
+LEFT JOIN SETUP_BRANCH_MASTER SBM	ON	SBM.Branch_ID= BPO.Branch_ID
+LEFT JOIN setup_supplier_master SSM	ON	SSM.Supplier_ID= BPO.Supplier_ID	
 	WHERE 1=1
 	AND BPO.Transaction_ID = CASE WHEN ISNULL(@MC_ID, '') = '' THEN BPO.Transaction_ID ELSE @MC_ID END
        
@@ -73,13 +80,7 @@ BEGIN
 						)
 
 	SELECT 
-	MC_ID
-,	MCID
-,	MC_DATE
-,	Sent_To
-,	LastSentTo
-,	Reason_Name
-,	Reason_ID
+	PO.*
 	FROM POIDS PO
 	INNER JOIN SystemActivityIDS  SI ON SI.System_Activity_ID = PO.System_Activity_ID
 	ORDER BY PO.MC_ID

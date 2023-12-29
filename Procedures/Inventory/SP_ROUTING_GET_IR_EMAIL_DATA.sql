@@ -68,12 +68,7 @@ AND psam.System_Activity_ID = (
                                                        GROUP BY Transaction_ID
                                                 )
 and mrrm.IsActive = 1
-and mrrm.Transaction_ID not in (
-                                        select POSD.Source_Transaction_ID from PURCHASE_ORDER_SOURCE_DETAIL POSD
-                                         inner join PURCHASE_ORDER_MASTER POM
-                                         on POM.Purchase_Order_ID = POSD.Purchase_Order_ID
-										 AND POM.Status_ID <> 3
-)
+AND mrrm.Transaction_ID not in (select External_Ref_No1 from ISSUE_MASTER where Branch_Id=mrrm.Property_ID and (Checked_By is null or Checked_By='') and External_Ref_No1=mrrm.Transaction_ID)
 
 order by mrrm.Transaction_ID
 

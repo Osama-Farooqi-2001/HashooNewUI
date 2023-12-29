@@ -34,12 +34,12 @@ CREATE PROCEDURE [dbo].[SP_CHANGE_SUP_ROUTING_INSERT]
        @Sent_Comments text = NULL
 )
 AS
-DECLARE @ActiveSUPID as bigint = (select Supplier_ID from setup_supplier_master where Transaction_ID = @transaction_ID and IsActive = 1)
-IF EXISTS(select Supplier_ID from setup_supplier_master where Transaction_ID = @transaction_ID and IsActive = 1)
+DECLARE @ActiveSUPID as bigint = (select Supplier_Request_Master_ID from Supplier_Request_Master where Transaction_ID = @transaction_ID and IsActive = 1)
+IF EXISTS(select Supplier_Request_Master_ID from Supplier_Request_Master where Transaction_ID = @transaction_ID and IsActive = 1)
 BEGIN
        IF EXISTS(select SEPM.USER_ID from SETUP_EMPLOYEE_PERSONAL_MASTER as SEPM where SEPM.Employee_ID = @Sent_to and SEPM.IsActive = 1)
                      BEGIN
-                           insert into PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP
+                           insert into PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST
                            (
                                   user_ID,
                                   transaction_ID,
