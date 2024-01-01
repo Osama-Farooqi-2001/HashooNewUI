@@ -27,7 +27,7 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_SETUP_CHANGE_AR_ROUTING_GET_DATA] 
 
-@Last_Sent_To varchar(50) = null,
+@Last_Sent_To bigint,
 @AR_ID varchar(50) = null
 
 AS
@@ -57,7 +57,7 @@ Left JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = AOD.Over_Group_ID
 	WHERE 1=1
 	AND AOM.Transaction_ID = CASE WHEN ISNULL(@AR_ID, '') = '' THEN AOM.Transaction_ID ELSE @AR_ID END
        
-	AND PSAM.Sent_To = CASE WHEN ISNULL(@Last_Sent_To, '') = '' THEN PSAM.Sent_To ELSE @Last_Sent_To END
+	AND PSAM.Sent_To = @Last_Sent_To
 	AND PSAM.Sent_To_Type = 'E'
 	AND AOM.IsActive = 1
 	AND (ISNULL(AOM.LastApproved,0)=0)

@@ -27,7 +27,7 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_SETUP_CHANGE_SUP_ROUTING_GET_DATA] 
 
-@Last_Sent_To varchar(50) = null,
+@Last_Sent_To bigint,
 @SUP_ID varchar(50) = null
 
 AS
@@ -58,7 +58,7 @@ LEFT JOIN SETUP_BRANCH_MASTER SBM	ON	SBM.Branch_ID= SSM.Property_ID
 	WHERE 1=1
 	AND SSM.Transaction_ID = CASE WHEN ISNULL(@SUP_ID, '') = '' THEN SSM.Transaction_ID ELSE @SUP_ID END
        
-	AND PSAM.Sent_To = CASE WHEN ISNULL(@Last_Sent_To, '') = '' THEN PSAM.Sent_To ELSE @Last_Sent_To END
+	AND PSAM.Sent_To = @Last_Sent_To
 	AND PSAM.Sent_To_Type = 'E'
 	AND SSM.IsActive = 1
 	AND (ISNULL(SSM.Is_Last_Approval,0)=0)

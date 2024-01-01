@@ -27,7 +27,7 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_SETUP_CHANGE_MC_ROUTING_GET_DATA] 
 
-@Last_Sent_To varchar(50) = null,
+@Last_Sent_To bigint,
 @MC_ID varchar(50) = null
 
 AS
@@ -59,7 +59,7 @@ LEFT JOIN setup_supplier_master SSM	ON	SSM.Supplier_ID= BPO.Supplier_ID
 	WHERE 1=1
 	AND BPO.Transaction_ID = CASE WHEN ISNULL(@MC_ID, '') = '' THEN BPO.Transaction_ID ELSE @MC_ID END
        
-	AND PSAM.Sent_To = CASE WHEN ISNULL(@Last_Sent_To, '') = '' THEN PSAM.Sent_To ELSE @Last_Sent_To END
+	AND PSAM.Sent_To = @Last_Sent_To
 	AND PSAM.Sent_To_Type = 'E'
 	AND BPO.Is_Active = 1
 	AND (ISNULL(BPO.Is_Last_Approved,0)=0)

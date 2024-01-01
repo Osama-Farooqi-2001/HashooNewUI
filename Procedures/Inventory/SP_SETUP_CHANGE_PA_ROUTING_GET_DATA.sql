@@ -27,7 +27,7 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_SETUP_CHANGE_PA_ROUTING_GET_DATA] 
 
-@Last_Sent_To varchar(50) = null,
+@Last_Sent_To bigint,
 @PA_ID varchar(50) = null
 
 AS
@@ -61,7 +61,7 @@ BEGIN
 	WHERE 1=1
 	AND STIM.Transaction_ID = CASE WHEN ISNULL(@PA_ID, '') = '' THEN STIM.Transaction_ID ELSE @PA_ID END
        
-	AND PSAM.Sent_To = CASE WHEN ISNULL(@Last_Sent_To, '') = '' THEN PSAM.Sent_To ELSE @Last_Sent_To END
+	AND PSAM.Sent_To = @Last_Sent_To
 	AND PSAM.Sent_To_Type = 'E'
 	AND STIM.Status_ID = 1
 	AND (STIM.Closed_By_ID is null or STIM.Closed_By_ID='')

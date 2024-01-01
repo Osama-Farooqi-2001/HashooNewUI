@@ -26,7 +26,7 @@ _________    ___________    _______		_____________________________________
 */
 
 CREATE PROCEDURE [dbo].[SP_SETUP_CHANGE_PR_PO_ROUTING_GET_DATA] 
-@Last_Sent_To varchar(50) = null,
+@Last_Sent_To bigint,
 @Type varchar(10) = ''
 AS
 BEGIN
@@ -55,19 +55,21 @@ BEGIN
 	,	AMRR.Reason_ID
 	,	PSAM.System_Activity_ID
 		FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR PSAM
-		INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMRM ON AMRM.Administrative_Material_Requisition_ID = CAST(PSAM.Transaction_ID AS BIGINT) AND PSAM.Form_ID = 102
+		INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER AMRM ON AMRM.Administrative_Material_Requisition_ID = CAST(PSAM.Transaction_ID AS BIGINT) AND PSAM.Form_ID = 102 AND PSAM.Sent_To = @Last_Sent_To
 		INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON PSAM.Sent_To = SEPM.Employee_ID
 		inner join SETUP_EMPLOYEE_PERSONAL_MASTER sepm2 on amrm.Prepared_By_ID = sepm2.User_ID
 		LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
 		WHERE 1=1
        
-		AND PSAM.Sent_To = CASE WHEN ISNULL(@Last_Sent_To, 0) = 0 THEN CAST(PSAM.Sent_To AS BIGINT) ELSE CAST(@Last_Sent_To AS BIGINT) END
+		AND PSAM.Sent_To = @Last_Sent_To
 
 		AND AMRM.Status_ID = 1
 
 		AND ISNULL(PSAM.Sent_To_Type,'E') = 'E'
 
 		AND ISNULL(AMRM.Is_Closed,0) = 0
+
+		and	ISNULL(AMRM.Is_last_Approval,0)=0
 
 		AND AMRM.Transaction_ID NOT IN (
 											 SELECT 
@@ -122,9 +124,9 @@ BEGIN
 	pom.Transaction_ID AS 'PO_ID'
 ,	pom.Purchase_Order_ID AS 'POID',
 	pom.Comment As Subject,
-	  (SELECT Branch_Name FROM SETUP_BRANCH_MASTER SBM WHERE pom.Branch_ID = Branch_ID AND SBM.IsActive = 1) AS Branch,
+	  (SELECT Branch_Name FROM SETUP_BRANCH_MASTER SBM WHERE pom.Branch_ID = SBM.Branch_ID AND SBM.IsActive = 1) AS Branch,
 	  pom.Branch_ID AS Branch_ID,
-	  (SELECT Name FROM SETUP_DEPARTMENT_MASTER SDM WHERE pom.PR_Department_ID = Department_ID AND SDM.IsActive = 1) AS Department,
+	  (SELECT Name FROM SETUP_DEPARTMENT_MASTER SDM WHERE pom.PR_Department_ID = SDM.Department_ID AND SDM.IsActive = 1) AS Department,
 	  pom.PR_Department_ID AS Department_ID,
 	  IIF(pom.Is_Budgeted = 1, 'Yes', 'No') AS Budgeted,
 	  (SELECT AMR_Type_Name FROM SETUP_AMR_TYPE_MASTER WHERE AMR_Type_ID = pom.AMR_Type_ID) AS PR_Type,
@@ -141,19 +143,21 @@ BEGIN
 ,	PSAM.System_Activity_ID
 
 	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM
-	INNER JOIN PURCHASE_ORDER_MASTER POM ON POM.Purchase_Order_ID = PSAM.Transaction_ID AND PSAM.Form_ID = 82
+	INNER JOIN PURCHASE_ORDER_MASTER POM ON POM.Purchase_Order_ID = convert(bigint,PSAM.Transaction_ID) AND PSAM.Form_ID = 82 AND PSAM.Sent_To = @Last_Sent_To
 	INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON PSAM.Sent_To = SEPM.Employee_ID
 	inner join SETUP_EMPLOYEE_PERSONAL_MASTER sepm2 on pom.Prepared_By_ID = sepm2.User_ID
 	LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
 	WHERE 1=1
-	AND PSAM.Sent_To = CASE WHEN ISNULL(@Last_Sent_To, '') = '' THEN PSAM.Sent_To ELSE @Last_Sent_To END
+	AND PSAM.Sent_To = @Last_Sent_To
 	AND PSAM.Sent_To_Type = 'E'
 	AND POM.Status_ID = 1
+	AND ISNULL(POM.Is_last_Approval,0) =0
 	AND ISNULL(POM.Is_Closed,0) = 0
 	and pom.Purchase_Order_ID not in (
                                          select  RSD.PO_ID from RECEIPT_SOURCE_DETAIL RSD
                                          inner join RECEIPT_MASTER RM
                                          on RM.Receipt_Master_ID = RSD.Receipt_Master_ID
+										 where RM.Branch_ID=POM.Branch_ID AND RM.Checked_By is not null
 									)
 )
 
@@ -166,6 +170,7 @@ BEGIN
 														WHERE POM.Purchase_Order_ID = PSAM.Transaction_ID                                           
                                                               AND Form_ID=82
                                                               AND ActivityType_ID <> 18
+															AND ISNULL(POM.Is_Closed,0) = 0
 														GROUP BY PSAM.Transaction_ID
                                                
 						)

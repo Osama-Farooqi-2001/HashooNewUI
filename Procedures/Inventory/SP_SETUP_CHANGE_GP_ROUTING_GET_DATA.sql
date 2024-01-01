@@ -27,7 +27,7 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_SETUP_CHANGE_GP_ROUTING_GET_DATA] 
 
-@Last_Sent_To varchar(50) = null,
+@Last_Sent_To bigint,
 @GP_ID varchar(50) = null
 
 AS
@@ -69,7 +69,7 @@ LEFT OUTER JOIN SETUP_GATEPASS_OTHER_DETAIL_MASTER  sgodm ON sgodm.Gatepass_Othe
 	WHERE 1=1
 	AND GPM.Transaction_ID = CASE WHEN ISNULL(@GP_ID, '') = '' THEN GPM.Transaction_ID ELSE @GP_ID END
        
-	AND PSAM.Sent_To = CASE WHEN ISNULL(@Last_Sent_To, '') = '' THEN PSAM.Sent_To ELSE @Last_Sent_To END
+	AND PSAM.Sent_To = @Last_Sent_To
 	AND PSAM.Sent_To_Type = 'E'
 	AND GPM.Is_Active = 1
 	AND (GPM.Closed_By_ID is null or GPM.Closed_By_ID='')

@@ -27,7 +27,7 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_SETUP_CHANGE_IR_ROUTING_GET_DATA] 
 
-@Last_Sent_To varchar(50) = null,
+@Last_Sent_To bigint,
 @IR_ID varchar(50) = null
 
 AS
@@ -70,7 +70,7 @@ BEGIN
 	WHERE 1=1
 	AND MRR.Transaction_ID = CASE WHEN ISNULL(@IR_ID, '') = '' THEN MRR.Transaction_ID ELSE @IR_ID END
        
-	AND PSAM.Sent_To = CASE WHEN ISNULL(@Last_Sent_To, '') = '' THEN PSAM.Sent_To ELSE @Last_Sent_To END
+	AND PSAM.Sent_To = @Last_Sent_To
 	AND PSAM.Sent_To_Type = 'E'
 	AND MRR.IsActive = 1
 	AND ISNULL(MRR.Is_Closed,0) = 0
