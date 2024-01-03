@@ -72,7 +72,7 @@ LEFT OUTER JOIN SETUP_GATEPASS_OTHER_DETAIL_MASTER  sgodm ON sgodm.Gatepass_Othe
 	AND PSAM.Sent_To = @Last_Sent_To
 	AND PSAM.Sent_To_Type = 'E'
 	AND GPM.Is_Active = 1
-	AND (GPM.Closed_By_ID is null or GPM.Closed_By_ID='')
+	AND isnull(GPM.Closed_By_ID,0)=0
 	and isnull(GPM.Last_Approved,0)=0
 )
 

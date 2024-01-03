@@ -64,7 +64,7 @@ BEGIN
 	AND PSAM.Sent_To = @Last_Sent_To
 	AND PSAM.Sent_To_Type = 'E'
 	AND STIM.Status_ID = 1
-	AND (STIM.Closed_By_ID is null or STIM.Closed_By_ID='')
+	AND (STIM.Closed_By_ID is null)
 
 )
 

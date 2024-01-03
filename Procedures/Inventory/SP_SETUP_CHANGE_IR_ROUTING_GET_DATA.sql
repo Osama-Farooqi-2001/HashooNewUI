@@ -74,7 +74,7 @@ BEGIN
 	AND PSAM.Sent_To_Type = 'E'
 	AND MRR.IsActive = 1
 	AND ISNULL(MRR.Is_Closed,0) = 0
-	AND MRR.Transaction_ID not in (select External_Ref_No1 from ISSUE_MASTER where Branch_Id=MRR.Property_ID and (Checked_By is null or Checked_By='') and External_Ref_No1=MRR.Transaction_ID)
+	AND MRR.Transaction_ID not in (select External_Ref_No1 from ISSUE_MASTER where Branch_Id=MRR.Property_ID and (Checked_By is null) and External_Ref_No1=MRR.Transaction_ID)
 
 )
 
