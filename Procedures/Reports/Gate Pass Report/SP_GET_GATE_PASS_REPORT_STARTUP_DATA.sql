@@ -69,7 +69,7 @@ BEGIN
 	SELECT 
 	Branch_ID AS ID
 ,	Branch_Name AS Name  
-	FROM [PSL].[dbo].[SETUP_BRANCH_MASTER]
+	FROM [SETUP_BRANCH_MASTER]
 	WHERE 1=1
 	AND IsActive = 1
 	ORDER BY Branch_Name

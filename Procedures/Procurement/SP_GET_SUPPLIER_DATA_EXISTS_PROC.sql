@@ -19,10 +19,8 @@ _________    ___________    _______		_____________________________________
 </ChangeLog>
 *******************************************************************************
 */
--- exec [dbo].[SP_AMR_MASTER_GET_DATA] 1,'khwaja.rafid'
 CREATE PROCEDURE [dbo].[SP_GET_SUPPLIER_DATA_EXISTS]
 (	
-	 
 	@p_Suppliername     nvarchar(50)
 ,	@p_OperationMode	NVARCHAR(25)
 ,	@p_Transaction_Id	NVARCHAR(30)
@@ -42,6 +40,7 @@ AS
 		 LEFT JOIN SETUP_CREDIT_TERMS SCT ON SCT.CreditTermID = SSM.Credit_Term_ID 
 		 WHERE 1=1		   
 		 AND LOWER(Supplier_Name) =  LOWER(@p_Suppliername)  
+		 AND SSM.IsActive = 1
 	END
 
 	IF @p_OperationMode = 'Edit'

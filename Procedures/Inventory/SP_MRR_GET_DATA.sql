@@ -113,7 +113,7 @@ DECLARE @StoreID int ,
 	--LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER secm						ON		secm.Employee_ID		=		sepm.Employee_ID
 	--LEFT JOIN SETUP_DEPARTMENT_MASTER sdm								ON		sdm.Department_ID		=		secm.Department_Id
 	LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			=		mm.Required_For_ID		AND		mm.Required_For_Type = 'S'
-	LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			=		mm.Required_For_ID		AND		mm.Required_For_Type = 'B'
+	LEFT OUTER JOIN SETUP_BRANCH_MASTER PSL								ON		PSL.Branch_ID			=		mm.Required_For_ID		AND		mm.Required_For_Type = 'B'
 	WHERE Issue_Request_ID = @Issue_Request_ID
 
 	select @Quantity =  sum(Quantity),

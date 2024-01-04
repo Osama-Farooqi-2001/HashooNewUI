@@ -115,44 +115,6 @@ INSERT INTO @EmailTablePR ([Transaction_ID],[Subject],[Request_For_Department],[
 	AND ISNULL(AMRM.Is_Closed,0) = 0
 	AND DATEDIFF(DAY,PSAM.Send_Date,GETDATE()) >= 1
 
-	UNION ALL
-
-	SELECT 
-	AMRM.Transaction_ID,
-	AMRM.Comment,
-	SDM.Name,	
-	AMRT.AMR_Type_Name,
-	CASE WHEN AMRM.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END,
-	SEPM.First_Name + ' ' + ISNULL(NULLIF(SEPM.Middle_Name, '') + ' ', '') + '' + SEPM.Last_Name,
-	CAST(FORMAT(AMRM.Prepared_Date,'dd/MM/yyy') AS NVARCHAR(30)),
-	FORMAT(PSAM.Send_Date,'dd/MM/yyyy'),
-	SEPMSENTTO.First_Name + ' ' + ISNULL(NULLIF(SEPMSENTTO.Middle_Name, '') + ' ', '') + '' + SEPMSENTTO.Last_Name,
-	(SELECT Email FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = PSAM.Sent_To),
-	--(SELECT EPM.Email FROM SETUP_EMPLOYEE_PERSONAL_MASTER EPM INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ECM ON EPM.Employee_ID = ECM.Root_Employee_ID WHERE 1=1 AND ECM.Employee_ID = PSAM.Sent_To),
-	AMRR.Reason_Name
-	FROM [HHL].dbo.PURCHASE_ORDER_MASTER AMRM
-	INNER JOIN [HHL].dbo.SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = AMRM.PR_Department_ID
-	INNER JOIN [HHL].dbo.SETUP_AMR_TYPE_MASTER AMRT ON AMRT.AMR_Type_ID = AMRM.AMR_Type_ID
-	INNER JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER SEPM ON SEPM.User_ID = AMRM.Prepared_By_ID AND SEPM.IsActive = 1
-	INNER JOIN [HHL].dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM ON PSAM.Transaction_ID = AMRM.Purchase_Order_ID
-	INNER JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER SEPMSENTTO ON SEPMSENTTO.Employee_ID = PSAM.Sent_To
-	INNER JOIN [HHL].dbo.ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSAM.Reason_ID
-	WHERE 1=1
-	AND AMRM.Status_ID = 1
-	AND PSAM.System_Activity_ID IN (
-										SELECT MAX(so.System_Activity_ID)
-										FROM [HHL].dbo.PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
-										INNER JOIN [HHL].dbo.PURCHASE_ORDER_MASTER d ON d.Purchase_Order_ID = so.Transaction_ID
-										
-										AND ISNULL(d.Is_last_Approval,0) = 0
-										AND d.Status_ID = 1
-										AND ISNULL(d.Is_Closed,0) = 0
-										GROUP BY d.Purchase_Order_ID
-								   )
-	AND ISNULL(AMRM.Is_last_Approval,0) = 0
-	AND PSAM.Reason_ID <> 24
-	AND ISNULL(AMRM.Is_Closed,0) = 0
-	AND DATEDIFF(DAY,PSAM.Send_Date,GETDATE()) >= 1
 )
               
 SET @tot=@@ROWCOUNT
