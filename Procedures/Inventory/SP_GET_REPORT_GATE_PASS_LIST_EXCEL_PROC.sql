@@ -201,8 +201,8 @@ BEGIN
 													
 													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM						ON		GPM.Created_By_ID		= SEPM.Employee_ID
 													LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
-													--LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN SETUP_BRANCH_MASTER PSL								ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+			
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM							ON		SDM.Department_ID		= GPM.Department_ID
 													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM				ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
 													LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 

@@ -1118,12 +1118,13 @@ Partial Class MasterSupplierSetup
 
         Dim values As List(Of String) = New List(Of String)()
 
-        For Value As Integer = 0 To 1
+        For Value As Integer = 0 To 0
 
             values.Add(rstCompany.ResultSet.Tables(0).Rows(Value).Item(1))
             cblCustomerList.Items(Value).Selected = True
 
         Next
+
         Dim str As String = String.Join(",", values.ToArray())
         txtCompany.Text = str
 

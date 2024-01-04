@@ -68,7 +68,7 @@ public partial class Supplier_Reports_MasterSupplierRequestReport : System.Web.U
         if ((this.txtFromDate.Text.Trim() != String.Empty))
         {
             try
-            {                
+            {
                 sDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtFromDate.Text)).ToString();
             }
             catch (Exception ex)
@@ -86,7 +86,7 @@ public partial class Supplier_Reports_MasterSupplierRequestReport : System.Web.U
         if ((this.txtToDate.Text.Trim() != String.Empty))
         {
             try
-            {               
+            {
                 eDate = Convert.ToDateTime(UtilityMethods.GetMDYFormat(this.txtToDate.Text)).ToString();
             }
             catch (Exception ex)
@@ -102,7 +102,7 @@ public partial class Supplier_Reports_MasterSupplierRequestReport : System.Web.U
             eDate = string.Empty;
         }
 
-        Result rst = MSSR.GETMSSR_Request_Report(Convert.ToInt32(ViewState["startRowIndex"].ToString()), pageSize, SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
+        Result rst = MSSR.GETMSSR_Request_Report(Convert.ToInt32(ViewState["startRowIndex"].ToString()), pageSize, SupplierName, COA_Code, NTNo, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if ((bool)rst.IsSuccessful)
         {
@@ -244,7 +244,7 @@ public partial class Supplier_Reports_MasterSupplierRequestReport : System.Web.U
 
             ViewState["startRowIndex"] = 0;
             ViewState["currentPageNumber"] = 0;
-            LoadStartUpData();            
+            LoadStartUpData();
         }
     }
     protected void btnSearch_Click(object sender, EventArgs e)
@@ -332,7 +332,7 @@ public partial class Supplier_Reports_MasterSupplierRequestReport : System.Web.U
             eDate = string.Empty;
         }
 
-        Result rst = MSSR.GetMSSRRequestReportExcel(SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
+        Result rst = MSSR.GetMSSRRequestReportExcel(SupplierName, COA_Code, NTNo, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if ((bool)rst.IsSuccessful)
         {

@@ -82,7 +82,7 @@ BEGIN
 											 ,		IM.Issue_Type AS [Issue Type]
 											 ,		CASE WHEN IM.Issue_Type		=		'D'		THEN (SDM2.Name)
 														 WHEN IM.Issue_Type		=		'S'		THEN (SSM.Supplier_Name)
-														 WHEN IM.Issue_Type		=		'B'		THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+														 WHEN IM.Issue_Type		=		'B'		THEN (HHL.Branch_Name)
 														 WHEN IM.Issue_Type		=		'E'		THEN (SEPM2.First_Name + ' ' + SEPM2.Last_Name) END AS [Issue To]
 											 ,		MPM.Meal_Period AS Segment	
 											 ,		MT.Meal_Type AS [Meal Type]
@@ -131,8 +131,7 @@ BEGIN
 													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 (NOLOCK) ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM2 (NOLOCK) ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
 													LEFT OUTER JOIN setup_supplier_master SSM (NOLOCK) ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER (NOLOCK) PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER (NOLOCK) HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
+													LEFT OUTER JOIN SETUP_BRANCH_MASTER (NOLOCK) HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
 													LEFT OUTER JOIN mrr_master (NOLOCK) MRR ON MRR.Transaction_ID = IM.External_Ref_No1
 													LEFT OUTER JOIN Meal_Period_Master (NOLOCK) MPM ON MPM.Meal_Period_ID = MRR.Meal_Period_ID
 													LEFT OUTER JOIN Meal_Type (NOLOCK) MT ON MT.Meal_Type_ID = MRR.Meal_Type_ID
@@ -153,7 +152,7 @@ BEGIN
 																									 WHERE Department_ID = @Issue_To)
 																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
 																									WHERE Supplier_ID = @Issue_To)
-																		WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID))
+																		WHEN @Issue_Type = 'B' THEN (HHL.Branch_ID)
 																		WHEN @Issue_Type = 'E' THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 																									WHERE Employee_ID = @Issue_To)END) OR @Issue_To = -1)
 
@@ -177,7 +176,6 @@ BEGIN
 													,		IM.Issue_Type
 													,		SDM2.Name
 													,		SSM.Supplier_Name
-													,		PSL.Branch_Name
 													,		HHL.Branch_Name
 													,		SEPM.First_Name
 													,		SEPM.Last_Name
@@ -319,7 +317,7 @@ BEGIN
 											 ,		IM.Issue_Type AS [Issue Type]
 											 ,		CASE WHEN IM.Issue_Type		=		'D'		THEN (SDM2.Name)
 														 WHEN IM.Issue_Type		=		'S'		THEN (SSM.Supplier_Name)
-														 WHEN IM.Issue_Type		=		'B'		THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+														 WHEN IM.Issue_Type		=		'B'		THEN (HHL.Branch_Name)
 														 WHEN IM.Issue_Type		=		'E'		THEN (SEPM2.First_Name + ' ' + SEPM2.Last_Name) END AS [Issue To]
 											 ,		MPM.Meal_Period AS Segment	
 											 ,		MT.Meal_Type AS [Meal Type]
@@ -362,8 +360,7 @@ BEGIN
 													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER (NOLOCK) SEPM2 ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER (NOLOCK) SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
 													LEFT OUTER JOIN setup_supplier_master (NOLOCK) SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER (NOLOCK) PSL					ON		PSL.Branch_ID			=		IM.Issue_ID		AND		IM.Issue_Type = 'B'
-													LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER (NOLOCK) HHL					ON		HHL.Branch_ID			=		IM.Issue_ID		AND		IM.Issue_Type = 'B'
+													LEFT OUTER JOIN SETUP_BRANCH_MASTER (NOLOCK) HHL					ON		HHL.Branch_ID			=		IM.Issue_ID		AND		IM.Issue_Type = 'B'
 													LEFT OUTER JOIN mrr_master (NOLOCK) MRR ON MRR.Transaction_ID = IM.External_Ref_No1
 													LEFT OUTER JOIN Meal_Period_Master (NOLOCK) MPM ON MPM.Meal_Period_ID = MRR.Meal_Period_ID
 													LEFT OUTER JOIN Meal_Type (NOLOCK) MT ON MT.Meal_Type_ID = MRR.Meal_Type_ID
@@ -384,7 +381,7 @@ BEGIN
 																									 WHERE Department_ID = @Issue_To)
 																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM setup_supplier_master
 																									WHERE Supplier_ID = @Issue_To)
-																		WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID))
+																		WHEN @Issue_Type = 'B' THEN (HHL.Branch_ID)
 																		WHEN @Issue_Type = 'E' THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 																									WHERE Employee_ID = @Issue_To)END) OR @Issue_To = -1)
 
@@ -418,7 +415,6 @@ BEGIN
 												,	MPM.Meal_Period
 												,	MT.Meal_Type
 												,	IM.posted_in_gl
-												,	PSL.Branch_Name
 												,	HHL.Branch_Name
 												,	IM.Is_Active
 												,	S.StoreReturnIDs

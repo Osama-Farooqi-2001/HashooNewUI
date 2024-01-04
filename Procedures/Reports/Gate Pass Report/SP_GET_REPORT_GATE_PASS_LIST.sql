@@ -209,13 +209,12 @@ AND Form_Id = @Form_ID
 											 ,      GPM.Actual_Return_Date
 											 ,      GPM.Expected_Return_Date
 													FROM Gatepass_Master GPM
-													LEFT JOIN Gatepass_Item_Detail GPID								ON		GPID.Gatepass_ID		= GPM.Gatepass_ID													
+													LEFT JOIN Gatepass_Item_Detail GPID									ON		GPID.Gatepass_ID		= GPM.Gatepass_ID													
 													LEFT JOIN SETUP_BRANCH_MASTER SBM									ON		SBM.Branch_ID			= GPM.Property_ID													
 													LEFT OUTER JOIN INVENTORY_setup_item_master INV						ON		INV.Item_ID				= GPID.Item_ID													
 													LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM						ON		GPM.Created_By_ID		= SEPM.Employee_ID
 													LEFT OUTER JOIN setup_supplier_master SSM							ON		SSM.Supplier_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'S'
-													LEFT OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL					ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
-													--LEFT OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL					ON		HHL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
+													LEFT OUTER JOIN SETUP_BRANCH_MASTER PSL								ON		PSL.Branch_ID			= GPM.Issue_To_ID AND GPM.Issue_Type = 'B'
 													LEFT OUTER JOIN SETUP_DEPARTMENT_MASTER SDM							ON		SDM.Department_ID		= GPM.Department_ID
 													INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER PSAM				ON		PSAM.Transaction_ID		= GPM.Gatepass_ID AND Form_ID = 322
 													LEFT JOIN	ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON PSAM.Reason_ID = AMRR.Reason_ID 

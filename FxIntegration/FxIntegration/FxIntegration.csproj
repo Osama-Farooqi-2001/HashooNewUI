@@ -201,7 +201,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Data\PSLDapperContext.cs" />
-    <Compile Include="Data\HHLDapperContext.cs" />
     <Compile Include="Enum\Company.cs" />
     <Compile Include="FxIntegrateService.cs">
       <SubType>Component</SubType>

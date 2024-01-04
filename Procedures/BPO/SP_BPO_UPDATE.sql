@@ -126,7 +126,7 @@ AS
 		  BEGIN
 						UPDATE [BLANKET_PURCHASE_ORDER_MASTER]
 						SET
-							[Branch_ID]							=		@UserBranch,
+							
 							[OverGroup_Category_ID]				=		@OverGroup_Category_ID,
 							[CreditTermID]						=		@CreditTermID,
 							

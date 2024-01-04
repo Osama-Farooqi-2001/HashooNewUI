@@ -84,8 +84,7 @@ DECLARE @BranchType nvarchar(100)
 		LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = mm.Required_For_ID and mm.Required_For_Type = 'E'
 		LEFT JOIN SETUP_DEPARTMENT_MASTER ss           ON ss.Department_ID = mm.Required_For_ID and mm.Required_For_Type = 'D'
 		LEFT JOIN setup_supplier_master ssm           ON ssm.Supplier_ID = mm.Required_For_ID and mm.Required_For_Type = 'S'
-		LEFT JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL   ON PSL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
-		LEFT JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
+		LEFT JOIN SETUP_BRANCH_MASTER HHL				ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
 		LEFT JOIN SETUP_BRANCH_MASTER sbm             ON sbm.Branch_ID = mm.Property_ID
 		LEFT JOIN SETUP_DEPARTMENT_MASTER sdm         ON sdm.Department_ID = mm.Requested_By_Department
 		INNER JOIN SentTO  psam				          ON psam.Transaction_ID = mm.issue_request_ID	AND psam.Sent_To = @login_User_ID
@@ -141,8 +140,7 @@ DECLARE @BranchType nvarchar(100)
 		LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = mm.Required_For_ID and mm.Required_For_Type = 'E'
 		LEFT JOIN SETUP_DEPARTMENT_MASTER ss           ON ss.Department_ID = mm.Required_For_ID and mm.Required_For_Type = 'D'
 		LEFT JOIN setup_supplier_master ssm           ON ssm.Supplier_ID = mm.Required_For_ID and mm.Required_For_Type = 'S'
-		LEFT JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL   ON PSL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
-		LEFT JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
+		LEFT JOIN SETUP_BRANCH_MASTER HHL			ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
 		LEFT JOIN SETUP_BRANCH_MASTER sbm             ON sbm.Branch_ID = mm.Property_ID
 		LEFT JOIN SETUP_DEPARTMENT_MASTER sdm         ON sdm.Department_ID = mm.Requested_By_Department
 		
@@ -183,9 +181,8 @@ DECLARE @BranchType nvarchar(100)
 		INNER JOIN mrr_detail md					   ON mm.issue_request_ID = md.issue_request_ID
 		LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = mm.Required_For_ID and mm.Required_For_Type = 'E'
 		LEFT JOIN SETUP_DEPARTMENT_MASTER ss           ON ss.Department_ID = mm.Required_For_ID and mm.Required_For_Type = 'D'
-		LEFT JOIN setup_supplier_master ssm           ON ssm.Supplier_ID = mm.Required_For_ID and mm.Required_For_Type = 'S'
-		LEFT JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL   ON PSL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
-		LEFT JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
+		LEFT JOIN setup_supplier_master ssm           ON ssm.Supplier_ID = mm.Required_For_ID and mm.Required_For_Type = 'S'		
+		LEFT JOIN SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
 		LEFT JOIN SETUP_BRANCH_MASTER sbm             ON sbm.Branch_ID = mm.Property_ID
 		LEFT JOIN SETUP_DEPARTMENT_MASTER sdm         ON sdm.Department_ID = mm.Requested_By_Department
 		INNER JOIN SentTO  psam				          ON psam.Transaction_ID = mm.issue_request_ID	AND psam.Sent_To = @login_User_ID
@@ -202,8 +199,8 @@ DECLARE @BranchType nvarchar(100)
 											LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = mm.Required_For_ID and mm.Required_For_Type = 'E'
 											LEFT JOIN SETUP_DEPARTMENT_MASTER ss           ON ss.Department_ID = mm.Required_For_ID and mm.Required_For_Type = 'D'
 											LEFT JOIN setup_supplier_master ssm           ON ssm.Supplier_ID = mm.Required_For_ID and mm.Required_For_Type = 'S'
-											LEFT JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL   ON PSL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
-											LEFT JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
+											
+											LEFT JOIN SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
 											LEFT JOIN SETUP_BRANCH_MASTER sbm             ON sbm.Branch_ID = mm.Property_ID
 											LEFT JOIN SETUP_DEPARTMENT_MASTER sdm         ON sdm.Department_ID = mm.Requested_By_Department
 		
@@ -258,8 +255,8 @@ DECLARE @BranchType nvarchar(100)
 		LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = mm.Required_For_ID and mm.Required_For_Type = 'E'
 		LEFT JOIN SETUP_DEPARTMENT_MASTER ss           ON ss.Department_ID = mm.Required_For_ID and mm.Required_For_Type = 'D'
 		LEFT JOIN setup_supplier_master ssm           ON ssm.Supplier_ID = mm.Required_For_ID and mm.Required_For_Type = 'S'
-		LEFT JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL   ON PSL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
-		LEFT JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
+		
+		LEFT JOIN SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
 		LEFT JOIN SETUP_BRANCH_MASTER sbm             ON sbm.Branch_ID = mm.Property_ID
 		LEFT JOIN SETUP_DEPARTMENT_MASTER sdm         ON sdm.Department_ID = mm.Requested_By_Department
 		
@@ -301,8 +298,7 @@ DECLARE @BranchType nvarchar(100)
 		LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = mm.Required_For_ID and mm.Required_For_Type = 'E'
 		LEFT JOIN SETUP_DEPARTMENT_MASTER ss           ON ss.Department_ID = mm.Required_For_ID and mm.Required_For_Type = 'D'
 		LEFT JOIN setup_supplier_master ssm           ON ssm.Supplier_ID = mm.Required_For_ID and mm.Required_For_Type = 'S'
-		LEFT JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL   ON PSL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
-		LEFT JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
+		LEFT JOIN SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
 		LEFT JOIN SETUP_BRANCH_MASTER sbm             ON sbm.Branch_ID = mm.Property_ID
 		LEFT JOIN SETUP_DEPARTMENT_MASTER sdm         ON sdm.Department_ID = mm.Requested_By_Department
 		INNER JOIN SentTO  psam				          ON psam.Transaction_ID = mm.issue_request_ID	AND psam.Sent_To = @login_User_ID
@@ -319,8 +315,8 @@ DECLARE @BranchType nvarchar(100)
 											LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = mm.Required_For_ID and mm.Required_For_Type = 'E'
 											LEFT JOIN SETUP_DEPARTMENT_MASTER ss           ON ss.Department_ID = mm.Required_For_ID and mm.Required_For_Type = 'D'
 											LEFT JOIN setup_supplier_master ssm           ON ssm.Supplier_ID = mm.Required_For_ID and mm.Required_For_Type = 'S'
-											LEFT JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL   ON PSL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
-											LEFT JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
+											
+											LEFT JOIN SETUP_BRANCH_MASTER HHL   ON HHL.Branch_ID = mm.Required_For_ID and mm.Required_For_Type = 'B'
 											LEFT JOIN SETUP_BRANCH_MASTER sbm             ON sbm.Branch_ID = mm.Property_ID
 											LEFT JOIN SETUP_DEPARTMENT_MASTER sdm         ON sdm.Department_ID = mm.Requested_By_Department
 		
