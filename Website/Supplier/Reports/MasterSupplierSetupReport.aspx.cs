@@ -101,7 +101,7 @@ public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.
             eDate = string.Empty;
         }
 
-        Result rst = MSSR.GETMSSR_Report(Convert.ToInt32(ViewState["startRowIndex"].ToString()), pageSize, SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue,Convert.ToInt32(ddlProperty.SelectedValue),Convert.ToInt32(AppUtility.SelectedCompanyID));
+        Result rst = MSSR.GETMSSR_Report(Convert.ToInt32(ViewState["startRowIndex"].ToString()), pageSize, SupplierName, COA_Code, NTNo, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if ((bool)rst.IsSuccessful)
         {
@@ -330,7 +330,7 @@ public partial class Supplier_Reports_MasterSupplierSetupReport : System.Web.UI.
             eDate = string.Empty;
         }
 
-        Result rst = MSSR.GetMSSRReportExcel(SupplierName, NTNo, COA_Code, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
+        Result rst = MSSR.GetMSSRReportExcel(SupplierName, COA_Code, NTNo, UserId, PrimaryEmail, TransactionId, ddlStatus.SelectedValue, ddlLastApproved.SelectedValue, PreparedBy, LastSentTo, sDate, eDate, ddlPendingAction.SelectedValue, Convert.ToInt32(ddlProperty.SelectedValue), Convert.ToInt32(AppUtility.SelectedCompanyID));
 
         if ((bool)rst.IsSuccessful)
         {

@@ -50,7 +50,7 @@ BEGIN
 						BEGIN													 
 							 
 							  ;WITH DATA AS(													
-													SELECT  
+													SELECT  DISTINCT
 													IM.Transaction_ID AS Issue_ID
 											 ,      SBM.Branch_Name
 											 ,		'' StoreReturnIDs
@@ -63,7 +63,7 @@ BEGIN
 											 ,		CASE	
 															WHEN IM.Issue_Type		=	'D' THEN (SDM2.Name)
 															WHEN IM.Issue_Type		=	'S' THEN (SSM.Supplier_Name)
-															WHEN IM.Issue_Type		=	'B' THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+															WHEN IM.Issue_Type		=	'B' THEN (PSL.Branch_Name)
 															WHEN IM.Issue_Type		=	'E' THEN (SEPM2.First_Name + ' ' + SEPM2.Last_Name) 
 													END AS [Issue_To]
 											 ,		''AS Segment
@@ -109,8 +109,7 @@ BEGIN
 													LEFT	JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
 													LEFT	JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
 													LEFT	JOIN ISSUE_MASTER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
-													LEFT	OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
-													LEFT	OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'													 
+													LEFT	OUTER JOIN SETUP_BRANCH_MASTER PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'												 
 													INNER	JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN PSAM ON PSAM.Transaction_ID = IM.Transaction_ID AND Form_ID = 161
 													LEFT	JOIN RECEIPT_MASTER RM ON RM.Receipt_Master_ID = IM.Receipt_Master_ID
 												 
@@ -129,7 +128,7 @@ BEGIN
 																									 WHERE Department_ID = @Issue_To)
 																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM ISSUE_MASTER_SUPPLIER_DETAILS
 																									WHERE Supplier_ID = @Issue_To)
-																		WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID))
+																		WHEN @Issue_Type = 'B' THEN (PSL.Branch_ID)
 																		WHEN @Issue_Type = 'E' THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 																									WHERE Employee_ID = @Issue_To)END) OR @Issue_To = -1)
 
@@ -177,7 +176,7 @@ BEGIN
 											 ,		CASE	
 															WHEN IM.Issue_Type		=	'D' THEN (SDM2.Name)
 															WHEN IM.Issue_Type		=	'S' THEN (SSM.Supplier_Name)
-															WHEN IM.Issue_Type		=	'B' THEN (ISNULL(PSL.Branch_Name,HHL.Branch_Name))
+															WHEN IM.Issue_Type		=	'B' THEN (PSL.Branch_Name)
 															WHEN IM.Issue_Type		=	'E' THEN (SEPM2.First_Name + ' ' + SEPM2.Last_Name) 
 													END AS [Issue_To]
 											 ,		'' AS Segment
@@ -219,8 +218,7 @@ BEGIN
 													LEFT	JOIN SETUP_EMPLOYEE_PERSONAL_MASTER SEPM2 ON SEPM2.Employee_ID = IM.Issue_ID AND IM.Issue_Type = 'E'
 													LEFT	JOIN SETUP_DEPARTMENT_MASTER SDM2 ON SDM2.Department_ID = IM.Issue_ID AND IM.Issue_Type = 'D'
 													LEFT	JOIN ISSUE_MASTER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = IM.Issue_ID AND IM.Issue_Type = 'S'
-													LEFT	OUTER JOIN [PSL].dbo.SETUP_BRANCH_MASTER PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
-													LEFT	OUTER JOIN [HHL].dbo.SETUP_BRANCH_MASTER HHL ON HHL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
+													LEFT	OUTER JOIN SETUP_BRANCH_MASTER PSL ON PSL.Branch_ID = IM.Issue_ID AND IM.Issue_Type = 'B'
 													 
 													INNER	JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_IN PSAM ON PSAM.Transaction_ID = IM.Transaction_ID AND Form_ID = 161
 													LEFT	JOIN receipt_Master rm ON rm.receipt_master_id = IM.receipt_master_id
@@ -240,7 +238,7 @@ BEGIN
 																									 WHERE Department_ID = @Issue_To)
 																		WHEN @Issue_Type = 'S' THEN (SELECT Supplier_ID FROM ISSUE_MASTER_SUPPLIER_DETAILS
 																									WHERE Supplier_ID = @Issue_To)
-																		WHEN @Issue_Type = 'B' THEN (ISNULL(PSL.Branch_ID,HHL.Branch_ID))
+																		WHEN @Issue_Type = 'B' THEN (PSL.Branch_ID)
 																		WHEN @Issue_Type = 'E' THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 																									WHERE Employee_ID = @Issue_To)END) OR @Issue_To = -1)
 
@@ -275,7 +273,6 @@ BEGIN
 												 
 												,	IM.posted_in_gl
 												,	PSL.Branch_Name
-												,	HHL.Branch_Name
 												,	IM.Is_Active
 												,	IM.Document_ID
 												 

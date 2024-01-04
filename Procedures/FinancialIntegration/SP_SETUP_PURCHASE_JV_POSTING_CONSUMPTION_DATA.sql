@@ -40,8 +40,8 @@ DECLARE --@Year					as Varchar(5)
 ,       @Property_ID			int = @PropertyID
 ,       @LENGTH					INT,      
         @StartDate				Datetime
-,       @Property_Code			Nvarchar(100),@tState varchar(max)
-,       @Prefix					NVarchar(100)
+,       @Property_Code		Nvarchar(100),@tState varchar(max)
+,       @Prefix             NVarchar(100)
  
  
  BEGIN 
@@ -94,7 +94,7 @@ DECLARE --@Year					as Varchar(5)
 							, ''																					AS 'POSerial'
 							,	1																					AS 'INVQuantity'
 							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))								AS 'Rate'
-							,	Convert(Decimal(18,3),SUM(RD.Quantity + ISNULL(Tolerance_Quantity,0) * RD.Unit_Price))								AS 'ItemValue'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))								AS 'ItemValue'
 							,	'0'																					AS 'TaxStructure'
 							,	'PKR'																				AS 'TransactionCurrency'
 							,	1																					AS 'TransactionExchangeRate'
@@ -124,7 +124,8 @@ DECLARE --@Year					as Varchar(5)
 								WHERE 1=1
 							
 							    and convert(date,rm.Receipt_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
-							    and (ISNULL(rm.Is_IDs_Posted,0) = 0)
+							--	and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
+							and (ISNULL(rm.Is_IDs_Posted,0) = 0)
 								and rm.Branch_ID = @PropertyID
 				                and rm.Is_Active = 1
 								 and rm.DocumentTR_ID <> 'Store Return'
@@ -185,13 +186,13 @@ DECLARE --@Year					as Varchar(5)
 											),1,1,'')																AS 'PONumber'
 							, ''																					AS 'POSerial'
 							,	1																					AS 'INVQuantity'
-							,	Convert(Decimal(18,3),SUM(id.Quantity * id.UnitPrice))													AS 'Rate'
-							,	Convert(Decimal(18,3),SUM(id.Quantity * id.UnitPrice))													AS 'ItemValue'
+							,	Convert(Decimal(18,3),SUM(id.Quantity * id.UnitPrice))								AS 'Rate'
+							,	Convert(Decimal(18,3),SUM(id.Quantity * id.UnitPrice))								AS 'ItemValue'
 							,	'0'																					AS 'TaxStructure'
 							,	'PKR'																				AS 'TransactionCurrency'
 							,	1																					AS 'TransactionExchangeRate'
-							,	Convert(Decimal(18,3),SUM(id.Quantity * id.UnitPrice))													AS 'TransactionRate'
-							,	Convert(Decimal(18,3),SUM(id.Quantity * id.UnitPrice))													AS 'TransactionValue'
+							,	Convert(Decimal(18,3),SUM(id.Quantity * id.UnitPrice))								AS 'TransactionRate'
+							,	Convert(Decimal(18,3),SUM(id.Quantity * id.UnitPrice))								AS 'TransactionValue'
 							,   '0'																					AS 'ITCApplicable'
 							,	CASE WHEN SE.Expenditure_Type_ID = 1
 								THEN 1
@@ -277,31 +278,31 @@ DECLARE --@Year					as Varchar(5)
 											AND Status_ID <> 3
 											ORDER BY POM.Transaction_ID
 											FOR XML PATH('')
-											),1,1,'')																	AS 'PONumber'
-							, ''																						AS 'POSerial'
-							,	1																						AS 'INVQuantity'
-							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))	AS 'Rate'
-							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))	AS 'ItemValue'
-							,	'0'																						AS 'TaxStructure'
-							,	'PKR'																					AS 'TransactionCurrency'
-							,	1																						AS 'TransactionExchangeRate'
-							,	SUM(RD.Quantity + ISNULL(Tolerance_Quantity,0) * RD.Unit_Price)							AS 'TransactionRate'
-							,	SUM(RD.Quantity + ISNULL(Tolerance_Quantity,0) * RD.Unit_Price)							AS 'TransactionValue'
-							,   '0'																						AS 'ITCApplicable'
+											),1,1,'')																AS 'PONumber'
+							, ''																					AS 'POSerial'
+							,	1																					AS 'INVQuantity'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))													AS 'Rate'
+							,	Convert(Decimal(18,3),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price))													AS 'ItemValue'
+							,	'0'																					AS 'TaxStructure'
+							,	'PKR'																				AS 'TransactionCurrency'
+							,	1																					AS 'TransactionExchangeRate'
+							,	SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price)													AS 'TransactionRate'
+							,	SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price)													AS 'TransactionValue'
+							,   '0'																					AS 'ITCApplicable'
 							,	CASE WHEN ISM.Expenditure_Type_ID = 1
 								THEN 1
 								ELSE 0
-								END																						AS 'IsCaptialGoods' 
-							,	'GST'																					AS 'TaxCode'
+								END																					AS 'IsCaptialGoods' 
+							,	'GST'																				AS 'TaxCode'
 							,	CASE WHEN ISNULL(RD.GstTax,0) <> 0
-								THEN Convert(decimal(18,2),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price)) END						AS 'TaxableAmount'
-							,	0																						AS 'CalculationType'
-							,	ISNULL(RD.GstTax,0.00)																	AS 'TaxPercentage'
+								THEN Convert(decimal(18,2),SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * RD.Unit_Price)) END											AS 'TaxableAmount'
+							,	0																					AS 'CalculationType'
+							,	ISNULL(RD.GstTax,0.00)																AS 'TaxPercentage'
 							,	CASE WHEN ISNULL(RD.GstTax,0) <> 0  THEN
-								SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * rd.Unit_Price) * ISNULL(RD.GstTax,0) / 100	END						AS 'TAXAMOUNT'
-							,	'Sales Tax'																				AS 'TaxType'
-							,	1																						AS 'IsExempted'
-							,	'Regular'																				AS 'PJVType' 
+								SUM((RD.Quantity + ISNULL(Tolerance_Quantity,0)) * rd.Unit_Price) * ISNULL(RD.GstTax,0) / 100	END					AS 'TAXAMOUNT'
+							,	'Sales Tax'																			AS 'TaxType'
+							,	1																					AS 'IsExempted'
+							,	'Regular'																			AS 'PJVType' 
 							 ,   0 orderby
 								FROM RECEIPT_MASTER RM
 								INNER JOIN RECEIPT_DETAIL RD									ON rm.Receipt_Master_ID			=		RD.Receipt_Master_ID 
@@ -475,7 +476,7 @@ DECLARE --@Year					as Varchar(5)
 								INNER JOIN SETUP_EXPENDITURE_TYPE SE				ON SE.Expenditure_Type_ID		=		inv.Expenditure_Type_ID																
 								INNER JOIN INVENTORY_setup_form_master IFM			ON IFM.Form_ID					=		IM.Document_ID
 								INNER JOIN RECEIPT_MASTER rm						on rm.Issue_Note_Transaction_ID = im.Transaction_ID
-								inner join RECEIPT_DETAIL rd on rd.Receipt_Master_ID =  rm.Receipt_Master_ID and rd.item_id = id.Item_ID 
+								inner join RECEIPT_DETAIL rd on rd.Receipt_Master_ID =  rm.Receipt_Master_ID and rd.item_id = id.Item_ID
 								WHERE 1=1
 								and convert(date,im.Issue_Date) between convert(date,@CurrentDate) and convert(date,@CurrentDate)
 								and (ISNULL(IM.Is_IDs_Posted,0) = 0)
