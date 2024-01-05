@@ -66,7 +66,7 @@ public partial class SetupPaymentAdviceWorkflow : System.Web.UI.Page
         else
         {
             lblerror.Text = "";
-            Result rstgv = GPWS.GetPaymentAdviceWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue));
+            Result rstgv = GPWS.GetPaymentAdviceWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue),chkbx_Active.Checked);
             this.gv_PaymentAdviceWorkflow.Visible = true;
             this.gv_PaymentAdviceWorkflow.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_PaymentAdviceWorkflow.DataBind();
@@ -183,7 +183,7 @@ public partial class SetupPaymentAdviceWorkflow : System.Web.UI.Page
                     rst = GPWS.InsertPaymentAdviceWorkflowRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = GPWS.GetPaymentAdviceWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue));
+                        Result rstgv = GPWS.GetPaymentAdviceWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), chkbx_Active.Checked);
                         this.gv_PaymentAdviceWorkflow.Visible = true;
                         this.gv_PaymentAdviceWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_PaymentAdviceWorkflow.DataBind();
@@ -208,7 +208,7 @@ public partial class SetupPaymentAdviceWorkflow : System.Web.UI.Page
                     rst = GPWS.UpdatePaymentAdviceWorkflowMasterRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = GPWS.GetPaymentAdviceWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue));
+                        Result rstgv = GPWS.GetPaymentAdviceWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), chkbx_Active.Checked);
                         this.gv_PaymentAdviceWorkflow.Visible = true;
                         this.gv_PaymentAdviceWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_PaymentAdviceWorkflow.DataBind();

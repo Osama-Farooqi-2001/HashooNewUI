@@ -1229,9 +1229,9 @@ namespace Procurement_Lib.BAL
             return ACDO.GetddlAddMoreBranches(BPO_ID);
         }
 
-        public Result GetData(int Property_ID, int DateRevsion)
+        public Result GetData(int Property_ID, int DateRevsion,bool Active)
         {
-            return ACDO.GetData(Property_ID, DateRevsion);
+            return ACDO.GetData(Property_ID, DateRevsion,Active);
         }
 
         public Result UpdateWorkflowRecord()

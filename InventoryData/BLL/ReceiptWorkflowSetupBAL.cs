@@ -134,9 +134,9 @@ namespace InventoryData.BAL
             return PRDAL.GetPropertyData(CompanyId);
         }
 
-        public Result GetData(string FormID, string StoreID, string PropertyID)
+        public Result GetData(string FormID, string StoreID, string PropertyID,bool Active)
         {
-            return PRDAL.GetData(FormID, StoreID, PropertyID);
+            return PRDAL.GetData(FormID, StoreID, PropertyID,Active);
         }
 
         public Result InsertRecord()

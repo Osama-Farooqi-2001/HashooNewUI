@@ -27,7 +27,8 @@ _________    ___________    _______		_____________________________________
 
 CREATE PROCEDURE [dbo].[SP_GET_GV_PAYMENT_ADVICE_WORKFLOW_SETUP]
 
-	@Property_ID		BIGINT
+	@Property_ID		BIGINT,
+	@Active				bit
 
 AS
 BEGIN
@@ -56,6 +57,7 @@ BEGIN TRY
 			INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER FTM ON FTM.F_Code = PAWS.F_Code
 			WHERE 1=1
 			AND PAWS.Property_ID = @Property_ID
+			AND PAWS.Is_Active = @Active
 			ORDER BY Approval_Sequence
 END TRY
 

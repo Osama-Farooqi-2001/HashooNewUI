@@ -147,7 +147,7 @@ public partial class ReceiptWorkflowSetup : System.Web.UI.Page
                         rst = RBO.InsertRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = RBO.GetData(this.ddlFormID.SelectedValue, this.ddlStore.SelectedValue, this.ddlProperty.SelectedValue);
+                            Result rstgv = RBO.GetData(this.ddlFormID.SelectedValue, this.ddlStore.SelectedValue, this.ddlProperty.SelectedValue, chkbx_Active.Checked);
                             this.gv_ReceiptWorkflowHierarchy.Visible = true;
                             this.gv_ReceiptWorkflowHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_ReceiptWorkflowHierarchy.DataBind();
@@ -181,7 +181,7 @@ public partial class ReceiptWorkflowSetup : System.Web.UI.Page
                         rst = RBO.UpdateRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = RBO.GetData(this.ddlFormID.SelectedValue, this.ddlStore.SelectedValue, this.ddlProperty.SelectedValue);
+                            Result rstgv = RBO.GetData(this.ddlFormID.SelectedValue, this.ddlStore.SelectedValue, this.ddlProperty.SelectedValue, chkbx_Active.Checked);
                             this.gv_ReceiptWorkflowHierarchy.Visible = true;
                             this.gv_ReceiptWorkflowHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_ReceiptWorkflowHierarchy.DataBind();
@@ -214,7 +214,7 @@ public partial class ReceiptWorkflowSetup : System.Web.UI.Page
         else
         {
             lblerror.Text = string.Empty;
-            Result rstgv = RBO.GetData(ddlSearchFormID.SelectedValue, ddlSearchStore.SelectedValue, ddlSearchProperty.SelectedValue);
+            Result rstgv = RBO.GetData(ddlSearchFormID.SelectedValue, ddlSearchStore.SelectedValue, ddlSearchProperty.SelectedValue, chkbx_Active.Checked);
             this.gv_ReceiptWorkflowHierarchy.Visible = true;
             this.gv_ReceiptWorkflowHierarchy.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_ReceiptWorkflowHierarchy.DataBind();

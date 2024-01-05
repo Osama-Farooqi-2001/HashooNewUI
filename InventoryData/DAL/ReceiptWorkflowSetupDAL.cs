@@ -81,7 +81,7 @@ namespace InventoryData.DAL
             }
         }
 
-        public Result GetData(string FormID, string StoreID, string PropertyID)
+        public Result GetData(string FormID, string StoreID, string PropertyID,bool Active)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -90,6 +90,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@FormID", SqlDbType.Int).Value = FormID;
                 objCommand.Parameters.Add("@StoreID", SqlDbType.Int).Value = StoreID;
                 objCommand.Parameters.Add("@PropertyID", SqlDbType.Int).Value = PropertyID;
+                objCommand.Parameters.Add("@Active", SqlDbType.Bit).Value = Active;
                 rst = objDataBase.FillDataSet("SP_GET_RECEIPT_APPROVAL_HEIRARCHY_DATA", objCommand);
                 return rst;
             }

@@ -13,11 +13,11 @@ using System.IO;
 public partial class Users_SetupChangeRoutingAR : System.Web.UI.Page
 {
     #region "Declaration"
-    int SOListID = 282;
+    int SOListID = 417;
     private SetupWorkFlowsBO SWFBO;
     string CompanyName = string.Empty;
     string ApprovalActionTxt = "An Article Opening Request is pending in your bucket for necessary approval. Details are as follows:"; //sent To Approval 
-    string Disapprovedfromapprovalauthorit = "Your Purchase Request has been disapproved and cancelled by approval authority. Details are as follows:"; // DisApproved  From Approval Authority
+    string Disapprovedfromapprovalauthorit = "Your Article Opening has been disapproved and cancelled by approval authority. Details are as follows:"; // DisApproved  From Approval Authority
     string Senttoprocurementuser = "A Article Opening Request is pending in your bucket for Purchase Order generation. Details are as follows:"; // Sent to procurement User 
     string SentBackfromApprovalAuthority = "Your Article Opening Request is pending in your bucket for necessary action. Details are as follows:";
 

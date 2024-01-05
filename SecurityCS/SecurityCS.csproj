@@ -52,6 +52,7 @@
     <Compile Include="BAL\CashMemorandumInvoiceBO.cs" />
     <Compile Include="BAL\CatalogViewBO.cs" />
     <Compile Include="BAL\CRCReportBO.cs" />
+    <Compile Include="BAL\SetupDesignationBO.cs" />
     <Compile Include="BAL\SetupWorkFlowsBO.cs" />
     <Compile Include="BAL\RecipeCostingBO.cs" />
     <Compile Include="BAL\DashboardBO.cs" />
@@ -74,6 +75,7 @@
     <Compile Include="DAL\CashmemorandumInvoiceDO.cs" />
     <Compile Include="DAL\CatalogViewDO.cs" />
     <Compile Include="DAL\CRC_ReportDO.cs" />
+    <Compile Include="DAL\SetupDesignationDO.cs" />
     <Compile Include="DAL\SetupWorkFlowsDO.cs" />
     <Compile Include="DAL\RecipeCostingDO.cs" />
     <Compile Include="DAL\DashboardDO.cs" />

@@ -268,6 +268,11 @@
                         <td class="tdLeft">
                             <asp:CheckBox ID="chckbx_Budgeted" runat="server" Checked="true"></asp:CheckBox>
                         </td>
+                        
+                        <td class="tdRight">Active</td>
+                        <td class="tdLeft">
+                            <asp:CheckBox ID="chkbx_Active" runat="server" Checked="true"></asp:CheckBox>
+                        </td>
 
                         <td class="tdRight"></td>
                         <td>

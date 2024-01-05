@@ -259,7 +259,7 @@ public partial class Procurement_Setups_PR_ApprovalHierarchy : System.Web.UI.Pag
                         rst = PRBO.InsertRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = PRBO.GetData(this.ddlExpenditureType.SelectedValue, this.ddlPRType.SelectedValue, this.ddlProperty.SelectedValue, CatNonCat, this.chkbx_IsBudgeted.Checked);
+                            Result rstgv = PRBO.GetData(this.ddlExpenditureType.SelectedValue, this.ddlPRType.SelectedValue, this.ddlProperty.SelectedValue, CatNonCat, this.chkbx_IsBudgeted.Checked, chkbx_Active.Checked);
                             this.gv_PRApprovalHierarchy.Visible = true;
                             this.gv_PRApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_PRApprovalHierarchy.DataBind();
@@ -300,7 +300,7 @@ public partial class Procurement_Setups_PR_ApprovalHierarchy : System.Web.UI.Pag
                         rst = PRBO.UpdateRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = PRBO.GetData(this.ddlExpenditureType.SelectedValue, this.ddlPRType.SelectedValue, this.ddlProperty.SelectedValue, CatNonCat, this.chkbx_IsBudgeted.Checked);
+                            Result rstgv = PRBO.GetData(this.ddlExpenditureType.SelectedValue, this.ddlPRType.SelectedValue, this.ddlProperty.SelectedValue, CatNonCat, this.chkbx_IsBudgeted.Checked, chkbx_Active.Checked);
                             this.gv_PRApprovalHierarchy.Visible = true;
                             this.gv_PRApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_PRApprovalHierarchy.DataBind();
@@ -334,7 +334,7 @@ public partial class Procurement_Setups_PR_ApprovalHierarchy : System.Web.UI.Pag
         else
         {
             lblerror.Text = string.Empty;
-            Result rstgv = PRBO.GetData(ddlSearchExpenditureType.SelectedValue, ddlSearchPOType.SelectedValue, ddlSearchProperty.SelectedValue, chckbx_Catalogue.Checked, chckbx_Budgeted.Checked);
+            Result rstgv = PRBO.GetData(ddlSearchExpenditureType.SelectedValue, ddlSearchPOType.SelectedValue, ddlSearchProperty.SelectedValue, chckbx_Catalogue.Checked, chckbx_Budgeted.Checked, chkbx_Active.Checked);
             this.gv_PRApprovalHierarchy.Visible = true;
             this.gv_PRApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_PRApprovalHierarchy.DataBind();

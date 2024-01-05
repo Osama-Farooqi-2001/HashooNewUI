@@ -177,9 +177,9 @@ namespace Procurement_Lib.BAL
             return PRDAL.fillddlPRType();
         }
 
-        public Result GetData(string ExpenditureType, string POType, string SearchProperty, bool Catalogue, bool Budgeted)
+        public Result GetData(string ExpenditureType, string POType, string SearchProperty, bool Catalogue, bool Budgeted,bool Active)
         {
-            return PRDAL.GetData(ExpenditureType, POType, SearchProperty, Catalogue, Budgeted);
+            return PRDAL.GetData(ExpenditureType, POType, SearchProperty, Catalogue, Budgeted,Active);
         }
 
         public Result GetPropertyData(int CompanyId)
