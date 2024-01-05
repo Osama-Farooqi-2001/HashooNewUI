@@ -115,9 +115,9 @@ namespace InventoryData.BLL
             return GPDO.GetPropertyData(UserId);
         }
 
-        public Result GetGatePassWorkflowData(int Property_ID, bool? Is_Returnable=null , string Issue_Type ="-1")
+        public Result GetGatePassWorkflowData(int Property_ID, bool? Is_Returnable=null ,bool Active=true, string Issue_Type ="-1")
         {
-            return GPDO.GetGatePassWorkflowData(Property_ID,Is_Returnable, Issue_Type);
+            return GPDO.GetGatePassWorkflowData(Property_ID,Is_Returnable,Active, Issue_Type);
         }
 
         public Result fillddlFunctionalCode(int Property_ID)
@@ -224,9 +224,9 @@ namespace InventoryData.BLL
             set { _PaymentAdvice_Is_Editable = value; }
         }
 
-        public Result GetPaymentAdviceWorkflowData(int Payment_Advice_Property_ID)
+        public Result GetPaymentAdviceWorkflowData(int Payment_Advice_Property_ID,bool Active)
         {
-            return GPDO.GetPaymentAdviceWorkflowData(Payment_Advice_Property_ID);
+            return GPDO.GetPaymentAdviceWorkflowData(Payment_Advice_Property_ID,Active);
         }
 
         public Result InsertPaymentAdviceWorkflowRecord()
@@ -331,9 +331,9 @@ namespace InventoryData.BLL
             return GPDO.GetOverGroupCategoryData();
         }
 
-        public Result GetArticleflowData(int ArticleOpeningProperty_ID, int Category_ID, int Employee_ID)
+        public Result GetArticleflowData(int ArticleOpeningProperty_ID, int Category_ID, int Employee_ID,bool Active)
         {
-            return GPDO.GetArticleflowData(ArticleOpeningProperty_ID, Category_ID, Employee_ID);
+            return GPDO.GetArticleflowData(ArticleOpeningProperty_ID, Category_ID, Employee_ID,Active);
         }
 
         public Result InsertArticleWorkflowRecord()

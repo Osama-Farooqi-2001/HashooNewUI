@@ -88,8 +88,6 @@
 
           
           
-          <siteMapNode url="~/Inventory/Transactions/GatePass.aspx" title="Create Gate Pass" description="" FormID ="322" ></siteMapNode>
-          <siteMapNode url="~/Inventory/Transactions/GatePassList.aspx" title="Pending Gate Pass" description="" FormID ="323" ></siteMapNode>
           <!--<siteMapNode url="~/Inventory/Transactions/InspectionReport.aspx?OperationMode=Add" title="Inspection Report" description="" FormID ="203" ></siteMapNode>
           <siteMapNode url="~/Inventory/Transactions/InspectionList.aspx" title="Inspection Report list" description="" FormID ="193" ></siteMapNode>-->
           <siteMapNode url="~/Inventory/Transactions/InspectionReport.aspx?OperationMode=Add" title="Create Inspection Report" description="" FormID ="203" ></siteMapNode>
@@ -101,6 +99,10 @@
           <siteMapNode url="~/FinancialIntegration/SetupPurchaseJVPosting.aspx" title="Purchase JV for MFF" description="" FormID ="356"></siteMapNode>
           <siteMapNode url="~/FinancialIntegration/SetupConsumptionJVPosting.aspx" title="Consumption JV for MFF" description="" FormID ="361"></siteMapNode>
           <siteMapNode url="~/FinancialIntegration/SetupPurchConsumJVPosting.aspx" title="Purchase / Consumption JV for IDs" description="" FormID ="382"></siteMapNode>
+        </siteMapNode>
+        <siteMapNode url="" title="Gate Pass" description="" roles="*" >
+          <siteMapNode url="~/Inventory/Transactions/GatePass.aspx" title="Create Gate Pass" description="" FormID ="322" ></siteMapNode>
+          <siteMapNode url="~/Inventory/Transactions/GatePassList.aspx" title="Pending Gate Pass" description="" FormID ="323" ></siteMapNode>
         </siteMapNode>
       </siteMapNode>
 
@@ -232,29 +234,19 @@
           <siteMapNode url="~/Users/SetupEmployeeProfile.aspx" title="Employee Profile"  description="" roles="*" FormID ="275" />
           <siteMapNode url="~/Users/ExpenseBudgetList.aspx" title="Expense Budget"  description="" roles="*" formID="199"/>
           <siteMapNode url="~/Users/Master_Company_Setup.aspx" title="Hashoo Group of &lt;br /&gt;Companies" description="" roles="*" formID="2"/>
-          <siteMapNode url="~/Inventory/Setups/ReceiptWorkflowSetup.aspx" title="Inventory Workflow Setup" description="" FormID ="320"></siteMapNode>
           <siteMapNode url="~/Users/MasterBranchSetup.aspx" title="Property"  description=""    roles="*" formID="3"/>
           <siteMapNode url="~/Procurement/Setups/SetupAssignPR2ndLevelCategory.aspx" title="Procurement Category &lt;br /&gt;Assignment Setup" description="" FormID ="316"></siteMapNode>
           <siteMapNode url="~/inventory/setups/SetupStore.aspx" title="Store"  description="" roles="*" formID="171"/>
           <siteMapNode url="~/inventory/setups/SetupMeasurment.aspx" title="Units of Measurement" description="" roles="*" formID="190"/>
           <siteMapNode url="~/Users/FiscalYearSetup.aspx" title="Opening Financial Balance" description="" roles="*" formID="27"/>
-          <siteMapNode url="~/Inventory/Setups/SetupPaymentAdviceWorkflow.aspx" title="Payment Advice Workflow" description="" roles="*" formID="380"/>
-          <siteMapNode url="~/Inventory/Setups/SetupArticleWorkflow.aspx" title="Article Workflow" description="" roles="*" formID="381"/>
-          <siteMapNode url="~/Inventory/Transactions/InventoryMonthlyClosing.aspx" title="Stock Closing Month" description="" roles="*" formID="383"/>
-          <siteMapNode url="~/Supplier/Workflow/SupplierApprovalWorkflow.aspx" title="Supplier Approval Workflow"  description="" roles="*" formID="398"/>
-          <siteMapNode url="~/Users/SetupApproverSubstitution.aspx" title="Approver Substitution"  description="" roles="*" formID="408"/>
+          <siteMapNode url="~/Users/SetupDesignation.aspx" title="Setup Designation"  description="" roles="*" formID="416"/>
         </siteMapNode>
       </siteMapNode>
 
       <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
         <siteMapNode url="" title="PR / PO Management" description="" roles="*" >
-          <siteMapNode url="~/Users/SetupChangeRouting.aspx" title="Change PR Routing" description="" FormID ="282"></siteMapNode>
-          <siteMapNode url="~/Users/SetupChangeRoutingPO.aspx" title="Change PO Routing" description="" FormID ="317"></siteMapNode>
           <siteMapNode url="~/Users/SetupGeneralTerms.aspx" title=" PO General Terms" description="" roles="*" FormID ="310" />
           <siteMapNode url="~/Users/SetupTransactionsApprovalStatusChange.aspx" title="Modify Transaction" description="" FormID ="147"></siteMapNode>
-          <siteMapNode url="~/Procurement/Setups/PR_ApprovalHierarchy.aspx" title="PR Workflow" description="" FormID ="315"></siteMapNode>
-          <siteMapNode url="~/Procurement/Setups/PO_ApprovalHierarchy.aspx" title="PO Workflow" description="" FormID ="314"></siteMapNode>
-          <siteMapNode url="~/Procurement/Setups/MasterCatalogueWorkflow.aspx" title="Master Catalogue &lt;br /&gt;Workflow" description="" FormID ="391"></siteMapNode>
         </siteMapNode>
       </siteMapNode>
 
@@ -291,10 +283,34 @@
 
       <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
         <siteMapNode url="" title="Gate Pass Settings" description="" roles="*" >
-          <siteMapNode url="~/Inventory/Setups/SetupGatePassWorkflow.aspx" title="Gate Pass Workflow" description="" roles="*" formID="379"/>
           <siteMapNode url="~/Inventory/Setups/SetupGatePassOtherDetails.aspx" title="Gate Pass Other Details"  description="" roles="*" formID="406"/>
           <siteMapNode url="~/Inventory/Setups/SetupGatePassReasonMaster.aspx" title="Gate Pass Reasons"  description="" roles="*" formID="407"/>
           <siteMapNode url="~/Inventory/Setups/SetupGatePassArticles.aspx" title="Gate Pass Articles"  description="" roles="*" formID="410"/>
+        </siteMapNode>
+      </siteMapNode>
+
+      <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
+        <siteMapNode url="" title="Routing Management" description="" roles="*" >
+          <siteMapNode url="~/Users/SetupChangeRouting.aspx" title="Change PR Routing" description="" FormID ="282"></siteMapNode>
+          <siteMapNode url="~/Users/SetupChangeRoutingPO.aspx" title="Change PO Routing" description="" FormID ="317"></siteMapNode>
+          <siteMapNode url="~/Users/SetupChangeRoutingAR.aspx" title="Change AR Routing" description="" FormID ="417"></siteMapNode>
+          <siteMapNode url="~/Users/SetupChangeRoutingGP.aspx" title="Change GP Routing" description="" FormID ="418"></siteMapNode>
+          <siteMapNode url="~/Users/SetupChangeRoutingIR.aspx" title="Change IR Routing" description="" FormID ="419"></siteMapNode>
+          <siteMapNode url="~/Users/SetupChangeRoutingMC.aspx" title="Change MC Routing" description="" FormID ="420"></siteMapNode>
+          <siteMapNode url="~/Users/SetupChangeRoutingPA.aspx" title="Change PA Routing" description="" FormID ="421"></siteMapNode>
+          <siteMapNode url="~/Users/SetupChangeRoutingSUP.aspx" title="Change SUP Routing" description="" FormID ="422"></siteMapNode>
+        </siteMapNode>
+        <siteMapNode url="" title="Workflow Management" description="" roles="*" >
+          <siteMapNode url="~/Inventory/Setups/SetupGatePassWorkflow.aspx" title="Gate Pass Workflow" description="" roles="*" formID="379"/>
+          <siteMapNode url="~/Inventory/Setups/ReceiptWorkflowSetup.aspx" title="Inventory Workflow Setup" description="" FormID ="320"></siteMapNode>
+          <siteMapNode url="~/Inventory/Setups/SetupPaymentAdviceWorkflow.aspx" title="Payment Advice Workflow" description="" roles="*" formID="380"/>
+          <siteMapNode url="~/Inventory/Setups/SetupArticleWorkflow.aspx" title="Article Workflow" description="" roles="*" formID="381"/>
+          <siteMapNode url="~/Inventory/Transactions/InventoryMonthlyClosing.aspx" title="Stock Closing Month" description="" roles="*" formID="383"/>
+          <siteMapNode url="~/Supplier/Workflow/SupplierApprovalWorkflow.aspx" title="Supplier Approval Workflow"  description="" roles="*" formID="398"/>
+          <siteMapNode url="~/Procurement/Setups/ApproverSubstitution.aspx" title="Approver Substitution"  description="" roles="*" formID="415"/>
+          <siteMapNode url="~/Procurement/Setups/PR_ApprovalHierarchy.aspx" title="PR Workflow" description="" FormID ="315"></siteMapNode>
+          <siteMapNode url="~/Procurement/Setups/PO_ApprovalHierarchy.aspx" title="PO Workflow" description="" FormID ="314"></siteMapNode>
+          <siteMapNode url="~/Procurement/Setups/MasterCatalogueWorkflow.aspx" title="Master Catalogue &lt;br /&gt;Workflow" description="" FormID ="391"></siteMapNode>
         </siteMapNode>
       </siteMapNode>
       

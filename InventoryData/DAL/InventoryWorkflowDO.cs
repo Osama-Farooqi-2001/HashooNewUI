@@ -46,7 +46,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetGatePassWorkflowData(int Property_ID, bool? Is_Returnable = null, string Issue_Type = "-1")
+        public Result GetGatePassWorkflowData(int Property_ID, bool? Is_Returnable = null,bool Active=true, string Issue_Type = "-1")
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -55,6 +55,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.BigInt).Value = Property_ID;
                 objCommand.Parameters.Add("@Is_Returnable", SqlDbType.Bit).Value = Is_Returnable;
                 objCommand.Parameters.Add("@Issue_Type", SqlDbType.Char).Value = Issue_Type;
+                objCommand.Parameters.Add("@Active", SqlDbType.Bit).Value = Active;
                 rst = objDataBase.FillDataSet("SP_GET_GV_GATE_PASS_WORKFLOW_SETUP", objCommand);
                 return rst;
             }
@@ -156,13 +157,14 @@ namespace InventoryData.DAL
 
         #region Payment Advice Workflow Setup
 
-        public Result GetPaymentAdviceWorkflowData(int Payment_Advice_Property_ID)
+        public Result GetPaymentAdviceWorkflowData(int Payment_Advice_Property_ID,bool Active)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.BigInt).Value = Payment_Advice_Property_ID;
+                objCommand.Parameters.Add("@Property_ID", SqlDbType.Bit).Value = Active;
                 rst = objDataBase.FillDataSet("SP_GET_GV_PAYMENT_ADVICE_WORKFLOW_SETUP", objCommand);
                 return rst;
             }
@@ -280,7 +282,7 @@ namespace InventoryData.DAL
 
         }
 
-        public Result GetArticleflowData(int ArticleOpeningProperty_ID, int Category_ID, int Employee_ID)
+        public Result GetArticleflowData(int ArticleOpeningProperty_ID, int Category_ID, int Employee_ID,bool Active)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -289,6 +291,7 @@ namespace InventoryData.DAL
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.BigInt).Value = ArticleOpeningProperty_ID;
                 objCommand.Parameters.Add("@Employee_ID", SqlDbType.BigInt).Value = Employee_ID;
                 objCommand.Parameters.Add("@Category_ID", SqlDbType.BigInt).Value = Category_ID;
+                objCommand.Parameters.Add("@Active", SqlDbType.Bit).Value = Active;
                 rst = objDataBase.FillDataSet("SP_GET_GV_ARTICLE_WORKFLOW_SETUP", objCommand);
                 return rst;
             }

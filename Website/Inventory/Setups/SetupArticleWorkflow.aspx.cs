@@ -88,7 +88,7 @@ public partial class SetupArticleWorkflow : System.Web.UI.Page
             {
                 EmployeeCode = Convert.ToInt32(hdnEmployeeSearch_Code.Value);
             }
-            Result rstgv = GPWS.GetArticleflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), Convert.ToInt32(ddlOverGroupSearch.SelectedValue), EmployeeCode);
+            Result rstgv = GPWS.GetArticleflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), Convert.ToInt32(ddlOverGroupSearch.SelectedValue), EmployeeCode,chkbx_Active.Checked);
             this.gv_ArticleWorkflow.Visible = true;
             this.gv_ArticleWorkflow.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_ArticleWorkflow.DataBind();            
@@ -203,7 +203,7 @@ public partial class SetupArticleWorkflow : System.Web.UI.Page
                     rst = GPWS.InsertArticleWorkflowRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = GPWS.GetArticleflowData(GPWS.Article_Property_Id, GPWS.Article_Category_ID, GPWS.Article_Employee_ID);
+                        Result rstgv = GPWS.GetArticleflowData(GPWS.Article_Property_Id, GPWS.Article_Category_ID, GPWS.Article_Employee_ID, chkbx_Active.Checked);
                         this.gv_ArticleWorkflow.Visible = true;
                         this.gv_ArticleWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_ArticleWorkflow.DataBind();
@@ -227,7 +227,7 @@ public partial class SetupArticleWorkflow : System.Web.UI.Page
                     rst = GPWS.UpdateArticleWorkflowMasterRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = GPWS.GetArticleflowData(GPWS.Article_Property_Id, GPWS.Article_Category_ID, GPWS.Article_Employee_ID);
+                        Result rstgv = GPWS.GetArticleflowData(GPWS.Article_Property_Id, GPWS.Article_Category_ID, GPWS.Article_Employee_ID, chkbx_Active.Checked);
                         this.gv_ArticleWorkflow.Visible = true;
                         this.gv_ArticleWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_ArticleWorkflow.DataBind();
