@@ -91,6 +91,8 @@ Public Class SupplierDataObject
             objCommand.Parameters.Add("@p_Property_ID", SqlDbType.Int).Value = data(52)
             objCommand.Parameters.Add("@p_Company_ID", SqlDbType.Int).Value = data(53)
 
+            objCommand.Parameters.Add("@p_RequestForProperty", SqlDbType.VarChar).Value = data(54)
+
             objCommand.Parameters.Add("@Supplier_Delivery_Locations", SqlDbType.Structured).Value = dtDeliveryLocation
             objCommand.Parameters.Add("@Distrubutor", SqlDbType.Structured).Value = dtDistributor
             objCommand.Parameters.Add("@Attachment", SqlDbType.Structured).Value = dtAttachment
@@ -354,6 +356,8 @@ Public Class SupplierDataObject
             objCommand.Parameters.Add("@p_Property_ID", SqlDbType.Int).Value = data(54)
             objCommand.Parameters.Add("@p_Company_ID", SqlDbType.Int).Value = data(55)
 
+            objCommand.Parameters.Add("@p_RequestForProperty", SqlDbType.VarChar).Value = data(56)
+
             objCommand.Parameters.Add("@Supplier_Delivery_Locations", SqlDbType.Structured).Value = dtDeliveryLocation
             objCommand.Parameters.Add("@Distrubutor", SqlDbType.Structured).Value = dtDistributor
             objCommand.Parameters.Add("@Attachment", SqlDbType.Structured).Value = dtAttachment
@@ -449,6 +453,8 @@ Public Class SupplierDataObject
 
             objCommand.Parameters.Add("@p_Property_ID", SqlDbType.Int).Value = data(55)
             objCommand.Parameters.Add("@p_Company_ID", SqlDbType.Int).Value = data(56)
+
+            objCommand.Parameters.Add("@p_RequestForProperty", SqlDbType.VarChar).Value = data(57)
 
             objCommand.Parameters.Add("@Supplier_Delivery_Locations", SqlDbType.Structured).Value = dtDeliveryLocation
             objCommand.Parameters.Add("@Distrubutor", SqlDbType.Structured).Value = dtDistributor

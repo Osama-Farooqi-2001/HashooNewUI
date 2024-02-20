@@ -122,7 +122,7 @@ Public Enum EnumGatePass As Integer
 
 End Enum
 
-Public Enum Roles As Integer
+Public Enum P2PRoles As Integer
     Administrator = 5
     Procurement = 18
     Supplier = 20

@@ -27,13 +27,23 @@ CREATE PROCEDURE [dbo].[SP_GET_GATEPASS_MASTER_REPORT]
 )
 AS
 BEGIN
-Declare @Property_ID int,@Is_Returnable int,@IssueType char(2),@LastApprovalNumber int,@SecondLastApprovalNumber int
+Declare @Property_ID int,@Is_Returnable int,@IssueType char(2),@LastApprovalNumber int,@SecondLastApprovalNumber int, @CurrentUserLoggedInReason VARCHAR(25)
 select @Property_ID = Property_ID,@Is_Returnable=Is_Returnable,@IssueType=Issue_Type from Gatepass_Master where Gatepass_ID=  @GatePass_ID
 select @LastApprovalNumber=Approval_Sequence,@SecondLastApprovalNumber=(Approval_Sequence-1) from Gatepass_Workflow_Setup where Is_Active=1 and Is_Last_Approval=1 and Property_ID=@Property_ID and Is_Returnable=@Is_Returnable and Issue_Type=@IssueType
+
+
+SELECT	TOP 1 	@CurrentUserLoggedInReason							= (AMRR.Reason_Name)
+				FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psm 
+				INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR ON AMRR.Reason_ID = PSM.Reason_ID
+				INNER JOIN Gatepass_Master d on psm.Transaction_ID	= d.Gatepass_ID 
+				AND d.Gatepass_ID									=	@Gatepass_ID 				
+				WHERE psm.Form_ID									=	322
+				ORDER BY System_Activity_ID DESC
 
 ;with GetllEmployee as (select user_id,Employee_ID from SETUP_EMPLOYEE_PERSONAL_MASTER where Branch_Id=  @Property_ID and IsActive= 1)
  select gm.Transaction_ID
  ,      Gatepass_Date
+ ,		FORMAT(gm.Created_Date,'dd/MM/yyyy hh:mm tt') AS PreparedDate
  ,      sdm.Name as DepartmentName
  ,      sbm.Branch_Name as Property
  ,      sgrm.Gatepass_Reason
@@ -85,6 +95,7 @@ select @LastApprovalNumber=Approval_Sequence,@SecondLastApprovalNumber=(Approval
 		+ ( CASE WHEN ((@Is_Returnable=0 and @LastApprovalNumber=10) or (@Is_Returnable=1 and @SecondLastApprovalNumber=10)) then ' (check-out) ' when (@Is_Returnable=1 and @LastApprovalNumber=10) then ' (check-in) ' else '' end) 
 		as ApprovedTen
  ,      gm.Approval10_Date
+ ,		@CurrentUserLoggedInReason AS ReasonName
  from Gatepass_Master gm
 	INNER JOIN SETUP_DEPARTMENT_MASTER sdm On sdm.Department_ID				= gm.Department_ID
 	INNER JOIN SETUP_BRANCH_MASTER sbm ON sbm.Branch_ID						= gm.Property_ID
@@ -107,15 +118,20 @@ select @LastApprovalNumber=Approval_Sequence,@SecondLastApprovalNumber=(Approval
 
 
 	SELECT 
-	ISNULL(INV.Item_ID,GPA.SubArticleId) AS Item_ID
-,	ISNULL(INV.Name, GPA.SubArticleName) as Description
-,	Quantity
-,	ISNULL(INV.Measurement_Type,GPA.SubUoM) AS UOM
+	ISNULL(GID.Item_ID, GPA.SubArticleId)				AS		Item_ID
+,	ISNULL(INV.Name, GPA.SubArticleName)				AS		[Item/Article Name]
+,	ISNULL(GID.Description,'')							AS		[Description]
+,	CONVERT(DECIMAL(18,2), ISNULL(Quantity,0.00))		AS		[Quantity]
+,   CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2),ISNULL(GID.Pre_Receive_Quantity,0.00)) ELSE 0.00 END	AS ReceivedQuantity
+,   CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2),ISNULL(GID.ReceivedQuantity,0.00)) ELSE 0.00 END AS ReceiveQuantity													 
+,	CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2), GID.Quantity) - CONVERT(DECIMAL(18,2),ISNULL(GID.Pre_Receive_Quantity,0)) ELSE 0.00 END AS BalanceQuantity
+,	ISNULL(INV.Measurement_Type,GPA.SubUoM)				AS		UOM
 	FROM Gatepass_Item_Detail GID
+	INNER JOIN Gatepass_Master GPM ON GPM.Gatepass_ID = GID.Gatepass_ID
 	LEFT JOIN INVENTORY_setup_item_master INV ON INV.Item_ID= GID.Item_ID
 	LEFT JOIN GatePassArticles GPA ON GPA.SubArticleId = GID.Item_ID
 	WHERE 1=1
-	AND Gatepass_ID = @GatePass_ID
+	AND GID.Gatepass_ID = @GatePass_ID
 
  select im.Transaction_ID,sdm.Name as DepartmentNmae
  from Gatepass_Source_Detail gsd

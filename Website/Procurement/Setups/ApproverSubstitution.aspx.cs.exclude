@@ -14,7 +14,7 @@ public partial class Procurement_Setups_ApproverSubstitution : System.Web.UI.Pag
     #region Declaration
     int FormID = 415;
     private ApproverSubstitutionBAL BPO;
-    private Roles UserRole;
+    private P2PRoles UserRole;
     #endregion
 
     #region Procedures

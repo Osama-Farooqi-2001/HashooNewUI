@@ -2,14 +2,15 @@
 <xs:schema id="GatePass" targetNamespace="http://tempuri.org/GatePass.xsd" xmlns:mstns="http://tempuri.org/GatePass.xsd" xmlns="http://tempuri.org/GatePass.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
   <xs:annotation>
     <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
-      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="1" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
         <Connections>
           <Connection AppSettingsObjectName="MySettings" AppSettingsPropertyName="HHLConnectionString" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="HHLConnectionString (MySettings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.Inventory.InventoryBOL.My.MySettings.GlobalReference.Default.HHLConnectionString" Provider="System.Data.SqlClient" />
+          <Connection AppSettingsObjectName="MySettings" AppSettingsPropertyName="UBL_ERPConnectionString1" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="UBL_ERPConnectionString1 (MySettings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.Inventory.InventoryBOL.My.MySettings.GlobalReference.Default.UBL_ERPConnectionString1" Provider="System.Data.SqlClient" />
         </Connections>
         <Tables>
           <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="SP_GET_GATEPASS_MASTER_REPORTTableAdapter" GeneratorDataComponentClassName="SP_GET_GATEPASS_MASTER_REPORTTableAdapter" Name="SP_GET_GATEPASS_MASTER_REPORT" UserDataComponentName="SP_GET_GATEPASS_MASTER_REPORTTableAdapter">
             <MainSource>
-              <DbSource ConnectionRef="HHLConnectionString (MySettings)" DbObjectName="HHL.dbo.SP_GET_GATEPASS_MASTER_REPORT" DbObjectType="StoredProcedure" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="false" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="false" UserGetMethodName="GetData" UserSourceName="Fill">
+              <DbSource ConnectionRef="UBL_ERPConnectionString1 (MySettings)" DbObjectName="PSL.dbo.SP_GET_GATEPASS_MASTER_REPORT" DbObjectType="StoredProcedure" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="false" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="false" UserGetMethodName="GetData" UserSourceName="Fill">
                 <SelectCommand>
                   <DbCommand CommandType="StoredProcedure" ModifiedByUser="false">
                     <CommandText>dbo.SP_GET_GATEPASS_MASTER_REPORT</CommandText>
@@ -54,12 +55,15 @@
               <Mapping SourceColumn="Expected_Return_Date" DataSetColumn="Expected_Return_Date" />
               <Mapping SourceColumn="Actual_Return_Date" DataSetColumn="Actual_Return_Date" />
               <Mapping SourceColumn="Is_Closed" DataSetColumn="Is_Closed" />
+              <Mapping SourceColumn="Gatepass_Instructions" DataSetColumn="Gatepass_Instructions" />
+              <Mapping SourceColumn="PreparedDate" DataSetColumn="PreparedDate1" />
+              <Mapping SourceColumn="ReasonName" DataSetColumn="ReasonName" />
             </Mappings>
             <Sources />
           </TableAdapter>
           <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="SP_GET_GATEPASS_LIST_DETAILTableAdapter" GeneratorDataComponentClassName="SP_GET_GATEPASS_LIST_DETAILTableAdapter" Name="SP_GET_GATEPASS_LIST_DETAIL" UserDataComponentName="SP_GET_GATEPASS_LIST_DETAILTableAdapter">
             <MainSource>
-              <DbSource ConnectionRef="HHLConnectionString (MySettings)" DbObjectName="HHL.dbo.SP_GET_GATEPASS_LIST_DETAIL" DbObjectType="StoredProcedure" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="true" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="true" UserGetMethodName="GetData" UserSourceName="Fill">
+              <DbSource ConnectionRef="UBL_ERPConnectionString1 (MySettings)" DbObjectName="PSL.dbo.SP_GET_GATEPASS_LIST_DETAIL" DbObjectType="StoredProcedure" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="false" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="false" UserGetMethodName="GetData" UserSourceName="Fill">
                 <SelectCommand>
                   <DbCommand CommandType="StoredProcedure" ModifiedByUser="false">
                     <CommandText>dbo.SP_GET_GATEPASS_LIST_DETAIL</CommandText>
@@ -76,6 +80,10 @@
               <Mapping SourceColumn="Description" DataSetColumn="Description" />
               <Mapping SourceColumn="Quantity" DataSetColumn="Quantity" />
               <Mapping SourceColumn="UOM" DataSetColumn="UOM" />
+              <Mapping SourceColumn="Item/Article Name" DataSetColumn="Item/Article Name" />
+              <Mapping SourceColumn="ReceivedQuantity" DataSetColumn="ReceivedQuantity" />
+              <Mapping SourceColumn="ReceiveQuantity" DataSetColumn="ReceiveQuantity" />
+              <Mapping SourceColumn="BalanceQuantity" DataSetColumn="BalanceQuantity" />
             </Mappings>
             <Sources />
           </TableAdapter>
@@ -107,7 +115,7 @@
   <xs:element name="GatePass" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="true" msprop:Generator_DataSetName="GatePass" msprop:Generator_UserDSName="GatePass">
     <xs:complexType>
       <xs:choice minOccurs="0" maxOccurs="unbounded">
-        <xs:element name="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_TableClassName="SP_GET_GATEPASS_MASTER_REPORTDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_TablePropName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_MASTER_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_MASTER_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_MASTER_REPORTRowDeleted" msprop:Generator_UserTableName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowChangedName="SP_GET_GATEPASS_MASTER_REPORTRowChanged" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEvent" msprop:Generator_RowClassName="SP_GET_GATEPASS_MASTER_REPORTRow">
+        <xs:element name="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_TableClassName="SP_GET_GATEPASS_MASTER_REPORTDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowChangedName="SP_GET_GATEPASS_MASTER_REPORTRowChanged" msprop:Generator_TablePropName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_MASTER_REPORTRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_MASTER_REPORTRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_MASTER_REPORTRowDeleted" msprop:Generator_RowClassName="SP_GET_GATEPASS_MASTER_REPORTRow" msprop:Generator_UserTableName="SP_GET_GATEPASS_MASTER_REPORT" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_MASTER_REPORTRowChangeEvent">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Transaction_ID" msprop:Generator_ColumnVarNameInTable="columnTransaction_ID" msprop:Generator_ColumnPropNameInRow="Transaction_ID" msprop:Generator_ColumnPropNameInTable="Transaction_IDColumn" msprop:Generator_UserColumnName="Transaction_ID">
@@ -256,10 +264,32 @@
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
+              <xs:element name="Gatepass_Instructions" msprop:Generator_ColumnVarNameInTable="columnGatepass_Instructions" msprop:Generator_ColumnPropNameInRow="Gatepass_Instructions" msprop:Generator_ColumnPropNameInTable="Gatepass_InstructionsColumn" msprop:Generator_UserColumnName="Gatepass_Instructions" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="1000" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="PreparedDate" msprop:Generator_ColumnVarNameInTable="columnPreparedDate" msprop:Generator_ColumnPropNameInRow="PreparedDate" msprop:Generator_ColumnPropNameInTable="PreparedDateColumn" msprop:Generator_UserColumnName="PreparedDate" type="xs:dateTime" />
+              <xs:element name="PreparedDate1" msdata:ReadOnly="true" msdata:Caption="PreparedDate" msprop:Generator_ColumnVarNameInTable="columnPreparedDate1" msprop:Generator_ColumnPropNameInRow="PreparedDate1" msprop:Generator_ColumnPropNameInTable="PreparedDate1Column" msprop:Generator_UserColumnName="PreparedDate1" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="4000" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="ReasonName" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnReasonName" msprop:Generator_ColumnPropNameInRow="ReasonName" msprop:Generator_ColumnPropNameInTable="ReasonNameColumn" msprop:Generator_UserColumnName="ReasonName" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="25" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_LIST_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_TablePropName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_LIST_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_LIST_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_LIST_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_LIST_DETAILRowDeleted" msprop:Generator_UserTableName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_LIST_DETAILRowChanged" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_LIST_DETAILRowChangeEvent" msprop:Generator_RowClassName="SP_GET_GATEPASS_LIST_DETAILRow">
+        <xs:element name="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_LIST_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_LIST_DETAILRowChanged" msprop:Generator_TablePropName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_LIST_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_LIST_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_LIST_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_LIST_DETAILRowDeleted" msprop:Generator_RowClassName="SP_GET_GATEPASS_LIST_DETAILRow" msprop:Generator_UserTableName="SP_GET_GATEPASS_LIST_DETAIL" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_LIST_DETAILRowChangeEvent">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Item_ID" msprop:Generator_ColumnVarNameInTable="columnItem_ID" msprop:Generator_ColumnPropNameInRow="Item_ID" msprop:Generator_ColumnPropNameInTable="Item_IDColumn" msprop:Generator_UserColumnName="Item_ID" minOccurs="0">
@@ -284,10 +314,20 @@
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
+              <xs:element name="Item_x002F_Article_x0020_Name" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="_columnItem_Article_Name" msprop:Generator_ColumnPropNameInRow="_Item_Article_Name" msprop:Generator_ColumnPropNameInTable="_Item_Article_NameColumn" msprop:Generator_UserColumnName="Item/Article Name" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="2147483647" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="ReceivedQuantity" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnReceivedQuantity" msprop:Generator_ColumnPropNameInRow="ReceivedQuantity" msprop:Generator_ColumnPropNameInTable="ReceivedQuantityColumn" msprop:Generator_UserColumnName="ReceivedQuantity" type="xs:decimal" minOccurs="0" />
+              <xs:element name="ReceiveQuantity" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnReceiveQuantity" msprop:Generator_ColumnPropNameInRow="ReceiveQuantity" msprop:Generator_ColumnPropNameInTable="ReceiveQuantityColumn" msprop:Generator_UserColumnName="ReceiveQuantity" type="xs:decimal" minOccurs="0" />
+              <xs:element name="BalanceQuantity" msdata:ReadOnly="true" msprop:Generator_ColumnVarNameInTable="columnBalanceQuantity" msprop:Generator_ColumnPropNameInRow="BalanceQuantity" msprop:Generator_ColumnPropNameInTable="BalanceQuantityColumn" msprop:Generator_UserColumnName="BalanceQuantity" type="xs:decimal" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_SOURCE_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_SOURCE_DETAILRowChanged" msprop:Generator_TablePropName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_SOURCE_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleted" msprop:Generator_RowClassName="SP_GET_GATEPASS_SOURCE_DETAILRow" msprop:Generator_UserTableName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEvent">
+        <xs:element name="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_TableClassName="SP_GET_GATEPASS_SOURCE_DETAILDataTable" msprop:Generator_TableVarName="tableSP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_TablePropName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowDeletingName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleting" msprop:Generator_RowChangingName="SP_GET_GATEPASS_SOURCE_DETAILRowChanging" msprop:Generator_RowEvHandlerName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEventHandler" msprop:Generator_RowDeletedName="SP_GET_GATEPASS_SOURCE_DETAILRowDeleted" msprop:Generator_UserTableName="SP_GET_GATEPASS_SOURCE_DETAIL" msprop:Generator_RowChangedName="SP_GET_GATEPASS_SOURCE_DETAILRowChanged" msprop:Generator_RowEvArgName="SP_GET_GATEPASS_SOURCE_DETAILRowChangeEvent" msprop:Generator_RowClassName="SP_GET_GATEPASS_SOURCE_DETAILRow">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Transaction_ID" msprop:Generator_ColumnVarNameInTable="columnTransaction_ID" msprop:Generator_ColumnPropNameInRow="Transaction_ID" msprop:Generator_ColumnPropNameInTable="Transaction_IDColumn" msprop:Generator_UserColumnName="Transaction_ID" minOccurs="0">
@@ -307,7 +347,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="BuyeLogo" msprop:Generator_TableClassName="BuyeLogoDataTable" msprop:Generator_TableVarName="tableBuyeLogo" msprop:Generator_TablePropName="BuyeLogo" msprop:Generator_RowDeletingName="BuyeLogoRowDeleting" msprop:Generator_RowChangingName="BuyeLogoRowChanging" msprop:Generator_RowEvHandlerName="BuyeLogoRowChangeEventHandler" msprop:Generator_RowDeletedName="BuyeLogoRowDeleted" msprop:Generator_UserTableName="BuyeLogo" msprop:Generator_RowChangedName="BuyeLogoRowChanged" msprop:Generator_RowEvArgName="BuyeLogoRowChangeEvent" msprop:Generator_RowClassName="BuyeLogoRow">
+        <xs:element name="BuyeLogo" msprop:Generator_TableClassName="BuyeLogoDataTable" msprop:Generator_TableVarName="tableBuyeLogo" msprop:Generator_RowChangedName="BuyeLogoRowChanged" msprop:Generator_TablePropName="BuyeLogo" msprop:Generator_RowDeletingName="BuyeLogoRowDeleting" msprop:Generator_RowChangingName="BuyeLogoRowChanging" msprop:Generator_RowEvHandlerName="BuyeLogoRowChangeEventHandler" msprop:Generator_RowDeletedName="BuyeLogoRowDeleted" msprop:Generator_RowClassName="BuyeLogoRow" msprop:Generator_UserTableName="BuyeLogo" msprop:Generator_RowEvArgName="BuyeLogoRowChangeEvent">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Logo1" msprop:Generator_ColumnVarNameInTable="columnLogo1" msprop:Generator_ColumnPropNameInRow="Logo1" msprop:Generator_ColumnPropNameInTable="Logo1Column" msprop:Generator_UserColumnName="Logo1" type="xs:base64Binary" minOccurs="0" />

@@ -51,7 +51,7 @@ CREATE PROCEDURE [dbo].[SP_PAYMENT_ADVICE_WORKFLOW_SETUP_UPDATE]
 
 					UPDATE PAYMENT_ADVICE_WORKFLOW_SETUP
 					SET
-					Form_ID							=			@Form_ID
+					Form_ID							=			116
 			,		Property_ID						=			@Property_ID
 			,		F_Code							=			@F_Code
 			,		Is_Supplier						=			@Is_Supplier

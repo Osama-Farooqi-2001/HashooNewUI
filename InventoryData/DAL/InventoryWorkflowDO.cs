@@ -164,7 +164,7 @@ namespace InventoryData.DAL
             try
             {
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.BigInt).Value = Payment_Advice_Property_ID;
-                objCommand.Parameters.Add("@Property_ID", SqlDbType.Bit).Value = Active;
+                objCommand.Parameters.Add("@Active", SqlDbType.Bit).Value = Active;
                 rst = objDataBase.FillDataSet("SP_GET_GV_PAYMENT_ADVICE_WORKFLOW_SETUP", objCommand);
                 return rst;
             }

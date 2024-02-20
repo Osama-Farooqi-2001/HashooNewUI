@@ -246,12 +246,14 @@
 
                         <asp:BoundField DataField="Branch_Name" HeaderText="Property"></asp:BoundField>
                         <asp:BoundField DataField="Department" HeaderText="Department"></asp:BoundField>
+                        <asp:BoundField DataField="Gatepass_Instructions" HeaderText="Gate Pass Instructions"></asp:BoundField>
                         <asp:BoundField DataField="Is_Returnable" HeaderText="Return Type"></asp:BoundField>
                         <asp:BoundField DataField="Issue_Type" HeaderText="Issue Type"></asp:BoundField>
                         <asp:BoundField DataField="Required_For" HeaderText="Issue To"></asp:BoundField>
                         <asp:BoundField DataField="Reason" HeaderText="Reason"></asp:BoundField>
                         <asp:BoundField DataField="Item_ID" HeaderText="Article ID"></asp:BoundField>
                         <asp:BoundField DataField="Item" HeaderText="Item / Article Name"></asp:BoundField>
+                        <asp:BoundField DataField="Description" HeaderText="Description"></asp:BoundField>
                         <asp:BoundField DataField="GatePass_Qty" HeaderText="Original Quantity"></asp:BoundField>
                         <asp:BoundField DataField="CheckOutQuantity" HeaderText="Check-Out Quantity"></asp:BoundField>
                         <asp:BoundField DataField="ReceivedQuantity" HeaderText="Check-In Quantity"></asp:BoundField>                        

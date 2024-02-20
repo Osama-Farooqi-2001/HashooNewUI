@@ -46,6 +46,17 @@ BEGIN
 									ISNULL(SSM.Jaggaer_Code,'') AS [Jaggaer Code],
 									SSM.Supplier_Name AS [Supplier Name],
 
+									STUFF((
+									SELECT  ' | ' + BM.Branch_Name
+									FROM  Supplier_Request_Master_Branch_Mapping dd
+									LEFT JOIN Supplier_Request_Master scm ON scm.Supplier_Request_Master_ID = dd.SupplierRequesMastertId
+									INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = dd.BranchId
+									WHERE 1=1
+									AND scm.Supplier_Request_Master_ID = SSM.Supplier_Request_Master_ID
+									AND SSM.IsActive = 1
+									ORDER BY scm.Transaction_ID
+									FOR XML PATH('')),1,1,'') AS [Request By Property],
+
 									SSM.User_ID AS [User ID],
 									SSM.COA_ID AS [Supplier Code],
 									CM.Category_Name AS [Supplier Group],

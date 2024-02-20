@@ -39,10 +39,21 @@ BEGIN
 		SELECT @ToDate = '1/1/2999'
 	END 
 
-		;WITH DATA AS (
+
+		;WITH	DATA AS (
 							SELECT	
 									SSM.COA_ID AS Supplier_Code,
 									CM.Category_Name AS [Supplier Group],
+									STUFF((
+											SELECT  ' | ' + BM.Branch_Name
+											FROM  Supplier_Request_Master_Branch_Mapping dd
+											LEFT JOIN Supplier_Request_Master scm ON scm.Supplier_Request_Master_ID = dd.SupplierRequesMastertId
+											INNER JOIN SETUP_BRANCH_MASTER BM ON BM.Branch_ID = dd.BranchId
+											WHERE 1=1
+											AND scm.Supplier_Request_Master_ID = SSM.Supplier_Request_Master_ID
+											AND SSM.IsActive = 1
+											ORDER BY scm.Transaction_ID
+											FOR XML PATH('')),1,1,'') AS [Request By Property],
 									SSM.Transaction_Id AS [Transaction Id],
 									SSM.Secondary_Email [Secondary Email],
 									SSM.Supplier_Request_Master_ID,
@@ -134,7 +145,8 @@ BEGIN
 									AND (PSAM.Reason_ID = @PendingAction OR @PendingAction = '-1')
 
 									AND (SSM.Property_ID = @Property_Id OR @Property_Id = -1)	
-									--AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)
+
+									AND (SSM.Company_ID = @Company_Id OR @Company_Id = -1)
 
 									AND PSAM.System_Activity_ID = (
 																			SELECT MAX(System_Activity_ID) 

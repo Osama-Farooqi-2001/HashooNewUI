@@ -21,8 +21,8 @@
 
             </script>
             <style>
-                .hide{
-                    display:none;
+                .hide {
+                    display: none;
                 }
             </style>
             <div class="content-header">
@@ -62,7 +62,7 @@
             </table>
 
             <asp:CollapsiblePanelExtender ID="cpeSearchSupplier" runat="server" CollapseControlID="SearchSupplierHeader"
-                CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png" Enabled="True"
+                CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png" Enabled="True" Collapsed="true"
                 ExpandControlID="SearchSupplierHeader" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
                 ImageControlID="imgSearchSupplier" TargetControlID="SearchSupplierDetailsBody">
             </asp:CollapsiblePanelExtender>
@@ -241,7 +241,7 @@
                             </asp:UpdatePanel>
                         </td>
                     </tr>
-                     <tr>
+                    <tr>
                         <td class="tdRight"></td>
                         <td class="tdLeft" colspan="4">
                             <asp:UpdatePanel ID="UpdatePanel80" runat="server">
@@ -253,6 +253,39 @@
                         </td>
                     </tr>
                     <tr>
+
+
+
+
+                        <td class="tdRight">Request By Property<span class="error"> *</span>
+                        </td>
+                        <td class="tdLeft">
+                            <div>
+                                <asp:UpdatePanel ID="UpdatePanel81" runat="server">
+                                    <ContentTemplate>
+
+                                        <asp:TextBox ID="txtBranch" runat="server" CssClass="txtbox"
+                                            Height="100px"></asp:TextBox>
+                                        <asp:RequiredFieldValidator ID="rfvProperty" runat="server" ControlToValidate="txtBranch"
+                                            ErrorMessage="Property is required." CssClass="error" Display="Dynamic" ValidationGroup="AddItems"></asp:RequiredFieldValidator>
+                                        <asp:Panel ID="pnlBranches" runat="server" CssClass="PnlDesignBranches">
+                                            &nbsp;<asp:CheckBox ID="chkAll" Text="Select All" OnCheckedChanged="chkAll_CheckedChanged" runat="server" AutoPostBack="true" />
+
+                                            <asp:CheckBoxList ID="cblBranch" runat="server" DataTextField="Branch_Name" DataValueField="Branch_ID" AutoPostBack="true" OnTextChanged="cblBranch_TextChanged">
+                                            </asp:CheckBoxList>
+
+                                        </asp:Panel>
+
+                                        <br />
+                                        <asp:PopupControlExtender ID="PceSelectBranches" runat="server" TargetControlID="txtBranch"
+                                            PopupControlID="pnlBranches" Position="Bottom">
+                                        </asp:PopupControlExtender>
+
+                                    </ContentTemplate>
+                                </asp:UpdatePanel>
+                            </div>
+                        </td>
+
 
                         <td class="tdRight">
                             <asp:Label ID="lblTransaction_Id" Text="Transaction Id" Visible="false" runat="server"></asp:Label>
@@ -267,19 +300,6 @@
                             </asp:UpdatePanel>
 
                         </td>
-
-                        <td class="tdRight">
-                            <asp:Label ID="lblVersion" Text="Version" runat="server"></asp:Label>
-                        </td>
-
-                        <td class="tdLeft">
-                            <asp:UpdatePanel ID="UpdatePanel27" runat="server">
-                                <ContentTemplate>
-                                    <asp:Label ID="txtVersion" runat="server"> </asp:Label>
-                                </ContentTemplate>
-                            </asp:UpdatePanel>
-                        </td>
-
                     </tr>
 
                     <tr>
@@ -339,13 +359,13 @@
                         <td class="tdLeft">
                             <asp:UpdatePanel ID="UpdatePanel35" runat="server">
                                 <ContentTemplate>
-                                    <asp:TextBox ID="User_IDTextBox" runat="server" SkinID="small-textbox" ValidationGroup="editmember" MaxLength="50" autocomplete="off"/>
+                                    <asp:TextBox ID="User_IDTextBox" runat="server" SkinID="small-textbox" ValidationGroup="editmember" MaxLength="50" autocomplete="off" />
                                     <asp:Label ID="lblstatus" runat="server" Text=""></asp:Label>
                                     <asp:TextBox ID="txtAvailability" runat="server" Style="display: none" Text="" />
                                     <asp:RequiredFieldValidator ID="rfvUserId" runat="server" ControlToValidate="User_IDTextBox" ValidationGroup="Save"
                                         ErrorMessage="User ID is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
                                     <asp:RegularExpressionValidator runat="server" ID="revtxtUseID" ValidationGroup="Save"
-                                        ErrorMessage="Please add a valid user Id e.g 'abc123' or 'abc.123'" Display="Dynamic" 
+                                        ErrorMessage="Please add a valid user Id e.g 'abc123' or 'abc.123'" Display="Dynamic"
                                         ControlToValidate="User_IDTextBox" ValidationExpression="[a-zA-Z0-9.]+" />
                                 </ContentTemplate>
                             </asp:UpdatePanel>
@@ -407,8 +427,9 @@
                                     <asp:RequiredFieldValidator ID="rfvContactPerson1" runat="server" ControlToValidate="txtContactPerson1"
                                         ErrorMessage="Contact Person 1  is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>
-                                      <asp:FilteredTextBoxExtender ID="ftbeContactPerson" runat="server" TargetControlID="txtContactPerson1"
-                                        FilterType="LowercaseLetters, UppercaseLetters,Custom" ValidChars=" ">  </asp:FilteredTextBoxExtender>
+                                    <asp:FilteredTextBoxExtender ID="ftbeContactPerson" runat="server" TargetControlID="txtContactPerson1"
+                                        FilterType="LowercaseLetters, UppercaseLetters,Custom" ValidChars=" ">
+                                    </asp:FilteredTextBoxExtender>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -460,8 +481,9 @@
                             <asp:UpdatePanel ID="UpdatePanel41" runat="server">
                                 <ContentTemplate>
                                     <asp:TextBox ID="txtContactPerson2" runat="server" MaxLength="50"></asp:TextBox>
-                                      <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtenderContactPerson2" runat="server" TargetControlID="txtContactPerson2"
-                                        FilterType="LowercaseLetters, UppercaseLetters,Custom" ValidChars=" ">  </asp:FilteredTextBoxExtender>
+                                    <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtenderContactPerson2" runat="server" TargetControlID="txtContactPerson2"
+                                        FilterType="LowercaseLetters, UppercaseLetters,Custom" ValidChars=" ">
+                                    </asp:FilteredTextBoxExtender>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -476,7 +498,8 @@
                                         ErrorMessage="Designation is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>
                                     <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtenderDesignation" runat="server" TargetControlID="txtDesignation"
-                                        FilterType="LowercaseLetters, UppercaseLetters,Custom" ValidChars=" ">  </asp:FilteredTextBoxExtender>
+                                        FilterType="LowercaseLetters, UppercaseLetters,Custom" ValidChars=" ">
+                                    </asp:FilteredTextBoxExtender>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -525,7 +548,7 @@
                         <td class="tdLeft">
                             <asp:UpdatePanel ID="UpdatePanel47" runat="server">
                                 <ContentTemplate>
-                                    <asp:TextBox ID="txtCNICNo" runat="server" MaxLength="50"  onkeyup="RemoveKyword()"></asp:TextBox>
+                                    <asp:TextBox ID="txtCNICNo" runat="server" MaxLength="50" onkeyup="RemoveKyword()"></asp:TextBox>
                                     <ajaxToolkit:MaskedEditExtender ID="MECNIC" runat="server" Mask="99999-9999999-9"
                                         ClearTextOnInvalid="true" ClearMaskOnLostFocus="true" MessageValidatorTip="true"
                                         MaskType="Number" InputDirection="LeftToRight" TargetControlID="txtCNICNo" ErrorTooltipEnabled="True" />
@@ -600,37 +623,35 @@
                     </tr>
 
                     <tr>
-                        <td class="tdRight">Phone No. <span class="error">*</span>
+                        <td class="tdRight">Phone No. 
                         </td>
                         <td class="tdLeft">
                             <asp:UpdatePanel ID="UpdatePanel50" runat="server">
                                 <ContentTemplate>
                                     <div class="hide">
-                                    <asp:TextBox ID="txtPhoneNo" runat="server" MaxLength="50" ReadOnly="true"></asp:TextBox>
+                                        <asp:TextBox ID="txtPhoneNo" runat="server" MaxLength="50" ReadOnly="true"></asp:TextBox>
                                     </div>
-                                    <asp:TextBox ID="txtPhoneNo1" runat="server" MaxLength="4" Width="60px" placeholder="03xx"></asp:TextBox> - 
-                                    <asp:TextBox ID="txtPhoneNo2" runat="server" MaxLength="7"  Width="134px"></asp:TextBox>
+                                    <asp:TextBox ID="txtPhoneNo1" runat="server" MaxLength="4" Width="60px" placeholder="03xx"></asp:TextBox>
+                                    - 
+                                    <asp:TextBox ID="txtPhoneNo2" runat="server" MaxLength="7" Width="134px"></asp:TextBox>
                                     <%--<asp:RequiredFieldValidator ID="rfPhoneNo" runat="server" ControlToValidate="txtPhoneNo"
                                         ErrorMessage="Phone No. is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>--%>
-                                 <%--   <asp:RequiredFieldValidator ID="rfPhoneNo1" runat="server" ControlToValidate="txtPhoneNo1"
+                                    <%--   <asp:RequiredFieldValidator ID="rfPhoneNo1" runat="server" ControlToValidate="txtPhoneNo1"
                                         ErrorMessage="Phone No. field 1 is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>
                                     <asp:RequiredFieldValidator ID="rfPhoneNo2" runat="server" ControlToValidate="txtPhoneNo2"
                                         ErrorMessage="Phone No. field 2 is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>--%>
-                                     <asp:FilteredTextBoxExtender ID="ftxtPNo1" runat="server" TargetControlID="txtPhoneNo1"
+                                    <asp:FilteredTextBoxExtender ID="ftxtPNo1" runat="server" TargetControlID="txtPhoneNo1"
                                         FilterType="Numbers">
                                     </asp:FilteredTextBoxExtender>
-                                     <asp:FilteredTextBoxExtender ID="ftxtPNo2" runat="server" TargetControlID="txtPhoneNo2"
+                                    <asp:FilteredTextBoxExtender ID="ftxtPNo2" runat="server" TargetControlID="txtPhoneNo2"
                                         FilterType="Numbers">
                                     </asp:FilteredTextBoxExtender>
                                     <asp:FilteredTextBoxExtender ID="ftxt" runat="server" TargetControlID="txtPhoneNo"
                                         FilterType="Numbers">
                                     </asp:FilteredTextBoxExtender>
-                                    <asp:CustomValidator ErrorMessage="Phone No. is required." 
-                                         CssClass="error" Display="Dynamic" ValidationGroup="Save"
-                                        runat="server" ClientValidationFunction="phoneNumberCustomValidator" />
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -641,10 +662,11 @@
                             <asp:UpdatePanel ID="UpdatePanel51" runat="server">
                                 <ContentTemplate>
                                     <div class="hide">
-                                    <asp:TextBox ID="txtMobileNo" runat="server" MaxLength="11" ReadOnly="true"></asp:TextBox>
+                                        <asp:TextBox ID="txtMobileNo" runat="server" MaxLength="11" ReadOnly="true"></asp:TextBox>
                                     </div>
-                                    <asp:TextBox ID="txtMobileNo1" runat="server" MaxLength="4" Width="60px" placeholder="03xx" ></asp:TextBox> - 
-                                    <asp:TextBox ID="txtMobileNo2" runat="server" MaxLength="7"  Width="134px" ></asp:TextBox>
+                                    <asp:TextBox ID="txtMobileNo1" runat="server" MaxLength="4" Width="60px" placeholder="03xx"></asp:TextBox>
+                                    - 
+                                    <asp:TextBox ID="txtMobileNo2" runat="server" MaxLength="7" Width="134px"></asp:TextBox>
                                     <asp:FilteredTextBoxExtender ID="fteMobile1" runat="server" TargetControlID="txtMobileNo1"
                                         FilterType="Numbers">
                                     </asp:FilteredTextBoxExtender>
@@ -693,7 +715,7 @@
                         <td class="tdLeft">
                             <asp:UpdatePanel ID="UpdatePanel56" runat="server">
                                 <ContentTemplate>
-                                    <asp:DropDownList ID="DropDownListBusinessNature" runat="server"  Visible="false">
+                                    <asp:DropDownList ID="DropDownListBusinessNature" runat="server" Visible="false">
                                     </asp:DropDownList>
                                     <asp:DropDownList ID="DropDownListSupplierOverGroup" runat="server">
                                     </asp:DropDownList>
@@ -725,7 +747,7 @@
                                     <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="Save"
                                         ErrorMessage="Email is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
                                     <asp:RegularExpressionValidator runat="server" ID="revtxtEmail" ValidationGroup="Save" ControlToValidate="txtEmail"
-                                         ErrorMessage="Please add a valid email e.g. abc@123.com" ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" />
+                                        ErrorMessage="Please add a valid email e.g. abc@123.com" ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" />
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -735,7 +757,7 @@
                             <asp:UpdatePanel ID="UpdatePanel71" runat="server">
                                 <ContentTemplate>
                                     <asp:TextBox ID="ValidityDate" runat="server" MaxLength="10" SkinID="small-textbox"
-                                        ReadOnly="false"  autocomplete="off"></asp:TextBox>
+                                        ReadOnly="false" autocomplete="off"></asp:TextBox>
                                     <asp:Image ID="ValidityDateImage" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
                                     <ajaxToolkit:CalendarExtender ID="ValidityDateCalender" CssClass="MyCalendar" runat="server"
                                         TargetControlID="ValidityDate" Format="dd/MM/yyyy" PopupButtonID="ValidityDateImage">
@@ -757,8 +779,26 @@
                                     <asp:TextBox ID="txtSecondaryEmail" runat="server" TextMode="MultiLine" placeholder="Please use ';' (semicolon) to separate multiple addresses."></asp:TextBox>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
-                            <b>Please use ';' (semicolon) to separate <br> multiple addresses.</b>
+                            <b>Please use ';' (semicolon) to separate
+                                <br>
+                                multiple addresses.</b>
                         </td>
+
+                        <td class="tdRight">
+                            <asp:Label ID="lblVersion" Text="Version" runat="server"></asp:Label>
+                        </td>
+
+                        <td class="tdLeft">
+                            <asp:UpdatePanel ID="UpdatePanel27" runat="server">
+                                <ContentTemplate>
+                                    <asp:Label ID="txtVersion" runat="server"> </asp:Label>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                        </td>
+
+
+                    </tr>
+                    <tr>
                         <td class="tdRight">Active
                         </td>
                         <td class="tdLeft" colspan="3">
@@ -767,14 +807,6 @@
                                     <asp:CheckBox ID="chkIsActive" runat="server" CssClass="checkbox" Enabled="False" Checked="true" />
                                 </ContentTemplate>
                             </asp:UpdatePanel>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <br />
-                            <br />
-                            <br />
-                            <br />
                         </td>
                     </tr>
 
@@ -829,10 +861,38 @@
                 <br />
                 <table class="tbl-content">
 
-                    <tr>
+<%--                    <tr>
                         <td>
                             <br />
                             <br />
+                        </td>
+                    </tr>--%>
+
+                    <tr>
+                        <td class="tdRight">Company Type<span class="error"> *</span>
+                        </td>
+                        <td class="tdLeft">
+                            <asp:UpdatePanel ID="UpdatePanel69" runat="server">
+                                <ContentTemplate>
+                                    <asp:DropDownList ID="ddlVendorTypeID" runat="server">
+                                    </asp:DropDownList>
+
+                                    <asp:RequiredFieldValidator ID="rfvddlVendorTypeID" runat="server" ControlToValidate="ddlVendorTypeID" ValidationGroup="Save"
+                                        ErrorMessage="Company Type is required." CssClass="error" InitialValue="-1" Display="Dynamic"></asp:RequiredFieldValidator>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+
+                        </td>
+
+                        <td class="tdRight">Registration Status 
+                        </td>
+                        <td class="tdLeft">
+                            <asp:UpdatePanel ID="UpdatePanel68" runat="server">
+                                <ContentTemplate>
+                                    <asp:DropDownList ID="ddlResgistrationStatusID" runat="server">
+                                    </asp:DropDownList>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
                         </td>
                     </tr>
 
@@ -844,25 +904,26 @@
                             <asp:UpdatePanel ID="UpdatePanel62" runat="server">
                                 <ContentTemplate>
                                     <div class="hide">
-                                    <asp:TextBox ID="txtNTRNo" runat="server" MaxLength="50" ReadOnly="true"></asp:TextBox>
+                                        <asp:TextBox ID="txtNTRNo" runat="server" MaxLength="50" ReadOnly="true"></asp:TextBox>
                                     </div>
-                                    <asp:TextBox ID="txtNTRNo1" runat="server" MaxLength="7" Width="160px"></asp:TextBox> - 
+                                    <asp:TextBox ID="txtNTRNo1" runat="server" MaxLength="12" Width="160px"></asp:TextBox>
+                                    - 
                                     <asp:TextBox ID="txtNTRNo2" runat="server" MaxLength="1" Width="30px"></asp:TextBox>
-                                   <%-- <asp:RequiredFieldValidator ID="rfvNTNo" runat="server" ControlToValidate="txtNTRNo"
+                                    <%-- <asp:RequiredFieldValidator ID="rfvNTNo" runat="server" ControlToValidate="txtNTRNo"
                                         ErrorMessage="National Tax No. is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>--%>
                                     <asp:RequiredFieldValidator ID="rfvNTNo1" runat="server" ControlToValidate="txtNTRNo1"
                                         ErrorMessage="National Tax No. is required." CssClass="error" Display="Dynamic" ValidationGroup="Save">
                                     </asp:RequiredFieldValidator>
-                                    <asp:FilteredTextBoxExtender ID="fteNTNo" runat="server" TargetControlID="txtNTRNo"
+                                    <%--          <asp:FilteredTextBoxExtender ID="fteNTNo" runat="server" TargetControlID="txtNTRNo"
                                         FilterType="Numbers, Custom" ValidChars="1234567890-">
-                                    </asp:FilteredTextBoxExtender>  
-                                    <asp:FilteredTextBoxExtender ID="fteNTNo1" runat="server" TargetControlID="txtNTRNo1"
+                                    </asp:FilteredTextBoxExtender>  --%>
+                                    <%--         <asp:FilteredTextBoxExtender ID="fteNTNo1" runat="server" TargetControlID="txtNTRNo1"
                                         FilterType="Numbers">
                                     </asp:FilteredTextBoxExtender>  
                                     <asp:FilteredTextBoxExtender ID="fteNTNo2" runat="server" TargetControlID="txtNTRNo2"
                                         FilterType="Numbers">
-                                    </asp:FilteredTextBoxExtender>
+                                    </asp:FilteredTextBoxExtender>--%>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
@@ -880,19 +941,19 @@
                         </td>
 
                     </tr>
-                    <tr >
-                          <td class="tdRight">NTN Status
+                    <tr>
+                        <td class="tdRight">NTN Status
                         </td>
-                          <td class="tdLeft">
-                         <asp:DropDownList ID="ddlNTNStatus" runat="server">
-                                    </asp:DropDownList>
-                          </td>
-                          <td class="tdRight">STRN Status
+                        <td class="tdLeft">
+                            <asp:DropDownList ID="ddlNTNStatus" runat="server">
+                            </asp:DropDownList>
                         </td>
-                          <td class="tdLeft">
-                          <asp:DropDownList ID="ddlSTNStatus" runat="server">
-                                    </asp:DropDownList>
-                          </td>
+                        <td class="tdRight">STRN Status
+                        </td>
+                        <td class="tdLeft">
+                            <asp:DropDownList ID="ddlSTNStatus" runat="server">
+                            </asp:DropDownList>
+                        </td>
                     </tr>
                     <tr>
                         <td class="tdRight">Tax Exempt Certificate No.
@@ -918,7 +979,7 @@
                                     <ajaxToolkit:CalendarExtender ID="ceTEExpiryDate" CssClass="MyCalendar" runat="server"
                                         TargetControlID="txtTEExpiryDate" Format="dd/MM/yyyy" PopupButtonID="imgTEExpiryDate">
                                     </ajaxToolkit:CalendarExtender>
-                                   <%-- <asp:RegularExpressionValidator ID="revTEExpiryDate" runat="server" ValidationGroup="Save"
+                                    <%-- <asp:RegularExpressionValidator ID="revTEExpiryDate" runat="server" ValidationGroup="Save"
                                         ErrorMessage="Tax Exempt Expiry Date is required as dd/mm/yyyy." Display="Dynamic"
                                         ControlToValidate="txtTEExpiryDate" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((1[6-9]|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((1[6-9]|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))))$">*</asp:RegularExpressionValidator>--%>
                                 </ContentTemplate>
@@ -935,31 +996,6 @@
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>
-                        <td class="tdRight">Registration Status 
-                        </td>
-                        <td class="tdLeft">
-                            <asp:UpdatePanel ID="UpdatePanel68" runat="server">
-                                <ContentTemplate>
-                                    <asp:DropDownList ID="ddlResgistrationStatusID" runat="server">
-                                    </asp:DropDownList>
-                                </ContentTemplate>
-                            </asp:UpdatePanel>
-                        </td>
-
-                    </tr>
-                    <tr>
-
-                        <td class="tdRight">Company Type 
-                        </td>
-                        <td class="tdLeft">
-                            <asp:UpdatePanel ID="UpdatePanel69" runat="server">
-                                <ContentTemplate>
-                                    <asp:DropDownList ID="ddlVendorTypeID" runat="server">
-                                    </asp:DropDownList>
-                                </ContentTemplate>
-                            </asp:UpdatePanel>
-
-                        </td>
 
                         <td class="tdRight">Credit Term (Days)
                         </td>
@@ -972,10 +1008,9 @@
                             </asp:UpdatePanel>
                         </td>
 
-
                     </tr>
 
-                    <tr>
+ <%--                   <tr>
                         <td>
                             <br />
                             <br />
@@ -988,7 +1023,7 @@
                             <br />
                             <br />
                         </td>
-                    </tr>
+                    </tr>--%>
                 </table>
 
             </asp:Panel>
@@ -1014,12 +1049,12 @@
                 <br />
                 <table class="tbl-content">
 
-                    <tr>
+                    <%--            <tr>
                         <td>
                             <br />
                             <br />
                         </td>
-                    </tr>
+                    </tr>--%>
 
                     <tr>
                         <td class="tdRight">Bank Name <span class="error">*</span>
@@ -1037,21 +1072,24 @@
                             </asp:UpdatePanel>
                         </td>
 
-                        <td class="tdRight">Branch Name <span class="error">*</span>
+                        <td class="tdRight">Branch City <span class="error">*</span>
                         </td>
                         <td class="tdLeft">
-                            <asp:UpdatePanel ID="UpdatePanel72" runat="server">
-                                <ContentTemplate>
-                                    <asp:TextBox ID="txtBranch_Name" runat="server">
-                                    </asp:TextBox>
 
-                                    <asp:RequiredFieldValidator ID="rfvBranch" runat="server" ControlToValidate="txtBranch_Name" ValidationGroup="Save"
-                                        ErrorMessage="Branch Name is required." CssClass="error" Display="Dynamic">
+                            <asp:UpdatePanel ID="UpdatePanel77" runat="server">
+                                <ContentTemplate>
+                                    <asp:DropDownList ID="ddlBranchCity" runat="server">
+                                    </asp:DropDownList>
+
+                                    <asp:RequiredFieldValidator ID="rfvddlBranchCity" runat="server" ControlToValidate="ddlBranchCity" InitialValue="-1" ValidationGroup="Save"
+                                        ErrorMessage="Branch City is required." CssClass="error" Display="Dynamic">
                                     </asp:RequiredFieldValidator>
+
                                 </ContentTemplate>
                             </asp:UpdatePanel>
 
                         </td>
+
 
                     </tr>
 
@@ -1078,7 +1116,7 @@
                         <td class="tdLeft">
                             <asp:UpdatePanel ID="UpdatePanel74" runat="server">
                                 <ContentTemplate>
-                                    <asp:TextBox ID="txtAccountNumber" runat="server" MaxLength="14">
+                                    <asp:TextBox ID="txtAccountNumber" runat="server" MaxLength="24">
                                     </asp:TextBox>
 
                                     <asp:RequiredFieldValidator ID="rfvtxtAccountNumber" runat="server" ControlToValidate="txtAccountNumber" ValidationGroup="Save"
@@ -1133,23 +1171,22 @@
 
                     <tr>
 
-                        <td class="tdRight">Branch City <span class="error">*</span>
+                        <td class="tdRight">Branch Name <span class="error">*</span>
                         </td>
                         <td class="tdLeft">
-
-                            <asp:UpdatePanel ID="UpdatePanel77" runat="server">
+                            <asp:UpdatePanel ID="UpdatePanel72" runat="server">
                                 <ContentTemplate>
-                                    <asp:DropDownList ID="ddlBranchCity" runat="server">
-                                    </asp:DropDownList>
+                                    <asp:TextBox ID="txtBranch_Name" runat="server">
+                                    </asp:TextBox>
 
-                                    <asp:RequiredFieldValidator ID="rfvddlBranchCity" runat="server" ControlToValidate="ddlBranchCity" InitialValue="-1" ValidationGroup="Save"
-                                        ErrorMessage="Branch City is required." CssClass="error" Display="Dynamic">
+                                    <asp:RequiredFieldValidator ID="rfvBranch" runat="server" ControlToValidate="txtBranch_Name" ValidationGroup="Save"
+                                        ErrorMessage="Branch Name is required." CssClass="error" Display="Dynamic">
                                     </asp:RequiredFieldValidator>
-
                                 </ContentTemplate>
                             </asp:UpdatePanel>
 
                         </td>
+
                     </tr>
 
                     <tr>
@@ -1168,15 +1205,15 @@
                                         ErrorMessage="IBAN is required." CssClass="error" Display="Dynamic">
                                     </asp:RequiredFieldValidator>
 
-                                     <asp:RegularExpressionValidator runat="server" ID="reIBAN" ValidationGroup="Save"
-                                        ErrorMessage="Special characters not allowed" Display="Dynamic" 
+                                    <asp:RegularExpressionValidator runat="server" ID="reIBAN" ValidationGroup="Save"
+                                        ErrorMessage="Special characters not allowed" Display="Dynamic"
                                         ControlToValidate="txtIBAN" ValidationExpression="[a-zA-Z0-9]+" />
                                 </ContentTemplate>
                             </asp:UpdatePanel>
 
                         </td>
                     </tr>
-                    <tr>
+                    <%--            <tr>
                         <td>
                             <br />
                             <br />
@@ -1187,7 +1224,7 @@
                             <br />
                             <br />
                         </td>
-                    </tr>
+                    </tr>--%>
                 </table>
 
             </asp:Panel>
@@ -1196,7 +1233,7 @@
             <div class="clear">
             </div>
 
-            <asp:CollapsiblePanelExtender ID="cpeDistributorDetails" runat="server" CollapseControlID="DistributorDetailsHeader" Collapsed="false"
+            <asp:CollapsiblePanelExtender ID="cpeDistributorDetails" runat="server" CollapseControlID="DistributorDetailsHeader" Collapsed="true"
                 CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png" Enabled="True"
                 ExpandControlID="DistributorDetailsHeader" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
                 ImageControlID="imgDistributor" TargetControlID="DistributorDetailsBody">
@@ -1212,10 +1249,10 @@
 
             <asp:Panel ID="DistributorDetailsBody" runat="server" CssClass="tbl-content-cms">
                 <style>
-                    #DivDistributorSearch{
-                        position:relative !important;
-                        left:110px !important;
-                        top:0px !important;
+                    #DivDistributorSearch {
+                        position: relative !important;
+                        left: 110px !important;
+                        top: 0px !important;
                     }
                 </style>
                 <table class="tbl-content">
@@ -1235,8 +1272,8 @@
                                         CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedDistributorCode">
                                     </asp:AutoCompleteExtender>
                                     <div>
-                                    <div id="DivDistributorSearch">
-                                    </div>
+                                        <div id="DivDistributorSearch">
+                                        </div>
                                     </div>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
@@ -1308,7 +1345,7 @@
                 <p class="p" style="cursor: pointer;">
                     <asp:Image ID="imgAttachmentCheckList" runat="server" ImageAlign="AbsMiddle" />
                     Attachment <span class="error">*</span>
-                            <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
+                    <p style="border-bottom: 1px dashed #CCCCCC; margin: 0 auto; position: relative; top: 10px; width: 99.7%;" />
                 </p>
             </asp:Panel>
 
@@ -1844,7 +1881,7 @@
                                         <asp:Button ID="btnSave" AccessKey="S" runat="server" ValidationGroup="Save" Text="Submit" CssClass="button" OnClick="btnSave_Click" OnClientClick="scrollOnErrors()"></asp:Button>
                                     </div>
                                     <div id="DisplayApprovalButtons" runat="server" style="display: inline-block">
-                                        <asp:Button ID="btnRevision" runat="server" CssClass="button" Visible="false" CausesValidation="true" Text="Revise Supplier" ValidationGroup="Save" OnClick="btnRevision_Click" OnClientClick="checkDirtyData()"/>
+                                        <asp:Button ID="btnRevision" runat="server" CssClass="button" Visible="false" CausesValidation="true" Text="Revise Supplier" ValidationGroup="Save" OnClick="btnRevision_Click" OnClientClick="checkDirtyData()" />
                                         <asp:Button ID="btnApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" Text="Approve" OnClientClick="SelectedApprovalSequence('Approve')" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
                                         <asp:Button ID="btnDisApproved" runat="server" CssClass="button" CausesValidation="true" Visible="false" Text="Disapprove" OnClientClick="return SelectedApprovalSequence('Disapprove');" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
                                         <asp:Button ID="btnSentBack" runat="server" CssClass="button" CausesValidation="false" Visible="false" Text="Send Back To Initiator" OnClientClick="SelectedApprovalSequence('Send Back To Initiator')" ValidationGroup="Save" OnClick="btnSave_Click"></asp:Button>
@@ -1918,7 +1955,7 @@
             //splitMobileNumber();
         });
 
-        function SelectedDistributorCode(source, eventArgs) {           
+        function SelectedDistributorCode(source, eventArgs) {
             var evalue = eventArgs.get_value();
             var DepCode = document.getElementById('<%=hdnDistributorSearch.ClientID%>');
             DepCode.value = evalue;
@@ -1942,7 +1979,7 @@
             setTimeout(function () {
                 if ($('.error:visible:not(:contains("*"))').length > 1) {
                     let loc = $('.error:visible:not(:contains("*"))').first().offset().top;
-                    $("html, body").animate({ scrollTop: loc-30 }, 1000);
+                    $("html, body").animate({ scrollTop: loc - 30 }, 1000);
                 }
             }, 500)
         }

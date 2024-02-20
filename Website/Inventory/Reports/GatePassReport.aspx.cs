@@ -300,6 +300,7 @@ public partial class GatePassReport : System.Web.UI.Page
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Check-In Quantity").Visible = true;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = true;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = true;
+                    this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = true;
                 }
                 else
                 {
@@ -310,6 +311,7 @@ public partial class GatePassReport : System.Web.UI.Page
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Check-In Quantity").Visible = false;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Balance Quantity").Visible = false;
                     this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "UoM").Visible = false;
+                    this.gvGatePassReport.Columns.Cast<DataControlField>().First(c => c.HeaderText == "Description").Visible = false;
                 }
 
                 this.gvGatePassReport.DataSource = rst.ResultSet.Tables[0];

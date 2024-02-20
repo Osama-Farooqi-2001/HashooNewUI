@@ -57,7 +57,7 @@ AS
 		 WHERE 1=1		   
 		 AND LOWER(Supplier_Name) =  LOWER(@p_Suppliername) 
 		 AND SSM.Transaction_Id <> @p_Transaction_Id
-
+		 AND SSM.IsActive = 1
 	END
 
 END

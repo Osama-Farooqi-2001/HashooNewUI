@@ -58,6 +58,7 @@ BEGIN
 											  		GPM.Transaction_ID 'Gate Pass ID'
 											 ,      SBM.Branch_Name    'Property'
 											 ,		SDM.Name AS Department
+											 ,		GPM.Gatepass_Instructions 'Gate Pass Instructions'
 											 ,		CASE WHEN GPM.Is_Returnable = 1 THEN 'Returnable' ELSE 'Non-Returnable' END AS 'Return Type'
 											 ,		CASE WHEN GPM.Issue_Type = 'O' THEN 'Other' WHEN GPM.Issue_Type = 'B' THEN 'Property' ELSE 'Supplier' END AS 'Issue Type'
 											 ,		CASE 
@@ -70,6 +71,7 @@ BEGIN
 
 											 ,      ISNULL(INV.Item_ID,GPA.SubArticleId) 'Article ID'
 											 ,      ISNULL(INV.Name,GPA.SubArticleName) AS  'Item / Article Name'
+											 ,		ISNULL(GPID.Description,'') AS 'Description'
 											 ,      CONVERT(DECIMAL(18,2), GPID.Quantity) AS 'Original Quantity'
 											 ,		CONVERT(DECIMAL(18,2), ISNULL(GPIDH.Quantity,0.00)) AS 'Check-Out Quantity'
 											 ,		CONVERT(DECIMAL(18,2), ISNULL(GPID.Pre_Receive_Quantity,0.00)) AS 'Check-In Quantity'											 
@@ -97,6 +99,7 @@ BEGIN
 											 
 											 
 											 ,		PSAM.System_Activity_ID 
+
 													FROM Gatepass_Master GPM
 													LEFT JOIN Gatepass_Item_Detail GPID										ON		GPID.Gatepass_ID		= GPM.Gatepass_ID													
 													LEFT JOIN SETUP_BRANCH_MASTER SBM										ON		SBM.Branch_ID			= GPM.Property_ID													
@@ -144,15 +147,15 @@ BEGIN
 														)
 
 													
-										select [Gate Pass ID],Property,Department,[Return Type]
-										,[Issue Type],[Issue To],Reason,[Article ID],	[Item / Article Name]
+										select [Gate Pass ID],Property,Department, [Gate Pass Instructions],[Return Type]
+										,[Issue Type],[Issue To],Reason,[Article ID],	[Item / Article Name], [Description]
 										,[Original Quantity],[Check-Out Quantity],[Check-In Quantity],[Balance Quantity],UoM,[Expected Return Date],[Actual Return Date],[Prepared By]
 										,[Prepared Date],[Pending Action]
 										,[Sent To],Status,Closed,[Final Approved]
 										
 										
 										
-										 from DATA d
+										from DATA d
 										INNER JOIN GatePass gp ON gp.System_Activity_ID = d.System_Activity_ID
 										Order by 1
 						END
@@ -163,6 +166,7 @@ BEGIN
 														GPM.Transaction_ID 'Gate Pass ID'
 											 ,      SBM.Branch_Name    'Property'
 											 ,		SDM.Name AS Department
+											 ,		GPM.Gatepass_Instructions 'Gate Pass Instructions'
 											 ,		CASE WHEN GPM.Is_Returnable = 1 THEN 'Returnable' ELSE 'Non-Returnable' END AS 'Return Type'
 											 ,		CASE WHEN GPM.Issue_Type = 'O' THEN 'Other' WHEN GPM.Issue_Type = 'B' THEN 'Property' ELSE 'Supplier' END AS 'Issue Type'
 											 ,		CASE 
@@ -194,7 +198,7 @@ BEGIN
 											 ,		CASE WHEN GPM.Last_Approved = 1 THEN 'Yes' ELSE 'No' ENd as 'Final Approved'
 											 
 											 ,		PSAM.System_Activity_ID 
-					 
+
 													FROM Gatepass_Master GPM
 													
 													LEFT JOIN SETUP_BRANCH_MASTER SBM									ON		SBM.Branch_ID			= GPM.Property_ID													
@@ -240,7 +244,7 @@ BEGIN
 														)
 
 													
-										select [Gate Pass ID],Property,Department,[Return Type]
+										select [Gate Pass ID],Property,Department,[Gate Pass Instructions],[Return Type]
 										,[Issue Type],[Issue To],Reason ,[Expected Return Date],[Actual Return Date],[Prepared By]
 										,[Prepared Date],[Pending Action]
 										,[Sent To],Status,Closed,[Final Approved] from DATA d

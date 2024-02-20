@@ -184,13 +184,16 @@ BEGIN --1
 
 		DECLARE @IdentityID int 
 		set @IdentityID= @@identity -- gettting the supplier Id from actual table
+
 		--now adding the supplier id in the version tables
-		update Supplier_Request_Master set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
-		update Supplier_Request_Detail set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
-		update SUPPLIER_REQUEST_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
-		update SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
-		update SUP_SUPPLIER_REQUEST_ATTACHMENTS set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
-		update PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST set Transaction_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		UPDATE Supplier_Request_Master set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		UPDATE Supplier_Request_Detail set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		UPDATE SUPPLIER_REQUEST_PROVINCIAL_DELIVERY_LOCATIONS_DETAIL set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		UPDATE SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		UPDATE SUP_SUPPLIER_REQUEST_ATTACHMENTS set Supplier_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		UPDATE PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST set Transaction_ID=@IdentityID where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+		UPDATE Supplier_Request_Master_Branch_Mapping SET SupplierId = @IdentityID WHERE SupplierRequesMastertId = @p_Supplier_Request_Master_ID
+
 		--now adding the other dependent tables
 		INSERT INTO setup_supplier_detail  (
 					     Supplier_ID
@@ -241,7 +244,22 @@ BEGIN --1
 								,	(select top 1 Supplier_ID from Supplier_Request_Master where Supplier_Request_Master_ID=SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING.Distributor_ID) --Distributor_ID should be the one from setupSupplier table
 								,	Is_Active
 								from SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
-									
+
+		INSERT INTO Setup_Supplier_Master_Branch_Mapping
+		(
+				SupplierRequesMastertId
+			,	SupplierId
+			,	BranchId
+			,	IsActive
+		)
+		SELECT
+				SupplierRequesMastertId
+			,	SupplierId
+			,	BranchId
+			,	IsActive
+		FROM Supplier_Request_Master_Branch_Mapping
+		where SupplierRequesMastertId = @p_Supplier_Request_Master_ID	
+		
 		INSERT INTO SUP_SUPPLIER_ATTACHMENTS 
 								(
 									Supplier_Id
@@ -250,12 +268,12 @@ BEGIN --1
 								,	Attachment_Ref_No
 
 								)
-								select 
+								SELECT 
 									Supplier_Id
 								,	Supplier_Attachment_Type_Id
 								,	Attachment
 								,	Attachment_Ref_No
-								from SUP_SUPPLIER_REQUEST_ATTACHMENTS where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+								FROM SUP_SUPPLIER_REQUEST_ATTACHMENTS where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 
 		INSERT INTO [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP]
 								(
@@ -403,7 +421,26 @@ BEGIN --1
 								,	(select top 1 Supplier_ID from Supplier_Request_Master where Supplier_Request_Master_ID=SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING.Distributor_ID) --Distributor_ID should be the one from setupSupplier table
 								,	Is_Active
 								from SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
-		delete from SUP_SUPPLIER_ATTACHMENTS where Supplier_ID=@supplierId							
+		
+		DELETE Setup_Supplier_Master_Branch_Mapping
+		WHERE SupplierId = @supplierId
+		
+		INSERT INTO Setup_Supplier_Master_Branch_Mapping
+		(
+				SupplierRequesMastertId
+			,	SupplierId
+			,	BranchId
+			,	IsActive
+		)
+		SELECT
+				SupplierRequesMastertId
+			,	SupplierId
+			,	BranchId
+			,	IsActive
+		FROM Supplier_Request_Master_Branch_Mapping
+		where SupplierRequesMastertId = @p_Supplier_Request_Master_ID	
+		
+		DELETE FROM SUP_SUPPLIER_ATTACHMENTS WHERE Supplier_ID=@supplierId							
 		INSERT INTO SUP_SUPPLIER_ATTACHMENTS 
 								(
 									Supplier_Id
@@ -412,14 +449,15 @@ BEGIN --1
 								,	Attachment_Ref_No
 
 								)
-								select 
+								SELECT 
 									Supplier_Id
 								,	Supplier_Attachment_Type_Id
 								,	Attachment
 								,	Attachment_Ref_No
-								from SUP_SUPPLIER_REQUEST_ATTACHMENTS where Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
+								FROM SUP_SUPPLIER_REQUEST_ATTACHMENTS 
+								WHERE Supplier_Request_Master_ID = @p_Supplier_Request_Master_ID
 
-		delete from [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP] where Transaction_ID=@supplierId AND Form_ID = 25
+		DELETE FROM [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP] where Transaction_ID=@supplierId AND Form_ID = 25
 		INSERT INTO [PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP]
 								(
 								[User_ID],

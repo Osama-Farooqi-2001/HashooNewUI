@@ -83,9 +83,9 @@ namespace InventoryData.BLL
             set { _approval10Date = value; }
         }
 
-        public Result GetStartUpData(string UserId)
+        public Result GetStartUpData(string UserId, string OperationMode)
         {
-            return GPDO.GetStartUpData(UserId);
+            return GPDO.GetStartUpData(UserId, OperationMode);
         }
 
         public Result GetGatePassSourceDetailData(string Issue_Type, string ID, int Property_ID)

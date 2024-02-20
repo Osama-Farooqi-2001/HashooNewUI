@@ -613,7 +613,7 @@ Partial Class AdministrativeMaterialRequest
 
                 If _TransactionID <> Nothing Then
                     rst = Me.AMRBO.GetAMRData(Me._TransactionID, User.Identity.Name)
-                    _ID = CType(Request.QueryString("AMRID"), String)
+                    _ID = CType(rst.ResultSet.Tables(0).Rows(0)(0), String)   
                 Else
                     rst = Me.AMRBO.GetAMRData(CType(Request.QueryString("AMRID"), Long), User.Identity.Name) 'if calling from other List Forms
                     _ID = CType(Request.QueryString("AMRID"), String)
@@ -5117,7 +5117,7 @@ Partial Class AdministrativeMaterialRequest
         Activity_Type_ID = SETUP_ACTIVITY_TYPES.SentBacked
         ddlIsddlApproval12.SelectedValue = "2"
         EnableDisableApprovalButtons()
-        rst = Me.AMRBO.SentBackForInitiator(Request.QueryString("AMRID"), User.Identity.Name, ddlPreparedBy.SelectedValue, "Send Back to Initiator: " + txtSendingReason.Text)
+        rst = Me.AMRBO.SentBackForInitiator(IIf(Request.QueryString("AMRID") Is Nothing, ViewState("AMRID"), Request.QueryString("AMRID")), User.Identity.Name, ddlPreparedBy.SelectedValue, "Send Back to Initiator: " + txtSendingReason.Text)
         If rst.IsSuccessful Then
             txtSendTo.Text = Prepare_By_Employee_ID.Text
             sendMail(txtTransactionID.Text, lblProperty.Text, txtDepartment.Text, ddlPRType.SelectedItem.Text, ddlExpenseType.SelectedItem.Text, "U", Sentbackfromapprovalauthority, False)
