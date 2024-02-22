@@ -86,22 +86,21 @@ INSERT INTO @EmailTableGatePass ([Transaction_ID],[GatePassInstructions], [Expec
 	(SELECT CONCAT_WS(' ', First_Name, Middle_Name, Last_Name) FROM [PSL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = GPM.Created_By_ID),	
 	CAST(FORMAT(GPM.Created_Date,'dd/MM/yyyy') AS NVARCHAR(30)),
 	
-	
-	CONVERT(NVARCHAR(MAX),(SELECT Email FROM [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = GPM.Created_By_ID) + ';  ' + 
+	CONVERT(NVARCHAR(MAX),(SELECT Email FROM [PSL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = GPM.Created_By_ID) + ';  ' + 
     (			
 				SELECT Email
-				FROM [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM
-				LEFT JOIN [HHL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM ON ECM.Employee_ID = EPM.Employee_ID
+				FROM [PSL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM
+				LEFT JOIN [PSL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM ON ECM.Employee_ID = EPM.Employee_ID  AND EPM.IsActive = 1
 				WHERE 1=1
 				AND ECM.Employee_ID IN (	SELECT ECM.Root_Employee_ID 
-											FROM [HHL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM
-											INNER JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON EPM.Employee_ID = ECM.Employee_ID 
+											FROM [PSL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM
+											INNER JOIN [PSL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON EPM.Employee_ID = ECM.Employee_ID 
 											WHERE 1 = 1
 											AND EPM.Employee_ID = GPM.Created_By_ID
 											AND EPM.Branch_Id = GPM.Property_ID															
 									)
 	)
-	+ '; ' + (SELECT Email FROM SETUP_EMPLOYEE_PERSONAL_MASTER EPM INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ECM ON ECM.Employee_ID = EPM.Employee_ID WHERE 1=1 AND Branch_Id = GPM.Property_ID AND ECM.Department_Id IN (45,185))),
+	+ '; ' + (SELECT STRING_AGG(Email,'; ') FROM SETUP_EMPLOYEE_PERSONAL_MASTER EPM INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ECM ON ECM.Employee_ID = EPM.Employee_ID WHERE 1=1 AND EPM.IsActive = 1 AND Branch_Id = GPM.Property_ID AND ECM.Department_Id IN (45,185))),
 	
 	SBM.Branch_Name
 	 
@@ -110,54 +109,12 @@ INSERT INTO @EmailTableGatePass ([Transaction_ID],[GatePassInstructions], [Expec
 	INNER JOIN [PSL].dbo.SETUP_GATEPASS_REASON_MASTER GRM ON GRM.Gatepass_Reason_ID = GPM.Gatepass_Reason_ID
 	INNER JOIN [PSL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON EPM.Employee_ID = GPM.Created_By_ID AND EPM.Branch_Id = GPM.Property_ID
 	INNER JOIN [PSL].dbo.SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = GPM.Property_ID
+	
 	WHERE 1=1
 	AND GPM.Is_Active = 1
 	AND ISNULL(GPM.Is_Returnable,0) = 1
-	AND ISNULL(GPM.Last_Approved,0) = 1
-	AND DATEDIFF(DAY,GETDATE(),CONVERT(DATE,GPM.Expected_Return_Date)) > 0
-	AND DATEDIFF(DAY,GETDATE(),CONVERT(DATE,GPM.Expected_Return_Date)) <= 3
-
-
-	UNION ALL
-
-	SELECT DISTINCT
-	GPM.Transaction_ID,
-	GPM.Gatepass_Instructions,
-	FORMAT(GPM.Expected_Return_Date,'dd/MM/yyyy'),
-	SDM.Name,
-	GRM.Gatepass_Reason,
-	CASE WHEN GPM.Issue_Type = 'S' THEN 'Supplier' WHEN GPM.Issue_Type = 'O' THEN 'Other' WHEN GPM.Issue_Type = 'B' THEN 'Property' END,
-	(SELECT CONCAT_WS(' ', First_Name, Middle_Name, Last_Name) FROM [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = GPM.Created_By_ID),	
-	CAST(FORMAT(GPM.Created_Date,'dd/MM/yyyy') AS NVARCHAR(30)),
-	
-	CONVERT(NVARCHAR(MAX),(SELECT Email FROM [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID = GPM.Created_By_ID) + ';  ' + 
-    (			
-				SELECT Email
-				FROM [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM
-				LEFT JOIN [HHL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM ON ECM.Employee_ID = EPM.Employee_ID
-				WHERE 1=1
-				AND ECM.Employee_ID IN (	SELECT ECM.Root_Employee_ID 
-											FROM [HHL].dbo.SETUP_EMPLOYEE_COMPANY_MASTER ECM
-											INNER JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON EPM.Employee_ID = ECM.Employee_ID 
-											WHERE 1 = 1
-											AND EPM.Employee_ID = GPM.Created_By_ID
-											AND EPM.Branch_Id = GPM.Property_ID															
-									)
-	)
-	+ '; ' + (SELECT Email FROM SETUP_EMPLOYEE_PERSONAL_MASTER EPM INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER ECM ON ECM.Employee_ID = EPM.Employee_ID WHERE 1=1 AND Branch_Id = GPM.Property_ID AND ECM.Department_Id IN (45,185))),
-	
-	SBM.Branch_Name
-	 
-	FROM [HHL].dbo.Gatepass_Master GPM
-	INNER JOIN [HHL].dbo.SETUP_DEPARTMENT_MASTER SDM ON SDM.Department_ID = GPM.Department_ID
-	INNER JOIN [HHL].dbo.SETUP_GATEPASS_REASON_MASTER GRM ON GRM.Gatepass_Reason_ID = GPM.Gatepass_Reason_ID
-	INNER JOIN [HHL].dbo.SETUP_EMPLOYEE_PERSONAL_MASTER EPM ON EPM.Employee_ID = GPM.Created_By_ID AND EPM.Branch_Id = GPM.Property_ID
-	INNER JOIN [HHL].dbo.SETUP_BRANCH_MASTER SBM ON SBM.Branch_ID = GPM.Property_ID
-	WHERE 1=1
-	AND GPM.Is_Active = 1
-	AND ISNULL(GPM.Is_Returnable,0) = 1
-	AND ISNULL(GPM.Last_Approved,0) = 1
-	AND DATEDIFF(DAY,GETDATE(),CONVERT(DATE,GPM.Expected_Return_Date)) > 0
+	AND ISNULL(GPM.Last_Approved,0) = 0
+	AND DATEDIFF(DAY,GETDATE(),CONVERT(DATE,GPM.Expected_Return_Date)) >= 0
 	AND DATEDIFF(DAY,GETDATE(),CONVERT(DATE,GPM.Expected_Return_Date)) <= 3
 )
               

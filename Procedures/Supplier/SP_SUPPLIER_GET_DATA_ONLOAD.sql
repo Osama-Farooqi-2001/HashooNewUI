@@ -261,3 +261,29 @@ AS
 			FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_SUP_REQUEST
 			WHERE Supplier_Request_Master_ID = @Supplier_Request_Master_ID
 		)
+
+		SELECT 
+		SupplierId			=		SCM.SupplierId,
+		BranchId			=		SCM.BranchId,
+		IsActive			=		(CASE WHEN SCM.IsActive = 1 THEN 'Yes' ELSE 'No' END) ,
+		Branch_Name			=		sbm.Branch_Name,
+		Flag				=		1
+		FROM Supplier_Request_Master_Branch_Mapping SCM
+		INNER JOIN SETUP_BRANCH_MASTER sbm ON sbm.Branch_ID = SCM.BranchId
+		WHERE 1=1
+		AND SCM.SupplierRequesMastertId = @Supplier_Request_Master_ID
+		AND sbm.IsActive = 1		
+
+		UNION ALL
+
+		SELECT 
+		BPO_ID				=	0,
+		Property_ID			=	SCM.Branch_ID,
+		IsActive            =	(CASE WHEN SCM.IsActive = 1 THEN 'Yes' ELSE 'No' END) ,
+		Branch_Name         =	SCM.Branch_Name,
+		Flag                =	0
+		FROM SETUP_BRANCH_MASTER SCM
+		WHERE 1=1
+		AND SCM.IsActive =1 
+		AND Branch_ID NOT IN (SELECT BranchId FROM Supplier_Request_Master_Branch_Mapping t WHERE 1=1 AND t.SupplierRequesMastertId = @Supplier_Request_Master_ID)
+		ORDER BY Branch_Name

@@ -217,9 +217,9 @@ AS
 			  ,	[Created_By]
 			  ,	[Created_Date]
 			  ,	[Modified_By]
-			  ,	[Modified_Date]
-			  ,	[Version]
+			  ,	[Modified_Date]			  
 			  , [Is_Distributor_Allowed]
+			  ,	[Version]
 			  ,	[Is_Active]
 				FROM BLANKET_PURCHASE_ORDER_MASTER
 				WHERE 1=1
@@ -367,9 +367,9 @@ AS
 			  ,	[Created_By]
 			  ,	[Created_Date]
 			  ,	[Modified_By]
-			  ,	[Modified_Date]
-			  ,	[Version]
+			  ,	[Modified_Date]			  
 			  , [Is_Distributor_Allowed]
+			  ,	[Version]
 			  ,	[Is_Active]
 				FROM BLANKET_PURCHASE_ORDER_MASTER
 				WHERE 1=1

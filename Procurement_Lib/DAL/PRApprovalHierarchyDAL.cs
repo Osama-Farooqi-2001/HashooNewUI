@@ -132,7 +132,7 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetData(string ExpenditureType, string POType, string SearchProperty, bool Catalogue, bool Budgeted)
+        public Result GetData(string ExpenditureType, string POType, string SearchProperty, bool Catalogue, bool Budgeted, bool Active)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -143,6 +143,7 @@ namespace Procurement_Lib.DAL
                 objCommand.Parameters.Add("@SearchProperty", SqlDbType.Int).Value = SearchProperty;
                 objCommand.Parameters.Add("@Catalogue", SqlDbType.Bit).Value = Catalogue;
                 objCommand.Parameters.Add("@Budgeted", SqlDbType.Bit).Value = Budgeted;
+                objCommand.Parameters.Add("@Active", SqlDbType.Bit).Value = Active;
                 rst = objDataBase.FillDataSet("SP_GET_PRAPPROVALHIERARCHY_DATA", objCommand);
                 return rst;
             }

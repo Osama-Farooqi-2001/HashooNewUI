@@ -683,7 +683,7 @@ namespace Financial_Integration.DAL
                 return rst;
             }
         }
-        public Result GetFxFinanceLogsReportData(long Property, string StartDate, string EndDate, int StartRecord, int IsExcelDownload, int FormID)
+        public Result GetFxFinanceLogsReportData(long Property, string StartDate, string EndDate, int StartRecord, int IsExcelDownload, int FormID, int JVType)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -695,6 +695,7 @@ namespace Financial_Integration.DAL
                 objCommand.Parameters.Add("@StartRecord", SqlDbType.Int).Value = StartRecord;
                 objCommand.Parameters.Add("@IsExcelDownload", SqlDbType.Int).Value = IsExcelDownload;
                 objCommand.Parameters.Add("@Form_ID", SqlDbType.Int).Value = FormID;
+                objCommand.Parameters.Add("@JVType", SqlDbType.Int).Value = JVType;
                 rst = objDataBase.FillDataSet("SP_GET_Fx_Finance_Logs_REPORT_DATA", objCommand);
                 return rst;
             }
@@ -705,6 +706,46 @@ namespace Financial_Integration.DAL
                 return rst;
             }
         }
+
+        public Result GetFxFinanceLogsReportData(long Property, string EndDate, int DownloadJson)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Property", SqlDbType.BigInt).Value = Property;
+                objCommand.Parameters.Add("@ToDate", SqlDbType.NVarChar).Value = EndDate;
+                objCommand.Parameters.Add("@JsonDownload", SqlDbType.Int).Value = DownloadJson;
+                rst = objDataBase.FillDataSet("SP_GET_FX_FINANCE_LOGS_REPUSH_DATA", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+        public Result GetFxFinanceLogsReportDataWithNullParentId(long Property, string EndDate)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@Property", SqlDbType.BigInt).Value = Property;
+                objCommand.Parameters.Add("@ToDate", SqlDbType.NVarChar).Value = EndDate;
+                rst = objDataBase.FillDataSet("SP_GET_FX_FINANCE_LOGS_REPUSH_DATA_WITH_NULL_PARENTID", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
         public Result GetPostFxFinanceStartupData(string User_ID, int Companyid)
         {
             Result rst = new Result();
@@ -741,6 +782,34 @@ namespace Financial_Integration.DAL
                 return rst;
             }
         }
+
+        public Result InsertRecord(ArrayList @params)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                object param = null;
+                foreach (object param_loopVariable in @params)
+                {
+                    param = param_loopVariable;
+                    objCommand.Parameters.Add(param);
+                }
+                rst = objDataBase.ExecuteScalar("SP_FX_LOGS_INSERT", objCommand, false);
+
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+        }    
 
         //public Result UnPostFxFinanceDATA(int PropertyID)
         //{

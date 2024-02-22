@@ -65,11 +65,10 @@ BEGIN --1
 			,	UserName
 		)
 		SELECT 
-		mc.CompanyID
+		1
 	,	@p_User_ID
 		FROM @CompanyList cl
-		INNER JOIN [ERPMembership].dbo.MEMBERSHIP_COMPANIES mc ON cl.iCompanyName = mc.CompanyName
-			
+		
 		UPDATE ERPMembership.dbo.aspnet_Membership SET 
 		Is_Pass_Reset = 1
 		WHERE UserId = (
@@ -81,22 +80,6 @@ BEGIN --1
 		BEGIN
 			
 			INSERT INTO [PSL].dbo.SECURITY_EMPLOYEE_ROLES
-			(
-					User_ID
-				,	Role_ID
-				,	Created_by_ID
-				,	Created_Date
-			)
-			
-			VALUES
-			(
-					@p_User_ID
-				,	20
-				,	@PrepraredBy
-				,	GETDATE()
-			)
-
-			INSERT INTO [HHL].dbo.SECURITY_EMPLOYEE_ROLES
 			(
 					User_ID
 				,	Role_ID

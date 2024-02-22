@@ -90,6 +90,7 @@ Public Class SupplierBusinessObject
     Private _SecondaryEmail As String
     Private _StateId As Integer
     Private _BranchCityId As Integer
+    Private _RequestForProperty As String
     Private _SentTo As String
 
     'Same in All Setups
@@ -231,6 +232,16 @@ Public Class SupplierBusinessObject
         End Get
         Set(ByVal value As Integer)
             _BranchCityId = value
+        End Set
+    End Property
+
+
+    Public Property RequestForProperty() As String
+        Get
+            Return _RequestForProperty
+        End Get
+        Set(ByVal value As String)
+            _RequestForProperty = value
         End Set
     End Property
 
@@ -985,6 +996,7 @@ Public Class SupplierBusinessObject
 
             data.Add(Property_ID) ''52
             data.Add(Company_ID) ''53
+            data.Add(RequestForProperty) ''54
 
             If dtDeliveryLocation.Rows(0)(5).ToString() = "" Then
                 dtDeliveryLocation.Rows.Clear()
@@ -1264,6 +1276,7 @@ Public Class SupplierBusinessObject
 
             data.Add(Property_ID) ''55
             data.Add(Company_ID) ''56
+            data.Add(RequestForProperty) ''57
 
             _RetVal = supplierDO.UpdateAsDraft(data, dtDeliveryLocation, dtDistributor, dtAttachment)
 
@@ -1420,6 +1433,8 @@ Public Class SupplierBusinessObject
 
             data.Add(Property_ID) ''54
             data.Add(Company_ID) ''55
+
+            data.Add(RequestForProperty) ''56
 
             _RetVal = supplierDO.UpdateRecordVersion(data, dtDeliveryLocation, dtDistributor, dtAttachment)
 

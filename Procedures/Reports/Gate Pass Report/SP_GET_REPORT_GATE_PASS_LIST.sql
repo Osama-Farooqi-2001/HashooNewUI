@@ -80,13 +80,22 @@ AND Form_Id = @Form_ID
 											 ,		GPRM.Gatepass_Reason AS Reason
 											 ,      ISNULL(INV.Item_ID,GPA.SubArticleId) AS Item_ID
 											 ,      ISNULL(INV.Name,GPA.SubArticleName) AS Item
+											 ,		ISNULL(GPID.Description,'') AS Description
 											 ,      CONVERT(DECIMAL(18,2),GPID.Quantity) AS GatePass_Qty
 											 ,		CONVERT(DECIMAL(18,2),ISNULL(GPIDH.Quantity,0.00)) AS CheckOutQuantity
 											 ,      CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2),ISNULL(GPID.Pre_Receive_Quantity,0.00)) ELSE 0.00 END AS ReceivedQuantity
 											 ,      CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2),ISNULL(GPID.ReceivedQuantity,0.00)) ELSE 0.00 END AS ReceiveQuantity													 
-											 ,		CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(INT, GPID.Quantity) - CONVERT(INT,ISNULL(GPID.Pre_Receive_Quantity,0)) ELSE 0.00 END AS BalanceQuantity
+											 ,		CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2), GPID.Quantity) - CONVERT(DECIMAL(18,2),ISNULL(GPID.Pre_Receive_Quantity,0)) ELSE 0.00 END AS BalanceQuantity
 											 ,      ISNULL(INV.Measurement_Type,GPA.SubUoM) AS UoM
-											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
+											 ,		STUFF((SELECT ',' +  SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM  WHERE SEPM.Employee_ID in 
+																(SELECT Sent_To 
+																FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER so 
+																INNER JOIN Gatepass_Master d ON so.Transaction_ID = d.Gatepass_ID AND  so.Transaction_ID=GPM.Gatepass_ID
+																AND Form_ID = 322 
+																AND ActivityType_ID = (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 ORDER BY System_Activity_ID DESC)
+																AND System_Activity_ID > ISNULL((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322	ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0))
+																			FOR XML PATH('')), 1, 1, '') Sent_To_UserName
+											 --,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
 											 --,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
 											 ,		STUFF((SELECT ',' +  SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,'') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM  WHERE SEPM.Employee_ID in 
 																(SELECT Sent_To 
@@ -103,6 +112,7 @@ AND Form_Id = @Form_ID
 											 ,		PSAM.System_Activity_ID
 					                         ,      GPM.Actual_Return_Date
 											 ,      GPM.Expected_Return_Date
+											 ,		GPM.Gatepass_Instructions
 													FROM Gatepass_Master GPM
 													LEFT JOIN Gatepass_Item_Detail GPID									ON		GPID.Gatepass_ID		= GPM.Gatepass_ID													
 													LEFT JOIN SETUP_BRANCH_MASTER SBM									ON		SBM.Branch_ID			= GPM.Property_ID													
@@ -185,13 +195,22 @@ AND Form_Id = @Form_ID
 											 ,		GPRM.Gatepass_Reason AS Reason
 											 ,      '' AS Item_ID
 											 ,      '' AS Item
+											 ,		'' AS Description
 											 ,      '' AS GatePass_Qty
 											 ,		'' AS CheckOutQuantity
 											 ,		'' AS ReceiveQuantity
 											 ,		'' AS ReceivedQuantity
 											 ,		'' AS BalanceQuantity
 											 ,      '' AS UoM
-											 ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
+											 ,		STUFF((SELECT ',' +  SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM  WHERE SEPM.Employee_ID in 
+																(SELECT Sent_To 
+																FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER so 
+																INNER JOIN Gatepass_Master d ON so.Transaction_ID = d.Gatepass_ID AND  so.Transaction_ID=GPM.Gatepass_ID
+																AND Form_ID = 322 
+																AND ActivityType_ID = (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 ORDER BY System_Activity_ID DESC)
+																AND System_Activity_ID > ISNULL((select top 1 System_Activity_ID from PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322 and ActivityType_ID <> (SELECT top 1 ActivityType_ID FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER WHERE  Transaction_ID =d.Gatepass_ID AND Form_ID = 322	ORDER BY System_Activity_ID DESC) ORDER BY System_Activity_ID DESC),0))
+																			FOR XML PATH('')), 1, 1, '') Sent_To_UserName
+											-- ,		(SELECT SEPM.User_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To_UserName
 											 --,      (SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS Sent_To
 											 ,		STUFF((SELECT ',' +  SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,'') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM  WHERE SEPM.Employee_ID in 
 																(SELECT Sent_To 
@@ -208,6 +227,7 @@ AND Form_Id = @Form_ID
 											 ,		PSAM.System_Activity_ID
 											 ,      GPM.Actual_Return_Date
 											 ,      GPM.Expected_Return_Date
+											 ,		GPM.Gatepass_Instructions
 													FROM Gatepass_Master GPM
 													LEFT JOIN Gatepass_Item_Detail GPID									ON		GPID.Gatepass_ID		= GPM.Gatepass_ID													
 													LEFT JOIN SETUP_BRANCH_MASTER SBM									ON		SBM.Branch_ID			= GPM.Property_ID													

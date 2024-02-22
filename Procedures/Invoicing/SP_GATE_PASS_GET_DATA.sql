@@ -226,15 +226,15 @@ BEGIN
 		  ISNULL(ISIM.Item_ID,GPA.SubArticleId) AS Item_ID,
 		  ISNULL(Name,GPA.SubArticleName) AS Item_Name,
 		  GPID.Serial_No,
-		  CAST(GPID.Quantity AS INT) AS Quantity,
-		  CAST(GPID.IssueQuantity AS INT) AS IssueQuantity,
-		  CAST(ISNULL(GPID.Pre_Receive_Quantity,0) AS INT) AS Pre_Receive_Quantity,
-		  CAST(GPID.Quantity AS INT) - CAST(ISNULL(GPID.Pre_Receive_Quantity,0) AS INT) AS ReceivedQuantity,
+		  CONVERT(DECIMAL(18,2), GPID.Quantity) AS Quantity,
+		  CONVERT(DECIMAL(18,2), GPID.IssueQuantity) AS IssueQuantity,
+		  CONVERT(DECIMAL(18,2), ISNULL(GPID.Pre_Receive_Quantity,0)) AS Pre_Receive_Quantity,
+		  CONVERT(DECIMAL(18,2), GPID.Quantity) - CONVERT(DECIMAL(18,2), ISNULL(GPID.Pre_Receive_Quantity,0)) AS ReceivedQuantity,
 		  GPID.Is_IN,
 		  GPID.IN_ID,
 		  GPID.Description,
 		  --CASE WHEN CAST(GPID.Quantity AS INT) - CAST(GPID.ReceivedQuantity AS INT) = 0 THEN CAST(GPID.Quantity AS INT) ELSE CAST(GPID.Quantity AS INT) - CAST(ISNULL(GPID.Pre_Receive_Quantity,0) AS INT) END AS Balance_Quantity,
-		  CAST(GPID.Quantity AS INT) - CAST(ISNULL(GPID.Pre_Receive_Quantity,0) AS INT) AS Balance_Quantity,
+		  CONVERT(DECIMAL(18,2), GPID.Quantity) - CONVERT(DECIMAL(18,2), ISNULL(GPID.Pre_Receive_Quantity,0)) AS Balance_Quantity,
 		  ISNULL(ISIM.Measurement_Type,GPA.SubUoM) AS Measurement_Type
 	FROM Gatepass_Item_Detail GPID
 	LEFT JOIN INVENTORY_setup_item_master ISIM ON ISIM.Item_ID = GPID.Item_ID
@@ -243,8 +243,8 @@ BEGIN
 
 	SELECT
 		psam.User_ID ,
-		sepm.User_ID as [Sent_To],
-		CONVERT(datetime,[Send_Date],103) as [Sent_Date],
+		sepm.User_ID AS [Sent_To],
+		CONVERT(DATETIME,[Send_Date],103) AS [Sent_Date],
 		[Sent_Comments],
 		psam.Reason_ID
 	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER psam

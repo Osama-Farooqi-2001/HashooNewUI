@@ -4439,6 +4439,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
         ScriptManager.RegisterStartupScript(this.Page, this.GetType(), (new Guid().ToString()), ("window.open(\'../Reports/MasterCataloguePrint.aspx?BPOID=" + (this.txtBPOID.Text.Trim() + "\')")), true);
     }
+
     //protected void lbtnPrintSupplier_Click(object sender, EventArgs e)
     //{
     //    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), (new Guid().ToString()), ("window.open(\'../Reports/MasterCataloguePrint.aspx?BPOID=" + (this.txtBPOID.Text.Trim() + "&forSP=1\')")), true);

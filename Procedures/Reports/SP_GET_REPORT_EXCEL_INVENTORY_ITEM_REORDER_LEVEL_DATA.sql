@@ -34,14 +34,14 @@ AS
 BEGIN
 
 DECLARE 
-		@PrevoiusMonthDate		DATE,
+		--@PrevoiusMonthDate		DATE,
 		@PrevoiusYearDate		DATE,
 		@StartDate				DATETIME, 
 		@EndDate				AS DATETIME,
 		@MonthStartDate			DATETIME,
 		@MonthEndDate			DATETIME
 
-		SELECT @PrevoiusMonthDate = DATEADD(mm, -1, CONVERT(DATE, @Date))
+		--SELECT @PrevoiusMonthDate = DATEADD(mm, -1, CONVERT(DATE, @Date))
 
 		SELECT @PrevoiusYearDate = DATEADD(yy, -1, CONVERT(DATE, @Date))
 
@@ -143,7 +143,7 @@ DECLARE
 									FROM ISSUE_DETAIL ID
 									INNER JOIN ISSUE_MASTER IMS ON IMS.Transaction_ID = ID.Transaction_ID and ims.Document_ID = 3  
 									WHERE 1=1
-									AND CONVERT(DATE,IMS.Issue_Date) BETWEEN CONVERT(DATE, @PrevoiusMonthDate) AND CONVERT(DATE,@Date)
+									AND CONVERT(DATE,IMS.Issue_Date) BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE,@Date)
 									AND IMS.Is_Active = 1
 									AND IMS.Branch_ID = @PropertyID 
 									AND IMS.Warehouse_ID = @Warehouse
@@ -198,10 +198,10 @@ DECLARE
 				,GetCurrentBalanceQuantity AS	(	SELECT   SUM(Receive_Quantity) as Receive_Quantity , SUM(Issue_Quantity) Issue_Quantity,cb.Item_ID,cb.Warehouse_ID -- For Stock Get
 													FROM CURRENT_BALANCE cb 
 													WHERE 1 = 1 
-													AND Created_Date >= @MonthStartDate + ' 00:00:00' 
+													AND Created_Date >= @MonthStartDate 
 													AND cb.Property_ID = @PropertyID
 													AND CB.Warehouse_ID = @Warehouse
-													AND Created_Date < CONVERT(DATE,@MonthEndDate) 
+													AND Created_Date < @MonthEndDate 
 													AND CB.Item_ID IN
 																		(
 																			SELECT Item_ID FROM GetItemIDS

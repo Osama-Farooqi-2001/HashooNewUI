@@ -446,6 +446,7 @@
                         <%--<asp:BoundField DataField="Reason_Name" HeaderText="Pending Action"></asp:BoundField>--%>
                         <asp:BoundField DataField="Last_Aproved" HeaderText="Closed"></asp:BoundField>
                         <asp:BoundField DataField="PO_ID" HeaderText="PO ID"></asp:BoundField>
+                        <asp:BoundField DataField="Payment Terms" HeaderText="Payment Terms"></asp:BoundField>
                         <asp:BoundField DataField="Department_Name" HeaderText="PO Department"></asp:BoundField>
                         <asp:BoundField DataField="posted_in_gl" HeaderText="MFF Post"></asp:BoundField>
                         <asp:BoundField DataField="IDsPost" HeaderText="IDs Post"></asp:BoundField>

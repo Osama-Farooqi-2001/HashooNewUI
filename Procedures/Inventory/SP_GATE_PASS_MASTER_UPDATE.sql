@@ -53,6 +53,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 			,		@ReqQty				DECIMAL(18,2)
 			,		@NotAvailble		INT
 			,		@NotAvailableItemId	NVARCHAR(25)
+			,		@SourceDescription	VARCHAR(1000)
+			,		@TargetDescription	VARCHAR(1000)
 
 		BEGIN TRY
 		 BEGIN
@@ -96,6 +98,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 					,	iItemId			VARCHAR(60)
 					,	iQuantity		DECIMAL(18,2)
 					,	iAvailable		INT
+					,	iDescription	VARCHAR(1000)
 					)
 
 					INSERT INTO @GatePassItemDetail
@@ -104,11 +107,13 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 						iItemId			
 					,	iQuantity		
 					,	iAvailable
+					,	iDescription
 					)
 					SELECT
 					GPID.Item_ID
 				,	GPID.Quantity
 				,	1
+				,	Description
 					FROM @Gatepass_Item_Detail GPID
 					
 					UNION 
@@ -117,6 +122,7 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 					GPID.Item_ID
 				,	GPID.Quantity
 				,	0
+				,	Description
 					FROM Gatepass_Item_Detail GPID
 					WHERE Gatepass_ID = @Gatepass_ID
 					AND Item_ID NOT IN (SELECT Item_ID FROM @Gatepass_Item_Detail)
@@ -134,11 +140,11 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 							WHILE (@Index <= @Count)
 							BEGIN --WHILE BEGIN
 
-								SELECT @ItemId = ISNULL(iItemId,''), @ReqQty = ISNULL(iQuantity,0), @NotAvailble = iAvailable FROM @GatePassItemDetail WHERE 1=1 AND iSNo = @Index
+								SELECT @ItemId = ISNULL(iItemId,''), @ReqQty = ISNULL(iQuantity,0), @NotAvailble = iAvailable, @TargetDescription = iDescription FROM @GatePassItemDetail WHERE 1=1 AND iSNo = @Index
 
 								SELECT @NotAvailableItemId = iItemId FROM @GatePassItemDetail WHERE 1=1 AND iSNo = @Index AND iAvailable = 0
 
-								SELECT @ActItemId = ISNULL(Item_ID,''), @ActReqQty = ISNULL(Quantity,0) FROM Gatepass_Item_Detail WHERE 1=1 AND Gatepass_ID = @Gatepass_ID AND Item_ID = @ItemId
+								SELECT @ActItemId = ISNULL(Item_ID,''), @ActReqQty = ISNULL(Quantity,0), @SourceDescription = Description  FROM Gatepass_Item_Detail WHERE 1=1 AND Gatepass_ID = @Gatepass_ID AND Item_ID = @ItemId
 
 								--WHEN QUANTITY IS MISMATCHED
 								IF @ReqQty <> @ActReqQty AND @ItemId = @ActItemId AND @ReqQty <> 0
@@ -183,11 +189,61 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE]
 								UPDATE Gatepass_Item_Detail
 								SET Justification = 'Quantity Modified'
 								,	ModifiedBy = @Modified_BY_ID
+								,	Description = @TargetDescription
 								,	ModifiedDate = GETDATE()
 								,	Quantity = @ReqQty								
 								WHERE 1=1
 								AND Gatepass_ID = @Gatepass_ID
 								AND Item_ID = @ItemId
+
+								END
+
+								--WHEN DESCRIPTION MISMATCHED MEANS NEWLY INSERTED
+								IF ISNULL(@ActItemId,'') = @ItemId AND @ReqQty = ISNULL(@ActReqQty,0) AND @ReqQty <> 0 AND ISNULL(@SourceDescription,'') <> ISNULL(@TargetDescription,'')
+								BEGIN
+									
+									INSERT INTO Gatepass_Item_Detail_History
+									(
+										Gatepass_ID
+									,	Item_ID
+									,	Quantity								
+									,	[Description]
+									,	Serial_No
+									,	IssueQuantity
+									,	Is_IN
+									,	IN_ID
+									,	[Version]
+									,	isHODUpdate								
+									,	ModifiedBy
+									,	ModifiedDate
+									,	Justification
+									)
+									SELECT
+										@Gatepass_ID
+									,	Item_ID
+									,	Quantity
+									,	Description
+									,	Serial_No
+									,	IssueQuantity
+									,	Is_IN
+									,	IN_ID
+									,	@version
+									,	@isHODUpdate
+									,	@Modified_BY_ID
+									,	GETDATE()
+									,	'Change in Description'
+									FROM @Gatepass_Item_Detail
+									WHERE 1=1
+									AND Item_ID = @ItemId									
+
+									UPDATE Gatepass_Item_Detail
+									SET Justification = 'Change in Description'
+									,	ModifiedBy = @Modified_BY_ID
+									,	ModifiedDate = GETDATE()
+									,	Description = @TargetDescription								
+									WHERE 1=1
+									AND Gatepass_ID = @Gatepass_ID
+									AND Item_ID = @ItemId
 
 								END
 

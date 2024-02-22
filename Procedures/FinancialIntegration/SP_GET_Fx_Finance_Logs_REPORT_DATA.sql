@@ -1,5 +1,5 @@
-IF OBJECTPROPERTY(OBJECT_ID('SP_GET_Fx_Finance_Logs_REPORT_DATA'), N'IsProcedure') = 1
-DROP PROCEDURE SP_GET_Fx_Finance_Logs_REPORT_DATA
+IF OBJECTPROPERTY(OBJECT_ID('SP_GET_FX_FINANCE_LOGS_REPUSH_DATA'), N'IsProcedure') = 1
+DROP PROCEDURE SP_GET_FX_FINANCE_LOGS_REPUSH_DATA
 GO
 SET ANSI_NULLS ON
 GO
@@ -9,29 +9,29 @@ GO
 /*
 *******************************************************************************
 
--- Description / Purpose: -- Create procedure for Getting Procurement Lifecycle Report Data.
+-- Description / Purpose: -- 
 
 ZA = ZUHAIR ALI
-
 
 <ChangeLog>
 
 Change No:   Date:          Author:		Description:                          
 _________    ___________    _______		_____________________________________
-  001        11-08-2021       ZA		Created.                  
+  001        19-02-2024       ZA		Created.                  
 
 </ChangeLog>
 
 *******************************************************************************
 */
 
-CREATE PROCEDURE [dbo].[SP_GET_Fx_Finance_Logs_REPORT_DATA]
+CREATE PROCEDURE [dbo].[SP_GET_FX_FINANCE_LOGS_REPUSH_DATA]
 		@Property			BIGINT
-,		@FromDate			nvarchar(50) = NULL
-,		@ToDate				nvarchar(50) = NULL
+,		@FromDate			NVARCHAR(50) = NULL
+,		@ToDate				NVARCHAR(50) = NULL
 ,		@StartRecord		INT
 ,		@IsExcelDownload	INT
 ,		@Form_ID			INT
+,		@JVType				INT
 
 AS 
 
@@ -76,6 +76,7 @@ AND Form_Id = @Form_ID
 					inner join SETUP_BRANCH_MASTER sbm on sbm.Branch_ID=ffl.PropertyId
 					WHERE 1=1
 					AND (ffl.PropertyId = @Property OR @Property = -1)
+					AND (ffl.Statuscode = @JVType)
 					AND (CONVERT(DATE, ffl.Logdate) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate))
 
 					)
@@ -125,6 +126,7 @@ AND Form_Id = @Form_ID
 					inner join SETUP_BRANCH_MASTER sbm on sbm.Branch_ID=ffl.PropertyId
 					WHERE 1=1
 					AND (ffl.PropertyId = @Property OR @Property = -1)
+					AND (ffl.Statuscode = @JVType)
 					AND (CONVERT(DATE, ffl.Logdate) BETWEEN CONVERT(DATE,@FromDate) AND CONVERT(DATE,@ToDate))
 
 					)

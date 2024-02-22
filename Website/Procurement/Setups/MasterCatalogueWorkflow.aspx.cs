@@ -159,7 +159,7 @@ public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.
                     rst = BPO.InsertWorkflowRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlProperty.SelectedValue), Convert.ToInt32(this.chkbx_DateRevision.Checked == true ? 1 : 0));
+                        Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlProperty.SelectedValue), Convert.ToInt32(this.chkbx_DateRevision.Checked == true ? 1 : 0), chkbx_Active.Checked);
                         this.gv_BPOWorkflow.Visible = true;
                         this.gv_BPOWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_BPOWorkflow.DataBind();
@@ -192,7 +192,7 @@ public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.
                         rst = BPO.UpdateWorkflowRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlProperty.SelectedValue), Convert.ToInt32(this.chkbx_DateRevision.Checked == true ? 1 : 0));
+                            Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlProperty.SelectedValue), Convert.ToInt32(this.chkbx_DateRevision.Checked == true ? 1 : 0), chkbx_Active.Checked);
                             this.gv_BPOWorkflow.Visible = true;
                             this.gv_BPOWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_BPOWorkflow.DataBind();
@@ -222,7 +222,7 @@ public partial class Procurement_Setups_MasterCatalogueWorkflow : System.Web.UI.
         else
         {
             lblerror.Text = string.Empty;
-            Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlSearchProperty.SelectedValue), Convert.ToInt32(this.ddlDateRevision.SelectedValue));
+            Result rstgv = BPO.GetData(Convert.ToInt32(this.ddlSearchProperty.SelectedValue), Convert.ToInt32(this.ddlDateRevision.SelectedValue), chkbx_Active.Checked);
             this.gv_BPOWorkflow.Visible = true;
             this.gv_BPOWorkflow.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_BPOWorkflow.DataBind();

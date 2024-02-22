@@ -30,6 +30,7 @@ CREATE PROCEDURE [dbo].[SP_GET_RECEIPT_APPROVAL_HEIRARCHY_DATA]
 	@FormID						varchar(25)
 ,	@StoreID					varchar(25)
 ,	@PropertyID					varchar(25)
+,	@Active						bit
 
 AS
 BEGIN
@@ -66,6 +67,7 @@ BEGIN TRY
 		AND (PRH.Form_ID = @FormID)
 		AND (PRH.Store_ID = @StoreID)
 		AND (PRH.Property_ID = @PropertyID)
+		And PRH.Is_Active=@Active
 		ORDER BY PRH.Form_ID, PRH.Approval_Sequence ASC
 
 END TRY

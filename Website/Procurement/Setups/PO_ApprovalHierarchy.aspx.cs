@@ -107,7 +107,7 @@ public partial class Procurement_Setups_PO_ApprovalHierarchy : System.Web.UI.Pag
         else
         {
             lblerror.Text = "";
-            Result rstgv = POBO.GetData(ddlSearchExpenditureType.SelectedValue, ddlSearchPOType.SelectedValue, ddlSearchProperty.SelectedValue, chckbx_Catalogue.Checked, chckbx_Budgeted.Checked);
+            Result rstgv = POBO.GetData(ddlSearchExpenditureType.SelectedValue, ddlSearchPOType.SelectedValue, ddlSearchProperty.SelectedValue, chckbx_Catalogue.Checked, chckbx_Budgeted.Checked,chkbx_Active.Checked);
             this.gv_POApprovalHierarchy.Visible = true;
             this.gv_POApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_POApprovalHierarchy.DataBind();
@@ -251,7 +251,7 @@ public partial class Procurement_Setups_PO_ApprovalHierarchy : System.Web.UI.Pag
                     rst = POBO.InsertRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = POBO.GetData(this.ddlExpenditureType.SelectedValue, this.ddlPRType.SelectedValue, this.ddlProperty.SelectedValue, CatNonCat, this.chckbx_Budgeted.Checked);
+                        Result rstgv = POBO.GetData(this.ddlExpenditureType.SelectedValue, this.ddlPRType.SelectedValue, this.ddlProperty.SelectedValue, CatNonCat, this.chckbx_Budgeted.Checked, chkbx_Active.Checked);
                         this.gv_POApprovalHierarchy.Visible = true;
                         this.gv_POApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_POApprovalHierarchy.DataBind();
@@ -283,7 +283,7 @@ public partial class Procurement_Setups_PO_ApprovalHierarchy : System.Web.UI.Pag
                     rst = POBO.UpdateRecord();
                     if ((bool)rst.IsSuccessful)
                     {
-                        Result rstgv = POBO.GetData(this.ddlExpenditureType.SelectedValue, this.ddlPRType.SelectedValue, this.ddlProperty.SelectedValue, CatNonCat, this.chckbx_Budgeted.Checked);
+                        Result rstgv = POBO.GetData(this.ddlExpenditureType.SelectedValue, this.ddlPRType.SelectedValue, this.ddlProperty.SelectedValue, CatNonCat, this.chckbx_Budgeted.Checked, chkbx_Active.Checked);
                         this.gv_POApprovalHierarchy.Visible = true;
                         this.gv_POApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_POApprovalHierarchy.DataBind();

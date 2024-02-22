@@ -30,6 +30,7 @@ CREATE PROCEDURE [dbo].[SP_GET_GV_ARTICLE_WORKFLOW_SETUP]
 	@Property_ID		BIGINT
 ,	@Employee_ID		BIGINT
 ,	@Category_ID		BIGINT
+,	@Active				bit
 
 AS
 BEGIN
@@ -63,6 +64,7 @@ BEGIN TRY
 			AND AOWS.Property_ID = @Property_ID
 			AND (AOWS.Employee_ID = @Employee_ID OR @Employee_ID = -1)
 			AND (AOWS.Category_ID = @Category_ID OR @Category_ID = -1)
+			And AOWS.Is_Active=@Active
 			ORDER BY Approval_Workflow_ID
 END TRY
 

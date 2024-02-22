@@ -14,7 +14,7 @@ public partial class FinancialIntegration_Reports_FxFinanceLogsReport : System.W
     int Formid = 404;
     private int pageSize = 0;
     private FinancialIntBAL objFIB;
-   
+
     #endregion
 
     public DataTable UserRights
@@ -86,7 +86,7 @@ public partial class FinancialIntegration_Reports_FxFinanceLogsReport : System.W
                 eDate = string.Empty;
             }
 
-            Result rst = objFIB.GetFxFinanceLogsReportData(Convert.ToInt32(ddlproperty.SelectedValue), sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()),0,Formid);
+            Result rst = objFIB.GetFxFinanceLogsReportData(Convert.ToInt32(ddlproperty.SelectedValue), sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), 0, Formid, Convert.ToInt32(ddlJvType.SelectedValue));
 
             if ((bool)rst.IsSuccessful)
             {
@@ -119,11 +119,11 @@ public partial class FinancialIntegration_Reports_FxFinanceLogsReport : System.W
                         ViewState["currentPageNumber"] = 1;
                     }
                     setPages();
-               
+
                     this.gvReport.Visible = true;
 
                     //Changes Done By Zuhair, Paging Not Working Due To Session is not Binding With Any Datasource.
-                    Session["gvReport"] = rst.ResultSet.Tables[0]; 
+                    Session["gvReport"] = rst.ResultSet.Tables[0];
 
                     this.gvReport.DataSource = rst.ResultSet.Tables[0];
                     this.gvReport.DataBind();
@@ -328,7 +328,7 @@ public partial class FinancialIntegration_Reports_FxFinanceLogsReport : System.W
                 eDate = string.Empty;
             }
 
-            Result rst = objFIB.GetFxFinanceLogsReportData(Convert.ToInt32(ddlproperty.SelectedValue), sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), 1, Formid);
+            Result rst = objFIB.GetFxFinanceLogsReportData(Convert.ToInt32(ddlproperty.SelectedValue), sDate, eDate, Convert.ToInt32(ViewState["startRowIndex"].ToString()), 1, Formid, Convert.ToInt32(ddlJvType.SelectedValue));
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables.Count > 0)
@@ -351,5 +351,5 @@ public partial class FinancialIntegration_Reports_FxFinanceLogsReport : System.W
     }
 
     #endregion
- 
+
 }

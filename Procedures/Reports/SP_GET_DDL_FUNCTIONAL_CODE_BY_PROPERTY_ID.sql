@@ -41,8 +41,7 @@ BEGIN TRY
 			INNER JOIN SETUP_EMPLOYEE_PERSONAL_MASTER Sepm oN Sepm.Employee_ID = TM.Employee_ID
 			WHERE 1=1
 			AND CM.IsActive = 1
-			AND TM.IsActive = 1
-			AND TM.IsActive = 1
+			AND Sepm.IsActive = 1
 			AND Sepm.User_ID IS NOT NULL
 			AND Sepm.Branch_Id = @Property_ID
 			ORDER BY CM.Designation

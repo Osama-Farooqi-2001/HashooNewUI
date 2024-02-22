@@ -28,6 +28,7 @@ CREATE PROCEDURE [dbo].[SP_GET_BPO_WORKFLOW_DATA]
 
 	@Property_ID				INT
 ,	@Date_Revision				INT
+,	@Active						bit
 
 AS
 BEGIN
@@ -63,6 +64,7 @@ BEGIN TRY
 			WHERE 1=1
 			AND (PRH.Branch_ID = @Property_ID OR @Property_ID = -1)
 			AND (CAST(PRH.Is_Date_Revision AS NVARCHAR) = @Date_Revision OR @Date_Revision = -1)
+			AND (PRH.Is_Active = @Active )
 			ORDER BY PRH.Approval_Sequence ASC
 
 END TRY

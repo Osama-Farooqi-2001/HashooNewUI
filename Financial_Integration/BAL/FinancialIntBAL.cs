@@ -18,6 +18,7 @@ namespace Financial_Integration.BAL
         #region Declaration
          
         FinancialIntDAL FID = new FinancialIntDAL(Connections.Procurement);
+        private SqlDataAccessLayer objDataBase;
         #endregion
         
         #region FxFinanceLogs properties
@@ -259,9 +260,19 @@ namespace Financial_Integration.BAL
         {
             return FID.GetFxFinanceLogsStartupData(User_ID, Companyid);
         }
-        public Result GetFxFinanceLogsReportData(long Property, string StartDate, string EndDate, int StartRecord, int IsExcelDownload, int FormID)
+        public Result GetFxFinanceLogsReportData(long Property, string StartDate, string EndDate, int StartRecord, int IsExcelDownload, int FormID, int JvType)
         {
-            return FID.GetFxFinanceLogsReportData(Property, StartDate, EndDate, StartRecord, IsExcelDownload, FormID);
+            return FID.GetFxFinanceLogsReportData(Property, StartDate, EndDate, StartRecord, IsExcelDownload, FormID, JvType);
+        }
+
+        public Result GetFxFinanceLogsReportData(long Property, string EndDate, int JsonDownload)
+        {
+            return FID.GetFxFinanceLogsReportData(Property, EndDate, JsonDownload);
+        }
+
+        public Result GetFxFinanceLogsReportDataWithNullParentId(long Property, string EndDate)
+        {
+            return FID.GetFxFinanceLogsReportDataWithNullParentId(Property, EndDate);
         }
         public Result GetPostFxFinanceStartupData(string User_ID, int Companyid)
         {
@@ -275,6 +286,54 @@ namespace Financial_Integration.BAL
         //{
         //    return FID.UnPostFxFinanceDATA(PropertyID);
         //}
+
+        //public FinancialIntBAL(string connectionString)
+        //{
+        //    objDataBase = new SqlDataAccessLayer(connectionString);
+        //}
+
+        public Result InsertRecord(long LogId, string MonthDate, string JsonRequest, string ResponseMessage,string UserId, string StatusCode, long PropertyId)
+        {
+            ArrayList Params = new ArrayList();
+            SqlConnection con = FID.GetConnection();
+            try
+            {
+
+                Params.Add(new SqlParameter("@LogId", LogId));
+                Params.Add(new SqlParameter("@MonthDate", MonthDate));
+                Params.Add(new SqlParameter("@JsonRequest", JsonRequest));
+                Params.Add(new SqlParameter("@CreatedBy", UserId));
+                Params.Add(new SqlParameter("@StatusCode", StatusCode));
+                Params.Add(new SqlParameter("@PropertyId", PropertyId));
+                Params.Add(new SqlParameter("@ResponseMessage", ResponseMessage));
+                con.Open();
+
+                Result rst = FID.InsertRecord(Params);
+                if ((bool)rst.IsSuccessful)
+                {
+                    con.Close();
+                    return rst;
+                }
+                else
+                {
+                    con.Close();
+                    return rst;
+                }
+            }
+            catch (Exception ex)
+            {
+                Result rst = new Result();
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                con.Close();
+                return rst;
+            }
+            finally
+            {
+                con.Close();
+            }
+        }
+
 
         #endregion
     }

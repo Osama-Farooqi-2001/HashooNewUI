@@ -775,7 +775,7 @@ namespace Procurement_Lib.DAL
             }
         }
 
-        public Result GetData(int Property_ID, int DateRevsion)
+        public Result GetData(int Property_ID, int DateRevsion,bool Active)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
@@ -783,6 +783,7 @@ namespace Procurement_Lib.DAL
             {
                 objCommand.Parameters.Add("@Property_ID", SqlDbType.Int).Value = Property_ID;
                 objCommand.Parameters.Add("@Date_Revision", SqlDbType.Int).Value = DateRevsion;
+                objCommand.Parameters.Add("@Active", SqlDbType.Bit).Value = Active;
                 rst = objDataBase.FillDataSet("SP_GET_BPO_WORKFLOW_DATA", objCommand);
                 return rst;
             }

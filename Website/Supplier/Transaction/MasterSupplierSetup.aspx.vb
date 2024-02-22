@@ -190,7 +190,7 @@ Partial Class MasterSupplierSetup
             Me.ddlModifiedBy.Enabled = True
         End If
 
-        Dim rst As Result = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, ViewState("SUPPID"), User.Identity.Name)
+        Dim rst As Result = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, ViewState("SUPLID"), User.Identity.Name)
         If chkIsActive.Checked = True Then
 
             If (rst.ResultSet.Tables(0).Rows.Count = 0) Then
@@ -236,6 +236,8 @@ Partial Class MasterSupplierSetup
     Private Sub LoadSupplierData(ByVal ds As DataSet)
 
         If ds.Tables(0).Rows.Count > 0 Then
+
+            Dim values As List(Of String) = New List(Of String)()
 
             lbl_Current_Reason_ID.Text = ds.Tables(4).Rows(0)("Reason_ID")
             ''ViewState("SUPLID") = ds.Tables(0).Rows(0)("Supplier_ID")
@@ -472,6 +474,20 @@ Partial Class MasterSupplierSetup
                 Me.gvDistributor.ShowFooter = False
             End If
 
+            For Value As Integer = 0 To ds.Tables(5).Rows.Count - 1
+
+                If ((Convert.ToBoolean(ds.Tables(5).Rows(Value)(4)) = True) AndAlso (Convert.ToString(ds.Tables(5).Rows(Value)(2)) = "Yes")) Then
+                    cblBranch.Items(Value).Selected = True
+                    Dim BranchName = ds.Tables(5).Rows(Value)(3).ToString
+                    values.Add(BranchName.ToString)
+                Else
+                    cblBranch.Items(Value).Selected = False
+                    Value = (Value + 1)
+                End If
+            Next
+
+            txtBranch.Text = String.Join(",", values.ToArray)
+
             Dim rstCheckinWorkflow = _objData.GetExistsUserInApprovalWorkflowSetup(lbl_Property_ID.Text, AppUtility.GetEmployeeID, ViewState("SUPLID"), User.Identity.Name)
 
             If (User.Identity.Name = Me.ddlPreparedBy.SelectedValue And rstCheckinWorkflow.ResultSet.Tables(1).Rows(0)("forupdate") = 1 And Request.QueryString("SentTo") = User.Identity.Name) Then
@@ -494,15 +510,13 @@ Partial Class MasterSupplierSetup
 
             End If
 
-
-
             If User.Identity.Name = ViewState("PreparedByID").ToString And ds.Tables(0).Rows(0)("IsSupplierApproved").ToString() = "False" And IsthislastApproval.Checked = False And Request.QueryString("SentTo") = User.Identity.Name Then
                 txtSupplierName.Enabled = True
             Else
                 txtSupplierName.Enabled = False
             End If
 
-            
+
             If User.Identity.Name = ViewState("PreparedByID").ToString And ds.Tables(0).Rows(0)("IsSupplierApproved").ToString() = "False" And IsthislastApproval.Checked = False And Request.QueryString("SentTo") = User.Identity.Name Then
                 txtNTRNo.Enabled = True
                 txtNTRNo1.Enabled = True
@@ -513,7 +527,7 @@ Partial Class MasterSupplierSetup
                 txtNTRNo2.Enabled = False
             End If
 
-        
+
             If User.Identity.Name = ViewState("PreparedByID").ToString And ds.Tables(0).Rows(0)("IsSupplierApproved").ToString() = "False" And IsthislastApproval.Checked = False And Request.QueryString("SentTo") = User.Identity.Name Then
                 User_IDTextBox.Enabled = True
             Else
@@ -922,6 +936,7 @@ Partial Class MasterSupplierSetup
     Private Sub SetControlsEnableStatus(ByVal Status As Boolean)
 
         Me.txtSupplierID.Enabled = Status
+        Me.txtBranch.Enabled = Status
         Me.txtSupplierRequestMasterID.Enabled = Status
         Me.txtSupplierName.Enabled = Status
         Me.txtContactPerson1.Enabled = Status
@@ -1097,6 +1112,11 @@ Partial Class MasterSupplierSetup
         ddlSTNStatus.DataBind()
         ddlSTNStatus.Items.Insert(0, New ListItem("-- Select --", "-1"))
 
+
+        cblBranch.DataSource = rst.ResultSet.Tables(12)
+        cblBranch.DataValueField = "Branch_ID"
+        cblBranch.DataTextField = "Branch_Name"
+        cblBranch.DataBind()
 
 
         SearchFilterSupplierOverGroup.DataSource = rst.ResultSet.Tables(9)
@@ -2183,6 +2203,7 @@ Partial Class MasterSupplierSetup
                     PopulateBusinessObject(Me._objData)
 
                     ''Supplier Information
+                    _objData.RequestForProperty = Me.txtBranch.Text.Trim()
                     _objData.Jaggaer_Code = Me.txtJaggaerCode.Text.Trim()
                     _objData.Companies = Me.txtCompany.Text
 
@@ -2270,6 +2291,7 @@ Partial Class MasterSupplierSetup
                     _objData.Branch_Contact_No = Me.txtBranchNo.Text.Trim()
 
                     _objData.BranchCityId = Me.ddlBranchCity.SelectedValue
+
                     _objData.IBAN = Me.txtIBAN.Text.Trim()
 
                     ''AuditFields
@@ -2441,6 +2463,7 @@ Partial Class MasterSupplierSetup
                     PopulateBusinessObject(Me._objData)
 
                     ''Supplier Information
+                    _objData.RequestForProperty = Me.txtBranch.Text.Trim()
                     _objData.SupplierRequestMasterID = Me.txtSupplierRequestMasterID.Text.Trim()
                     _objData.SupplierID = Me.txtSupplierID.Text.Trim()
                     _objData.TransactionID = Me.txtTransactionID.Text.Trim()
@@ -2876,6 +2899,7 @@ Partial Class MasterSupplierSetup
                 PopulateBusinessObject(Me._objData)
 
                 ''Supplier Information
+                _objData.RequestForProperty = Me.txtBranch.Text.Trim()
                 _objData.Jaggaer_Code = Me.txtJaggaerCode.Text.Trim()
                 _objData.Companies = Me.txtCompany.Text
 
@@ -3960,6 +3984,49 @@ Partial Class MasterSupplierSetup
         Else
             showHideAllButtons(True)
         End If
+
+    End Sub
+    Protected Sub chkAll_CheckedChanged(ByVal sender As Object, ByVal e As EventArgs)
+        Dim isAllChecked As Boolean = True
+        For Each item As ListItem In cblBranch.Items
+            If (chkAll.Checked = False) Then
+                isAllChecked = False
+                txtBranch.Text = String.Empty
+                Dim values As List(Of String) = New List(Of String)
+                For Each cbitem As ListItem In cblBranch.Items
+                    cbitem.Selected = chkAll.Checked
+                    values.Add(cbitem.Text.Trim())
+                Next
+                Exit For
+            ElseIf (chkAll.Checked = True) Then
+                Dim values As List(Of String) = New List(Of String)
+                For Each cbitem As ListItem In cblBranch.Items
+                    cbitem.Selected = chkAll.Checked
+                    values.Add(cbitem.Text.Trim())
+                Next
+                isAllChecked = True
+                txtBranch.Text = String.Join(",", values.ToArray)
+                Exit For
+            End If
+
+        Next
+        chkAll.Checked = isAllChecked
+    End Sub
+    Protected Sub cblBranch_TextChanged(ByVal sender As Object, ByVal e As EventArgs)
+        Dim isAllChecked As Boolean = True
+        Dim values As List(Of String) = New List(Of String)
+        For Each lst As ListItem In cblBranch.Items
+            If (lst.Selected = True) Then
+                values.Add(lst.Text)
+            End If
+
+            If (lst.Selected = False) Then
+                isAllChecked = False
+            End If
+
+        Next
+        txtBranch.Text = String.Join(",", values.ToArray)
+        chkAll.Checked = isAllChecked
 
     End Sub
 

@@ -39,7 +39,7 @@ BEGIN
 
 DECLARE 
 		@PageSize				INT,
-		@PrevoiusMonthDate		DATE,
+		--@PrevoiusMonthDate		DATE,
 		@PrevoiusYearDate		DATE,
 		@StartDate				DATETIME, 
 		@EndDate				AS DATETIME,
@@ -53,7 +53,7 @@ DECLARE
 		1 = 1
 		AND Form_Id = 340
 
-		SELECT @PrevoiusMonthDate = DATEADD(mm, -1, CONVERT(DATE, @Date))
+		--SELECT @PrevoiusMonthDate = DATEADD(mm, -1, CONVERT(DATE, @Date))
 
 		SELECT @PrevoiusYearDate = DATEADD(yy, -1, CONVERT(DATE, @Date))
 
@@ -61,8 +61,8 @@ DECLARE
 		SET @MonthEndDate = DATEADD(SECOND, -1, DATEADD(MONTH, 1,  DATEADD(MONTH, DATEDIFF(MONTH, 0, @Date), 0)))
 
 			SELECT 
-			@EndDate=End_Date
-		,	@StartDate = Start_Date 
+			@EndDate	=	End_Date
+		,	@StartDate	=	Start_Date 
 			FROM Setup_Financial_Year_Master
 			WHERE CONVERT(DATE,@Date) BETWEEN Start_Date AND End_Date
 
@@ -123,9 +123,9 @@ DECLARE
 										AND CB.Warehouse_ID = @Warehouse
 										AND CB.Property_ID = @PropertyID
 										AND RM.Warehouse_ID = @Warehouse
-										and (rm.Checked_By is not null AND rm.Checked_By <> '') 
+										and (rm.Checked_By IS NOT NULL AND rm.Checked_By <> '') 
 										and rm.Is_Active= 1
-										AND CONVERT(DATE ,rm.Receipt_Date) BETWEEN CONVERT(DATE ,@StartDate) AND CONVERT(DATE ,@EndDate)
+										AND CONVERT(DATE, rm.Receipt_Date) BETWEEN CONVERT(DATE ,@StartDate) AND CONVERT(DATE ,@EndDate)
 									    AND CB.Item_ID IN
 																		(
 																			SELECT Item_ID FROM GetItemIDS
@@ -156,7 +156,7 @@ DECLARE
 									FROM ISSUE_DETAIL ID
 									INNER JOIN ISSUE_MASTER IMS ON IMS.Transaction_ID = ID.Transaction_ID and ims.Document_ID = 3  
 									WHERE 1=1
-									AND CONVERT(DATE,IMS.Issue_Date) BETWEEN CONVERT(DATE, @PrevoiusMonthDate) AND CONVERT(DATE,@Date)
+									AND CONVERT(DATE,IMS.Issue_Date) BETWEEN CONVERT(DATE, @MonthStartDate) AND CONVERT(DATE,@Date)
 									AND IMS.Is_Active = 1
 									AND IMS.Branch_ID = @PropertyID 
 									AND IMS.Warehouse_ID = @Warehouse
@@ -196,7 +196,7 @@ DECLARE
 															SELECT	
 															SUM(Balance_Quantity) as Balance_Quantity,fyb.Item_ID,fyb.Warehouse_ID  -- For Stock Get
 															FROM dbo.MONTHLY_STOCK_DETAIL_BY_PROPERTY  fyb
-															WHERE Balance_Date BETWEEN @MonthStartDate AND @MonthEndDate
+															WHERE CONVERT(DATE,Balance_Date) BETWEEN CONVERT(DATE,@MonthStartDate) AND CONVERT(DATE,@MonthEndDate)
 															AND fyb.Property_ID = @PropertyID
 															AND fyb.Warehouse_ID = @Warehouse
 															AND fyb.Item_ID IN 
@@ -214,7 +214,7 @@ DECLARE
 													AND Created_Date >= @MonthStartDate + ' 00:00:00' 
 													AND cb.Property_ID = @PropertyID
 													AND CB.Warehouse_ID = @Warehouse
-													AND Created_Date < CONVERT(DATE,@MonthEndDate) 
+													AND Created_Date < @MonthEndDate
 													AND CB.Item_ID IN
 																		(
 																			SELECT Item_ID FROM GetItemIDS

@@ -25,13 +25,14 @@ namespace InventoryData.DAL
             return objDataBase.Connection;
         }
 
-        public Result GetStartUpData(string UserId)
+        public Result GetStartUpData(string UserId, string OperationMode)
         {
             Result rst = new Result();
             SqlCommand objCommand = new SqlCommand();
             try
             {
                 objCommand.Parameters.Add("@UserID", SqlDbType.VarChar).Value = UserId;
+                objCommand.Parameters.Add("@OperationMode", SqlDbType.VarChar).Value = OperationMode;
                 rst = objDataBase.FillDataSet("SP_GET_GATE_PASS_STARTUP_DATA", objCommand);
                 return rst;
             }

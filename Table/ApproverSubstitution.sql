@@ -1,0 +1,38 @@
+----Add form id for substitution
+--insert into SECURITY_FORMS (Form_ID,Form_Name,Description,Module_ID,Created_By_ID,Created_Date)
+--values (415,'Approver Substitution','Approver Substitution',1,'azhar.ayoub',GETDATE())
+--INSERT INTO SECURITY_MODULES_DETAIL(Form_ID,Module_ID)
+--VALUES(415,1)
+
+----adding table
+--CREATE TABLE [dbo].[SETUP_APPROVER_SUBSTITUTION](
+--	[Setup_Approver_Substitution_Id] [bigint] IDENTITY(1,1) NOT NULL,
+--	[Branch_Id] [bigint] NOT NULL, --property
+--	[Start_Date] [datetime] NULL,
+--	[End_Date] [datetime] NULL,
+--	[Is_Immediate] [bit] NULL,
+--	[Is_Resigned] [bit] NULL,
+--	[User_Id_From] [bigint] NOT NULL,
+--	[User_Id_To] [bigint] NOT NULL,
+--	[Is_Closed] [bit] NOT NULL,
+--	[JobClosedTime] [datetime] NULL,
+--	[Is_Job_Run] [bit] NOT NULL,
+--	[JobRunTime] [datetime] NULL,
+--	[PRApproval_Ids] [nvarchar](max),
+--	[POApproval_Ids] [nvarchar](max),
+--	[PAApproval_Ids] [nvarchar](max),
+--	[GPApproval_Ids] [nvarchar](max),
+--	[BPOApproval_Ids] [nvarchar](max),
+--	[AOApproval_Ids] [nvarchar](max),
+--	[SUPApproval_Ids] [nvarchar](max),
+--	[REApproval_Ids] [nvarchar](max),
+--	[Is_Active] [bit] NOT NULL,
+--	[Created_By] [nvarchar](60),
+--	[Created_Date] [datetime]  NULL,
+--	[Modified_By] [nvarchar](60),
+--	[Modified_Date] [datetime]  NULL,
+-- CONSTRAINT [PK_SETUP_APPROVER_SUBSTITUTION] PRIMARY KEY CLUSTERED 
+--(
+--	[SETUP_APPROVER_SUBSTITUTION_ID] ASC
+--)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+--) ON [PRIMARY]
