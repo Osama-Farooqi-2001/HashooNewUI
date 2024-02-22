@@ -92,13 +92,14 @@ CREATE PROCEDURE [dbo].[SP_SUPPLIER_UPDATE_VERSION]
 		@p_IsSaveMode					BIT,
 		@p_SupplierOverGroupID			INT,
 		
-		@p_Supplier_Request_Master_ID					INT,
+		@p_Supplier_Request_Master_ID	INT,
 		
-		@p_NTN_Status			INT,
-		@p_STN_Status			INT,
+		@p_NTN_Status					INT,
+		@p_STN_Status					INT,
 
-		@p_Property_ID			INT,
-		@p_Company_ID			INT,
+		@p_Property_ID					INT,
+		@p_Company_ID					INT,
+		@p_RequestForProperty			VARCHAR(500),
 
 		@Supplier_Delivery_Locations	SUPPLIER_DETAILS_DELIVERY_LOCATIONS READONLY,
 		@Distrubutor					SUPPLIER_DISTRIBUTOR_MAPPING READONLY,
@@ -125,14 +126,29 @@ AS
 
 		   BEGIN TRANSACTION
 		    
-			SELECT @AttachmentCount =  COUNT(Supplier_Attachment_Id)
-			FROM @Attachment 
+							DECLARE @BranchesList TABLE
+							(
+										iSNo				INT IDENTITY(1,1)
+								,		iBranchesName		NVARCHAR(MAX)
+							)
 
-			SELECT @DistributorRowCount =  COUNT(Distributor_ID)
-			FROM @Distrubutor 
+							INSERT INTO @BranchesList
+							 (
+								iBranchesName
+							 )
+							SELECT string 
+							FROM Value_Split(@p_RequestForProperty, ',')
+							WHERE LEN (STRING) > 0
+							OPTION (MAXRECURSION 0)   
+
+							SELECT @AttachmentCount =  COUNT(Supplier_Attachment_Id)
+							FROM @Attachment 
+
+							SELECT @DistributorRowCount =  COUNT(Distributor_ID)
+							FROM @Distrubutor 
 			
-			SELECT @DeliveryLocationRowCount =  COUNT(Supplier_Details_ID)
-			FROM @Supplier_Delivery_Locations 
+							SELECT @DeliveryLocationRowCount =  COUNT(Supplier_Details_ID)
+							FROM @Supplier_Delivery_Locations 
 				
 						IF @p_IsSaveMode = 1
 						BEGIN
@@ -429,6 +445,28 @@ AS
 						
 						END --Setup Supplier
 
+						BEGIN
+
+							DELETE Supplier_Request_Master_Branch_Mapping
+							WHERE SupplierRequesMastertId = @p_Supplier_Request_Master_ID
+
+							INSERT INTO Supplier_Request_Master_Branch_Mapping
+							(
+									SupplierRequesMastertId
+							,		BranchId
+							,		SupplierId
+							,		IsActive
+
+							)
+									SELECT @p_Supplier_Request_Master_ID
+							 ,      sbm.Branch_ID
+							 ,		@p_SupplierID
+							 ,      1				 
+							 FROM @BranchesList bl
+							 INNER JOIN SETUP_BRANCH_MASTER sbm ON bl.iBranchesName = sbm.Branch_Name
+
+						END
+
 						BEGIN --Attachment
 
 						IF @AttachmentCount <> 0
@@ -487,14 +525,14 @@ AS
 
 							INSERT INTO SUPPLIER_REQUEST_DISTRIBUTOR_MAPPING
 							(
-							Supplier_Request_Master_ID
+								Supplier_Request_Master_ID
 							,	Supplier_ID
 							,	Distributor_ID
 							,	Is_Active
 							)
 
 							SELECT
-							@p_Supplier_Request_Master_ID
+								@p_Supplier_Request_Master_ID
 							,	@p_SupplierID
 							,	Distributor_ID
 							,	1

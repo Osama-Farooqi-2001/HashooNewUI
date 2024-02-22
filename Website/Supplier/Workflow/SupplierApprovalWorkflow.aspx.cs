@@ -181,7 +181,7 @@ public partial class Supplier_SupplierApprovalWorkflow : System.Web.UI.Page
                         rst = SUPBO.InsertRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = SUPBO.GetData(this.ddlProperty.SelectedValue, Convert.ToInt32(AppUtility.SelectedCompanyID));
+                            Result rstgv = SUPBO.GetData(this.ddlProperty.SelectedValue, Convert.ToInt32(AppUtility.SelectedCompanyID), chkbx_Active.Checked);
                             this.gv_SupplierApprovalHierarchy.Visible = true;
                             this.gv_SupplierApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_SupplierApprovalHierarchy.DataBind();
@@ -214,7 +214,7 @@ public partial class Supplier_SupplierApprovalWorkflow : System.Web.UI.Page
                         rst = SUPBO.UpdateRecord();
                         if ((bool)rst.IsSuccessful)
                         {
-                            Result rstgv = SUPBO.GetData(this.ddlProperty.SelectedValue, Convert.ToInt32(AppUtility.SelectedCompanyID));
+                            Result rstgv = SUPBO.GetData(this.ddlProperty.SelectedValue, Convert.ToInt32(AppUtility.SelectedCompanyID), chkbx_Active.Checked);
                             this.gv_SupplierApprovalHierarchy.Visible = true;
                             this.gv_SupplierApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
                             this.gv_SupplierApprovalHierarchy.DataBind();
@@ -248,7 +248,7 @@ public partial class Supplier_SupplierApprovalWorkflow : System.Web.UI.Page
         else
         {
             lblerror.Text = string.Empty;
-            Result rstgv = SUPBO.GetData(ddlSearchProperty.SelectedValue, Convert.ToInt32(AppUtility.SelectedCompanyID));
+            Result rstgv = SUPBO.GetData(ddlSearchProperty.SelectedValue, Convert.ToInt32(AppUtility.SelectedCompanyID), chkbx_Active.Checked);
             this.gv_SupplierApprovalHierarchy.Visible = true;
             this.gv_SupplierApprovalHierarchy.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_SupplierApprovalHierarchy.DataBind();

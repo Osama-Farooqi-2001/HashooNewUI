@@ -32,6 +32,7 @@ CREATE PROCEDURE [dbo].[SP_GET_PRAPPROVALHIERARCHY_DATA]
 ,	@SearchProperty				varchar(25)
 ,	@Catalogue					bit
 ,	@Budgeted					bit
+,	@Active						bit
 
 AS
 BEGIN
@@ -87,6 +88,7 @@ BEGIN TRY
 		AND (PRH.Branch_Id = @SearchProperty OR @SearchProperty = -1)
 		AND (PRH.IsBudgeted = @Budgeted)
 		AND (PRH.IsCatalogue = @Catalogue)
+		AND (PRH.Is_Active = @Active)
 
 		ORDER BY PRH.Value_From, PRH.Approval_Sequence ASC
 

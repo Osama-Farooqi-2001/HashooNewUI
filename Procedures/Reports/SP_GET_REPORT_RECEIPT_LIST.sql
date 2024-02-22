@@ -103,9 +103,8 @@ AND Form_Id = 329
 									AND (inv.Category_ID = @Root_Category_ID OR @Root_Category_ID = '-1')
 									AND (rd.Serial_No = @Serial_No OR @Serial_No = '' OR @Serial_No IS NULL)									
 									AND (CONVERT(NVARCHAR, ISNULL(rm.is_CLosed,0)) = @Last_Approved_ID OR @Last_Approved_ID = '-1')
-									AND (rd.Source_Transaction_ID LIKE '%' + @Purchase_Order_ID + '%' OR @Purchase_Order_ID = '-1')
-									--AND (inv.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
-									AND (inv.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
+									AND (rd.Source_Transaction_ID LIKE '%' + @Purchase_Order_ID + '%' OR @Purchase_Order_ID = '-1')									
+									--AND (inv.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 									AND (CONVERT(DATE,IM.Issue_Date) BETWEEN CONVERT(DATE, @From_Date) AND CONVERT(DATE, @To_Date))
 									AND (CONVERT(NVARCHAR, ISNULL(inv.Is_Store_Item, 0)) = @Stock OR @Stock = '-1')
 									AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')	
@@ -193,7 +192,8 @@ AND Form_Id = 329
 										 ,		CONVERT(DECIMAL(18,2), ISNULL(rd.Rejected_Qty, 0)) AS Rejected_Qty
 										 ,		rd.Remarks AS Remarks
 										 ,      rd.Measurement_type
-										 ,      rd.Source_Transaction_ID AS [PO_ID]
+										 ,      rd.Source_Transaction_ID AS [PO_ID]		
+										 ,		CONCAT_WS(' - ', PT.Payment_Code, PT.Payment_Terms) AS [Payment Terms]
 										 ,      CONVERT(DECIMAL(18,2), rd.Unit_Price) AS Unit_Price
 										 ,      CONVERT(DECIMAL(18,2), (rd.Tolerance_Quantity + rd.Quantity)*(rd.Unit_Price) - ISNULL(RND.PurchaseReturnTotal,0.00)) AS Total_Value
 										 ,		CASE WHEN rd.Expiry_Date = '1900-01-01 00:00:00.000' THEN '' ELSE CONVERT(VARCHAR(10), rd.Expiry_Date, 103) END AS E_Expiry_Date
@@ -248,6 +248,7 @@ AND Form_Id = 329
 												LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND (ISNULL(RND.Receipt_Detail_ID,rnd.Item_ID) = ISNULL(RD.ID,RD.Item_ID))
 												--LEFT JOIN MasterCatalogueData MCD (NOLOCK)										ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
 												LEFT JOIN MasterCatalogueData MCD (NOLOCK) ON MCD.Receipt_Master_ID = RM.Receipt_Master_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
+												LEFT JOIN BLANKET_PURCHASE_ORDER_PAYMENT_TERMS PT (NOLOCK) ON PT.Payment_Terms_ID = POM.Payment_Terms_ID
 												WHERE 1=1   
 												and rm.DocumentTR_ID <> 'Store Return'
 												AND (CONVERT(NVARCHAR, ISNULL(rm.Is_IDs_Posted,0)) = @IDsPosted OR @IDsPosted = '-1')
@@ -358,9 +359,9 @@ AND Form_Id = 329
 
 								;WITH RNDATA AS
 								(
-									SELECT									
-									ID.Item_ID
-								,	IM.Receipt_Transaction_ID								
+									SELECT	DISTINCT								
+									--ID.Item_ID
+									IM.Receipt_Transaction_ID								
 								,	STRING_AGG(IM.Transaction_ID, ' | ') AS PurchaseReturnIDs								
 									FROM ISSUE_DETAIL ID
 									INNER JOIN ISSUE_MASTER IM (NOLOCK) ON IM.Transaction_ID = ID.Transaction_ID
@@ -400,7 +401,7 @@ AND Form_Id = 329
 											(@Inv_Generated = '-1')
 											)									
 									AND (CONVERT(NVARCHAR, ISNULL(inv.Is_Store_Item, 0)) = @Stock OR @Stock = '-1')
-									GROUP BY ID.Item_ID, IM.Receipt_Transaction_ID
+									GROUP BY IM.Receipt_Transaction_ID
 								)
 
 								, MasterCatalogueData AS
@@ -488,6 +489,7 @@ AND Form_Id = 329
 															Order BY scm.Transaction_ID
 															for xml path('')
 															  ),1,1,'')   as PO_ID
+								 ,		CONCAT_WS(' - ', PT.Payment_Code, PT.Payment_Terms) AS [Payment Terms]
 								 ,		IIF(AMRR.Reason_Name = 'Approval 3', 'Receiving', AMRR.Reason_Name) AS Reason_Name								 
 								 ,		'' AS Stock
 								 ,		'' Expenditure_Type_Name 
@@ -526,8 +528,9 @@ AND Form_Id = 329
 										INNER JOIN PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN PSAM (NOLOCK) ON psam.Transaction_ID = rm.Receipt_Master_ID AND Form_ID = 163
 										LEFT JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_ROUTING_REASONS AMRR (NOLOCK) ON PSAM.Reason_ID = AMRR.Reason_ID 
 										LEFT JOIN SETUP_DEPARTMENT_MASTER SDM (NOLOCK) ON SDM.Department_ID = POM.PR_Department_ID
-										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID
+										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID --AND RND.Item_ID = RD.Item_ID
 										LEFT JOIN MasterCatalogueData MCD (NOLOCK)										ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
+										LEFT JOIN BLANKET_PURCHASE_ORDER_PAYMENT_TERMS PT (NOLOCK) ON PT.Payment_Terms_ID = POM.Payment_Terms_ID
 										WHERE 1=1  
 										and rm.DocumentTR_ID <> 'Store Return'
 										AND (CONVERT(NVARCHAR, ISNULL(rm.Is_IDs_Posted,0)) = @IDsPosted OR @IDsPosted = '-1')

@@ -51,7 +51,7 @@
                 <td>
                     <asp:TextBox ID="txtbxNewPassword" runat="server" autocomplete="off" Height="28px" AutoCompleteType="Disabled" CssClass="textBoxLeft"
                         TextMode="Password"></asp:TextBox>
-                    <span class="error">Password must contain 10 alphanumeric characters.  </span>
+                    <span class="error">Password must contain 10 alphanumeric + special characters.  </span>
                     <asp:RequiredFieldValidator ID="rfvLName1" runat="server" EnableClientScript="true" ControlToValidate="txtbxNewPassword"
                         ErrorMessage="New Password is required." SetFocusOnError="true"></asp:RequiredFieldValidator>
          <%--           <asp:RegularExpressionValidator ID="revbxNewPassword" EnableClientScript="true" runat="server" ControlToValidate="txtbxNewPassword"
@@ -61,7 +61,7 @@
 
                          <asp:RegularExpressionValidator ID="revbxNewPassword" EnableClientScript="true" runat="server" ControlToValidate="txtbxNewPassword"
                         ValidationExpression="^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{10,}$" Display="Dynamic"
-                        ErrorMessage="New Password must have 10 alphanumeric characters."
+                        ErrorMessage="New Password must have 10 alphanumeric + special characters."
                         Text=" " />
                 </td>
             </tr>
@@ -71,7 +71,7 @@
                 <td>
                     <asp:TextBox ID="txtConfirmPassword" runat="server" autocomplete="off" Height="28px" AutoCompleteType="Disabled" CssClass="textBoxLeft"
                         TextMode="Password"></asp:TextBox>
-                    <span class="error">Password must contain 10 alphanumeric characters.  </span>
+                    <span class="error">Password must contain 10 alphanumeric + special characters.  </span>
                     <%--<asp:CustomValidator ID="CustomValidator1" runat="server" Display="Dynamic" ControlToValidate="txtConfirmPassword"
                     ErrorMessage="Minimum 8 characters required!" ClientValidationFunction="MinLength"
                     Text=""></asp:CustomValidator>--%>

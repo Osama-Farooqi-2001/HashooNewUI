@@ -1,5 +1,5 @@
-IF OBJECTPROPERTY(object_id('SP_GET_GATEPASS_LIST_DETAIL'), N'IsProcedure') = 1
-DROP PROCEDURE [SP_GET_GATEPASS_LIST_DETAIL]
+IF OBJECTPROPERTY(OBJECT_ID('SP_GET_GATEPASS_LIST_DETAIL'), N'IsProcedure') = 1
+DROP PROCEDURE SP_GET_GATEPASS_LIST_DETAIL
 GO
 SET ANSI_NULLS ON
 GO
@@ -29,14 +29,19 @@ AS
 BEGIN
  
 	SELECT 
-	ISNULL(GID.Item_ID, GPA.SubArticleId) AS Item_ID
-,	ISNULL(INV.Name, GPA.SubArticleName) as Description
-,	Quantity
-,	ISNULL(INV.Measurement_Type,GPA.SubUoM) AS UOM
+	ISNULL(GID.Item_ID, GPA.SubArticleId)				AS		Item_ID
+,	ISNULL(INV.Name, GPA.SubArticleName)				AS		[Item/Article Name]
+,	ISNULL(GID.Description,'')							AS		[Description]
+,	CONVERT(DECIMAL(18,2), ISNULL(Quantity,0.00))		AS		[Quantity]
+,   CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2),ISNULL(GID.Pre_Receive_Quantity,0.00)) ELSE 0.00 END	AS ReceivedQuantity
+,   CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2),ISNULL(GID.ReceivedQuantity,0.00)) ELSE 0.00 END AS ReceiveQuantity													 
+,	CASE WHEN GPM.Is_Returnable = 1 THEN CONVERT(DECIMAL(18,2), GID.Quantity) - CONVERT(DECIMAL(18,2),ISNULL(GID.Pre_Receive_Quantity,0)) ELSE 0.00 END AS BalanceQuantity
+,	ISNULL(INV.Measurement_Type,GPA.SubUoM)				AS		UOM
 	FROM Gatepass_Item_Detail GID
+	INNER JOIN Gatepass_Master GPM ON GPM.Gatepass_ID = GID.Gatepass_ID
 	LEFT JOIN INVENTORY_setup_item_master INV ON INV.Item_ID= GID.Item_ID
 	LEFT JOIN GatePassArticles GPA ON GPA.SubArticleId = GID.Item_ID
 	WHERE 1=1
-	AND Gatepass_ID = @GatePass_ID
+	AND GID.Gatepass_ID = @GatePass_ID
 
 END

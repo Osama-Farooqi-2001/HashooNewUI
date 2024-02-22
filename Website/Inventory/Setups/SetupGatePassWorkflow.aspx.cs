@@ -71,7 +71,7 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
             {
                 isReturnable=Convert.ToBoolean(Convert.ToInt32(ddlSearchReturnType.SelectedValue));
             }
-            Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), isReturnable, ddlSearchIssueType.SelectedValue.ToString());
+            Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), isReturnable, chkbx_Active.Checked, ddlSearchIssueType.SelectedValue.ToString());
             this.gv_GatePassWorkflow.Visible = true;
             this.gv_GatePassWorkflow.DataSource = rstgv.ResultSet.Tables[0];
             this.gv_GatePassWorkflow.DataBind();
@@ -191,7 +191,7 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
                         {
                             isReturnable = Convert.ToBoolean(Convert.ToInt32(ddlSearchReturnType.SelectedValue));
                         }
-                        Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), isReturnable, ddlSearchIssueType.SelectedValue.ToString());
+                        Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), isReturnable, chkbx_Active.Checked, ddlSearchIssueType.SelectedValue.ToString());
                         this.gv_GatePassWorkflow.Visible = true;
                         this.gv_GatePassWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_GatePassWorkflow.DataBind();
@@ -223,7 +223,7 @@ public partial class SetupGatePassWorkflow : System.Web.UI.Page
                         {
                             isReturnable = Convert.ToBoolean(Convert.ToInt32(ddlSearchReturnType.SelectedValue));
                         }
-                        Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), isReturnable, ddlSearchIssueType.SelectedValue.ToString());
+                        Result rstgv = GPWS.GetGatePassWorkflowData(Convert.ToInt32(ddlSearchProperty.SelectedValue), isReturnable, chkbx_Active.Checked, ddlSearchIssueType.SelectedValue.ToString());
                         this.gv_GatePassWorkflow.Visible = true;
                         this.gv_GatePassWorkflow.DataSource = rstgv.ResultSet.Tables[0];
                         this.gv_GatePassWorkflow.DataBind();

@@ -70,7 +70,7 @@ DECLARE @BranchType nvarchar(100)
 								  ,Is_Editable 
 							  FROM SETUP_PRAPPROVAL_HIERARCHY sph
 								INNER JOIN PR_APPROVAL_DETAIL_MAPPING_WITH_CATEGORY padmwc ON sph.PRApproval_Id = padmwc.PRApproval_Id
-								INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID					
+								INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID	AND sph.Branch_ID = @p_Branch_ID					
 								LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code 
 								INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 								LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
@@ -97,7 +97,7 @@ DECLARE @BranchType nvarchar(100)
 					  ,ftm.Designation 
 					  ,Is_Editable
 					   FROM SETUP_PRAPPROVAL_HIERARCHY sph
-						INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID
+						INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID AND sph.Branch_ID = @p_Branch_ID	
 						LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code 
 						LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
 						LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
@@ -124,7 +124,7 @@ DECLARE @BranchType nvarchar(100)
 					  ,ftm.Designation
 					  ,Is_Editable
 					FROM SETUP_PRAPPROVAL_HIERARCHY sph
-					 INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID
+					 INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID AND sph.Branch_ID = @p_Branch_ID	
 					 LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code
 					 LEFT JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code 
 					 LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID
@@ -202,7 +202,7 @@ DECLARE @BranchType nvarchar(100)
 					  ,ftm.Designation 
 					  ,Is_Editable
 				   FROM SETUP_PRAPPROVAL_HIERARCHY sph
-					INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID		 and sph.Branch_ID = @p_Branch_ID			
+					INNER JOIN SETUP_BRANCH_MASTER sbm ON sph.Branch_ID = sbm.Branch_ID	AND sph.Branch_ID = @p_Branch_ID			
 					LEFT JOIN SETUP_EMPLOYEE_COMPANY_MASTER smcm ON smcm.F_Code = sph.F_Code 
 					INNER JOIN SETUP_FUNCTIONAL_TITLE_MASTER ftm ON smcm.F_Code = ftm.F_Code
 					LEFT JOIN SETUP_EMPLOYEE_PERSONAL_MASTER sepm ON sepm.Employee_ID = smcm.Employee_ID

@@ -124,9 +124,9 @@ namespace Procurement_Lib.BAL
             return PRDAL.GetPropertyData(CompanyId);
         }
 
-        public Result GetData(string SearchProperty, int SearchCompany)
+        public Result GetData(string SearchProperty, int SearchCompany,bool Active)
         {
-            return PRDAL.GetData(SearchProperty, SearchCompany);
+            return PRDAL.GetData(SearchProperty, SearchCompany,Active);
         }
 
         public Result InsertRecord()

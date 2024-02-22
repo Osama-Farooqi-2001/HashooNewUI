@@ -68,7 +68,7 @@ CREATE PROCEDURE [dbo].[SP_PAYMENT_ADVICE_WORKFLOW_SETUP_INSERT]
 
 				VALUES
 				(
-					@Form_ID
+					116
 			,		@Property_ID
 			,		@F_Code
 			,		@Is_Supplier

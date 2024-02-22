@@ -95,7 +95,7 @@ BEGIN
 									AND (CONVERT(NVARCHAR, ISNULL(rm.is_CLosed,0)) = @Last_Approved_ID OR @Last_Approved_ID = '-1')
 									AND (rd.Source_Transaction_ID LIKE '%' + @Purchase_Order_ID + '%' OR @Purchase_Order_ID = '-1')
 									--AND (inv.Item_ID = @Item_ID OR @Item_ID = '' OR @Item_ID IS NULL)
-									AND (inv.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
+									--AND (inv.Item_ID IN (SELECT iItemID FROM @ItemsList) OR @Item_ID = '' OR @Item_ID IS NULL)
 									AND (CONVERT(DATE,IM.Issue_Date) BETWEEN CONVERT(DATE, @From_Date) AND CONVERT(DATE, @To_Date))
 									AND (CONVERT(NVARCHAR, ISNULL(inv.Is_Store_Item, 0)) = @Stock OR @Stock = '-1')
 									AND (SETT.Expenditure_Type_ID = @ExpType OR @ExpType = '-1')	
@@ -202,6 +202,7 @@ BEGIN
 								 --,		IIF(AMRR.Reason_Name = 'Approval 3', 'Receiving', AMRR.Reason_Name) AS [Pending Action]
 								 ,      CASE WHEN rm.is_CLosed = 1 THEN 'Yes' ELSE 'No' ENd as [Closed]
 								 ,      rd.Source_Transaction_ID AS [PO ID]
+								 ,		CONCAT_WS(' - ', PT.Payment_Code, PT.Payment_Terms) AS [Payment Terms]
 								 ,		POM.Import_Ref_No AS [RFQ No.]
 								 ,		SDM.Name AS 'PO Department'
 								 ,		PSAM.System_Activity_ID
@@ -244,6 +245,7 @@ BEGIN
 										LEFT JOIN RNDATA RND (NOLOCK) ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND (ISNULL(RND.Receipt_Detail_ID,rnd.Item_ID) = ISNULL(RD.ID,RD.Item_ID))
 										--LEFT JOIN MasterCatalogueData MCD (NOLOCK)	ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
 										LEFT JOIN MasterCatalogueData MCD (NOLOCK)	ON MCD.Receipt_Master_ID = RM.Receipt_Master_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
+										LEFT JOIN BLANKET_PURCHASE_ORDER_PAYMENT_TERMS PT (NOLOCK) ON PT.Payment_Terms_ID = POM.Payment_Terms_ID
 										WHERE 1=1
                         				AND rm.DocumentTR_ID <> 'Store Return'
 										AND (RM.Branch_ID = @Property_ID OR @Property_ID = '-1')
@@ -373,6 +375,7 @@ BEGIN
 									,	[Warranty Period]
 									,	[Closed]
 									,	[PO ID]
+									,	[Payment Terms]
 									,	[RFQ No.]
 									,	[PO Department]
 									,	dd.System_Activity_ID
@@ -526,6 +529,7 @@ BEGIN
 															Order BY scm.Transaction_ID
 															for xml path('')
 															  ),1,1,'') AS [PO ID]
+								,		CONCAT_WS(' - ', PT.Payment_Code, PT.Payment_Terms) AS [Payment Terms]
 								,		POM.Import_Ref_No AS [RFQ No.]
 								,		SDM.Name AS 'PO Department'
 								,		PSAM.System_Activity_ID
@@ -565,6 +569,7 @@ BEGIN
 										LEFT JOIN SETUP_DEPARTMENT_MASTER SDM	(NOLOCK)								ON SDM.Department_ID = POM.PR_Department_ID
 										LEFT JOIN RNDATA RND	(NOLOCK)												ON RND.Receipt_Transaction_ID = RM.Transaction_ID AND RND.Item_ID = RD.Item_ID
 										LEFT JOIN MasterCatalogueData MCD (NOLOCK)										ON MCD.Purchase_Order_ID = POM.Purchase_Order_ID AND MCD.Branch_ID = POM.Branch_ID AND MCD.PO_Item_Detail_ID = RD.PO_Item_Detail_ID AND RD.Item_ID = MCD.Item_ID
+										LEFT JOIN BLANKET_PURCHASE_ORDER_PAYMENT_TERMS PT (NOLOCK) ON PT.Payment_Terms_ID = POM.Payment_Terms_ID
 										WHERE 1=1
 										AND rm.DocumentTR_ID <> 'Store Return'
 										AND (rm.Branch_ID = @Property_ID OR @Property_ID = '-1')
@@ -685,6 +690,7 @@ BEGIN
 									,	[Warranty Period]
 									,	[Closed]
 									,	[PO ID]
+									,	[Payment Terms]
 									,	[RFQ No.]
 									,	[PO Department]
 									,	dd.System_Activity_ID

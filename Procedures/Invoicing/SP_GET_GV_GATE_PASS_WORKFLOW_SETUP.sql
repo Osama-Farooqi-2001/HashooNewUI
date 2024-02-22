@@ -30,6 +30,7 @@ CREATE PROCEDURE [dbo].[SP_GET_GV_GATE_PASS_WORKFLOW_SETUP]
 		@Property_ID		BIGINT
 	,	@Is_Returnable		BIT			=	NULL
 	,	@Issue_Type			CHAR(2)		=	'-1'
+	,	@Active				bit		=	1
 AS
 BEGIN
 DECLARE @tState nvarchar(Max)
@@ -60,6 +61,7 @@ BEGIN TRY
 			AND GPWS.Property_ID = @Property_ID
 			AND (GPWS.Is_Returnable = @Is_Returnable or @Is_Returnable is null)
 			AND (GPWS.Issue_Type = @Issue_Type or @Issue_Type='-1')
+			And GPWS.Is_Active=@Active
 			ORDER BY Approval_Sequence
 END TRY
 

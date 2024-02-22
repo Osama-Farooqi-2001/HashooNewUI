@@ -21,11 +21,12 @@ _________    ___________    _______		_____________________________________
 */
 CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE_RETURNABLE] 
 	(
-		@Gatepass_ID											BIGINT,
-		@Modified_BY_ID											BIGINT,
-		@ActualReturnDate										DATETIME = NULL,
-		@ReasonId												INT,
-		@Gatepass_Item_Detail			GATE_PASS_DETAIL		READONLY
+		@Gatepass_ID												BIGINT,
+		@Modified_BY_ID												BIGINT,
+		@ActualReturnDate											DATETIME = NULL,
+		@ReasonId													INT,
+		@Gatepass_Item_Detail			GATE_PASS_DETAIL			READONLY
+		--@AttachmentDetail				GATEPASS_ATTACHMENT_DETAIL	READONLY
 	)
 
 	AS
@@ -60,6 +61,8 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE_RETURNABLE]
 					Actual_Return_Date		=		@ActualReturnDate
 					WHERE 1=1
 					AND Gatepass_ID			=		@Gatepass_ID
+
+					
 			END
 			  
 			-- UPDATE ITEM DETAIL ON QTY MODIFICATION ON PENDING ACTION & REASON NAME READY FOR CHECK OUT & FOR CHECK IN
@@ -221,6 +224,22 @@ CREATE PROCEDURE [dbo].[SP_GATE_PASS_MASTER_UPDATE_RETURNABLE]
 
 			END--END OF ELSE
 
+			--BEGIN
+			--		INSERT INTO GATEPASS_ATTACHMENT_DETAIL
+			--		(
+			--			GatePassId
+			--		,	AttachmentTypeId
+			--		,	Attachment
+			--		,	AttachmentRefNo				
+			--		)
+
+			--		SELECT 
+			--				@Gatepass_ID
+			--		,		AttachmentTypeId
+			--		,		Attachment
+			--		,		AttachmentRefNo
+			--		FROM @AttachmentDetail
+			--END
 			COMMIT TRANSACTION
 
 			SELECT @Gatepass_ID

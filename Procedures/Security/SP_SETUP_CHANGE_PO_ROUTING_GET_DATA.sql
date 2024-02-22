@@ -42,6 +42,7 @@ BEGIN
 ,	CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) AS Sent_To
 ,	psam.Sent_To AS LastSentTo
 ,	AMRR.Reason_Name
+,	AMRR.Reason_ID
 ,	PSAM.System_Activity_ID
 
 	FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO PSAM
@@ -84,6 +85,7 @@ BEGIN
 ,	Sent_To
 ,	LastSentTo
 ,	Reason_Name
+,	Reason_ID
 	FROM POIDS PO
 	INNER JOIN SystemActivityIDS  SI ON SI.System_Activity_ID = PO.System_Activity_ID
 	ORDER BY PO.PO_ID

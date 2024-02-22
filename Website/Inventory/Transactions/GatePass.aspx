@@ -649,7 +649,7 @@
                                         </asp:TemplateField>
 
                                         <asp:TemplateField HeaderText="Quantity" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" FooterStyle-CssClass="hiddencol">
-                                            <ItemTemplate>            
+                                            <ItemTemplate>
                                                 <asp:Label ID="lblItemQuantityEdit" CssClass="hiddencol" runat="server" Text='<%#Eval(String.Format("{0:0.##}","Quantity")) %>'></asp:Label>
                                             </ItemTemplate>
                                         </asp:TemplateField>
@@ -672,6 +672,10 @@
                                                 <asp:RequiredFieldValidator ID="rfvItemQuantityEdit" ValidationGroup="gvItemDetail" runat="server" Enabled="False"
                                                     ControlToValidate="txtItemQuantityEdit" CssClass="error"
                                                     ErrorMessage="Item Quantity is required!">*</asp:RequiredFieldValidator>
+
+                                                <asp:RegularExpressionValidator ID="revtxtItemQuantityEdit" runat="server" CssClass="error" Style="display: block" ValidationGroup="gvItemDetail" ErrorMessage="Quantity can't have more than 2 decimal places."
+                                                    ControlToValidate="txtItemQuantityEdit" ValidationExpression="^\d+([\.\d].{1,2})?$"></asp:RegularExpressionValidator>
+
                                                 <asp:FilteredTextBoxExtender ID="ftetxtItemQuantityEdit" runat="server" TargetControlID="txtItemQuantityEdit"
                                                     FilterType="Custom" ValidChars=".0123456789" />
 
@@ -703,6 +707,10 @@
                                                 <asp:RequiredFieldValidator ID="rfvReceivedItemQuantityEdit" ValidationGroup="gvItemDetail" runat="server" Enabled="False"
                                                     ControlToValidate="txtReceivedItemQuantityEdit" CssClass="error"
                                                     ErrorMessage="Received Quantity is required!">*</asp:RequiredFieldValidator>
+
+                                                <asp:RegularExpressionValidator ID="revReceivedItemQuantityEdit" runat="server" CssClass="error" Style="display: block" ValidationGroup="gvItemDetail" ErrorMessage="Receive Quantity can't have more than 2 decimal places."
+                                                    ControlToValidate="txtReceivedItemQuantityEdit" ValidationExpression="^\d+([\.\d].{1,2})?$"></asp:RegularExpressionValidator>
+
                                                 <asp:FilteredTextBoxExtender ID="fteReceivedtxtItemQuantityEdit" runat="server" TargetControlID="txtReceivedItemQuantityEdit"
                                                     FilterType="Custom" ValidChars=".0123456789" />
 

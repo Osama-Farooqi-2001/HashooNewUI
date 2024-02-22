@@ -62,6 +62,19 @@ AS
 			BEGIN
 						BEGIN TRANSACTION
 
+						DECLARE @RN_ID BIGINT = (SELECT Receipt_Master_ID FROM RECEIPT_MASTER
+						WHERE 1 = 1
+						AND Transaction_ID = @Receipt_Transaction_ID)
+
+						DECLARE @CountCheckAlreadyCreatedPA INT
+       
+						SELECT @CountCheckAlreadyCreatedPA = COUNT(ISNULL(STISM.Sales_Tax_Invoice_ID,0))
+						FROM SALES_TAX_INVOICE_SOURCE_DETAIL STISM
+						INNER JOIN SALES_TAX_INVOICE_MASTER STIM ON STIM.Sales_Tax_Invoice_ID = STISM.Sales_Tax_Invoice_ID
+						WHERE 1=1
+						AND STISM.Receipt_ID = @RN_ID 
+						AND STIM.Status_ID <> 3
+
 						SELECT @SentTO =  s.Employee_ID
 						FROM PAYMENT_ADVICE_WORKFLOW_SETUP f
 						INNER JOIN SETUP_EMPLOYEE_COMPANY_MASTER sem on sem.F_Code = f.F_Code
@@ -142,321 +155,330 @@ AS
 						SELECT @TransactionID =(@Prefix+'PA'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10))  
 						FROM Sales_Tax_Invoice_Master WHERE SUBSTRING(Transaction_ID, 6 ,4) =@FiscalYear
 
-			     BEGIN
+			IF @CountCheckAlreadyCreatedPA = 0
+			BEGIN -- BEGIN OF IF COUNT ALREADY CREATED PA
 
-						INSERT INTO [SALES_TAX_INVOICE_MASTER]
-						(
-							[Transaction_ID],
-							[Transaction_Date],
-							[Customer_ID],
-							[Sales_Tax_No],
-							[NTN_No],
-							[Currency_ID],
-							[Comment],
-							[Status_ID],
-							[Total_Sale_Amount],
-							[Prepared_By_ID],
-							[Prepared_Date],
-							[Prepared_Comment],
-							[Payment_Due_Duration],
-							[Wth_Holding_Tax],
-							CRC_No,
-							Ordered_For_Employee_ID,
-							Delivery_Date,
-							Received_By_Employee_ID,
-							STax_Wth_Hold,
-							Property_ID,
-							Payment_Due_Date,
-							Department_ID
-						)
-						VALUES
-						(
-							@TransactionID,
-							@Transaction_Date,
-							@Supplier_ID,
-							'',
-							@NTN_No,
-							1,
-							'',
-							1,
-							@Total_Sale_Amount,
-							@Prepared_By_ID,
-							@Prepared_Date,
-							'',
-							0,
-							0.00,
-							'',
-							0,
-							@Prepared_Date,
-							@Received_By_Employee_ID,
-							0.00,
-							@Property_ID,
-							(@Receipt_Date + @Credit_Days),
-							@DepartmentID
-						)
+						 BEGIN -- BEGIN OF SALES TAX INVOICE MASTER
 
-						Set @IdentityID = @@identity
-			     END
+							INSERT INTO [SALES_TAX_INVOICE_MASTER]
+							(
+								[Transaction_ID],
+								[Transaction_Date],
+								[Customer_ID],
+								[Sales_Tax_No],
+								[NTN_No],
+								[Currency_ID],
+								[Comment],
+								[Status_ID],
+								[Total_Sale_Amount],
+								[Prepared_By_ID],
+								[Prepared_Date],
+								[Prepared_Comment],
+								[Payment_Due_Duration],
+								[Wth_Holding_Tax],
+								CRC_No,
+								Ordered_For_Employee_ID,
+								Delivery_Date,
+								Received_By_Employee_ID,
+								STax_Wth_Hold,
+								Property_ID,
+								Payment_Due_Date,
+								Department_ID,
+								GeneratedManually,
+								ExecutionDate
+							)
+							VALUES
+							(
+								@TransactionID,
+								@Transaction_Date,
+								@Supplier_ID,
+								'',
+								@NTN_No,
+								1,
+								'',
+								1,
+								@Total_Sale_Amount,
+								@Prepared_By_ID,
+								@Prepared_Date,
+								'',
+								0,
+								0.00,
+								'',
+								0,
+								@Prepared_Date,
+								@Received_By_Employee_ID,
+								0.00,
+								@Property_ID,
+								(@Receipt_Date + @Credit_Days),
+								@DepartmentID,
+								1,
+								GETDATE()
+							)
 
-				 BEGIN
+							SET @IdentityID = @@identity
+
+						 END -- END OF SALES TAX INVOICE MASTER
+
+						 BEGIN -- BEGIN OF SALES TAX SOURCE DETAIL
 						
-						INSERT INTO [SALES_TAX_INVOICE_SOURCE_DETAIL]
-						(
-							[Sales_Tax_Invoice_ID],
-							[Source_Ref_ID],
-							[Receipt_ID]
-						)
-							SELECT
-							DISTINCT 
-							@IdentityID,
-							Source_Ref_ID,
-							@Receipt_ID
-							FROM @SALES_TAX_INVOICE_SOURCE_DETAIL
-				 END
+							INSERT INTO [SALES_TAX_INVOICE_SOURCE_DETAIL]
+							(
+								[Sales_Tax_Invoice_ID],
+								[Source_Ref_ID],
+								[Receipt_ID]
+							)
+								SELECT
+								DISTINCT 
+								@IdentityID,
+								Source_Ref_ID,
+								@Receipt_ID
+								FROM @SALES_TAX_INVOICE_SOURCE_DETAIL
 
-				 BEGIN
+						 END -- END OF SALES TAX SOURCE DETAIL
 
-						INSERT INTO [SALES_TAX_INVOICE_ITEM_DETAIL]
-						(
-							[Sales_Tax_Invoice_ID],
-							[Item_ID],
-							[Description],
-							[Quantity],
-							[Unit_Amount] ,
-							[GST_Percentage] , 
-							[Additional_Tax_Percentage],
-							[Serial_No],
-							[Receipt_Item_Detail_Id]
+						 BEGIN -- BEGIN OF SALES TAX ITEM DETAIL
+
+							INSERT INTO [SALES_TAX_INVOICE_ITEM_DETAIL]
+							(
+								[Sales_Tax_Invoice_ID],
+								[Item_ID],
+								[Description],
+								[Quantity],
+								[Unit_Amount] ,
+								[GST_Percentage] , 
+								[Additional_Tax_Percentage],
+								[Serial_No],
+								[Receipt_Item_Detail_Id]
     
-						)
+							)
 
-							SELECT 
-							@IdentityID
-						,	Item_ID
-						,	''
-						,	Quantity
-						,	Unit_Price
-						,	GstTax
-						,	0.00
-						,	Serial_No
-						,	[ID]
-							FROM RECEIPT_DETAIL
-							WHERE Receipt_Master_ID = @Receipt_ID							
-
-				 END
-
-				 BEGIN
-
-						INSERT INTO SALES_TAX_INVOICE_SUPPLIER_DETAILS
-						(
-								[Sales_Tax_Invoice_Id]
-							  ,	[Supplier_ID]
-							  ,	[Transaction_Id]
-							  ,	[Country_Id]
-							  ,	[State_Id]
-							  ,	[Jaggaer_Code]
-							  ,	[Country_Code]
-							  ,	[Supplier_Name]
-							  ,	[Contact_Person]
-							  ,	[Backup_Contact]
-							  ,	[Address1]
-							  ,[Address2]
-							  ,[Address3]
-							  ,[Phone_No]
-							  ,[Fax_No]
-							  ,[Mobile_No]
-							  ,[Email]
-							  ,[Secondary_Email]
-							  ,[Sales_Tax_No]
-							  ,[NTR_No]
-							  ,[Make_ID]
-							  ,[Make_Date]
-							  ,[Edit_By]
-							  ,[Edit_Date]
-							  ,[Supplier_Type]
-							  ,[City_Id]
-							  ,[CNIC_No]
-							  ,[Tax_Exempt]
-							  ,[Tax_Exempt_Certificate_No]
-							  ,[Tax_Exempt_Expiry_Date]
-							  ,[URL]
-							  ,[COA_ID]
-							  ,[Postal_Code]
-							  ,[Designation]
-							  ,[IsActive]
-							  ,[Supplier_Code]
-							  ,[User_ID]
-							  ,[Vendor_Category_ID]
-							  ,[Vendor_Type_ID]
-							  ,[Registration_Status_ID]
-							  ,[Supplier_logo]
-							  ,[Validity_Date]
-							  ,[Credit_Term_ID]
-							  ,[Business_Nature_ID]
-							  ,[COA_ModifiedBy_ID]
-							  ,[COA_ModifiedBy_Date]
-							  ,[Bank_Id]
-							  ,[Branch_Name]
-							  ,[Branch_Code]
-							  ,[Account_Number]
-							  ,[Branch_Address]
-							  ,[Branch_Contact_No]
-							  ,[IBAN]
-							  ,[Bank_City_Id]
-							  ,[Approved1_By]
-							  ,[Approved1_Date]
-							  ,[IsApproved_1]
-							  ,[Approved2_By]
-							  ,[Approved2_Date]
-							  ,[IsApproved_2]
-							  ,[Approved3_By]
-							  ,[Approved3_Date]
-							  ,[IsApproved_3]
-							  ,[Approved4_By]
-							  ,[Approved4_Date]
-							  ,[IsApproved_4]
-							  ,[Approved5_By]
-							  ,[Approved5_Date]
-							  ,[IsApproved_5]
-							  ,[Approved6_By]
-							  ,[Approved6_Date]
-							  ,[IsApproved_6]
-							  ,[Is_Last_Approval]
-							  ,[Last_Approved_Date]
-							  ,[IsDraftMode]
-							  ,[IsSafeMode]
-							  ,[Versioning]
-							,[SupplierOverGroupID]
-							,[NTN_Status]
-							,[STN_Status]
-							,[Property_ID]
-							,[Company_ID]
-
-						)
-
-						select 
+								SELECT 
 								@IdentityID
-							  ,  ssm.[Supplier_ID]
-							  , ssm.[Transaction_Id]
-							  ,[Country_Id]
-							  ,[State_Id]
-							  ,[Jaggaer_Code]
-							  ,[Country_Code]
-							  ,[Supplier_Name]
-							  ,[Contact_Person]
-							  ,[Backup_Contact]
-							  ,[Address1]
-							  ,[Address2]
-							  ,[Address3]
-							  ,[Phone_No]
-							  ,[Fax_No]
-							  ,[Mobile_No]
-							  ,[Email]
-							  ,[Secondary_Email]
-							  ,SSM.[Sales_Tax_No]
-							  ,[NTR_No]
-							  ,[Make_ID]
-							  ,[Make_Date]
-							  ,[Edit_By]
-							  ,[Edit_Date]
-							  ,[Supplier_Type]
-							  ,[City_Id]
-							  ,[CNIC_No]
-							  ,[Tax_Exempt]
-							  ,[Tax_Exempt_Certificate_No]
-							  ,[Tax_Exempt_Expiry_Date]
-							  ,[URL]
-							  ,[COA_ID]
-							  ,[Postal_Code]
-							  ,[Designation]
-							  ,[IsActive]
-							  ,[Supplier_Code]
-							  ,[User_ID]
-							  ,[Vendor_Category_ID]
-							  ,[Vendor_Type_ID]
-							  ,[Registration_Status_ID]
-							  ,[Supplier_logo]
-							  , ssm.[Validity_Date]
-							  ,[Credit_Term_ID]
-							  ,[Business_Nature_ID]
-							  ,[COA_ModifiedBy_ID]
-							  ,[COA_ModifiedBy_Date]
-							  ,[Bank_Id]
-							  ,[Branch_Name]
-							  ,[Branch_Code]
-							  ,[Account_Number]
-							  ,[Branch_Address]
-							  ,[Branch_Contact_No]
-							  ,[IBAN]
-							  ,[Bank_City_Id]
-							  , ssm.[Approved1_By]
-							  ,ssm.[Approved1_Date]
-							  ,[IsApproved_1]
-							  , ssm.[Approved2_By]
-							  ,ssm.[Approved2_Date]
-							  ,[IsApproved_2]
-							  , ssm.[Approved3_By]
-							  ,ssm.[Approved3_Date]
-							  ,[IsApproved_3]
-							  , ssm.[Approved4_By]
-							  ,ssm.[Approved4_Date]
-							  ,[IsApproved_4]
-							  ,[Approved5_By]
-							  ,ssm.[Approved5_Date]
-							  ,[IsApproved_5]
-							  ,[Approved6_By]
-							  ,[Approved6_Date]
-							  ,[IsApproved_6]
-							  ,ssm.[Is_Last_Approval]
-							  , ssm.[Last_Approved_Date]
-							  ,ssm.[IsDraftMode]
-							  ,[IsSafeMode]
-							  ,[Versioning]
-							,[SupplierOverGroupID]
-							,[NTN_Status]
-							,[STN_Status]
-							,ssm.[Property_ID]
-							,[Company_ID]
+							,	Item_ID
+							,	''
+							,	Quantity
+							,	Unit_Price
+							,	GstTax
+							,	0.00
+							,	Serial_No
+							,	[ID]
+								FROM RECEIPT_DETAIL
+								WHERE Receipt_Master_ID = @Receipt_ID							
 
-							  FROM setup_supplier_master ssm
-							  INNER JOIN SALES_TAX_INVOICE_MASTER bpm ON bpm.Customer_ID = ssm.Supplier_ID 
-							  WHERE 1=1
-							  AND ssm.IsActive = 1
-							  AND bpm.Status_ID = 1
-							  AND bpm.Sales_Tax_Invoice_ID = @IdentityID
+						 END -- EBD OF SALES TAX ITEM DETAIL
 
+						 BEGIN	-- BEGIN OF SALES TAX INVOICE SUPPLIER DETAIL
 
-				 END
+							INSERT INTO SALES_TAX_INVOICE_SUPPLIER_DETAILS
+							(
+									[Sales_Tax_Invoice_Id]
+									,	[Supplier_ID]
+									,	[Transaction_Id]
+									,	[Country_Id]
+									,	[State_Id]
+									,	[Jaggaer_Code]
+									,	[Country_Code]
+									,	[Supplier_Name]
+									,	[Contact_Person]
+									,	[Backup_Contact]
+									,	[Address1]
+									,[Address2]
+									,[Address3]
+									,[Phone_No]
+									,[Fax_No]
+									,[Mobile_No]
+									,[Email]
+									,[Secondary_Email]
+									,[Sales_Tax_No]
+									,[NTR_No]
+									,[Make_ID]
+									,[Make_Date]
+									,[Edit_By]
+									,[Edit_Date]
+									,[Supplier_Type]
+									,[City_Id]
+									,[CNIC_No]
+									,[Tax_Exempt]
+									,[Tax_Exempt_Certificate_No]
+									,[Tax_Exempt_Expiry_Date]
+									,[URL]
+									,[COA_ID]
+									,[Postal_Code]
+									,[Designation]
+									,[IsActive]
+									,[Supplier_Code]
+									,[User_ID]
+									,[Vendor_Category_ID]
+									,[Vendor_Type_ID]
+									,[Registration_Status_ID]
+									,[Supplier_logo]
+									,[Validity_Date]
+									,[Credit_Term_ID]
+									,[Business_Nature_ID]
+									,[COA_ModifiedBy_ID]
+									,[COA_ModifiedBy_Date]
+									,[Bank_Id]
+									,[Branch_Name]
+									,[Branch_Code]
+									,[Account_Number]
+									,[Branch_Address]
+									,[Branch_Contact_No]
+									,[IBAN]
+									,[Bank_City_Id]
+									,[Approved1_By]
+									,[Approved1_Date]
+									,[IsApproved_1]
+									,[Approved2_By]
+									,[Approved2_Date]
+									,[IsApproved_2]
+									,[Approved3_By]
+									,[Approved3_Date]
+									,[IsApproved_3]
+									,[Approved4_By]
+									,[Approved4_Date]
+									,[IsApproved_4]
+									,[Approved5_By]
+									,[Approved5_Date]
+									,[IsApproved_5]
+									,[Approved6_By]
+									,[Approved6_Date]
+									,[IsApproved_6]
+									,[Is_Last_Approval]
+									,[Last_Approved_Date]
+									,[IsDraftMode]
+									,[IsSafeMode]
+									,[Versioning]
+								,[SupplierOverGroupID]
+								,[NTN_Status]
+								,[STN_Status]
+								,[Property_ID]
+								,[Company_ID]
 
-				 BEGIN
+							)
 
-					INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PA
-					(
-						User_ID,
-						Transaction_ID,
-						Form_ID,
-						ActivityType_ID,
-						Activity_Date,
-						Sent_To,
-						Send_Date,
-						Reason_ID,
-						Sent_To_Type
-					)
-					VALUES
-					(
-						@Prepared_By_ID,
-						@IdentityID,
-						116,
-						1,
-						@Receipt_Date,
-						@SentTO,
-						@Receipt_Date,
-						1,
-						'E'
-					)
+							select 
+									@IdentityID
+									,  ssm.[Supplier_ID]
+									, ssm.[Transaction_Id]
+									,[Country_Id]
+									,[State_Id]
+									,[Jaggaer_Code]
+									,[Country_Code]
+									,[Supplier_Name]
+									,[Contact_Person]
+									,[Backup_Contact]
+									,[Address1]
+									,[Address2]
+									,[Address3]
+									,[Phone_No]
+									,[Fax_No]
+									,[Mobile_No]
+									,[Email]
+									,[Secondary_Email]
+									,SSM.[Sales_Tax_No]
+									,[NTR_No]
+									,[Make_ID]
+									,[Make_Date]
+									,[Edit_By]
+									,[Edit_Date]
+									,[Supplier_Type]
+									,[City_Id]
+									,[CNIC_No]
+									,[Tax_Exempt]
+									,[Tax_Exempt_Certificate_No]
+									,[Tax_Exempt_Expiry_Date]
+									,[URL]
+									,[COA_ID]
+									,[Postal_Code]
+									,[Designation]
+									,[IsActive]
+									,[Supplier_Code]
+									,[User_ID]
+									,[Vendor_Category_ID]
+									,[Vendor_Type_ID]
+									,[Registration_Status_ID]
+									,[Supplier_logo]
+									, ssm.[Validity_Date]
+									,[Credit_Term_ID]
+									,[Business_Nature_ID]
+									,[COA_ModifiedBy_ID]
+									,[COA_ModifiedBy_Date]
+									,[Bank_Id]
+									,[Branch_Name]
+									,[Branch_Code]
+									,[Account_Number]
+									,[Branch_Address]
+									,[Branch_Contact_No]
+									,[IBAN]
+									,[Bank_City_Id]
+									, ssm.[Approved1_By]
+									,ssm.[Approved1_Date]
+									,[IsApproved_1]
+									, ssm.[Approved2_By]
+									,ssm.[Approved2_Date]
+									,[IsApproved_2]
+									, ssm.[Approved3_By]
+									,ssm.[Approved3_Date]
+									,[IsApproved_3]
+									, ssm.[Approved4_By]
+									,ssm.[Approved4_Date]
+									,[IsApproved_4]
+									,[Approved5_By]
+									,ssm.[Approved5_Date]
+									,[IsApproved_5]
+									,[Approved6_By]
+									,[Approved6_Date]
+									,[IsApproved_6]
+									,ssm.[Is_Last_Approval]
+									, ssm.[Last_Approved_Date]
+									,ssm.[IsDraftMode]
+									,[IsSafeMode]
+									,[Versioning]
+								,[SupplierOverGroupID]
+								,[NTN_Status]
+								,[STN_Status]
+								,ssm.[Property_ID]
+								,[Company_ID]
 
-				 END
+									FROM setup_supplier_master ssm
+									INNER JOIN SALES_TAX_INVOICE_MASTER bpm ON bpm.Customer_ID = ssm.Supplier_ID 
+									WHERE 1=1
+									AND ssm.IsActive = 1
+									AND bpm.Status_ID = 1
+									AND bpm.Sales_Tax_Invoice_ID = @IdentityID
 
+						 END	-- END OF SALES TAX INVOICE SUPPLIER DETAIL
+
+						 BEGIN -- BEGIN OF SALES TAX PROCUREMENT SYSTEM ACTIVITY
+
+							INSERT INTO PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PA
+							(
+								User_ID,
+								Transaction_ID,
+								Form_ID,
+								ActivityType_ID,
+								Activity_Date,
+								Sent_To,
+								Send_Date,
+								Reason_ID,
+								Sent_To_Type
+							)
+							VALUES
+							(
+								@Prepared_By_ID,
+								@IdentityID,
+								116,
+								1,
+								@Receipt_Date,
+								@SentTO,
+								@Receipt_Date,
+								1,
+								'E'
+							)
+
+						 END -- END OF SALES TAX PROCUREMENT SYSTEM ACTIVITY
+
+			END-- END OF IF COUNT ALREADY CREATED PA
 				 SET @OutPut = @TransactionID
 				 COMMIT TRANSACTION
 				SELECT @IdentityID 
