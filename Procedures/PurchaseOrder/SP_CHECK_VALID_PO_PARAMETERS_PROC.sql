@@ -120,8 +120,6 @@ AS
 
 			     END
 				 
-				
-			
 			 SELECT DISTINCT iExpense_Type,iBudgeted,iCatalogue,iPRType,
 			 Case WHEN iBudgeted = 'Budgeted' Then 1 Else 0  END as Is_Budgted ,
 			 CASE WHEN iCatalogue = 'Catalogue' THen 1 Else 0 End as Is_Catalogue,
@@ -143,9 +141,9 @@ AS
 
 			END	
 		END TRY
-BEGIN CATCH
+	BEGIN CATCH
 			SET @tState = ERROR_MESSAGE()
 			SELECT @tState		
-		Rollback Transaction
+			ROLLBACK TRANSACTION
 	END CATCH
 END --1

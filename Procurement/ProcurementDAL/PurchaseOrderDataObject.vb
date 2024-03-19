@@ -139,6 +139,8 @@ Public Class PurchaseOrderDataObject
         End Try
 
     End Function
+
+
     ' Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal ServiceCustomerInfo As Byte, ByVal POSourceTransactionTypeID As String) As Result
     Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal POSourceTransactionTypeID As Nullable, ByVal SupplierID As Long) As Result
         Dim rst As New Result
