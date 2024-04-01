@@ -3101,6 +3101,7 @@ Partial Class MasterSupplierSetup
                 PopulateBusinessObject(Me._objData)
 
                 ''Supplier Information
+                _objData.RequestForProperty = Me.txtBranch.Text.Trim()
                 _objData.SupplierRequestMasterID = Me.txtSupplierRequestMasterID.Text.Trim()
                 _objData.SupplierID = Me.txtSupplierID.Text.Trim()
                 _objData.TransactionID = Me.txtTransactionID.Text.Trim()
@@ -3781,6 +3782,7 @@ Partial Class MasterSupplierSetup
             PopulateBusinessObject(Me._objData)
 
             ''Supplier Information
+            _objData.RequestForProperty = Me.txtBranch.Text.Trim()
             _objData.SupplierRequestMasterID = Me.txtSupplierRequestMasterID.Text.Trim()
             _objData.SupplierID = Me.txtSupplierID.Text.Trim()
             _objData.TransactionID = Me.txtTransactionID.Text.Trim()

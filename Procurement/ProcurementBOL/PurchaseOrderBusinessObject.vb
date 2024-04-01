@@ -1202,6 +1202,7 @@ Public Class PurchaseOrderBusinessObject
         Return PODO.GetCheckSameDepartments(Transaction_ID, Department_ID)
     End Function
 
+
     ' Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal ServiceCustomerInfo As Byte, ByVal POSourceTransactionTypeID As String) As Result
     Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal POSourceTransactionTypeID As Nullable, ByVal SupplierID As Long) As Result
         Return PODO.GetPOServiceDetailData(sourceTransactionID, POSourceTransactionTypeID, SupplierID)

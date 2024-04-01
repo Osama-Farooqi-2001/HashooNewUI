@@ -1,5 +1,5 @@
-IF OBJECTPROPERTY(OBJECT_ID('SP_GET_FX_FINANCE_LOGS_REPUSH_DATA'), N'IsProcedure') = 1
-DROP PROCEDURE SP_GET_FX_FINANCE_LOGS_REPUSH_DATA
+IF OBJECTPROPERTY(OBJECT_ID('SP_GET_Fx_Finance_Logs_REPORT_DATA'), N'IsProcedure') = 1
+DROP PROCEDURE SP_GET_Fx_Finance_Logs_REPORT_DATA
 GO
 SET ANSI_NULLS ON
 GO
@@ -24,7 +24,7 @@ _________    ___________    _______		_____________________________________
 *******************************************************************************
 */
 
-CREATE PROCEDURE [dbo].[SP_GET_FX_FINANCE_LOGS_REPUSH_DATA]
+CREATE PROCEDURE [dbo].[SP_GET_Fx_Finance_Logs_REPORT_DATA]
 		@Property			BIGINT
 ,		@FromDate			NVARCHAR(50) = NULL
 ,		@ToDate				NVARCHAR(50) = NULL
@@ -89,7 +89,7 @@ AND Form_Id = @Form_ID
 					SELECT DISTINCT
 						dd.[Id],
 						dd.[Logdate],
-						dd.[Statuscode],
+						CASE WHEN dd.[Statuscode] = 1 THEN 'Success' ELSE 'Failure' END AS Statuscode,
 						dd.[Requestbody],
 						dd.[Responsemessage],
 						dd.[Lastprocess],
@@ -134,7 +134,7 @@ AND Form_Id = @Form_ID
 					
 					SELECT DISTINCT
 						dd.[Logdate] as 'Log Date',
-						dd.[Statuscode] as 'Status Code',
+						CASE WHEN dd.[Statuscode] = 1 THEN 'Success' ELSE 'Failure' END AS 'Status Code',
 						dd.[Requestbody] as 'Request Body',
 						dd.[Responsemessage] as 'Response Message',
 						dd.[Lastprocess] as 'Last Process',

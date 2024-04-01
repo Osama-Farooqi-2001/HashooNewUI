@@ -3006,6 +3006,9 @@ Partial Class PurchaseOrder
             Return
         End If
 
+
+
+
         Dim rst1 As Result = POBO.GetCheckpoParameter(txtExpenseType.Text.Trim, txtBudgeted.Text.Trim, txtCatalogue.Text.Trim, IIf(txtPRType.Text.Trim = "", ddlPRType.SelectedItem.Text, txtPRType.Text.Trim), txtOverGroupCategory.Text)
         If (rst1.ResultSet.Tables(0).Rows.Count > 1) Then
             lblerror.Text = "Please select similiar PR(s)"

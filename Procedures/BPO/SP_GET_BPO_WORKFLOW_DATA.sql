@@ -51,7 +51,7 @@ BEGIN TRY
 		,	Created_By					=				PRH.Created_By
 		,	Modified_By					=				PRH.Modified_By
 		,	Modified_Date				=				PRH.Modified_Date
-		,	Is_Date_Revision			=				CASE WHEN PRH.Is_Date_Revision = 1 THEN 'Yes' ELSE 'No' END
+		,	Is_Date_Revision			=				CASE WHEN PRH.Is_Date_Modification = 1 THEN 'Yes' ELSE 'No' END
 		,	IsLastApproved				=				CASE WHEN PRH.Is_Last_Approval = 1 THEN 'Yes' ELSE 'No' END
 		,	IsHOAuthority				=				CASE WHEN PRH.Is_HO_Authority = 1 THEN 'Yes' ELSE 'No' END
 		,	Is_Active					=				CASE WHEN PRH.Is_Active = 1 THEN 'Yes' ELSE 'No' END
@@ -63,7 +63,7 @@ BEGIN TRY
 			LEFT JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID				=		PRH.Overgroup_ID
 			WHERE 1=1
 			AND (PRH.Branch_ID = @Property_ID OR @Property_ID = -1)
-			AND (CAST(PRH.Is_Date_Revision AS NVARCHAR) = @Date_Revision OR @Date_Revision = -1)
+			AND (CAST(PRH.Is_Date_Modification AS NVARCHAR) = @Date_Revision OR @Date_Revision = -1)
 			AND (PRH.Is_Active = @Active )
 			ORDER BY PRH.Approval_Sequence ASC
 
