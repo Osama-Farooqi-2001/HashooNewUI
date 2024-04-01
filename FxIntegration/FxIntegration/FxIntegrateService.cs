@@ -136,7 +136,7 @@ namespace FxIntegration
                                     dsLogs.StatusCode = response.Status;
                                     dsLogs.FailureAttempt = 0;
                                     dsLogs.IsDirty = true;
-                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, @PropertyId = property.PropertyId });
+                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId,MonthDate) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId,@MonthDate)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, @PropertyId = property.PropertyId , @MonthDate = property.MonthDate });
                                     //LogToFile("Failure : Inserting fx finance logs : LogDate = " + dsLogs.LogDate + ", statuscode = " + dsLogs.StatusCode + ", RequestBody = " + dsLogs.RequestBody + ", ResponseMessage = " + dsLogs.ResponseMessage + ", LastProcess = " + dsLogs.LastProcess + ", FailureAttempt = " + dsLogs.FailureAttempt + ", IsDirty = " + dsLogs.IsDirty + ", PropertyId = " + property.PropertyId);
                                 }
                                 else  //fail case
@@ -151,7 +151,7 @@ namespace FxIntegration
 
                                     // ToDo: save record 
 
-                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, @PropertyId = property.PropertyId });
+                                    conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId,MonthDate) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId,@MonthDate)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, @PropertyId = property.PropertyId, @MonthDate = property.MonthDate });
                                     //LogToFile("Failure : Inserting fx finance logs : LogDate = " + dsLogs.LogDate + ", statuscode = " + dsLogs.StatusCode + ", RequestBody = " + dsLogs.RequestBody + ", ResponseMessage = " + dsLogs.ResponseMessage + ", LastProcess = " + dsLogs.LastProcess + ", FailureAttempt = " + dsLogs.FailureAttempt + ", IsDirty = " + dsLogs.IsDirty + ", PropertyId = " + property.PropertyId);
                                 }
 
@@ -169,13 +169,11 @@ namespace FxIntegration
                                 dsLogs.IsDirty = false;
                                 // save record
 
-                                conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, @PropertyId = property.PropertyId });
+                                conn.Execute("INSERT INTO FxFinanceLogs(logdate,statuscode,requestbody,responsemessage,lastprocess,failureattempt,IsDirty,PropertyId,MonthDate) VALUES (@LogDate, @statuscode,@RequestBody, @ResponseMessage,@LastProcess, @FailureAttempt,@IsDirty,@PropertyId,@MonthDate)", new { @LogDate = dsLogs.LogDate, @statuscode = 1, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, @PropertyId = property.PropertyId, @MonthDate = property.MonthDate });
                                 //LogToFile("Failure : Inserting fx finance logs : LogDate = " + dsLogs.LogDate + ", statuscode = " + dsLogs.StatusCode + ", RequestBody = " + dsLogs.RequestBody + ", ResponseMessage = " + dsLogs.ResponseMessage + ", LastProcess = " + dsLogs.LastProcess + ", FailureAttempt = " + dsLogs.FailureAttempt + ", IsDirty = " + dsLogs.IsDirty + ", PropertyId = " + property.PropertyId);
 
                             }
-
                         }
-
                     }
                 }
 
@@ -312,6 +310,112 @@ namespace FxIntegration
                 }
             }
         }
+
+        //public async Task ProcessRepushRequest(Company company)
+        //{
+        //    //LogToFile("Start : ProcessFailureRequest for " + company.ToString() + " at " + DateTime.Now.ToLongDateString());
+        //    if (IsLogProcessing) return;
+        //    IsLogProcessing = true;
+
+
+        //    var data = new List<IDsLogs>();
+
+        //    IDbConnection conn = null;
+        //    //PSL Data
+        //    try
+        //    {
+        //        //LogToFile("Creating connection.......");
+
+        //        conn = new PSLDapperContext().CreateConnection();
+
+
+        //        conn.Open();
+        //        //LogToFile("Connection created.");
+        //        //Get Property List
+        //        var logs = await conn.QueryAsync<IDsLogs>("select * from FxFinanceLogs where Repush = 1", commandType: CommandType.Text);
+
+        //        foreach (var log in logs)
+        //        {
+        //            //LogToFile("Attempting to post fx finance.........");
+        //            using (var client = new HttpClient())
+        //            {
+
+        //                var httpContent = new StringContent(
+        //                     log.RequestBody
+        //                    , Encoding.UTF8, "application/json");
+
+        //                string URL = System.Configuration.ConfigurationManager.AppSettings["FxURL"];
+        //                var httpResponse = await client.PostAsync(URL,
+        //                    httpContent
+        //                    );
+
+        //                if (httpResponse.StatusCode == System.Net.HttpStatusCode.OK)
+        //                {
+        //                    //Sent Successfully
+        //                    string responsecontent = await httpResponse.Content.ReadAsStringAsync();
+        //                    var response = System.Text.Json.JsonSerializer.Deserialize<IdxResponse>(responsecontent);
+        //                    if (response.Status == 1) //  success case 
+        //                    {
+        //                        // update recipt and issue
+
+        //                        var request = System.Text.Json.JsonSerializer.Deserialize<IdxRequest>(log.RequestBody);
+
+
+        //                        foreach (var a in request.MESSAGE)
+        //                        {
+        //                            conn.Execute("update RECEIPT_MASTER set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
+        //                            conn.Execute("update Issue_Master set IDs_Posted_By = @IDs_Posted_By,IDs_Posted_Date = @IDs_Posted_Date,Is_IDs_Posted = @Is_IDs_Posted where Transaction_ID = @Transaction_ID", new { @IDs_Posted_By = "Service", @IDs_Posted_Date = a.DOCUMENTDATE, @Is_IDs_Posted = 1, Transaction_ID = a.DocumentNumber });
+        //                            //LogToFile("Successfully updated record in the RECEIPT_MASTER and Issue_Master. Posted_Date = " + a.DOCUMENTDATE + ", Transaction_ID = " + a.DocumentNumber);
+        //                        }
+        //                    }
+        //                    else  //fail case
+        //                    {
+        //                        IDsLogs dsLogs = log;
+        //                        dsLogs.Id = log.Id;
+        //                        dsLogs.ResponseMessage = responsecontent;
+        //                        dsLogs.LastProcess = DateTime.Now;
+        //                        dsLogs.StatusCode = response.Status;
+        //                        dsLogs.FailureAttempt = 0;
+        //                        dsLogs.IsDirty = true;
+
+        //                        // update record
+        //                        conn.Execute("update FxFinanceLogs set logdate = @logdate,statuscode = @statuscode,requestbody = @requestbody,responsemessage = @responsemessage,lastprocess = @lastprocess,failureattempt = @failureattempt ,IsDirty = @IsDirty where Id = @id", new { @LogDate = dsLogs.LogDate, @statuscode = dsLogs.StatusCode, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, id = log.Id });
+        //                        //LogToFile("Failure : Update fx finance logs : LogDate = " + dsLogs.LogDate + ", statuscode = " + dsLogs.StatusCode + ", RequestBody = " + dsLogs.RequestBody + ", ResponseMessage = " + dsLogs.ResponseMessage + ", LastProcess = " + dsLogs.LastProcess + ", FailureAttempt = " + dsLogs.FailureAttempt + ", IsDirty = " + dsLogs.IsDirty + ", id = " + log.Id);
+        //                    }
+        //                }
+        //                else
+        //                {
+        //                    //Log Failure reason 
+
+        //                    IDsLogs dsLogs = log;
+        //                    dsLogs.ResponseMessage = await httpResponse.Content.ReadAsStringAsync();
+        //                    dsLogs.LastProcess = DateTime.Now;
+        //                    dsLogs.StatusCode = Convert.ToInt32(httpResponse.StatusCode);
+        //                    dsLogs.FailureAttempt += 1;
+        //                    dsLogs.IsDirty = false;
+        //                    // update record
+        //                    conn.Execute("update FxFinanceLogs set logdate = @logdate,statuscode = @statuscode,requestbody = @requestbody,responsemessage = @responsemessage,lastprocess = @lastprocess,failureattempt = @failureattempt ,IsDirty = @IsDirty where Id = @id", new { @LogDate = dsLogs.LogDate, @statuscode = dsLogs.StatusCode, @RequestBody = dsLogs.RequestBody, @ResponseMessage = dsLogs.ResponseMessage, @LastProcess = dsLogs.LastProcess, @FailureAttempt = dsLogs.FailureAttempt, @IsDirty = dsLogs.IsDirty, id = log.Id });
+        //                    //LogToFile("Failure : Update fx finance logs : LogDate = " + dsLogs.LogDate + ", statuscode = " + dsLogs.StatusCode + ", RequestBody = " + dsLogs.RequestBody + ", ResponseMessage = " + dsLogs.ResponseMessage + ", LastProcess = " + dsLogs.LastProcess + ", FailureAttempt = " + dsLogs.FailureAttempt + ", IsDirty = " + dsLogs.IsDirty + ", id = " + log.Id);
+        //                }
+        //            }
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+
+        //    }
+        //    finally
+        //    {
+        //        IsLogProcessing = false;
+        //        if (conn != null || conn.State == ConnectionState.Open)
+        //        {
+        //            conn.Close();
+        //            conn.Dispose();
+        //            conn = null;
+        //        }
+        //    }
+        //}
+
         private List<SP_SETUP_PURCHASE_JV_POSTING_CONSUMPTION_DATA> GetMonthEndClosing(IDbConnection con, long PropertyId, DateTime Month)
         {
             var sqlParams = new { CurrentDate = Month, PropertyId = PropertyId };

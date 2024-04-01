@@ -30,7 +30,7 @@ CREATE PROCEDURE [dbo].[SP_GET_GV_ARTICLE_WORKFLOW_SETUP]
 	@Property_ID		BIGINT
 ,	@Employee_ID		BIGINT
 ,	@Category_ID		BIGINT
-,	@Active				bit
+,	@Active				BIT
 AS
 BEGIN
 DECLARE @tState nvarchar(Max)

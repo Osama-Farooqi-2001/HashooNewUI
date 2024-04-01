@@ -181,7 +181,10 @@ public partial class FinancialIntegration_Reports_FxJVRepush : System.Web.UI.Pag
 
                 webClient.Headers[HttpRequestHeader.ContentType] = "application/json";
 
+                System.Net.ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+
                 // Make the POST request and get the response
+
                 byte[] responseBytes = webClient.UploadData(URL, "POST", Encoding.UTF8.GetBytes(responseContent));
 
                 // Convert the response to a string (if required)

@@ -269,11 +269,13 @@ AS
 							(
 									SupplierRequesMastertId
 							,		BranchId
+							,		SupplierId
 							,		IsActive
 
 							)
 									SELECT @p_Supplier_Request_Master_ID
 							 ,      sbm.Branch_ID
+							 ,		@p_SupplierID
 							 ,      1				 
 							 FROM @BranchesList bl
 							 INNER JOIN SETUP_BRANCH_MASTER sbm ON bl.iBranchesName = sbm.Branch_Name
