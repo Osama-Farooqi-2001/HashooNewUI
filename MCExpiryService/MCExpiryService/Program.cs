@@ -71,7 +71,7 @@ namespace MCExpiryService
                                           + MCID + "<br/> Prepared From Property: " + PreparedFromProperty + "<br/> Prepared For Property: " + PreparedForProperty + "<br/> Subject: " + Subject
                                           + "<br/>Over Group: " + OverGroup + "<br/>Supplier: " + Supplier + "<br/> Effective Date: " + EffectiveDate
                                           + "<br/>Expiry Date: " + ExpiryDate + "<br> RFQ/Quotation Ref. No. " + RFQ_QuotationRefNo + "<br/> Prepared By: " + PreparedBy
-                                          + "<br/> Prepared Date: " + PreparedDate + "<br/><br/> Please click following link to view details of master catalogue:<br/> " + "URL: " + "<a href='https://p2p.hh-limited.com/Procurement/Reports/MasterCatalogueReport.aspx'>View Master Calalogue Report</a>"
+                                          + "<br/> Prepared Date: " + PreparedDate + "<br/><br/> Please click following link to view details of master catalogue:<br/> " + "URL: " + "<a href='https://p2p.hashoohotels.com/Procurement/Reports/MasterCatalogueReport.aspx'>View Master Calalogue Report</a>"
                                           + "<br/><br/> For further assistance, you may also contact us at below support numbers. <br/><br/> Tejari Helpline <br/> Lahore: +92 42 36311 848 <br/> Karachi: +92 21 32271 841–4 <br/> Islamabad: +92 51 4573 238-41 <br/> Email: support.tejari@zahdangroup.com"
                                           + "<br/><br/><i> This is a system generated notification please do not respond to this message. </i>";
 
