@@ -24,6 +24,7 @@ public partial class Inventory_Transactions_Unconsumed_Stock_Items : System.Web.
     int UnconsumedStockItems = 341;
     int Sent_To = 0;
     bool blnLogin = false;
+    Double GrandTotal = 0;
     #endregion
 
     #region Procedure
@@ -390,4 +391,17 @@ public partial class Inventory_Transactions_Unconsumed_Stock_Items : System.Web.
     }
 
     #endregion
+
+
+    protected void gvItemDetail_RowDataBound(object sender, GridViewRowEventArgs e)
+    {
+        if (e.Row.RowType == DataControlRowType.DataRow)
+        {
+            // GrandTotal = GrandTotal + Convert.ToInt32(e.Row.Cells[9].Text);
+            Label salary = (Label)e.Row.FindControl("lblTotalPrice");
+            GrandTotal = GrandTotal + Convert.ToDouble(salary.Text);
+            txtGrandTotal.Text = Math.Round(GrandTotal, 2).ToString();
+        }
+
+    }
 }

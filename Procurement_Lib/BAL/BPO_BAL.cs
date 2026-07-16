@@ -127,6 +127,21 @@ namespace Procurement_Lib.BAL
             set { _Effective_Date = value; }
         }
 
+        //reshma
+        private Int32? _Cost_Avoidance;
+        public Int32? Cost_Avoidance
+        {
+            get { return _Cost_Avoidance; }
+            set { _Cost_Avoidance = value; }
+        }
+        private Int32? _Cost_Reduction;
+        public Int32? Cost_Reduction
+        {
+            get { return _Cost_Reduction; }
+            set { _Cost_Reduction = value; }
+        }
+        //reshma
+
         private DateTime? _Validity_Date;
         public DateTime? Validity_Date
         {
@@ -550,6 +565,10 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Created_By", Created_By));
                 Params.Add(new SqlParameter("@Is_Draft_Saved", Is_Draft_Saved));
                 Params.Add(new SqlParameter("@Is_Final_Saved", Is_Final_Saved));
+                //reshma
+                Params.Add(new SqlParameter("@Cost_Avoidance", Cost_Avoidance));
+                Params.Add(new SqlParameter("@Cost_Reduction", Cost_Reduction));
+                //reshma
 
                 Params.Add(AttachmentDetail);
                 Params.Add(ItemDetail);
@@ -625,6 +644,10 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Is_Draft_Saved", Is_Draft_Saved));
                 Params.Add(new SqlParameter("@Is_Final_Saved", Is_Final_Saved));
                 Params.Add(new SqlParameter("@Is_Last_Approved", Is_Last_Approved));
+                //reshma
+                Params.Add(new SqlParameter("@Cost_Avoidance", Cost_Avoidance));
+                Params.Add(new SqlParameter("@Cost_Reduction", Cost_Reduction));
+                //reshma
 
                 Params.Add(AttachmentDetail);
                 Params.Add(ItemDetail);
@@ -699,6 +722,8 @@ namespace Procurement_Lib.BAL
                 Params.Add(new SqlParameter("@Is_Draft_Saved", Is_Draft_Saved));
                 Params.Add(new SqlParameter("@Is_Final_Saved", Is_Final_Saved));
                 Params.Add(new SqlParameter("@Is_Last_Approved", Is_Last_Approved));
+                Params.Add(new SqlParameter("@Cost_Avoidance", Cost_Avoidance));
+                Params.Add(new SqlParameter("@Cost_Reduction", Cost_Reduction));
 
                 if (((this.Approved1_By != string.Empty) && (this.Approved1_By != "")))
                 {

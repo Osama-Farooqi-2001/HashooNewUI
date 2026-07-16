@@ -47,10 +47,12 @@
     <Compile Include="BAL\ExpenseBudgetBLL.cs" />
     <Compile Include="BAL\CreditTermBAL.cs" />
     <Compile Include="BAL\GeneralTermBAL.cs" />
+    <Compile Include="BAL\MCKIPIBO.cs" />
     <Compile Include="BAL\PRApproval2ndLevelCategoryBAL.cs" />
     <Compile Include="BAL\POApprovalHierarchyBAL.cs" />
     <Compile Include="BAL\POKIPIBO.cs" />
     <Compile Include="BAL\ApproverSubstitutionBAL.cs" />
+    <Compile Include="BAL\PRegisterBO.cs" />
     <Compile Include="BAL\SupplierIDSCOAMappingBAL.cs" />
     <Compile Include="BAL\SupplierApprovalWorkflowBAL.cs" />
     <Compile Include="BAL\ProcrementCategoriesAssignedBAL.cs" />
@@ -64,10 +66,12 @@
     <Compile Include="DAL\ExpenseBudgetDLL.cs" />
     <Compile Include="DAL\CreditTermDAL.cs" />
     <Compile Include="DAL\GeneralTermDAL.cs" />
+    <Compile Include="DAL\MCKIPIDAL.cs" />
     <Compile Include="DAL\PRApproval2ndLevelCategoryDAL.cs" />
     <Compile Include="DAL\POApprovalHierarchyDAL.cs" />
     <Compile Include="DAL\POKIPIDAL.cs" />
     <Compile Include="DAL\ApproverSubstitutionDAL.cs" />
+    <Compile Include="DAL\PRegisterDAL.cs" />
     <Compile Include="DAL\SupplierIDSCOAMappingDAL.cs" />
     <Compile Include="DAL\SupplierApprovalWorkflowDAL.cs" />
     <Compile Include="DAL\ProcurementCategoriesAssignedDAL.cs" />

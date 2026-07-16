@@ -133,7 +133,8 @@ BEGIN
 	,	SSM.Supplier_Name AS [Supplier]
 	,	ISNULL(SMDIST.Supplier_Name,'') AS Distributor
 	,	SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name AS [Prepared By]
-	,	BPO.Created_Date AS [Prepared Date]
+	,FORMAT(BPO.Created_Date, 'dd/MM/yyyy') AS [Prepared Date]
+	,	FORMAT(BPO.Created_Date, 'HH:mm') AS [Prepared Time]
 	,	SCM.Category_Name AS [Over Group]
 	,	INV.Item_ID AS [Article ID]
 	,	INV.Name AS [Item / Article Name]
@@ -153,12 +154,22 @@ BEGIN
 		
 		ISNULL(SSM.Supplier_Name,(SELECT First_Name + CASE WHEN Middle_Name IS NULL OR Middle_Name = '' THEN ' ' ELSE Middle_Name END + Last_Name as UserId  FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE [Employee_ID] = PSAM.[Sent_To]) )) AS [Last Sent To]	
 	,	PSAM.Sent_Comments AS [Comments/Justification]
-	,	PSAM.Send_Date AS [Sent To Date]
+	,	FORMAT(PSAM.Send_Date, 'dd/MM/yyyy') AS [Sent To Date]
+	,	FORMAT(PSAM.Send_Date, 'HH:mm') AS [Sent To Time]
 	,	AMRR.Reason_Name AS [Pending Action]
 	,	CASE WHEN BPO.Is_Last_Approved = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval]
 	,	CASE WHEN BPO.Is_Active = 1 THEN 'Active' WHEN BPO.Is_Active = 0 THEN 'Cancelled' END AS [Status]
 	,	PSAM.System_Activity_ID	
-	
+	--Reshma
+	--,	(BPOPT.Payment_Code + ' - ' + BPOPT.Payment_Terms ) AS Payment_Terms
+	,   BPO.Payment_Terms_Description AS [Payment Terms]
+	,	(BPODT.Delivery_Code + ' - ' + BPODT.Delivery_Terms )	AS [Delivery Terms]
+	,	(BPOCB.Bidding_Code + ' - ' + BPOCB.Bidding_Process ) AS [Bidding Type]
+	,    BPORT.RFQType_Name AS [RFQ Type]
+	,    BPO.RFQ_No [RFQ No]
+	,    BPO.RFQ_Date [RFQ Date]
+	--reshma
+	,BPO.Subject
 		FROM 
 
 		BLANKET_PURCHASE_ORDER_MASTER BPO
@@ -176,6 +187,12 @@ BEGIN
 		--INNER JOIN	setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
 		LEFT JOIN	SUPPLIER_DISTRIBUTOR_MAPPING SMM ON SMM.Supplier_ID = SSM.Supplier_ID
 		LEFT JOIN	setup_supplier_master SMDIST ON SMDIST.Supplier_ID = SMM.Distributor_ID
+		--New changes Reshma
+		--LEFT JOIN BLANKET_PURCHASE_ORDER_PAYMENT_TERMS BPOPT                    ON BPO.Payment_Terms_ID=BPOPT.Payment_Terms_ID AND BPOPT.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_DELIVERY_TERMS BPODT                   ON BPO.Delivery_Terms_ID=BPODT.Delivery_Terms_ID AND BPODT.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_COMPETITIVE_BIDDING BPOCB              ON BPO.Competitive_Bidding_ID=BPOCB.Competitive_Bidding_ID AND BPOCB.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_RFQ_TYPE BPORT                         ON BPO.RFQType_ID=BPORT.RFQType_ID AND BPORT.Is_Active = 1
+
 
 		WHERE 1=1
 
@@ -246,7 +263,8 @@ BEGIN
 				FOR XML PATH('')
 					),1,1,'') AS Distributor
 	,	SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name AS [Prepared By]
-	,	BPO.Created_Date AS [Prepared Date]
+	,FORMAT(BPO.Created_Date, 'dd/MM/yyyy') AS [Prepared Date]
+	,	FORMAT(BPO.Created_Date, 'HH:mm') AS [Prepared Time]
 	,	SCM.Category_Name AS [Over Group]
 	,	'' AS [Article ID]
 	,	'' AS [Item / Article Name]
@@ -265,12 +283,22 @@ BEGIN
 		WHERE [Employee_ID] =PSAM.[Sent_To] AND ISNULL(BPO.Is_Last_Approved,0) <> 1) ,		
 		ISNULL(SSM.Supplier_Name,(SELECT First_Name + CASE WHEN Middle_Name IS NULL OR Middle_Name = '' THEN ' ' ELSE Middle_Name END + Last_Name as UserId  FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE [Employee_ID] = PSAM.[Sent_To]) )) AS [Last Sent To]
 	,	CAST(PSAM.Sent_Comments AS NVARCHAR) AS [Comments/Justification]	
-	,	PSAM.Send_Date AS [Sent To Date]
+	,	FORMAT(PSAM.Send_Date, 'dd/MM/yyyy') AS [Sent To Date]
+	,	FORMAT(PSAM.Send_Date, 'HH:mm') AS [Sent To Time]
 	,	AMRR.Reason_Name AS [Pending Action]
 	,	CASE WHEN BPO.Is_Last_Approved = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval]
 	,	CASE WHEN BPO.Is_Active = 1 THEN 'Active' WHEN BPO.Is_Active = 0 THEN 'Cancelled' END AS [Status]
 	,	PSAM.System_Activity_ID	
-		
+	--Reshma
+	--,	(BPOPT.Payment_Code + ' - ' + BPOPT.Payment_Terms ) AS Payment_Terms
+	,   BPO.Payment_Terms_Description AS [Payment Terms]
+	,	(BPODT.Delivery_Code + ' - ' + BPODT.Delivery_Terms )	AS [Delivery Terms]
+	,	(BPOCB.Bidding_Code + ' - ' + BPOCB.Bidding_Process ) AS [Bidding Type]
+	,    BPORT.RFQType_Name AS [RFQ Type]
+	,    BPO.RFQ_No [RFQ No]
+	,    BPO.RFQ_Date [RFQ Date]
+	--reshma
+		,BPO.Subject
 		FROM 
 
 		BLANKET_PURCHASE_ORDER_MASTER BPO
@@ -287,6 +315,12 @@ BEGIN
 		--INNER JOIN	setup_supplier_master SSM ON SSM.Supplier_ID = BPO.Supplier_ID
 		LEFT JOIN	SUPPLIER_DISTRIBUTOR_MAPPING SMM ON SMM.Supplier_ID = SSM.Supplier_ID AND SMM.Supplier_ID = BPO.Supplier_ID
 		LEFT JOIN	setup_supplier_master SMDIST ON SMDIST.Supplier_ID = SMM.Distributor_ID
+		--New changes Reshma
+		--LEFT JOIN BLANKET_PURCHASE_ORDER_PAYMENT_TERMS BPOPT                    ON BPO.Payment_Terms_ID=BPOPT.Payment_Terms_ID AND BPOPT.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_DELIVERY_TERMS BPODT                   ON BPO.Delivery_Terms_ID=BPODT.Delivery_Terms_ID AND BPODT.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_COMPETITIVE_BIDDING BPOCB              ON BPO.Competitive_Bidding_ID=BPOCB.Competitive_Bidding_ID AND BPOCB.Is_Active = 1
+		LEFT JOIN BLANKET_PURCHASE_ORDER_RFQ_TYPE BPORT                         ON BPO.RFQType_ID=BPORT.RFQType_ID AND BPORT.Is_Active = 1
+
 
 		WHERE 1=1
 

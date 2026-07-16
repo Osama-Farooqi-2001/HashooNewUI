@@ -829,5 +829,57 @@ namespace Financial_Integration.DAL
         //    }
         //}
         #endregion
+
+        #region One Time Supplier
+
+        public Result GetOneTimeSupplierData(int Branchid)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.AddWithValue("@Branchid", Branchid);
+
+
+                rst = objDataBase.FillDataSet("Get_One_Time_Supplier", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+        }
+
+
+        public Result InsertOneTimeSupplierTableData(int Branch_ID, int supplier_id, string supplier_coa_code, int Prepared_By_ID, bool Is_Active)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+
+
+                objCommand.Parameters.AddWithValue("@Branch_ID", Branch_ID);
+                objCommand.Parameters.AddWithValue("@Supplier_ID", supplier_id);
+                objCommand.Parameters.AddWithValue("@Supplier_COA_Code", supplier_coa_code);
+
+                objCommand.Parameters.AddWithValue("@Prepared_By_ID", Prepared_By_ID);
+                objCommand.Parameters.AddWithValue("@Is_Active", Is_Active);
+
+                rst = objDataBase.ExecuteScalar("SP_SETUP_ONE_TIME_SUPPLIER_COA_INSERT_DATA", objCommand, false);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message.ToString();
+                return rst;
+            }
+        }
+
+        #endregion
+    
     }
 }

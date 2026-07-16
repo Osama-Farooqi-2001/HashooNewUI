@@ -91,47 +91,86 @@ namespace MCExpiryService
         }
 
 
+        //static void SendEmail(string toemail, string subject, string htmlMessage)
+        //{
+        //    string host = ConfigurationManager.AppSettings["SmtpServer"];
+        //    int port = int.Parse(ConfigurationManager.AppSettings["SmtpPort"]);
+        //    bool enableSsl = bool.Parse(ConfigurationManager.AppSettings["EnableSsl"]);
+        //    string from = ConfigurationManager.AppSettings["From"];
+        //    string userName = ConfigurationManager.AppSettings["UserName"];
+        //    string password = ConfigurationManager.AppSettings["Password"];
+
+
+        //    var mail = new MailMessage(from, toemail, subject, htmlMessage);
+
+        //    // Create a SmtpClient object
+        //    SmtpClient client = new System.Net.Mail.SmtpClient(host, port);
+
+        //    // Set SMTP credentials
+        //    mail.IsBodyHtml = true;
+        //    client.EnableSsl = true;
+        //    client.UseDefaultCredentials = false;
+          
+        //    client.Credentials = new System.Net.NetworkCredential(userName, password);
+        //    client.EnableSsl = enableSsl;
+
+        //    try
+        //    {
+        //        // Send the email
+        //        client.Send(mail);
+        //        Console.WriteLine("Email sent successfully.");
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Logging.Log(ex.Message + " -InnerException " + ex.InnerException, "Error");
+        //        Console.WriteLine("Failed to send email. Error: " + ex.Message);
+        //    }
+        //    finally
+        //    {
+        //        // Dispose of objects
+        //        mail.Dispose();
+        //        client.Dispose();
+        //    }
+
+        //}
+
+
         static void SendEmail(string toemail, string subject, string htmlMessage)
         {
-            string host = ConfigurationManager.AppSettings["SmtpServer"];
-            int port = int.Parse(ConfigurationManager.AppSettings["SmtpPort"]);
-            bool enableSsl = bool.Parse(ConfigurationManager.AppSettings["EnableSsl"]);
-            string from = ConfigurationManager.AppSettings["From"];
-            string userName = ConfigurationManager.AppSettings["UserName"];
-            string password = ConfigurationManager.AppSettings["Password"];
-
-
-            var mail = new MailMessage(from, toemail, subject, htmlMessage);
-
-            // Create a SmtpClient object
-            SmtpClient client = new System.Net.Mail.SmtpClient(host, port);
-
-            // Set SMTP credentials
-            mail.IsBodyHtml = true;
-            client.EnableSsl = true;
-            client.UseDefaultCredentials = false;
-            client.UseDefaultCredentials = false;
-            client.Credentials = new System.Net.NetworkCredential(userName, password);
-            client.EnableSsl = enableSsl;
-
-            try
+            using (MailMessage mailMessage = new MailMessage())
             {
-                // Send the email
-                client.Send(mail);
-                Console.WriteLine("Email sent successfully.");
-            }
-            catch (Exception ex)
-            {
-                Logging.Log(ex.Message + " -InnerException " + ex.InnerException, "Error");
-                Console.WriteLine("Failed to send email. Error: " + ex.Message);
-            }
-            finally
-            {
-                // Dispose of objects
-                mail.Dispose();
-                client.Dispose();
-            }
+                mailMessage.From = new MailAddress(ConfigurationManager.AppSettings["From"], "P2P");
+                 
+                mailMessage.Subject = subject;
+                mailMessage.Body = htmlMessage;
+                mailMessage.IsBodyHtml = true;
 
+                if (!String.IsNullOrEmpty(toemail))
+                {
+                    string[] CCId = toemail.Split(';');
+
+                    foreach (string CCEmail in CCId)
+                    {
+                        mailMessage.To.Add(new MailAddress(CCEmail)); //Adding Multiple To email Id
+                    }
+                }
+                 
+
+             
+
+                SmtpClient smtp = new SmtpClient();
+                smtp.Host = ConfigurationManager.AppSettings["SmtpServer"];
+                smtp.EnableSsl = bool.Parse(ConfigurationManager.AppSettings["EnableSsl"]);
+                System.Net.NetworkCredential NetworkCred = new System.Net.NetworkCredential();
+                smtp.UseDefaultCredentials = false;
+                NetworkCred.UserName = ConfigurationManager.AppSettings["UserName"];
+                NetworkCred.Password = ConfigurationManager.AppSettings["Password"];
+                smtp.Credentials = NetworkCred;
+                smtp.Port = int.Parse(ConfigurationManager.AppSettings["SmtpPort"]);
+                 
+                smtp.Send(mailMessage);
+            }
         }
+
     }
 }

@@ -143,7 +143,6 @@
           <siteMapNode url="~/Inventory/Reports/PurchaseOrderReport.aspx" title="Purchase Order Report" roles="*" FormID ="319" />
           <siteMapNode url="~/Procurement/Reports/POItemCostDetailReport.aspx?Item_ID=" title="Price History Report" description="" roles="*" FormID ="101" />
           <siteMapNode url="~/Procurement/Reports/PRApprovalHistoryReport.aspx" title="PR Approval History" roles="*" FormID ="327" />
-
           <!--Changes by Owais-->
 
           <siteMapNode url="~/Procurement/Reports/POApprovalHistoryReport.aspx" title="PO Approval History" roles="*" FormID ="328" />
@@ -152,7 +151,8 @@
           <siteMapNode url="~/Procurement/Reports/MasterCatalogueReport.aspx" title="Master Catalogue Report" roles="*" FormID ="393" />
           <siteMapNode url="~/Procurement/Reports/ProcurementLifecycleReport.aspx" title="Procurement Lifecycle&lt;br /&gt; Report" roles="*" FormID ="395" />
           <siteMapNode url="~/Procurement/Reports/ProcurementCategoriesAssignedReport.aspx" title="Procurement Categories&lt;br /&gt; Assigned Report" roles="*" FormID ="397" />
-
+          <siteMapNode url="~/Procurement/Reports/MCKPIReport.aspx" title="MC KPI Report" roles="*" FormID ="423" />
+          <siteMapNode url="~/Procurement/Reports/PurchaseRegisterReport.aspx" title="Purchase Register Report" roles="*" FormID ="424" />
         </siteMapNode>
       </siteMapNode>
 
@@ -340,6 +340,7 @@
           <siteMapNode url="~/FinancialIntegration/SetupTaxWithCOA.aspx" title="Tax and COA Mapping" description="" FormID ="355"></siteMapNode>
           <siteMapNode url="~/FinancialIntegration/FxFinancePosting.aspx" title="Post JVs in Fx Finance" roles="*" FormID ="405" />
           <siteMapNode url="~/FinancialIntegration/Reports/FXJVRepush.aspx" title="Re-Push JVs in Fx Finance" roles="*" FormID ="412" />
+          <siteMapNode url="~/FinancialIntegration/One_Time_Supplier_COA.aspx" title="One Time Supplier COA Code&lt;br /&gt; Report" roles="*" FormID ="425" />
         </siteMapNode>
       </siteMapNode>
 

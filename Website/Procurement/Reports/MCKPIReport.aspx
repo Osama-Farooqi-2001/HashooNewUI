@@ -1,0 +1,143 @@
+﻿<%@ Page Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" EnableEventValidation="false"  CodeFile="MCKPIReport.aspx.cs" Inherits="Procurement_Reports_MCKPIReport" %>
+
+
+
+<asp:Content ID="Content5" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
+    <div class="content-header">
+        <p>
+            MC KPI Report
+        </p>
+    </div>
+    <asp:UpdatePanel runat="server">
+        <ContentTemplate>
+            <table id="tblListContent" class="tbl-content">
+                <tr>
+                    <td colspan="4" class="tdCenter">
+                        <asp:Label ID="LblError" runat="server" CssClass="error" Style="color: Red;"></asp:Label>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="tdRight">Property
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlProperty" runat="server">
+                        </asp:DropDownList>
+                    </td>
+
+                    
+
+                    <td class="tdRight">From Date</td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtFromDate" runat="server" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
+                        <asp:Image ID="imgFromDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
+                        <ajaxToolkit:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID="txtFromDate" Format="dd/MM/yyyy" PopupButtonID="imgFromDate"></ajaxToolkit:CalendarExtender>
+                        <asp:RequiredFieldValidator ID="rfvFromDate" runat="server" CssClass="error" ErrorMessage="From Date is required."
+                          ControlToValidate="txtFromDate" Display="Dynamic"></asp:RequiredFieldValidator>
+                    </td>
+                    <td class="tdRight">To Date</td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtToDate" runat="server" SkinID="small-textbox" MaxLength="10"></asp:TextBox>
+                        <asp:Image ID="imgToDate" runat="server" ImageUrl="~/App_Themes/Main/img/calender.png" Width="20" Height="20" />
+                        <ajaxToolkit:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID="txtToDate" Format="dd/MM/yyyy" PopupButtonID="imgToDate"></ajaxToolkit:CalendarExtender>
+                        <asp:RequiredFieldValidator ID="rfvToDate" runat="server" CssClass="error" ErrorMessage=" To Date is required."
+                          ControlToValidate="txtToDate" Display="Dynamic"></asp:RequiredFieldValidator>
+                    </td>
+                </tr>
+            </table>
+            <table id="tblbutton" align="center" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                    <td class="tdRight" style="width: 560px;">
+                        <asp:Button ID="btnSearch" TabIndex="0" AccessKey="S"  runat="server" Text="View" OnClick="btnSearch_Click" />
+                    </td>
+                    <td>
+                        <asp:ImageButton ID="btnExcel" runat="server" OnClick="btnExcel_Click" ImageUrl="~/App_Themes/Main/img/excel2.jpg"
+                            Width="80px" Height="23px" Style="margin-left: 15px;" ToolTip="Excel" />
+                    </td>
+                </tr>
+            </table>
+            <br />
+            <div class="clear">
+            </div>
+         <div class="gridscroll">
+                <asp:GridView ID="gvReport" SkinID="WithOutPaging" runat="server" Width="250%" EmptyDataText="No Data Found!"
+                    ShowFooter="False" AutoGenerateColumns="False" GridLines="Horizontal">
+                    <Columns>
+
+                        <asp:BoundField DataField="Property" HeaderText="Property"></asp:BoundField>
+
+                     <%--   <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="PR ID">
+                            <ItemTemplate>
+                               <a href='<%# "../Transaction/AdministrativeMaterialRequest.aspx?OperationMode=Edit&SentTo="+ DataBinder.Eval(Container.DataItem,"Sent_To") +"&AMRID="+ DataBinder.Eval(Container.DataItem,"Administrative_Material_Requisition_ID") %>'
+                                    onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Administrative_Material_Requisition_ID")%>);"
+                                    target="_parent"><%# DataBinder.Eval(Container.DataItem, "PR_ID")%>
+                                </a>
+                            </ItemTemplate>
+                        </asp:TemplateField>--%>
+                         <asp:BoundField DataField="MC ID" HeaderText="MC ID"></asp:BoundField>
+                        
+                        <asp:BoundField DataField="Category" HeaderText="Category"></asp:BoundField>
+                        <asp:BoundField DataField="Prepared By" HeaderText="Prepared By"></asp:BoundField>
+                        
+                        <asp:BoundField DataField="MC Date" HeaderText="MC Date" DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"></asp:BoundField>
+                        
+                        <asp:BoundField DataField="MC Life Cycle Days" HeaderText="MC Life Cycle Days"></asp:BoundField>
+                        
+
+                        <asp:BoundField DataField="Approved1 By" HeaderText="Approved1 By"></asp:BoundField>
+                        <asp:BoundField DataField="Approved1 Date" HeaderText="Approved1 Date" DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"></asp:BoundField>
+                        <asp:BoundField DataField="First Approval" HeaderText="First Approval" DataFormatString="{0:N0}"></asp:BoundField>
+
+                        <asp:BoundField DataField="Approved2 By" HeaderText="Approved2 By"></asp:BoundField>
+                        <asp:BoundField DataField="Approved2 Date" HeaderText="Approved2 Date" DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"></asp:BoundField>
+                        <asp:BoundField DataField="Second Approval" HeaderText="Second Approval" DataFormatString="{0:N0}"></asp:BoundField>
+
+                        <asp:BoundField DataField="Approved3 By" HeaderText="Approved3 By"></asp:BoundField>
+                        <asp:BoundField DataField="Approved3 Date" HeaderText="Approved3 Date" DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"></asp:BoundField>
+                        <asp:BoundField DataField="Third Approval" HeaderText="Third Approval" DataFormatString="{0:N0}"></asp:BoundField>
+
+                        <asp:BoundField DataField="Approved4 By" HeaderText="Approved4 By"></asp:BoundField>
+                        <asp:BoundField DataField="Approved4 Date" HeaderText="Approved4 Date" DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"></asp:BoundField>
+                        <asp:BoundField DataField="Fourth Approval" HeaderText="Fourth Approval" DataFormatString="{0:N0}"></asp:BoundField>
+
+                       
+                        <asp:BoundField DataField="Supplier Acceptance Date" HeaderText="Supplier Acceptance Date" DataFormatString="{0:dd/MM/yyyy hh:mm:tt}"></asp:BoundField>
+                        <asp:BoundField DataField="Supplier FiFth Approval" HeaderText="Supplier FiFth Approval" DataFormatString="{0:N0}"></asp:BoundField>
+                         <%-- <asp:BoundField DataField="Total Amount" HeaderText="Total Amount"></asp:BoundField>--%>
+                        <asp:BoundField DataField="Subject" HeaderText="Subject"></asp:BoundField>
+                          </Columns>
+                    <EmptyDataRowStyle CssClass="emptyrow" />
+                    <HeaderStyle CssClass="headerstyle2" />
+                    <FooterStyle CssClass="footerstyle"></FooterStyle>
+                    <EditRowStyle CssClass="editrowstyle"></EditRowStyle>
+                    <SelectedRowStyle CssClass="selectedrowstyle"></SelectedRowStyle>
+                    <PagerStyle BackColor="#284775" ForeColor="White" HorizontalAlign="Center"></PagerStyle>
+                </asp:GridView>
+                </div>
+                <div style="margin-top: 20px; margin-bottom: 70px;" align="center">
+                    <asp:Button ID="btnFirst" runat="server" Text="First" CssClass="button" CommandName="First"
+                        OnCommand="ChangePage" Visible="False" />
+                    <asp:Button ID="btnPrevious" runat="server" Text="Previous" CssClass="button" CommandName="Previous"
+                        OnCommand="ChangePage" Visible="False" />
+                    <asp:Button ID="btnNext" runat="server" Text="Next" CssClass="button" CommandName="Next"
+                        OnCommand="ChangePage" Visible="False" />
+                    <asp:Button ID="btnLast" runat="server" Text="Last" CssClass="button" CommandName="Last"
+                        OnCommand="ChangePage" Visible="False" />
+                    <br />
+                    <asp:Label ID="lblPageText1" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent"> Page </asp:Label>
+                    <asp:Label ID="lblCurrentPage" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent"></asp:Label>
+                    <asp:Label ID="lblPageText2" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent"> of </asp:Label>
+                    <asp:Label ID="lbltotalPages" runat="server" CssClass="label" Visible="False" BackColor="Transparent"
+                        BorderColor="Transparent"></asp:Label>
+                </div>
+        </ContentTemplate>
+        <Triggers>
+            <asp:PostBackTrigger ControlID="btnExcel"  />
+        </Triggers>
+    </asp:UpdatePanel>
+    <script type="text/javascript">
+
+    </script>
+</asp:Content>

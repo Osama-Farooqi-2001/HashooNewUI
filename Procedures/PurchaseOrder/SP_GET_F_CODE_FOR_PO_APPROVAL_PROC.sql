@@ -136,6 +136,7 @@ DECLARE @BranchType nvarchar(100)
 					AND (@p_PRValue Between Value_From AND Value_To)
 					AND Approval_Sequence	=	@p_Approval_Sequence
 					AND sph.Branch_Type		=	@BranchType
+					AND	(SPH.First_Level_Category = @Category_ID OR ISNULL(SPH.First_Level_Category,0) = 0)
 			 END
 			ELSE
 			 BEGIN
@@ -236,6 +237,7 @@ DECLARE @BranchType nvarchar(100)
 					AND isbudgeted			=	@p_Isbudgeted
 					AND expenditure_type_id =	@p_Expenditure_type_id					
 					AND MCU.CompanyID		=	@CompanyId
+					AND	(SPH.First_Level_Category = @Category_ID OR ISNULL(SPH.First_Level_Category,0) = 0)
 					AND sph.Is_Active		=	1
 					AND sepm.IsActive		=	1
 					AND amr_Type_ID			=	@p_Amr_Type_ID
@@ -266,6 +268,7 @@ DECLARE @BranchType nvarchar(100)
 				AND MCU.CompanyID		=	@CompanyId
 				AND amr_Type_ID			=		@p_Amr_Type_ID
 				AND (Value_From >= @p_PRValue AND Value_To <= @p_PRValue)
+				AND	(SPH.First_Level_Category = @Category_ID OR ISNULL(SPH.First_Level_Category,0) = 0)
 				AND Approval_Sequence	=		@p_Approval_Sequence
 				AND sph.Branch_Type		=		@BranchType
 
@@ -291,6 +294,7 @@ DECLARE @BranchType nvarchar(100)
 				AND sepm.IsActive		=		1
 				AND amr_Type_ID			=		@p_Amr_Type_ID
 				AND (@p_PRValue Between Value_From AND Value_To)
+				AND	(SPH.First_Level_Category = @Category_ID OR ISNULL(SPH.First_Level_Category,0) = 0)
 				AND Approval_Sequence	=		@p_Approval_Sequence
 				AND sph.Branch_Type		=		@BranchType
 			  END

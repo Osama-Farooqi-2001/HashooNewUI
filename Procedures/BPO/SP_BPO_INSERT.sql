@@ -51,7 +51,11 @@ CREATE PROCEDURE [dbo].[SP_BPO_INSERT]
 	@Is_Final_Saved				BIT,
 	@AttachmentDetail			BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL	READONLY,
 	@ItemDetails				BLANKET_PURCHASE_ORDER_ITEM_DETAIL			READONLY,
-	@SpecialTerms				BLANKET_PURCHASE_ORDER_SPECIAL_TERMS		READONLY	
+	@SpecialTerms				BLANKET_PURCHASE_ORDER_SPECIAL_TERMS		READONLY,
+	--reshma
+	@Cost_Avoidance INT,
+	@Cost_Reduction INT
+	--reshma
 )
 AS
 BEGIN --1
@@ -147,7 +151,9 @@ BEGIN --1
 						[Created_By],
 						[Created_Date],
 						[Is_Distributor_Allowed],
-						[Is_Active]
+						[Is_Active],						
+						[CostAvoidance],
+						[CostReduction]
 					)
 					VALUES
 					(
@@ -176,6 +182,8 @@ BEGIN --1
 					,	GETDATE()
 					,	@Allow_Distributors
 					,	1
+					,   @Cost_Avoidance
+					,   @Cost_Reduction
 					)
 				END
 				
@@ -480,7 +488,9 @@ BEGIN --1
 						[Created_Date],
 						[Is_Distributor_Allowed],
 						--[Version],
-						[Is_Active]
+						[Is_Active],
+						[CostAvoidance],
+						[CostReduction]
 					)
 					VALUES
 					(
@@ -510,6 +520,8 @@ BEGIN --1
 					,	@Allow_Distributors
 					--,	1
 					,	1
+					,   @Cost_Avoidance
+					,   @Cost_Reduction
 					)
 				END
 				

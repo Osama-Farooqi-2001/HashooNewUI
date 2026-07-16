@@ -74,8 +74,51 @@ AND Form_Id = 329
 					 OPTION (MAXRECURSION 0)    
 					END
 
+					Declare @ProcurmentSytemActivity Table (System_Activity_ID int)
+
 					IF @ShowItems = 1
 						BEGIN
+
+						insert into @ProcurmentSytemActivity
+
+						SELECT Max(so.System_Activity_ID) AS System_Activity_ID
+														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN so 
+														INNER JOIN RECEIPT_MASTER d
+														ON so.Transaction_ID = d.Receipt_Master_ID 
+														AND Form_ID = 163 
+														AND D.DocumentTR_ID <> 'Store Return'
+														AND (d.Branch_ID = @Property_ID OR @Property_ID = '-1')
+														AND (d.Transaction_ID LIKE '%' + @Receipt_ID + '%' OR  @Receipt_ID = '-1')							
+														AND (d.DocumentTR_ID = CASE WHEN @Receipt_Type = '1' THEN 'Purchase'
+																					 WHEN @Receipt_Type = '4' THEN 'Store Return' 
+																					 WHEN @Receipt_Type = '43' THEN 'Store Transfer'
+																					 WHEN @Receipt_Type = '56' THEN 'Department Transfer' END OR @Receipt_Type = '-1')
+														AND (d.Warehouse_ID = @Store_ID OR @Store_ID = '-1')
+														AND (d.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
+														AND (d.Origin_ID = CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
+																				WHERE Name = @Origin)
+																			WHEN @Origin_Type_ID = 'S' THEN (SELECT distinct Supplier_ID FROM RECEIPT_MASTER_SUPPLIER_DETAILS
+																				WHERE Supplier_Name = @Origin and d.Receipt_Master_ID=Receipt_Master_ID)
+																			WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_ID FROM setup_warehouse_master
+																				WHERE Warehouse_Name = @Origin)
+																			WHEN @Origin_Type_ID = 'E'  THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
+																				WHERE (First_Name + ' ' + Last_Name) = @Origin) END OR @Origin = '-1')
+														AND ((@Inv_Generated = '1' AND d.Receipt_Master_ID IN (SELECT ISNULL(rcd.Receipt_ID,0)
+																			FROM SALES_TAX_INVOICE_SOURCE_DETAIL rcd 
+																			INNER JOIN RECEIPT_MASTER RM ON rcd.Receipt_ID = RM.Receipt_Master_ID
+																			WHERE 1=1
+																			and (Branch_Id = @Property_ID OR @Property_ID = '-1')))
+														 OR
+														 (@Inv_Generated = '0' AND d.Receipt_Master_ID IN (SELECT ISNULL(d.Receipt_Master_ID,0)
+																												FROM RECEIPT_MASTER  d
+																												WHERE Receipt_Master_ID not in (select ISNULL(rcd.Receipt_ID, 0) from SALES_TAX_INVOICE_SOURCE_DETAIL rcd 
+																												FULL OUTER JOIN RECEIPT_MASTER RM ON rcd.Receipt_ID = RM.Receipt_Master_ID
+																												WHERE 1=1
+																												and (Branch_Id = @Property_ID OR @Property_ID = '-1'))))
+														 OR 
+														 (@Inv_Generated = '-1')
+														 )
+														GROUP BY Receipt_Master_ID
 
 								;WITH RNDATA AS
 								(
@@ -298,7 +341,28 @@ AND Form_Id = 329
 
 											 )
 
-										,	RECEIPT AS (SELECT Max(so.System_Activity_ID) AS System_Activity_ID
+										
+
+											 ,GetData as(
+															select COUNT(*) AS Count
+														,(	SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize 
+														
+														FROM data dt 
+														INNER JOIN	@ProcurmentSytemActivity d ON dt.System_Activity_ID = d.System_Activity_ID
+														
+														) 
+											 
+											 SELECT * FROM DATA dd 
+											 INNER JOIN @ProcurmentSytemActivity d ON dd.System_Activity_ID = d.System_Activity_ID
+											 CROSS JOIN GetData 
+											 WHERE dd.Delivery_Status = @Delivery_Status OR @Delivery_Status = '-1' 
+											 AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
+											 ORDER BY dd.Transaction_ID OFFSET @StartRecord ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
+						END
+					ELSE
+						BEGIN
+						insert into @ProcurmentSytemActivity
+						SELECT Max(so.System_Activity_ID) AS System_Activity_ID
 														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN so 
 														INNER JOIN RECEIPT_MASTER d
 														ON so.Transaction_ID = d.Receipt_Master_ID 
@@ -335,26 +399,8 @@ AND Form_Id = 329
 														 OR 
 														 (@Inv_Generated = '-1')
 														 )
-														GROUP BY Receipt_Master_ID)
 
-											 ,GetData as(
-															select COUNT(*) AS Count
-														,(	SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize 
-														
-														FROM data dt 
-														INNER JOIN	RECEIPT d ON dt.System_Activity_ID = d.System_Activity_ID
-														
-														) 
-											 
-											 SELECT * FROM DATA dd 
-											 INNER JOIN RECEIPT d ON dd.System_Activity_ID = d.System_Activity_ID
-											 CROSS JOIN GetData 
-											 WHERE dd.Delivery_Status = @Delivery_Status OR @Delivery_Status = '-1' 
-											 AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
-											 ORDER BY dd.Transaction_ID OFFSET @StartRecord ROWS FETCH NEXT @PageSize ROWS ONLY OPTION (RECOMPILE);
-						END
-					ELSE
-						BEGIN
+														GROUP BY Receipt_Master_ID
 
 
 								;WITH RNDATA AS
@@ -575,60 +621,20 @@ AND Form_Id = 329
 		 
 
 										)
-										,	RECEIPT AS (
-														SELECT Max(so.System_Activity_ID) AS System_Activity_ID
-														FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_RN so 
-														INNER JOIN RECEIPT_MASTER d
-														ON so.Transaction_ID = d.Receipt_Master_ID 
-														AND Form_ID = 163 
-														AND D.DocumentTR_ID <> 'Store Return'
-														AND (d.Branch_ID = @Property_ID OR @Property_ID = '-1')
-														AND (d.Transaction_ID LIKE '%' + @Receipt_ID + '%' OR  @Receipt_ID = '-1')							
-														AND (d.DocumentTR_ID = CASE WHEN @Receipt_Type = '1' THEN 'Purchase'
-																					 WHEN @Receipt_Type = '4' THEN 'Store Return' 
-																					 WHEN @Receipt_Type = '43' THEN 'Store Transfer'
-																					 WHEN @Receipt_Type = '56' THEN 'Department Transfer' END OR @Receipt_Type = '-1')
-														AND (d.Warehouse_ID = @Store_ID OR @Store_ID = '-1')
-														AND (d.Origin_Type = @Origin_Type_ID OR @Origin_Type_ID = '-1')
-														AND (d.Origin_ID = CASE WHEN @Origin_Type_ID = 'D' THEN (SELECT Department_ID FROM SETUP_DEPARTMENT_MASTER 
-																				WHERE Name = @Origin)
-																			WHEN @Origin_Type_ID = 'S' THEN (SELECT distinct Supplier_ID FROM RECEIPT_MASTER_SUPPLIER_DETAILS
-																				WHERE Supplier_Name = @Origin and d.Receipt_Master_ID=Receipt_Master_ID)
-																			WHEN @Origin_Type_ID = 'St' THEN (SELECT Warehouse_ID FROM setup_warehouse_master
-																				WHERE Warehouse_Name = @Origin)
-																			WHEN @Origin_Type_ID = 'E'  THEN (SELECT Employee_ID FROM SETUP_EMPLOYEE_PERSONAL_MASTER
-																				WHERE (First_Name + ' ' + Last_Name) = @Origin) END OR @Origin = '-1')
-														AND ((@Inv_Generated = '1' AND d.Receipt_Master_ID IN (SELECT ISNULL(rcd.Receipt_ID,0)
-																			FROM SALES_TAX_INVOICE_SOURCE_DETAIL rcd 
-																			INNER JOIN RECEIPT_MASTER RM ON rcd.Receipt_ID = RM.Receipt_Master_ID
-																			WHERE 1=1
-																			and (Branch_Id = @Property_ID OR @Property_ID = '-1')))
-														 OR
-														 (@Inv_Generated = '0' AND d.Receipt_Master_ID IN (SELECT ISNULL(d.Receipt_Master_ID,0)
-																												FROM RECEIPT_MASTER  d
-																												WHERE Receipt_Master_ID not in (select ISNULL(rcd.Receipt_ID, 0) from SALES_TAX_INVOICE_SOURCE_DETAIL rcd 
-																												FULL OUTER JOIN RECEIPT_MASTER RM ON rcd.Receipt_ID = RM.Receipt_Master_ID
-																												WHERE 1=1
-																												and (Branch_Id = @Property_ID OR @Property_ID = '-1'))))
-														 OR 
-														 (@Inv_Generated = '-1')
-														 )
-
-														GROUP BY Receipt_Master_ID
-														)
+										
 										
 										,GetData as(
 															select COUNT(*) AS Count
 														,(	SELECT CONVERT(VARCHAR(MAX), @PageSize)) AS PageSize 
 														
 															FROM data dt 
-															INNER JOIN	RECEIPT d ON dt.System_Activity_ID = d.System_Activity_ID
+															INNER JOIN	@ProcurmentSytemActivity d ON dt.System_Activity_ID = d.System_Activity_ID
 														
 														) 
 
 										SELECT distinct * FROM DATA dd 
 										CROSS JOIN GetData 
-										INNER JOIN RECEIPT d ON dd.System_Activity_ID = d.System_Activity_ID
+										INNER JOIN @ProcurmentSytemActivity d ON dd.System_Activity_ID = d.System_Activity_ID
 										WHERE dd.Delivery_Status = @Delivery_Status OR @Delivery_Status = '-1' 
 										AND (dd.CheckedByStatus = @Checked OR @Checked = -1)
 										ORDER BY dd.Transaction_ID OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);

@@ -88,6 +88,8 @@ DECLARE @PageSize   int
 			SELECT @To_Date = '1/1/2999'
 		END 
 
+		Declare @ProcurmentSytemActivity Table (System_Activity_ID int)
+
 		DECLARE @ItemsList Table
 				(
 						 iSNo               INT IDENTITY(1,1)
@@ -129,6 +131,36 @@ DECLARE @PageSize   int
 		--Prepared For Joins Start
 		IF @Show_Articles = 1 AND @SelectedEmployeeBranchId = 1
 		BEGIN
+		insert into @ProcurmentSytemActivity
+	
+						
+						SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
+						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
+						INNER JOIN PURCHASE_ORDER_MASTER da ON so.Transaction_ID = da.Purchase_Order_ID 
+						
+						AND Form_ID = 82
+						AND (CONVERT(DATE,da.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+						AND (da.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
+						AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+						AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+						AND (CONVERT(VARCHAR,da.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+						AND (da.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+						AND (da.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+						AND (CONVERT(VARCHAR,da.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
+						AND (da.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
+						AND (da.Status_ID = @Status OR @Status = '-1')
+						AND (da.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+						AND (isnull(da.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(da.CER_Type_Id,0) else @CerTypeId end)
+						AND (da.Import_Ref_No = @RfqNo OR @RfqNo = '')
+						AND (CONVERT(DATE,da.RFQ_Date) = CONVERT(DATE,@RfqDate) OR @RfqDate = '' OR @RfqDate IS NULL)
+						AND (da.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
+						AND (CONVERT(DATE,da.Delivery_Date) = CONVERT(DATE,@DeliveryDate) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
+						AND (da.RFQType_ID = @RfqType OR @RfqType ='-1')
+						AND (da.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
+						AND (da.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
+						AND (da.Prepared_By_ID IN (SELECT iPreparedById FROM @PreparedByRecord) OR @Prepared_By = '' OR @Prepared_By IS NULL)
+
+						GROUP BY Purchase_Order_ID
 
 		;WITH DATA AS(
 		SELECT DISTINCT
@@ -278,37 +310,37 @@ DECLARE @PageSize   int
 		--ZU PO Prepared For Filter Addition
 		AND (AMRM.BranchID = @POPreparedFor OR @POPreparedFor = '-1')
 		)
-		,	PRANDPO AS (
+		--,	PRANDPO AS (
 						
-						SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
-						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
-						INNER JOIN PURCHASE_ORDER_MASTER da ON so.Transaction_ID = da.Purchase_Order_ID 
+		--				SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
+		--				FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
+		--				INNER JOIN PURCHASE_ORDER_MASTER da ON so.Transaction_ID = da.Purchase_Order_ID 
 						
-						AND Form_ID = 82
-						AND (CONVERT(DATE,da.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
-						AND (da.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
-						AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
-						AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
-						AND (CONVERT(VARCHAR,da.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
-						AND (da.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
-						AND (da.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
-						AND (CONVERT(VARCHAR,da.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
-						AND (da.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
-						AND (da.Status_ID = @Status OR @Status = '-1')
-						AND (da.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
-						AND (isnull(da.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(da.CER_Type_Id,0) else @CerTypeId end)
-						AND (da.Import_Ref_No = @RfqNo OR @RfqNo = '')
-						AND (CONVERT(DATE,da.RFQ_Date) = CONVERT(DATE,@RfqDate) OR @RfqDate = '' OR @RfqDate IS NULL)
-						AND (da.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
-						AND (CONVERT(DATE,da.Delivery_Date) = CONVERT(DATE,@DeliveryDate) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
-						AND (da.RFQType_ID = @RfqType OR @RfqType ='-1')
-						AND (da.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
-						AND (da.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
-						AND (da.Prepared_By_ID IN (SELECT iPreparedById FROM @PreparedByRecord) OR @Prepared_By = '' OR @Prepared_By IS NULL)
+		--				AND Form_ID = 82
+		--				AND (CONVERT(DATE,da.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+		--				AND (da.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
+		--				AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+		--				AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+		--				AND (CONVERT(VARCHAR,da.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+		--				AND (da.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+		--				AND (da.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+		--				AND (CONVERT(VARCHAR,da.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
+		--				AND (da.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
+		--				AND (da.Status_ID = @Status OR @Status = '-1')
+		--				AND (da.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+		--				AND (isnull(da.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(da.CER_Type_Id,0) else @CerTypeId end)
+		--				AND (da.Import_Ref_No = @RfqNo OR @RfqNo = '')
+		--				AND (CONVERT(DATE,da.RFQ_Date) = CONVERT(DATE,@RfqDate) OR @RfqDate = '' OR @RfqDate IS NULL)
+		--				AND (da.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
+		--				AND (CONVERT(DATE,da.Delivery_Date) = CONVERT(DATE,@DeliveryDate) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
+		--				AND (da.RFQType_ID = @RfqType OR @RfqType ='-1')
+		--				AND (da.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
+		--				AND (da.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
+		--				AND (da.Prepared_By_ID IN (SELECT iPreparedById FROM @PreparedByRecord) OR @Prepared_By = '' OR @Prepared_By IS NULL)
 
-						GROUP BY Purchase_Order_ID 
+		--				GROUP BY Purchase_Order_ID 
 						
-						)
+		--				)
 
 		,	GetData as(
 		
@@ -317,12 +349,12 @@ DECLARE @PageSize   int
 							--SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize 
 							SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize 
 							FROM data dt 
-							INNER JOIN PRANDPO d ON dt.System_Activity_ID = d.System_Activity_ID
+							INNER JOIN @ProcurmentSytemActivity d ON dt.System_Activity_ID = d.System_Activity_ID
 						)
 					
 						SELECT * 
 						FROM DATA dd 
-						INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
+						INNER JOIN @ProcurmentSytemActivity d ON dd.System_Activity_ID = d.System_Activity_ID
 						CROSS JOIN GetData 
 						ORDER BY dd.Prepared_Date DESC OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
 
@@ -330,6 +362,33 @@ DECLARE @PageSize   int
 
 		ELSE IF @Show_Articles = 0 AND @SelectedEmployeeBranchId = 1
 		BEGIN
+
+		insert into @ProcurmentSytemActivity
+		SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+							FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
+							INNER JOIN PURCHASE_ORDER_MASTER da ON so.Transaction_ID = da.Purchase_Order_ID 
+							AND Form_ID = 82						
+							AND (CONVERT(DATE,da.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+							AND (da.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
+							AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+							AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+							AND (CONVERT(VARCHAR,da.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+							AND (da.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+							AND (da.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+							AND (CONVERT(VARCHAR,da.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
+							AND (da.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
+							AND (da.Status_ID = @Status OR @Status = '-1')
+							AND (da.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+							AND (isnull(da.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(da.CER_Type_Id,0) else @CerTypeId end)
+							AND (da.Import_Ref_No = @RfqNo OR @RfqNo = '')
+							AND (CONVERT(DATE,da.RFQ_Date) = CONVERT(DATE,@RfqDate) OR @RfqDate = '' OR @RfqDate IS NULL)
+							AND (da.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
+							AND (CONVERT(DATE,da.Delivery_Date) = CONVERT(DATE,@DeliveryDate) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
+							AND (da.RFQType_ID = @RfqType OR @RfqType ='-1')
+							AND (da.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
+							AND (da.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
+							AND (da.Prepared_By_ID IN (SELECT iPreparedById FROM @PreparedByRecord) OR @Prepared_By = '' OR @Prepared_By IS NULL)
+							GROUP BY Purchase_Order_ID 
 
 		;WITH DATA AS(
 
@@ -492,33 +551,33 @@ DECLARE @PageSize   int
 	,   BPORT.RFQType_Name,BPODT.Delivery_Code,BPODT.Delivery_Terms,BPOCB.Bidding_Code,BPOCB.Bidding_Process,BPOPT.Payment_Code
 	,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name, BMS.Branch_Name, CONVERT(NVARCHAR(MAX),POM.Comment)
 		)
-		,	PRANDPO AS (
-							SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
-							FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
-							INNER JOIN PURCHASE_ORDER_MASTER da ON so.Transaction_ID = da.Purchase_Order_ID 
-							AND Form_ID = 82						
-							AND (CONVERT(DATE,da.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
-							AND (da.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
-							AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
-							AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
-							AND (CONVERT(VARCHAR,da.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
-							AND (da.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
-							AND (da.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
-							AND (CONVERT(VARCHAR,da.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
-							AND (da.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
-							AND (da.Status_ID = @Status OR @Status = '-1')
-							AND (da.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
-							AND (isnull(da.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(da.CER_Type_Id,0) else @CerTypeId end)
-							AND (da.Import_Ref_No = @RfqNo OR @RfqNo = '')
-							AND (CONVERT(DATE,da.RFQ_Date) = CONVERT(DATE,@RfqDate) OR @RfqDate = '' OR @RfqDate IS NULL)
-							AND (da.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
-							AND (CONVERT(DATE,da.Delivery_Date) = CONVERT(DATE,@DeliveryDate) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
-							AND (da.RFQType_ID = @RfqType OR @RfqType ='-1')
-							AND (da.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
-							AND (da.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
-							AND (da.Prepared_By_ID IN (SELECT iPreparedById FROM @PreparedByRecord) OR @Prepared_By = '' OR @Prepared_By IS NULL)
-							GROUP BY Purchase_Order_ID 						
-						)
+		--,	PRANDPO AS (
+		--					SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+		--					FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
+		--					INNER JOIN PURCHASE_ORDER_MASTER da ON so.Transaction_ID = da.Purchase_Order_ID 
+		--					AND Form_ID = 82						
+		--					AND (CONVERT(DATE,da.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+		--					AND (da.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
+		--					AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+		--					AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+		--					AND (CONVERT(VARCHAR,da.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+		--					AND (da.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+		--					AND (da.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+		--					AND (CONVERT(VARCHAR,da.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
+		--					AND (da.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
+		--					AND (da.Status_ID = @Status OR @Status = '-1')
+		--					AND (da.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+		--					AND (isnull(da.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(da.CER_Type_Id,0) else @CerTypeId end)
+		--					AND (da.Import_Ref_No = @RfqNo OR @RfqNo = '')
+		--					AND (CONVERT(DATE,da.RFQ_Date) = CONVERT(DATE,@RfqDate) OR @RfqDate = '' OR @RfqDate IS NULL)
+		--					AND (da.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
+		--					AND (CONVERT(DATE,da.Delivery_Date) = CONVERT(DATE,@DeliveryDate) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
+		--					AND (da.RFQType_ID = @RfqType OR @RfqType ='-1')
+		--					AND (da.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
+		--					AND (da.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
+		--					AND (da.Prepared_By_ID IN (SELECT iPreparedById FROM @PreparedByRecord) OR @Prepared_By = '' OR @Prepared_By IS NULL)
+		--					GROUP BY Purchase_Order_ID 						
+		--				)
 
 		,	GetData as(
 		
@@ -527,12 +586,12 @@ DECLARE @PageSize   int
 							--SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize 
 							SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize 
 							FROM data dt 
-							INNER JOIN PRANDPO d ON dt.System_Activity_ID = d.System_Activity_ID
+							INNER JOIN @ProcurmentSytemActivity d ON dt.System_Activity_ID = d.System_Activity_ID
 						)
 					
 						SELECT * 
 						FROM DATA dd 
-						INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
+						INNER JOIN @ProcurmentSytemActivity d ON dd.System_Activity_ID = d.System_Activity_ID
 						CROSS JOIN GetData 
 						ORDER BY dd.Prepared_Date DESC OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
 
@@ -542,6 +601,33 @@ DECLARE @PageSize   int
 		--Without Prepared By Joins Start
 		IF @Show_Articles = 1 AND @SelectedEmployeeBranchId <> 1
 		BEGIN
+		insert into @ProcurmentSytemActivity
+
+		SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
+						INNER JOIN PURCHASE_ORDER_MASTER da ON so.Transaction_ID = da.Purchase_Order_ID 
+						AND Form_ID = 82						
+						AND (CONVERT(DATE,da.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
+						AND (da.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
+						AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+						AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
+						AND (CONVERT(VARCHAR,da.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+						AND (da.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+						AND (da.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+						AND (CONVERT(VARCHAR,da.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
+						AND (da.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
+						AND (da.Status_ID = @Status OR @Status = '-1')
+						AND (da.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
+						AND (isnull(da.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(da.CER_Type_Id,0) else @CerTypeId end)
+						AND (da.Import_Ref_No = @RfqNo OR @RfqNo = '')
+						AND (CONVERT(DATE,da.RFQ_Date) = CONVERT(DATE,@RfqDate) OR @RfqDate = '' OR @RfqDate IS NULL)
+						AND (da.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
+						AND (CONVERT(DATE,da.Delivery_Date) = CONVERT(DATE,@DeliveryDate) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
+						AND (da.RFQType_ID = @RfqType OR @RfqType ='-1')
+						AND (da.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
+						AND (da.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
+						AND (da.Prepared_By_ID IN (SELECT iPreparedById FROM @PreparedByRecord) OR @Prepared_By = '' OR @Prepared_By IS NULL)
+						GROUP BY Purchase_Order_ID
 
 		;WITH DATA AS(
 		SELECT DISTINCT
@@ -663,11 +749,32 @@ DECLARE @PageSize   int
 		AND (POM.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
 		AND (POM.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
 		)
-		,	PRANDPO AS (
-						SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+		
+
+		,	GetData as(
+		
+						SELECT COUNT(*) AS Count
+					,	(						
+							SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize 
+							FROM data dt 
+							INNER JOIN @ProcurmentSytemActivity d ON dt.System_Activity_ID = d.System_Activity_ID
+						)
+					
+						SELECT * 
+						FROM DATA dd 
+						INNER JOIN @ProcurmentSytemActivity d ON dd.System_Activity_ID = d.System_Activity_ID
+						CROSS JOIN GetData 
+						ORDER BY dd.Prepared_Date DESC OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
+
+		END
+
+		ELSE IF @Show_Articles = 0 AND @SelectedEmployeeBranchId <> 1
+		BEGIN
+		insert into @ProcurmentSytemActivity
+		SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
 						INNER JOIN PURCHASE_ORDER_MASTER da ON so.Transaction_ID = da.Purchase_Order_ID 
-						AND Form_ID = 82						
+						AND Form_ID = 82
 						AND (CONVERT(DATE,da.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
 						AND (da.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 						AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
@@ -688,28 +795,7 @@ DECLARE @PageSize   int
 						AND (da.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
 						AND (da.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
 						AND (da.Prepared_By_ID IN (SELECT iPreparedById FROM @PreparedByRecord) OR @Prepared_By = '' OR @Prepared_By IS NULL)
-						GROUP BY Purchase_Order_ID 
-						)
-
-		,	GetData as(
-		
-						SELECT COUNT(*) AS Count
-					,	(						
-							SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize 
-							FROM data dt 
-							INNER JOIN PRANDPO d ON dt.System_Activity_ID = d.System_Activity_ID
-						)
-					
-						SELECT * 
-						FROM DATA dd 
-						INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
-						CROSS JOIN GetData 
-						ORDER BY dd.Prepared_Date DESC OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
-
-		END
-
-		ELSE IF @Show_Articles = 0 AND @SelectedEmployeeBranchId <> 1
-		BEGIN
+						GROUP BY Purchase_Order_ID
 
 		;WITH DATA AS(
 
@@ -841,33 +927,7 @@ DECLARE @PageSize   int
 	,   BPORT.RFQType_Name,BPODT.Delivery_Code,BPODT.Delivery_Terms,BPOCB.Bidding_Code,BPOCB.Bidding_Process,BPOPT.Payment_Code
 	,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name, CONVERT(NVARCHAR(MAX),POM.Comment)
 		)
-		,	PRANDPO AS (
-						SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
-						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
-						INNER JOIN PURCHASE_ORDER_MASTER da ON so.Transaction_ID = da.Purchase_Order_ID 
-						AND Form_ID = 82
-						AND (CONVERT(DATE,da.Prepared_Date) BETWEEN CONVERT(DATE,@From_Date) AND CONVERT(DATE,@To_Date))
-						AND (da.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
-						AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
-						AND (CONVERT(VARCHAR,da.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
-						AND (CONVERT(VARCHAR,da.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
-						AND (da.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
-						AND (da.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
-						AND (CONVERT(VARCHAR,da.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
-						AND (da.Supplier_ID = @Supplier_ID OR @Supplier_ID = '' OR @Supplier_ID IS NULL)
-						AND (da.Status_ID = @Status OR @Status = '-1')
-						AND (da.Transaction_ID LIKE '%'+@POID+'%' OR @POID = '' OR @POID IS NULL)
-						AND (isnull(da.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(da.CER_Type_Id,0) else @CerTypeId end)
-						AND (da.Import_Ref_No = @RfqNo OR @RfqNo = '')
-						AND (CONVERT(DATE,da.RFQ_Date) = CONVERT(DATE,@RfqDate) OR @RfqDate = '' OR @RfqDate IS NULL)
-						AND (da.Delivery_Terms_ID = @DeliveryTerm OR @DeliveryTerm ='-1')
-						AND (CONVERT(DATE,da.Delivery_Date) = CONVERT(DATE,@DeliveryDate) OR @DeliveryDate = '' OR @DeliveryDate IS NULL)
-						AND (da.RFQType_ID = @RfqType OR @RfqType ='-1')
-						AND (da.Competitive_Bidding_ID = @CompetitiveBidding OR @CompetitiveBidding ='-1')
-						AND (da.Payment_Terms_ID = @PaymentTerms OR  @PaymentTerms ='-1')
-						AND (da.Prepared_By_ID IN (SELECT iPreparedById FROM @PreparedByRecord) OR @Prepared_By = '' OR @Prepared_By IS NULL)
-						GROUP BY Purchase_Order_ID 
-						)
+		
 
 		,	GetData as(
 		
@@ -875,12 +935,12 @@ DECLARE @PageSize   int
 					,	(						
 							SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize 							
 							FROM data dt 
-							INNER JOIN PRANDPO d ON dt.System_Activity_ID = d.System_Activity_ID
+							INNER JOIN @ProcurmentSytemActivity d ON dt.System_Activity_ID = d.System_Activity_ID
 						)
 					
 						SELECT * 
 						FROM DATA dd 
-						INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
+						INNER JOIN @ProcurmentSytemActivity d ON dd.System_Activity_ID = d.System_Activity_ID
 						CROSS JOIN GetData 
 						ORDER BY dd.Prepared_Date DESC OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
 

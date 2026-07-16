@@ -166,8 +166,10 @@ BEGIN
 									   WHEN @Origin_Type_ID = 'E'  THEN (SELECT (First_Name + ' ' + Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 																		WHERE Employee_ID = rm.Origin_ID) END
 																		AS Origin
-								 ,		FORMAT(pom.Delivery_Date, 'dd/MM/yyyy hh:mm tt') AS [Delivery Date]
-								 ,      FORMAT(rm.Receipt_Date, 'dd/MM/yyyy hh:mm tt') AS [Receipt Date]
+								 ,		FORMAT(pom.Delivery_Date, 'dd/MM/yyyy') AS [Delivery Date]
+								 ,		FORMAT(pom.Delivery_Date, 'HH:mm') AS [Delivery Time]
+								 ,      FORMAT(rm.Receipt_Date, 'dd/MM/yyyy') AS [Receipt Date]
+								 ,      FORMAT(rm.Receipt_Date, 'HH:mm') AS [Receipt Time]
 								 ,		CONVERT(DECIMAL(18,2),DATEDIFF(second,pom.Delivery_Date,  Receipt_Date) / 3600.0) AS 'Time Difference'
 								 ,		Case When DATEDIFF(second,pom.Delivery_Date, Receipt_Date) / 3600.0 <=  0
 								        THEN 'Delivery on Time' 
@@ -177,7 +179,8 @@ BEGIN
 								 ,      FORMAT(rm.Make_Date, 'dd/MM/yyyy') AS [Prepared Date]
 								 ,		sepm.User_ID AS [Prepared By]
 								 ,		RM.Checked_By AS [Checked By]
-								 ,		RM.Checked_Date AS [Checked Date]
+								 ,		FORMAT(RM.Checked_Date, 'dd/MM/yyyy') AS [Checked Date]
+								 ,		FORMAT(RM.Checked_Date, 'HH:mm') AS [Checked Time]
 								 ,      (SELECT CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Sent To]
 								 ,      swm.Warehouse_Name [Store]
 								 ,      inv.Item_ID AS [Article ID]
@@ -346,13 +349,16 @@ BEGIN
 									,	[Payment Advice ID]
 									,	Origin
 									,	[Delivery Date]
+									,   [Delivery Time]
 									,	[Receipt Date]
+									,   [Receipt Time]
 									,	[Time Difference]
 									,	[Delivery Status]
 									,	[Prepared Date]
 									,	[Prepared By]
 									,	[Checked By]
 									,	[Checked Date]
+									,   [Checked Time]
 									,	[Sent To]
 									,	[Store]
 									,	[Article ID]
@@ -484,8 +490,10 @@ BEGIN
 										WHEN @Origin_Type_ID = 'E'  THEN (SELECT (First_Name + ' ' + Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 																		WHERE Employee_ID = rm.Origin_ID) END
 																		AS Origin
-								 ,		FORMAT(pom.Delivery_Date, 'dd/MM/yyyy hh:mm tt') AS [Delivery Date]												 
-								 ,      FORMAT(rm.Receipt_Date, 'dd/MM/yyyy hh:mm tt') AS [Receipt Date]
+								 ,		FORMAT(pom.Delivery_Date, 'dd/MM/yyyy') AS [Delivery Date]
+								 ,		FORMAT(pom.Delivery_Date, 'HH:mm') AS [Delivery Time]											 
+								 ,      FORMAT(rm.Receipt_Date, 'dd/MM/yyyy') AS [Receipt Date]
+								 ,      FORMAT(rm.Receipt_Date, 'HH:mm') AS [Receipt Time]
 								 ,		CONVERT(DECIMAL(18,2), DATEDIFF(second,pom.Delivery_Date,  Receipt_Date) / 3600.0) AS 'Time Difference'
 								 ,		Case When DATEDIFF(second,pom.Delivery_Date, Receipt_Date) / 3600.0 <=  0
 								        THEN 'Delivery on Time' 
@@ -494,7 +502,8 @@ BEGIN
 									    ELSE 'Time Breach' END AS 'Delivery Status'
 								 ,		sepm.User_ID AS [Prepared By]
 								 ,		RM.Checked_By AS [Checked By]
-								 ,		FORMAT(RM.Checked_Date, 'dd/MM/yyyy hh:mm tt') AS [Checked Date]
+								 ,		FORMAT(RM.Checked_Date, 'dd/MM/yyyy') AS [Checked Date]
+								 ,		FORMAT(RM.Checked_Date, 'HH:mm') AS [Checked Time]
 								 ,     (SELECT CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = PSAM.Sent_To) AS [Sent To]
 								 ,      swm.Warehouse_Name [Store]
 								 ,      ''  AS [Article ID]
@@ -665,11 +674,14 @@ BEGIN
 									,	[Payment Advice ID]
 									,	Origin
 									,	[Delivery Date]
+									,   [Delivery Time]
 									,	[Receipt Date]
+									,   [Receipt Time]
 									,	[Delivery Status]
 									,	[Prepared By]
 									,	[Checked By]
 									,	[Checked Date]
+									,   [Checked Time]
 									,	[Sent To]
 									,	[Store]
 									,	[Article ID]

@@ -239,11 +239,9 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         try
         {
             string Subject = string.Empty;
-            string Prefix = AppUtility.SelectedCompanyID;
-            if ((Prefix == "1"))
-                CompanyName = "Pakistan Services Limited";
-            else
-                CompanyName = "Hashwani Hotels Limited";
+
+            CompanyName = "Pakistan Services Limited";
+
 
             string[] MailBody = new string[17];
 
@@ -1165,11 +1163,11 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
         {
             if (!string.IsNullOrWhiteSpace(Convert.ToString(ViewState["FileName"])))
             {
-            foreach (GridViewRow fdr in gvAttachmentDetail.Rows)
-            {
-                LinkButton btnAttachmentDel = ((LinkButton)(fdr.FindControl("btnAttachmentDel")));
-                btnAttachmentDel.Visible = false;
-            }
+                foreach (GridViewRow fdr in gvAttachmentDetail.Rows)
+                {
+                    LinkButton btnAttachmentDel = ((LinkButton)(fdr.FindControl("btnAttachmentDel")));
+                    btnAttachmentDel.Visible = false;
+                }
             }
         }
     }
@@ -1284,7 +1282,7 @@ public partial class Inventory_Transactions_GatePass : System.Web.UI.Page
 
                             //else
                             //{
-                                AttachmentColumnFooterDisable(false);
+                            AttachmentColumnFooterDisable(false);
                             //}
                         }
                         else if (((ddlPreparedBy.SelectedValue == User.Identity.Name) && ((ddlCheckedBy.Items.Count != 0) || ((ddlApprovedBy.Items.Count != 0) || (ddlApprovedBy3.Items.Count != 0) || (ddlDisapproved.Items.Count != 0)))))

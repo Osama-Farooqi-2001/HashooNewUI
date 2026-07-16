@@ -483,6 +483,7 @@ DECLARE --@Year					as Varchar(5)
 								and IM.Branch_ID = @PropertyID
 								and rm.DocumentTR_ID= 'Store Return'
 								and im.Is_Active =  1
+								and rm.Is_Active= 1
 								GROUP BY 
 								scm.Category_Name
 							,	IM.Transaction_ID

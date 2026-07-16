@@ -482,7 +482,7 @@ Partial Class MasterSupplierSetup
                     values.Add(BranchName.ToString)
                 Else
                     cblBranch.Items(Value).Selected = False
-                    Value = (Value + 1)
+                    '' Value = (Value + 1)
                 End If
             Next
 

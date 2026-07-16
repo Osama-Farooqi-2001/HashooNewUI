@@ -94,8 +94,27 @@ AND Form_Id = 330
 		
 		END
 
+		Declare @ProcurmentSytemActivity Table (System_Activity_ID int)
+
 	IF	@Show_Articles = 1
 	BEGIN
+
+	insert into @ProcurmentSytemActivity
+
+	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so (nolock)
+						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d (nolock) ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
+						AND Form_ID = 102 
+						AND (d.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
+						AND (d.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
+						AND (d.BranchID = @Branch_ID OR @Branch_ID = '-1')
+						AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+						AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+						AND (d.Status_ID = @Status_ID OR @Status_ID = '-1')
+						AND (d.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
+						AND (isnull(d.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(d.CER_Type_Id,0) else @CerTypeId end)
+
+						GROUP BY Administrative_Material_Requisition_ID 
 	
 	;WITH DATA AS
 	(
@@ -198,7 +217,7 @@ AND Form_Id = 330
 						AND (d.Status_ID = @Status_ID OR @Status_ID = '-1')
 						AND (d.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
 						AND (isnull(d.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(d.CER_Type_Id,0) else @CerTypeId end)
-
+						--and Reason_ID not in (29,30)
 						GROUP BY Administrative_Material_Requisition_ID )
 
 		,	GetData as(
@@ -207,12 +226,12 @@ AND Form_Id = 330
 					,	(						
 							SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize 
 							FROM data dt 
-							INNER JOIN PRANDPO d ON dt.System_Activity_ID = d.System_Activity_ID
+							INNER JOIN @ProcurmentSytemActivity d ON dt.System_Activity_ID = d.System_Activity_ID
 						)
 					
 						SELECT * 
 						FROM DATA dd 
-						INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
+						INNER JOIN @ProcurmentSytemActivity d ON dd.System_Activity_ID = d.System_Activity_ID
 						CROSS JOIN GetData 
 						ORDER BY dd.Prepared_Date DESC OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);
 
@@ -220,6 +239,23 @@ AND Form_Id = 330
 
 	ELSE
 	BEGIN
+
+	insert into @ProcurmentSytemActivity
+
+	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so (nolock)
+						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d (nolock) ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
+						AND Form_ID = 102 
+						AND (d.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
+						AND (d.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
+						AND (d.BranchID = @Branch_ID OR @Branch_ID = '-1')
+						AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+						AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+						AND (d.Status_ID = @Status_ID OR @Status_ID = '-1')
+						AND (d.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
+						AND (isnull(d.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(d.CER_Type_Id,0) else @CerTypeId end)
+
+						GROUP BY Administrative_Material_Requisition_ID 
 
 	;WITH DATA AS
 	(
@@ -312,31 +348,32 @@ AND Form_Id = 330
 		AND (isnull(AMR.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(AMR.CER_Type_Id,0) else @CerTypeId end)
 		)
 
-		,	PRANDPO AS (		SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
-								FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so (nolock)
-								INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d (nolock) ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
-								AND Form_ID = 102 
-								AND (d.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
-								AND (d.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
-								AND (d.BranchID = @Branch_ID OR @Branch_ID = '-1')
-								AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
-								AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
-								AND (d.Status_ID = @Status_ID OR @Status_ID = '-1')
-								AND (d.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
-								AND (isnull(d.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(d.CER_Type_Id,0) else @CerTypeId end)
-								GROUP BY Administrative_Material_Requisition_ID 
-						)
+		--,	PRANDPO AS (		SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
+		--						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so (nolock)
+		--						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d (nolock) ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
+		--						AND Form_ID = 102 
+		--					--	and Reason_ID not in (29,30)
+		--						AND (d.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
+		--						AND (d.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
+		--						AND (d.BranchID = @Branch_ID OR @Branch_ID = '-1')
+		--						AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
+		--						AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
+		--						AND (d.Status_ID = @Status_ID OR @Status_ID = '-1')
+		--						AND (d.Transaction_ID LIKE '%'+@PR_ID+'%' OR @PR_ID = '' OR @PR_ID IS NULL)
+		--						AND (isnull(d.CER_Type_Id,0)= case when @CerTypeId=0 then isnull(d.CER_Type_Id,0) else @CerTypeId end)
+		--						GROUP BY Administrative_Material_Requisition_ID 
+		--				)
 
 		,	GetData as(	
 							SELECT COUNT(*) AS Count
 					,	(						
 							SELECT CONVERT(VARCHAR(MAX),@pageSize)) AS PageSize 
 							FROM data dt 
-							INNER JOIN PRANDPO d ON dt.System_Activity_ID = d.System_Activity_ID
+							INNER JOIN @ProcurmentSytemActivity d ON dt.System_Activity_ID = d.System_Activity_ID
 						)
 						SELECT * 
 						FROM DATA dd 
-						INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
+						INNER JOIN @ProcurmentSytemActivity d ON dd.System_Activity_ID = d.System_Activity_ID
 						CROSS JOIN GetData 
 						ORDER BY dd.Prepared_Date DESC 
 						OFFSET @StartRecord ROWS FETCH NEXT @pageSize ROWS ONLY OPTION (RECOMPILE);

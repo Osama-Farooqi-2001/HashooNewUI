@@ -336,6 +336,20 @@ namespace Financial_Integration.BAL
 
 
         #endregion
+        #region One Time Supplier
+
+        public Result GetOneTimeSupplierData(int Branchid)
+        {
+            return FID.GetOneTimeSupplierData(Branchid);
+        }
+
+
+        public Result InsertOneTimeSupplierTableData(int Branch_ID, int supplier_id, string supplier_coa_code, int Prepared_By_ID, bool Is_Active)
+        {
+            return FID.InsertOneTimeSupplierTableData(Branch_ID, supplier_id, supplier_coa_code, Prepared_By_ID, Is_Active);
+            // Warning!!! Optional parameters not supported
+        }
+        #endregion
     }
 
 }

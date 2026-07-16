@@ -102,7 +102,7 @@ DECLARE --@Year					as Varchar(5)
 							,	FORMAT(rm.receipt_date,N'yyyy-MM-dd')														AS 'DocumentDate'
 							,	1																					AS 'IsItemRecord'
 							,	0																					AS 'IsTaxRecord'
-							,	ISNULL(ssm.COA_ID,'')																AS 'SupplierCode'
+							,	ISNULL(ssm.COA_ID,map.Supplier_COA_Code)											AS 'SupplierCode'
 							,	FORMAT(GETDATE(),N'yyyyMM')															AS 'INVCCYYMM'
 						    ,	Case WhEn RM.InvoiceNo = '' OR RM.InvoiceNo IS NULL
 							   Then  rm.DeliveryChallanNo ELSE RM.InvoiceNo END										AS 'BillNumber'
@@ -159,7 +159,8 @@ DECLARE --@Year					as Varchar(5)
 								INNER JOIN SETUP_CATEGORY_MASTER scm				ON scm.Category_ID				=		inv.Category_ID	
 								
 								INNER JOIN SETUP_EXPENDITURE_TYPE SE				ON SE.Expenditure_Type_ID		=		inv.Expenditure_Type_ID
-								inner join setup_supplier_master ssm on             ssm.Supplier_ID					= rm.Origin_ID and Origin_Type= 'S'
+								LEFT join setup_supplier_master ssm on             ssm.Supplier_ID					= rm.Origin_ID and Origin_Type= 'S'
+								LEFT JOIN SETUP_ONE_TIME_SUPPLIER_COA_MAPPING map on map.Supplier_ID = rm.Origin_ID and rm.Branch_ID= map.branch_id
 								WHERE 1=1
 							  	and rm.Transaction_ID in (select iTrunsaction_ID from @Trunsaction_ID)
 								and (rm.Is_IDs_Posted IS NULL OR rm.Is_IDs_Posted = 0)
@@ -176,7 +177,7 @@ DECLARE --@Year					as Varchar(5)
 									,	RM.Receipt_Master_ID
 									,	SE.Expenditure_Type_ID
 									,	SCM.Category_ID
-									,   rm.DeliveryChallanNo
+									,   rm.DeliveryChallanNo,map.Supplier_COA_Code
 							)
 
 , GetPurchaseReturnValues as (
@@ -190,7 +191,7 @@ DECLARE --@Year					as Varchar(5)
 							,	FORMAT(rm.receipt_date,N'yyyy-MM-dd')														AS 'DocumentDate'
 							,	1																					AS 'IsItemRecord'
 							,	0																					AS 'IsTaxRecord'
-							,	ISNULL(ssm.COA_ID,'')																AS 'SupplierCode'
+							,	ISNULL(ssm.COA_ID,map.Supplier_COA_Code)																AS 'SupplierCode'
 							,	FORMAT(GETDATE(),N'yyyyMM')															AS 'INVCCYYMM'
 						    ,	Case WhEn RM.InvoiceNo = '' OR RM.InvoiceNo IS NULL
 							   Then  rm.DeliveryChallanNo ELSE RM.InvoiceNo END										AS 'BillNumber'
@@ -247,7 +248,8 @@ DECLARE --@Year					as Varchar(5)
 								INNER JOIN SETUP_CATEGORY_MASTER scm				ON scm.Category_ID				=		inv.Category_ID	
 								
 								INNER JOIN SETUP_EXPENDITURE_TYPE SE				ON SE.Expenditure_Type_ID		=		inv.Expenditure_Type_ID
-								inner join setup_supplier_master ssm on             ssm.Supplier_ID					= rm.Origin_ID and Origin_Type= 'S'
+								LEFT join setup_supplier_master ssm on             ssm.Supplier_ID					= rm.Origin_ID and Origin_Type= 'S'
+								LEFT JOIN SETUP_ONE_TIME_SUPPLIER_COA_MAPPING map on map.Supplier_ID = rm.Origin_ID and rm.Branch_ID= map.branch_id
 								INNER JOIN ISSUE_MASTER im ON im.Receipt_Transaction_ID = rm.Transaction_ID
 								inner join ISSUE_DETAIL id on id.Transaction_ID = im.Transaction_ID and id.Item_ID = rd.Item_ID
 								WHERE 1=1
@@ -266,7 +268,7 @@ DECLARE --@Year					as Varchar(5)
 									,	RM.Receipt_Master_ID
 									,	SE.Expenditure_Type_ID
 									,	SCM.Category_ID
-									,   rm.DeliveryChallanNo
+									,   rm.DeliveryChallanNo,map.Supplier_COA_Code
 								)
 
 
@@ -282,7 +284,7 @@ DECLARE --@Year					as Varchar(5)
 							,	FORMAT(rm.receipt_date,N'yyyy-MM-dd')														AS 'DocumentDate'
 							,	0																					AS 'IsItemRecord'
 							,	1																					AS 'IsTaxRecord'
-							,	ISNULL(ssm.COA_ID,'')																AS 'SupplierCode'
+							,	ISNULL(ssm.COA_ID,map.Supplier_COA_Code)											AS 'SupplierCode'
 							,	FORMAT(GETDATE(),N'yyyyMM')															AS 'INVCCYYMM'
 						   ,	Case WhEn RM.InvoiceNo = '' OR RM.InvoiceNo IS NULL
 							   Then  rm.DeliveryChallanNo ELSE RM.InvoiceNo END										AS 'BillNumber'
@@ -340,7 +342,8 @@ DECLARE --@Year					as Varchar(5)
 								--LEFT JOIN SETUP_SUPPLIER_COA_MAPPING sscm						ON sscm.Supplier_ID				=		rm.Origin_ID	 and sscm.Branch_ID=  @Property_ID AND rm.Origin_Type = 'S'			 
 								INNER JOIN INVENTORY_setup_item_master ISM						ON ISM.Item_ID					=		RD.Item_ID
 								INNER JOIN SETUP_CATEGORY_MASTER SCM							ON SCM.Category_ID				=		ISM.Category_ID			
-								inner join setup_supplier_master ssm on             ssm.Supplier_ID					= rm.Origin_ID and Origin_Type= 'S'
+								LEFT join setup_supplier_master ssm on             ssm.Supplier_ID					= rm.Origin_ID and Origin_Type= 'S'
+								LEFT JOIN SETUP_ONE_TIME_SUPPLIER_COA_MAPPING map on map.Supplier_ID = rm.Origin_ID and rm.Branch_ID= map.branch_id
 								--LEFT	join SETUP_DEPARTMENT_COA_MAPPING sdcm      ON sdcm.Department_ID           =       rm.Origin_ID and rm.Origin_Type = 'D'  		 and sscm.Branch_ID=  @Property_ID		
 								WHERE 1=1
 								and rm.Is_Active =1
@@ -362,7 +365,7 @@ DECLARE --@Year					as Varchar(5)
 							,	RM.Receipt_Master_ID
 							,	ISM.Expenditure_Type_ID 
 							,	RD.GstTax
-							,	SCM.Category_ID
+							,	SCM.Category_ID,map.Supplier_COA_Code
 						 
 					)
 ,	GetIssueNoteValues AS

@@ -97,6 +97,22 @@ Public Class PurchaseOrderBusinessObject
     Private _Quotation_Date As String
     'Private _Delivery_Term_note As String
     Private _Note_For_Advance_Cheque_Note As String
+    'reshma
+    Private _Cost_Avoidance As Integer
+    Private _Cost_Reduction As Integer
+    Private _IsOneTimeSupplier As Boolean
+    Private _SupplierName As String
+    Private _ContactPerson As String
+    Private _Address As String
+    Private _ContactNo As String
+    Private _Email As String
+    Private _SalesTaxNo As String
+    Private _NTN As String
+
+
+
+
+    'reshma
 
     ' Item Detail
     Private _ItemSourceTransactionID As String
@@ -1173,6 +1189,106 @@ Public Class PurchaseOrderBusinessObject
         End Set
     End Property
 
+    'reshma
+    Public Property Cost_Avoidance() As Integer
+        Get
+            Return _Cost_Avoidance
+        End Get
+        Set(ByVal value As Integer)
+            _Cost_Avoidance = value
+        End Set
+    End Property
+    Public Property Cost_Reduction() As Integer
+        Get
+            Return _Cost_Reduction
+        End Get
+        Set(ByVal value As Integer)
+            _Cost_Reduction = value
+        End Set
+    End Property
+
+
+    Public Property IsOneTimeSupplier() As Boolean
+        Get
+            Return _IsOneTimeSupplier
+        End Get
+        Set(ByVal value As Boolean)
+            _IsOneTimeSupplier = value
+        End Set
+    End Property
+
+    Public Property SupplierName() As String
+        Get
+            Return _SupplierName
+        End Get
+        Set(ByVal value As String)
+            _SupplierName = value
+        End Set
+    End Property
+
+
+    Public Property ContactPerson() As String
+        Get
+            Return _ContactPerson
+        End Get
+        Set(ByVal value As String)
+            _ContactPerson = value
+        End Set
+    End Property
+
+
+    Public Property Address() As String
+        Get
+            Return _Address
+        End Get
+        Set(ByVal value As String)
+            _Address = value
+        End Set
+    End Property
+
+
+    Public Property ContactNo() As String
+        Get
+            Return _ContactNo
+        End Get
+        Set(ByVal value As String)
+            _ContactNo = value
+        End Set
+    End Property
+
+
+    Public Property Email() As String
+        Get
+            Return _Email
+        End Get
+        Set(ByVal value As String)
+            _Email = value
+        End Set
+    End Property
+
+
+    Public Property SalesTaxNo() As String
+        Get
+            Return _SalesTaxNo
+        End Get
+        Set(ByVal value As String)
+            _SalesTaxNo = value
+        End Set
+    End Property
+
+
+    Public Property NTN() As String
+        Get
+            Return _NTN
+        End Get
+        Set(ByVal value As String)
+            _NTN = value
+        End Set
+    End Property
+
+
+    'reshma
+
 #End Region
 
 #Region "Procedure"
@@ -1186,8 +1302,8 @@ Public Class PurchaseOrderBusinessObject
 
     ' Public Function GetPOItemDetailData(ByVal sourceTransactionID As String, ByVal CustomerInfo As Byte, ByVal POSourceTransactionTypeID As String) As Result
     ''Public Function GetPOItemDetailData(ByVal sourceTransactionID As String, ByVal POSourceTransactionTypeID As Nullable) As Result
-    Public Function GetPOItemDetailData(ByVal SupplierID As Long, ByVal sourceTransactionID As String, ByVal isCatalogue As Boolean, ByVal PO_ID As Integer) As Result
-        Return PODO.GetPOItemDetailData(SupplierID, sourceTransactionID, isCatalogue, PO_ID)
+    Public Function GetPOItemDetailData(ByVal SupplierID As Long, ByVal sourceTransactionID As String, ByVal isCatalogue As Boolean, ByVal PO_ID As Integer, ByVal On_TimeSupplier As Boolean) As Result
+        Return PODO.GetPOItemDetailData(SupplierID, sourceTransactionID, isCatalogue, PO_ID, On_TimeSupplier)
     End Function
 
     Public Function GetCheckpoParameter(ByVal Expense_Types As String, ByVal Budgeted As String, ByVal Catalogue As String, ByVal PRType As String, ByVal overGroupCategory As String) As Result
@@ -1202,6 +1318,15 @@ Public Class PurchaseOrderBusinessObject
         Return PODO.GetCheckSameDepartments(Transaction_ID, Department_ID)
     End Function
 
+
+    Public Function GetCheckSameNTN(ByVal NTN As String) As Result
+        Return PODO.GetCheckSameNTN(NTN)
+    End Function
+
+
+    Public Function GetCheckSamePRBranch(ByVal Transaction_ID As String, ByVal BranchId As String) As Result
+        Return PODO.GetCheckSamePRBranch(Transaction_ID, BranchId)
+    End Function
 
     ' Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal ServiceCustomerInfo As Byte, ByVal POSourceTransactionTypeID As String) As Result
     Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal POSourceTransactionTypeID As Nullable, ByVal SupplierID As Long) As Result
@@ -1338,7 +1463,18 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
             params.Add(New SqlParameter("@cerType", cerType)) 'hussain code for cer type Aug-22
-            params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description)) 'hussain code for Payment_Terms_Description Aug-22
+            params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description)) 'hussain code for Payment_Terms_Description Aug-22'reshma
+            params.Add(New SqlParameter("@CostAvoidance", Me.Cost_Avoidance))
+            params.Add(New SqlParameter("@CostReduction", Me.Cost_Reduction))
+
+            params.Add(New SqlParameter("@IsOneTimeSupplier", Me.IsOneTimeSupplier))
+            params.Add(New SqlParameter("@SupplierName", Me.SupplierName))
+            params.Add(New SqlParameter("@ContactPerson", Me.ContactPerson))
+            params.Add(New SqlParameter("@Address", Me.Address))
+            params.Add(New SqlParameter("@ContactNo", Me.ContactNo))
+            params.Add(New SqlParameter("@Email", Me.Email))
+            params.Add(New SqlParameter("@SalesTaxNo", Me.SalesTaxNo))
+            params.Add(New SqlParameter("@NTN", Me.NTN))
 
             params.Add(ItemDetail)
             params.Add(AttachmentDetail)
@@ -1532,6 +1668,20 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@Over_Group_Category_ID", Over_Group_Category_ID))
             params.Add(New SqlParameter("@Department_ID", Department_ID))
 
+            params.Add(New SqlParameter("@CostAvoidance", Me.Cost_Avoidance))
+            params.Add(New SqlParameter("@CostReduction", Me.Cost_Reduction))
+
+
+            'params.Add(New SqlParameter("@IsOneTimeSupplier", Me.IsOneTimeSupplier))
+            params.Add(New SqlParameter("@SupplierName", Me.SupplierName))
+            params.Add(New SqlParameter("@ContactPerson", Me.ContactPerson))
+            params.Add(New SqlParameter("@Address", Me.Address))
+            params.Add(New SqlParameter("@ContactNo", Me.ContactNo))
+            params.Add(New SqlParameter("@Email", Me.Email))
+            params.Add(New SqlParameter("@SalesTaxNo", Me.SalesTaxNo))
+            params.Add(New SqlParameter("@NTN", Me.NTN))
+
+
             Dim POTermsDetail = New SqlParameter("@Payment_Term_Details", dtPOTermsDetail)
             POTermsDetail.SqlDbType = SqlDbType.Structured
 
@@ -1625,6 +1775,17 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@ExpenditureTypeID", Expensetype_ID))
             params.Add(New SqlParameter("@POTypeId", AMRTYPE_ID))
             params.Add(New SqlParameter("@CERTypeId", cerType))
+
+            params.Add(New SqlParameter("@CostAvoidance", Me.Cost_Avoidance))
+            params.Add(New SqlParameter("@CostReduction", Me.Cost_Reduction))
+
+            params.Add(New SqlParameter("@SupplierName", Me.SupplierName))
+            params.Add(New SqlParameter("@ContactPerson", Me.ContactPerson))
+            params.Add(New SqlParameter("@Address", Me.Address))
+            params.Add(New SqlParameter("@ContactNo", Me.ContactNo))
+            params.Add(New SqlParameter("@Email", Me.Email))
+            params.Add(New SqlParameter("@SalesTaxNo", Me.SalesTaxNo))
+            params.Add(New SqlParameter("@NTN", Me.NTN))
 
             If Not Me.ModifiedByID = Nothing And Me.ModifiedByID <> "" Then
                 params.Add(New SqlParameter("@Modified_By_ID", Me.ModifiedByID))
@@ -1911,6 +2072,15 @@ Public Class PurchaseOrderBusinessObject
                 params.Add(New SqlParameter("@IsApproved12Approved", Me.IsApproved12Approved))
             End If
 
+            params.Add(New SqlParameter("@CostAvoidance", Me.Cost_Avoidance))
+            params.Add(New SqlParameter("@CostReduction", Me.Cost_Reduction))
+            params.Add(New SqlParameter("@SupplierName", Me.SupplierName))
+            params.Add(New SqlParameter("@ContactPerson", Me.ContactPerson))
+            params.Add(New SqlParameter("@Address", Me.Address))
+            params.Add(New SqlParameter("@ContactNo", Me.ContactNo))
+            params.Add(New SqlParameter("@Email", Me.Email))
+            params.Add(New SqlParameter("@SalesTaxNo", Me.SalesTaxNo))
+            params.Add(New SqlParameter("@NTN", Me.NTN))
 
             Dim ItemDetail = New SqlParameter("@p_PURCHASE_ORDER_ITEM_DETAIL", dtPOItemDetail)
             ItemDetail.SqlDbType = SqlDbType.Structured
@@ -2248,8 +2418,8 @@ Public Class PurchaseOrderBusinessObject
         Return PODO.GetAttachmentDetailData(POID)
     End Function
 
-    Public Function GetPopaymentTermDetailData(ByVal POID As Integer, ByVal Supplier_ID As Integer, ByVal CatNonCatChecked As Boolean) As Result
-        Return PODO.GetPopaymentTermDetailData(POID, Supplier_ID, CatNonCatChecked)
+    Public Function GetPopaymentTermDetailData(ByVal POID As Integer, ByVal Supplier_ID As Integer, ByVal CatNonCatChecked As Boolean, ByVal OnTimeSupplier As Boolean) As Result
+        Return PODO.GetPopaymentTermDetailData(POID, Supplier_ID, CatNonCatChecked, OnTimeSupplier)
     End Function
 
     Public Function GetPOSpecialPaymentTermDetailData(ByVal POID As Integer) As Result

@@ -123,7 +123,9 @@ BEGIN
 									FROM SETUP_EMPLOYEE_PERSONAL_MASTER
 									WHERE User_ID = BPO.Approved4_By  
 						  ),
-		ISNULL(BPO.[Version],0) AS [Version]		
+		ISNULL(BPO.[Version],0) AS [Version],
+			CostAvoidance,
+		CostReduction
 
 		FROM BLANKET_PURCHASE_ORDER_MASTER BPO
 		INNER JOIN BLANKET_PURCHASE_ORDER_SUPPLIER_DETAILS SSM ON SSM.Supplier_ID = BPO.Supplier_ID AND SSM.BPO_ID = BPO.BPO_ID

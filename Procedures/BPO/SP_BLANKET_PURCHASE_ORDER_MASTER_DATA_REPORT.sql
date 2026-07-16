@@ -170,7 +170,7 @@ DECLARE @PageSize   int
 	,	SSM.Supplier_Name
 	,	ISNULL(SMDIST.Supplier_Name,'') AS Distributor
 	,	BPO.[Version] AS [Version Details]
-	
+	,BPO.Subject
 		FROM 
 
 		BLANKET_PURCHASE_ORDER_MASTER BPO
@@ -292,6 +292,7 @@ DECLARE @PageSize   int
 				ORDER BY SSM.Supplier_Name
 				for xml path('')
 					),1,1,'') AS Distributor
+					,BPO.Subject
 		FROM 
 
 		BLANKET_PURCHASE_ORDER_MASTER BPO

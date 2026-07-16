@@ -138,7 +138,7 @@ Partial Class WebInventory_issue
         Session("OriginDepart") = _ds.Tables(6)
         fillddlExpenseType(_ds.Tables(7))
         hdnProperty_ID.Value = _ds.Tables(10).Rows(0)("Branch_Id").ToString()
-       
+
     End Sub
     Private Sub fillddlMealPeriod(ByVal _myTable As DataTable)
 
@@ -205,7 +205,7 @@ Partial Class WebInventory_issue
         Me.ddlWarehouseID.Items.Insert(0, New ListItem("-- Select --", ""))
         Me.ddlWarehouseID.SelectedIndex = 0
 
-        
+
 
     End Sub
     Private Sub fillddlExpenseType(ByVal _dt As DataTable)
@@ -2407,12 +2407,9 @@ Partial Class WebInventory_issue
     Private Sub sendMail(ByVal TransactionID As String)
         Try
 
-            Dim Prefix As String = TransactionID.Substring(0, 3)
-            If (Prefix = "PSL") Then
-                CompanyName = "Pakistan Services Limited"
-            Else
-                CompanyName = "Hashwani Hotels Limited"
-            End If
+
+            CompanyName = "Pakistan Services Limited"
+
 
 
 
@@ -2436,7 +2433,7 @@ Partial Class WebInventory_issue
                 EmailAddress = rst.ResultSet.Tables(0).Rows(0)(0).ToString()
                 CcEmail = rst.ResultSet.Tables(1).Rows(0)(0).ToString()
             End If
-
+            Dim Prefix As String = "PSL"
 
             TransactionID = TransactionID
             Subject = Prefix & "-P2P-" & "Transfer" & "-" & TransactionID

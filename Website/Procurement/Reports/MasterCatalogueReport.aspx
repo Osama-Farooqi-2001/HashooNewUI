@@ -470,7 +470,7 @@
                                     target="_blank">View Version</a>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        
+                        <asp:BoundField DataField="Subject" HeaderText="Subject"></asp:BoundField>
                         <asp:BoundField DataField="Prepared For" HeaderText="Prepared For"></asp:BoundField>
                         <asp:BoundField DataField="Effective_Date" HeaderText="Effective Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>
                         <asp:BoundField DataField="Validity_Date" HeaderText="Expiry Date" DataFormatString="{0:dd/MM/yyyy}"></asp:BoundField>

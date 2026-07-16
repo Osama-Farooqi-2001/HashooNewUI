@@ -52,7 +52,7 @@ Public Class PurchaseOrderDataObject
 
     End Function
 
-    Public Function GetPOItemDetailData(ByVal SupplierID As Long, ByVal sourceTransactionID As String, ByVal IsCatalogue As Boolean, ByVal PO_ID As Integer) As Result
+    Public Function GetPOItemDetailData(ByVal SupplierID As Long, ByVal sourceTransactionID As String, ByVal IsCatalogue As Boolean, ByVal PO_ID As Integer, ByVal On_TimeSupplier As Boolean) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
@@ -60,6 +60,7 @@ Public Class PurchaseOrderDataObject
             objCommand.Parameters.Add("@Trunsaction_IDs", SqlDbType.NVarChar).Value = sourceTransactionID
             objCommand.Parameters.Add("@p_Catalogue", SqlDbType.Bit).Value = IsCatalogue
             objCommand.Parameters.Add("@p_PO_ID", SqlDbType.Int).Value = PO_ID
+            objCommand.Parameters.Add("@On_TimeSupplier", SqlDbType.Bit).Value = On_TimeSupplier
             rst = objDataBase.FillDataSet("SP_PURCHASE_ORDER_ITEM_DETAIL_SOURCE_DATA", objCommand)
 
             Return rst
@@ -119,6 +120,28 @@ Public Class PurchaseOrderDataObject
 
     End Function
 
+
+
+    Public Function GetCheckSameNTN(ByVal NTN As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@NTN", SqlDbType.NVarChar).Value = NTN
+
+            rst = objDataBase.FillDataSet("SP_SAME_NTN_SUPPLIER", objCommand)
+
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
     Public Function GetCheckSameDepartments(ByVal Transaction_ID As String, ByVal Department_ID As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
@@ -140,7 +163,26 @@ Public Class PurchaseOrderDataObject
 
     End Function
 
+    Public Function GetCheckSamePRBranch(ByVal Transaction_ID As String, ByVal BranchId As String) As Result
+        Dim rst As New Result
+        Dim objCommand As New SqlCommand
+        Try
+            objCommand.Parameters.Add("@p_Transaction_IDs", SqlDbType.NVarChar).Value = Transaction_ID
+            objCommand.Parameters.Add("@p_BranchIds", SqlDbType.NVarChar).Value = BranchId
+            rst = objDataBase.FillDataSet("SP_CHECK_VALID_SAME_PR_BRANCH", objCommand)
 
+            Return rst
+
+        Catch ex As Exception
+            rst.IsSuccessful = False
+            rst.Message = ex.Message
+            Return rst
+
+        Finally
+            objCommand = Nothing
+        End Try
+
+    End Function
     ' Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal ServiceCustomerInfo As Byte, ByVal POSourceTransactionTypeID As String) As Result
     Public Function GetPOServiceDetailData(ByVal sourceTransactionID As String, ByVal POSourceTransactionTypeID As Nullable, ByVal SupplierID As Long) As Result
         Dim rst As New Result
@@ -852,7 +894,7 @@ Public Class PurchaseOrderDataObject
 
     End Function
 
-    Public Function GetPopaymentTermDetailData(ByVal POID As Integer, ByVal Supplier_ID As Integer, ByVal CatNonCatChecked As Boolean) As Result
+    Public Function GetPopaymentTermDetailData(ByVal POID As Integer, ByVal Supplier_ID As Integer, ByVal CatNonCatChecked As Boolean, ByVal OnTimeSupplier As Boolean) As Result
         Dim rst As New Result
         Dim param As New ArrayList
         Dim paramValues As New ArrayList
@@ -863,6 +905,8 @@ Public Class PurchaseOrderDataObject
             paramValues.Add(Supplier_ID)
             param.Add("@p_CatalogueNonCatalogueChecked")
             paramValues.Add(CatNonCatChecked)
+            param.Add("@p_OnTimeSupplier")
+            paramValues.Add(OnTimeSupplier)
             rst = objDataBase.FillDataSet("SP_GET_PAYMENT_TERM_DETAIL", param, paramValues)
 
             Return rst

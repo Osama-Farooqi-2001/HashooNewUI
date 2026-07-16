@@ -304,12 +304,20 @@
 
                     <tr>
 
-                        <td class="tdRight">Tejari/Jaggaer Code 
+                        <td class="tdRight">Tejari/Jaggaer Code  <span class="error">*</span>
                         </td>
                         <td class="tdLeft">
+                         <%--   <asp:UpdatePanel ID="UpdatePanel33" runat="server">
+                                <ContentTemplate>
+                                    <asp:TextBox ID="txtJaggaerCode" runat="server" MaxLength="50"></asp:TextBox>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>--%>
+
                             <asp:UpdatePanel ID="UpdatePanel33" runat="server">
                                 <ContentTemplate>
                                     <asp:TextBox ID="txtJaggaerCode" runat="server" MaxLength="50"></asp:TextBox>
+                                     <asp:RequiredFieldValidator ID="rfvJaggaerCode" runat="server" ControlToValidate="txtJaggaerCode"
+                                            ErrorMessage="Tejari/Jaggaer Code is required." CssClass="error" Display="Dynamic" ValidationGroup="AddItems"></asp:RequiredFieldValidator>
                                 </ContentTemplate>
                             </asp:UpdatePanel>
                         </td>

@@ -186,26 +186,48 @@
                     </asp:UpdatePanel>
                 </td>
             </tr>
+
+            <tr>
+                <td></td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel ID="UpdatePanel83" runat="server">
+                        <ContentTemplate>
+                            <asp:CheckBox ID="chkIsOneTimeSupplier" Enabled="false" runat="server" Text="One Time Supplier" Width="200px" AutoPostBack="true" OnCheckedChanged="chkIsOneTimeSupplier_CheckedChanged"></asp:CheckBox>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </td>
+            </tr>
             <tr>
                 <td class="tdRight">Supplier <span class="error">*</span>
                 </td>
+
                 <td class="tdLeft">
-                    <asp:UpdatePanel ID="UpdatePanel3" runat="server">
-                        <ContentTemplate>
-                            <asp:TextBox ID="txtSupplier" runat="server" AutoPostBack="true" OnTextChanged="txtSupplier_TextChanged" MaxLength="50"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="rfvSupplier" runat="server" ControlToValidate="txtSupplier"
-                                ErrorMessage="Supplier is required." CssClass="error" Display="Dynamic" EnableClientScript="True">
-                            </asp:RequiredFieldValidator>
-                            <asp:AutoCompleteExtender ID="aceSupplier" runat="server" ServiceMethod="GetSupplierList"
-                                TargetControlID="txtSupplier" CompletionListElementID="Div3" CompletionInterval="0"
-                                EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
-                                CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
-                                CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedSupplierID">
-                            </asp:AutoCompleteExtender>
-                            <div id="Div3">
-                            </div>
-                        </ContentTemplate>
-                    </asp:UpdatePanel>
+                    <div id="divOneTimeSupplier" runat="server">
+                        <asp:UpdatePanel ID="UpdatePanel84" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtOneTimeSupplier" Visible="false" runat="server" AutoPostBack="true" MaxLength="50"></asp:TextBox>
+
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </div>
+                    <div id="divSupplier" runat="server">
+                        <asp:UpdatePanel ID="UpdatePanel3" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtSupplier" runat="server" AutoPostBack="true" OnTextChanged="txtSupplier_TextChanged" MaxLength="50"></asp:TextBox>
+                                <asp:RequiredFieldValidator ID="rfvSupplier" runat="server" ControlToValidate="txtSupplier"
+                                    ErrorMessage="Supplier is required." CssClass="error" Display="Dynamic" EnableClientScript="True">
+                                </asp:RequiredFieldValidator>
+                                <asp:AutoCompleteExtender ID="aceSupplier" runat="server" ServiceMethod="GetSupplierList"
+                                    TargetControlID="txtSupplier" CompletionListElementID="Div3" CompletionInterval="0"
+                                    EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                    CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                                    CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedSupplierID">
+                                </asp:AutoCompleteExtender>
+                                <div id="Div3">
+                                </div>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </div>
                 </td>
                 <td class="tdRight" style="width: 1560px;">PO Date <span class="error">*</span>
                 </td>
@@ -227,61 +249,88 @@
                 </td>
             </tr>
             <tr>
-                <td class="tdRight">Contact Person
+                <td class="tdRight">Contact Person <span class="error">*</span>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel16" runat="server">
                         <ContentTemplate>
-                            <asp:TextBox ID="txtContactPerson" ReadOnly="True" runat="server"></asp:TextBox>
+                            <asp:TextBox ID="txtContactPerson" Enabled="false" runat="server"></asp:TextBox>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
-                <td class="tdRight">Address
+                <td class="tdRight">Address <span class="error">*</span>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel19" runat="server">
                         <ContentTemplate>
-                            <asp:TextBox ID="txtAddress" ReadOnly="True" runat="server"></asp:TextBox>
+                            <asp:TextBox ID="txtAddress" Enabled="false" runat="server"></asp:TextBox>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
             </tr>
             <tr>
-                <td class="tdRight">Contact No.
+                <td class="tdRight">Contact No. <span class="error">*</span>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel23" runat="server">
                         <ContentTemplate>
-                            <asp:TextBox ID="txtContactNo" ReadOnly="True" runat="server"></asp:TextBox>
+                            <asp:TextBox ID="txtContactNo" Enabled="false" runat="server"></asp:TextBox>
+                            <asp:RegularExpressionValidator
+                                ID="revContactNo"
+                                runat="server"
+                                ControlToValidate="txtContactNo"
+                                ErrorMessage="Only numbers allowed."
+                                ValidationExpression="^\d+$"
+                                Display="Dynamic"
+                                ForeColor="Red">
+                            </asp:RegularExpressionValidator>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
-                <td class="tdRight">Email
+                <td class="tdRight">Email <span class="error">*</span>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel25" runat="server">
                         <ContentTemplate>
-                            <asp:TextBox ID="txtEmail" ReadOnly="True" runat="server"></asp:TextBox>
+                            <asp:TextBox ID="txtEmail" Enabled="false" runat="server"></asp:TextBox>
+                           <%--<asp:RegularExpressionValidator
+                                ID="revEmail"
+                                runat="server"
+                                ControlToValidate="txtEmail"
+                                ErrorMessage="Please enter a valid email address."
+                                ValidationExpression="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}(\\.[a-zA-Z]{2,})*$"
+                                Display="Dynamic"
+                                ForeColor="Red">
+                            </asp:RegularExpressionValidator>--%>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
             </tr>
             <tr>
-                <td class="tdRight">Sales Tax No.
+                <td class="tdRight">Sales Tax No. <span class="error">*</span>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel26" runat="server">
                         <ContentTemplate>
-                            <asp:TextBox ID="txtSalesTaxNo" ReadOnly="True" runat="server"></asp:TextBox>
+                            <asp:TextBox ID="txtSalesTaxNo" Enabled="false" runat="server"></asp:TextBox>
+                            <asp:RegularExpressionValidator
+                                ID="revtxtSalesTaxNo"
+                                runat="server"
+                                ControlToValidate="txtSalesTaxNo"
+                                ErrorMessage="Only numbers allowed."
+                                ValidationExpression="^\d+$"
+                                Display="Dynamic"
+                                ForeColor="Red">
+                            </asp:RegularExpressionValidator>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
-                <td class="tdRight">NTN
+                <td class="tdRight">NTN <span class="error">*</span>
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel27" runat="server">
                         <ContentTemplate>
-                            <asp:TextBox ID="txtNTNNo" runat="server" ReadOnly="True"></asp:TextBox>
+                            <asp:TextBox ID="txtNTNNo" runat="server" Enabled="false"></asp:TextBox>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </td>
@@ -395,7 +444,47 @@
                 </td>
 
             </tr>
+            <tr>
+                <td colspan="2"></td>
 
+                <td class="tdRight">
+                    <asp:UpdatePanel ID="UpdatePanel81" runat="server">
+                        <ContentTemplate>
+                            <asp:Label ID="lblCReduction" Text="Cost Reduction" runat="server"></asp:Label>
+                            &nbsp;
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+
+                </td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel ID="UpdatePanel82" runat="server">
+                        <ContentTemplate>
+                            <asp:TextBox ID="txtCReduction" runat="server" placeholder="Cost Reduction"></asp:TextBox>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2"></td>
+                <td class="tdRight">
+                    <asp:UpdatePanel ID="UpdatePanel79" runat="server">
+                        <ContentTemplate>
+                            <asp:Label ID="lblCAvoidance" Text="Cost Avoidance" runat="server" Visible="true"></asp:Label>
+                            &nbsp;
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+
+                </td>
+                <td class="tdLeft">
+                    <asp:UpdatePanel ID="UpdatePanel80" runat="server">
+                        <ContentTemplate>
+                            <asp:TextBox ID="txtCAvoidance" runat="server" placeholder="Cost Avoidance" Visible="true"></asp:TextBox>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+
+                </td>
+            </tr>
             <tr>
 
                 <td class="tdRight">
@@ -1531,7 +1620,7 @@
                     </td>
                 </tr>
 
-                 <tr>
+                <tr>
                     <td class="tdRight">
                         <asp:Label ID="lblApproval8" runat="server" Text="Approval 8 PO" Visible="False"></asp:Label>
                     </td>
@@ -1918,6 +2007,18 @@
         function SelectedValuesDisabale() {
             $("#Display").hide();
             //$("#btnSubmit").attr("visibility", "visible");
+        }
+
+        function allowAlphaNumeric(e) {
+            var charCode = e.which ? e.which : e.keyCode;
+            // allow A-Z, a-z, 0-9, backspace
+            if ((charCode >= 48 && charCode <= 57) || // 0-9
+                (charCode >= 65 && charCode <= 90) || // A-Z
+                (charCode >= 97 && charCode <= 122) || // a-z
+                charCode == 8) { // backspace
+                return true;
+            }
+            return false;
         }
 
     </script>

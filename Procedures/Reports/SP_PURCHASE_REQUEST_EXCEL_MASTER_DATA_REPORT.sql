@@ -130,7 +130,8 @@ BEGIN
 		as [PO ID]
 	,	CASE WHEN AMR.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = AMR.Is_Closed_By) AS [Closed By]
-	,	AMR.Is_Closed_Date AS [Closed Date]
+	,	FORMAT(AMR.Is_Closed_Date, 'dd/MM/yyyy')  AS [Closed Date]
+	,	FORMAT(AMR.Is_Closed_Date, 'HH:mm')  AS [Closed Time]
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status
 	
 	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
@@ -183,6 +184,8 @@ BEGIN
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so (nolock)
 						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d (nolock) ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
 						AND Form_ID = 102 
+					--	and Reason_ID not in (29,30)
+															
 						AND (d.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
 						AND (d.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
 						AND (d.BranchID = @Branch_ID OR @Branch_ID = '-1')
@@ -222,6 +225,7 @@ BEGIN
 		,	Closed
 		,	[Closed By]
 		,	[Closed Date]
+		,   [Closed Time]
 		,	Status
 
 			FROM DATA DD
@@ -271,7 +275,8 @@ BEGIN
 															  ),1,1,'')   as [PO ID]
 	,	CASE WHEN AMR.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	(SELECT SEPM.First_Name + ' ' + ISNULL(SEPM.Middle_Name,' ') + ' ' + SEPM.Last_Name FROM SETUP_EMPLOYEE_PERSONAL_MASTER SEPM WHERE SEPM.Employee_ID = AMR.Is_Closed_By) AS [Closed By]
-	,	AMR.Is_Closed_Date AS [Closed Date]
+	,	FORMAT(AMR.Is_Closed_Date, 'dd/MM/yyyy')  AS [Closed Date]
+	,	FORMAT(AMR.Is_Closed_Date, 'HH:mm')  AS [Closed Time]
 	,	CASE WHEN AMR.Status_ID = 1 THEN 'Active' WHEN AMR.Status_ID = 3 THEN 'Cancelled' END AS Status
 	,	PSAM.System_Activity_ID
 	,   isNull(AMR.CER_Type_Id,0) CER_Type_Id
@@ -318,6 +323,7 @@ BEGIN
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PR so (nolock)
 						INNER JOIN ADMINISTRATIVE_MATERIAL_REQUISITION_MASTER d (nolock) ON so.Transaction_ID = d.Administrative_Material_Requisition_ID 
 						AND Form_ID = 102 
+						--and Reason_ID not in (29,30)
 						AND (d.Prepared_By_ID = @Prepared_By OR @Prepared_By = '' OR @Prepared_By IS NULL)
 						AND (d.Request_For_Department_ID = @Department_ID OR @Department_ID = '-1')
 						AND (d.BranchID = @Branch_ID OR @Branch_ID = '-1')
@@ -351,6 +357,7 @@ BEGIN
 		,	Closed
 		,	[Closed By]
 		,	[Closed Date]
+		,   [Closed Time]
 		,	Status
 
 		FROM DATA DD

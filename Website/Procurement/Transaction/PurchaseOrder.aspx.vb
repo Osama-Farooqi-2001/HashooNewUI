@@ -88,6 +88,25 @@ Partial Class PurchaseOrder
         Me.gvPOItemDetail.Enabled = status
         Me.txtPOTime.Enabled = status
         Me.txtImportRefNo.Enabled = status
+        Me.txtCAvoidance.Enabled = status
+        Me.txtCReduction.Enabled = status
+
+        If chkIsOneTimeSupplier.Checked = True Then
+            Me.txtContactPerson.Enabled = status
+            Me.txtAddress.Enabled = status
+            Me.txtContactNo.Enabled = status
+            Me.txtEmail.Enabled = status
+            Me.txtSalesTaxNo.Enabled = status
+            Me.txtNTNNo.Enabled = status
+            Me.txtOneTimeSupplier.Visible = True
+            Me.txtOneTimeSupplier.Enabled = status
+            Me.txtSupplier.Visible = False
+            Me.chkShowNonCataloguePR.Visible = True
+            Me.chkShowNonCataloguePR.Enabled = status
+
+        End If
+
+
         If (Request.QueryString("OperationMode") = "Add") And (gvPOItemDetail.Rows.Count = 0) Then
             Me.txtSupplier.Enabled = True
         Else
@@ -539,8 +558,8 @@ Partial Class PurchaseOrder
     Public Sub fillGVgvpaymentTerm(ByVal dtpaymentTerm As DataTable)
 
         Dim rst As Result
-
-        rst = POBO.GetPopaymentTermDetailData(ViewState("POID"), hdnSupplierId.Value, chkShowNonCataloguePR.Checked)
+        Dim supplierId = If(hdnSupplierId.Value = "", Nothing, hdnSupplierId.Value)
+        rst = POBO.GetPopaymentTermDetailData(ViewState("POID"), supplierId, chkShowNonCataloguePR.Checked, chkIsOneTimeSupplier.Checked)
 
         If rst.IsSuccessful Then
             Me.gvpaymentTerm.Visible = True
@@ -673,6 +692,8 @@ Partial Class PurchaseOrder
 
             hdnPOSD.Value = False
             hdnPOPTD.Value = False
+            'divOneTimeSupplier.Visible = True
+            'divSupplier.Visible = False
 
             Session("UserName") = User.Identity.Name
             If Session("UserRights") Is Nothing Then
@@ -861,6 +882,12 @@ Partial Class PurchaseOrder
                 End If
             End If
         End If
+        If (chkIsOneTimeSupplier.Checked = True) Then
+
+            chkShowNonCataloguePR.Enabled = False
+            chkIsOneTimeSupplier.Enabled = False
+
+        End If
     End Sub
     Public Function CreateAMRAttachmentDetailTable() As DataTable
 
@@ -912,11 +939,23 @@ Partial Class PurchaseOrder
                 txtVersion.Visible = True
             End If
             Me.txtTransactionDate.Text = Format(ds.Tables(0).Rows(0)("Transaction_Date"), "dd/MM/yyyy")
-            Me.txtSupplier.Text = ds.Tables(0).Rows(0)("Supplier_Name")
+
+
+            If ds.Tables(0).Rows(0)("Supplier_ID") = "0" Then
+                Me.txtOneTimeSupplier.Text = ds.Tables(0).Rows(0)("Supplier_Name")
+                Me.txtSupplier.Text = Nothing
+                chkIsOneTimeSupplier.Enabled = False
+            Else
+                Me.txtSupplier.Text = ds.Tables(0).Rows(0)("Supplier_Name")
+
+            End If
+
+
             Me.ddlCurrency.SelectedValue = ds.Tables(0).Rows(0)("Currency_ID")
             Me.txtDeliveryDate.Text = Format(ds.Tables(0).Rows(0)("Delivery_Date"), "dd/MM/yyyy")
             Me.txtPOTime.Text = "10:00"
             Me.txtComment.Text = ds.Tables(0).Rows(0)("Comment") ''commnent by zubaid for duplication of comment feild
+
 
             Me.txtContactPerson.Text = ds.Tables(0).Rows(0)("Contact_Person")
             Me.txtAddress.Text = ds.Tables(0).Rows(0)("Address1")
@@ -926,6 +965,43 @@ Partial Class PurchaseOrder
             Me.txtNTNNo.Text = ds.Tables(0).Rows(0)("NTR_No")
             Me.hdnSupplierId.Value = ds.Tables(0).Rows(0)("Supplier_ID")
             Me.txtPOTime.Text = ds.Tables(0).Rows(0)("Delivery_Time")
+            Me.txtComment.Text = ds.Tables(0).Rows(0)("Comment") ''commnent by zubaid for duplication of comment feild
+            Me.txtCAvoidance.Text = IIf(ds.Tables(0).Rows(0).IsNull("CostAvoidance"), "", ds.Tables(0).Rows(0)("CostAvoidance"))
+            Me.txtCReduction.Text = IIf(ds.Tables(0).Rows(0).IsNull("CostReduction"), "", ds.Tables(0).Rows(0)("CostReduction"))
+            Me.chkIsOneTimeSupplier.Checked = ds.Tables(0).Rows(0)("IsOneTimeSupplier")
+
+            Dim isOneTime As Boolean = chkIsOneTimeSupplier.Checked
+
+            If isOneTime = True Then
+                txtContactPerson.Enabled = True
+                txtAddress.Enabled = True
+                txtContactNo.Enabled = True
+                txtEmail.Enabled = True
+                txtSalesTaxNo.Enabled = True
+                txtNTNNo.Enabled = True
+                txtOneTimeSupplier.Visible = True
+                txtSupplier.Visible = False
+                btnLoadItems.Visible = True
+                'divOneTimeSupplier.Visible = True
+                'divSupplier.Visible = False
+                Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = CreatePoTermDetailTable()
+                Me.fillGVgvpaymentTerm(Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"))
+                btnCalculate.Visible = True
+                chkIsOneTimeSupplier.Enabled = False
+            Else
+                txtContactPerson.Enabled = False
+                txtAddress.Enabled = False
+                txtContactNo.Enabled = False
+                txtEmail.Enabled = False
+                txtSalesTaxNo.Enabled = False
+                txtNTNNo.Enabled = False
+                txtSupplier.Visible = True
+                txtOneTimeSupplier.Visible = False
+                btnLoadItems.Visible = False
+                btnCalculate.Visible = False
+                'divOneTimeSupplier.Visible = False
+                'divSupplier.Visible = True
+            End If
 
             If ddlPreparedBy.SelectedValue = User.Identity.Name Then
 
@@ -1320,7 +1396,8 @@ Partial Class PurchaseOrder
                 HttpContext.Current.Session("Supplier") = rst1.ResultSet.Tables(1)
 
                 Session(txtTransactionID.Text.Trim + "POSourceDetailTable") = rst1.ResultSet.Tables(0)
-                Dim rst As Result = POBO.GetPopaymentTermDetailData(ViewState("POID"), hdnSupplierId.Value, chkShowNonCataloguePR.Checked)
+                Dim supplierId_ = If(hdnSupplierId.Value = "", Nothing, hdnSupplierId.Value)
+                Dim rst As Result = POBO.GetPopaymentTermDetailData(ViewState("POID"), supplierId_, chkShowNonCataloguePR.Checked, chkIsOneTimeSupplier.Checked)
 
                 For Each gvrPOSourceDetail As GridViewRow In gvPOSourceDetail.Rows
 
@@ -1334,8 +1411,8 @@ Partial Class PurchaseOrder
                 Me.fillGVgvpaymentTerm(rst.ResultSet.Tables(0))
 
                 Dim rstSupplier As Result = POBO.GetSUpplierDetail()
-
-                Dim itemdetail As Result = POBO.GetPOItemDetailData(hdnSupplierId.Value, txtTransaction_ID.Text, chkShowNonCataloguePR.Checked, ViewState("POID"))
+                Dim supplierId = If(hdnSupplierId.Value = "", Nothing, hdnSupplierId.Value)
+                Dim itemdetail As Result = POBO.GetPOItemDetailData(supplierId, txtTransaction_ID.Text, chkShowNonCataloguePR.Checked, ViewState("POID"), chkIsOneTimeSupplier.Checked)
 
                 Session(txtTransactionID.Text.Trim + "POItemDetailTable") = itemdetail.ResultSet.Tables(0)
                 fillGVItemDetail(itemdetail.ResultSet.Tables(0))
@@ -1581,7 +1658,11 @@ Partial Class PurchaseOrder
     Private Sub PopulateBusinessObject(ByVal BusinessObject As PurchaseOrderBusinessObject)
 
         POBO.TransactionDate = GetMDYDate(Me.txtTransactionDate.Text.Trim)
-        POBO.SupplierID = Me.hdnSupplierId.Value
+
+        If chkIsOneTimeSupplier.Checked = False Then
+            POBO.SupplierID = Me.hdnSupplierId.Value
+        End If
+
 
         If txtPOTime.Text.Trim <> String.Empty Then ''Change For Manual Time Enter
             POBO.DeliveryDate = GetMDYDate(Me.txtDeliveryDate.Text.Trim) + " " + txtPOTime.Text.Trim
@@ -1605,9 +1686,30 @@ Partial Class PurchaseOrder
         End If
 
         POBO.RFQType = ddlRFQType.SelectedValue
+        'reshma
+        If Me.txtCAvoidance.Text.Trim <> "" Then
+            POBO.Cost_Avoidance = CType(Me.txtCAvoidance.Text, Integer)
+        Else
+            POBO.Cost_Avoidance = Nothing
+        End If
+        If Me.txtCReduction.Text.Trim <> "" Then
+            POBO.Cost_Reduction = CType(Me.txtCReduction.Text, Integer)
+        Else
+            POBO.Cost_Reduction = Nothing
+        End If
+        'reshma
         POBO.CompetitiveBidding = ddlCompetitiveBidding.SelectedValue
         POBO.DeliveryTerms = ddlDeliveryTerms.SelectedValue
         POBO.PaymentTerms = ddlPaymentTerms.SelectedValue
+
+        POBO.IsOneTimeSupplier = chkIsOneTimeSupplier.Checked
+        POBO.SupplierName = txtOneTimeSupplier.Text
+        POBO.ContactPerson = txtContactPerson.Text
+        POBO.Address = txtAddress.Text
+        POBO.ContactNo = txtContactNo.Text
+        POBO.Email = txtEmail.Text
+        POBO.SalesTaxNo = txtSalesTaxNo.Text
+        POBO.NTN = txtNTNNo.Text
 
         POBO.Payment_Terms_Description = Me.txtPaymentTerms.Text.Trim ' HA added on 22-Aug-22 for Payment_Terms_Description
 
@@ -1974,7 +2076,11 @@ Partial Class PurchaseOrder
         Dim SentTo As String
         Try
 
-            Me.rfvSupplier.Enabled = True
+            If chkIsOneTimeSupplier.Checked = True Then
+                Me.rfvSupplier.Enabled = False
+            Else
+                Me.rfvSupplier.Enabled = True
+            End If
             Me.revDeliveryDate.Enabled = True
             Me.rfvImportRefNo.Enabled = True
 
@@ -2388,7 +2494,15 @@ Partial Class PurchaseOrder
                                         Else
 
                                             sendSupplierPOMailWithAttachment(txtTransaction_ID.Text, txtBranch_name.Text, ddlPRType.SelectedItem.Text, ExpenditureTypeName.Text, "C", SentToSupplier, True)
-                                            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + txtSupplier.Text.Trim + ".'); window.location.href='../../default4.aspx'", True)
+
+                                            If (chkIsOneTimeSupplier.Checked = False) Then
+                                                ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + txtSupplier.Text.Trim + ".'); window.location.href='../../default4.aspx'", True)
+                                            Else
+                                                ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "alert('The Purchase Order ID: " + txtTransactionID.Text + " has been saved successfully and sent to " + txtOneTimeSupplier.Text.Trim + ".'); window.location.href='../../default4.aspx'", True)
+                                            End If
+
+
+
                                             DisplaySaveButtons.Visible = False
                                             DisplayApprovalButtons.Visible = False
 
@@ -2400,7 +2514,7 @@ Partial Class PurchaseOrder
                                         Dim path1 = System.Configuration.ConfigurationManager.AppSettings("ProcurementAttachPath")
                                         path1 += IIf(companyid = 1, "PSL/PurchaseOrderPdfReport/", "HHL/PurchaseOrderPdfReport/")
 
-                                        Dim directory As New DirectoryInfo(path)
+                                        Dim directory As New DirectoryInfo(path1)
                                         For Each file As FileInfo In directory.GetFiles()
                                             If file.Extension.ToLower().Equals(".pdf") Then
                                                 file.Delete()
@@ -2832,7 +2946,7 @@ Partial Class PurchaseOrder
             ' Start Editing Conrtact Info
             Dim objContractorEditingAdditionalInfoRequest As New startMainContractorEditingAdditionalInfoRequest()
             Dim objContractDataForWorkFlow As New ContractData()
-            objContractDataForWorkFlow.contractId = Convert.ToUInt64(objImportContractResponse.contractId) '1962
+            objContractDataForWorkFlow.contractId = Convert.ToUInt64(objImportContractResponse.contractId) '1962btnLoadItems_
             objContractDataForWorkFlow.contractIdSpecified = True
 
             objContractorEditingAdditionalInfoRequest.startMainContractorEditingAdditionalInfoReq = objContractDataForWorkFlow
@@ -2992,10 +3106,90 @@ Partial Class PurchaseOrder
     End Function
     Protected Sub btnLoadItems_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnLoadItems.Click
 
+
+
+
+        If chkIsOneTimeSupplier.Checked = True Then
+            Me.rfvSupplier.Enabled = False
+            Dim sameNTN = POBO.GetCheckSameNTN(txtNTNNo.Text)
+            If (sameNTN.ResultSet.Tables(0).Rows(0)(0) > 0) Then
+                lblerror.Text = "A Purchase Order cannot be issued again as a one-time supplier with this NTN number within six months."
+                lblerror.Visible = True
+                Return
+            End If
+
+
+
+        Else
+            Me.rfvSupplier.Enabled = True
+        End If
+
+
+        If (chkIsOneTimeSupplier.Checked = True) Then
+
+            If String.IsNullOrWhiteSpace(txtOneTimeSupplier.Text) Then
+                lblerror.Text = "Please enter supplier name before add items."
+                lblerror.Visible = True
+                lblerror.Focus()
+                Return
+            End If
+
+            If String.IsNullOrWhiteSpace(txtAddress.Text) Then
+                lblerror.Text = "Please enter address."
+                lblerror.Visible = True
+                lblerror.Focus()
+                Return
+            End If
+
+            If String.IsNullOrWhiteSpace(txtContactPerson.Text) Then
+                lblerror.Text = "Please enter contact person before add items."
+                lblerror.Visible = True
+                lblerror.Focus()
+                Return
+            End If
+
+            If String.IsNullOrWhiteSpace(txtEmail.Text) Then
+                lblerror.Text = "Please enter email before add items."
+                lblerror.Visible = True
+                lblerror.Focus()
+                Return
+            End If
+
+            If String.IsNullOrWhiteSpace(txtSalesTaxNo.Text) Then
+                lblerror.Text = "Please enter sales tax No before add items."
+                lblerror.Visible = True
+                lblerror.Focus()
+                Return
+            End If
+            If String.IsNullOrWhiteSpace(txtNTNNo.Text) Then
+                lblerror.Text = "Please enter NTN No before add items."
+                lblerror.Visible = True
+                lblerror.Focus()
+                Return
+            End If
+        Else
+
+            If String.IsNullOrWhiteSpace(txtSupplier.Text) Then
+                lblerror.Text = "Please enter supplier name before add items."
+                lblerror.Visible = True
+                lblerror.Focus()
+                Return
+            End If
+
+        End If
+
+
         If String.IsNullOrWhiteSpace(txtTransaction_ID.Text) Then
             lblerror.Text = "Please select a Purchase Request from PR Detail list to proceed."
             lblerror.Visible = True
             lblerror.Focus()
+            Return
+        End If
+
+        Dim rstSameBranchPR = POBO.GetCheckSamePRBranch(txtTransaction_ID.Text, txtBranch_ID.Text)
+        If (rstSameBranchPR.ResultSet.Tables(0).Rows.Count > 1) Then
+            lblerror.Text = "Please select similiar property of PR(s)."
+            lblerror.Visible = True
             Return
         End If
 
@@ -3005,9 +3199,6 @@ Partial Class PurchaseOrder
             lblerror.Visible = True
             Return
         End If
-
-
-
 
         Dim rst1 As Result = POBO.GetCheckpoParameter(txtExpenseType.Text.Trim, txtBudgeted.Text.Trim, txtCatalogue.Text.Trim, IIf(txtPRType.Text.Trim = "", ddlPRType.SelectedItem.Text, txtPRType.Text.Trim), txtOverGroupCategory.Text)
         If (rst1.ResultSet.Tables(0).Rows.Count > 1) Then
@@ -3057,7 +3248,9 @@ Partial Class PurchaseOrder
 
             If (txtTransaction_ID.Text <> "") Then
 
-                Dim rst As Result = POBO.GetPOItemDetailData(hdnSupplierId.Value, txtTransaction_ID.Text, chkShowNonCataloguePR.Checked, ViewState("POID"))
+                Dim supplierId = If(hdnSupplierId.Value = "", Nothing, hdnSupplierId.Value)
+
+                Dim rst As Result = POBO.GetPOItemDetailData(supplierId, txtTransaction_ID.Text, chkShowNonCataloguePR.Checked, ViewState("POID"), chkIsOneTimeSupplier.Checked)
 
                 If rst.IsSuccessful Then
                     'hussain code for cer type Aug-22
@@ -3606,21 +3799,48 @@ Partial Class PurchaseOrder
                 Exit Sub
             ElseIf (LastApproval = False) Then
 
-                EmailAddress = rst.ResultSet.Tables(0).Rows(0)(0).ToString() ''Get Email of Sendto
-                RoutedName = rst.ResultSet.Tables(0).Rows(0)(1).ToString() ''Get Email of Sendto
 
-                If String.IsNullOrWhiteSpace(rbIsApprovedBySupplier.SelectedValue) Then
-                    rbIsApprovedBySupplier.SelectedValue = True
+                If (chkIsOneTimeSupplier.Checked = False) Then
+                    EmailAddress = rst.ResultSet.Tables(0).Rows(0)(0).ToString() ''Get Email of Sendto
+                    RoutedName = rst.ResultSet.Tables(0).Rows(0)(1).ToString() ''Get Email of Sendto
+
+                    If String.IsNullOrWhiteSpace(rbIsApprovedBySupplier.SelectedValue) Then
+                        rbIsApprovedBySupplier.SelectedValue = True
+                    End If
+
+                    If rbIsApprovedBySupplier.SelectedValue = False Then
+                        CcEmail = rst.ResultSet.Tables(4).Rows(0)(0).ToString()
+                    End If
+                Else
+                    EmailAddress = txtEmail.Text ''Get Email of Sendto
+                    RoutedName = txtOneTimeSupplier.Text ''Get Email of Sendto
+
+                    If String.IsNullOrWhiteSpace(rbIsApprovedBySupplier.SelectedValue) Then
+                        rbIsApprovedBySupplier.SelectedValue = True
+                    End If
+
+                    If rbIsApprovedBySupplier.SelectedValue = False Then
+                        CcEmail = rst.ResultSet.Tables(4).Rows(0)(0).ToString()
+                    End If
+
+
                 End If
 
-                If rbIsApprovedBySupplier.SelectedValue = False Then
-                    CcEmail = rst.ResultSet.Tables(4).Rows(0)(0).ToString()
-                End If
 
             Else
-                EmailAddress = rst.ResultSet.Tables(3).Rows(0)(0).ToString() ''Get Email of Sendto
-                RoutedName = rst.ResultSet.Tables(3).Rows(0)(1).ToString() ''Get Email of Sendto
-                CcEmail = rst.ResultSet.Tables(1).Rows(0)(0).ToString()
+
+                If (chkIsOneTimeSupplier.Checked = False) Then
+                    EmailAddress = rst.ResultSet.Tables(3).Rows(0)(0).ToString() ''Get Email of Sendto
+                    RoutedName = rst.ResultSet.Tables(3).Rows(0)(1).ToString() ''Get Email of Sendto
+                    CcEmail = rst.ResultSet.Tables(1).Rows(0)(0).ToString()
+                Else
+
+                    EmailAddress = txtEmail.Text ''Get Email of Sendto
+                    RoutedName = txtOneTimeSupplier.Text ''Get Email of Sendto
+                    CcEmail = rst.ResultSet.Tables(1).Rows(0)(0).ToString()
+
+                End If
+
             End If
 
             If Me.Budgeted.Checked = True Then
@@ -4317,9 +4537,12 @@ Partial Class PurchaseOrder
             gvPOItemDetail.DataBind()
             txtGrossValue.Text = String.Empty
         End If
-
+        'txtSupplier.Visible = False
+        chkIsOneTimeSupplier.Enabled = True
         HttpContext.Current.Session("Supplier") = rst1.ResultSet.Tables(1)
     End Sub
+
+
     Protected Sub txtSupplier_TextChanged(sender As Object, e As EventArgs)
         If hdnSupplierId.Value = "" Then
             Exit Sub
@@ -4437,7 +4660,16 @@ Partial Class PurchaseOrder
         Dim rst As Result
         Dim SentTo As String
 
-        Me.rfvSupplier.Enabled = True
+
+
+        If chkIsOneTimeSupplier.Checked = True Then
+            Me.rfvSupplier.Enabled = False
+        Else
+            Me.rfvSupplier.Enabled = True
+        End If
+
+
+
         Me.revDeliveryDate.Enabled = True
         Me.rfvImportRefNo.Enabled = True
 
@@ -4786,6 +5018,10 @@ Partial Class PurchaseOrder
             lblCompetitiveBidding.Visible = False
             ddlCompetitiveBidding.Visible = False
             rfvCompetitiveBidding.Visible = False
+            lblCAvoidance.Visible = False
+            txtCAvoidance.Visible = False
+            lblCReduction.Visible = False
+            txtCReduction.Visible = False
         Else
             If Session("UserType") = "E" And Request.QueryString("SentTo") = User.Identity.Name Then ' show this for PO initiator
                 lbtnPrintSupplier.Visible = True
@@ -6021,4 +6257,40 @@ Partial Class PurchaseOrder
 
 #End Region
 
+
+    Protected Sub chkIsOneTimeSupplier_CheckedChanged(sender As Object, e As EventArgs)
+        Dim isOneTime As Boolean = chkIsOneTimeSupplier.Checked
+
+        If isOneTime = True Then
+            txtContactPerson.Enabled = True
+            txtAddress.Enabled = True
+            txtContactNo.Enabled = True
+            txtEmail.Enabled = True
+            txtSalesTaxNo.Enabled = True
+            txtNTNNo.Enabled = True
+            txtOneTimeSupplier.Visible = True
+            txtSupplier.Visible = False
+            btnLoadItems.Visible = True
+            'divOneTimeSupplier.Visible = True
+            'divSupplier.Visible = False
+            Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail") = CreatePoTermDetailTable()
+            Me.fillGVgvpaymentTerm(Session(txtTransactionID.Text.Trim + "PoPaymentTermsDetail"))
+            btnCalculate.Visible = True
+            chkShowNonCataloguePR.Enabled = False
+        Else
+            chkShowNonCataloguePR.Enabled = True
+            txtContactPerson.Enabled = False
+            txtAddress.Enabled = False
+            txtContactNo.Enabled = False
+            txtEmail.Enabled = False
+            txtSalesTaxNo.Enabled = False
+            txtNTNNo.Enabled = False
+            txtSupplier.Visible = True
+            txtOneTimeSupplier.Visible = False
+            btnLoadItems.Visible = False
+            btnCalculate.Visible = False
+            'divOneTimeSupplier.Visible = False
+            'divSupplier.Visible = True
+        End If
+    End Sub
 End Class

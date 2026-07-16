@@ -869,6 +869,8 @@ Partial Class AdministrativeMaterialRequest
                         End If
                     End If
                 End If
+
+
                 ''commented on 22-Sep-22
                 ''for CER type selected val
                 'Dim cerType As Integer = 0
@@ -877,7 +879,15 @@ Partial Class AdministrativeMaterialRequest
                 'End If
                 'GetCERType(cerType)
                 ''end CER type code
+                Dim PrType As Integer = rst.ResultSet.Tables(0).Rows(0)("AMR_Type_ID")
+                If (PrType = 9) Then
+                    chkContractPR.Checked = True
+                    chkContractPR.Enabled = False
+                    rdbListedItems.Enabled = False
+                    rdbUnListedItems.Enabled = False
+                End If
             End If
+           
 
             ViewState("startRowIndex") = 0
             ViewState("currentPageNumber") = 0
@@ -912,6 +922,14 @@ Partial Class AdministrativeMaterialRequest
 
             'hussain code for cer type 22-Sep-22
             'for CER type selected val
+
+            If (ddlPRType.SelectedValue = 9) Then
+                chkContractPR.Checked = True
+                chkContractPR.Enabled = False
+                rdbListedItems.Enabled = False
+                rdbUnListedItems.Enabled = False
+            End If
+
 
             If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.CER Then
                 'hussain ali : code for generating cer type dd
@@ -1774,7 +1792,24 @@ Partial Class AdministrativeMaterialRequest
         Dim cerType As Integer
         cerType = 0
         Try
+            Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "AttachmentDetailTable")
+            Dim rowvalue As Integer = Session("rowCount")
 
+            'reshma
+            If chkContractPR.Checked = True Then
+
+                ' For Each gvrAttach As GridViewRow In gvClosureAttachment.Rows
+                If (dt.Rows.Count() = 1 And dt.Rows(0)(0).ToString() = "") Then
+                    'Dim fuClosureAttachmentAdd As FileUpload = DirectCast(gvrAttach.FindControl("fuClosureAttachmentAdd"), FileUpload)
+                    ' Dim lblItemName As Label = DirectCast(gvrAttach.FindControl("lblItemName"), Label)
+
+                    ' If (fuClosureAttachmentAdd.HasFile = False) Then
+                    lblerror.Text = "PR type is Contract, Attachment must be added before saving the purchase request for approval."
+                    lblerror.Focus()
+                    Return
+                End If
+
+            End If
             If Request.QueryString("OperationMode") = "Add" Then
 
                 Me.SetMasterValidatorsEnableStatus(True)
@@ -1790,10 +1825,13 @@ Partial Class AdministrativeMaterialRequest
 
                 btnSubmit.Enabled = False
                 btnSaveasDraft.Enabled = False
-
+                
                 Page.Validate("AddItem")
                 If Page.IsValid = True Then
+                   
 
+                   
+                    'reshma
                     Dim isMarketValue As Integer = If((IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList), 1, 0)
                     Dim DuplicateValues As Result = AMRBO.GetDuplicateValues(Session(txtTransactionID.Text.Trim + "AMRItemDetailTable"), isMarketValue)
                     ' HA condition for checking that if Market type but non-preishable is added in the items
@@ -2552,6 +2590,9 @@ Partial Class AdministrativeMaterialRequest
 
                         Me.gvAttachmentDetail.DataSource = dt
                         Me.gvAttachmentDetail.DataBind()
+                        'reshma
+                        Session("rowCount") = gvAttachmentDetail.Rows.Count
+                        'reshma
                         Me.lblerror.Text = String.Empty
                     Else
                         Me.lblerror.Text = "File size must be equals or less than 15MB"
@@ -4102,6 +4143,7 @@ Partial Class AdministrativeMaterialRequest
 
     End Sub
     Protected Sub ddlPRType_SelectedIndexChanged(sender As Object, e As EventArgs)
+        
 
         If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList) Then
 
@@ -4337,66 +4379,103 @@ Partial Class AdministrativeMaterialRequest
     End Sub
     Protected Sub txtMaterialRequiredDate_TextChanged(sender As Object, e As EventArgs)
 
-        If (IIf(ddlExpenseType.SelectedValue = "", 0, ddlExpenseType.SelectedValue) = ExpenditureType.CAPEX And ddlExpenseType.SelectedItem.Text <> "") Then
-            Dim rst2 As Result = AMRBO.GetPrType(True)
-            Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Enabled = False
-            ddlPRType.SelectedValue = 8
+       
+        If chkContractPR.Checked = False Then
 
-            Return
-        End If
+            If (IIf(ddlExpenseType.SelectedValue = "", 0, ddlExpenseType.SelectedValue) = ExpenditureType.CAPEX And ddlExpenseType.SelectedItem.Text <> "") Then
+                Dim rst2 As Result = AMRBO.GetPrType(True)
+                Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
+                Me.ddlPRType.DataValueField = "AMR_Type_ID"
+                Me.ddlPRType.DataTextField = "AMR_Type_Name"
+                Me.ddlPRType.DataBind()
+                ddlPRType.Enabled = False
+                ddlPRType.SelectedValue = 8
 
-        Dim rst1 As Result = AMRBO.Getprtypeselection(GetMDYDate(Me.txtMaterialRequiredDate.Text.Trim))
-
-        If (rst1.ResultSet.Tables(0).Rows(0)("Error") = "-1") Then
-            lblerror.Text = "You cannot select a required date earlier than current date."
-            Return
-        End If
-
-        lblerror.Text = Nothing
-
-        If (rst1.ResultSet.Tables(0).Rows.Count() > 1) Then
-
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-            ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
-            ddlPRType.Enabled = True
-
-            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = 0 Then
-                HttpContext.Current.Session("Items") = Nothing
-                hdnItemSearch.Value = String.Empty
-                txtItemSearch.Text = String.Empty
                 Return
             End If
 
-            If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> AMRTypeMaster.MarketList) Then
-                getNonMarketListItems()
+            Dim rst1 As Result = AMRBO.Getprtypeselection(GetMDYDate(Me.txtMaterialRequiredDate.Text.Trim))
+
+            If (rst1.ResultSet.Tables(0).Rows(0)("Error") = "-1") Then
+                lblerror.Text = "You cannot select a required date earlier than current date."
+                Return
             End If
 
+            lblerror.Text = Nothing
+
+            If (rst1.ResultSet.Tables(0).Rows.Count() > 1) Then
+
+                Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+                Me.ddlPRType.DataValueField = "AMR_Type_ID"
+                Me.ddlPRType.DataTextField = "AMR_Type_Name"
+                Me.ddlPRType.DataBind()
+                ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
+                ddlPRType.Enabled = True
+
+                If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = 0 Then
+                    HttpContext.Current.Session("Items") = Nothing
+                    hdnItemSearch.Value = String.Empty
+                    txtItemSearch.Text = String.Empty
+                    Return
+                End If
+
+                If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> AMRTypeMaster.MarketList) Then
+                    getNonMarketListItems()
+                End If
+
+            Else
+                Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
+                Me.ddlPRType.DataValueField = "AMR_Type_ID"
+                Me.ddlPRType.DataTextField = "AMR_Type_Name"
+                Me.ddlPRType.DataBind()
+
+                ddlPRType.Enabled = False
+
+                If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> AMRTypeMaster.MarketList) Then
+                    getNonMarketListItems()
+                End If
+
+            End If
         Else
-            Me.ddlPRType.DataSource = rst1.ResultSet.Tables(0)
-            Me.ddlPRType.DataValueField = "AMR_Type_ID"
-            Me.ddlPRType.DataTextField = "AMR_Type_Name"
-            Me.ddlPRType.DataBind()
-
-            ddlPRType.Enabled = False
-
-            If (IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> AMRTypeMaster.MarketList) Then
-                getNonMarketListItems()
-            End If
-
+            ' getNonMarketListItems()
+           
         End If
+        'reshma
+        'If (ddlPRType.SelectedItem.Text = "Contract" Or ddlPRType.SelectedValue = "9") Then
+        '    chkContractPR.Visible = True
+        'Else
+        '    chkContractPR.Visible = False
+        'End If
+        'reshma
+
     End Sub
     Protected Sub btnSaveasDraft_Click(sender As Object, e As EventArgs)
 
         Dim rst As Result
         Dim cerType As Integer
         cerType = 0
+        Dim dt As DataTable = Session(txtTransactionID.Text.Trim + "AttachmentDetailTable")
+        Dim rowvalue As Integer = Session("rowCount")
+
+        'reshma
+        If chkContractPR.Checked = True Then
+
+            ' For Each gvrAttach As GridViewRow In gvClosureAttachment.Rows
+            If (dt.Rows.Count() = 1 And dt.Rows(0)(0).ToString() = "") Then
+                'Dim fuClosureAttachmentAdd As FileUpload = DirectCast(gvrAttach.FindControl("fuClosureAttachmentAdd"), FileUpload)
+                ' Dim lblItemName As Label = DirectCast(gvrAttach.FindControl("lblItemName"), Label)
+
+                ' If (fuClosureAttachmentAdd.HasFile = False) Then
+                lblerror.Text = "PR type is Contract, Attachment must be added before saving the purchase request."
+                lblerror.Focus()
+                Return
+            End If
+            'Next
+
+
+
+
+        End If
         If Request.QueryString("OperationMode") = "Add" Then
             Me.SetMasterValidatorsEnableStatus(True)
             If (chkbx_IsPerishable.Checked = True Or IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList) Then
@@ -4429,6 +4508,10 @@ Partial Class AdministrativeMaterialRequest
                     btnSubmit.Visible = True
                     Return
                 End If
+
+
+               
+                'reshma
 
                 For Each gvrItemCost As GridViewRow In gvItemDetail.Rows
 
@@ -4991,7 +5074,9 @@ Partial Class AdministrativeMaterialRequest
         End If
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = AMR_ROUTING_REASONS.Approval11
+        'reshma
+        ' RoutingReason = AMR_ROUTING_REASONS.Approval1
+        'reshma
         Activity_Type_ID = 12
         ddlIsddlApproval10.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -5024,7 +5109,9 @@ Partial Class AdministrativeMaterialRequest
         End If
         EmailSentToName = ddlPreparedBy.SelectedItem.Text
         EmailRole = "Purchase Request"
-        RoutingReason = AMR_ROUTING_REASONS.Approval12
+        'reshma
+        ' RoutingReason = AMR_ROUTING_REASONS.Approval12
+        'reshma
         Activity_Type_ID = 13
         ddlIsddlApproval11.SelectedValue = "1"
         EnableDisableApprovalButtons()
@@ -6044,4 +6131,62 @@ Partial Class AdministrativeMaterialRequest
 
 #End Region
 
+    Protected Sub chkContractPR_CheckedChanged(sender As Object, e As EventArgs)
+
+        If chkContractPR.Checked = True Then
+            Dim rst2 As Result = AMRBO.GetPrType(False)
+            Me.ddlPRType.DataSource = rst2.ResultSet.Tables(0)
+            Me.ddlPRType.DataValueField = "AMR_Type_ID"
+            Me.ddlPRType.DataTextField = "AMR_Type_Name"
+            Me.ddlPRType.DataBind()
+            ddlPRType.Enabled = False
+            ddlPRType.SelectedValue = 9
+            rdbListedItems.Checked = False
+            rdbUnListedItems.Checked = True
+            rdbListedItems.Enabled = False
+            ddlExpenseType.SelectedValue = ExpenditureType.OPEX
+            ddlExpenseType.Enabled = False
+            If IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) = AMRTypeMaster.MarketList Then
+                getMarketListItems(True)
+            ElseIf IIf(ddlPRType.SelectedValue = "", 0, ddlPRType.SelectedValue) <> 0 Then
+                getNonMarketListItems(True)
+            End If
+
+            Me.gvItemCostEstimation.DataSource = Nothing
+            Me.gvItemCostEstimation.DataBind()
+
+            ViewState("ITEMID") = String.Empty
+            hdnItemSearch.Value = String.Empty
+            txtItemSearch.Text = String.Empty
+
+            Session(txtTransactionID.Text.Trim + "AttachmentDetailTable") = CreateAMRAttachmentDetailTable()
+            Me.LoadAMRAttachmentDetail(Session(txtTransactionID.Text.Trim + "AttachmentDetailTable"))
+
+
+        Else
+            Dim rst3 As Result = AMRBO.GetPrType(True)
+            If (rst3.ResultSet.Tables(0).Rows.Count() > 1) Then
+
+                Me.ddlPRType.DataSource = rst3.ResultSet.Tables(0)
+                Me.ddlPRType.DataValueField = "AMR_Type_ID"
+                Me.ddlPRType.DataTextField = "AMR_Type_Name"
+                Me.ddlPRType.DataBind()
+                ddlPRType.Items.Insert(0, New ListItem("-- Select --", ""))
+                rdbUnListedItems.Checked = False
+                rdbListedItems.Enabled = True
+                rdbListedItems.Checked = True
+                ddlExpenseType.SelectedIndex = 0
+                ddlExpenseType.Enabled = True
+
+
+
+               
+            End If
+        End If
+
+
+
+    End Sub
+
+    
 End Class

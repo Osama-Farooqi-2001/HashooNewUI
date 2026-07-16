@@ -62,7 +62,9 @@ CREATE PROCEDURE [dbo].[SP_BPO_MASTER_UPDATE_VERSION]
 
 	@AttachmentDetail			BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL	READONLY,
 	@ItemDetails				BLANKET_PURCHASE_ORDER_ITEM_DETAIL			READONLY,
-	@SpecialTerms				BLANKET_PURCHASE_ORDER_SPECIAL_TERMS		READONLY	
+	@SpecialTerms				BLANKET_PURCHASE_ORDER_SPECIAL_TERMS		READONLY,
+	@Cost_Avoidance int,
+	@Cost_Reduction int
 )
 
 AS
@@ -172,6 +174,8 @@ AS
 			  ,	[Is_Distributor_Allowed]
 			  ,	[Version]
 			  ,	[Is_Active]
+			  ,[CostAvoidance]
+			  ,[CostReduction]
 			)
 
 			SELECT
@@ -221,6 +225,8 @@ AS
 			  , [Is_Distributor_Allowed]
 			  ,	[Version]
 			  ,	[Is_Active]
+			  , [CostAvoidance]
+			  , [CostReduction]
 				FROM BLANKET_PURCHASE_ORDER_MASTER
 				WHERE 1=1
 				AND BPO_ID = @BPO_ID
@@ -264,7 +270,9 @@ AS
 				[Modified_By]				=			@Modified_By,
 				[Modified_Date]				=			GETDATE(),
 				[Is_Distributor_Allowed]	=			@Allow_Distributors,
-				[Version]					=			@Version
+				[Version]					=			@Version,
+				[CostAvoidance]             =           @Cost_Avoidance,
+				[CostReduction]             =           @Cost_Reduction
 				WHERE 1=1
 				AND	[BPO_ID]			=	@BPO_ID
 
@@ -322,6 +330,8 @@ AS
 			  ,	[Is_Distributor_Allowed]
 			  ,	[Version]
 			  ,	[Is_Active]
+			  ,[CostAvoidance]
+			  ,[CostReduction]
 			)
 
 			SELECT
@@ -371,6 +381,8 @@ AS
 			  , [Is_Distributor_Allowed]
 			  ,	[Version]
 			  ,	[Is_Active]
+			  , [CostAvoidance]
+			  ,[CostReduction]
 				FROM BLANKET_PURCHASE_ORDER_MASTER
 				WHERE 1=1
 				AND BPO_ID = @BPO_ID
@@ -498,7 +510,9 @@ AS
 				[Modified_By]				=			@Modified_By,
 				[Modified_Date]				=			GETDATE(),
 				[Is_Distributor_Allowed]	=			@Allow_Distributors,
-				[Version]					=			@Version
+				[Version]					=			@Version,
+				[CostAvoidance]             =           @Cost_Avoidance,
+				[CostReduction]             =           @Cost_Reduction
 			WHERE 1=1
 			AND	[BPO_ID]			=	@BPO_ID
 			

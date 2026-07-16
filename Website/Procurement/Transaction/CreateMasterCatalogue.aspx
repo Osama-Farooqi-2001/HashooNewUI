@@ -36,7 +36,7 @@
                                 <asp:TextBox ID="txtApprovals" runat="server" Style="display: none;"></asp:TextBox>
                                 <asp:TextBox ID="txtPaymentTerm" Visible="false" runat="server"></asp:TextBox>
                                 <asp:TextBox ID="Prepare_By_Employee_ID" Visible="false" runat="server"></asp:TextBox>
-                                <asp:RadioButton ID="IsthislastApproval" Visible="false" runat="server"></asp:RadioButton>                                
+                                <asp:RadioButton ID="IsthislastApproval" Visible="false" runat="server"></asp:RadioButton>
                                 <asp:CheckBox ID="chkbx_Is_LastApproval" Visible="false" runat="server"></asp:CheckBox>
                             </ContentTemplate>
                         </asp:UpdatePanel>
@@ -64,6 +64,7 @@
                         <asp:RadioButton ID="rdbFullRevision" Text="Full Revision" runat="server" GroupName="A" AutoPostBack="true" OnCheckedChanged="rdbFullRevision_CheckedChanged" />
                     </td>
                 </tr>
+
 
                 <tr>
                     <td class="tdRight" style="width: 165px;">
@@ -237,6 +238,54 @@
                     </td>
 
                 </tr>
+                <tr>
+                    <td colspan="4"></td>
+
+                    <td class="tdRight">
+                        <asp:UpdatePanel ID="UpdatePanel33" runat="server">
+                            <ContentTemplate>
+                                <asp:Label ID="lblCReduction" Text="Cost Reduction" runat="server"></asp:Label>
+                                &nbsp;
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+
+                    </td>
+                    <td class="tdLeft">
+                        <asp:UpdatePanel ID="UpdatePanel34" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtCReduction" runat="server" placeholder="Cost Reduction"></asp:TextBox>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+
+                    </td>
+                </tr>
+                <tr>
+
+                    <td colspan="4"></td>
+                    <td class="tdRight">
+                        <asp:UpdatePanel ID="UpdatePanel30" runat="server">
+                            <ContentTemplate>
+                                <asp:Label ID="lblCAvoidance" Text="Cost Avoidance" runat="server" Visible="true"></asp:Label>
+                                &nbsp;
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+
+                    </td>
+                    <td class="tdLeft">
+                        <asp:UpdatePanel ID="UpdatePanel31" runat="server">
+                            <ContentTemplate>
+                                <asp:TextBox ID="txtCAvoidance" runat="server" placeholder="Cost Avoidance" Visible="true"></asp:TextBox>
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+
+                    </td>
+
+
+                </tr>
+
+
+
+
 
                 <tr>
 
@@ -405,48 +454,51 @@
 
                 </tr>
 
+
+
                 <tr>
 
                     <td class="tdRight">
                         <asp:UpdatePanel ID="UpdatePanel14" runat="server">
                             <ContentTemplate>
-                                <asp:Label ID="lblReasonBPO" runat="server" Visible="false" Text="Reason"></asp:Label><span id="spanReasonBPO" runat="server" visible="false" class="error"> *</span>
+                                <asp:Label ID="lblReasonBPO" Text="Reason" runat="server" Visible="false"></asp:Label>
+                                <span id="spanReasonBPO" runat="server" class="error" visible="false">*</span>
                             </ContentTemplate>
                         </asp:UpdatePanel>
+
                     </td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel18" runat="server">
                             <ContentTemplate>
                                 <asp:TextBox ID="txtReasonBPO" runat="server" placeholder="Reason" Width="285%" MaxLength="250" Visible="false"></asp:TextBox>
-                                <asp:RequiredFieldValidator ID="rfvtxtReasonPO" runat="server" Visible="false" ControlToValidate="txtReasonBPO"
-                                    ErrorMessage="Reason is required." CssClass="error" Display="Dynamic" ValidationGroup="FinalSave" Enabled="false"></asp:RequiredFieldValidator>
+                                <asp:RequiredFieldValidator ID="rfvtxtReasonPO" runat="server" ControlToValidate="txtReasonBPO" CssClass="error" Display="Dynamic" Enabled="false" ErrorMessage="Reason is required." ValidationGroup="FinalSave" Visible="false"></asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
-                    </td>
 
+                    </td>
                 </tr>
 
                 <tr>
-
                     <td class="tdRight">
                         <asp:UpdatePanel ID="UpdatePanel8" runat="server">
                             <ContentTemplate>
-                                <asp:Label ID="lblSubject" Text="Subject" runat="server" Visible="true"></asp:Label>
+                                <asp:Label ID="lblSubject" runat="server" Text="Subject" Visible="true"></asp:Label>
                                 &nbsp;
                             </ContentTemplate>
                         </asp:UpdatePanel>
-
                     </td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel5" runat="server">
                             <ContentTemplate>
-                                <asp:TextBox ID="txtSubject" runat="server" placeholder="Subject" Width="289%" MaxLength="500" Visible="true"></asp:TextBox>
+                                <asp:TextBox ID="txtSubject" runat="server" MaxLength="500" placeholder="Subject" Visible="true" Width="289%"></asp:TextBox>
                             </ContentTemplate>
                         </asp:UpdatePanel>
-
                     </td>
-
                 </tr>
+
+
+
+
 
             </table>
 
@@ -729,7 +781,7 @@
 
                             <asp:TemplateField HeaderText="Article ID">
                                 <FooterTemplate>
-                                    <asp:Label ID="lblitemID" runat="server" ClientIDMode="Static" Text='<%#Eval("Item_ID")%>'></asp:Label>
+                                    <asp:Label ID="lblitemID" runat="server" Text='<%#Eval("Item_ID")%>'></asp:Label>
                                 </FooterTemplate>
                                 <ItemTemplate>
                                     <asp:Label ID="lblitemID" runat="server" ClientIDMode="Static" Text='<%#Eval("Item_ID")%>'></asp:Label>
@@ -1465,9 +1517,9 @@
                             </Columns>
                         </asp:GridView>
 
-                        </br>
-                        </br>
-                        </br>
+                        <br></br>
+                        <br></br>
+                        <br></br>
                         <asp:GridView ID="gvBPOParentRefDetail" runat="server" AutoGenerateSelectButton="false"
                             AutoGenerateColumns="false" ShowFooter="false" SkinID="WithOutPaging">
                             <Columns>
@@ -1596,37 +1648,37 @@
 
         var OneTime = document.getElementById("<%=chkbx_OneTime.ClientID%>");
 
-            if (OneTime.checked == true) {
-                var requestqty = ctrl.value; //for request qty
-                var row = ctrl.parentNode.parentNode //for gridview row
-                var Qty = row.cells[9].children[0].value; // for unit price
-                var uprice = row.cells[10].children[0].value; // for unit price
-                var totprice = row.cells[11].children[0]; // for total price
-                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
-            }
-            else {
-
-                var requestqty = ctrl.value; //for request qty
-                var row = ctrl.parentNode.parentNode //for gridview row
-                var Qty = row.cells[10].children[0].value; // for unit price
-                var uprice = row.cells[11].children[0].value; // for unit price
-                var totprice = row.cells[12].children[0]; // for total price
-                totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value                
-            }
+        if (OneTime.checked == true) {
+            var requestqty = ctrl.value; //for request qty
+            var row = ctrl.parentNode.parentNode //for gridview row
+            var Qty = row.cells[9].children[0].value; // for unit price
+            var uprice = row.cells[10].children[0].value; // for unit price
+            var totprice = row.cells[11].children[0]; // for total price
+            totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value
         }
+        else {
 
-        function SelectedApprovalSequence(selected) {
-
-            $("#<%=txtApprovals.ClientID%>").val(selected);
+            var requestqty = ctrl.value; //for request qty
+            var row = ctrl.parentNode.parentNode //for gridview row
+            var Qty = row.cells[10].children[0].value; // for unit price
+            var uprice = row.cells[11].children[0].value; // for unit price
+            var totprice = row.cells[12].children[0]; // for total price
+            totprice.value = Number(Math.round(Qty * uprice + 'e2') + 'e-2'); // for setting the total value                
         }
+    }
 
-        function cancelClick() {
-            $find('modalbehavior').hide();
-        }
+    function SelectedApprovalSequence(selected) {
 
-        function shwwindow(myurl) {
-            window.open(myurl, '_blank');
-        }
+        $("#<%=txtApprovals.ClientID%>").val(selected);
+    }
+
+    function cancelClick() {
+        $find('modalbehavior').hide();
+    }
+
+    function shwwindow(myurl) {
+        window.open(myurl, '_blank');
+    }
 
     </script>
 

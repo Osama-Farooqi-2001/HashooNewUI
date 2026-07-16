@@ -139,7 +139,7 @@
                         <asp:UpdatePanel ID="udp1233" runat="server">
                             <ContentTemplate>
                                 <div style="height: 600px; overflow-y: scroll;">
-                                    <asp:GridView ID="gvItemDetail" runat="server" SkinID="WithOutPaging" Width="100%" AutoGenerateColumns="false">
+                                    <asp:GridView ID="gvItemDetail" runat="server" SkinID="WithOutPaging" Width="100%" AutoGenerateColumns="false" OnRowDataBound="gvItemDetail_RowDataBound">
                                         <Columns>
                                             <asp:TemplateField HeaderText="S.No.">
                                                 <ItemTemplate>
@@ -237,6 +237,16 @@
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </div>
+                     <table class="tbl-content-cms">
+                            <tr>
+                                <td class="tdRight" style="width: 100px;">
+                                </td>
+                                <td class="tdRight" style="padding-left: 11px;">Grand Total 
+                                    <asp:TextBox ID="txtGrandTotal" runat="server" Width="150px" ReadOnly="true" >
+                                    </asp:TextBox>
+                                </td>
+                            </tr>
+                        </table>
 
                     <table class="tbl-content-cms">
                         <tr>

@@ -1092,12 +1092,9 @@ Partial Class SalesTaxInvoice
     End Sub
     Private Sub sendMail(ByVal Transaction_ID As String, ByVal LastApproved As Boolean)
         Try
-            Dim Prefix As String = Transaction_ID.Substring(0, 3)
-            If (Prefix = "PSL") Then
+           
                 CompanyName = "Pakistan Services Limited"
-            Else
-                CompanyName = "Hashwani Hotels Limited"
-            End If
+           
             Dim dt As DataTable = Session(Me.txtTransactionID.Text.Trim + "SalesTaxInvoiceItemDetail")
             Dim _emailDomain As String = AppUtility.GetEmailDomain
             Dim SupplierEmail, EmailTo, Subject As String
@@ -1125,7 +1122,7 @@ Partial Class SalesTaxInvoice
             End If
 
 
-
+            Dim Prefix As String = "PSL"
             Dim MailBody(15) As String
 
             Dim EmailFormating As EmailFormating = New EmailFormating

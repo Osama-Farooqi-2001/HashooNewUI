@@ -31,24 +31,24 @@ BEGIN
 		IF @SelecttionMode = 1
 		BEGIN
 			SELECT DISTINCT SCM.Category_Name, SCM.Category_ID, SCM.Category_Code
-			FROM INVENTORY_setup_item_master ISM 
-			INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = ISM.Category_ID
+			FROM SETUP_CATEGORY_MASTER CM
+			--INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = ISM.Category_ID
 			INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID
 			INNER JOIN SETUP_CATEGORY_MASTER SCMM ON SCMM.Category_ID = SCM.Root_Category_ID
 			WHERE 1 = 1
-				  AND ISM.Is_Active = 1
+				  --AND ISM.Is_Active = 1
 				  AND SCMM.Category_ID = @Category_ID
 				  ORDER BY 1 ASC
 		END
 		ELSE
 		BEGIN
 			SELECT DISTINCT CM.Category_Name, CM.Category_ID, CM.Category_Code
-			FROM INVENTORY_setup_item_master ISM 
-			INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = ISM.Category_ID
+			FROM SETUP_CATEGORY_MASTER CM --INVENTORY_setup_item_master ISM 
+			--INNER JOIN SETUP_CATEGORY_MASTER CM ON CM.Category_ID = ISM.Category_ID
 			INNER JOIN SETUP_CATEGORY_MASTER SCM ON SCM.Category_ID = CM.Root_Category_ID
 			INNER JOIN SETUP_CATEGORY_MASTER SCMM ON SCMM.Category_ID = SCM.Root_Category_ID
 			WHERE 1 = 1
-				  AND ISM.Is_Active = 1
+				  --AND ISM.Is_Active = 1
 				  AND SCM.Category_ID = @Category_ID
 				  ORDER BY 1 ASC
 		END

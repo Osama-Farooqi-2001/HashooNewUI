@@ -80,7 +80,11 @@ CREATE PROCEDURE [dbo].[SP_BPO_UPDATE]
 
 	@AttachmentDetail			BLANKET_PURCHASE_ORDER_ATTACHMENT_DETAIL	READONLY,
 	@ItemDetails				BLANKET_PURCHASE_ORDER_ITEM_DETAIL			READONLY,
-	@SpecialTerms				BLANKET_PURCHASE_ORDER_SPECIAL_TERMS		READONLY	
+	@SpecialTerms				BLANKET_PURCHASE_ORDER_SPECIAL_TERMS		READONLY,
+	--reshma
+	@Cost_Avoidance INT,
+	@Cost_Reduction INT
+	--reshma
 
 )
 
@@ -174,7 +178,9 @@ AS
 							[Approved4_By]						=		@Approved4_By_ID,
 							[Approved4_By_Date]					=		@Approved4_Date,							
 							[Is_Approved4]						=		@IsApproved4Approved,
-							[Is_Distributor_Allowed]			=		@Allow_Distributors
+							[Is_Distributor_Allowed]			=		@Allow_Distributors,
+							[CostAvoidance]                     =       @Cost_Avoidance,
+							[CostReduction]                     =       @Cost_Reduction 
 					
 							WHERE 1=1
 							AND	[BPO_ID] = @BPO_ID

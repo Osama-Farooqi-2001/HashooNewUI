@@ -7,7 +7,7 @@
 
     <div class="content-header">
         <p>
-            Purchase Request
+            Purchase Request  
         </p>
     </div>
 
@@ -292,7 +292,7 @@
                         </td>
 
                         <td>
-                            <asp:DropDownList ID="ddlPRType" AutoPostBack="True" runat="server" Enabled="false" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged">
+                            <asp:DropDownList ID="ddlPRType" AutoPostBack="True" runat="server" Enabled="false" OnSelectedIndexChanged="ddlPRType_SelectedIndexChanged" >
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfvddlPRType" runat="server" ControlToValidate="ddlPRType"
                                 ErrorMessage="PR Type is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
@@ -302,8 +302,9 @@
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfvddlCERType" runat="server" ControlToValidate="ddlCERType"
                                 ErrorMessage="CER Type is required." CssClass="error" Display="Dynamic" EnableClientScript="true" ValidationGroup="AddItem"></asp:RequiredFieldValidator>
-
+                            <asp:CheckBox ID="chkContractPR" runat="server" Text="Contract PR" OnCheckedChanged="chkContractPR_CheckedChanged" AutoPostBack="true"></asp:CheckBox>
                         </td>
+                    
                         <td class="tdRight">
                             <asp:Label ID="lblBudgeted" runat="server" Text="Budgeted" Visible="false"></asp:Label>
                         </td>

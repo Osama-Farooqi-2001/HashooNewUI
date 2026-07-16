@@ -59,14 +59,14 @@ END
 
 ELSE IF @p_Origin_Type = 'B'
 BEGIN
-	SELECT 
-	Branch_ID AS ID,
-	Branch_Name AS UserName
-	FROM [HHL].dbo.SETUP_BRANCH_MASTER
-	WHERE 1=1
-	AND IsActive = 1
+	--SELECT 
+	--Branch_ID AS ID,
+	--Branch_Name AS UserName
+	--FROM [HHL].dbo.SETUP_BRANCH_MASTER
+	--WHERE 1=1
+	--AND IsActive = 1
 
-	UNION
+	--UNION
 
 	SELECT 
 	Branch_ID AS ID,
@@ -105,7 +105,7 @@ END
 	INNER JOIN RECEIPT_MASTER rm ON rm.Receipt_Master_ID = rd.Receipt_Master_ID
 	 WHERE 1=1
 	AND inv.Is_Active = 1
-	AND Branch_ID = @p_Branch_ID
+	AND (Branch_ID = @p_Branch_ID or @p_Branch_ID = -1)
 	Order by Name
 
 

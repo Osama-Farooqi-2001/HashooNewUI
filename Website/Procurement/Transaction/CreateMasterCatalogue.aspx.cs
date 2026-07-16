@@ -31,6 +31,7 @@ using Modules.Common;
 using CrystalDecisions.Reporting;
 using CrystalDecisions.CrystalReports;
 using Procurement.ProcurementBOL;
+using System.Globalization;
 
 public partial class CreateMasterCatalogue : System.Web.UI.Page
 {
@@ -221,11 +222,14 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 this.gvBPOItemDetail.DataSource = dtItemDetail;
                 this.gvBPOItemDetail.ShowFooter = true;
                 this.gvBPOItemDetail.DataBind();
+
+
             }
             else
             {
                 this.gvBPOItemDetail.DataSource = dtItemDetail;
                 this.gvBPOItemDetail.DataBind();
+
             }
         }
         int highestValue = 0;
@@ -274,6 +278,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     }
     public void ClearFileds()
     {
+
         txtBPOID.Text = string.Empty;
         txtQuotationID.Text = string.Empty;
         chkIsActive.Checked = true;
@@ -301,7 +306,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         btnCancel.Visible = true;
         btnApproved.Visible = false;
         btnDisApproved.Visible = false;
-        btnSentBack.Visible = false;
+
+
     }
     public void LoadStartupData()
     {
@@ -637,6 +643,12 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 //ValidityTextBox.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["Validity_Date"]);
                 txtRfqDate.Text = string.Format("{0:dd/MM/yyyy}", rst.ResultSet.Tables[0].Rows[0]["RFQ_Date"]);
                 lbtCountofItems.Text = rst.ResultSet.Tables[1].Rows[0]["ItemsCount"].ToString();
+                //reshma
+                txtCAvoidance.Text = rst.ResultSet.Tables[0].Rows[0]["CostAvoidance"].ToString();
+
+
+                txtCReduction.Text = rst.ResultSet.Tables[0].Rows[0]["CostReduction"].ToString();
+                //reshma
 
                 if ((rst.ResultSet.Tables[0].Rows[0]["Created_By"].ToString() != ""))
                 {
@@ -1330,8 +1342,12 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     }
     private void EnableDisableRevision()
     {
+        //old code
         btnRevision.Visible = false;
         btnCancelBPO.Visible = false;
+        //old code
+
+
         gvAttachmentDetail.Columns[0].Visible = false;
         gvAttachmentDetail.FooterRow.Visible = false;
         gvBPOItemDetail.Columns[0].Visible = false;
@@ -1372,7 +1388,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         {
             gvAttachmentDetail.Columns[0].Visible = true;
             gvAttachmentDetail.FooterRow.Visible = true;
-            gvBPOItemDetail.Columns[0].Visible = true;
+
 
             ddlPaymentTerms.Enabled = true;
             txtPaymentTerms.Enabled = true;
@@ -1397,15 +1413,36 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             bpopopup.Hide();
             Panl1.Visible = false;
 
-            if (Request.QueryString["OperationMode"] == "Edit")
+
+            //reshma
+            gvBPOItemDetail.FooterRow.Visible = true;
+            gvBPOItemDetail.Columns[1].Visible = true;
+            gvBPOItemDetail.Columns[0].Visible = true;
+            gvBPOItemDetail.Enabled = true;
+            //for Delete button visible false
+            foreach (GridViewRow row in gvBPOItemDetail.Rows)
             {
-                showHideBPOItemFooter();
+                LinkButton lbbtnDel = (LinkButton)row.FindControl("btnDel");
+                lbbtnDel.Visible = false;
             }
+
+
+            //if (Request.QueryString["OperationMode"] == "Edit")
+            //{
+            //showHideBPOItemFooter();
+            //}
+
+            imgEffectiveDate.Visible = true;
+
+
+            //reshma
+
+
 
             txtParentBPORef.Enabled = false;
             txtReasonBPO.Enabled = false;
 
-            gvBPOItemDetail.ShowFooter = false;
+            //gvBPOItemDetail.ShowFooter = true;
             gvAttachmentDetail.ShowFooter = true;
             gvSpecialTerms.Enabled = true;
             txtQuotationID.Enabled = true;
@@ -1470,6 +1507,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             btnRevision.Enabled = true;
             btnCancelBPO.Visible = true;
             btnCancelBPO.Enabled = true;
+            txtCAvoidance.Enabled = false;
+            txtCReduction.Enabled = false;
+            txtCAvoidance.Enabled = false;
+            txtCReduction.Enabled = false;
         }
     }
 
@@ -1477,15 +1518,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     {
         try
         {
-            string Prefix = TransactionID.Substring(0, 3);
-            if ((Prefix == "PSL"))
-            {
-                CompanyName = "Pakistan Services Limited";
-            }
-            else
-            {
-                CompanyName = "Hashwani Hotels Limited";
-            }
+
+            CompanyName = "Pakistan Services Limited";
+
+
 
             int IsSuccessfull;
             string RoutedName;
@@ -1530,7 +1566,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 Supplier = rst.ResultSet.Tables[2].Rows[0][0].ToString();
                 Property = rst.ResultSet.Tables[2].Rows[0][3].ToString();
             }
-
+            string Prefix = "PSL";
             Subject = (Prefix + ("-P2P" + ("-" + TransactionID)));
             this.lblError.Text = "";
             IsSuccessfull = SendEmailToAllApproval(EmailAddress, Subject, TransactionID, ApprovalAction, Property, Supplier, RoutedName, CcEmail);
@@ -1548,15 +1584,9 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     {
         try
         {
-            string Prefix = TransactionID.Substring(0, 3);
-            if ((Prefix == "PSL"))
-            {
-                CompanyName = "Pakistan Services Limited";
-            }
-            else
-            {
-                CompanyName = "Hashwani Hotels Limited";
-            }
+
+            CompanyName = "Pakistan Services Limited";
+
 
             int IsSuccessfull;
             string RoutedName;
@@ -1601,7 +1631,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 Supplier = rst.ResultSet.Tables[2].Rows[0][0].ToString();
                 Property = rst.ResultSet.Tables[2].Rows[0][3].ToString();
             }
-
+            string Prefix = "PSL";
             Subject = (Prefix + ("-P2P" + ("-" + TransactionID)));
             this.lblError.Text = "";
             IsSuccessfull = SendEmailToAllApprovalWithMCAttachment(EmailAddress, Subject, TransactionID, ApprovalAction, Property, Supplier, RoutedName, CcEmail);
@@ -2134,6 +2164,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                             btnSaveDraft.Visible = false;
                                             btnCancel.Visible = false;
                                             gvSpecialTerms.ShowFooter = false;
+                                            txtCAvoidance.Enabled = false;
+                                            txtCReduction.Enabled = false;
 
                                             Result rstValidateRevision = CBO.GetRevisionValidations(txtBPOID.Text.Trim(), User.Identity.Name);
 
@@ -2155,6 +2187,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                                         bpopopup.Hide();
                                                         Panl1.Visible = false;
                                                         RevisionType.Visible = true;
+                                                        txtCAvoidance.Enabled = false;
+                                                        txtCReduction.Enabled = false;
                                                     }
                                                     btnRevision.Visible = true;
                                                     btnRevision.Enabled = false;
@@ -2197,6 +2231,8 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                                         //    {
                                                         rdbDateRevision.Checked = false;
                                                         rdbFullRevision.Checked = false;
+                                                        txtCAvoidance.Enabled = false;
+                                                        txtCReduction.Enabled = false;
                                                         //    }    
                                                         //}                              
                                                     }
@@ -2213,6 +2249,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                                 }
                                             }
                                         }
+                                    }
+                                    else
+                                    {
+
                                     }
                                 }
                             }
@@ -2264,9 +2304,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                             }
 
                             chkbx_OneTime.Enabled = false;
-                            gvBPOItemDetail.Columns[1].Visible = false;
-                            gvBPOItemDetail.ShowFooter = false;
-                            gvBPOItemDetail.FooterRow.Visible = false;
+                            //reshma
+                            //gvBPOItemDetail.Columns[1].Visible = false;
+                            //gvBPOItemDetail.ShowFooter = false;
+                            //gvBPOItemDetail.FooterRow.Visible = false;
+                            //reshma
                             btnAddItemArticle.Visible = false;
                             btnBulkUploadItems.Visible = false;
                             btnTemplateDownload.Visible = false;
@@ -2296,6 +2338,27 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     else
                     {
                         EnableDisableRevision();
+                    }
+                }
+            }
+
+            else
+            {
+                if (Request.QueryString["OperationMode"] == "Edit" && rdbDateRevision.Checked == false && rdbFullRevision.Checked == true)
+                {
+                    EnableDisableFullRevision();
+
+
+                    //reshma
+                    gvBPOItemDetail.FooterRow.Visible = true;
+                    gvBPOItemDetail.Columns[1].Visible = true;
+                    gvBPOItemDetail.Columns[0].Visible = true;
+                    gvBPOItemDetail.Enabled = true;
+                    //for Delete button visible false
+                    foreach (GridViewRow row in gvBPOItemDetail.Rows)
+                    {
+                        LinkButton lbbtnDel = (LinkButton)row.FindControl("btnDel");
+                        lbbtnDel.Visible = false;
                     }
                 }
             }
@@ -2490,6 +2553,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         lblError.Visible = true;
                         return;
                     }
+                    //reshma
+                    int CostAvoidance = txtCAvoidance.Text == "" ? 0 : Convert.ToInt32(txtCAvoidance.Text);
+                    int CostReduction = txtCReduction.Text == "" ? 0 : Convert.ToInt32(txtCReduction.Text);
+                    //reshma
 
                     Int64 CreditTerms = ddlPaymentTerms.SelectedValue == "" ? 0 : Convert.ToInt64(ddlPaymentTerms.SelectedValue);
                     int DeliveryTerms = ddlDeliveryTerms.SelectedValue == "" ? 0 : Convert.ToInt32(ddlDeliveryTerms.SelectedValue);
@@ -2516,7 +2583,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     CBO.Subject = txtSubject.Text.Trim();
                     CBO.Created_By = User.Identity.Name;
                     CBO.Is_Active = this.chkIsActive.Checked;
-
+                    //reshma
+                    CBO.Cost_Avoidance = CostAvoidance;
+                    CBO.Cost_Reduction = CostReduction;
+                    //reshma
                     if (button.Text == "Save as Draft")
                     {
                         CBO.Is_Draft_Saved = true;
@@ -2704,6 +2774,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     Int64 CreditTerms = ddlPaymentTerms.SelectedValue == "" ? 0 : Convert.ToInt64(ddlPaymentTerms.SelectedValue);
                     int DeliveryTerms = ddlDeliveryTerms.SelectedValue == "" ? 0 : Convert.ToInt32(ddlDeliveryTerms.SelectedValue);
                     int CompetitiveBidding = ddlCompetitiveBidding.SelectedValue == "" ? 0 : Convert.ToInt32(ddlCompetitiveBidding.SelectedValue);
+                    //reshma
+                    int CostAvoidance = txtCAvoidance.Text == "" ? 0 : Convert.ToInt32(txtCAvoidance.Text);
+                    int CostReduction = txtCReduction.Text == "" ? 0 : Convert.ToInt32(txtCReduction.Text);
+                    //reshma
 
                     CBO.BPO_ID = Convert.ToInt32(ViewState["QueryString"]);
                     CBO.Effective_Date = EffectiveDate;
@@ -2728,6 +2802,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     CBO.Modified_By = User.Identity.Name;
                     CBO.Is_Date_Revision = rdbDateRevision.Checked;
                     CBO.Is_Active = this.chkIsActive.Checked;
+                    //reshma
+                    CBO.Cost_Avoidance = CostAvoidance;
+                    CBO.Cost_Reduction = CostReduction;
+                    //reshma
 
                     CBO.Approved1_By_Date = string.IsNullOrEmpty(txtCheckedDate.Text) ? (DateTime?)null : GetMDYDate(txtCheckedDate.Text);
                     CBO.Approved2_By_Date = string.IsNullOrEmpty(txtApprovedDate.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate.Text);
@@ -2807,10 +2885,19 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                         }
 
                         DataTable dtItems = (DataTable)Session[(txtBPOID.Text.Trim() + "BPOItemDetailGrid")];
+                        if (dtItems.Columns.Contains("GrandTotal"))
+                        {
+                            dtItems.Columns.Remove("GrandTotal");
+                        }
 
-                        dtItems.Columns.Remove("GrandTotal");
-                        dtItems.Columns.Remove("Flag");
-                        dtItems.Columns.Remove("ItemsCount");
+                        if (dtItems.Columns.Contains("Flag"))
+                        {
+                            dtItems.Columns.Remove("Flag");
+                        }
+                        if (dtItems.Columns.Contains("ItemsCount"))
+                        {
+                            dtItems.Columns.Remove("ItemsCount");
+                        }
 
                         Result rstUpdate = CBO.UpdateRecord(dtItems, (DataTable)Session[(txtBPOID.Text.Trim() + "BPOAttachmentDetailTable")], (DataTable)Session[(txtBPOID.Text.Trim() + "BPOSpecialPaymentTermsDetail")]);
 
@@ -2892,7 +2979,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                                     Sent_To = Convert.ToInt32(rstNextLevelSupplier.ResultSet.Tables[0].Rows[0][0]);
 
                                     Routing = "for Supplier Approval";
-                                    RoutingReason = (int) AMR_ROUTING_REASONS.SupplierApproval;
+                                    RoutingReason = (int)AMR_ROUTING_REASONS.SupplierApproval;
                                     Activity_Type_ID = 23;
                                 }
                                 else
@@ -3092,6 +3179,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
                 dt.Rows.Add(dr);
                 dt.AcceptChanges();
+
                 ViewState["BPO_Detail_ID"] = Convert.ToInt64(ViewState["BPO_Detail_ID"]) + 1;
                 Session[txtBPOID.Text.Trim() + "BPOItemDetailGrid"] = dt;
                 this.gvBPOItemDetail.DataSource = dt;
@@ -3110,6 +3198,21 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 var noofitem = Convert.ToInt32(lbtCountofItems.Text);
                 noofitem = noofitem + 1;
                 lbtCountofItems.Text = noofitem.ToString();
+
+                //reshma
+                if (Request.QueryString["OperationMode"] == "Edit")
+                {
+                    btnRevision.Visible = true;
+                    btnCancelBPO.Visible = true;
+
+                    foreach (GridViewRow row in gvBPOItemDetail.Rows)
+                    {
+                        LinkButton lbbtnDel = (LinkButton)row.FindControl("btnDel");
+                        lbbtnDel.Visible = false;
+                    }
+
+                }
+                //reshma
             }
         }
     }
@@ -3270,7 +3373,22 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
                 if (Request.QueryString["OperationMode"] == "Edit")
                 {
-                    showHideBPOItemFooter();
+                    //reshma
+                    if (ddlPreparedBy.SelectedValue != User.Identity.Name)
+                    {
+                        showHideBPOItemFooter();
+
+                    }
+                    else
+                    {
+                        foreach (GridViewRow row1 in gvBPOItemDetail.Rows)
+                        {
+                            LinkButton lbbtnDel = (LinkButton)row1.FindControl("btnDel");
+                            lbbtnDel.Visible = false;
+                        }
+                    }
+
+                    //reshma
                 }
             }
         }
@@ -3306,6 +3424,24 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             txtUnitPrice.Enabled = false;
             txtDays.Enabled = false;
             txtQty.Enabled = false;
+        }
+        //reshma
+        if (Request.QueryString["OperationMode"] == "Edit")
+        {
+            //reshma
+            if (ddlPreparedBy.SelectedValue != User.Identity.Name)
+            {
+                showHideBPOItemFooter();
+            }
+            else
+            {
+                foreach (GridViewRow row1 in gvBPOItemDetail.Rows)
+                {
+                    LinkButton lbbtnDel = (LinkButton)row1.FindControl("btnDel");
+                    lbbtnDel.Visible = false;
+                }
+            }
+            //reshma
         }
     }
 
@@ -3477,10 +3613,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         lblIsPerishable.Text = item[6];
         lblIsSerialized.Text = item[7];
 
-        if (Request.QueryString["OperationMode"] == "Edit")
-        {
-            showHideBPOItemFooter();
-        }
+        //if (Request.QueryString["OperationMode"] == "Edit")
+        //{
+        //    showHideBPOItemFooter();
+        //}
 
     }
 
@@ -3721,15 +3857,27 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     DateTime ValidityTextBox = DateTime.ParseExact(this.ValidityTextBox.Text.Trim(), "dd/MM/yyyy", null);
                     DateTime EffectiveDate = DateTime.ParseExact(this.EffectiveDate.Text.Trim(), "dd/MM/yyyy", null);
                     DateTime RFQDate = DateTime.ParseExact(this.txtRfqDate.Text.Trim(), "dd/MM/yyyy", null);
+                    DateTime nowdate = DateTime.ParseExact(DateTime.Now.ToString("dd/MM/yyyy"), "dd/MM/yyyy", null);
+
+
                     if (EffectiveDate > ValidityTextBox)
                     {
                         lblError.Text = "Effective date must be greater than Expiry date.";
                         return;
                     }
 
+
                     Int64 CreditTerms = ddlPaymentTerms.SelectedValue == "" ? 0 : Convert.ToInt64(ddlPaymentTerms.SelectedValue);
                     int DeliveryTerms = ddlDeliveryTerms.SelectedValue == "" ? 0 : Convert.ToInt32(ddlDeliveryTerms.SelectedValue);
                     int CompetitiveBidding = ddlCompetitiveBidding.SelectedValue == "" ? 0 : Convert.ToInt32(ddlCompetitiveBidding.SelectedValue);
+
+
+
+                    //reshma
+                    int CostAvoidance = txtCAvoidance.Text == "" ? 0 : Convert.ToInt32(txtCAvoidance.Text);
+                    int CostReduction = txtCReduction.Text == "" ? 0 : Convert.ToInt32(txtCReduction.Text);
+                    //reshma
+
 
                     CBO.BPO_ID = Convert.ToInt32(ViewState["QueryString"]);
                     CBO.Effective_Date = EffectiveDate;
@@ -3762,6 +3910,11 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                     CBO.Approved3_By_Date = string.IsNullOrEmpty(txtApprovedDate3.Text) ? (DateTime?)null : GetMDYDate(txtApprovedDate3.Text);
                     CBO.Approved4_By_Date = string.IsNullOrEmpty(txtApproved4Date.Text) ? (DateTime?)null : GetMDYDate(txtApproved4Date.Text);
 
+
+                    //reshma
+                    CBO.Cost_Avoidance = CostAvoidance;
+                    CBO.Cost_Reduction = CostReduction;
+                    //reshma
                     Result rstApprovalUser = CBO.GetApprovalSequence(User.Identity.Name, Convert.ToInt32(1), txtBPOID.Text.Trim(), Convert.ToInt32(ddlOverGroupCategory.SelectedValue), chkbx_OneTime.Checked, false, rdbDateRevision.Checked);
 
                     if (rstApprovalUser.ResultSet.Tables[0].Rows[0][0].ToString() != string.Empty && rstApprovalUser.ResultSet.Tables[0].Rows[0][0].ToString() != null)
@@ -4456,21 +4609,37 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
     }
     protected void rdbFullRevision_CheckedChanged(object sender, EventArgs e)
     {
-        if (ddlPreparedBy.SelectedValue == User.Identity.Name)
-        {
-            EnableDisableFullRevision();
-            rdbDateRevision.Enabled = false;
-            rdbFullRevision.Enabled = false;
-        }
+        //if (ddlPreparedBy.SelectedValue == User.Identity.Name)
+        //{
+        EnableDisableFullRevision();
+        rdbDateRevision.Enabled = false;
+        rdbFullRevision.Enabled = false;
+
+        //}
     }
 
     protected void ValidityTextBox_TextChanged(object sender, EventArgs e)
     {
         ExpiryDate = ValidityTextBox.Text;
+        //old code
+        //if (Request.QueryString["OperationMode"] == "Edit")
+        //{
+
+        //    showHideBPOItemFooter();
+        //}
+        //old code
+
+        //reshma
         if (Request.QueryString["OperationMode"] == "Edit")
         {
-            showHideBPOItemFooter();
+            if (ddlPreparedBy.SelectedValue != User.Identity.Name)
+            {
+
+                showHideBPOItemFooter();
+
+            }
         }
+        //reshma
     }
 
     // HA added a button for supplier print
@@ -4487,6 +4656,10 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
             lblCompetitiveBidding.Visible = false;
             ddlCompetitiveBidding.Visible = false;
             rfvCompetitiveBidding.Visible = false;
+            txtCAvoidance.Visible = false;
+            txtCReduction.Visible = false;
+            lblCAvoidance.Visible = false;
+            lblCReduction.Visible = false;
         }
         else
         {
@@ -5107,9 +5280,19 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
 
     public DataTable fillddlAMRAttachmentType()
     {
-        Result rst = CBO.GetStartUpData(Convert.ToInt32(AppUtility.GetEmployeeID), Request.QueryString["OperationMode"], txtBPOID.Text.Trim(), Session["UserType"].ToString());
+        try
+        {
+            Result rst = CBO.GetStartUpData(Convert.ToInt32(AppUtility.GetEmployeeID), Request.QueryString["OperationMode"], txtBPOID.Text.Trim(), Session["UserType"].ToString());
+            //reshma
+            if (rst != null)
+            {
+                Session["BPOAttachmentTypeTable"] = rst.ResultSet.Tables[3];
+            }
+        }
+        catch
+        {
 
-        Session["BPOAttachmentTypeTable"] = rst.ResultSet.Tables[3];
+        }
         return (DataTable)Session["BPOAttachmentTypeTable"];
     }
 
@@ -5287,6 +5470,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
                 this.gvAttachmentDetail.DataSource = dtAMRAttachment;
                 this.gvAttachmentDetail.ShowFooter = true;
                 this.gvAttachmentDetail.DataBind();
+
             }
             else
             {
@@ -5424,7 +5608,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         return CodeRefactoredDisapproval();
     }
 
-    
+
     protected bool Approval2_ddlIsApproved2_SelectedValue_1()
     {
         // ' For Second Approval
@@ -5449,7 +5633,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         return CodeRefactoredDisapproval();
     }
 
-    
+
     protected bool Approval3_ddlIsApproved3_SelectedValue_1()
     {
         // ' For Third Approval       
@@ -5474,7 +5658,7 @@ public partial class CreateMasterCatalogue : System.Web.UI.Page
         return CodeRefactoredDisapproval();
     }
 
-    
+
     protected bool Approval4_ddlIsApproved4_SelectedValue_1()
     {
         // ' For Four Approval

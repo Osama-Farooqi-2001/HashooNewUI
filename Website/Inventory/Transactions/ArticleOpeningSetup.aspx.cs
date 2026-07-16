@@ -565,10 +565,9 @@ public partial class ArticleOpeningSetup : System.Web.UI.Page
         {
             string Subject = string.Empty;
             string Prefix = AppUtility.SelectedCompanyID;
-            if ((Prefix == "1"))
-                CompanyName = "Pakistan Services Limited";
-            else
-                CompanyName = "Hashwani Hotels Limited";
+
+            CompanyName = "Pakistan Services Limited";
+
 
             string[] MailBody = new string[10];
 

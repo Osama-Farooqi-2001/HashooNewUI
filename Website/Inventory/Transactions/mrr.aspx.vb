@@ -348,12 +348,8 @@ Partial Class WebInventory_mrr
     Private Sub sendMail(ByVal TransactionID As String, ByVal txtProperty As String, ByVal txtDepartment As String, ByVal ApprovalAction As String, ByVal SentTo As Integer, ByVal LastApproval As Boolean, ByVal approvalsequence As Integer)
         Try
 
-            Dim Prefix As String = TransactionID.Substring(0, 3)
-            If (Prefix = "PSL") Then
-                CompanyName = "Pakistan Services Limited"
-            Else
-                CompanyName = "Hashwani Hotels Limited"
-            End If
+            CompanyName = "Pakistan Services Limited"
+           
             Dim IsSuccessfull As Integer
             Dim RoutedName As String
             Dim dt As DataTable = CType(Session(Me.txtTransactionID.Text & "MRR"), DataTable)
@@ -378,7 +374,7 @@ Partial Class WebInventory_mrr
                 RoutedName = rst2.ResultSet.Tables(0).Rows(0)(1).ToString() ''Get Email of Sendto
                 CcEmail = rst2.ResultSet.Tables(1).Rows(0)("Email").ToString().Trim()
             End If
-
+            Dim Prefix As String = "PSL"
             TransactionID = TransactionID
             Subject = Prefix & "-P2P-Issue Request ID:" & TransactionID 'Changes by Owais'
             Me.lblerror.Text = ""
