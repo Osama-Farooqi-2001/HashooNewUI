@@ -2302,7 +2302,7 @@ Partial Class MasterSupplierSetup
                     _objData.IsSaveMode = True
                     _objData.IsDraftMode = False
 
-                    Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
+                    Dim rstCheckValidation = _objData.CheckValidations(_objData.NTRNo, _objData.CNICNo, Convert.ToString(Request.QueryString("OperationMode")), CType(Request.QueryString("SUPPID"), Integer), _objData.Email)
 
                     If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 
@@ -2432,7 +2432,7 @@ Partial Class MasterSupplierSetup
                         Return
                     End If
 
-                    Dim rstCheckValidationEdit = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
+                    Dim rstCheckValidationEdit = _objData.CheckValidations(_objData.NTRNo, _objData.CNICNo, Convert.ToString(Request.QueryString("OperationMode")), CType(Request.QueryString("SUPPID"), Integer), _objData.Email)
 
                     If rstCheckValidationEdit.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 
@@ -2564,7 +2564,7 @@ Partial Class MasterSupplierSetup
                     _objData.IsSaveMode = True
                     _objData.IsDraftMode = False
 
-                    Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
+                    Dim rstCheckValidation = _objData.CheckValidations(_objData.NTRNo, _objData.CNICNo, Convert.ToString(Request.QueryString("OperationMode")), CType(Request.QueryString("SUPPID"), Integer), _objData.Email)
 
                     If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 
@@ -2997,7 +2997,7 @@ Partial Class MasterSupplierSetup
                 _objData.IsSaveMode = False
                 _objData.IsDraftMode = True
 
-                Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
+                Dim rstCheckValidation = _objData.CheckValidations(_objData.NTRNo, _objData.CNICNo, Convert.ToString(Request.QueryString("OperationMode")), CType(Request.QueryString("SUPPID"), Integer), _objData.Email)
 
                 If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 
@@ -3202,7 +3202,7 @@ Partial Class MasterSupplierSetup
                 _objData.IsSaveMode = False
                 _objData.IsDraftMode = True
 
-                Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
+                Dim rstCheckValidation = _objData.CheckValidations(_objData.NTRNo, _objData.CNICNo, Convert.ToString(Request.QueryString("OperationMode")), CType(Request.QueryString("SUPPID"), Integer), _objData.Email)
 
                 If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 
@@ -3884,7 +3884,7 @@ Partial Class MasterSupplierSetup
             _objData.IsDraftMode = False
 
             ' for duplication check
-            Dim rstCheckValidation = _objData.CheckValidations(Convert.ToString(Request.QueryString("OperationMode")))
+            Dim rstCheckValidation = _objData.CheckValidations(_objData.NTRNo, _objData.CNICNo, Convert.ToString(Request.QueryString("OperationMode")), CType(Request.QueryString("SUPPID"), Integer), _objData.Email)
 
             If rstCheckValidation.IsSuccessful And txtApprovals.Text <> "Send Back To Initiator" And txtApprovals.Text <> "Disapprove" Then
 

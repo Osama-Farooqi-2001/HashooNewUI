@@ -1622,7 +1622,7 @@ Public Class SupplierBusinessObject
         Return supplierDO.GetExistsUserInApprovalWorkflowSetup(Branch_ID, Employee_ID, Supplier_ID, Prepared_By_ID)
     End Function
 
-    Public Function CheckValidations(ByVal OperationMode As String) As Result
+    Public Function CheckValidations(ByVal NTRNo As String, ByVal CNICNo As String, ByVal OperationMode As String, ByVal SupplierRequestMasterID As Integer, ByVal Email As String) As Result
         Return supplierDO.CheckValidations(NTRNo, CNICNo, OperationMode, SupplierRequestMasterID, Email)
     End Function
 
