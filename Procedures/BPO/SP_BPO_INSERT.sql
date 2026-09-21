@@ -102,11 +102,11 @@ BEGIN --1
 				SELECT  @FiscalYear=RIGHT(YEAR(MAX(Start_Date)), 2) + RIGHT(YEAR(MAX(End_Date)), 2)  
 				FROM SETUP_FINANCIAL_YEAR_MASTER
 
-                SELECT @GenerateTransactionID =('HHL'+'MC'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
+                SELECT @GenerateTransactionID =('PSL'+'MC'+@FiscalYear+SUBSTRING(CONVERT(VARCHAR,10000001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,11,13)) END)),3,10)) 
 				FROM BLANKET_PURCHASE_ORDER_MASTER 
 				WHERE 1=1
 				AND SUBSTRING(Transaction_ID, 6 ,4) = @FiscalYear
-				AND SUBSTRING(Transaction_ID, 1,5) = 'HHL'+'MC'
+				AND SUBSTRING(Transaction_ID, 1,5) = 'PSL'+'MC'
 
 				BEGIN
 
@@ -219,15 +219,27 @@ BEGIN --1
 						,		Is_Supplier_Visible
 
 						)
+						SELECT
+								@IdentityID,
+								[BPO_Attachment_Type_ID],
+								CASE 
+									WHEN [Attachment] LIKE 'PSLMC%' 
+										THEN [Attachment]
+									ELSE 
+										@GenerateTransactionID + '-' + [Attachment]
+								END AS Attachment,
+								[Attachment_Ref_No],
+								[Is_Supplier_Visible]
+					  FROM @AttachmentDetail;
 
-						SELECT  
-								@IdentityID
-						,		[BPO_Attachment_Type_ID]							   
-						,		@GenerateTransactionID + '-' + [Attachment]
-						,		[Attachment_Ref_No]
-						,		[Is_Supplier_Visible]
+						--SELECT  
+						--		@IdentityID
+						--,		[BPO_Attachment_Type_ID]							   
+						--,		@GenerateTransactionID + '-' + [Attachment]
+						--,		[Attachment_Ref_No]
+						--,		[Is_Supplier_Visible]
 
-						FROM @AttachmentDetail
+						--FROM @AttachmentDetail
 					END
 			   END
 
@@ -557,15 +569,27 @@ BEGIN --1
 						,		Is_Supplier_Visible
 
 						)
+						SELECT
+								@IdentityID,
+								[BPO_Attachment_Type_ID],
+								CASE 
+									WHEN [Attachment] LIKE 'PSLMC%' 
+										THEN [Attachment]
+									ELSE 
+										@GenerateTransactionID + '-' + [Attachment]
+								END AS Attachment,
+								[Attachment_Ref_No],
+								[Is_Supplier_Visible]
+					  FROM @AttachmentDetail;
 
-						SELECT  
-								@IdentityID
-						,		[BPO_Attachment_Type_ID]							   
-						,		@GenerateTransactionID + '-' + [Attachment]
-						,		[Attachment_Ref_No]
-						,		[Is_Supplier_Visible]
+						--SELECT  
+						--		@IdentityID
+						--,		[BPO_Attachment_Type_ID]							   
+						--,		@GenerateTransactionID + '-' + [Attachment]
+						--,		[Attachment_Ref_No]
+						--,		[Is_Supplier_Visible]
 
-						FROM @AttachmentDetail
+						--FROM @AttachmentDetail
 					END
 			   END
 

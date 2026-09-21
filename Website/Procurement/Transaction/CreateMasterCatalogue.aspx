@@ -29,6 +29,8 @@
                             </ContentTemplate>
                         </asp:UpdatePanel>
 
+
+
                         <asp:UpdatePanel ID="Ajaxpanel1" runat="server">
                             <ContentTemplate>
                                 <asp:Label ID="lblError" runat="server" CssClass="error" Style="color: Red"> </asp:Label>
@@ -38,23 +40,111 @@
                                 <asp:TextBox ID="Prepare_By_Employee_ID" Visible="false" runat="server"></asp:TextBox>
                                 <asp:RadioButton ID="IsthislastApproval" Visible="false" runat="server"></asp:RadioButton>
                                 <asp:CheckBox ID="chkbx_Is_LastApproval" Visible="false" runat="server"></asp:CheckBox>
+                                <asp:Label ID="lbl_PreparedBy_BranchId" runat="server" Visible="false"></asp:Label>
                             </ContentTemplate>
                         </asp:UpdatePanel>
 
                         <asp:HiddenField ID="hdnItemID" runat="server" />
+                        <asp:TextBox ID="txthdnMCID" runat="server" Style="display: none;"></asp:TextBox>
 
                     </td>
                 </tr>
-                <%--<tr>
-                    <td colspan="4">
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td class="tdLeft">
+                        <div style="display: none">
+                            <asp:Button ID="Button1" runat="server" Text="Cancel" />
+                        </div>
+                        <asp:Button ID="btnMCTemplateClone" runat="server" CssClass="hashoo-btn hashoo-btn-primary hashoo-btn-sm" Text="Clone MC"
+                            UseSubmitBehavior="false" CausesValidation="false" OnClick="btnMCTemplateClone_Click" />
 
-                        <asp:UpdatePanel ID="UpdatePanel30" runat="server">
-                            <ContentTemplate>
-                                <asp:LinkButton ID="lbtnPrintSupplier" runat="server" Visible="false" OnClick="lbtnPrintSupplier_Click">Print</asp:LinkButton>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
+                        <div id="CloID" runat="server">
+
+                            <ajaxToolkit:ModalPopupExtender ID="mpClone" runat="server" PopupControlID="PanelMCClone" BehaviorID="MCCloneBehavior"
+                                TargetControlID="btnMCTemplateClone" OkControlID="btnMCTemplateClone" BackgroundCssClass="Background_AZ">
+                            </ajaxToolkit:ModalPopupExtender>
+
+                            <asp:Panel ID="PanelMCClone" runat="server" CssClass="Popup_PRAZ">
+
+                                <div class="Item-Dailog-content-header">
+                                    <div style="width: 200px !important;font-size:12px">
+                                        <p>
+                                            MC ID 
+                                        </p>
+                                    </div>
+                                    <div style="display: block;">
+                                        <div class="AHSearchWrapper" style="margin: -30px -2px -3px 90px; width: 520px">
+
+                                            <asp:TextBox
+                                                ID="txtMcItemSearch"
+                                                runat="server"
+                                                SkinID="ah-textbox-dashboard"
+                                                placeholder="Search by Master Catalogue ID"
+                                                MaxLength="100"></asp:TextBox>
+                                            <asp:AutoCompleteExtender ID="aceSearchByItemonMCClone" runat="server" ServiceMethod="GetItemsByCategoryId"
+                                                TargetControlID="txtMcItemSearch" CompletionListElementID="Div4" CompletionInterval="0"
+                                                EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                                CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                                                CompletionSetCount="50000" UseContextKey="false" OnClientItemSelected="SelectedItemID">
+                                            </asp:AutoCompleteExtender>
+                                            <asp:Button
+                                                ID="btnMcCloneSearch"
+                                                runat="server"
+                                                SkinID="ah-btn-dashboard"
+                                                Text="Search" OnClick="btnMcCloneSearch_Click" />
+
+                                        </div>
+                                        <div id="Div4" style="width: 290px !important;">
+                                        </div>
+                                    </div>
+
+                                    <span style="font-size: 12px; float: left; margin-top: -66px;">
+                                        <asp:Label ID="lblErrorClone" runat="server" CssClass="error"></asp:Label>
+                                    </span>
+
+                                    <span id="ahMCClone">
+                                        <i class="fa fa-times-circle" style="font-size: 24px; float: right; margin-top: -70px;" onclick="MccancelClick();return false;" aria-hidden="true"></i>
+                                    </span>
+                                </div>
+
+                                <div style="margin-left: 543px; margin-bottom: 20px;">
+                                    <asp:Button ID="btnClone" runat="server" Text="Select" OnClick="btnClone_Click" />
+                                </div>
+
+                                <div style="width: 660px; height: 400px; overflow-y: scroll; position: relative; left: -10px; margin-top: 0;">
+                                    <asp:GridView ID="gvMCClone" EmptyDataText="No MC is available." DataKeyNames="BPO_ID" AutoGenerateColumns="false" runat="server" SkinID="WithOutPaging">
+                                        <Columns>
+                                            <asp:TemplateField>
+                                                <ItemTemplate>
+
+                                                    <asp:RadioButton ID="rbdMCIds" ClientIDMode="Static" GroupName="Fruits" runat="server" Checked='<%# Convert.ToBoolean(Eval("Status_ID")) %>' onchange='<%# "SelectedMCID(" + Eval("BPO_ID").ToString() + ")"%>' AutoPostBack="true" OnCheckedChanged="rbdMCIds_CheckedChanged" />
+
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:BoundField HeaderText="MC ID" DataField="Transaction_ID" />
+                                            <asp:BoundField HeaderText="Major Group Category" DataField="SecondLevelCategoryName" />
+                                            <asp:BoundField HeaderText="MC Date" DataFormatString="{0:dd/MM/yyyy}" DataField="Created_Date" />
+
+                                        </Columns>
+                                        <EmptyDataRowStyle CssClass="emptyrow" />
+                                        <HeaderStyle CssClass="headerstyle2" />
+                                        <FooterStyle CssClass="footerstyle"></FooterStyle>
+                                        <EditRowStyle CssClass="editrowstyle"></EditRowStyle>
+                                        <SelectedRowStyle CssClass="selectedrowstyle"></SelectedRowStyle>
+                                        <PagerStyle BackColor="#284775" ForeColor="White" HorizontalAlign="Center"></PagerStyle>
+
+                                    </asp:GridView>
+                                </div>
+
+                            </asp:Panel>
+                        </div>
                     </td>
-                </tr>--%>
+
+                </tr>
                 <tr id="RevisionType" runat="server">
                     <td class="tdRight">
                         <asp:Label ID="lblIsDateRevsion" Text="Revision Type" runat="server">   </asp:Label>&nbsp;
@@ -1678,6 +1768,13 @@
 
     function shwwindow(myurl) {
         window.open(myurl, '_blank');
+    }
+    function MccancelClick() {
+        $find('MCCloneBehavior').hide();
+    }
+
+    function SelectedMCID(MCID) {
+        $("#<%=txthdnMCID.ClientID%>").val(MCID);
     }
 
     </script>

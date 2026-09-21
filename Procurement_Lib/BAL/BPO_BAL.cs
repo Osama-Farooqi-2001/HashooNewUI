@@ -1380,5 +1380,20 @@ namespace Procurement_Lib.BAL
         }
 
         #endregion
+
+
+        #region MC CLONE
+        public Result GetItemByMCClone(string brancId, Int32 supplierId, string OverGroup,string userID)
+        {
+
+            return ACDO.GetItemByMCClone(brancId, supplierId, OverGroup, userID);
+
+        }
+
+        public Result GetSearchItemGPClone(string MCTransactionID)
+        {
+            return ACDO.GetSearchItemGPClone(MCTransactionID);
+        }
+        #endregion MC CLONE
     }
 }

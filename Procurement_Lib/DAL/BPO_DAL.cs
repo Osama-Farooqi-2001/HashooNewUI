@@ -1542,5 +1542,59 @@ namespace Procurement_Lib.DAL
         }
 
         #endregion
+
+
+        #region MC CLONE
+        public Result GetItemByMCClone(string brancId, Int32 supplierId, string OverGroup,string userID)
+        {
+
+
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+                objCommand.Parameters.Add("@p_branch_Name", SqlDbType.VarChar).Value = brancId;
+                objCommand.Parameters.Add("@p_OverGroup_Category_ID", SqlDbType.VarChar).Value = OverGroup;
+                objCommand.Parameters.Add("@supplierId", SqlDbType.BigInt).Value = supplierId;
+                objCommand.Parameters.Add("@userID", SqlDbType.VarChar).Value = userID;
+                rst = objDataBase.FillDataSet("SP_GET_SEARCH_FILTER_MC_CLONE_BY_ITEM", objCommand);
+                return rst;
+            }
+            catch (SqlException ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+
+        }
+
+
+        public Result GetSearchItemGPClone(string MCTransactionID)
+        {
+            Result rst = new Result();
+            SqlCommand objCommand = new SqlCommand();
+            try
+            {
+
+
+                objCommand.Parameters.Add("@MC_TransactionID", SqlDbType.VarChar).Value = MCTransactionID;
+                rst = objDataBase.FillDataSet("SP_GET_SEARCH_FILTER_MasterCatalogue_CLONE_BY_ID", objCommand);
+                return rst;
+            }
+            catch (Exception ex)
+            {
+                rst.IsSuccessful = false;
+                rst.Message = ex.Message;
+                return rst;
+            }
+            finally
+            {
+                objCommand = null;
+            }
+
+        }
+
+        #endregion MC CLONE
     }
 }
