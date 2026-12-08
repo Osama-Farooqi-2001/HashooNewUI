@@ -192,7 +192,7 @@ Partial Class PublicUserControls_ucLogin
             Dim strConCat As String = txtUserName.Text.Trim.ToLower + txtPassword.Text
             Dim strUser As String = Convert.ToString(Cache(strConCat))
 
-            Dim result As Result = LoginBO.GetApplicationExpiry()
+            Dim result As Result = LoginBO.GetApplicationExpiry(txtUserName.Text.Trim.ToLower)
             Dim LicenseExpiryDate As Date = DirectCast(result.ResultSet.Tables(0).Rows(0)(0), Date)
             If Date.Now >= LicenseExpiryDate Then
                 isAlreadyLogin = True

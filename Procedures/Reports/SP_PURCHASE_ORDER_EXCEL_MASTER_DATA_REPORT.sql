@@ -60,6 +60,7 @@ CREATE PROCEDURE [dbo].[SP_PURCHASE_ORDER_EXCEL_MASTER_DATA_REPORT]
 ,	@PaymentTerms			NVARCHAR(50)
 ,	@POPreparedFor			NVARCHAR(10)
 ,	@SelectedEmployeeBranchId	INT
+,	@IsMCPO					INT = -1		-- by osama - MC PO All=-1 Yes=1 No=0
 
 WITH RECOMPILE
 
@@ -134,6 +135,7 @@ BEGIN
 				AND (SCM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 				AND (CONVERT(VARCHAR,SCM.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 				AND (CONVERT(VARCHAR,SCM.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+				AND (ISNULL(SCM.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 				AND (SCM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 				AND (SCM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 				AND (CONVERT(VARCHAR,SCM.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -182,6 +184,7 @@ BEGIN
 	,	FORMAT(POM.Prepared_Date, 'dd/MM/yyyy') AS [Prepared Date]
 	,	CASE WHEN POM.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budget Status]
 	,	CASE WHEN POM.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Catalogue
+	,	CASE WHEN ISNULL(POM.IsMCPO,0) = 1 THEN 'Yes' ELSE 'No' END AS [MC Purchase Order]		-- by osama
 
 	,	[Sent To] = ISNULL((SELECT CONCAT_WS(' ', SEPM.First_Name, SEPM.Middle_Name, SEPM.Last_Name) AS UserId 	
 		FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] sepm
@@ -195,9 +198,13 @@ BEGIN
 	,	CASE WHEN POM.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval] 
 	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	CASE WHEN POM.Status_ID = 1 THEN 'Active' ELSE 'Cancelled' END AS 'Status'
+		 ,CASE WHEN POM.CostAvoidance  IS NULL OR POM.CostAvoidance  = '' THEN ' ' ELSE POM.CostAvoidance END AS [Cost Avoidance]  
+	    ,CASE WHEN POM.CostReduction  IS NULL OR POM.CostReduction  = '' THEN ' ' ELSE POM.CostReduction END AS [Cost Reduction] 
+
 	,	PSAM.System_Activity_ID
 	,   ISNULL(POM.CER_Type_Id,0) AS CER_Type_Id
 	,   ISNULL(SASTM.AMR_SUB_Type_Name,'') AS CER_Type_Name
+
 	
 		FROM 
 
@@ -231,6 +238,7 @@ BEGIN
 		AND (POM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 		AND (CONVERT(VARCHAR,(POM.Is_Budgeted)) = @Budgeted OR @Budgeted = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+		AND (ISNULL(POM.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 		AND (POM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (POM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -273,6 +281,7 @@ BEGIN
 						AND (d.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 						AND (CONVERT(VARCHAR,d.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 						AND (CONVERT(VARCHAR,d.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+						AND (ISNULL(d.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 						AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 						AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 						AND (CONVERT(VARCHAR,d.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -317,12 +326,15 @@ BEGIN
 		,	[Budget Status]
 		,   [RFQ No]
 		,	Catalogue
+		,	[MC Purchase Order]
 		,	[Sent To]
 		,	[Sent To Date]
 		,	[Pending Action]
 		,	[Final Approval]
 		,	Closed
 		,	Status
+		,[Cost Avoidance]
+		,[Cost Reduction]
 			FROM DATA dd 
 			INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
 			ORDER BY [Prepared Date] DESC OPTION (RECOMPILE);
@@ -347,6 +359,7 @@ BEGIN
 														AND (SCM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 														AND (CONVERT(VARCHAR,SCM.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 														AND (CONVERT(VARCHAR,SCM.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+														AND (ISNULL(SCM.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 														AND (SCM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 														AND (SCM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 														AND (CONVERT(VARCHAR,SCM.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -393,6 +406,7 @@ BEGIN
 	,	FORMAT(POM.Prepared_Date, 'dd/MM/yyyy') AS [Prepared Date]
 	,	CASE WHEN POM.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budget Status]
 	,	CASE WHEN POM.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Catalogue
+	,	CASE WHEN ISNULL(POM.IsMCPO,0) = 1 THEN 'Yes' ELSE 'No' END AS [MC Purchase Order]		-- by osama
 	,	[Sent To] = ISNULL((Select CONCAT_WS(' ',SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name) as UserId 	
 		FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] sepm
 		INNER JOIN ERPMembership.dbo.aspnet_CustomProfile ss ON ss.UserName = sepm.User_ID AND ss.User_Type = 'E'
@@ -402,10 +416,15 @@ BEGIN
 	,	CASE WHEN POM.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval] 
 	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	CASE WHEN POM.Status_ID = 1 THEN 'Active' ELSE 'Cancelled' END AS 'Status'
+	,CASE WHEN POM.CostAvoidance  IS NULL OR POM.CostAvoidance  = '' THEN ' ' ELSE POM.CostAvoidance END AS [Cost Avoidance]  
+	    ,CASE WHEN POM.CostReduction  IS NULL OR POM.CostReduction  = '' THEN ' ' ELSE POM.CostReduction END AS [Cost Reduction] 
 	,	PSAM.System_Activity_ID
 	,   POM.Import_Ref_No AS 'RFQ No'
 	,   ISNULL(POM.CER_Type_Id,0) AS CER_Type_Id
 	,   ISNULL(SASTM.AMR_SUB_Type_Name,'') AS CER_Type_Name -- CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0)) 
+		
+
+	
 		FROM 
 
 		PURCHASE_ORDER_MASTER POM (NOLOCK)
@@ -437,6 +456,7 @@ BEGIN
 		AND (POM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+		AND (ISNULL(POM.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 		AND (POM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (POM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -467,6 +487,7 @@ BEGIN
 	,				SBM.Branch_Name
 	,				POM.Is_Budgeted
 	,				POM.Is_Catalogue
+	,				POM.IsMCPO
 	,				SETY.Expenditure_Type_Name
 	,				AMTM.AMR_Type_Name
 	,				POM.Is_last_Approval
@@ -497,6 +518,8 @@ BEGIN
 	,				BPOPT.Payment_Terms
 	,				SASTM.AMR_SUB_Type_Name
 	,				BMS.Branch_Name
+	,               POM.CostAvoidance
+	,               POM.CostReduction
 	)
 	,	PRANDPO AS (	SELECT MAX(so.System_Activity_ID) AS System_Activity_ID 
 						FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
@@ -514,6 +537,7 @@ BEGIN
 						AND (d.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 						AND (CONVERT(VARCHAR,d.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 						AND (CONVERT(VARCHAR,d.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+						AND (ISNULL(d.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 						AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 						AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 						AND (CONVERT(VARCHAR,d.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -548,12 +572,15 @@ BEGIN
 	,	[Prepared Date]
 	,	[Budget Status]
 	,	Catalogue
+	,	[MC Purchase Order]
 	,	[Sent To]
 	,	[Sent To Date]
 	,	[Pending Action]
 	,	[Final Approval]
 	,	Closed
 	,	Status 
+	,[Cost Avoidance]
+		,[Cost Reduction]
 		FROM DATA dd 
 		INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
 		ORDER BY [Prepared Date] DESC OPTION (RECOMPILE);
@@ -581,6 +608,7 @@ BEGIN
 															AND (SCM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 															AND (CONVERT(VARCHAR,SCM.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 															AND (CONVERT(VARCHAR,SCM.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+															AND (ISNULL(SCM.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 															AND (SCM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 															AND (SCM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 															AND (CONVERT(VARCHAR,SCM.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -629,6 +657,7 @@ BEGIN
 	,	FORMAT(POM.Prepared_Date, 'dd/MM/yyyy') AS [Prepared Date]
 	,	CASE WHEN POM.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budget Status]
 	,	CASE WHEN POM.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Catalogue
+	,	CASE WHEN ISNULL(POM.IsMCPO,0) = 1 THEN 'Yes' ELSE 'No' END AS [MC Purchase Order]		-- by osama
 	,	[Sent To] = ISNULL((Select CONCAT_WS(' ',SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name) as UserId 
 	
 		FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] sepm
@@ -641,9 +670,14 @@ BEGIN
 	,	CASE WHEN POM.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval] 
 	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	CASE WHEN POM.Status_ID = 1 THEN 'Active' ELSE 'Cancelled' END AS 'Status'
+		,CASE WHEN POM.CostAvoidance  IS NULL OR POM.CostAvoidance  = '' THEN ' ' ELSE POM.CostAvoidance END AS [Cost Avoidance]  
+	    ,CASE WHEN POM.CostReduction  IS NULL OR POM.CostReduction  = '' THEN ' ' ELSE POM.CostReduction END AS [Cost Reduction] 
+
 	,	PSAM.System_Activity_ID
 	,   ISNULL(POM.CER_Type_Id,0) as CER_Type_Id
 	,   ISNULL(SASTM.AMR_SUB_Type_Name,'') as CER_Type_Name
+
+	
 	
 		FROM 
 
@@ -674,6 +708,7 @@ BEGIN
 		AND (POM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+		AND (ISNULL(POM.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 		AND (POM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (POM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -715,6 +750,7 @@ BEGIN
 						AND (d.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 						AND (CONVERT(VARCHAR,d.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 						AND (CONVERT(VARCHAR,d.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+						AND (ISNULL(d.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 						AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 						AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 						AND (CONVERT(VARCHAR,d.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -758,12 +794,15 @@ BEGIN
 		,	[Budget Status]
 		,   [RFQ No]
 		,	Catalogue
+		,	[MC Purchase Order]
 		,	[Sent To]
 		,	[Sent To Date]
 		,	[Pending Action]
 		,	[Final Approval]
 		,	Closed
 		,	Status
+		,[Cost Avoidance]
+		,[Cost Reduction]
 			FROM DATA dd 
 			INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
 			ORDER BY [Prepared Date] DESC OPTION (RECOMPILE);
@@ -788,6 +827,7 @@ BEGIN
 		AND (SCM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 		AND (CONVERT(VARCHAR,SCM.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 		AND (CONVERT(VARCHAR,SCM.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+		AND (ISNULL(SCM.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 		AND (SCM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (SCM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CONVERT(VARCHAR,SCM.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -836,6 +876,7 @@ BEGIN
 	,	FORMAT(POM.Prepared_Date, 'dd/MM/yyyy') AS [Prepared Date]
 	,	CASE WHEN POM.Is_Budgeted = 1 THEN 'Budgeted' ELSE 'Non-Budgeted' END AS [Budget Status]
 	,	CASE WHEN POM.Is_Catalogue = 1 THEN 'Catalogue' ELSE 'Non-Catalogue' END AS Catalogue
+	,	CASE WHEN ISNULL(POM.IsMCPO,0) = 1 THEN 'Yes' ELSE 'No' END AS [MC Purchase Order]		-- by osama
 	,	[Sent To] = ISNULL((Select CONCAT_WS(' ',SEPM.First_Name,SEPM.Middle_Name,SEPM.Last_Name) as UserId 
 	
 		FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] sepm
@@ -846,11 +887,16 @@ BEGIN
 	,	CASE WHEN POM.Is_last_Approval = 1 THEN 'Approved' ELSE 'Not Approved' END AS [Final Approval] 
 	,	CASE WHEN POM.Is_Closed = 1 THEN 'Closed' ELSE 'Not Closed' END AS Closed
 	,	CASE WHEN POM.Status_ID = 1 THEN 'Active' ELSE 'Cancelled' END AS 'Status'
+	,CASE WHEN POM.CostAvoidance  IS NULL OR POM.CostAvoidance  = '' THEN ' ' ELSE POM.CostAvoidance END AS [Cost Avoidance]  
+	    ,CASE WHEN POM.CostReduction  IS NULL OR POM.CostReduction  = '' THEN ' ' ELSE POM.CostReduction END AS [Cost Reduction]
 	,	PSAM.System_Activity_ID
 	,   pom.import_Ref_no as 'RFQ No'
 	,   isNull(POM.CER_Type_Id,0) as CER_Type_Id
 	,   isNull(SASTM.AMR_SUB_Type_Name,'') as CER_Type_Name -- CER_Type_Name=dbo.GetCERTypeText(isNull(POM.CER_Type_Id,0)) 
-		
+		 
+
+	
+
 		FROM PURCHASE_ORDER_MASTER POM (NOLOCK)
 	
 		INNER JOIN	PURCHASE_ORDER_ITEM_DETAIL POID	(NOLOCK)							ON POM.Purchase_Order_ID = POID.Purchase_Order_ID
@@ -876,6 +922,7 @@ BEGIN
 		AND (POM.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+		AND (ISNULL(POM.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 		AND (POM.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 		AND (POM.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 		AND (CONVERT(VARCHAR,POM.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -906,6 +953,7 @@ BEGIN
 		,				SBM.Branch_Name
 		,				POM.Is_Budgeted
 		,				POM.Is_Catalogue
+		,				POM.IsMCPO
 		,				SETY.Expenditure_Type_Name
 		,				AMTM.AMR_Type_Name
 		,				POM.Is_last_Approval
@@ -925,6 +973,8 @@ BEGIN
 		,				POM.Delivery_Date,POM.RFQType_ID,POM.Delivery_Terms_ID,POM.Competitive_Bidding_ID,POM.Payment_Terms_ID
 		,   BPORT.RFQType_Name,BPODT.Delivery_Code,BPODT.Delivery_Terms,BPOCB.Bidding_Code,BPOCB.Bidding_Process,BPOPT.Payment_Code
 		,   BPOPT.Payment_Terms,SASTM.AMR_SUB_Type_Name
+		,   POM.CostAvoidance
+		,   POM.CostReduction
 		)
 		,	PRANDPO AS (	SELECT Max(so.System_Activity_ID) AS System_Activity_ID 
 							FROM PROCUREMENT_SYSTEM_ACTIVITIES_MASTER_PO so 
@@ -942,6 +992,7 @@ BEGIN
 							AND (d.Branch_ID = @Branch_ID OR @Branch_ID = '-1')
 							AND (CONVERT(VARCHAR,d.Is_Budgeted) = @Budgeted OR @Budgeted = '-1')
 							AND (CONVERT(VARCHAR,d.Is_Catalogue) = @Catalogue OR @Catalogue = '-1')
+							AND (ISNULL(d.IsMCPO,0) = @IsMCPO OR @IsMCPO = -1)		-- by osama
 							AND (d.Expenditure_Type_ID = @ExpenditureType_ID OR @ExpenditureType_ID = '-1')
 							AND (d.AMR_TYPE_ID = @AMR_Type_ID OR @AMR_Type_ID = '-1')
 							AND (CONVERT(VARCHAR,d.Is_last_Approval) = @LastApproval OR @LastApproval = '-1')
@@ -977,12 +1028,16 @@ BEGIN
 		,	[Prepared Date]
 		,	[Budget Status]
 		,	Catalogue
+		,	[MC Purchase Order]
 		,	[Sent To]
 		,	[Sent To Date]
 		,	[Pending Action]
 		,	[Final Approval]
-		,	Closed
+		,	Closed		
 		,	Status 
+		,[Cost Avoidance]
+		, [Cost Reduction] 
+		
 			FROM DATA dd 
 			INNER JOIN PRANDPO d ON dd.System_Activity_ID = d.System_Activity_ID
 			ORDER BY [Prepared Date] DESC OPTION (RECOMPILE);

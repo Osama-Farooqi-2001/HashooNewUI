@@ -445,8 +445,21 @@
 
             </tr>
             <tr>
-                <td colspan="2"></td>
-
+                <td class="tdRight">MC Purchase Order <span class="error">*</span> 
+                </td>
+                <td class="tdLeft" style="width: 411px;">
+                    <asp:UpdatePanel ID="UpdatePanel85" runat="server">
+                        <ContentTemplate>
+                            <asp:DropDownList ID="ddlMCPO" runat="server">
+                                <asp:ListItem Text="--Select--" Value=""></asp:ListItem>
+                                <asp:ListItem Text="Yes" Value="1"></asp:ListItem>
+                                <asp:ListItem Text="No" Value="0"></asp:ListItem>
+                            </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="rfvMCPO" runat="server" ControlToValidate="ddlMCPO" InitialValue=""
+                                ErrorMessage="MC PO is required." CssClass="error" EnableClientScript="true"></asp:RequiredFieldValidator>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </td>
                 <td class="tdRight">
                     <asp:UpdatePanel ID="UpdatePanel81" runat="server">
                         <ContentTemplate>
@@ -454,7 +467,6 @@
                             &nbsp;
                         </ContentTemplate>
                     </asp:UpdatePanel>
-
                 </td>
                 <td class="tdLeft">
                     <asp:UpdatePanel ID="UpdatePanel82" runat="server">
@@ -462,7 +474,6 @@
                             <asp:TextBox ID="txtCReduction" runat="server" placeholder="Cost Reduction"></asp:TextBox>
                         </ContentTemplate>
                     </asp:UpdatePanel>
-
                 </td>
             </tr>
             <tr>

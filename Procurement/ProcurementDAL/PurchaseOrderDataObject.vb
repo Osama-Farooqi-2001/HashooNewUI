@@ -1431,7 +1431,7 @@ Public Class PurchaseOrderDataObject
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
-            
+
             rst = objDataBase.FillDataSet("SP_GET_SUPPLIER_LIST", objCommand)
 
             Return rst

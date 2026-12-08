@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -290,7 +291,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
             {
                 cerType = Convert.ToInt32(ddlCERType.SelectedValue);
             }
-            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, ddlPOPreparedFor.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeBranchID), cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
+            Result rst = CBO.GetPOReport(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, ViewState["Items"].ToString(), hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, Convert.ToInt32(ViewState["startRowIndex"]), hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, ddlPOPreparedFor.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeBranchID), cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue, Convert.ToInt32(ddlMCPO.SelectedValue));
             if ((bool)rst.IsSuccessful)
             {
                 if (rst.ResultSet.Tables[0].Rows.Count == 0)
@@ -366,11 +367,16 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
                 gvReport.DataBind();
                 this.LblError.Text = "";
             }
+            else
+            {
+                this.LblError.Visible = true;
+                this.LblError.Text = rst.Message.ToString();
+            }
         }
         catch (Exception ex)
         {
-
-            ex.Message.ToString();
+            this.LblError.Visible = true;
+            this.LblError.Text = ex.Message;
         }
     }
 
@@ -635,7 +641,7 @@ public partial class PurchaseOrderReport : System.Web.UI.Page
         {
             cerType = Convert.ToInt32(ddlCERType.SelectedValue);
         }
-        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, ddlPOPreparedFor.SelectedValue,Convert.ToInt32(AppUtility.GetEmployeeBranchID), cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue);
+        Result rst = CBO.GetPOReportExcel(hdnPreparedBy.Value, sDate, eDate, ddlProperty.SelectedValue, ddlBudgeted.SelectedValue, ddlCatalogue.SelectedValue, ddlExpenditure.SelectedValue, ddlPRType.SelectedValue, ddlLastApproved.SelectedValue, hdnItems.Value, hdnSentTo.Value, ddlPendingAction.SelectedValue, hdnSupplier.Value, ddlClosed.SelectedValue, txtPOID.Text, ddlStatus.SelectedValue, showItems, hdnOverGroup.Value, hdnMajorGroup.Value, hdnItemGroup.Value, ddlPOPreparedFor.SelectedValue, Convert.ToInt32(AppUtility.GetEmployeeBranchID), cerType, txtImportRefNo.Text, rDate, ddlDeliveryTerms.SelectedValue, dDate, ddlRFQType.SelectedValue, ddlCompetitiveBidding.SelectedValue, ddlPaymentTerms.SelectedValue, Convert.ToInt32(ddlMCPO.SelectedValue));
         if ((bool)rst.IsSuccessful)
         {
             if ((rst.ResultSet.Tables[0].Rows.Count > 0))

@@ -302,10 +302,11 @@ Public Class LoginDataObject
 
 #Region "Application Expiry"
 #Region "Procedure"
-    Public Function GetApplicationExpiry() As Result
+    Public Function GetApplicationExpiry(ByVal EmployeeID As String) As Result
         Dim rst As New Result
         Dim objCommand As New SqlCommand
         Try
+            objCommand.Parameters.Add("@EmployeeID", SqlDbType.VarChar).Value = EmployeeID
             rst = objDataBase.FillDataSet("GetApplicationExpiryDate", objCommand)
             Return rst
         Catch ex As Exception

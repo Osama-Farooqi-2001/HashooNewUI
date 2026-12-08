@@ -72,6 +72,7 @@ Partial Class PurchaseOrder
         Me.ddlPaymentTerms.Enabled = status
         Me.txtPaymentTerms.Enabled = status
         Me.ddlCompetitiveBidding.Enabled = status
+        Me.ddlMCPO.Enabled = status 'by osama - lock MC PO with other header fields after create
         Me.ddlDeliveryTerms.Enabled = status
         Me.ddlRFQType.Enabled = status
         Me.txtRFQDate.Enabled = status
@@ -968,6 +969,10 @@ Partial Class PurchaseOrder
             Me.txtComment.Text = ds.Tables(0).Rows(0)("Comment") ''commnent by zubaid for duplication of comment feild
             Me.txtCAvoidance.Text = IIf(ds.Tables(0).Rows(0).IsNull("CostAvoidance"), "", ds.Tables(0).Rows(0)("CostAvoidance"))
             Me.txtCReduction.Text = IIf(ds.Tables(0).Rows(0).IsNull("CostReduction"), "", ds.Tables(0).Rows(0)("CostReduction"))
+            'by osama - load saved MC PO (1=Yes, 0=No) when opening an existing PO
+            If ds.Tables(0).Columns.Contains("IsMCPO") And Not IsDBNull(ds.Tables(0).Rows(0)("IsMCPO")) Then
+                Me.ddlMCPO.SelectedValue = ds.Tables(0).Rows(0)("IsMCPO").ToString()
+            End If
             Me.chkIsOneTimeSupplier.Checked = ds.Tables(0).Rows(0)("IsOneTimeSupplier")
 
             Dim isOneTime As Boolean = chkIsOneTimeSupplier.Checked
@@ -1699,6 +1704,7 @@ Partial Class PurchaseOrder
         End If
         'reshma
         POBO.CompetitiveBidding = ddlCompetitiveBidding.SelectedValue
+        POBO.IsMCPO = ddlMCPO.SelectedValue 'by osama - pass MC PO Yes/No from dropdown to save
         POBO.DeliveryTerms = ddlDeliveryTerms.SelectedValue
         POBO.PaymentTerms = ddlPaymentTerms.SelectedValue
 
@@ -5018,6 +5024,9 @@ Partial Class PurchaseOrder
             lblCompetitiveBidding.Visible = False
             ddlCompetitiveBidding.Visible = False
             rfvCompetitiveBidding.Visible = False
+            'lblMCPO.Visible = False 'by osama - hide MC PO from supplier screen
+            ddlMCPO.Visible = False
+            rfvMCPO.Enabled = False
             lblCAvoidance.Visible = False
             txtCAvoidance.Visible = False
             lblCReduction.Visible = False

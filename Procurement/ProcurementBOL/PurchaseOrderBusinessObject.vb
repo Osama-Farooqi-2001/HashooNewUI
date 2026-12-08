@@ -29,6 +29,7 @@ Public Class PurchaseOrderBusinessObject
     Private _CompetitiveBidding As Integer
     Private _PaymentTerms As Integer
     Private _DeliveryTerms As Integer
+    Private _MCPO As Integer
     Private _RFQType As Integer
     Private _RFQDate As String
     Private _PreparedByID As String
@@ -108,6 +109,7 @@ Public Class PurchaseOrderBusinessObject
     Private _Email As String
     Private _SalesTaxNo As String
     Private _NTN As String
+    Private _IsMCPO As Integer
 
 
 
@@ -205,6 +207,15 @@ Public Class PurchaseOrderBusinessObject
         End Get
         Set(ByVal value As Integer)
             _DeliveryTerms = value
+        End Set
+    End Property
+
+    Public Property IsMCPO() As Integer
+        Get
+            Return _MCPO
+        End Get
+        Set(ByVal value As Integer)
+            _MCPO = value
         End Set
     End Property
 
@@ -1451,6 +1462,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@DeliveryTerms", Me.DeliveryTerms))
             params.Add(New SqlParameter("@PaymentTerms", Me.PaymentTerms))
             params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
+            params.Add(New SqlParameter("@IsMCPO", Me.IsMCPO))
             params.Add(New SqlParameter("@Transaction_IDs", Transaction_ID))
             params.Add(New SqlParameter("@p_LoginUser_ID", LoginUser_ID))
             params.Add(New SqlParameter("@p_AMR_TYPE_ID", AMRTYPE_ID))
@@ -1566,6 +1578,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@DeliveryTerms", Me.DeliveryTerms))
             params.Add(New SqlParameter("@PaymentTerms", Me.PaymentTerms))
             params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
+            params.Add(New SqlParameter("@IsMCPO", Me.IsMCPO))
             params.Add(New SqlParameter("@IsDraftMode", IsDraftMode))
             params.Add(New SqlParameter("@IsSaveMode", IsSaveMode))
             params.Add(New SqlParameter("@PaymentTermsDescription", Me.Payment_Terms_Description))
@@ -1763,6 +1776,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@DeliveryTerms", Me.DeliveryTerms))
             params.Add(New SqlParameter("@PaymentTerms", Me.PaymentTerms))
             params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
+            params.Add(New SqlParameter("@IsMCPO", Me.IsMCPO))
             'If Not IsApprovedSupplier Is Nothing And IsApprovedSupplier <> False Then
             params.Add(New SqlParameter("@IsSupplierApproved", Me.IsApprovedSupplier))
             params.Add(New SqlParameter("@Department_ID", Department_ID))
@@ -1967,6 +1981,7 @@ Public Class PurchaseOrderBusinessObject
             params.Add(New SqlParameter("@DeliveryTerms", Me.DeliveryTerms))
             params.Add(New SqlParameter("@PaymentTerms", Me.PaymentTerms))
             params.Add(New SqlParameter("@CompetitiveBidding", Me.CompetitiveBidding))
+            params.Add(New SqlParameter("@IsMCPO", Me.IsMCPO))
             'If Not IsApprovedSupplier Is Nothing And IsApprovedSupplier <> False Then
             params.Add(New SqlParameter("@IsSupplierApproved", Me.IsApprovedSupplier))
             params.Add(New SqlParameter("@Department_ID", Department_ID))

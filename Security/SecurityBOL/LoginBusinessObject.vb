@@ -254,10 +254,10 @@ Public Class LoginBusinessObject
 
 #Region "ApplicationExpiry"
 #Region "Procedure"
-    Public Function GetApplicationExpiry() As Result
+    Public Function GetApplicationExpiry(ByVal EmployeeID As String) As Result
 
         Try
-            Dim rst As Result = LoginDO.GetApplicationExpiry()
+            Dim rst As Result = LoginDO.GetApplicationExpiry(EmployeeID)
             Return rst
 
         Catch ex As Exception

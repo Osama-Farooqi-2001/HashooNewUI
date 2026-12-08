@@ -329,6 +329,15 @@
                         <asp:DropDownList ID="ddlPOPreparedFor" Visible="false" runat="server">
                         </asp:DropDownList>
                     </td>
+                    <td class="tdRight">MC PO
+                    </td>
+                    <td class="tdLeft">
+                        <asp:DropDownList ID="ddlMCPO" runat="server">
+                            <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
+                            <asp:ListItem Text="Yes" Value="1"></asp:ListItem>
+                            <asp:ListItem Text="No" Value="0"></asp:ListItem>
+                        </asp:DropDownList>
+                    </td>
                 </tr>
                 <tr>
                     <td class="tdRight"></td>
