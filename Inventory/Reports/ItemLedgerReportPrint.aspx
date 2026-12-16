@@ -4,7 +4,7 @@
 
 <html>
 	<HEAD id="HEAD1" runat="server">
-	<title>..:: Enterprise Applications System ::..	</title>
+	 <title>.::: Procure-To-Pay :::.	</title>
 		<meta content="Microsoft Visual Studio .NET 7.1" name="GENERATOR">
 		<meta content="Visual Basic .NET 7.1" name="CODE_LANGUAGE">
 		<meta content="JavaScript" name="vs_defaultClientScript">
@@ -24,14 +24,12 @@
             	margin-bottom:10px;
             }
         </style>
-        
+         <script type="text/javascript" src="../../crystalreportviewers13/js/crviewer/crv.js"></script>
 	</HEAD>
 	<body class="body">
-		<FORM id="frmItemCurrentBalanceStatusReportAll" method="post" runat="server">
+		<form id="frmItemCurrentBalanceStatusReportAll" method="post" runat="server">
 		 <ajaxToolkit:ToolkitScriptManager runat="Server" ID="ToolkitScriptManager1" >
-         <Scripts>
-        <asp:ScriptReference Path="~/scripts/jquery-1.5.1.min.js" />        
-    </Scripts>
+       
         </ajaxToolkit:ToolkitScriptManager>
 			<table id="Table1" cellSpacing="0" cellPadding="4" border="0">
 				<tr>
@@ -50,7 +48,7 @@
                      </td>
 				</tr>
 			</table>
-            <CR:CrystalReportViewer ID="CRVReport" runat="server" AutoDataBind="true" />
-     	</FORM>
+            <CR:CrystalReportViewer ID="ItemLedgerReport" runat="server" AutoDataBind="true" />
+     	</form>
 	</body>
 </html>

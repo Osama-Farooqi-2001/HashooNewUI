@@ -1,7 +1,7 @@
-﻿Imports Comstar.Modules.Common
-Imports Comstar.Security.SecurityBOL
-Imports Comstar.Procurement.ProcurementBOL
-Imports Comstar.Inventory.InventoryBOL
+﻿Imports Modules.Common
+Imports Security.SecurityBOL
+Imports Procurement.ProcurementBOL
+Imports Inventory.InventoryBOL
 Imports System.Data
 Imports System.Data.SqlClient
 Imports System.Web.Services
@@ -31,7 +31,7 @@ Partial Class Inventory_Reports_ItemPriceFinancialSummary
             Session("ItemsByCategory") = Nothing
             If Session("InventoryUserRights") Is Nothing Then
                 Dim userBO As New LoginBusinessObject()
-                Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Procurement)
+                Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Common.Modules.Procurement)
                 If rst.IsSuccessful Then
                     If rst.ResultSet.Tables(0).Rows.Count > 0 Then
                         Session("InventoryUserRights") = rst.ResultSet.Tables(0)
@@ -54,10 +54,12 @@ Partial Class Inventory_Reports_ItemPriceFinancialSummary
     Function fillddlItemID() As DataTable
         ' calling in datagrid
         If Session("Items") Is Nothing Or Session("ItemsByCategory") Is Nothing Then
-            Dim _myTable As DataTable
-            _myTable = AMRBO.GetItemMasterData("ALL").Tables(0)
-            Session("Items") = _myTable
-            Session("ItemsByCategory") = _myTable
+            'Dim _myTable As DataTable
+            '_myTable = AMRBO.GetItemMasterData("ALL").Tables(0)
+            'Session("Items") = _myTable
+            Session("Items") = Nothing
+            'Session("ItemsByCategory") = _myTable
+            Session("ItemsByCategory") = Nothing
         End If
         Return Session("Items")
     End Function

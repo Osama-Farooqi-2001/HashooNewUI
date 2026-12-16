@@ -12,7 +12,7 @@ using System.Data;
 public partial class RFQ_Setups_RFQProject : System.Web.UI.Page
 {
     #region "Declaration"
-    int FormID = 343;
+    int FormID = 365;
     private SetupRFQProjectBO SRPBO;
     public DataTable UserRights
     {

@@ -1,11 +1,11 @@
 Imports System.Web
 Imports System.Data
-Imports Comstar.Modules.Common
-Imports Comstar.Inventory.InventoryBOL
-Imports Comstar.Security.SecurityBOL
+Imports Modules.Common
+Imports Inventory.InventoryBOL
+Imports Security.SecurityBOL
 Imports System.Web.Services
 
-Partial Class WebInventory_ItemHistoryReport
+Partial Class ItemTransactionHistoryReport
     Inherits System.Web.UI.Page
 
 #Region " Declaration "
@@ -22,9 +22,9 @@ Partial Class WebInventory_ItemHistoryReport
             'fillddlItemCategory()
             'fillddlItem()
             fillddlWarehouse()
-            fillddlOriginType()
-            fillddlOriginID("0")
-            Me.fillddlPurpose()
+            ''fillddlOriginType()
+            ''fillddlOriginID("0")
+            ''Me.fillddlPurpose()
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
@@ -97,25 +97,25 @@ Partial Class WebInventory_ItemHistoryReport
         End Try
     End Sub
 
-    Private Sub fillddlOriginType()
-        Dim _myTable As DataTable
-        Try
-            'lblOrigin.Visible = True
-            ddlOriginType.Visible = True
-            AppUtility.setConfig()
-            _myTable = CType(HttpContext.Current.Session("DSOriginType"), DataSet).Tables(0)
+    'Private Sub fillddlOriginType()
+    '    Dim _myTable As DataTable
+    '    Try
+    '        'lblOrigin.Visible = True
+    '        ddlOriginType.Visible = True
+    '        AppUtility.setConfig()
+    '        _myTable = CType(HttpContext.Current.Session("DSOriginType"), DataSet).Tables(0)
 
-            ddlOriginType.DataSource = _myTable
-            ddlOriginType.DataMember = _myTable.TableName
-            ddlOriginType.DataTextField = "Name"
-            ddlOriginType.DataValueField = "id"
-            ddlOriginType.DataBind()
-            Me.ddlOriginType.Items.Insert(0, New ListItem("< All >", "0"))
+    '        ddlOriginType.DataSource = _myTable
+    '        ddlOriginType.DataMember = _myTable.TableName
+    '        ddlOriginType.DataTextField = "Name"
+    '        ddlOriginType.DataValueField = "id"
+    '        ddlOriginType.DataBind()
+    '        Me.ddlOriginType.Items.Insert(0, New ListItem("< All >", "0"))
 
-        Catch ex As Exception
-            lblerror.Text = ex.ToString
-        End Try
-    End Sub
+    '    Catch ex As Exception
+    '        lblerror.Text = ex.ToString
+    '    End Try
+    'End Sub
 
     Private Sub fillddlOriginID(ByVal _OriginTypeID As String)
         Dim _myTable As DataTable
@@ -135,18 +135,18 @@ Partial Class WebInventory_ItemHistoryReport
 
             End Select
 
-            If _OriginTypeID = "0" Then
-                ddlOriginID.Items.Clear()
-            Else
-                ddlOriginID.DataSource = _myTable
-                ddlOriginID.DataMember = _myTable.TableName
-                ddlOriginID.DataTextField = "name"
-                ddlOriginID.DataValueField = "ID"
-                ddlOriginID.DataBind()
-            End If
-            Me.ddlOriginID.Items.Insert(0, New ListItem("< All >", "0"))
+            'If _OriginTypeID = "0" Then
+            '    ddlOriginID.Items.Clear()
+            'Else
+            '    ddlOriginID.DataSource = _myTable
+            '    ddlOriginID.DataMember = _myTable.TableName
+            '    ddlOriginID.DataTextField = "name"
+            '    ddlOriginID.DataValueField = "ID"
+            '    ddlOriginID.DataBind()
+            'End If
+            'Me.ddlOriginID.Items.Insert(0, New ListItem("< All >", "0"))
 
-            ddlSite.Items.Clear()
+            'ddlSite.Items.Clear()
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
@@ -171,42 +171,42 @@ Partial Class WebInventory_ItemHistoryReport
         End Try
     End Sub
 
-    Private Sub fillddlPurpose()
-        Dim _myTable As DataTable
+    'Private Sub fillddlPurpose()
+    '    Dim _myTable As DataTable
 
-        _myTable = _cls.QueryTable("select purpose_id 'ID',Name from setup_Purpose_master order by 2")
+    '    _myTable = _cls.QueryTable("select purpose_id 'ID',Name from setup_Purpose_master order by 2")
 
-        Me.ddlPurpose.DataSource = _myTable
-        Me.ddlPurpose.DataTextField = "Name"
-        Me.ddlPurpose.DataValueField = "Id"
-        Me.ddlPurpose.DataBind()
-        Me.ddlPurpose.Items.Insert(0, New ListItem("< All >", "0"))
+    '    Me.ddlPurpose.DataSource = _myTable
+    '    Me.ddlPurpose.DataTextField = "Name"
+    '    Me.ddlPurpose.DataValueField = "Id"
+    '    Me.ddlPurpose.DataBind()
+    '    Me.ddlPurpose.Items.Insert(0, New ListItem("< All >", "0"))
 
-    End Sub
+    'End Sub
 
-    Private Sub fillddlSite()
-        Dim _myTable As DataTable
-        Try
-            _myTable = _cls.QueryTable("select S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Main_Type='" & ddlOriginType.SelectedValue & "' and S.Main_ID='" & ddlOriginID.SelectedValue & "' order by Site_Name ")
+    'Private Sub fillddlSite()
+    '    Dim _myTable As DataTable
+    '    Try
+    '        _myTable = _cls.QueryTable("select S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Main_Type='" & ddlOriginType.SelectedValue & "' and S.Main_ID='" & ddlOriginID.SelectedValue & "' order by Site_Name ")
 
-            ddlSite.DataSource = _myTable
-            ddlSite.DataMember = _myTable.TableName
-            ddlSite.DataTextField = "Site_Name"
-            ddlSite.DataValueField = "Site_ID"
-            ddlSite.DataBind()
-            Me.ddlSite.Items.Insert(0, New ListItem("< All >", "0"))
+    '        ddlSite.DataSource = _myTable
+    '        ddlSite.DataMember = _myTable.TableName
+    '        ddlSite.DataTextField = "Site_Name"
+    '        ddlSite.DataValueField = "Site_ID"
+    '        ddlSite.DataBind()
+    '        Me.ddlSite.Items.Insert(0, New ListItem("< All >", "0"))
 
-            Me.ddlLink.DataSource = _myTable
-            Me.ddlLink.DataMember = _myTable.TableName
-            Me.ddlLink.DataTextField = "Site_Name"
-            Me.ddlLink.DataValueField = "Site_ID"
-            Me.ddlLink.DataBind()
-            Me.ddlLink.Items.Insert(0, New ListItem("< All >", "0"))
+    '        Me.ddlLink.DataSource = _myTable
+    '        Me.ddlLink.DataMember = _myTable.TableName
+    '        Me.ddlLink.DataTextField = "Site_Name"
+    '        Me.ddlLink.DataValueField = "Site_ID"
+    '        Me.ddlLink.DataBind()
+    '        Me.ddlLink.Items.Insert(0, New ListItem("< All >", "0"))
 
-        Catch ex As Exception
-            lblerror.Text = ex.ToString
-        End Try
-    End Sub
+    '    Catch ex As Exception
+    '        lblerror.Text = ex.ToString
+    '    End Try
+    'End Sub
 
     Private Sub fillGridView1()
         Dim _myDs As DataSet
@@ -223,44 +223,44 @@ Partial Class WebInventory_ItemHistoryReport
             lblPageText1.Visible = True
             lblPageText2.Visible = True
 
-            If ddlOriginType.SelectedValue <> "0" And ddlOriginType.SelectedValue <> "" Then
-                _SqlWhereRec = _SqlWhereRec & " and origin_type='" & ddlOriginType.SelectedValue & "'"
-                _SqlWhereIss = _SqlWhereIss & " And Issue_Type='" & ddlOriginType.SelectedValue & "'"
-            End If
+            'If ddlOriginType.SelectedValue <> "0" And ddlOriginType.SelectedValue <> "" Then
+            '    _SqlWhereRec = _SqlWhereRec & " and origin_type='" & ddlOriginType.SelectedValue & "'"
+            '    _SqlWhereIss = _SqlWhereIss & " And Issue_Type='" & ddlOriginType.SelectedValue & "'"
+            'End If
 
-            If ddlOriginID.SelectedValue <> "0" And ddlOriginID.SelectedValue <> "" Then
-                _SqlWhereRec = _SqlWhereRec & " and origin_id='" & ddlOriginID.SelectedValue & "'"
-                _SqlWhereIss = _SqlWhereIss & " And Issue_ID='" & ddlOriginID.SelectedValue & "'"
-            End If
+            'If ddlOriginID.SelectedValue <> "0" And ddlOriginID.SelectedValue <> "" Then
+            '    _SqlWhereRec = _SqlWhereRec & " and origin_id='" & ddlOriginID.SelectedValue & "'"
+            '    _SqlWhereIss = _SqlWhereIss & " And Issue_ID='" & ddlOriginID.SelectedValue & "'"
+            'End If
 
-            If ddlSite.SelectedValue <> "0" And ddlSite.SelectedValue <> "" Then
-                _SqlWhereRec = _SqlWhereRec & " and rd.From_Site_ID='" & ddlSite.SelectedValue & "'"
-                _SqlWhereIss = _SqlWhereIss & " And sd.From_Site_ID='" & ddlSite.SelectedValue & "'"
-            End If
+            'If ddlSite.SelectedValue <> "0" And ddlSite.SelectedValue <> "" Then
+            '    _SqlWhereRec = _SqlWhereRec & " and rd.From_Site_ID='" & ddlSite.SelectedValue & "'"
+            '    _SqlWhereIss = _SqlWhereIss & " And sd.From_Site_ID='" & ddlSite.SelectedValue & "'"
+            'End If
 
-            If Me.ddlLink.SelectedValue <> "0" And Me.ddlLink.SelectedValue <> "" Then
-                _SqlWhereRec = _SqlWhereRec & " and rd.To_Site_ID='" & Me.ddlLink.SelectedValue & "'"
-                _SqlWhereIss = _SqlWhereIss & " And sd.To_Site_ID='" & Me.ddlLink.SelectedValue & "'"
-            End If
+            'If Me.ddlLink.SelectedValue <> "0" And Me.ddlLink.SelectedValue <> "" Then
+            '    _SqlWhereRec = _SqlWhereRec & " and rd.To_Site_ID='" & Me.ddlLink.SelectedValue & "'"
+            '    _SqlWhereIss = _SqlWhereIss & " And sd.To_Site_ID='" & Me.ddlLink.SelectedValue & "'"
+            'End If
 
             If Me.ddlWarehouse.SelectedValue <> "0" And Me.ddlWarehouse.SelectedValue <> "" Then
                 _SqlWhereRec = _SqlWhereRec & " and r.Warehouse_ID='" & Me.ddlWarehouse.SelectedValue & "'"
                 _SqlWhereIss = _SqlWhereIss & " And r.Warehouse_ID='" & Me.ddlWarehouse.SelectedValue & "'"
             End If
 
-            If txtPHFRef.Text.Trim.Length > 0 Then
-                _SqlWhereRec = _SqlWhereRec & " and external_ref_no1='" & Me.txtPHFRef.Text.Trim & "'"
-                _SqlWhereIss = _SqlWhereIss & " And External_Ref_No2='" & Me.txtPHFRef.Text.Trim & "'"
-            End If
+            'If txtPHFRef.Text.Trim.Length > 0 Then
+            '    _SqlWhereRec = _SqlWhereRec & " and external_ref_no1='" & Me.txtPHFRef.Text.Trim & "'"
+            '    _SqlWhereIss = _SqlWhereIss & " And External_Ref_No2='" & Me.txtPHFRef.Text.Trim & "'"
+            'End If
 
             If ddlFormID.SelectedValue > "0" Then
                 _SqlWhereRec = _SqlWhereRec & " and document_id='" & ddlFormID.SelectedValue & "'"
                 _SqlWhereIss = _SqlWhereIss & " And Document_ID='" & ddlFormID.SelectedValue & "'"
             End If
 
-            If txtMRRRef.Text.Trim.Length > 0 Then
-                _SqlWhereIss = _SqlWhereIss & " And External_Ref_No1='" & Me.txtMRRRef.Text.Trim & "'"
-            End If
+            'If txtMRRRef.Text.Trim.Length > 0 Then
+            '    _SqlWhereIss = _SqlWhereIss & " And External_Ref_No1='" & Me.txtMRRRef.Text.Trim & "'"
+            'End If
 
             'If Me.txtItem.Text <> "" Then
             '    _SqlWhereRec = _SqlWhereRec & " and rd.item_id='" & Me.txtItem.Text.Substring(Me.txtItem.Text.IndexOf("- ") + 1).Trim & "'"
@@ -307,9 +307,9 @@ Partial Class WebInventory_ItemHistoryReport
                     _myDs.Tables(1).Rows.Clear()
 
                 Case "Issue"
-                    If Me.ddlPurpose.SelectedValue > "0" Then
-                        _SqlWhereIss = _SqlWhereIss & " And Purpose_ID='" & Me.ddlPurpose.SelectedValue & "'"
-                    End If
+                    'If Me.ddlPurpose.SelectedValue > "0" Then
+                    '    _SqlWhereIss = _SqlWhereIss & " And Purpose_ID='" & Me.ddlPurpose.SelectedValue & "'"
+                    'End If
 
                     _myDs = _cls.QueryPartial("Select '' Rec_Transaction_ID, r.Transaction_ID 'Iss_Transaction_ID',convert(varchar,r.Issue_Date,103) 'Date',D.Description 'Document',r.Issue_Type,Cast(r.Issue_ID as CHAR) ID,s.Site_Name 'From_Site_Name',i.Name 'Item_Name',sd.Serial_No,'' Rec_Quantity, sd.Quantity 'Iss_Quantity',sd.ID,r.Issue_Date 'Date2' from issue_master r Left Outer Join issue_detail sd on sd.Transaction_ID= r.Transaction_ID ,Inventory_setup_form_master d, setup_site_Master s,inventory_setup_item_master i where sd.Item_ID=i.Item_ID And s.Site_ID=sd.From_Site_ID And (d.Form_ID=R.Document_ID) " & _SqlWhereIss & " order by r.Issue_Date ; select count(*) from Issue_Master r, Issue_detail sd, setup_site_Master s, inventory_setup_item_master i where sd.Item_ID=i.Item_ID And s.Site_ID=sd.From_Site_ID and sd.Transaction_ID= r.Transaction_ID " & _SqlWhereIss & " order by 1", ViewState("startRowIndex"), pageSize, "Issue_Master")
                     ViewState("TotalRows") = _myDs.Tables(1).Rows(0)(0)
@@ -443,7 +443,7 @@ Partial Class WebInventory_ItemHistoryReport
                 If Session("InventoryUserRights") Is Nothing Then
                     'FROM MASTER SETUP
                     Dim userBO As New LoginBusinessObject()
-                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Common.Modules.Inventory)
                     If rst.IsSuccessful Then
                         If rst.ResultSet.Tables(0).Rows.Count > 0 Then
                             Session("InventoryUserRights") = rst.ResultSet.Tables(0)
@@ -472,12 +472,12 @@ Partial Class WebInventory_ItemHistoryReport
                 'End If
                 If blnLogin = False Then
                     Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
-                    Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    Response.Write("<Script Language=JavaScript>parent.location.href='../../default.aspx'</Script>")
                     Exit Sub
                 End If
                 If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), FormID, "CanView") = False Then
                     Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
-                    Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                    Response.Write("<Script Language=JavaScript>parent.location.href='../../default.aspx'</Script>")
                     Exit Sub
                 End If
                 'If UtilityMethods.IsRightAllowed(Session("InventoryUserRightsAlternate"), "ItemTransactionHistoryReport.aspx", 5) = False Then
@@ -536,23 +536,23 @@ Partial Class WebInventory_ItemHistoryReport
     '    End Try
     'End Sub
 
-    Private Sub ddlOriginType_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ddlOriginType.SelectedIndexChanged
-        fillddlOriginID(ddlOriginType.SelectedValue)
-    End Sub
+    'Private Sub ddlOriginType_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ddlOriginType.SelectedIndexChanged
+    '    fillddlOriginID(ddlOriginType.SelectedValue)
+    'End Sub
 
-    Private Sub ddlOriginID_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ddlOriginID.SelectedIndexChanged
-        fillddlSite()
-    End Sub
+    'Private Sub ddlOriginID_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ddlOriginID.SelectedIndexChanged
+    '    fillddlSite()
+    'End Sub
 
     Private Sub ddlTransaction_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles ddlTransaction.SelectedIndexChanged
-        Me.txtMRRRef.Enabled = True
+        ''Me.txtMRRRef.Enabled = True
         If ddlTransaction.SelectedValue = "" Then
             ddlFormID.Items.Clear()
         Else
             fillddlFormID()
         End If
 
-        If ddlTransaction.SelectedItem.ToString = "Receipt" Then Me.txtMRRRef.Enabled = False
+        ''If ddlTransaction.SelectedItem.ToString = "Receipt" Then Me.txtMRRRef.Enabled = False
 
     End Sub
 
@@ -573,7 +573,7 @@ Partial Class WebInventory_ItemHistoryReport
             GridView1.DataBind()
 
         Catch ex As Exception
-            lblError.Text = ex.ToString
+            lblerror.Text = ex.ToString
         Finally
 
         End Try
@@ -660,5 +660,5 @@ Partial Class WebInventory_ItemHistoryReport
     'End Sub
 
 #End Region
-   
+
 End Class

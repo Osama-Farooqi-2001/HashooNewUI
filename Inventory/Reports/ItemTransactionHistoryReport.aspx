@@ -1,27 +1,24 @@
-<%@ Page Language="vb" AutoEventWireup="false" Codefile="ItemTransactionHistoryReport.aspx.vb" Inherits="WebInventory_ItemHistoryReport" MasterPageFile="~/Inventory/MasterPage.master"  %>
+<%@ Page Language="vb" AutoEventWireup="false" Codefile="ItemTransactionHistoryReport.aspx.vb" Inherits="ItemTransactionHistoryReport" MasterPageFile="~/MasterPage.master"  %>
+
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" Runat="Server">
-    <table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
-        <tr><td> 
-        <asp:UpdateProgress ID="UpdateProgress1"  runat="server">
-            <ProgressTemplate >
-               <div class="UpdateProgress1"  id="Div1" >
-                    <asp:image ID="imgLoadingbar" runat="server" ImageUrl="~/images/ajax-loader.gif" /><br />Processing...
-                </div>
-            </ProgressTemplate>
-</asp:UpdateProgress>
-                <asp:UpdatePanel ID="Ajaxpanel1" runat="server"><ContentTemplate>
+
+
+        <div class="content-header">
+                <p>Item Transaction History Report</p>
+        </div>
+  
+
+  <table class="tbl-content"> 
+
+        <tr>
+            <td colspan="4">  
+             <asp:UpdatePanel ID="UpdatePanel1" runat="server">	<ContentTemplate>	
                 <asp:Label ID="lblerror" runat="server" CssClass="Error"></asp:Label>
-               </ContentTemplate> </asp:UpdatePanel> 
-                </td></tr>
-				<tr>
-					<td  align="center">
-					<div class="bigscroll">
-						<table  class="Table" id="tblTransactionStatus" cellSpacing="1" cellPadding="1" width="100%"
-							align="center" border="0">
-							<tr>
-								<td class="tdHeader" colSpan="6">Item Transaction History Report</td>
-							</tr>
-							<tr>
+            </ContentTemplate></asp:UpdatePanel> 
+            </td>
+            </tr> 
+
+            	<tr>
 								<td class="tdRight">Transaction</td>
 								<td class="tdLeft" >
 								<asp:UpdatePanel ID="Ajaxpanel2" runat="server"><ContentTemplate>
@@ -53,7 +50,7 @@
 											<td class="tdLeft">
 											<asp:UpdatePanel ID="Ajaxpanel11" runat="server"><ContentTemplate>
 											<asp:textbox id="txtFromDate" runat="server" CssClass="textBoxLeft" Width="100px" MaxLength="10"></asp:textbox>
-											<asp:Image ID="imgFromDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+											<asp:Image ID="imgFromDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" Width="20" Height="20" />
                                             <ajaxToolkit:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtFromDate" Format ="dd/MM/yyyy" PopupButtonID="imgFromDate"></ajaxToolkit:CalendarExtender>
                                             </ContentTemplate></asp:UpdatePanel> 
 								</td>
@@ -62,7 +59,7 @@
 								<td class="tdRight">Trans Type</td>
 								<td class="tdLeft" >
 								<asp:UpdatePanel ID="Ajaxpanel3" runat="server"><ContentTemplate>
-								<asp:dropdownlist id="ddlFormID" runat="server" CssClass="select"></asp:dropdownlist>
+								<asp:dropdownlist id="ddlFormID" Enabled="false" runat="server" CssClass="select"></asp:dropdownlist>
 								</ContentTemplate></asp:UpdatePanel> 
 								</td>
 								<td class="tdRight">Serial No.</td>
@@ -77,34 +74,12 @@
 								<td class="tdLeft">
 											<asp:UpdatePanel ID="Ajaxpanel13" runat="server"><ContentTemplate>
 											<asp:textbox id="txtToDate" runat="server" CssClass="textBoxLeft" Width="100px" MaxLength="10"></asp:textbox>
-											<asp:Image ID="imgToDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+											<asp:Image ID="imgToDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" Width="20" Height="20" />
                                             <ajaxToolkit:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID ="txtToDate" Format ="dd/MM/yyyy" PopupButtonID="imgToDate"></ajaxToolkit:CalendarExtender>
                                            </ContentTemplate> </asp:UpdatePanel> 
 							   </td>
                         	</tr>
-                        	<tr>
-											<td class="tdRight">Particular & Sites</td>
-											<td class="tdLeft" colspan="2">
-											<asp:UpdatePanel ID="Ajaxpanel15" runat="server"><ContentTemplate>
-											<asp:dropdownlist id="ddlOriginType" runat="server" CssClass="select" AutoPostBack="True"></asp:dropdownlist>
-											<asp:dropdownlist id="ddlOriginID" runat="server" CssClass="select" Width="200px" AutoPostBack="True"></asp:dropdownlist>
-											</ContentTemplate></asp:UpdatePanel> 
-											</td>
-											<td class="tdLeft" colspan="2" >
-											<asp:UpdatePanel ID="Ajaxpanel16" runat="server"><ContentTemplate>
-											<asp:dropdownlist id="ddlSite" runat="server" CssClass="select" Width="100px"></asp:dropdownlist>
-											<asp:dropdownlist id="ddlLink" runat="server" CssClass="select" Width="100px"></asp:dropdownlist>
-											</ContentTemplate></asp:UpdatePanel> 
-											</td>
-<%--											<td class="tdRight">
-											<asp:UpdatePanel ID="Ajaxpanel17" runat="server"><ContentTemplate>
-											</ContentTemplate></asp:UpdatePanel> 
-											</td>
-											<td class="tdLeft">
-											<asp:UpdatePanel ID="Ajaxpanel22" runat="server"><ContentTemplate>
-											</ContentTemplate></asp:UpdatePanel> 
-											</td>
---%>                            </tr>
+                      
                             <tr>
    											<td class="tdRight">Warehouse</td> 
 											<td class="tdLeft">
@@ -112,19 +87,13 @@
 											<asp:dropdownlist id="ddlWarehouse" runat="server" CssClass="select"></asp:dropdownlist>
 											</ContentTemplate></asp:UpdatePanel> 
 											</td>
-   											<td class="tdRight">Purpose</td> 
-											<td class="tdLeft">
-											<asp:UpdatePanel ID="Ajaxpanel24" runat="server"><ContentTemplate>
-    										<asp:dropdownlist id="ddlPurpose" runat="server" CssClass="select"></asp:dropdownlist>
-    										</ContentTemplate>	</asp:UpdatePanel> 
-											</td>
-
+   											
                             
                             </tr>
                         	<tr>
-								<td class="tdRight">PHF ID </td> 
-<%--								<asp:label id="lblPHFRef" runat="server" CssClass="label" Width="48px" BackColor="Transparent">PHF ID</asp:label></td>
---%>								<td class="tdLeft" >
+								<%--<td class="tdRight">PHF ID </td> 
+
+		                   <td class="tdLeft" >
     								<asp:UpdatePanel ID="Ajaxpanel4" runat="server"><ContentTemplate>
                                     <asp:TextBox ID="txtPHFRef" runat="server" CssClass="textBoxLeft" Width="120px"></asp:TextBox>
 							</ContentTemplate></asp:UpdatePanel> 
@@ -134,7 +103,7 @@
 								<asp:UpdatePanel ID="Ajaxpanel5" runat="server"><ContentTemplate>
                                     <asp:TextBox ID="txtMRRRef" runat="server" CssClass="textBoxLeft" Width="120px"></asp:TextBox>
 								</ContentTemplate></asp:UpdatePanel> 
-								</td>
+								</td>--%>
 									<td class="tdRight">
 									<asp:UpdatePanel ID="Ajaxpanel18" runat="server"><ContentTemplate>
 											<asp:button id="btnView" accessKey="S" runat="server" CssClass="button" Text="Search"></asp:button>
@@ -142,17 +111,19 @@
 										</td>
 								<td class="tdLeft" >
                                     <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel" 
-                                        ImageUrl="../../Images/excel-logo.jpg" Height="21px" Width="21px" AccessKey="E"  />
+                                        ImageUrl="~/App_Themes/Main/img/excel2.jpg" Width="80" Height="23" AccessKey="E" Style="display:inline;float:right;"  />
+
                                  </td>
 							</tr>
-						</table>
-						</div>
-					</td>
-					</tr> 
-				<tr>
-                <td  align="center" > 
-                <br /> 
-              <div class="bigscroll">
+
+
+
+  </table>
+  
+    
+    <table id="Table1" cellSpacing="0" cellPadding="0" width="100%" border="0">
+        <tr>
+        <td> 
                   <asp:UpdatePanel ID="Ajaxpanel19" runat="server" ><ContentTemplate>
                     <asp:GridView  ID="GridView1" EmptyDataText="No Data Found!" runat="server" OnSorting="GridView1_Sorting" Width="100%"  AllowPaging="false" AllowSorting="True" AutoGenerateColumns="False" >
                   			<Columns>

@@ -12,7 +12,7 @@ using System.Web.UI.WebControls;
 public partial class RFQ_Transaction_RFQ : System.Web.UI.Page
 {
     #region "Declaration"
-        int FormID = 334;
+    int FormID = 363;
         private RFQBO RFQBO;
        private SystemActivityBusinessObject saBO;
     #endregion

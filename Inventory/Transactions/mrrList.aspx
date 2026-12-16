@@ -1,219 +1,235 @@
-﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Inventory/MasterPage.master" AutoEventWireup="false" CodeFile="mrrList.aspx.vb" Inherits="Inventory_Transactions_mrrList" %>
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="mrrList.aspx.vb" Inherits="Inventory_Transactions_mrrList" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
 
     <asp:UpdatePanel ID="updtMrrList" runat="server">
         <ContentTemplate>
-            <asp:Label ID="lblerror" runat="server" CssClass="error"></asp:Label>
 
             <div class="content-header">
-                <p>Material Requisition Request List</p>
+                <p>
+                    Issue Request List
+                </p>
             </div>
-            <table class="tbl-content" style="position: relative; top: -9px;">
-                <tr>
-                    <td class="tdRight">Status</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="Ajaxpanel2" runat="server">
-                            <ContentTemplate>
-                                <asp:DropDownList ID="ddlStatus" runat="server"></asp:DropDownList>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                    <td class="tdRight">MRR ID</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="Ajaxpanel3" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtTransactionID" runat="server" SkinID="small-textbox"></asp:TextBox>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
+            <div class="tbl-content2" style="padding-bottom: -10px !important">
+                <table class="tbl-content-cms" style="position: relative; top: -9px;">
+                    <tr>
+                        <td colspan="4">
+                            <asp:UpdatePanel ID="UpdatePanel5" runat="server">
+                                <ContentTemplate>
+                                    <asp:Label ID="lblerror" runat="server" CssClass="error" Style="color: Red;"></asp:Label>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdRight" style="width: 88px;">Status
+                        </td>
+                        <td class="tdLeft" style="width: 289px;">
+                            <asp:UpdatePanel ID="Ajaxpanel2" runat="server">
+                                <ContentTemplate>
+                                    <asp:DropDownList ID="ddlStatus" runat="server">
+                                    </asp:DropDownList>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                        </td>
+                        <td class="tdRight" style="width: 245px;">Issue Request ID</td>
+                        <td class="tdLeft">
+                            <asp:UpdatePanel ID="Ajaxpanel3" runat="server">
+                                <ContentTemplate>
+                                    <asp:TextBox ID="txtTransactionID" runat="server"></asp:TextBox>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <ajaxToolkit:CollapsiblePanelExtender ID="cpeSignatories" runat="server" CollapseControlID="pnlCollapsible_signatories"
+                                ExpandControlID="pnlCollapsible_signatories" TargetControlID="pnlSignatories"
+                                ImageControlID="imgSignatories" Enabled="true" ExpandDirection="Vertical" ExpandedImage="~/App_Themes/Main/img/collapsible_pane_arrow_down.png"
+                                Collapsed="true" CollapsedImage="~/App_Themes/Main/img/collapsible_pane_arrow_right.png">
+                            </ajaxToolkit:CollapsiblePanelExtender>
+                            <asp:Panel ID="pnlCollapsible_signatories" runat="server" CssClass="collapsible-header">
+                                <p class="p" style="cursor: pointer;">
+                                    <asp:Image ID="imgSignatories" runat="server" ImageAlign="AbsMiddle" />
+                                    Advance Search
+                                </p>
+                            </asp:Panel>
 
-                    <td class="tdRight">From Date</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="Ajaxpanel5" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtFromDate" runat="server" MaxLength="10" SkinID="small-textbox"></asp:TextBox>
-
-                                <asp:Image ID="imgFromDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
-                                <asp:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID="txtFromDate" Format="dd/MM/yyyy" PopupButtonID="imgFromDate"></asp:CalendarExtender>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="tdRight">Required For</td>
-                    <td class="tdLeft" colspan="3">
-                        <asp:UpdatePanel ID="Ajaxpanel7" runat="server">
-                            <ContentTemplate>
-                                <table style="width: 460px">
+                            <asp:Panel ID="pnlSignatories" runat="server">
+                                <table>
                                     <tr>
-                                        <td>
-                                            <asp:DropDownList ID="ddlOriginType" runat="server" AutoPostBack="True"></asp:DropDownList></td>
-                                        <td>
-                                            <asp:DropDownList ID="ddlOriginID" runat="server" AutoPostBack="True"></asp:DropDownList></td>
-                                        <td>
-                                            <asp:DropDownList ID="ddlSite" runat="server"></asp:DropDownList>
+                                        <td class="tdRight">Item / Article</td>
+                                        <td class="tdLeft">
+
+                                            <asp:UpdatePanel ID="UpdatePanel31" runat="server">
+                                                <ContentTemplate>
+                                                    <asp:TextBox ID="txtItem" runat="server"></asp:TextBox>
+
+                                                    <asp:AutoCompleteExtender ID="txtItem_AutoCompleteExtender" runat="server"
+                                                        ServiceMethod="GetItemList" TargetControlID="txtItem"
+                                                        CompletionListElementID="AutoCompleteMyElement2"
+                                                        CompletionInterval="0" EnableCaching="True"
+                                                        MinimumPrefixLength="1" FirstRowSelected="true"
+                                                        CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                                        CompletionListItemCssClass="CompletionListItemCssClass"
+                                                        CompletionListCssClass="CompletionListCssClass"
+                                                        OnClientItemSelected="SelectedItem"
+                                                        CompletionSetCount="30"
+                                                        UseContextKey="true">
+                                                    </asp:AutoCompleteExtender>
+                                                </ContentTemplate>
+                                            </asp:UpdatePanel>
+                                            <div id="AutoCompleteMyElement2"></div>
+                                            <asp:HiddenField ID="hdnitemCode" runat="server" Value="" />
+                                        </td>
+
+                                        <td class="tdRight" style="padding-left:273px;">From Date</td>
+                                        <td class="tdLeft">
+                                            <asp:UpdatePanel ID="Ajaxpanel5" runat="server">
+                                                <ContentTemplate>
+                                                    <asp:TextBox ID="txtFromDate" runat="server" MaxLength="10" SkinID="small-textbox"></asp:TextBox>
+
+                                                    <asp:Image ID="imgFromDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                                                    <asp:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID="txtFromDate" Format="dd/MM/yyyy" PopupButtonID="imgFromDate"></asp:CalendarExtender>
+                                                </ContentTemplate>
+                                            </asp:UpdatePanel>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="tdRight">To Date</td>
+                                        <td class="tdLeft">
+                                            <asp:UpdatePanel ID="UpdatePanel1" runat="server">
+                                                <ContentTemplate>
+                                                    <asp:TextBox ID="txtToDate" runat="server" MaxLength="10" SkinID="small-textbox"></asp:TextBox>
+                                                    <asp:Image ID="imgToDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
+                                                    <asp:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID="txtToDate" Format="dd/MM/yyyy" PopupButtonID="imgToDate"></asp:CalendarExtender>
+                                                </ContentTemplate>
+                                            </asp:UpdatePanel>
+                                        </td>
+                                    </tr>
+                                    <tr>
+
+                                        <td class="tdRight">Prepared By</td>
+                                        <td class="tdLeft">
+                                            <asp:UpdatePanel ID="UpdatePanel505" runat="server">
+                                                <ContentTemplate>
+                                                    <asp:TextBox ID="txtPreparedByID" runat="server"></asp:TextBox>
+                                                    <asp:AutoCompleteExtender ID="acPreparedBy" runat="server"
+                                                        ServiceMethod="GetPreparedBys" TargetControlID="txtPreparedByID"
+                                                        CompletionListElementID="AutoCompleteMyElement3"
+                                                        CompletionInterval="0" EnableCaching="True"
+                                                        MinimumPrefixLength="1" FirstRowSelected="true"
+                                                        CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                                        CompletionListItemCssClass="CompletionListItemCssClass"
+                                                        CompletionListCssClass="CompletionListCssClass"
+                                                        CompletionSetCount="30"
+                                                        OnClientItemSelected="SelectedPreparedBy"
+                                                        UseContextKey="true">
+                                                    </asp:AutoCompleteExtender>
+                                                </ContentTemplate>
+                                            </asp:UpdatePanel>
+                                            <div id="AutoCompleteMyElement3"></div>
+                                            <asp:HiddenField ID="hdnPreparedByID" runat="server" Value="" />
+                                        </td>
+
+                                        <td class="tdRight">Required Type</td>
+                                        <td class="tdLeft">
+                                            <asp:UpdatePanel ID="Ajaxpanel7" runat="server">
+                                                <ContentTemplate>
+                                                    <asp:DropDownList ID="ddlOriginType" runat="server" SkinID="WithOutJquery" AutoPostBack="True"></asp:DropDownList>
+                                                    <asp:TextBox ID="txtOriginID" runat="server"></asp:TextBox>
+                                                    <asp:AutoCompleteExtender ID="acRequiredID" runat="server"
+                                                        ServiceMethod="GetEmplyeeORDepartmentList" TargetControlID="txtOriginID"
+                                                        CompletionListElementID="dvRequiredID"
+                                                        CompletionInterval="0" EnableCaching="True"
+                                                        MinimumPrefixLength="1" FirstRowSelected="true"
+                                                        CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                                        CompletionListItemCssClass="CompletionListItemCssClass"
+                                                        CompletionListCssClass="CompletionListCssClass"
+                                                        OnClientItemSelected="SelectedRequiredID"
+                                                        CompletionSetCount="30"
+                                                        UseContextKey="True">
+                                                    </asp:AutoCompleteExtender>
+                                                    <div id="dvRequiredID"></div>
+                                                    <asp:HiddenField ID="hdnRequiredID" runat="server" Value="" />
+
+                                                </ContentTemplate>
+                                            </asp:UpdatePanel>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="tdRight" style="display: none">Purpose</td>
+                                        <td class="tdLeft">
+                                            <asp:UpdatePanel ID="Ajaxpanel10" Visible="false" runat="server">
+                                                <ContentTemplate>
+                                                    <asp:DropDownList ID="ddlPurposeID" Visible="false" runat="server"></asp:DropDownList>
+                                                </ContentTemplate>
+                                            </asp:UpdatePanel>
                                         </td>
                                     </tr>
                                 </table>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                    <td class="tdRight">To Date</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="UpdatePanel1" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtToDate" runat="server" MaxLength="10" SkinID="small-textbox"></asp:TextBox>
-                                <asp:Image ID="imgToDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
-                                <asp:CalendarExtender ID="ceToDate" CssClass="MyCalendar" runat="server" TargetControlID="txtToDate" Format="dd/MM/yyyy" PopupButtonID="imgToDate"></asp:CalendarExtender>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                </tr>
+                            </asp:Panel>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <table cellpadding="0" cellspacing="0" width="100%">
                 <tr>
-                    <td class="tdRight">Service/Cost Centre</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="Ajaxpanel12" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtserviceid" runat="server"></asp:TextBox>
-                                <asp:AutoCompleteExtender ID="acee" TargetControlID="txtserviceid" ServiceMethod="GetServiceList"
-                                    CompletionListElementID="AutoCompleteMyElement"
-                                    CompletionInterval="0" EnableCaching="True"
-                                    MinimumPrefixLength="1" FirstRowSelected="true"
-                                    CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
-                                    CompletionListItemCssClass="CompletionListItemCssClass"
-                                    OnClientItemSelected="IAmSelected"
-                                    CompletionListCssClass="CompletionListCssClass"
-                                    CompletionSetCount="30"
-                                    runat="server" />
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-
-                        <div id="AutoCompleteMyElement"></div>
-                        <asp:HiddenField ID="hdnServiceID" runat="server" Value="" />
-
-                    </td>
-                    <td class="tdRight">PHF ID</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="Ajaxpanel13" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtPHFRef" runat="server" SkinID="small-textbox"></asp:TextBox>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                    <td class="tdRight">Link ID</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="Ajaxpanel42" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtLinkID" runat="server" SkinID="small-textbox"></asp:TextBox>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                </tr>
-                <tr>
-
-                    <td class="tdRight">Job Code</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="UpdatePanel2" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtJobCode" runat="server" SkinID="small-textbox"></asp:TextBox>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                    <td class="tdRight">Projection Code</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="UpdatePanel3" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtProjectioncode" runat="server" SkinID="small-textbox"></asp:TextBox>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                    <td class="tdRight">Item</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="UpdatePanel31" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtItem" runat="server"></asp:TextBox>
-
-                                <asp:AutoCompleteExtender ID="txtItem_AutoCompleteExtender" runat="server"
-                                    ServiceMethod="GetItemList" TargetControlID="txtItem"
-                                    CompletionListElementID="AutoCompleteMyElement2"
-                                    CompletionInterval="0" EnableCaching="True"
-                                    MinimumPrefixLength="1" FirstRowSelected="true"
-                                    CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
-                                    CompletionListItemCssClass="CompletionListItemCssClass"
-                                    CompletionListCssClass="CompletionListCssClass"
-                                    CompletionSetCount="30"
-                                    UseContextKey="True">
-                                </asp:AutoCompleteExtender>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                        <div id="AutoCompleteMyElement2"></div>
-                        <asp:HiddenField ID="hdnitemCode" runat="server" Value="" />
-                    </td>
-                </tr>
-                <tr>
-                    <td class="tdRight">Item Status</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="Ajaxpanel16" runat="server">
-                            <ContentTemplate>
-                                <asp:DropDownList ID="ddlItemIssueStatus" runat="server"></asp:DropDownList>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                    <td class="tdRight">Purpose</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="Ajaxpanel10" runat="server">
-                            <ContentTemplate>
-                                <asp:DropDownList ID="ddlPurposeID" runat="server"></asp:DropDownList>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                    <td class="tdRight">Prepared By ID</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="UpdatePanel505" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtPreparedByID" runat="server" SkinID="small-textbox"></asp:TextBox>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                </tr>
-
-
-            </table>
-            <table style="float: right; margin-right: 15px;">
-                <tr>
-                    <td>
+                    <td align="center">
                         <asp:Button ID="btnView" AccessKey="V" runat="server" Text="Search"></asp:Button>
-                        <asp:Button ID="btnCreate" runat="server" Text="Create" /></td>
+                        &nbsp;
+                        <asp:Button ID="btnCreate" runat="server" Text="New" /></td>
                 </tr>
             </table>
-            <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel"
-                ImageUrl="../../Images/excel-logo.jpg" Height="26px" Width="26px" Style="position: relative; left: 15px;" AccessKey="E" />
+
+        </ContentTemplate>
+    </asp:UpdatePanel>
+
+    <asp:ImageButton runat="server" ID="ibtnExport" Visible="false" ToolTip="Export to Excel"
+        ImageUrl="../../Images/excel-logo.jpg" Height="26px" Width="26px" Style="position: relative; left: 15px; margin-top: 5px" AccessKey="E" />
+
+    <asp:UpdatePanel ID="UpdatePanel2" runat="server">
+        <ContentTemplate>
 
             <div class="clear"></div>
             <br />
             <div class="gridscroll">
 
-                <asp:GridView ID="GridView1" EmptyDataText="No Data Found!" DataKeyNames="Transaction ID" AutoGenerateColumns="false" runat="server" ShowFooter="true">
+                <asp:GridView ID="GridView1" EmptyDataText="No Data Found!" DataKeyNames="Issue_Request_ID" SkinID="WithOutPaging" AutoGenerateColumns="false" runat="server" ShowFooter="false">
                     <Columns>
-                        <asp:TemplateField HeaderText="">
+                        <%--<asp:TemplateField HeaderText="">
                             <ItemTemplate>
                                 <a href="mrr.aspx?TransactionID=<%#Container.DataItem("Transaction ID")%>" target="_blank">Edit
                                 </a>
                             </ItemTemplate>
-                        </asp:TemplateField>
-                        <asp:TemplateField HeaderText="S.No">
+                        </asp:TemplateField>--%>
+                        <asp:TemplateField HeaderText="S.No.">
                             <ItemTemplate>
-                                <%#((CInt(ViewState("currentPageNumber")) - 1) * 20) + (Container.DataItemIndex + 1)%>
+                                <%#((CInt(ViewState("currentPageNumber")) - 1)*50) + (Container.DataItemIndex + 1)%>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        <asp:BoundField DataField="Transaction ID" HeaderText="Trans ID"></asp:BoundField>
-                        <asp:BoundField DataField="Date" HeaderText="Date" />
-                        <asp:BoundField DataField="ID" HeaderText="Particular" />
-                        <asp:BoundField DataField="PHFRef" HeaderText="PHF Ref." />
+                        <%--<asp:BoundField DataField="Transaction ID" HeaderText="MRR ID"></asp:BoundField>--%>
+                        <asp:TemplateField HeaderStyle-Wrap="false" ItemStyle-Wrap="false" HeaderText="IR ID">
+                            <ItemTemplate>
+                                <a href='<%# "mrr.aspx?SentTo=" & DataBinder.Eval(Container.DataItem, "Sent To ID") & "&IRRID=" & DataBinder.Eval(Container.DataItem, "Issue_Request_ID")%>'
+                                    onclick="javascript:GetItem(this,<%# DataBinder.Eval(Container.DataItem, "Issue_Request_ID")%>);"
+                                    target="_parent"><%# DataBinder.Eval(Container.DataItem, "Transaction ID")%></a>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:BoundField DataField="Request_By_Department_Name" HeaderText="Request By Department" />
+                        <%--                        <asp:BoundField DataField="Property" HeaderText="Property" />--%>
+                        <asp:BoundField DataField="Date" HeaderText="IR Date" DataFormatString="{0:dd/MM/yyyy}" />
+                        <%--<asp:BoundField DataField="ID" HeaderText="Particular" />--%>
+                        <%--<asp:BoundField DataField="PHFRef" HeaderText="PHF ID" />--%>
+                        <%--<asp:BoundField DataField="Required For" HeaderText="Employee" />--%>
+                        <asp:BoundField DataField="Store" HeaderText="Store" />
                         <asp:BoundField DataField="Prepared By" HeaderText="Prepared By" />
+                        <%--<asp:BoundField DataField="Prepared Date" HeaderText="Prepared Date" DataFormatString="{0:dd/MM/yyyy}" />--%>
                         <asp:BoundField DataField="Sent By" HeaderText="Sent By" />
                         <asp:BoundField DataField="Sent To" HeaderText="Sent To" />
+                        <asp:BoundField DataField="Reason_Name" HeaderText="Pending Action" />
 
                     </Columns>
                 </asp:GridView>
@@ -224,9 +240,10 @@
                 <asp:Button ID="btnPrevious" runat="server" Text="Previous" CssClass="button" CommandName="Previous" OnCommand="ChangePage" Visible="False" />
                 <asp:Button ID="btnNext" runat="server" Text="Next" CssClass="button" CommandName="Next" OnCommand="ChangePage" Visible="False" />
                 <asp:Button ID="btnLast" runat="server" Text="Last" CssClass="button" CommandName="Last" OnCommand="ChangePage" Visible="False" />
+                <br />
                 <asp:Label ID="lblPageText1" runat="server" Visible="False" BackColor="Transparent" BorderColor="Transparent"> Page </asp:Label>
                 <asp:Label ID="lblCurrentPage" runat="server" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:Label>
-                &nbsp;<asp:Label ID="lblPageText2" runat="server" Visible="False" BackColor="Transparent" BorderColor="Transparent"> of </asp:Label>
+                <asp:Label ID="lblPageText2" runat="server" Visible="False" BackColor="Transparent" BorderColor="Transparent"> of </asp:Label>
                 <asp:Label ID="lbltotalPages" runat="server" Visible="False" BackColor="Transparent" BorderColor="Transparent"></asp:Label>
             </div>
         </ContentTemplate>
@@ -234,14 +251,35 @@
 </asp:Content>
 <asp:Content ID="Content5" runat="server" ContentPlaceHolderID="head">
     <style type="text/css">
-        .newStyle1
-        {
+        .newStyle1 {
             clip: rect(auto, auto, auto, 144px);
         }
     </style>
     <script type="text/javascript">
-        function IAmSelected(source, eventArgs) {
-            document.getElementById('ctl00_BodyContentPlaceHolder_hdnServiceID').value = eventArgs.get_value();
+        function GetItem(link, Id) {
+            var row = link.parentNode.parentNode;
+            row.style.cssText = 'background-color:#C0C0C0 !important';
+        }
+        function SelectedRequiredID(source, eventArgs) {
+            var evalue = eventArgs.get_value();
+            var hdnRequiredID = document.getElementById('<%=hdnRequiredID.ClientID%>');
+            hdnRequiredID.value = evalue
+            var name = source._element.value
+            source._element.value = name
+        }
+        function SelectedItem(source, eventArgs) {
+            var evalue = eventArgs.get_value();
+            var hdnitemCode = document.getElementById('<%=hdnitemCode.ClientID%>');
+            hdnitemCode.value = evalue
+            var name = source._element.value
+            source._element.value = name
+        }
+        function SelectedPreparedBy(source, eventArgs) {
+            var evalue = eventArgs.get_value();
+            var hdnPreparedByID = document.getElementById('<%=hdnPreparedByID.ClientID%>');
+            hdnPreparedByID.value = evalue
+            var name = source._element.value
+            source._element.value = name
         }
     </script>
 </asp:Content>

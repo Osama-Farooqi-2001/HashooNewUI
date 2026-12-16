@@ -2,17 +2,17 @@
 <NewDataSet>
 <Table>
     <ID>1</ID>
-    <name>Ongoing</name>
+    <name>Pending Your Action</name>
   </Table>
 
  <Table>
     <ID>2</ID>
-    <name>Action Item</name>
+    <name>Pending Next Level Action</name>
   </Table>
 
  <Table>
     <ID>3</ID>
-    <name>Completed</name>
+    <name>Delivered/Completed</name>
   </Table>
 
   <Table>

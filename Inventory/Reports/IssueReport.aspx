@@ -3,7 +3,8 @@
 
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head id="Head1" runat="server">
-    <title>.::: Enterprise Applications System :::. <%=Session("UserName")%></title>
+     <title>.::: Procure-To-Pay :::. <%=Session("UserName")%></title>
+    <script type="text/javascript" src="../../crystalreportviewers13/js/crviewer/crv.js"></script>
     
 </head>
 <body>

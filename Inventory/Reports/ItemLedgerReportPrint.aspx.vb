@@ -3,16 +3,16 @@ Imports CrystalDecisions.CrystalReports.Engine
 Imports CrystalDecisions.Shared
 Imports CrystalDecisions.Reporting
 Imports CrystalDecisions.CrystalReports
-Imports Comstar.Modules.Common
-Imports Comstar.Inventory.InventoryBOL
-Imports Comstar.Security.SecurityBOL
-Imports System.IO
+Imports Modules.Common
 
+Imports System.IO
+Imports Security.SecurityDAL
+Imports Inventory.InventoryBOL
 Partial Class Inventory_Reports_ItemLedgerReportPrint
     Inherits System.Web.UI.Page
 
     Dim rptDocument As New ReportDocument
-    Private _cls As clsSetup
+    Private _cls As Inventory.InventoryBOL.clsSetup
 
     Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
         If Not User.Identity.IsAuthenticated Then
@@ -28,7 +28,7 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
         Dim _fromDate() As String = Nothing
         Dim _toDate() As String = Nothing
 
-        Dim status, statustext, nature, naturetext, warehouse, warehousetext, fromdate, todate, item, itemtext As String
+        Dim status, statustext, nature, naturetext, warehouse, warehousetext, fromdate, todate, itemfrom, itemfromtext, itemto, itemtotext, Property_ID As String
         status = Request("status")
         statustext = Request("statustext")
 
@@ -41,16 +41,18 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
         fromdate = Request("fromdate")
         todate = Request("todate")
 
-        item = Request("item")
-        itemtext = Request("itemtext")
+        itemfrom = Request("itemfrom")
+        itemfromtext = Request("itemfromtext")
 
-        'itemto = Request("itemto")
-        'itemtotext = Request("itemtotext")
+        itemto = Request("itemto")
+        itemtotext = Request("itemtotext")
 
-        'If String.IsNullOrEmpty(itemto.Trim) Then
-        '    itemto = itemfrom
-        '    itemtotext = itemfromtext
-        'End If
+        Property_ID = Request("PropertyID")
+
+        If String.IsNullOrEmpty(itemto.Trim) Then
+            itemto = itemfrom
+            itemtotext = itemfromtext
+        End If
 
         If fromdate.Length = 10 Then
             _fromDate = fromdate.Split("/")
@@ -61,13 +63,14 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
             _toDate(0) = _toDate(2) & "-" & _toDate(1) & "-" & _toDate(0)
         End If
 
+
         Dim FooterText = "", Logo1 = "", Logo2 As String = ""
         Try
             Dim reportPath As String = Server.MapPath("ItemLedgerReportPrint.rpt")
             Dim rst As Result
             rptDocument = New ReportDocument()
             rptDocument.Load(reportPath)
-            Dim objCompany As New Comstar.HumanResource.HumanResourceBOL.CompanyBusinessObject
+            Dim objCompany As New HumanResource.HumanResourceBOL.CompanyBusinessObject
             rst = objCompany.Company_Footer(UserProfileInfo.GetProfile.CompanyName)
 
             Dim dtFooter As System.Data.DataTable
@@ -87,10 +90,10 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
             Dim result As Result
             Dim param As New ArrayList
             Dim paramValues As New ArrayList
-            param.Add("ItemId")
-            paramValues.Add(item)
-            'param.Add("ItemIdTo")
-            'paramValues.Add(itemto)
+            param.Add("ItemIdFrom")
+            paramValues.Add(itemfrom)
+            param.Add("ItemIdTo")
+            paramValues.Add(itemto)
             param.Add("NatureId")
             paramValues.Add(nature)
             param.Add("StatusId")
@@ -101,9 +104,11 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
             paramValues.Add(_fromDate(0))
             param.Add("DateTo")
             paramValues.Add(_toDate(0))
+            param.Add("PropertyID")
+            paramValues.Add(Property_ID)
 
-            _cls = New clsSetup
-            rst = _cls.FillResultDataSet("SP_ITEM_LEDGER_REPORT_NEW", param, paramValues)
+            _cls = New Inventory.InventoryBOL.clsSetup
+            rst = _cls.FillResultDataSet("SP_ITEM_LEDGER_REPORT_Test", param, paramValues)
 
             If rst.IsSuccessful Then
                 If rst.ResultSet.Tables(0).Rows.Count = 0 Then
@@ -114,7 +119,7 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
                     Me.lblerror.Text = ""
                 End If
 
-                rst.ResultSet.Tables(0).TableName = "SP_ITEM_LEDGER_REPORT_NEW"
+                rst.ResultSet.Tables(0).TableName = "SP_ITEM_LEDGER_REPORT_Test"
                 ''Dim dt As New dsLedgerReportA.COMPANY_LOGODataTable
                 ''Dim dt As New dsLedgerReportA.SP_ITEM_LEDGER_REPORT_NEWDataTable
                 'Dim row As dsLedgerReportA.SP_ITEM_LEDGER_REPORT_NEWRow = dt.NewRow
@@ -139,6 +144,7 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
                 '' rst.ResultSet.Tables(1).TableName = "COMPANY_LOGO"
                 ''   rst.ResultSet.AcceptChanges()
 
+                '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
                 Dim myParams As ParameterFields = New ParameterFields()
                 ''Start of Set Parameter
                 'Dim myParam As ParameterField = New ParameterField()
@@ -166,12 +172,10 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
                 Dim myParam3 As ParameterField = New ParameterField()
                 Dim myDiscreteValue3 As ParameterDiscreteValue = New ParameterDiscreteValue()
 
-                myParam3.ParameterFieldName = "Item"
-                myDiscreteValue3.Value = itemtext
-                myParam3.CurrentValues.Add(myDiscreteValue3)
-                myParams.Add(myParam3)
-
-
+                'myParam3.ParameterFieldName = "Item"
+                'myDiscreteValue3.Value = itemtext
+                'myParam3.CurrentValues.Add(myDiscreteValue3)
+                'myParams.Add(myParam3)
 
                 ''itemtext = Request("itemtext")
 
@@ -200,11 +204,12 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
 
                 ''End of Set Parameter
 
-                CRVReport.ParameterFieldInfo = myParams
+                ItemLedgerReport.ParameterFieldInfo = myParams
 
                 rptDocument.SetDataSource(rst.ResultSet)
-                Me.CRVReport.ReportSource = rptDocument
-                '' Me.CRVReport.DisplayGroupTree = False
+                Me.ItemLedgerReport.ReportSource = rptDocument
+
+                ItemLedgerReport.DataBind()
                 Me.lblerror.Text = ""
             Else
                 Me.lblerror.Text = rst.Message
@@ -239,6 +244,5 @@ Partial Class Inventory_Reports_ItemLedgerReportPrint
         Me.rptDocument.Close()
         Me.rptDocument.Dispose()
     End Sub
-
 
 End Class

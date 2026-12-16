@@ -1,9 +1,9 @@
-<%@ Page Language="vb" AutoEventWireup="false" CodeFile="SetupForm.aspx.vb" Inherits="WebInventory_SetupForm" MasterPageFile="~/Inventory/MasterPage.master" %>
+<%@ Page Language="vb" AutoEventWireup="false" CodeFile="SetupForm.aspx.vb" Inherits="WebInventory_SetupForm" MasterPageFile="~/MasterPage.master" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <asp:UpdatePanel ID="updtMasterForm" runat="server">
         <ContentTemplate>
-            <asp:Label ID="lblError" runat="server" CssClass="error"></asp:Label>
+          
             <div class="content-header">
                 <p>Form Setup</p>
             </div>
@@ -16,21 +16,14 @@
             </table>
             <table class="tbl-content">
                 <tr>
-                    <td class="tdHeader" colspan="2"></td>
+                    <td class="tdHeader" colspan="4"></td>
                 </tr>
-                <tr>
-                    <td class="tdRight">Form ID</td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="Ajaxpanel2" runat="server">
-                            <ContentTemplate>
-                                <asp:TextBox ID="txtFormID" runat="server" SkinID="small-textbox" ReadOnly="true"></asp:TextBox><asp:RegularExpressionValidator ID="revFormID" runat="server" CssClass="error" ControlToValidate="txtFormID" 
-                                    ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ID="rfvFormID" runat="server" CssClass="error" ControlToValidate="txtFormID" 
-                                        ErrorMessage="Form ID is required" EnableClientScript="False">*</asp:RequiredFieldValidator>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-
-                    <td class="tdRight">Form Name</td>
+                    <tr>
+            <td colspan="4">  <asp:Label ID="lblError" runat="server"  CssClass="error"></asp:Label>
+            </td>
+           </tr>
+                <tr>  
+                <td class="tdRight">Form Name</td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="Ajaxpanel3" runat="server">
                             <ContentTemplate>
@@ -39,6 +32,17 @@
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
+                    <td class="tdRight">Type</td>
+                    <td class="tdLeft">
+                        <asp:UpdatePanel ID="Ajaxpanel2" runat="server">
+                            <ContentTemplate>
+                             <asp:DropDownList  ID="ddlType" runat="server"></asp:DropDownList>
+                                
+                            </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </td>
+
+                  
                 </tr>
                 <tr>
                     <td class="tdRight">Description</td>
@@ -51,21 +55,25 @@
                         </asp:UpdatePanel>
                     </td>
 
-                    <td class="tdRight">Type</td>
+                    <td class="tdRight">Active</td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="Ajaxpanel5" runat="server">
                             <ContentTemplate>
-                                <asp:DropDownList CssClass="select" ID="ddlType" runat="server"></asp:DropDownList>
+                             <asp:CheckBox ID="ckbIsActive" runat="server" />
+
+                               <asp:TextBox ID="txtFormID" Visible="false" runat="server" SkinID="small-textboxNumeric"  ReadOnly="true"></asp:TextBox><asp:RegularExpressionValidator ID="revFormID" runat="server" CssClass="error" ControlToValidate="txtFormID" 
+                                    ErrorMessage="Only Numeric values allowed." EnableClientScript="False" ValidationExpression="\d+">*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ID="rfvFormID" runat="server" CssClass="error" ControlToValidate="txtFormID" 
+                                        ErrorMessage="Form ID is required" EnableClientScript="False">*</asp:RequiredFieldValidator>
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
                 </tr>
                 <tr>
-                    <td class="tdRight">Is Active</td>
+                    <td class="tdRight"></td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel1" runat="server">
                             <ContentTemplate>
-                                <asp:CheckBox ID="ckbIsActive" runat="server" />
+                               
                             </ContentTemplate>
                         </asp:UpdatePanel>
                     </td>
@@ -80,7 +88,7 @@
                     </td>
                 </tr>
             </table>
-            <table style="float: right; margin-right: 15px;">
+            <table style="float: Left; margin-right: 15px;">
                 <tr>
                     <td>
                         <asp:Button ID="btnSave" AccessKey="S" runat="server" CssClass="Button" Text="Save"></asp:Button>
@@ -111,10 +119,10 @@
                             <%#  Container.DataItem("Nature") %>
                         </ItemTemplate>
                         <FooterTemplate>
-                            <asp:DropDownList CssClass="smallselect" runat="server" ID="Add_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>' />
+                            <asp:DropDownList  runat="server" ID="Add_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>' />
                         </FooterTemplate>
                         <EditItemTemplate>
-                            <asp:DropDownList CssClass="smallselect" runat="server" ID="Edit_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>' SelectedValue='<%# Container.DataItem("Nature_ID")%>' />
+                            <asp:DropDownList runat="server" ID="Edit_Nature" DataValueField="Nature_ID" DataTextField="Nature" DataSource='<%#fillddlNatureID()%>' SelectedValue='<%# Container.DataItem("Nature_ID")%>' />
                         </EditItemTemplate>
                     </asp:TemplateColumn>
                 </Columns>
@@ -123,9 +131,14 @@
             </div>
             <br />
             <div class="gridscroll">
-                <asp:GridView SkinID="WithOutPaging" ID="GridView1" DataKeyNames="Form_ID" AutoGenerateColumns="false" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server">
+                <asp:GridView SkinID="WithOutPaging" ID="GridView1" DataKeyNames="Form_ID" AutoGenerateColumns="false"  EmptyDataText="No Data Found!" runat="server">
                     <Columns>
-                        <asp:BoundField HeaderText="Form ID" DataField="Form_ID" />
+                     <asp:TemplateField>
+                            <ItemTemplate>
+                                <asp:LinkButton ID="btnEdit" runat="server" CommandName="Select" Text="Edit" CausesValidation="false"></asp:LinkButton>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:BoundField HeaderText="ID" DataField="Form_ID" />
                         <asp:BoundField HeaderText="Form Name" DataField="Name" />
                         <asp:BoundField HeaderText="Description" DataField="Description" />
                         <asp:BoundField HeaderText="Form Type ID" DataField="Form_Type_ID" />

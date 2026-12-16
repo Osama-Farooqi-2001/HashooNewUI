@@ -1,4 +1,4 @@
-<%@ Page Language="VB" AutoEventWireup="false" CodeFile="ItemBalanceHistoryReport.aspx.vb" Inherits="WebInventory_ItemBalanceHistoryReport" MasterPageFile="~/Inventory/MasterPage.master" %>
+<%@ Page Language="VB" AutoEventWireup="false" CodeFile="ItemBalanceHistoryReport.aspx.vb" Inherits="WebInventory_ItemBalanceHistoryReport" MasterPageFile="~/MasterPage.master" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <asp:UpdatePanel ID="updtItemBalanceHistoryReport" runat="server">
@@ -94,12 +94,15 @@
                     </td>
                 </tr>
             </table>
-            <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel" ImageUrl="../../Images/excel-logo.jpg"
-                Height="21px" Width="21px" AccessKey="E" Style="position: relative; left: 15px;" />
-            <table style="float: right; margin-right: 15px;">
+
+            <table cellpadding="0" cellspacing="0" width="100%">
                 <tr>
-                    <td>
+                    <td align="center">
                         <asp:Button ID="btnView" AccessKey="V" runat="server" Text="Search"></asp:Button>
+
+                        <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel" ImageUrl="~/App_Themes/Main/img/excel2.jpg"
+                Width="80" Height="23" AccessKey="E" Style="display:inline;float:right;" />
+
                     </td>
                 </tr>
             </table>
@@ -213,7 +216,7 @@
                     </Columns>
                 </asp:GridView>
             </div>
-            <div style="position: relative; top: 5px;">
+            <div style="position: relative; top: 5px; margin:0 auto;" align="center">
                 <asp:Button ID="btnFirst" runat="server" Text="First" CssClass="button" CommandName="First" OnCommand="ChangePage" Visible="False" />
                 <asp:Button ID="btnPrevious" runat="server" Text="Previous" CssClass="button" CommandName="Previous" OnCommand="ChangePage" Visible="False" />
                 <asp:Button ID="btnNext" runat="server" Text="Next" CssClass="button" CommandName="Next" OnCommand="ChangePage" Visible="False" />

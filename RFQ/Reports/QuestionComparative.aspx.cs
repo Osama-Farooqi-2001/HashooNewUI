@@ -41,7 +41,7 @@ public partial class RFQ_Reports_QuestionComparative : System.Web.UI.Page
     
     private RFQBO RFQBO;
     private SystemActivityBusinessObject saBO;
-    int FormID = 352;
+    int FormID = 373;
     string AntiXsrfTokenKey = "__AntiXsrfToken";
     string AntiXsrfUserNameKey = "__AntiXsrfUserName";
     bool UserIsAuthentic = true;

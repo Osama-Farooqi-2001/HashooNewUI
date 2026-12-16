@@ -12,7 +12,7 @@ using System.Data;
 public partial class RFQ_Setups_SetupRFQTerms : System.Web.UI.Page
 {
     #region "Declaration"
-    int FormID = 275;
+    int FormID = 371;
     private SetupRFQTermsBO SRTB;
 
     #endregion

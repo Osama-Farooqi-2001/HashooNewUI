@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Inventory/MasterPage.master" AutoEventWireup="false" CodeFile="ItemCurrentBalanceStatusReportAll.aspx.vb" Inherits="Inventory_Reports_ItemCurrentBalanceStatusReportAll" %>
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="ItemCurrentBalanceStatusReportAll.aspx.vb" Inherits="Inventory_Reports_ItemCurrentBalanceStatusReportAll" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <asp:UpdatePanel ID="updtItemCurrentBalanceReportAll" runat="server">
@@ -92,12 +92,15 @@
                     </td>
                 </tr>
             </table>
-            <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel" ImageUrl="../../Images/excel-logo.jpg"
-                Height="21px" Width="21px" AccessKey="E" Style="position: relative; left: 15px;" />
-            <table style="float: right; margin-right: 15px;">
+            
+            <table cellpadding="0" cellspacing="0" width="100%">
                 <tr>
-                    <td>
+                    <td align="center">
                         <asp:Button ID="btnView" AccessKey="V" runat="server" Text=" Search " CssClass="button"></asp:Button>
+
+                        <asp:ImageButton runat="server" ID="ibtnExport" ToolTip="Export to Excel" ImageUrl="~/App_Themes/Main/img/excel2.jpg"
+                Width="80" Height="23" AccessKey="E" Style="display:inline;float:right;" />
+
                     </td>
                 </tr>
             </table>

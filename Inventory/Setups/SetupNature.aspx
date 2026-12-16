@@ -1,4 +1,4 @@
-<%@ Page Language="vb" AutoEventWireup="false" MasterPageFile="~/Inventory/MasterPage.master" CodeFile="SetupNature.aspx.vb" Inherits="WebInventory_SetupNature" %>
+<%@ Page Language="vb" AutoEventWireup="false" MasterPageFile="~/MasterPage.master" CodeFile="SetupNature.aspx.vb" Inherits="WebInventory_SetupNature" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <asp:UpdatePanel ID="updtNature" runat="server">
@@ -50,10 +50,11 @@
                     </td>
                 </tr>
             </table>
-            <table style="float: right; margin-right: 15px;">
+            <table cellpadding="0" cellspacing="0" width="100%">
                 <tr>
-                    <td>
+                    <td align="center">
                         <asp:Button ID="btnSave" AccessKey="S" runat="server" CssClass="Button" Text="Save"></asp:Button>
+                        &nbsp;
                         <asp:Button ID="btnReset" AccessKey="R" runat="server" CssClass="Button" Text="Reset"></asp:Button>
                     </td>
                 </tr>

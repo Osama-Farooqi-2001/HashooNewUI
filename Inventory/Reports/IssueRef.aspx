@@ -1,4 +1,4 @@
-<%@ Page Language="vb" MasterPageFile="~/Inventory/MasterPage.master" AutoEventWireup="false" CodeFile="IssueRef.aspx.vb" Inherits="WebInventory_IssueRef" %>
+<%@ Page Language="vb" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="IssueRef.aspx.vb" Inherits="WebInventory_IssueRef" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <asp:UpdatePanel ID="updtDeliveryReport" runat="server">

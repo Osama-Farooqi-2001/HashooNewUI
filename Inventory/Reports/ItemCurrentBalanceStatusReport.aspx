@@ -1,4 +1,4 @@
-<%@ Page Language="VB" AutoEventWireup="false" CodeFile="ItemCurrentBalanceStatusReport.aspx.vb" Inherits="WebInventory_ItemCurrentBalanceStatusReport" MasterPageFile="~/Inventory/MasterPage.master" %>
+<%@ Page Language="VB" AutoEventWireup="false" CodeFile="ItemCurrentBalanceStatusReport.aspx.vb" Inherits="WebInventory_ItemCurrentBalanceStatusReport" MasterPageFile="~/MasterPage.master" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
 
@@ -132,7 +132,7 @@
     </div>
     Total Quantity:
    <asp:Label ID="lblTotalQuantity" CssClass="label" runat="server"></asp:Label>
-    <div style="position: relative; top: 5px;">
+    <div style="position: relative; top: 5px;" align="center">
         <asp:Button ID="btnFirst" runat="server" Text="First" CssClass="button" CommandName="First" OnCommand="ChangePage" Visible="False" />
         <asp:Button ID="btnPrevious" runat="server" Text="Previous" CssClass="button" CommandName="Previous" OnCommand="ChangePage" Visible="False" />
         <asp:Button ID="btnNext" runat="server" Text="Next" CssClass="button" CommandName="Next" OnCommand="ChangePage" Visible="False" />

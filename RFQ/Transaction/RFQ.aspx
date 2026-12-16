@@ -2448,7 +2448,7 @@
                 return false;
         }
 
-        CancelConfirmation
+        
         function CancelConfirmation(Obj) {
             var row = Obj.parentNode.parentNode;
             var rowIndex = row.rowIndex - 1;

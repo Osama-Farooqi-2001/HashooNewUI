@@ -1,50 +1,51 @@
 Imports System.Data
-Imports Comstar.Modules.Common
-Imports Comstar.Inventory.InventoryBOL
-Imports Comstar.Security.SecurityBOL
+Imports Modules.Common
+Imports Inventory.InventoryBOL
+Imports Security.SecurityBOL
 Imports System.Web.Services
 
 Partial Class WebInventory_FinancialYearBalanceReport
     Inherits System.Web.UI.Page
 
-#Region " Declaration "
+#Region "Declaration"
     Private _cls As clsSetup
     Private _objDataDetail As Issue_Detail
-    Dim FormID As Integer = 176
+    Dim FormID As Integer = 177
 #End Region
 
-#Region " Procedure "
-
-    'Private Sub setDefaults()
-    '    'txtStartDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
-    'End Sub
-
+#Region "Procedure"
     Private Sub fillDGBalance()
-        Dim _myTable As DataTable
-        Dim _SqlWhere As String = ""
+        'Dim _myTable As DataTable
+        Dim Start_Date As String
+        Dim Root_Category As Integer
+
+        Dim Result As DataSet
         Try
             GridView1.Visible = True
 
             If (Me.txtStartDate.Text <> "" And Me.txtStartDate.Text.Length = 10) Then
-                _SqlWhere = _SqlWhere & " And Convert(varchar, r.Balance_Date, 103) = '" & Me.txtStartDate.Text.Trim & "'"
+                Start_Date = Convert.ToDateTime(UtilityMethods.GetMDYFormat(Me.txtStartDate.Text.Trim)).ToString()
+            Else
+                Start_Date = String.Empty
             End If
 
             If Me.txtItem.Text.Length > 0 Then
-                hdnitemCode.Value = Me.txtItem.Text.Substring(Me.txtItem.Text.IndexOf("-- ") + 2).Trim
-                _SqlWhere = _SqlWhere & " And (r.Item_ID = '" & Me.hdnitemCode.Value & "')"
+                hdnitemCode.Value = Me.txtItem.Text.Substring(Me.txtItem.Text.IndexOf("---") + 3).Trim()
+            Else
+                hdnitemCode.Value = "-1"
             End If
 
-            If Me.ddlRootCategoryID.SelectedValue > 0 Then
-                _SqlWhere = _SqlWhere & " AND r.Item_ID IN (SELECT ITEM_ID FROM inventory_setup_item_master WHERE Category_ID IN (SELECT Category_ID FROM dbo.GET_ITEM_CATEGORY_ALL(" & ddlRootCategoryID.SelectedValue & ")))"
-            End If
+            'If Me.ddlRootCategoryID.SelectedValue > 0 Then
+            Root_Category = ddlRootCategoryID.SelectedValue
+            'End If
 
-            '_myTable = _cls.QueryTable("SELECT r.Financial_Year_Balance_ID 'ID',r.Item_ID 'Item ID', i.Name, CASE WHEN FD.Serial_No IS NULL THEN '' ELSE FD.Serial_No END 'Serial No.', CONVERT(varchar, CASE WHEN FD.Serial_No IS NULL THEN Convert(varchar,r.Balance_Quantity,102) ELSE 1 END) + ' ' + i.Measurement_Type 'Balance Quantity', N.Nature,r.Status_ID 'Status', w.Warehouse_Name 'Warehouse' FROM inventory_setup_item_master i, setup_warehouse_master w,setup_nature_master N,Financial_Year_Balance r Left Outer Join Financial_Year_Balance_Detail1 fd on r.Financial_Year_Balance_ID=fd.Financial_Year_Balance_ID Where r.Warehouse_ID = w.Warehouse_ID And r.Nature_ID = N.Nature_ID And r.Item_ID = i.Item_ID and (r.Item_ID = '" & Me.hdnitemCode.Value & "') AND (CONVERT(varchar, r.Balance_Date, 103) = '" & txtStartDate.Text & "')")
-            _myTable = _cls.QueryTable("SELECT r.Financial_Year_Balance_ID 'ID',r.Item_ID, i.Name, CASE WHEN FD.Serial_No IS NULL THEN '' ELSE FD.Serial_No END 'Serial_No', CASE WHEN FD.Serial_No IS NULL THEN round(r.Balance_Quantity,2) ELSE 1 END 'Quantity',round(IsNull(r.Unit_Price,0),2) 'Unit_Price',i.Measurement_Type ,(CASE WHEN FD.Serial_No IS NULL THEN round(r.Balance_Quantity,2) ELSE 1 END) * Round(IsNull(r.Unit_Price,0),2) As 'Total_Price', N.Nature,r.Status_ID, w.Warehouse_Name FROM inventory_setup_item_master i, setup_warehouse_master w,setup_nature_master N,Financial_Year_Balance r Left Outer Join Financial_Year_Balance_Detail1 fd on r.Financial_Year_Balance_ID=fd.Financial_Year_Balance_ID Where r.Warehouse_ID = w.Warehouse_ID And r.Nature_ID = N.Nature_ID And r.Item_ID = i.Item_ID " & _SqlWhere & " Order by r.Item_ID")
-            '   End If
-
-            ViewState("GVBalance") = _myTable
-            ViewState("sumTotalPrice") = _myTable.Compute("Sum(Total_Price)", "")
-            GridView1.DataSource = _myTable
+            ''_myTable = _cls.QueryTable("SELECT r.Financial_Year_Balance_ID 'ID',r.Item_ID 'Item ID', i.Name, CASE WHEN FD.Serial_No IS NULL THEN '' ELSE FD.Serial_No END 'Serial No.', CONVERT(varchar, CASE WHEN FD.Serial_No IS NULL THEN Convert(varchar,r.Balance_Quantity,102) ELSE 1 END) + ' ' + i.Measurement_Type 'Balance Quantity', N.Nature,r.Status_ID 'Status', w.Warehouse_Name 'Warehouse' FROM inventory_setup_item_master i, setup_warehouse_master w,setup_nature_master N,Financial_Year_Balance r Left Outer Join Financial_Year_Balance_Detail1 fd on r.Financial_Year_Balance_ID=fd.Financial_Year_Balance_ID Where r.Warehouse_ID = w.Warehouse_ID And r.Nature_ID = N.Nature_ID And r.Item_ID = i.Item_ID and (r.Item_ID = '" & Me.hdnitemCode.Value & "') AND (CONVERT(varchar, r.Balance_Date, 103) = '" & txtStartDate.Text & "')")
+            '_myTable = _cls.QueryTable("SELECT r.Financial_Year_Balance_ID 'ID',r.Item_ID, i.Name, CASE WHEN FD.Serial_No IS NULL THEN '' ELSE FD.Serial_No END 'Serial_No', CASE WHEN FD.Serial_No IS NULL THEN round(r.Balance_Quantity,2) ELSE 1 END 'Quantity',round(IsNull(r.Unit_Price,0),2) 'Unit_Price',i.Measurement_Type ,(CASE WHEN FD.Serial_No IS NULL THEN round(r.Balance_Quantity,2) ELSE 1 END) * Round(IsNull(r.Unit_Price,0),2) As 'Total_Price', N.Nature,r.Status_ID, w.Warehouse_Name FROM inventory_setup_item_master i, setup_warehouse_master w,setup_nature_master N,Financial_Year_Balance r Left Outer Join Financial_Year_Balance_Detail1 fd on r.Financial_Year_Balance_ID=fd.Financial_Year_Balance_ID Where r.Warehouse_ID = w.Warehouse_ID And r.Nature_ID = N.Nature_ID And r.Item_ID = i.Item_ID " & _SqlWhere & " Order by r.Item_ID")
+            ''   End If
+            Result = _objDataDetail.GetFinancialYearReport(Start_Date, hdnitemCode.Value, Root_Category, ddlProperty.SelectedValue)
+            ViewState("GVBalance") = Result.Tables(0)
+            ViewState("sumTotalPrice") = Result.Tables(0).Compute("Sum(Total_Price)", "")
+            GridView1.DataSource = Result.Tables(0)
             GridView1.DataBind()
 
         Catch ex As Exception
@@ -54,6 +55,18 @@ Partial Class WebInventory_FinancialYearBalanceReport
         End Try
     End Sub
 
+    Private Sub fillddlPropertyID()
+
+        Dim rst As Result = _objDataDetail.GetProperty(User.Identity.Name)
+        ddlProperty.DataSource = rst.ResultSet.Tables(0)
+        ddlProperty.DataValueField = "Branch_ID"
+        ddlProperty.DataTextField = "Branch_Name"
+        ddlProperty.DataBind()
+        ddlProperty.Items.Insert(0, New ListItem("All", "-1"))
+        ddlProperty.SelectedValue = rst.ResultSet.Tables(1).Rows(0)("Branch_ID").ToString()
+
+    End Sub
+
     Private Sub fillddlRootCategoryID()
 
         Dim rst As Result = _objDataDetail.GetCategoryData(0)
@@ -61,17 +74,19 @@ Partial Class WebInventory_FinancialYearBalanceReport
         If rst.IsSuccessful = True Then
             'Session("SetupCategoryMaster") = rst.ResultSet
             Me.ddlRootCategoryID.Items.Clear()
-            Me.ddlRootCategoryID.Items.Add(New ListItem("< All >", "0"))
+            Me.ddlRootCategoryID.Items.Add(New ListItem("< All >", "-1"))
 
-            For Each dr As DataRow In rst.ResultSet.Tables(0).Rows
-                Dim name As String = dr.Item("CategoryData").ToString.Split("|")(1)
-                If dr.Item("CategoryData").ToString.Split("|")(2).Trim <> String.Empty Then
-                    name = String.Concat(name, " [", dr.Item("Category_Code"), "]")
-                End If
-                Dim S As String = New String("-", CStr((dr.Item("Depth") - 1) * 6))
-                Me.ddlRootCategoryID.Items.Add(New ListItem(String.Concat(S, Chr(187), " ", name), dr.Item("Category_ID")))
+            If ddlRootCategoryID.SelectedIndex <> -1 Then
+                For Each dr As DataRow In rst.ResultSet.Tables(0).Rows
+                    Dim name As String = dr.Item("CategoryData").ToString.Split("|")(1)
+                    If dr.Item("CategoryData").ToString.Split("|")(2).Trim <> String.Empty Then
+                        name = String.Concat(name, " [", dr.Item("Category_Code"), "]")
+                    End If
+                    Dim S As String = New String("-", CStr((dr.Item("Depth") - 1) * 6))
+                    Me.ddlRootCategoryID.Items.Add(New ListItem(String.Concat(S, Chr(187), " ", name), dr.Item("Category_ID")))
 
-            Next
+                Next
+            End If
         Else
             Me.lblerror.Text = rst.Message
         End If
@@ -89,7 +104,7 @@ Partial Class WebInventory_FinancialYearBalanceReport
 
     <WebMethod()> _
      <Script.Services.ScriptMethod()> _
-  Public Shared Function GetItemList( _
+    Public Shared Function GetItemList( _
   ByVal prefixText As String, _
   ByVal count As Integer) As String()
 
@@ -119,7 +134,7 @@ Partial Class WebInventory_FinancialYearBalanceReport
     End Function
 #End Region
 
-#Region " Events "
+#Region "Events"
     Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
         If Not User.Identity.IsAuthenticated Then
             FormsAuthentication.RedirectToLoginPage()
@@ -138,7 +153,7 @@ Partial Class WebInventory_FinancialYearBalanceReport
                 If Session("InventoryUserRights") Is Nothing Then
                     'FROM MASTER SETUP
                     Dim userBO As New LoginBusinessObject()
-                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Common.Modules.Inventory)
                     If rst.IsSuccessful Then
                         If rst.ResultSet.Tables(0).Rows.Count > 0 Then
                             Session("InventoryUserRights") = rst.ResultSet.Tables(0)
@@ -183,7 +198,7 @@ Partial Class WebInventory_FinancialYearBalanceReport
                 ' setDefaults()
                 fillddlItemIDs()
                 fillddlRootCategoryID()
-
+                fillddlPropertyID()
             End If
         Catch ex As Exception
             lblerror.Text = ex.ToString

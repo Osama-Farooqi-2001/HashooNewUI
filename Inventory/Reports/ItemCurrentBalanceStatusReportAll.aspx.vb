@@ -1,7 +1,7 @@
 ﻿Imports System.Data
-Imports Comstar.Modules.Common
-Imports Comstar.Inventory.InventoryBOL
-Imports Comstar.Security.SecurityBOL
+Imports Modules.Common
+Imports Inventory.InventoryBOL
+Imports Security.SecurityBOL
 Imports System.Web.Services
 
 Partial Class Inventory_Reports_ItemCurrentBalanceStatusReportAll
@@ -247,7 +247,7 @@ Partial Class Inventory_Reports_ItemCurrentBalanceStatusReportAll
                 If Session("InventoryUserRights") Is Nothing Then
                     'FROM MASTER SETUP
                     Dim userBO As New LoginBusinessObject()
-                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Common.Modules.Inventory)
                     If rst.IsSuccessful Then
                         If rst.ResultSet.Tables(0).Rows.Count > 0 Then
                             Session("InventoryUserRights") = rst.ResultSet.Tables(0)

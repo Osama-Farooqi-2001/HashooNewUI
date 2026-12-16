@@ -1,30 +1,37 @@
-﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Inventory/MasterPage.master" AutoEventWireup="false" CodeFile="InspectionList.aspx.vb" Inherits="WebInventory_InspectionList" %>
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="InspectionList.aspx.vb" Inherits="WebInventory_InspectionList" %>
 
 <asp:Content ID="Content4" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
     <asp:UpdatePanel ID="updtInspection" runat="server">
         <ContentTemplate>
-            <asp:Label ID="lblerror" runat="server" CssClass="error"></asp:Label>
+           
             <div class="content-header">
                 <p>Inspection Report List</p>
             </div>
             <table class="tbl-content" style="position: relative; top: -9px;">
+                  <tr>
+                <td colspan="4">
+                
+                <asp:Label ID="lblerror" runat="server" CssClass="error" style="color:Red;"></asp:Label>
+          
+                </td>
+                    </tr>
+
                 <tr>
                     <td class="tdRight">Status
                     </td>
                     <td class="tdLeft">
-                        <asp:DropDownList ID="ddlStatus" runat="server" CssClass="select" Width="100px">
+                        <asp:DropDownList ID="ddlStatus" runat="server" >
                         </asp:DropDownList>
                     </td>
-                    <td class="tdRight">IR ID
+                    <td class="tdRight">Inspection Report ID
                     </td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtTransactionID" runat="server" SkinID="small-textbox"></asp:TextBox>
+                        <asp:TextBox ID="txtTransactionID" runat="server" ></asp:TextBox>
                     </td>
                     <td class="tdRight">From Date
                     </td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtFromDate" runat="server"
-                            MaxLength="10" SkinID="small-textbox"></asp:TextBox>
+                        <asp:TextBox ID="txtFromDate" runat="server"  MaxLength="10" SkinID="small-textbox"></asp:TextBox>
                         <asp:Image ID="imgFromDate" runat="server" ImageUrl="~/App_Themes/Main/img/Calender.png" />
                         <asp:CalendarExtender ID="ceFromDate" CssClass="MyCalendar" runat="server" TargetControlID="txtFromDate"
                             Format="dd/MM/yyyy" PopupButtonID="imgFromDate">
@@ -41,21 +48,17 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="tdRight">MPR ID
-                    </td>
-                    <td class="tdLeft">
-                        <asp:TextBox ID="txtMPRNo" runat="server" SkinID="small-textbox"></asp:TextBox>
-                    </td>
+
                     <td class="tdRight">PO ID
                     </td>
                     <td class="tdLeft">
-                        <asp:TextBox ID="txtPONo" runat="server" SkinID="small-textbox"></asp:TextBox>
+                        <asp:TextBox ID="txtPONo" runat="server" ></asp:TextBox>
                     </td>
-                    <td class="tdRight">Item</td>
+                    <td class="tdRight"><%--Item--%></td>
                     <td class="tdLeft">
                         <asp:UpdatePanel ID="UpdatePanel31" runat="server">
                             <ContentTemplate>
-                                <asp:TextBox ID="txtItem" runat="server"></asp:TextBox>
+                                <asp:TextBox ID="txtItem" Visible="false" runat="server"></asp:TextBox>
                                 <asp:AutoCompleteExtender ID="txtItem_AutoCompleteExtender" runat="server"
                                     ServiceMethod="GetItemList" TargetControlID="txtItem"
                                     CompletionListElementID="AutoCompleteMyElement"
@@ -72,17 +75,22 @@
                         <div id="AutoCompleteMyElement"></div>
                         <asp:HiddenField ID="hdnitemCode" runat="server" Value="" />
                     </td>
+                    <td class="tdRight"><%--AMR ID--%>
+                    </td>
+                    <td class="tdLeft">
+                        <asp:TextBox ID="txtMPRNo" runat="server" Visible="false"></asp:TextBox>
+                    </td>
                 </tr>
             </table>
-            <table style="float: right; margin-right: 15px;">
+            <table align="Center"  >
                 <tr>
-                    <td>
+                    <td colspan="4" >
                         <asp:Button ID="btnView" AccessKey="V" runat="server" Text="Search"></asp:Button>
-                        <asp:Button ID="btnCreate" runat="server" Text="Create" /></td>
+                        <asp:Button ID="btnCreate" runat="server" Text="New" /></td>
                 </tr>
             </table>
             <asp:ObjectDataSource ID="ODSInspection" runat="server" EnablePaging="True" SelectCountMethod="GetInspectionTransactionDataCount"
-                SelectMethod="GetInspectionTransactionData" TypeName="Comstar.Inventory.InventoryBOL.TransactionStatusBusinessObject"
+                SelectMethod="GetInspectionTransactionData" TypeName=".Inventory.InventoryBOL.TransactionStatusBusinessObject"
                 OldValuesParameterFormatString="original_{0}">
                 <SelectParameters>
                     <asp:Parameter Name="startRowIndex" Type="Int32" DefaultValue="1" />
@@ -101,20 +109,20 @@
             <div class="clear"></div>
             <br />
             <div class="gridscroll">
-                <asp:GridView ID="gvInspection" runat="server" AutoGenerateColumns="false"
+                <asp:GridView ID="gvInspection" runat="server" SkinID="WithOutPaging" AutoGenerateColumns="false"
                     DataSourceID="ODSInspection">
                     <Columns>
-                        <asp:TemplateField HeaderText="">
+                        <asp:BoundField DataField="SNO" HeaderText="S. No." />
+                        <asp:TemplateField HeaderText="Inspection Report ID">
                             <ItemTemplate>
-                                <a href="inspectionreport.aspx?TransactionID=<%#eval("Transaction_ID")%>" target="_blank">Edit </a>
+                                <a href="inspectionreport.aspx?OperationMode=Edit&IPTransactionID=<%#Eval("Inspection_Report_ID")%>&SentTo=<%#Eval("Sent_To_UserID")%>" target="_parent"><%#Eval("Transaction_ID")%> </a>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        <asp:BoundField DataField="SNO" HeaderText="S No." />
-                        <asp:BoundField DataField="Transaction_ID" HeaderText="Transaction ID" />
-                        <asp:BoundField DataField="Inspection_Date" HeaderText="Inspection Date" DataFormatString="{0:dd/MM/yyyy}" />
-                        <asp:BoundField DataField="MPR_Transaction_ID" HeaderText="MPR ID" />
+                    
+                        <asp:BoundField DataField="Inspection_Date" HeaderText="Inspection Date" DataFormatString="{0:dd/MM/yyyy}" />                       
                         <asp:BoundField DataField="PO_Transaction_ID" HeaderText="PO ID" />
-                        <asp:BoundField DataField="Reason_For_Rejection" HeaderText="Rejection Reason" ItemStyle-Width="200px" ItemStyle-Wrap="true" />
+                        <asp:BoundField DataField="Supplier_Name" HeaderText="Supplier" />
+                        <asp:BoundField DataField="Reason_For_Rejection" HeaderText="Rejection Reason" Visible="false" ItemStyle-Width="200px" ItemStyle-Wrap="true" />
                         <asp:BoundField DataField="Prepared_By" HeaderText="Prepared By" />
                         <asp:BoundField DataField="Sent_By_Name" HeaderText="Sent By" />
                         <asp:BoundField DataField="Sent_To_Name" HeaderText="Sent To" />
