@@ -1,112 +1,207 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="SetupGatePassOtherDetails.aspx.cs" MasterPageFile="~/MasterPage.master" Inherits="SetupGatePassOtherDetails" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
-    <div class="content-header">
-        <p>
-            Setup Gate Pass Other Details
-       
-        </p>
-    </div>
-   
-            <table style="width: 100%; position: relative; top: -11px;">
-                <tr>
-                    <td class="req-msg" colspan="10" align="right">
-                        <span>Fields marked with * are mandatory</span>
-                    </td>
-                </tr>
-            </table>
-    <div class="tbl-content" >
+    <style type="text/css">
+        .hashoo-card label.hashoo-form-label::before,
+        .hashoo-card label.hashoo-form-label::after {
+            content: none !important;
+        }
+
+        .hashoo-card .chzn-container,
+        .hashoo-container .chzn-container {
+            display: none !important;
+        }
+
+        html body form .hashoo-card select.hashoo-form-control {
+            display: block !important;
+            width: 100% !important;
+            appearance: auto !important;
+            -webkit-appearance: menulist !important;
+            -moz-appearance: menulist !important;
+        }
+
+        .wf-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .wf-search-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .wf-search-row .wf-search-field {
+            flex: 1 1 220px;
+            max-width: 360px;
+        }
+
+        .wf-switch {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            min-height: 32px !important;
+        }
+
+        .wf-switch input[type="checkbox"] {
+            width: 42px !important;
+            height: 22px !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            background: #ced4da;
+            border-radius: 999px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.35s ease;
+            outline: none;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .wf-switch input[type="checkbox"]::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transition: transform 0.35s ease;
+        }
+
+        .wf-switch input[type="checkbox"]:checked {
+            background: #198754;
+        }
+
+        .wf-switch input[type="checkbox"]:checked::after {
+            transform: translateX(20px);
+        }
+
+        .wf-grid-wrap,
+        html body form .hashoo-table-wrapper.wf-grid-wrap {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+        }
+
+        html body form table.wf-grid,
+        html body form table.hashoo-table.wf-grid {
+            width: 100% !important;
+            max-width: 100% !important;
+            border-collapse: collapse !important;
+            margin-bottom: 0 !important;
+        }
+
+        html body form table.wf-grid th {
+            background: #495057 !important;
+            color: #ffffff !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            padding: 10px 6px !important;
+            white-space: nowrap !important;
+        }
+
+        html body form table.wf-grid td {
+            text-align: center !important;
+            vertical-align: middle !important;
+            padding: 10px 6px !important;
+            white-space: nowrap !important;
+            color: #212529 !important;
+        }
+
+        html body form table.wf-grid tr:nth-child(even) td {
+            background-color: #f8f9fa !important;
+        }
+    </style>
+
+    <div class="hashoo-container">
+        <div class="row hashoo-mb-3">
+            <div class="col-12">
+                <h4 class="hashoo-page-title">Setup Gate Pass Other Details</h4>
+                <p class="hashoo-page-subtitle">Fields marked with <span class="hashoo-text-danger">*</span> are mandatory</p>
+            </div>
+        </div>
+
         <asp:UpdatePanel ID="Upd" runat="server">
             <ContentTemplate>
-                
-                <table id="MasterInformation" align="center" class="tbl-content-cms">
-                    <tr>
-                        <td colspan="5" class="tdCenter">
-                            <asp:Label ID="lblerror" runat="server" CssClass="error" Style="color: Red;"></asp:Label>
-                        </td>
-                        <td>
-                            <asp:HiddenField ID="hdnGatePassOtherDetail_Id" runat="server" />
-                        </td>
-                    </tr>
+                <div class="hashoo-card hashoo-mb-3">
+                    <div class="hashoo-card-body">
+                        <div class="hashoo-text-center hashoo-mb-3">
+                            <asp:Label ID="lblerror" runat="server" CssClass="hashoo-text-danger"></asp:Label>
+                        </div>
 
-                    <tr>
+                        <asp:HiddenField ID="hdnGatePassOtherDetail_Id" runat="server" />
 
-                        <td class="tdRight">Property <span class="error">*</span>
-                        </td>
-                        <td class="tdLeft">
-                            <asp:DropDownList ID="ddlProperty" runat="server" Enabled="false" >
-                            </asp:DropDownList>
-                        </td>
-                        
-                    </tr>
-                    <tr>
-                        <td class="tdRight">Other Details <span class="error">*</span></td>
-                        <td class="tdLeft">
-                            <asp:TextBox runat="server" ID="txtOtherDetails" MaxLength="50"/>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="tdRight">
-                            <label for="chkActive">Active</label>
-                        </td>
-                        <td class="tdLeft">
-                            <asp:CheckBox ID="chkbx_Active" runat="server" Checked="true"/>
-                        </td>
-                    </tr>
+                        <div class="row hashoo-mb-4">
+                            <div class="col-md-6">
+                                <label class="hashoo-form-label" for="<%= ddlProperty.ClientID %>">Property <span class="hashoo-text-danger">*</span></label>
+                                <asp:DropDownList ID="ddlProperty" runat="server" Enabled="false" EnableTheming="false" CssClass="hashoo-form-control">
+                                </asp:DropDownList>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="hashoo-form-label" for="<%= txtOtherDetails.ClientID %>">Other Details <span class="hashoo-text-danger">*</span></label>
+                                <asp:TextBox runat="server" ID="txtOtherDetails" MaxLength="50" CssClass="hashoo-form-control" />
+                            </div>
+                        </div>
 
-                </table>
+                        <div class="row hashoo-mb-4">
+                            <div class="col-md-6">
+                                <label class="hashoo-form-label">Active</label>
+                                <div class="wf-switch">
+                                    <asp:CheckBox ID="chkbx_Active" runat="server" Checked="true" />
+                                </div>
+                            </div>
+                        </div>
 
-                <table style="margin-right: 15px; margin-left: 595px;">
-                    <tr>
-                        <td>
-                            <asp:Button ID="btnSave" runat="server" CssClass="button" Text="Save" OnClick="btnSave_Click"></asp:Button>
-                            <asp:Button ID="btnReset" runat="server" CssClass="button" Text="Reset" OnClick="btnReset_Click"></asp:Button>
-                        </td>
-                    </tr>
-                </table>
-
-                <div class="clear">
-                </div>
-                <br />
-
-                <table style="margin-left: 10px;">
-                    <tr>
-
-                         <td class="tdRight">Other Details
-                        <td class="tdLeft">
-                            <asp:TextBox runat="server" ID="txtSearchOtherDetails"/>
-                        </td>
-
-                        <td class="tdRight"></td>
-                        <td>
-                            <asp:Button ID="btnFind" AccessKey="F" runat="server" OnClick="btnFind_Click" ValidationGroup="Search" CssClass="button" Text="View"></asp:Button>
-                        </td>
-                    </tr>
-                </table>
-
-                <div class="gridscroll">
-                    <asp:GridView SkinID="WithOutPaging" ID="gv_GatePassOtherDetail" DataKeyNames="Gatepass_Other_Detail_ID" OnSelectedIndexChanged="gv_GatePassOtherDetail_SelectedIndexChanged" AutoGenerateColumns="false" AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server">
-                        <Columns>
-                            <asp:BoundField DataField="Gatepass_Other_Detail_ID" HeaderText="ID" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
-                            <%--<asp:BoundField DataField="Branch_Name" HeaderText="Property" />--%>
-                            <asp:BoundField DataField="Property_ID" HeaderText="Branch Id" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
-
-                            <asp:BoundField DataField="Gatepass_Other_Detail" HeaderText="Other Details" />
-
-                            <asp:BoundField DataField="Created_By_ID" HeaderText="Created By" />
-                            <asp:BoundField DataField="Created_Date" HeaderText="Created Date" DataFormatString="{0:dd/MM/yyyy}" />
-
-                            <asp:BoundField DataField="Modified_By_ID" HeaderText="Modified By" />
-                            <asp:BoundField DataField="Modified_Date" HeaderText="Modified Date" DataFormatString="{0:dd/MM/yyyy}" />
-
-                            <asp:BoundField DataField="Active" HeaderText="Active" />
-                        </Columns>
-                    </asp:GridView>
+                        <div class="wf-actions hashoo-mt-3">
+                            <asp:Button ID="btnSave" runat="server" CssClass="hashoo-btn hashoo-btn-primary" Text="Save" OnClick="btnSave_Click"></asp:Button>
+                            <asp:Button ID="btnReset" runat="server" CssClass="hashoo-btn hashoo-btn-secondary" Text="Reset" OnClick="btnReset_Click"></asp:Button>
+                        </div>
+                    </div>
                 </div>
 
+                <div class="hashoo-card">
+                    <div class="hashoo-card-body">
+                        <div class="wf-search-row hashoo-mb-3">
+                            <div class="wf-search-field">
+                                <label class="hashoo-form-label" for="<%= txtSearchOtherDetails.ClientID %>">Other Details</label>
+                                <asp:TextBox runat="server" ID="txtSearchOtherDetails" CssClass="hashoo-form-control" />
+                            </div>
+                            <div>
+                                <asp:Button ID="btnFind" AccessKey="F" runat="server" OnClick="btnFind_Click" ValidationGroup="Search" CssClass="hashoo-btn hashoo-btn-primary" Text="View"></asp:Button>
+                            </div>
+                        </div>
+
+                        <div class="hashoo-table-wrapper wf-grid-wrap">
+                            <asp:GridView SkinID="WithOutPaging" ID="gv_GatePassOtherDetail" DataKeyNames="Gatepass_Other_Detail_ID"
+                                OnSelectedIndexChanged="gv_GatePassOtherDetail_SelectedIndexChanged" AutoGenerateColumns="false"
+                                AutoGenerateSelectButton="True" EmptyDataText="No Data Found!" runat="server"
+                                EnableTheming="false" CssClass="hashoo-table table table-hover wf-grid"
+                                HeaderStyle-BackColor="#495057" HeaderStyle-ForeColor="White"
+                                AlternatingRowStyle-BackColor="#f8f9fa">
+                                <Columns>
+                                    <asp:BoundField DataField="Gatepass_Other_Detail_ID" HeaderText="ID" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
+                                    <%--<asp:BoundField DataField="Branch_Name" HeaderText="Property" />--%>
+                                    <asp:BoundField DataField="Property_ID" HeaderText="Branch Id" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
+                                    <asp:BoundField DataField="Gatepass_Other_Detail" HeaderText="Other Details" />
+                                    <asp:BoundField DataField="Created_By_ID" HeaderText="Created By" />
+                                    <asp:BoundField DataField="Created_Date" HeaderText="Created Date" DataFormatString="{0:dd/MM/yyyy}" />
+                                    <asp:BoundField DataField="Modified_By_ID" HeaderText="Modified By" />
+                                    <asp:BoundField DataField="Modified_Date" HeaderText="Modified Date" DataFormatString="{0:dd/MM/yyyy}" />
+                                    <asp:BoundField DataField="Active" HeaderText="Active" />
+                                </Columns>
+                            </asp:GridView>
+                        </div>
+                    </div>
+                </div>
             </ContentTemplate>
         </asp:UpdatePanel>
     </div>
-
 </asp:Content>
-

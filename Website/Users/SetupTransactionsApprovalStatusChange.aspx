@@ -1,79 +1,133 @@
-<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false"
+﻿<%@ Page Language="VB" MasterPageFile="../MasterPage.master" AutoEventWireup="false"
     CodeFile="SetupTransactionsApprovalStatusChange.aspx.vb" Inherits="SetupTransactionsApprovalStatusChange" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
-    <div class="content-header">
-        <p>
-            Setup Modify Transaction
-        </p>
-    </div>
-    <table style="width: 100%; position: relative; top: -11px;">
-        <tr>
-            <td class="req-msg" colspan="10" align="right">
-                <span>Fields marked with * are mandatory</span>
-            </td>
-        </tr>
-    </table>
-    <table class="tbl-content">
-        <tr>
-            <td class="tdCenter" colspan="4">
-                <asp:UpdatePanel ID="UpdatePanel91" runat="server">
-                    <ContentTemplate>
-                        <asp:Label ID="lblError" runat="server" CssClass="error"></asp:Label>
-                    </ContentTemplate>
-                </asp:UpdatePanel>
-            </td>
-        </tr>
-        <tr>
-            <td class="tdRight">Transaction ID <span class="error">*</span>
-            </td>
-            <td class="tdLeft">
-                <asp:TextBox ID="txtTransactionID" runat="server" CssClass="textBoxLeft"
-                    ToolTip='Enter Prefix "LID" for Link Detail ID.'></asp:TextBox>
-                <asp:RequiredFieldValidator ID="rfvtxtTransactionID" runat="server" CssClass="error" ValidationGroup="SearchValidation"
-                    ControlToValidate="txtTransactionID" ErrorMessage="Transaction is required!" Display="Dynamic"
-                    SetFocusOnError="true" EnableViewState="False"></asp:RequiredFieldValidator>
-            </td>
-        </tr>
-        <tr>
-            <td class="tdRight" style="width: 150px;">Comment <span class="error">*</span>
-            </td>
-            <td class="tdLeft">
-                <asp:TextBox ID="txtComments" runat="server" Style="height: 32px; width: 100%;" CssClass="textBoxLeft" TextMode="MultiLine" MaxLength="500"></asp:TextBox>
-                <asp:RequiredFieldValidator ID="rfvtxtComments" runat="server" CssClass="error" ValidationGroup="SaveValidation"
-                    ControlToValidate="txtComments" ErrorMessage="Comment is required!" Display="Dynamic"
-                    SetFocusOnError="true" EnableViewState="False"></asp:RequiredFieldValidator>
-            </td>
-            <td>&nbsp;&nbsp;
-            </td>
-        </tr>
-        <tr>
-            <td colspan="2" class="tdCenter"></td>
-        </tr>
-    </table>
-    <table cellpadding="0" cellspacing="0" width="100%">
-        <tr>
-            <td align="center">
-                <asp:UpdatePanel ID="UpdatePanel85" runat="server">
-                    <ContentTemplate>
-                        <asp:Button ID="btnSearch" runat="server" CssClass="button" Text="Search" OnClick="btnSearch_Click" ValidationGroup="SearchValidation"></asp:Button>
-                    </ContentTemplate>
-                </asp:UpdatePanel>
-            </td>
-        </tr>
-    </table>
-    <div style="clear: both">
-    </div>
-    <br />
-    <div class="bigscroll">
-        <table align="center" width="100%" class="Table2">
-            <tr>
-                <td class="tdCenter">
+    <style type="text/css">
+        .hashoo-card label.hashoo-form-label::before,
+        .hashoo-card label.hashoo-form-label::after {
+            content: none !important;
+        }
+
+        html body form .hashoo-card input.hashoo-form-control::placeholder,
+        html body form .hashoo-card textarea.hashoo-form-control::placeholder {
+            color: #6c757d !important;
+            font-style: normal !important;
+            opacity: 1 !important;
+        }
+
+        .mt-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .mt-grid-wrap,
+        html body form .hashoo-table-wrapper.mt-grid-wrap {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+        }
+
+        html body form table.mt-grid,
+        html body form table.hashoo-table.mt-grid {
+            width: 100% !important;
+            max-width: 100% !important;
+            border-collapse: collapse !important;
+            margin-bottom: 0 !important;
+        }
+
+        html body form table.mt-grid th {
+            background: #495057 !important;
+            color: #ffffff !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            padding: 10px 6px !important;
+            white-space: nowrap !important;
+        }
+
+        html body form table.mt-grid td {
+            text-align: center !important;
+            vertical-align: middle !important;
+            padding: 10px 6px !important;
+            white-space: nowrap !important;
+            color: #212529 !important;
+        }
+
+        html body form table.mt-grid tr:nth-child(even) td {
+            background-color: #f8f9fa !important;
+        }
+    </style>
+
+    <div class="hashoo-container">
+        <div class="row hashoo-mb-3">
+            <div class="col-12">
+                <h4 class="hashoo-page-title">Setup Modify Transaction</h4>
+                <p class="hashoo-page-subtitle">Fields marked with <span class="hashoo-text-danger">*</span> are mandatory</p>
+            </div>
+        </div>
+
+        <div class="hashoo-card">
+            <div class="hashoo-card-body">
+                <div class="hashoo-text-center hashoo-mb-3">
+                    <asp:UpdatePanel ID="UpdatePanel91" runat="server">
+                        <ContentTemplate>
+                            <asp:Label ID="lblError" runat="server" CssClass="hashoo-text-danger"></asp:Label>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </div>
+
+                <div class="row hashoo-mb-4">
+                    <div class="col-md-6">
+                        <label class="hashoo-form-label" for="<%= txtTransactionID.ClientID %>">
+                            Transaction ID <span class="hashoo-text-danger">*</span>
+                        </label>
+                        <asp:TextBox ID="txtTransactionID" runat="server" CssClass="hashoo-form-control"
+                            ToolTip='Enter Prefix "LID" for Link Detail ID.'
+                            placeholder="Enter Transaction ID (Prefix LID for Link Detail ID)"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvtxtTransactionID" runat="server" CssClass="hashoo-validation-error"
+                            ValidationGroup="SearchValidation" ControlToValidate="txtTransactionID"
+                            ErrorMessage="Transaction is required!" Display="Dynamic"
+                            SetFocusOnError="true" EnableViewState="False"></asp:RequiredFieldValidator>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="hashoo-form-label" for="<%= txtComments.ClientID %>">
+                            Comment <span class="hashoo-text-danger">*</span>
+                        </label>
+                        <asp:TextBox ID="txtComments" runat="server" CssClass="hashoo-form-control" TextMode="MultiLine"
+                            Rows="3" MaxLength="500" placeholder="Enter comment"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvtxtComments" runat="server" CssClass="hashoo-validation-error"
+                            ValidationGroup="SaveValidation" ControlToValidate="txtComments"
+                            ErrorMessage="Comment is required!" Display="Dynamic"
+                            SetFocusOnError="true" EnableViewState="False"></asp:RequiredFieldValidator>
+                    </div>
+                </div>
+
+                <div class="mt-actions">
+                    <asp:UpdatePanel ID="UpdatePanel85" runat="server">
+                        <ContentTemplate>
+                            <asp:Button ID="btnSearch" runat="server" Text="Search" OnClick="btnSearch_Click"
+                                ValidationGroup="SearchValidation" CssClass="hashoo-btn hashoo-btn-primary"></asp:Button>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </div>
+            </div>
+        </div>
+
+        <div class="hashoo-card">
+            <div class="hashoo-card-body">
+                <div class="hashoo-table-wrapper mt-grid-wrap hashoo-mb-4">
                     <asp:UpdatePanel ID="UpdatePanel3" runat="server">
                         <ContentTemplate>
                             <asp:GridView ID="gvForms" runat="server" AutoGenerateColumns="False" GridLines="None"
-                                ForeColor="#333333" CellPadding="4" Width="100%">
-                                <HeaderStyle Wrap="true" />
+                                Width="100%" EnableTheming="false"
+                                CssClass="hashoo-table table table-hover mt-grid"
+                                EmptyDataText="No Data Found!">
+                                <HeaderStyle BackColor="#495057" ForeColor="White" Font-Bold="true" HorizontalAlign="Center" Wrap="true" />
+                                <RowStyle BackColor="#FFFFFF" ForeColor="#212529" HorizontalAlign="Center" />
+                                <AlternatingRowStyle BackColor="#F8F9FA" ForeColor="#212529" HorizontalAlign="Center" />
                                 <Columns>
                                     <asp:BoundField DataField="Transaction_ID" HeaderText="Transaction ID"></asp:BoundField>
                                     <asp:TemplateField HeaderText="Active">
@@ -125,22 +179,20 @@
                             </asp:GridView>
                         </ContentTemplate>
                     </asp:UpdatePanel>
-                </td>
-            </tr>
-        </table>
-        <table cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-                <td align="center">
+                </div>
+
+                <div class="mt-actions">
                     <asp:UpdatePanel ID="UpdatePanel5" runat="server">
                         <ContentTemplate>
-                            <asp:Button ID="btnSave" runat="server" CssClass="button" Text="Save" OnClick="btnSave_Click" ValidationGroup="SaveValidation"></asp:Button>
+                            <asp:Button ID="btnSave" runat="server" Text="Save" OnClick="btnSave_Click"
+                                ValidationGroup="SaveValidation" CssClass="hashoo-btn hashoo-btn-primary"></asp:Button>
                         </ContentTemplate>
                         <Triggers>
                             <asp:PostBackTrigger ControlID="btnSave" />
                         </Triggers>
                     </asp:UpdatePanel>
-                </td>
-            </tr>
-        </table>
+                </div>
+            </div>
+        </div>
     </div>
 </asp:Content>

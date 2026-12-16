@@ -240,6 +240,7 @@
           <siteMapNode url="~/Users/FiscalYearSetup.aspx" title="Opening Financial Balance" description="" roles="*" formID="27"/>
           <siteMapNode url="~/Users/SetupDesignation.aspx" title="Setup Designation"  description="" roles="*" formID="416"/>
           <siteMapNode url="~/Users/SetupTransactionsApprovalStatusChange.aspx" title="Modify Transaction" description="" FormID ="147"></siteMapNode>
+		  <siteMapNode url="~/Users/SetupTransactionModification.aspx" title="Transaction Modification" description="" FormID="426"></siteMapNode>
         </siteMapNode>
 
         <siteMapNode url="" title="Item Management" description="" roles="*" >
@@ -253,7 +254,7 @@
 
 
       <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
-        <siteMapNode url="" title="Routing Management" description="" roles="*" >
+        <siteMapNode url="" title="Workflow Routing" description="" roles="*" >
           <siteMapNode url="~/Users/SetupChangeRouting.aspx" title="PR Routing" description="" FormID ="282"></siteMapNode>
           <siteMapNode url="~/Users/SetupChangeRoutingPO.aspx" title="PO Routing" description="" FormID ="317"></siteMapNode>
           <siteMapNode url="~/Users/SetupChangeRoutingAR.aspx" title="AR Routing" description="" FormID ="417"></siteMapNode>
@@ -293,7 +294,7 @@
 
 
       <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
-        <siteMapNode url="" title="PR / PO Management" description="" roles="*" >
+        <siteMapNode url="" title="General Settings" description="" roles="*" >
           <siteMapNode url="~/Users/SetupGeneralTerms.aspx" title=" PO General Terms" description="" roles="*" FormID ="310" />
 
         </siteMapNode>
@@ -310,7 +311,7 @@
       </siteMapNode>-->
 
       <siteMapNode url="" title="&lt;span class='fa fa-cog fa-3x'&gt;&lt;/span&gt;" description="">
-        <siteMapNode url="" title="Role" description="" roles="*" >
+        <siteMapNode url="" title="User Management" description="" roles="*" >
           <siteMapNode url="~/users/SetupResetPassword.aspx" title="Reset Password"  description="" roles="*" formID="298"/>
           <siteMapNode url="~/users/SetupRole.aspx" title="Role"  description="" roles="*" formID="63"/>
           <siteMapNode url="~/users/SetupRolesRights.aspx" title="Role Rights"  description=""    roles="*" formID="64"/>
@@ -343,8 +344,6 @@
           <siteMapNode url="~/FinancialIntegration/One_Time_Supplier_COA.aspx" title="One Time Supplier COA Code&lt;br /&gt; Report" roles="*" FormID ="425" />
         </siteMapNode>
       </siteMapNode>
-
-
 
     </siteMapNode>
 

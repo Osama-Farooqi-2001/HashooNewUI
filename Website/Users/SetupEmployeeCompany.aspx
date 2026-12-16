@@ -1,4 +1,4 @@
-<%@ Page Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="SetupEmployeeCompany.aspx.vb" Inherits="SetupEmployeeCompanies" %>
+﻿<%@ Page Language="VB" MasterPageFile="~/MasterPage.master" AutoEventWireup="false" CodeFile="SetupEmployeeCompany.aspx.vb" Inherits="SetupEmployeeCompanies" %>
 
 <asp:Content ID="ContentHead" ContentPlaceHolderID="head" runat="server">
     <style type="text/css">
@@ -10,192 +10,230 @@
 </asp:Content>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
-    <div class="content-header">
-        <p>Setup Company Assign To User</p>
-    </div>
-    <asp:UpdatePanel ID="upCompanyAssignment" runat="server">
-        <ContentTemplate>
-            <table style="width: 100%; position: relative; top: -11px;">
-                <tr>
-                    <td class="req-msg" colspan="10" align="right">
-                        <span>Fields marked with * are mandatory</span>
-                    </td>
-                </tr>
-            </table>
-            <table>
-                <tr>
-                    <td colspan="2">
-                        <asp:Label ID="lblError" runat="server" CssClass="error"></asp:Label>
-                    </td>
-                </tr>
-            </table>
-            <br />
-            <table class="tbl-content">
+    <style type="text/css">
+        .hashoo-card label.hashoo-form-label::before,
+        .hashoo-card label.hashoo-form-label::after {
+            content: none !important;
+        }
 
-                <tr>
+        .hashoo-card .chzn-container,
+        .hashoo-container .chzn-container {
+            display: none !important;
+        }
 
-                    <td>
+        html body form .hashoo-card select.hashoo-form-control {
+            display: block !important;
+            width: 100% !important;
+            appearance: auto !important;
+            -webkit-appearance: menulist !important;
+            -moz-appearance: menulist !important;
+        }
+
+        .wf-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .wf-search-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .wf-search-row .wf-search-field {
+            flex: 1 1 180px;
+            max-width: 280px;
+        }
+
+        .wf-grid-wrap,
+        html body form .hashoo-table-wrapper.wf-grid-wrap {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow: auto !important;
+            max-height: 300px;
+        }
+
+        html body form table.wf-grid,
+        html body form table.hashoo-table.wf-grid {
+            width: 100% !important;
+            max-width: 100% !important;
+            border-collapse: collapse !important;
+            margin-bottom: 0 !important;
+        }
+
+        html body form table.wf-grid th {
+            background: #495057 !important;
+            color: #ffffff !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            padding: 10px 6px !important;
+            white-space: nowrap !important;
+        }
+
+        html body form table.wf-grid td {
+            text-align: center !important;
+            vertical-align: middle !important;
+            padding: 10px 6px !important;
+            white-space: nowrap !important;
+            color: #212529 !important;
+        }
+
+        html body form table.wf-grid tr:nth-child(even) td {
+            background-color: #f8f9fa !important;
+        }
+    </style>
+
+    <div class="hashoo-container">
+        <div class="row hashoo-mb-3">
+            <div class="col-12">
+                <h4 class="hashoo-page-title">Setup Company Assign To User</h4>
+                <p class="hashoo-page-subtitle">Fields marked with <span class="hashoo-text-danger">*</span> are mandatory</p>
+            </div>
+        </div>
+
+        <asp:UpdatePanel ID="upCompanyAssignment" runat="server">
+            <ContentTemplate>
+                <div class="hashoo-card hashoo-mb-3">
+                    <div class="hashoo-card-body">
+                        <div class="hashoo-text-center hashoo-mb-3">
+                            <asp:Label ID="lblError" runat="server" CssClass="hashoo-text-danger"></asp:Label>
+                        </div>
+
                         <asp:UpdatePanel ID="UpdatePanel2" runat="server">
                             <ContentTemplate>
                                 <div style="display: none">
                                     <asp:TextBox ID="TextBox1" runat="server"></asp:TextBox>
-                                </div>
-
-                                <div style="display: none">
                                     <asp:TextBox ID="TextBox2" runat="server"></asp:TextBox>
                                 </div>
                             </ContentTemplate>
                         </asp:UpdatePanel>
-                    </td>
 
-
-                    <td class="tdRight" style="width: 155px;">Company <span class="error">*</span></td>
-                    <td>
-                        <asp:UpdatePanel ID="UpdatePanel1" runat="server">
-                            <ContentTemplate>
-                                <asp:DropDownList ID="ddlCompany" runat="server" CssClass="select" AutoPostBack="true">
-                                </asp:DropDownList>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-
-                    <td class="tdRight">Type </td>
-                    <td class="tdLeft">
-                        <asp:UpdatePanel ID="UpdatePanel4" runat="server">
-                            <ContentTemplate>
-                                <asp:DropDownList ID="ddlUserType" runat="server" AutoPostBack="True" CssClass="select">
-                                    <asp:ListItem Text="--Select--" Value="0" />
-                                    <asp:ListItem Text="Employee" Value="E" />
-                                    <asp:ListItem Text="Supplier" Value="S" />
-                                </asp:DropDownList>
-                            </ContentTemplate>
-                        </asp:UpdatePanel>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2"></td>
-                </tr>
-            </table>
-
-            <div class="clear"></div>
-            <br />
-            <div id="Employee" runat="server" style="font-family: Arial,Helvetica,sans-serif !important; font-size: 12px !important;" visible="false" cellpadding="20%" cellspacing="20%" width="60%">
-                <tr>
-                    <td class="tdRight">User ID &nbsp;&nbsp;
-                    </td>
-                    <td class="tdLeft">
-                        <asp:TextBox ID="txtUser" runat="server"></asp:TextBox>
-                        <asp:AutoCompleteExtender ID="AutoCompleteExtender1" runat="server" ServiceMethod="GetEmployeeList"
-                            TargetControlID="txtUser" CompletionListElementID="Div3" CompletionInterval="0"
-                            EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
-                            CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
-                            CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedEmployeeID">
-                        </asp:AutoCompleteExtender>
-                        <div id="Div3">
+                        <div class="row hashoo-mb-4">
+                            <div class="col-md-6">
+                                <label class="hashoo-form-label" for="<%= ddlCompany.ClientID %>">Company <span class="hashoo-text-danger">*</span></label>
+                                <asp:UpdatePanel ID="UpdatePanel1" runat="server">
+                                    <ContentTemplate>
+                                        <asp:DropDownList ID="ddlCompany" runat="server" EnableTheming="false" CssClass="hashoo-form-control" AutoPostBack="true">
+                                        </asp:DropDownList>
+                                    </ContentTemplate>
+                                </asp:UpdatePanel>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="hashoo-form-label" for="<%= ddlUserType.ClientID %>">Type</label>
+                                <asp:UpdatePanel ID="UpdatePanel4" runat="server">
+                                    <ContentTemplate>
+                                        <asp:DropDownList ID="ddlUserType" runat="server" AutoPostBack="True" EnableTheming="false" CssClass="hashoo-form-control">
+                                            <asp:ListItem Text="--Select--" Value="0" />
+                                            <asp:ListItem Text="Employee" Value="E" />
+                                            <asp:ListItem Text="Supplier" Value="S" />
+                                        </asp:DropDownList>
+                                    </ContentTemplate>
+                                </asp:UpdatePanel>
+                            </div>
                         </div>
-                    </td>
-                    <td>&nbsp;&nbsp;
-                    </td>
-                    <td class="tdRight">Department &nbsp;&nbsp;
-                    </td>
-                    <td class="tdLeft">
-                        <asp:DropDownList ID="ddlDepartment" runat="server">
-                        </asp:DropDownList>
-                    </td>
-                    <td>&nbsp;&nbsp;&nbsp;
-                    </td>
-                    <td class="tdRight">Property &nbsp;&nbsp;
-                    </td>
-                    <td class="tdLeft">
-                        <asp:DropDownList ID="ddlProperty" runat="server">
-                        </asp:DropDownList>
-                    </td>
 
-                    <td>&nbsp;&nbsp;&nbsp;
-                    </td>
-
-                    <td class="tdLeft">
-                        <asp:Button ID="btnSearch" runat="server" Text="View" OnClick="btnSearch_Click" />
-                    </td>
-                </tr>
-            </div>
-            <div class="clear"></div>
-            <br />
-
-            <div id="divAssign" runat="server" visible="false">
-                <div style="margin-bottom: 10px; height: 300px; overflow-y: scroll; overflow-x: hidden">
-                    <asp:GridView ID="gvUserName" runat="server" EmptyDataText="No Records Found." AutoGenerateColumns="False" AllowPaging="false" SkinID="WithOutPaging" DataKeyNames="Username">
-                        <Columns>
-                            <asp:TemplateField>
-                                <HeaderTemplate>
-                                    <input type="checkbox" id="ChkSelectUsersAll" runat="server" class="ChkAll" onchange="Call(this)" />
-                                </HeaderTemplate>
-                                <ItemTemplate>
-                                    <asp:CheckBox ID="chkUserName" runat="server" Checked='<%# Container.DataItem("Status") %>' CssClass="ChkSingle" onclick="OnselectedValueDisplayintextbox(this)" />
-                                    <div style="display: none">
-                                        <table>
-                                            <asp:Label ID="ID" Text='<%# Eval("UserName")%>' runat="server"></asp:Label>
-                                        </table>
-                                    </div>
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                            <asp:BoundField DataField="UserName" HeaderText="User ID" ItemStyle-Width="20%"></asp:BoundField>
-                            <asp:BoundField DataField="EMP_NAME" HeaderText="Employee" ItemStyle-Width="20%"></asp:BoundField>
-                            <asp:BoundField DataField="Designation" HeaderText="Designation" ItemStyle-Width="20%"></asp:BoundField>
-                            <asp:BoundField DataField="Dep_Name" HeaderText="Department" ItemStyle-Width="20%"></asp:BoundField>
-                            <asp:BoundField DataField="Branch_name" HeaderText="Property" ItemStyle-Width="20%"></asp:BoundField>
-
-                        </Columns>
-                    </asp:GridView>
-
-                    <table cellpadding="0" cellspacing="0" width="100%">
-                        <tr>
-                            <td align="center">
-                                <asp:Button AccessKey="V" ID="btnView" runat="server" Visible="false" CssClass="button" Text="View"></asp:Button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <br />
-                            </td>
-                        </tr>
-                    </table>
-
-                    <asp:GridView ID="gvSupplier" SkinID="WithOutPaging" runat="server" DataKeyNames="User_ID" AutoGenerateSelectButton="false" AutoGenerateColumns="False">
-                        <Columns>
-                            <asp:TemplateField>
-                                <ItemTemplate>
-                                    <asp:CheckBox ID="chkUserName" runat="server" Checked='<%# Container.DataItem("Status") %>' onclick="OnselectedValueDisplayintextbox(this)" />
-                                    <div style="display: none">
-                                        <table>
-                                            <asp:Label ID="ID" Text='<%# Eval("User_ID")%>' runat="server"></asp:Label>
-                                        </table>
-                                    </div>
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                            <asp:BoundField DataField="User_ID" HeaderText="User ID" ItemStyle-Width="10%"></asp:BoundField>
-                            <asp:BoundField DataField="EMP_NAME" HeaderText="Supplier" ItemStyle-Width="20%"></asp:BoundField>
-                            <asp:BoundField DataField="Address1" HeaderText="Address 1" ItemStyle-Width="25%"></asp:BoundField>
-                            <asp:BoundField DataField="City_Name" HeaderText="City" ItemStyle-Width="25%"></asp:BoundField>
-                            <asp:BoundField DataField="Business_Nature_Name" HeaderText="Business Nature" ItemStyle-Width="45%"></asp:BoundField>
-                        </Columns>
-                    </asp:GridView>
+                        <div id="Employee" runat="server" visible="false" class="wf-search-row hashoo-mb-3">
+                            <div class="wf-search-field">
+                                <label class="hashoo-form-label" for="<%= txtUser.ClientID %>">User ID</label>
+                                <asp:TextBox ID="txtUser" runat="server" CssClass="hashoo-form-control"></asp:TextBox>
+                                <asp:AutoCompleteExtender ID="AutoCompleteExtender1" runat="server" ServiceMethod="GetEmployeeList"
+                                    TargetControlID="txtUser" CompletionListElementID="Div3" CompletionInterval="0"
+                                    EnableCaching="True" MinimumPrefixLength="1" FirstRowSelected="true" CompletionListHighlightedItemCssClass="CompletionListHighlightedItemCssClass"
+                                    CompletionListItemCssClass="CompletionListItemCssClass" CompletionListCssClass="CompletionListCssClass"
+                                    CompletionSetCount="30" UseContextKey="false" OnClientItemSelected="SelectedEmployeeID">
+                                </asp:AutoCompleteExtender>
+                                <div id="Div3">
+                                </div>
+                            </div>
+                            <div class="wf-search-field">
+                                <label class="hashoo-form-label" for="<%= ddlDepartment.ClientID %>">Department</label>
+                                <asp:DropDownList ID="ddlDepartment" runat="server" EnableTheming="false" CssClass="hashoo-form-control">
+                                </asp:DropDownList>
+                            </div>
+                            <div class="wf-search-field">
+                                <label class="hashoo-form-label" for="<%= ddlProperty.ClientID %>">Property</label>
+                                <asp:DropDownList ID="ddlProperty" runat="server" EnableTheming="false" CssClass="hashoo-form-control">
+                                </asp:DropDownList>
+                            </div>
+                            <div>
+                                <asp:Button ID="btnSearch" runat="server" Text="View" OnClick="btnSearch_Click" CssClass="hashoo-btn hashoo-btn-primary" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="clear"></div>
-            <table cellpadding="0" cellspacing="0" width="100%">
-                <tr>
-                    <td align="center">
+                <div id="divAssign" runat="server" visible="false" class="hashoo-card hashoo-mb-3">
+                    <div class="hashoo-card-body">
+                        <div class="hashoo-table-wrapper wf-grid-wrap">
+                            <asp:GridView ID="gvUserName" runat="server" EmptyDataText="No Records Found." AutoGenerateColumns="False"
+                                AllowPaging="false" SkinID="WithOutPaging" DataKeyNames="Username"
+                                EnableTheming="false" CssClass="hashoo-table table table-hover wf-grid"
+                                HeaderStyle-BackColor="#495057" HeaderStyle-ForeColor="White"
+                                AlternatingRowStyle-BackColor="#f8f9fa">
+                                <Columns>
+                                    <asp:TemplateField>
+                                        <HeaderTemplate>
+                                            <input type="checkbox" id="ChkSelectUsersAll" runat="server" class="ChkAll" onchange="Call(this)" />
+                                        </HeaderTemplate>
+                                        <ItemTemplate>
+                                            <asp:CheckBox ID="chkUserName" runat="server" Checked='<%# Container.DataItem("Status") %>' CssClass="ChkSingle" onclick="OnselectedValueDisplayintextbox(this)" />
+                                            <div style="display: none">
+                                                <table>
+                                                    <asp:Label ID="ID" Text='<%# Eval("UserName")%>' runat="server"></asp:Label>
+                                                </table>
+                                            </div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="UserName" HeaderText="User ID" ItemStyle-Width="20%"></asp:BoundField>
+                                    <asp:BoundField DataField="EMP_NAME" HeaderText="Employee" ItemStyle-Width="20%"></asp:BoundField>
+                                    <asp:BoundField DataField="Designation" HeaderText="Designation" ItemStyle-Width="20%"></asp:BoundField>
+                                    <asp:BoundField DataField="Dep_Name" HeaderText="Department" ItemStyle-Width="20%"></asp:BoundField>
+                                    <asp:BoundField DataField="Branch_name" HeaderText="Property" ItemStyle-Width="20%"></asp:BoundField>
+                                </Columns>
+                            </asp:GridView>
 
-                        <asp:Button AccessKey="S" ID="btnSave" runat="server" CssClass="button" Text="Save" Visible="false"></asp:Button>
-                        <asp:Button AccessKey="R" ID="btnReset" runat="server" CssClass="button" Text="Reset" Visible="false"></asp:Button>
-                    </td>
-                </tr>
-            </table>
-        </ContentTemplate>
-    </asp:UpdatePanel>
+                            <div class="wf-actions hashoo-mb-3 hashoo-mt-3">
+                                <asp:Button AccessKey="V" ID="btnView" runat="server" Visible="false" CssClass="hashoo-btn hashoo-btn-primary" Text="View"></asp:Button>
+                            </div>
 
+                            <asp:GridView ID="gvSupplier" SkinID="WithOutPaging" runat="server" DataKeyNames="User_ID" AutoGenerateSelectButton="false"
+                                AutoGenerateColumns="False" EnableTheming="false" CssClass="hashoo-table table table-hover wf-grid"
+                                HeaderStyle-BackColor="#495057" HeaderStyle-ForeColor="White"
+                                AlternatingRowStyle-BackColor="#f8f9fa">
+                                <Columns>
+                                    <asp:TemplateField>
+                                        <ItemTemplate>
+                                            <asp:CheckBox ID="chkUserName" runat="server" Checked='<%# Container.DataItem("Status") %>' onclick="OnselectedValueDisplayintextbox(this)" />
+                                            <div style="display: none">
+                                                <table>
+                                                    <asp:Label ID="ID" Text='<%# Eval("User_ID")%>' runat="server"></asp:Label>
+                                                </table>
+                                            </div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="User_ID" HeaderText="User ID" ItemStyle-Width="10%"></asp:BoundField>
+                                    <asp:BoundField DataField="EMP_NAME" HeaderText="Supplier" ItemStyle-Width="20%"></asp:BoundField>
+                                    <asp:BoundField DataField="Address1" HeaderText="Address 1" ItemStyle-Width="25%"></asp:BoundField>
+                                    <asp:BoundField DataField="City_Name" HeaderText="City" ItemStyle-Width="25%"></asp:BoundField>
+                                    <asp:BoundField DataField="Business_Nature_Name" HeaderText="Business Nature" ItemStyle-Width="45%"></asp:BoundField>
+                                </Columns>
+                            </asp:GridView>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wf-actions hashoo-mb-3">
+                    <asp:Button AccessKey="S" ID="btnSave" runat="server" CssClass="hashoo-btn hashoo-btn-primary" Text="Save" Visible="false"></asp:Button>
+                    <asp:Button AccessKey="R" ID="btnReset" runat="server" CssClass="hashoo-btn hashoo-btn-secondary" Text="Reset" Visible="false"></asp:Button>
+                </div>
+            </ContentTemplate>
+        </asp:UpdatePanel>
+    </div>
 
     <script type="text/javascript">
 
@@ -260,5 +298,3 @@
 
     </script>
 </asp:Content>
-
-

@@ -2,91 +2,193 @@
     CodeFile="SetupGeneralTerms.aspx.cs" Inherits="Users_SetupGeneralTerms" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="BodyContentPlaceHolder" runat="Server">
-    <div class="content-header">
-        <p>Setup PO General Terms</p>
-    </div>
-    <asp:UpdatePanel runat="server">
-        <ContentTemplate>
-            <table style="width: 100%; position: relative; top: -11px;">
-                <tr>
-                    <td class="req-msg" colspan="10" align="right">
-                        <span>Fields marked with * are mandatory</span>
-                    </td>
-                </tr>
-            </table>
+    <style type="text/css">
+        .hashoo-card label.hashoo-form-label::before,
+        .hashoo-card label.hashoo-form-label::after {
+            content: none !important;
+        }
 
-            <table class="tbl-content" border="0">
-                <tr>
-                    <td colspan="4">
+        html body form .hashoo-card input.hashoo-form-control::placeholder,
+        html body form .hashoo-card textarea.hashoo-form-control::placeholder {
+            color: #6c757d !important;
+            font-style: normal !important;
+            opacity: 1 !important;
+        }
 
+        .hashoo-card .chzn-container,
+        .hashoo-container .chzn-container {
+            display: none !important;
+        }
 
-                        <asp:Label ID="lblError" runat="server" CssClass="error"></asp:Label>
+        .wf-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
 
+        .wf-switch {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            min-height: 32px !important;
+        }
 
-                    </td>
-                </tr>
-                <tr>
-                    <td class="tdRight" style="width: 100px;">Terms <span class="error">*</span></td>
-                    <td class="tdLeft" style="width: 12px !important;">
+        .wf-switch input[type="checkbox"] {
+            width: 42px !important;
+            height: 22px !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            background: #ced4da;
+            border-radius: 999px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.35s ease;
+            outline: none;
+            margin: 0;
+            flex-shrink: 0;
+        }
 
-                        <asp:TextBox ID="txtTerm" runat="server"  TextMode="MultiLine" Width="380px" Height="65px"></asp:TextBox>
-                        <asp:RequiredFieldValidator ID="rfvTerm" runat="server" ValidationGroup="Save" ControlToValidate="txtTerm" ErrorMessage="Term is required." CssClass="error" Display="Dynamic" EnableClientScript="True"></asp:RequiredFieldValidator>
+        .wf-switch input[type="checkbox"]::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transition: transform 0.35s ease;
+        }
 
-                    </td>
-                    <asp:HiddenField ID="ID" runat="server"></asp:HiddenField>
-                    <td class="tdRight" style="width: 250px;">Description  </td>
-                    <td class="tdLeft" style="width: 12px;">
+        .wf-switch input[type="checkbox"]:checked {
+            background: #198754;
+        }
 
-                        <asp:TextBox ID="TextDescription" runat="server"  TextMode="MultiLine"></asp:TextBox>
+        .wf-switch input[type="checkbox"]:checked::after {
+            transform: translateX(20px);
+        }
 
-                    </td>
+        .wf-grid-wrap,
+        html body form .hashoo-table-wrapper.wf-grid-wrap {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+        }
 
-                    <td class="tdRight">Default </td>
-                    <td class="tdLeft">
+        html body form table.wf-grid,
+        html body form table.hashoo-table.wf-grid {
+            width: 100% !important;
+            max-width: 100% !important;
+            border-collapse: collapse !important;
+            margin-bottom: 0 !important;
+        }
 
-                        <asp:CheckBox ID="chkbx_Default" runat="server" Checked="false" CssClass="checkbox" />
+        html body form table.wf-grid th {
+            background: #495057 !important;
+            color: #ffffff !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            padding: 10px 6px !important;
+            white-space: nowrap !important;
+        }
 
-                    </td>
+        html body form table.wf-grid td {
+            text-align: center !important;
+            vertical-align: middle !important;
+            padding: 10px 6px !important;
+            color: #212529 !important;
+        }
 
-                    <td class="tdRight">Active </td>
-                    <td class="tdLeft">
+        html body form table.wf-grid tr:nth-child(even) td {
+            background-color: #f8f9fa !important;
+        }
+    </style>
 
-                        <asp:CheckBox ID="chkIsActive" runat="server" Checked="true" CssClass="checkbox" />
+    <div class="hashoo-container">
+        <div class="row hashoo-mb-3">
+            <div class="col-12">
+                <h4 class="hashoo-page-title">Setup PO General Terms</h4>
+                <p class="hashoo-page-subtitle">Fields marked with <span class="hashoo-text-danger">*</span> are mandatory</p>
+            </div>
+        </div>
 
-                    </td>
+        <asp:UpdatePanel runat="server">
+            <ContentTemplate>
+                <div class="hashoo-card hashoo-mb-3">
+                    <div class="hashoo-card-body">
+                        <div class="hashoo-text-center hashoo-mb-3">
+                            <asp:Label ID="lblError" runat="server" CssClass="hashoo-text-danger"></asp:Label>
+                        </div>
 
-                </tr>
+                        <asp:HiddenField ID="ID" runat="server"></asp:HiddenField>
 
-            </table>
-            <table id="tblbutton" width="100%">
-                <tr>
-                    <td style="text-align: right">&nbsp;
-                        <asp:Button ID="btnSubmit" TabIndex="0" AccessKey="S" runat="server" Text="Save" ValidationGroup="Save" OnClick="btnSubmit_Click" />&nbsp;
-                    </td>
-                    <td style="text-align: left">&nbsp;
-                        <asp:Button ID="btnReset" TabIndex="0" AccessKey="S" runat="server" Text="Reset" OnClick="btnReset_Click" />&nbsp;
-                    </td>
-                </tr>
-            </table>
+                        <div class="row hashoo-mb-4">
+                            <div class="col-md-6">
+                                <label class="hashoo-form-label" for="<%= txtTerm.ClientID %>">Terms <span class="hashoo-text-danger">*</span></label>
+                                <asp:TextBox ID="txtTerm" runat="server" TextMode="MultiLine" Rows="3" CssClass="hashoo-form-control"></asp:TextBox>
+                                <asp:RequiredFieldValidator ID="rfvTerm" runat="server" ValidationGroup="Save" ControlToValidate="txtTerm"
+                                    ErrorMessage="Term is required." CssClass="hashoo-text-danger" Display="Dynamic" EnableClientScript="True"></asp:RequiredFieldValidator>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="hashoo-form-label" for="<%= TextDescription.ClientID %>">Description</label>
+                                <asp:TextBox ID="TextDescription" runat="server" TextMode="MultiLine" Rows="3" CssClass="hashoo-form-control"></asp:TextBox>
+                            </div>
+                        </div>
 
-            <div class="gridscroll">
-                <asp:GridView ID="GridView1" SkinID="WithOutPaging" DataKeyNames="GeneralTermID" AutoGenerateColumns="false"
-                    EmptyDataText="No Data Found!" runat="server"
-                    AllowPaging="false" AllowSorting="false" AutoGenerateSelectButton="True" OnRowCommand="GridView1_RowCommand">
-                    <Columns>
-                        <%--  <asp:TemplateField>
+                        <div class="row hashoo-mb-4">
+                            <div class="col-md-6">
+                                <label class="hashoo-form-label">Default</label>
+                                <div class="wf-switch">
+                                    <asp:CheckBox ID="chkbx_Default" runat="server" Checked="false" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="hashoo-form-label">Active</label>
+                                <div class="wf-switch">
+                                    <asp:CheckBox ID="chkIsActive" runat="server" Checked="true" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wf-actions hashoo-mt-3">
+                            <asp:Button ID="btnSubmit" TabIndex="0" AccessKey="S" runat="server" Text="Save" ValidationGroup="Save"
+                                OnClick="btnSubmit_Click" CssClass="hashoo-btn hashoo-btn-primary" />
+                            <asp:Button ID="btnReset" TabIndex="0" AccessKey="S" runat="server" Text="Reset"
+                                OnClick="btnReset_Click" CssClass="hashoo-btn hashoo-btn-secondary" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hashoo-card">
+                    <div class="hashoo-card-body">
+                        <div class="hashoo-table-wrapper wf-grid-wrap">
+                            <asp:GridView ID="GridView1" SkinID="WithOutPaging" DataKeyNames="GeneralTermID" AutoGenerateColumns="false"
+                                EmptyDataText="No Data Found!" runat="server"
+                                AllowPaging="false" AllowSorting="false" AutoGenerateSelectButton="True" OnRowCommand="GridView1_RowCommand"
+                                EnableTheming="false" CssClass="hashoo-table table table-hover wf-grid"
+                                HeaderStyle-BackColor="#495057" HeaderStyle-ForeColor="White"
+                                AlternatingRowStyle-BackColor="#f8f9fa">
+                                <Columns>
+                                    <%--  <asp:TemplateField>
                     <ItemTemplate>
                         <asp:LinkButton ID="btnEdit" runat="server" CommandName="Select" Text="Edit" CausesValidation="false"></asp:LinkButton>
                     </ItemTemplate>
                 </asp:TemplateField>--%>
-                        <asp:BoundField DataField="GeneralTermID" HeaderText="ID" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
-                        <asp:BoundField DataField="Terms" HeaderText="Terms" Visible='true' />
-                        <asp:BoundField DataField="Description" HeaderText="Description" />
-                        <asp:BoundField DataField="Is_Default" HeaderText="Default" />
-                        <asp:BoundField DataField="Isactive" HeaderText="Active" />
-                    </Columns>
-                </asp:GridView>
-            </div>
-        </ContentTemplate>
-    </asp:UpdatePanel>
+                                    <asp:BoundField DataField="GeneralTermID" HeaderText="ID" ItemStyle-CssClass="hiddencol" HeaderStyle-CssClass="hiddencol" />
+                                    <asp:BoundField DataField="Terms" HeaderText="Terms" Visible="true" />
+                                    <asp:BoundField DataField="Description" HeaderText="Description" />
+                                    <asp:BoundField DataField="Is_Default" HeaderText="Default" />
+                                    <asp:BoundField DataField="Isactive" HeaderText="Active" />
+                                </Columns>
+                            </asp:GridView>
+                        </div>
+                    </div>
+                </div>
+            </ContentTemplate>
+        </asp:UpdatePanel>
+    </div>
 </asp:Content>
