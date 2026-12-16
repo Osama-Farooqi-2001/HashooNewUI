@@ -13,7 +13,7 @@ using System.Web.UI.WebControls;
 public partial class RFQ_Reports_RFQComparisonReport : System.Web.UI.Page
 {
     #region "Declaration"
-    int FormID = 375;
+    int FormID = 351;
     private RFQBO RFQBO;
     private int pageSize = 100;
     public DataTable UserRights

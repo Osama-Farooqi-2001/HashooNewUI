@@ -1,17 +1,14 @@
 Imports System.Data.SqlClient
-Imports Modules.Common
-Imports Inventory.InventoryBOL
-Imports Security.SecurityBOL
+Imports Comstar.Modules.Common
+Imports Comstar.Inventory.InventoryBOL
+Imports Comstar.Security.SecurityBOL
 Imports System.Data
 Imports System.Web.Services
-Imports System.Net.Mail
-Imports System.Net.Mail.MailMessage
-
 
 Partial Class WebInventory_issue
     Inherits System.Web.UI.Page
 
-#Region "Declaration"
+#Region " Declaration "
 
     Private _myDs As DataSet
     Private _myCnn As SqlConnection
@@ -19,41 +16,36 @@ Partial Class WebInventory_issue
     Private _cls As clsSetup
     Private _objDataDetail As Issue_Detail
     Dim IssueFormID As Integer = 161
-    Dim _myIssueID As Integer ' used due to _myDs value changed
-    Dim Receipt_master_ID As Integer
-    Dim rstSupervisor, rst As Result
-    Dim EmailSentToName As String = String.Empty
-    Dim CompanyName As String
-    Dim External_Ref_No1 As String
-
 #End Region
 
-#Region "Procedure"
+#Region " Procedure "
 
     Private Sub setDefaults()
-
+        '   ddlMRRRef.Enabled = True
+        txtPHFRef.Text = "0"
         txtPreparedBy.Text = Session("UserName")
         txtPreparedBy.ToolTip = Session("UserName")
         txtIssueDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
-
-        txtPreparedDate.Text = String.Format("{0:dd/MM/yyyy hh:mm tt}", DateAndTime.Now)
-
+        txtPreparedDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+        '  Me.txtBillingDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+        'txtTransactionID.ReadOnly = True
         Me.txtReceiptRef.Text = "0"
-        Me.txtMRRRef.Text = ""
+        Me.txtMRRRef.Text = "0"
     End Sub
+
     Private Sub setInputEnabled(ByVal _value As Boolean)
-
-        'Me.ddlDocumentID.Enabled = _value
+        'btnSearch.Visible = False
+        Me.ddlDocumentID.Enabled = _value
         Me.txtReceiptRef.ReadOnly = Not _value
-
-
+        Me.txtBillingDate.Enabled = _value
+        Me.imgBillingDate.Visible = _value
+        Me.txtProjectionCode.ReadOnly = Not _value
+        Me.txtJobCode.ReadOnly = Not _value
         Me.txtMRRRef.ReadOnly = Not _value 'True
+        Me.ddlPurposeID.Enabled = _value
         Me.dgIssueDetail.Columns(0).Visible = _value
         Me.dgIssueDetail.Columns(1).Visible = _value
-
-        Me.ddlWarehouseID.Enabled = False
-        Me.ddlMealType.Enabled = False
-        Me.ddlMealPeriod.Enabled = False
+        Me.ddlWarehouseID.Enabled = _value
 
         If Me.dgIssueDetail.Items.Count > 0 Then
             Me.ddlWarehouseID.Enabled = False
@@ -61,7 +53,7 @@ Partial Class WebInventory_issue
 
         Dim lv As ListView
         If Me.txtMRRRef.Text.Trim.Length > 0 And Me.txtMRRRef.Text.Trim <> "0" Then
-            'dgIssueDetail.ShowFooter = False
+            dgIssueDetail.ShowFooter = False
             Me.tabMRRDetail.Enabled = True
 
             lv = CType(Me.tabMRRDetail.FindControl("lvIssueTemplate"), ListView)
@@ -70,12 +62,10 @@ Partial Class WebInventory_issue
             dgIssueDetail.ShowFooter = _value
             Me.tabMRRDetail.Enabled = False
         End If
+        SetCostingEnabled(_value)
 
-        '  SetCostingEnabled(_value)
-
-
-        'txtIssueDate.Enabled = _value
-        'imgIssueDate.Visible = _value
+        txtIssueDate.Enabled = _value
+        imgIssueDate.Visible = _value
         txtPreparedBy.ReadOnly = True
         txtPreparedDate.ReadOnly = True
         txtReceivedBy.ReadOnly = True
@@ -92,138 +82,138 @@ Partial Class WebInventory_issue
         '''''
         revIssueDate.Enabled = False
         revTransactionID.Enabled = False
-        ' revPreparedDate.Enabled = False
-        'rfvPreparedDate.Enabled = False
+        revPreparedDate.Enabled = False
+        rfvPreparedDate.Enabled = False
+        rfvSendTo.Enabled = False
         rfvDocumentID.Enabled = False
-        'rfvMRRRef.Enabled = False
-        'rfvIssueID.Enabled = False
-        'rfvIssueTypeID.Enabled = False
+        rfvMRRRef.Enabled = False
+        rfvIssueID.Enabled = False
+        rfvIssueTypeID.Enabled = False
         rfvIssueDate.Enabled = False
+        rfvPHFRef.Enabled = False
         rfvTransactionID.Enabled = False
-        '  rfvWarehouseID.Enabled = False
-        'rfvPreparedBy.Enabled = False
-        ddlExpenseType.Enabled = _value
+        rfvWarehouseID.Enabled = False
+        rfvPreparedBy.Enabled = False
+        rfvSendTo.Enabled = False
+        rfvPurposeID.Enabled = False
+        rfvServiceID.Enabled = False
+        rfvReceiptRef.Enabled = False
+        Me.revBillingDate.Enabled = False
     End Sub
-    'Sub SetCostingEnabled(ByVal _value As Boolean)
-    '    Dim lv As ListView
-    '    lv = CType(Me.tabPanelFinancialSummary.FindControl("lvFinancialSummary"), ListView)
-    '    lv.Enabled = _value
-    'End Sub
-    'Sub SetCostingEditEnable(ByVal _value As Boolean)
-    '    Dim lv As ListView
-    '    lv = CType(Me.tabPanelFinancialSummary.FindControl("lvFinancialSummary"), ListView)
-    '    lv.Enabled = _value
-    'End Sub
+
+    Sub SetCostingEnabled(ByVal _value As Boolean)
+        Me.dgIssueDetail.Columns(9).Visible = _value
+        Me.dgIssueDetail.Columns(10).Visible = _value
+        Me.tabPanelFinancialSummary.Visible = _value
+        Dim lv As ListView
+        'disable costing edit
+        lv = CType(Me.tabPanelFinancialSummary.FindControl("lvFinancialSummary"), ListView)
+        lv.Enabled = _value
+    End Sub
+
+    Sub SetCostingEditEnable(ByVal _value As Boolean)
+        Dim lv As ListView
+        'disable costing edit
+        lv = CType(Me.tabPanelFinancialSummary.FindControl("lvFinancialSummary"), ListView)
+        lv.Enabled = _value
+    End Sub
+
     Private Sub fillDDL()
+        '_myDs = _cls.Query("select Service_ID ID , Name from setup_Service_master order by 2 ; select purpose_id 'ID',Name from setup_Purpose_master order by 2 ; SELECT Form_ID, Name From setup_form_master WHERE (Type = 5) and Form_ID in (select Form_ID from setup_group_detail where Group_ID IN (Select Group_ID from setup_assign_user_group where User_ID='" & User.Identity.Name & "')) ; select Warehouse_ID id,Warehouse_Name name from setup_warehouse_master order by 2 ; select (First_Name + ' ' + ISNULL(NULLIF(Middle_Name, '') + ' ', '') + '' + Last_Name) User_Name, Lower(User_ID) 'User_ID' from MASTERSETUP.dbo.setup_employee_personal_master where User_ID in (Select distinct User_ID from [inventoryautomation].[dbo].[setup_assign_user_group] where Group_ID in (Select distinct Group_ID from [inventoryautomation].[dbo].[setup_group_detail] where Group_Type_ID in (2,3) And Form_ID In (Select Form_ID from setup_form_master where Type=5))) order by 1 ")
 
-        If Request.QueryString("OperationMode") = "Add" Or Request.QueryString("OperationMode") = "Auto" Or Request.QueryString("OperationMode") = "DIN" Or Request.QueryString("OperationMode") = "" Or Request.QueryString("OperationMode") = Nothing Then
+        Dim _ds As DataSet = _objDataDetail.GetStartupData(User.Identity.Name)
 
-            Dim _ds As DataSet = _objDataDetail.GetStartupData(User.Identity.Name)
-
-            fillddlDocumentID(_ds.Tables(0))
-            fillddlWarehouseID(_ds.Tables(1))
-
-            If Session("DSNature") Is Nothing Then
-                Session("DSNature") = _ds.Tables(3)
-            End If
-
-            fillddlIssueType()
-            fillddlMealPeriod(_ds.Tables(4))
-            fillddlMealType(_ds.Tables(5))
-
-            Session("IssuanceSupplier") = _ds.Tables(8)
-            Session("IssuanceProperty") = _ds.Tables(9)
-            Session("IssuanceDepart") = _ds.Tables(11)
-            HttpContext.Current.Session("EmployeeList") = _ds.Tables(2)
-            Session("OriginDepart") = _ds.Tables(6)
-            fillddlExpenseType(_ds.Tables(7))
-            hdnProperty_ID.Value = _ds.Tables(10).Rows(0)("Branch_Id").ToString()
-
-        ElseIf Request.QueryString("OperationMode") = "Edit" Then
-
-            Dim _ds As DataSet = _objDataDetail.GetOnEditStartupData(txtTransactionID.Text.Trim)
-
-            fillddlDocumentID(_ds.Tables(0))
-            fillddlWarehouseID(_ds.Tables(1))
-
-            If Session("DSNature") Is Nothing Then
-                Session("DSNature") = _ds.Tables(3)
-            End If
-
-            fillddlIssueType()
-            fillddlMealPeriod(_ds.Tables(4))
-            fillddlMealType(_ds.Tables(5))
-
-            Session("IssuanceSupplier") = _ds.Tables(8)
-            Session("IssuanceProperty") = _ds.Tables(9)
-            Session("IssuanceDepart") = _ds.Tables(11)
-            HttpContext.Current.Session("EmployeeList") = _ds.Tables(2)
-            Session("OriginDepart") = _ds.Tables(6)
-            fillddlExpenseType(_ds.Tables(7))
-            hdnProperty_ID.Value = _ds.Tables(10).Rows(0)("Branch_Id").ToString()
-
-        End If
-
-
+        'fillddlServiceID(_ds.Tables(0))
+        Session("ServiceByCategory") = _ds.Tables(0)
+        fillddlPurposeID(_ds.Tables(1))
+        fillddlDocumentID(_ds.Tables(2))
+        fillddlWarehouseID(_ds.Tables(3))
+        fillddlSendTo(_ds.Tables(4))
+        fillddlIssueType()
     End Sub
-    Private Sub fillddlMealPeriod(ByVal _myTable As DataTable)
 
-        ddlMealPeriod.DataSource = _myTable
-        ddlMealPeriod.DataTextField = "Meal_Period"
-        ddlMealPeriod.DataValueField = "Meal_Period_ID"
-        ddlMealPeriod.DataBind()
-        ddlMealPeriod.Items.Insert(0, New ListItem("-- Select --", "0"))
-        ddlMealPeriod.SelectedIndex = 0
+    Private Sub sendMail(ByVal _From As String, ByVal _To As String, ByVal _Subject As String, ByVal _Body As String)
+        'Dim _Mail As New MailMessage
+        'Try
+        '    _Mail.From = _From 'Session("UserName") & " <" & User.Identity.Name & "@comstar.com.pk>"
+        '    _Mail.To = _To 'ddlSendTo.SelectedValue & "@comstar.com.pk"
+        '    _Mail.BodyFormat = MailFormat.Html
+        '    _Mail.Priority = MailPriority.Normal
+        '    _Mail.Subject = _Subject '"Issue No. " & txtTransactionID.Text & " Arrived"
+        '    _Mail.Body = _Body '"Issue Form Transaction No." & txtTransactionID.Text & " arrived into your account for necessary action." & "<br> Web site: <a href=http://cdns.comstar.com.pk> cdns.comstar.com.pk</a> <br><br><i>Note: This is a system generated email.</i>"
+        '    SmtpMail.SmtpServer = "10.16.102.12"
 
+        '    'Ghazanfar needs an email alert when items store out for Infosat connect
+        '    ' If (txtCheckedBy.Text <> "" And chkCheckedByApproved.Checked = True) And ddlServiceID.SelectedItem.ToString = "Infosat Connect" Then
+        '    ' _Mail.Cc = "gqureshi@comstar.com.pk"
+        '    'End If
+
+        '    SmtpMail.Send(_Mail)
+        '    '
+        '    ' 		 FileWriter fw = new FileWriter("c:/FormAutomation/eformsemaillogs.txt",true);
+        '    '		 for(int i=0;i<emailmsg.length();++i)
+        '    '		    fw.write(emailmsg.charAt(i));
+        '    '		 fw.close();
+        'Catch ex As Exception
+        '    lblerror.Text = ex.ToString
+        'End Try
     End Sub
-    Private Sub fillddlMealType(ByVal _myTable As DataTable)
 
-        ddlMealType.DataSource = _myTable
-        ddlMealType.DataTextField = "Meal_Type"
-        ddlMealType.DataValueField = "Meal_Type_ID"
-        ddlMealType.DataBind()
-        ddlMealType.Items.Insert(0, New ListItem("-- Select --", "0"))
-        ddlMealType.SelectedIndex = 0
-
-    End Sub
     Private Sub fillddlIssueType()
         AppUtility.setConfig()
         Dim _myTable As DataTable = CType(HttpContext.Current.Session("DSOriginType"), DataSet).Tables(0)
+
         ddlIssueTypeID.DataSource = _myTable
         ddlIssueTypeID.DataTextField = "Name"
         ddlIssueTypeID.DataValueField = "id"
         ddlIssueTypeID.DataBind()
-        ddlIssueTypeID.Items.Insert(0, New ListItem("-- Select --", ""))
-        ddlIssueTypeID.SelectedValue = 0
-
-
 
     End Sub
 
-    'Private Sub fillddlIssueID(ByVal _IssueTypeID As String, ByVal _ID As String)
+    Private Sub fillddlIssueID(ByVal _IssueTypeID As String, ByVal _ID As String)
 
-    '    Dim _ds As DataSet = _objDataDetail.GetProfileData(_IssueTypeID, _ID)
-    '    ddlIssueID.DataSource = _ds.Tables(0)
-    '    ddlIssueID.DataTextField = "Name"
-    '    ddlIssueID.DataValueField = "ID"
-    '    ddlIssueID.DataBind()
-    '    Me.ddlIssueID.Items.Insert(0, New ListItem("-- Select --", ""))
-    '    If String.IsNullOrEmpty(_ID) Then
-    '        Me.ddlIssueID.SelectedIndex = 0
-    '    Else
-    '        Me.ddlIssueID.SelectedValue = _ID
-    '    End If
+        Dim _ds As DataSet = _objDataDetail.GetProfileData(_IssueTypeID, _ID)
+        ddlIssueID.DataSource = _ds.Tables(0)
+        ddlIssueID.DataTextField = "Name"
+        ddlIssueID.DataValueField = "ID"
+        ddlIssueID.DataBind()
+        Me.ddlIssueID.Items.Insert(0, New ListItem("-- Select --", ""))
+        If String.IsNullOrEmpty(_ID) Then
+            Me.ddlIssueID.SelectedIndex = 0
+        Else
+            Me.ddlIssueID.SelectedValue = _ID
+        End If
+    End Sub
+
+    'Private Sub fillddlServiceID(ByVal _dt As DataTable)
+
+    '    ddlServiceID.DataSource = _dt
+    '    ddlServiceID.DataTextField = "Name"
+    '    ddlServiceID.DataValueField = "ID"
+    '    ddlServiceID.DataBind()
+
     'End Sub
+
+    Private Sub fillddlPurposeID(ByVal _dt As DataTable)
+        ddlPurposeID.DataSource = _dt
+        ddlPurposeID.DataTextField = "Name"
+        ddlPurposeID.DataValueField = "Id"
+        ddlPurposeID.DataBind()
+        Me.ddlPurposeID.Items.Insert(0, New ListItem("-- Select --", ""))
+        Me.ddlPurposeID.SelectedIndex = 0
+
+    End Sub
+
     Private Sub fillddlDocumentID(ByVal _dt As DataTable)
-        _dt.Rows.RemoveAt(1)
         ddlDocumentID.DataSource = _dt
         ddlDocumentID.DataTextField = "Name"
         ddlDocumentID.DataValueField = "Form_id"
         ddlDocumentID.DataBind()
-        Me.ddlDocumentID.SelectedValue = 2
-        'DocumentIDChanged()
+        Me.ddlDocumentID.SelectedValue = 3
+        DocumentIDChanged()
 
     End Sub
+
     Private Sub fillddlWarehouseID(ByVal _dt As DataTable)
         ddlWarehouseID.DataSource = _dt
         ddlWarehouseID.DataTextField = "Name"
@@ -232,16 +222,16 @@ Partial Class WebInventory_issue
         Me.ddlWarehouseID.Items.Insert(0, New ListItem("-- Select --", ""))
         Me.ddlWarehouseID.SelectedIndex = 0
 
+    End Sub
 
+    Private Sub fillddlSendTo(ByVal _dt As DataTable)
+        ddlSendTo.DataSource = _dt
+        ddlSendTo.DataTextField = "User_Name"
+        ddlSendTo.DataValueField = "User_ID"
+        ddlSendTo.DataBind()
 
     End Sub
-    Private Sub fillddlExpenseType(ByVal _dt As DataTable)
-        ddlExpenseType.DataSource = _dt
-        ddlExpenseType.DataTextField = "Expenditure_Type_Name"
-        ddlExpenseType.DataValueField = "Expenditure_Type_ID"
-        ddlExpenseType.DataBind()
 
-    End Sub
     Function fillddlItemStatus() As DataTable
 
         If Session("ItemStatus") Is Nothing Then
@@ -254,11 +244,132 @@ Partial Class WebInventory_issue
         Return CType(Session("ItemStatus"), DataSet).Tables(0)
 
     End Function
+
+    'Function fillddlItemID() As DataTable
+    '    ' calling in datagrid
+    '    Dim _myTable As DataTable
+
+    '    If txtMRRRef.Text.Trim = "0" Then
+    '        '' show all items
+    '        If Session("Items") Is Nothing Then
+    '            '_myTable = _cls.QueryTable("select Item_ID ID,Name from setup_Item_master order by 2")
+
+    '            _myTable = _objDataDetail.GetItemMasterData().Tables(0)
+    '            Session("Items") = _myTable
+    '        End If
+    '    Else
+    '        'show only MRR items
+    '        If Session("Items") Is Nothing Then
+    '            '_myTable = _cls.QueryTable("select distinct M.Item_ID 'ID',I.Name from MRR_Detail1 m,setup_item_master i where M.Item_ID=I.Item_ID And M.Transaction_ID='" & txtMRRRef.Text.Trim & "' Order by i.Name")
+
+    '            _myTable = _objDataDetail.GetMRRItemData(txtMRRRef.Text.Trim).Tables(0)
+    '            Session("Items") = _myTable
+    '        End If
+
+    '    End If
+
+    '        Return CType(Session("Items"), DataTable)
+
+    '   End Function
+
+    Function fillddlSite(ByVal _SiteID As String) As DataTable
+        Dim _myTable As DataTable
+
+
+        '' Temporary block all the below lines
+        ''If txtMRRRef.Text.Trim = "0" Then
+        ''    '' show all sites
+
+        ''    If Session(Me.txtTransactionID.Text & "DTSite") Is Nothing Then
+        ''        '_myTable = _cls.QueryTable("Select s.Site_ID,s.Site_Name+' '+c.City_Name 'Site_Name' from setup_site_master s, setup_city_master c where s.City_ID=c.City_ID and s.Main_Type='" & ddlIssueTypeID.SelectedValue & "' and s.Main_ID='" & ddlIssueID.SelectedValue & "' order by 2")
+
+        ''        _myTable = CType(_objDataDetail.GetSiteMasterData(Me.ddlIssueTypeID.SelectedValue, Me.ddlIssueID.SelectedValue), DataSet).Tables(0)
+        ''        Session(Me.txtTransactionID.Text & "DTSite") = _myTable
+        ''    End If
+
+        ''    _myTable = Session(Me.txtTransactionID.Text & "DTSite")
+
+        ''Else
+        ''    'show only MRR's sites
+
+        ''    If _SiteID = "From_Site_ID" Then
+        ''        If Session(Me.txtTransactionID.Text & "DTFromSite") Is Nothing Then
+        ''            '_myTable = _cls.QueryTable("select DISTINCT S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Site_ID IN (select " & _SiteID & " from MRR_Detail1 where Transaction_ID='" & Me.txtMRRRef.Text.Trim & "') order by 2")
+
+        ''            _myTable = CType(_objDataDetail.GetMRRSiteData(Me.txtMRRRef.Text.Trim, _SiteID), DataSet).Tables(0)
+        ''            Session(Me.txtTransactionID.Text & "DTFromSite") = _myTable
+        ''        End If
+        ''        _myTable = Session(Me.txtTransactionID.Text & "DTFromSite")
+
+        ''    ElseIf _SiteID = "To_Site_ID" Then
+        ''        If Session(Me.txtTransactionID.Text & "DTToSite") Is Nothing Then
+        ''            '_myTable = _cls.QueryTable("select DISTINCT S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Site_ID IN (select " & _SiteID & " from MRR_Detail1 where Transaction_ID='" & Me.txtMRRRef.Text.Trim & "') order by 2")
+
+        ''            _myTable = CType(_objDataDetail.GetMRRSiteData(Me.txtMRRRef.Text.Trim, _SiteID), DataSet).Tables(0)
+        ''            Session(Me.txtTransactionID.Text & "DTToSite") = _myTable
+        ''        End If
+        ''        _myTable = Session(Me.txtTransactionID.Text & "DTToSite")
+
+        ''    End If
+        ''End If
+
+        _myTable = _cls.QueryTable("select DISTINCT Site_ID,Site_Name from setup_Site_master order by 2")
+
+        Return _myTable
+
+    End Function
+
     Function fillddlNatureID() As DataTable
+        ' calling in datagrid
+
+        If Session("DSNature") Is Nothing Then
+
+
+            Dim _myTable As New DataTable
+            _myTable = _cls.QueryTable("select Nature_ID,Nature from setup_Nature_master order by 2")
+            '' Temporary block the below line two lines
+            ''Dim _ds As DataSet = _objDataDetail.GetItemNatureData(Me.ddlDocumentID.SelectedValue)
+            ''Session("DSNature") = _ds.Tables(0)
+            Session("DSNature") = _myTable
+
+        End If
 
         Return CType(Session("DSNature"), DataTable)
 
     End Function
+
+    Function fillddlItemNatureID() As DataTable
+        ' calling in datagrid
+
+        If Session("ItemNature") Is Nothing Then
+
+            Dim _myTable As New DataTable
+            _myTable = _cls.QueryTable("select Item_Nature_ID,Item_Nature from setup_Item_Nature_master order by 2")
+            '' Temporary block the below line two lines
+            ''Dim _ds As DataSet = _objDataDetail.GetItemNatureData(Me.ddlDocumentID.SelectedValue)
+            ''Session("DSNature") = _ds.Tables(0)
+            Session("ItemNature") = _myTable
+
+        End If
+
+        Return CType(Session("ItemNature"), DataTable)
+
+    End Function
+
+
+    Function fillddlAllNatureID() As DataTable
+        ' calling in datagrid
+
+        If Session("DSAllNature") Is Nothing Then
+            '_myTable = _cls.QueryTable("select D.Nature_ID,N.Nature from setup_form_detail D,setup_Nature_master N where D.Nature_ID = N.Nature_ID and D.Form_ID='" & ddlDocumentID.SelectedValue & "' order by 2")
+            Dim _dt As DataTable = _objDataDetail.GetAllNature()
+            Session("DSAllNature") = _dt
+        End If
+
+        Return CType(Session("DSAllNature"), DataTable)
+
+    End Function
+
     Function fillddlItemType() As DataTable
 
         If Session("ItemType") Is Nothing Then
@@ -283,84 +394,98 @@ Partial Class WebInventory_issue
         Return CType(Session("ItemType"), DataTable)
 
     End Function
+
     Private Sub fillDGIssueDetail()
         Dim _myTable As DataTable
 
         dgIssueDetail.Visible = True
+        '_myTable = _cls.QueryTable("Select r.ID 'UniqueID' , r.Item_ID,i.Name 'Item Name' ,r.Serial_No,r.Quantity,i.Measurement_Type,r.Nature_ID,N.Nature 'Nature',r.Status 'Status',r.Status 'Status_ID',From_Site_ID,To_Site_ID,(s1.Site_Name+' '+c1.City_Name) 'From_Site',(s2.Site_Name+' '+c2.City_Name) 'To_Site' from issue_Detail r,setup_item_master i,setup_Nature_Master N,setup_site_master s1,setup_site_master s2, setup_City_Master C1,setup_City_Master C2 where s1.City_ID=c1.City_ID and s2.City_ID=c2.City_ID and (r.From_Site_ID=s1.Site_ID and r.To_Site_ID=s2.Site_ID) and r.Nature_ID=N.Nature_ID and r.Item_ID = i.Item_ID and r.Transaction_ID ='" & txtTransactionID.Text & "' order by i.Name,r.Serial_No")
 
-        _myTable = CType(_objDataDetail.GetIssueDetailData(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue, Me.ddlDocumentID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text) + " " + hdnIssueTime.Value, hdnProperty_ID.Value), DataSet).Tables(0)
+        _myTable = CType(_objDataDetail.GetIssueDetailData(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue, Me.ddlDocumentID.SelectedValue), DataSet).Tables(0)
 
+        'ddlIssueTypeID.Enabled = False
         If _myTable.Rows.Count > 0 Then
-            ''added
-            tabPanelFinancialSummary.Visible = False
-            'Me.ddlSite.Items.Insert(0, New ListItem(_myTable.Rows(0)("Site_Name").ToString(), _myTable.Rows(0)("Site_ID").ToString()))
-            ViewState("IssueTotal") = _myTable.Compute("Sum(Total_Value)", "")
             Me.txtMRRRef.ReadOnly = True
             Me.ddlIssueTypeID.Enabled = False
-            'Me.ddlIssueID.Enabled = False
-            Me.dgIssueDetail.ShowFooter = True
+            Me.ddlIssueID.Enabled = False
+            Me.txtPHFRef.ReadOnly = True
+            Me.txtPHLinkDetailID.ReadOnly = True
+            'Me.txtJobCode.ReadOnly = True
+            'Me.txtProjectionCode.ReadOnly = True
 
+            Me.ddlPurposeID.Enabled = False
+            Me.txtServiceID.ReadOnly = True
             Me.ddlWarehouseID.Enabled = False
             btnAddItem.Visible = False
             Me.ddlDocumentID.Enabled = False
-            txtIssuanceDepart.Enabled = False
-            txtOriginDepart.Enabled = False
-            txtItemSearch.Text = ""
-            hdnItemSearch.Value = 0
-            lblnQty.Text = ""
-            txtStockQty.Text = ""
-            lblnopqty.Text = ""
-            lblUoM.Text = String.Empty
-            txtOpeningStock.Text = ""
-            txtTransfertqty.Text = ""
-        ElseIf ddlDocumentID.SelectedItem.Text = "Department Transfer" And _myTable.Rows.Count = 0 Then
-            txtOriginDepart.Enabled = True
-            ddlWarehouseID.Enabled = True
-            txtIssuanceDepart.Enabled = True
-        Else
+            'to generate Serial No to view in grid 
+            '_myTable.Columns.Add("SNo")
 
-            ViewState("IssueTotal") = ""
+            'For a As Integer = 0 To _myTable.Rows.Count - 1
+            '    _myTable.Rows(a)("SNo") = a + 1
+            'Next
+        Else
             btnAddItem.Visible = True
             txtMRRRef.ReadOnly = False
-            ddlWarehouseID.Enabled = False
-            txtIssuanceDepart.Enabled = True
-            txtOriginDepart.Enabled = False
+            ddlWarehouseID.Enabled = True
+            Me.ddlDocumentID.Enabled = True
 
             If txtMRRRef.Text.Trim = "0" Then
                 Me.ddlIssueTypeID.Enabled = True
+                Me.ddlIssueID.Enabled = True
+                Me.txtPHFRef.ReadOnly = False
+                Me.txtPHLinkDetailID.ReadOnly = False
+                'Me.txtJobCode.ReadOnly = False
+                'Me.txtProjectionCode.ReadOnly = False
+                Me.ddlPurposeID.Enabled = True
+                Me.txtServiceID.ReadOnly = False
             End If
         End If
 
         dgIssueDetail.DataSource = _myTable
         dgIssueDetail.DataBind()
+        If Me.txtPHFRef.Text = "0" Then
+            dgIssueDetail.Columns(15).Visible = False
+        Else
+            dgIssueDetail.Columns(15).Visible = True
+        End If
 
-        'If Me.txtMRRRef.Text.Trim.Length > 0 And Me.txtMRRRef.Text <> "0" Then
-        '    dgIssueDetail.ShowFooter = False
-        'End If
+        If Me.txtMRRRef.Text.Trim.Length > 0 And Me.txtMRRRef.Text <> "0" Then
+            dgIssueDetail.ShowFooter = False
+        End If
 
     End Sub
-    Private Sub txtClear()
 
+    Private Sub txtClear()
+        ' txtTransactionID.ReadOnly = True
         txtTransactionID.Text = ""
         ddlDocumentID.SelectedIndex = 0
         txtMRRRef.Text = ""
         txtReceiptRef.Text = ""
-
-        'ddlIssueID.SelectedIndex = 0
+        txtPHFRef.Text = ""
+        ddlIssueID.SelectedIndex = 0
         ddlIssueTypeID.SelectedIndex = 0
         ddlWarehouseID.SelectedIndex = 0
-
+        txtServiceID.Text = ""
+        ddlPurposeID.SelectedIndex = 0
+        ddlSendTo.SelectedIndex = 0
         txtSendingReason.Text = ""
         txtCheckedDate.Text = ""
         lblerror.Text = ""
-
+        rfvReceiptRef.Enabled = False
+        rfvMRRRef.Enabled = False
+        txtJobCode.Text = ""
+        txtProjectionCode.Text = ""
+        Me.txtBillingDate.Text = ""
+        Me.revBillingDate.Enabled = False
         setDefaults()
 
-        dgIssueDetail.ShowFooter = True
+        'dgIssueDetail.ShowFooter = True
         dgIssueDetail.EditItemIndex = -1
         dgIssueDetail.DataSource = Nothing
         dgIssueDetail.DataBind()
     End Sub
+
     Private Sub FillMRR()
         Dim rst As Result = _objDataDetail.IssueTemplateMaster(Me.txtMRRRef.Text.Trim)
         If rst.IsSuccessful = False Then
@@ -372,51 +497,45 @@ Partial Class WebInventory_issue
             Me.lvIssueTemplate.DataBind()
         End If
     End Sub
+
     Protected Function GetMDYDate(ByVal dt As String) As DateTime
         Dim sp() As String = dt.Split("/")
         Return DateTime.Parse(sp(1) + "/" + sp(0) + "/" + sp(2))
     End Function
-    Private Function getFinancialDate(ByVal IssueDate As Date) As Result
-        Dim _myTable As Result
-        Try
-            _myTable = CType(_objDataDetail.getFinancialDate(IssueDate), Result)
-            Return _myTable
-
-        Catch ex As Exception
-            Response.Write(ex.ToString)
-            Return Nothing
-        End Try
-    End Function
 
 #End Region
 
-#Region "Events"
+#Region " Events "
 
     Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
         If Not User.Identity.IsAuthenticated Then
-            _myCnn = New SqlConnection(UserProfileInfo.GetProfile.ConnectionString)
+
             FormsAuthentication.RedirectToLoginPage()
             Response.End()
         End If
     End Sub
+
     Private Sub Page_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
         _cls = New clsSetup
 
         _objDataDetail = New Issue_Detail
         Dim _myTable As DataTable = Nothing
-
+        'Me.btnBack.Attributes.Add("onClick", "NavigatePage()")
         Try
             ViewState("QueryString") = Convert.ToString(Request.QueryString("TransactionId"))
-            'var publicHolidays = DateSystem.GetPublicHoliday(2018, CountryCode.DE);
+
+
+
+
             If Not Page.IsPostBack Then
-                'Session("Items") = Nothing
+                ''  Session("Items") = Nothing
                 Session("UserName") = User.Identity.Name
-                Session("ReceiptList") = Nothing
+                ''Session("MRRID") = txtMRRRef.Text.Trim
                 Dim blnLogin As Boolean = False
                 If Session("InventoryUserRights") Is Nothing Then
                     'FROM MASTER SETUP
                     Dim userBO As New LoginBusinessObject()
-                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Common.Modules.Inventory)
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
                     If rst.IsSuccessful Then
                         If rst.ResultSet.Tables(0).Rows.Count > 0 Then
                             Session("InventoryUserRights") = rst.ResultSet.Tables(0)
@@ -437,13 +556,12 @@ Partial Class WebInventory_issue
                 End If
 
                 setInputEnabled(False)
-
+                trPHF.Visible = False
                 Me.btnAvgUnitPrice.Visible = False
 
-                If ViewState("QueryString") = "" And Request.QueryString("OperationMode") <> "Auto" And Request.QueryString("OperationMode") <> "DIN" Then
+                If ViewState("QueryString") = "" Then
                     Me.TabIssue.Visible = False
                     AppUtility.setConfig()
-                    chkCheckedByApproved.Checked = True
                     If HttpContext.Current.Session("DSFinancialDate") Is Nothing = False Then
                         Dim _dtTemp As DataTable = CType(HttpContext.Current.Session("DSFinancialDate"), DataTable)
                         If System.DateTime.Today.ToShortDateString() > CDate(_dtTemp.Rows(0)("End_Date")) Then
@@ -456,186 +574,175 @@ Partial Class WebInventory_issue
                         Exit Sub
                     End If
 
-
+                    'btnReset.Visible = True
                     txtClear()
-                    chkReceivedByApproved.Checked = True
                     ViewState("RecFound") = "0"
                     If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), IssueFormID, "CanPrepare") Then
 
                         setDefaults()
                         setInputEnabled(True)
-                        '   SetCostingEnabled(True)
+                        Me.txtMRRRef.ReadOnly = False
                         fillDDL()
-                        FilSourceValudationRequestDetail()
+                        'ddlIssueTypeID.Enabled = False
+                        'ddlIssueID.Enabled = False
+                        Me.ddlSendTo.SelectedValue = User.Identity.Name
+
+                        MRRRefChanged()
                     End If
 
-                    If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), IssueFormID, "CanApprove1") Then   '' 2=Checked By
-                        If txtCheckedBy.Text = "" Then
-                            txtCheckedBy.Text = Session("UserName")
-                            txtCheckedBy.ToolTip = Session("UserName")
-                            txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy hh:mm tt}", DateAndTime.Now)
-
-                            chkClosed.Visible = True
-                            chkClosed.Enabled = True
-                            chkCheckedByApproved.Enabled = True
-                            'SetCostingEnabled(False)
-
-                        End If
-                    End If
-
-                    lblTransactionId.Visible = False
-                    txtTransactionID.Visible = False
-
-                ElseIf Request.QueryString("OperationMode") = "Auto" And ViewState("Transaction_ID") = "" Then '' Working For Auto Generate Issue note
-                    Dim IssueReqeustID As Integer = Request.QueryString("Issue_Request_ID")
-                    chkCheckedByApproved.Enabled = True
-                    AppUtility.setConfig()
-
-                    chkClosed.Enabled = True
-                    chkClosed.Visible = True
-                    If HttpContext.Current.Session("DSFinancialDate") Is Nothing = False Then
-                        Dim _dtTemp As DataTable = CType(HttpContext.Current.Session("DSFinancialDate"), DataTable)
-                        If System.DateTime.Today.ToShortDateString() > CDate(_dtTemp.Rows(0)("End_Date")) Then
-                            Response.Write("<Script Language=JavaScript>alert('New transaction is not allowed, because financial year has already end! Please start new financial year balance process.')</Script>")
-                            Response.Write("<Script Language=JavaScript>window.location.href='../default.aspx'</Script>")
-                            Exit Sub
-                        End If
-                    Else
-                        Response.Write("<Script Language=JavaScript>window.location.href='../default.aspx'</Script>")
-                        Exit Sub
-                    End If
-                    txtClear()
-                    If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), IssueFormID, "CanApprove1") Then   '' 2=Checked By
-                        If txtCheckedBy.Text = "" Then
-                            txtCheckedBy.Text = Session("UserName")
-                            txtCheckedBy.ToolTip = Session("UserName")
-                            txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy hh:mm tt}", DateAndTime.Now)
-                        End If
-                    End If
-
-                    If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), IssueFormID, "CanPrepare") Then
-
-                        setDefaults()
-                        setInputEnabled(True)
-                        '  SetCostingEnabled(True)
-                        fillDDL()
-                        Dim rst As Result = _objDataDetail.GenerateIssuanceAuto(IssueReqeustID, User.Identity.Name)
-                        If (rst.IsSuccessful = True) Then
-                            txtTransactionID.Text = _objDataDetail.Transaction_ID
-                            ViewState("Transaction_ID") = _objDataDetail.Transaction_ID
-                            fillData()
-                            TabIssue.Visible = True
-                        End If
-
-                    End If
-                    Me.tabMRRDetail.Enabled = True
-                    TabIssue.ActiveTabIndex = 0
-                    chkCheckedByApproved.Enabled = True
-                    chkCheckedByApproved.Checked = True
-
-                ElseIf Request.QueryString("OperationMode") = "DIN" And ViewState("Transaction_ID") = "" Then
-
-                    If txtCheckedBy.Text = "" Then
-                        txtCheckedBy.Text = Session("UserName")
-                        txtCheckedBy.ToolTip = Session("UserName")
-                        txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy hh:mm tt}", DateAndTime.Now)
-                        chkClosed.Visible = True
-                        chkClosed.Enabled = True
-                        chkCheckedByApproved.Enabled = True
-                    End If
-                    Dim Receipt_transactionID As String = Request.QueryString("RID")
-                    setDefaults()
-                    setInputEnabled(True)
-                    'SetCostingEnabled (True)
-                    fillDDL()
-
-                    Dim rst As Result = _objDataDetail.GenerateIssuanceAutoDirectItem(Receipt_transactionID, User.Identity.Name)
-                    If (rst.IsSuccessful = True) Then
-                        txtTransactionID.Text = _objDataDetail.Transaction_ID
-                        ViewState("Transaction_ID") = _objDataDetail.Transaction_ID
-                        fillData()
-                        TabIssue.Visible = True
-                    Else
-
-                        txtTransactionID.Text = _objDataDetail.Transaction_ID
-                    End If
-
-                    Me.tabMRRDetail.Enabled = True
-                    TabIssue.ActiveTabIndex = 0
-                    chkCheckedByApproved.Enabled = True
-                    ddlIssueTypeID.Enabled = True
-                    txtOriginDepart.Enabled = True
-                    chkClosed.Visible = False
-                    chkCheckedByApproved.Checked = True
                 Else
-
                     txtTransactionID.Text = ViewState("QueryString")
-                    lblTransactionId.Visible = True
-                    txtTransactionID.Visible = True
+                    ddlSendTo.Enabled = True
+                    btnSave.Visible = True
+                    'btnReset.Visible = False
 
                     If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), IssueFormID) Then
                         Dim rows() As DataRow
                         rows = CType(Session("InventoryUserRights"), DataTable).Select("Form_ID=" + IssueFormID.ToString())
                         fillDDL()
                         Me.TabIssue.ActiveTabIndex = 0
-
+                        Me.ddlSendTo.SelectedValue = User.Identity.Name
                         fillData()
+                        ''Input allowed only in Pending Transactions
 
                         If ViewState("SentTo") <> User.Identity.Name Then
                             setInputEnabled(False)
 
                             If UtilityMethods.IsRightAllowed(rows(0), "CanApprove2") Then '' 2=Approved By (Approve2By)
-                                ' SetCostingEnabled(True)
-                                '  SetCostingEditEnable(False)
+                                SetCostingEnabled(True)
+                                SetCostingEditEnable(False)
                             End If
+
                             Exit Sub
                         End If
 
                         If (UtilityMethods.IsRightAllowed(rows(0), "CanPrepare") And txtPreparedBy.ToolTip = Session("UserName")) Or UtilityMethods.IsRightAllowed(rows(0), "CanEdit") Then
-                            If Me.txtReceivedBy.Text.Trim = "" And txtCheckedBy.Text = "" Then   '' 1=Prepared By
+                            If txtCheckedBy.Text = "" Then   '' 1=Prepared By
                                 setInputEnabled(True)
-                                '  SetCostingEnabled(True)
-
+                                SetCostingEnabled(False)
+                                'Else
+                                '    ddlSendTo.Enabled = False
+                                '    btnSave.Visible = False
                             End If
                         End If
 
-                        If UtilityMethods.IsRightAllowed(rows(0), "CanApprove1") Then                           '' 2=Checked By
+                        If UtilityMethods.IsRightAllowed(rows(0), "CanCheck") Then                           '' 2=Checked By
                             If txtCheckedBy.Text = "" Then
                                 txtCheckedBy.Text = Session("UserName")
                                 txtCheckedBy.ToolTip = Session("UserName")
-                                txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy hh:mm:ss tt}", Date.Today)
-
+                                txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+                                'If Me.txtReceivedBy.Text.Trim = "" Then
+                                '    setInputEnabled(True)
+                                'End If
                                 chkCheckedByApproved.Enabled = True
-                                'SetCostingEnabled(False)
-                                '  SetCostingEnabled(True)
-                                If (ddlDocumentID.SelectedItem.Text <> "Department Transfer") Then
+                                SetCostingEnabled(False)
+                                'Else
+                                '    ddlSendTo.Enabled = False
+                                '    btnSave.Visible = False
+                            End If
+                        End If
+                        If UtilityMethods.IsRightAllowed(rows(0), "CanApprove1") Then '' 3=Approved By (Received By)
+                            If txtReceivedBy.Text = "" Then
+                                txtReceivedBy.Text = Session("UserName")
+                                txtReceivedBy.ToolTip = Session("UserName")
+                                txtReceivedDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+                                chkReceivedByApproved.Enabled = True
+                            End If
+                        End If
+                        If UtilityMethods.IsRightAllowed(rows(0), "CanApprove2") Then '' 2=Approved By (Approve2By)
+                            SetCostingEnabled(True)
+                            If Me.chkCheckedByApproved.Checked = True And Me.chkCheckedByApproved.Enabled = False Then
+                                If txtApprove2By.Text = "" Then
+                                    txtApprove2By.Text = Session("UserName")
+                                    txtApprove2By.ToolTip = Session("UserName")
+                                    txtApprove2Date.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+                                    chkApprove2ByApproved.Enabled = True
+
                                     Me.btnAvgUnitPrice.Visible = True
-                                    chkClosed.Visible = True
-                                    chkClosed.Enabled = True
+                                Else
+                                    SetCostingEditEnable(False)
                                 End If
 
-                            Else
-                                dgIssueDetail.ShowFooter = True
-
-                                chkClosed.Visible = True
-                                chkClosed.Enabled = False
                             End If
                         End If
 
-                        If External_Ref_No1.ToString() = String.Empty Or External_Ref_No1.ToString() = "0" Then
-                            CollapsiblePanelExtender1.Collapsed = True
-                            chkClosed.Visible = False
-                            btnAvgUnitPrice.Visible = False
-                            txtIssueDate.Enabled = False
-                            imgIssueDate.Visible = False
-                        End If
+                        'If UtilityMethods.IsRightAllowed(rows(0), "CanView") Then '' 5=View
+                        '    'ddlSendTo.Enabled = True
+                        '    'btnSave.Visible = True
+                        '    'Exit For
+                        'End If
 
+                        ' fillDGIssueDetail()
                     End If
-                    ddlIssueTypeID.Enabled = False
+                    'For i = 0 To _myTable.Rows.Count - 1
+                    '    If Convert.ToString(Request.QueryString("FormId")) = "0" Or _myTable.Rows(i)("Description") = Convert.ToString(Request.QueryString("FormId")) Then
+                    '        'checking Form Description 
+                    '        fillDDL()
+                    '        Me.ddlSendTo.SelectedValue = User.Identity.Name
+                    '        fillData()
+
+                    '        ''Input allowed only in Pending Transactions
+                    '        If Convert.ToString(Request.QueryString("FormId")) = "0" Or ViewState("SentTo") <> User.Identity.Name Then
+                    '            'fillDGIssueDetail()
+                    '            Exit For
+                    '        End If
+
+                    '        If _myTable.Rows(i)("Group_Type_ID") = "1" And txtPreparedBy.ToolTip = Session("UserName") Then
+                    '            '
+                    '            If txtCheckedBy.Text = "" Then   '' 1=Prepared By
+                    '                setInputEnabled(True)
+                    '                'Else
+                    '                '    ddlSendTo.Enabled = False
+                    '                '    btnSave.Visible = False
+                    '            End If
+
+                    '            'Exit For
+                    '        ElseIf _myTable.Rows(i)("Group_Type_ID") = "2" Then                           '' 2=Checked By
+                    '            If txtCheckedBy.Text = "" Then
+                    '                txtCheckedBy.Text = Session("UserName")
+                    '                txtCheckedBy.ToolTip = Session("UserName")
+                    '                txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+                    '                setInputEnabled(True)
+                    '                chkCheckedByApproved.Enabled = True
+                    '                'Else
+                    '                '    ddlSendTo.Enabled = False
+                    '                '    btnSave.Visible = False
+                    '            End If
+
+                    '            'Exit For
+
+                    '        ElseIf _myTable.Rows(i)("Group_Type_ID") = "3" Then '' 3=Approved By (Received By)
+                    '            If txtReceivedBy.Text = "" Then
+                    '                txtReceivedBy.Text = Session("UserName")
+                    '                txtReceivedBy.ToolTip = Session("UserName")
+                    '                txtReceivedDate.Text = String.Format("{0:dd/MM/yyyy}", Date.Today)
+                    '                chkReceivedByApproved.Enabled = True
+                    '            End If
+
+                    '            'Exit For
+                    '        ElseIf _myTable.Rows(i)("Group_Type_ID") = "5" Then '' 5=View
+                    '            'ddlSendTo.Enabled = True
+                    '            'btnSave.Visible = True
+                    '            'Exit For
+                    '        End If
+                    '    End If
+
+                    'Next
+
+                    'fillddlItemID()
+                    'fillddlItemIDs()
+                    ' Me.fillDGIssueDetail(_dt)
+
                 End If
+
+
+                'If i = _myTable.Rows.Count Then
+                '    'ClientScript.RegisterStartupScript(Me.GetType, "href", "<Script Language=JavaScript>window.location.href='../default.aspx'</Script>", False)
+                '    ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "href", "<Script Language=JavaScript>window.location.href='../default.aspx'</Script>", False)
+                '    'Response.Write("<Script Language=JavaScript>window.location.href='default.aspx'</Script>")
+                'End If
+
             End If
-
-
         Catch ex As Exception
             lblerror.Text = ex.ToString
         Finally
@@ -643,173 +750,95 @@ Partial Class WebInventory_issue
         End Try
 
     End Sub
-    Private Sub btnAddItem_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnAddItem.Click
 
+    Private Sub btnAddItem_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnAddItem.Click
         Dim _ReturnValue(), _issDate(), _RetVal, _SendingReasons As String
         Dim _myDt As DataTable
         Try
-
-            lblIssueType.Visible = True
-            ddlIssueTypeID.Visible = True
-            lblIssuanceDepart.Visible = False
-            'ddlIssueID.Visible = True
-            lblWarehouse.Visible = True
-            lblMealPeriod.Visible = True
-            ddlMealPeriod.Visible = True
-            ddlMealType.Visible = True
-            ddlWarehouseID.Visible = True
-            ddlWarehouseID.SelectedValue = txtWarehouseID.Text
-            ddlWarehouseID.Enabled = False
-            ddlIssueTypeID.SelectedValue = txtIssue_Org_Type.Text
-            ddlMealPeriod.SelectedValue = txtMealPeriod_ID.Text
-            ddlMealType.SelectedValue = txtMealType_ID.Text
-            lblOriginDepart.Visible = True
-            lblOriginDepart.Text = "Issue To"
-            txtOriginDepart.Visible = True
-            txtOriginDepart.Enabled = False
-            hdnOriginDepart.Value = txtRequired_For_ID.Text
-            txtOriginDepart.Text = txtRequiredName.Text
             revTransactionID.Enabled = False
             rfvTransactionID.Enabled = False
             rfvDocumentID.Enabled = True
             rfvIssueDate.Enabled = True
             revIssueDate.Enabled = True
-            ddlDocumentID.Enabled = False
+            rfvWarehouseID.Enabled = True
+            rfvIssueTypeID.Enabled = True
+            rfvIssueID.Enabled = True
+            rfvPreparedBy.Enabled = True
+            rfvPreparedDate.Enabled = True
+            revPreparedDate.Enabled = True
+            rfvPurposeID.Enabled = True
+            rfvServiceID.Enabled = True
+            rfvMRRRef.Enabled = True
+            rfvPHFRef.Enabled = True
+            rfvSendTo.Enabled = True
+            rfvReceiptRef.Enabled = True
+            Me.revPHLinkDetailID.Enabled = True
 
-            lblExpenseTupe.Visible = True
-            ddlExpenseType.Visible = True
-            Dim Expe As Result = _objDataDetail.GetExpenseType(hdnOriginDepart.Value, ddlIssueTypeID.SelectedValue)
-            ddlExpenseType.DataSource = Expe.ResultSet.Tables(0)
-            ddlExpenseType.DataTextField = "Expenditure_Type_Name"
-            ddlExpenseType.DataValueField = "Expenditure_Type_ID"
-            ddlExpenseType.DataBind()
-            If (Expe.ResultSet.Tables(1).Rows(0)("Project") = True) Then
-                ddlExpenseType.SelectedValue = 1
-            Else
-                ddlExpenseType.SelectedValue = 2
-            End If
             Page.Validate()
             If Page.IsValid = True Then
                 _issDate = txtIssueDate.Text.Split("/")
                 _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0)
 
-                If CDate(_issDate(0)) > Now Then
-                    Me.lblerror.Text = "Issue Date must be less than or equal to current date."
-                    Exit Sub
-                Else
-                    Me.lblerror.Text = ""
-                End If
-
-                Dim _dtTemp As Result = getFinancialDate(CDate(_issDate(0)))
-
-                If Not (CDate(_issDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
-                    Me.lblerror.Visible = True
-                    Me.lblerror.Text = "Issue Date must be within the financial year period."
-                    Exit Sub
-                Else
-                    Me.lblerror.Text = ""
-                End If
-
-                ''get IR from selected grid
                 Session("MRRID") = txtMRRRef.Text.Trim
 
-                ''comment out on HG request to allow back dated transaction
-                '_myDt = _objDataDetail.GetTransactionDateMax(ddlWarehouseID.SelectedValue, ddlDocumentID.SelectedValue)
-                'If _myDt.Rows.Count > 0 Then
-                '    If _myDt.Rows(0).IsNull(0) = False Then
-
-                '        '' adding time with Issue Date
-                '        If CDate(_issDate(0)) = CDate(DateTime.Now.Date) Or CDate(_issDate(0)) <> CDate(_myDt.Rows(0)(0)).Date Then
-                '            _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", DateTime.Now())
-                '        Else
-                '            _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", CDate(_myDt.Rows(0)(0)).AddSeconds(40))
-                '        End If
-
-                '        If (CDate(_issDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date"))) Then
-
-                '            If CDate(_issDate(0)).Date < CDate(_myDt.Rows(0)(0)).Date Then
-                '                Me.lblerror.Text = "Issue Date must be greater than or equal to the last Issue Date i.e (" & CDate(_myDt.Rows(0)(0)).ToString("dd/MM/yyyy") & ")."
-                '                Exit Sub
-                '            Else
-                '                Me.lblerror.Text = ""
-                '            End If
-                '        End If
-                '    Else
-                '        _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", DateTime.Now())
-                '    End If
-                'Else
-
-                _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", DateTime.Now())
-                'End If
-                '_myDt = Nothing
-
-                Dim rst1 As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(_issDate(0), hdnProperty_ID.Value)
-
-                If rst1.ResultSet.Tables(0).Rows.Count > 0 Then
-                    Me.lblerror.Text = "Please note month of the Issue Date has been closed, please enter valid Issue Date."
-                    Return
-                ElseIf rst1.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst1.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
-
-                    Me.lblerror.Text = "Please note previous month of the issue Date is not yet closed, Please close previous month prior to making new month's issuance."
-                    Return
-                End If
-
                 If ViewState("RecFound") = "0" Then
-
                     Me.txtSendingReasonEdit.Text = Me.txtSendingReasonEdit.Text.Replace("'", "''")
                     Me.txtSendingReason.Text = Me.txtSendingReason.Text.Replace("'", "''")
                     _SendingReasons = Me.txtSendingReason.Text & Chr(13) & Me.txtSendingReasonEdit.Text & " " & Session("UserName") & " " & String.Format("{0:dd/MM/yyyy HH:mm}", Date.Now)
 
+                    ''''
+                    '_myTable = _cls.QueryTable("Select (Max(Right(Year(Start_Date), 2))+ Right(Year(Max(End_Date)), 2)) Year From System_Setup")
+                    'Dim strYear As String = _myTable.Rows(0)(0)
+
+                    '_myTable = _cls.QueryTable("Select SUBSTRING(CONVERT(VARCHAR,100001+(CASE WHEN MAX(Transaction_ID) IS NULL THEN 0 ELSE MAX(SUBSTRING(Transaction_ID,8,5)) END)),2,5) Transaction_ID From Issue_Master where SUBSTRING(Transaction_ID, 4, 4) = '" & strYear & "'")
+
+                    'If _myTable.Rows.Count > 0 Then
+                    '    '   txtTransactionID.Text = strYear & _myTable.Rows(0)("Transaction_ID")
+                    '    txtTransactionID.Text = "ISS" & strYear & _myTable.Rows(0)("Transaction_ID")
+                    '    txtTransactionID.ReadOnly = True
+                    'End If
+
+                    '_RetVal = _cls.Insert("Insert Into Issue_master (Transaction_ID,Source_Ref_No,External_Ref_No1,External_Ref_No2,Issue_Date,Document_ID,Issue_Type,Issue_ID,Warehouse_ID,Purpose_ID,Service_ID, Make_ID, Make_Date,Sent_To,Sent_By,Sending_Reason,PH_Link_Detail_ID) Values ('" & txtTransactionID.Text.Trim.ToUpper & "', '" & txtReceiptRef.Text.Trim.ToUpper & "', '" & txtMRRRef.Text.Trim.ToUpper & "', '" & txtPHFRef.Text.Trim.ToUpper & "', '" & _issDate(0) & "', '" & ddlDocumentID.SelectedValue & "', '" & ddlIssueTypeID.SelectedValue & "', '" & ddlIssueID.SelectedValue & "', '" & ddlWarehouseID.SelectedValue & "', '" & ddlPurposeID.SelectedValue & "', '" & ddlServiceID.SelectedValue & "', '" & User.Identity.Name & "', getdate(), '" & ddlSendTo.SelectedValue & "','" & User.Identity.Name & "','" & _SendingReasons & "','" & Me.txtPHLinkDetailID.Text.Trim & "')")
+                    ''''''''    
+
                     _objDataDetail.ReceiptRef = Me.txtReceiptRef.Text.Trim
                     _objDataDetail.MRRRef = Me.txtMRRRef.Text.Trim
-
+                    _objDataDetail.PHFRef = Me.txtPHFRef.Text.Trim
                     _objDataDetail.DocumentID = Me.ddlDocumentID.SelectedValue
                     _objDataDetail.IssueType = Me.ddlIssueTypeID.SelectedValue
-
+                    _objDataDetail.IssueID = Me.ddlIssueID.SelectedValue
                     _objDataDetail.IssueDate = _issDate(0)
-
+                    _objDataDetail.WarehouseID = Me.ddlWarehouseID.SelectedValue
+                    _objDataDetail.PurposeID = Me.ddlPurposeID.SelectedValue
+                    _objDataDetail.ServiceID = Me.hdnServiceCode.Value
+                    _objDataDetail.PHLinkDetailID = IIf(String.IsNullOrEmpty(Me.txtPHLinkDetailID.Text), 0, Me.txtPHLinkDetailID.Text.Trim)
                     _objDataDetail.MakeID = User.Identity.Name
                     _objDataDetail.MakeDate = DateTime.Now
                     _objDataDetail.SentBy = User.Identity.Name
-                    _objDataDetail.SentTo = User.Identity.Name
+                    _objDataDetail.SentTo = Me.ddlSendTo.SelectedValue
                     _objDataDetail.SendingReason = _SendingReasons
-
-                    If Not String.IsNullOrEmpty(hdnOriginDepart.Value) Then
-                        _objDataDetail.IssueID = hdnOriginDepart.Value
-                    Else
-                        lblerror.Text = "Please select Issue request from grid"
-                        ddlIssueTypeID.Visible = False
-                        lblIssueType.Visible = False
-                        lblIssuanceDepart.Visible = False
-                        lblMealPeriod.Visible = False
-                        ddlMealPeriod.Visible = False
-                        ddlMealType.Visible = False
-                        ddlWarehouseID.Visible = False
-                        lblWarehouse.Visible = False
-                        Return
+                    _objDataDetail.JobCode = Me.txtJobCode.Text.Trim
+                    _objDataDetail.ProjectionCode = Me.txtProjectionCode.Text.Trim
+                    If Me.txtBillingDate.Text.Trim <> "" Then
+                        _objDataDetail.BillingDate = GetMDYDate(Me.txtBillingDate.Text.Trim)
                     End If
-                    _objDataDetail.WarehouseID = ddlWarehouseID.SelectedValue
-                    _objDataDetail.Expense_Type_ID = ddlExpenseType.SelectedValue
+
                     _RetVal = _objDataDetail.InsertMasterRecord()
-
                     hdnIssueDate.Value = String.Format("{0:dd/MM/yyyy}", CDate(_issDate(0)))
-                    hdnIssueTime.Value = String.Format("{0:HH:mm:ss}", CDate(_issDate(0)))
-
                     _ReturnValue = _RetVal.Split(";")
                     If _ReturnValue(0) = "0" Then
                         lblerror.Text = _ReturnValue(1)
                         Exit Sub
                     Else
-
-                        _myDt = _objDataDetail.GetTransactionID(User.Identity.Name, ddlDocumentID.SelectedValue).Tables(0)
+                        _myDt = _objDataDetail.GetTransactionID(User.Identity.Name).Tables(0)
 
                         If _myDt.Rows.Count > 0 Then
-
                             Me.txtTransactionID.Text = _myDt.Rows(0)(0)
-                            Me.txtTransactionID.Visible = True
-                            Me.lblTransactionId.Visible = True
-
+                            ' Me.txtTransactionID.ReadOnly = True
                         End If
+
+                        'saving User Activity Log
+                        '_RetVal = _cls.Insert("Insert Into Setup_user_Activity_Detail (User_ID,Form_ID,Activity_Type,Activity_Date,Transaction_ID) values ('" & User.Identity.Name & "', '" & ddlDocumentID.SelectedValue & "','" & _ActivityType & "', getdate(), '" & txtTransactionID.Text.Trim.ToUpper & "')")
 
                         _RetVal = Me.PopulateBOUserActivity("Insert")
 
@@ -825,7 +854,7 @@ Partial Class WebInventory_issue
 
                 TabIssue.Visible = True
                 fillDGIssueDetail()
-                TabIssue.ActiveTabIndex = 1
+                'In Case of Valid MRR, Fill MRR Template
                 If Me.txtMRRRef.Text.Length > 0 And txtMRRRef.Text <> "0" Then
                     Me.tabMRRDetail.Enabled = True
                     FillMRR()
@@ -833,142 +862,139 @@ Partial Class WebInventory_issue
                 Else
                     Me.tabMRRDetail.Enabled = False
                 End If
+
             End If
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
         End Try
     End Sub
+
     Private Sub btnSave_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSave.Click
-
         Dim _insert As Boolean = False
+        'Dim _issQuantity As Double
         Dim _ReturnValue(), _issDate(), _RetVal, _ActivityType, _SendingReasons As String
+        ' Dim _myTable, _myTableCheck As DataTable
         Dim strTransactions As String
-        Dim _myDt As DataTable
-        Dim rows() As DataRow
-        Me.lblerror.Visible = True
-        Dim rst As Result
-        rows = CType(Session("InventoryUserRights"), DataTable).Select("Form_ID=" + IssueFormID.ToString())
+        '_issQuantity = 0
 
-        _myCnn = New SqlConnection(UserProfileInfo.GetProfile.ConnectionString)
+        Dim LTDate As Nullable(Of Date)
+        Dim IssueDate As Date = DateTime.ParseExact(Me.txtIssueDate.Text.Trim, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        Dim Original_IssueDate As Date = DateTime.ParseExact(Me.hdnIssueDate.Value, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        If ViewState("RecFound") = 0 Then
+            LTDate = _objDataDetail.GetLastTransactionDate(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue)
+            If LTDate.HasValue Then
+                If Not (CDate(IssueDate) >= LTDate.Value And IssueDate <= Now) Then
+                    Me.lblerror.Text = "Issue Date must be greater than or equal to the last Transaction Date of all listed items in the selected warehouse i.e (" & LTDate.Value.ToString("dd/MM/yyyy") & ") and less than or equal to current date!"
+                    Exit Sub
+                End If
+            End If
+        Else
+            If Not (CDate(IssueDate) >= CDate(Original_IssueDate) And IssueDate <= Now) Then
+                Me.lblerror.Text = "Issue Date must be greater than or equal to Transcation date last updated i.e (" & Original_IssueDate.ToString("dd/MM/yyyy") & ") and less than or equal to current date!"
+                Exit Sub
+            End If
+        End If
 
+        _myCnn = New SqlConnection(Connections.INVENTORY)
         Try
-
+            ' 'revTransactionID.Enabled = True
             rfvTransactionID.Enabled = True
             rfvDocumentID.Enabled = True
             rfvIssueDate.Enabled = True
             revIssueDate.Enabled = True
+            rfvWarehouseID.Enabled = True
+            rfvIssueTypeID.Enabled = True
+            rfvIssueID.Enabled = True
+            rfvPreparedBy.Enabled = True
+            rfvPreparedDate.Enabled = True
+            revPreparedDate.Enabled = True
+            rfvPurposeID.Enabled = True
+            rfvServiceID.Enabled = True
+            rfvMRRRef.Enabled = True
+            rfvPHFRef.Enabled = True
+            rfvSendTo.Enabled = True
+            rfvReceiptRef.Enabled = True
 
-            Page.Validate("Save")
-
+            Page.Validate()
             If Page.IsValid = True Then
 
                 _issDate = txtIssueDate.Text.Split("/")
-                _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0) & " " & hdnIssueTime.Value
-
-                If CDate(_issDate(0)) > Now Then
-                    Me.lblerror.Text = "Issue Date must be less than or equal to current date."
-                    Exit Sub
-                Else
-                    Me.lblerror.Text = ""
-                End If
-
-                Dim _dtTemp As Result = getFinancialDate(CDate(_issDate(0)))
-
-                If Not (CDate(_issDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
-                    Me.lblerror.Visible = True
-                    Me.lblerror.Text = "Transaction ID and Issue Date must be within the financial year period."
-                    Exit Sub
-                Else
-                    Me.lblerror.Text = ""
-                End If
-
-                ''comment out on HG request to allow back dated transaction
-                '_myDt = _objDataDetail.GetTransactionDate(GetMDYDate(Me.hdnIssueDate.Value) + " " + Me.hdnIssueTime.Value, ddlWarehouseID.SelectedValue, ddlDocumentID.SelectedValue)
-
-                'If _myDt.Rows.Count > 0 Then
-                '    If _myDt.Rows(0).IsNull(0) = False Then
-                '        If CDate(_issDate(0)).Date < CDate(_myDt.Rows(0)(0)).Date Then
-                '            Me.lblerror.Text = "Issue Date must be greater than or equal to the last Issue Date i.e (" & CDate(_myDt.Rows(0)(0)).ToString("dd/MM/yyyy") & ")!"
-                '            Exit Sub
-                '        Else
-                '            Me.lblerror.Text = ""
-                '        End If
-                '    End If
-                '    If _myDt.Rows(0).IsNull(1) = False Then
-                '        If CDate(_issDate(0)).Date > CDate(_myDt.Rows(0)(1)).Date Then
-                '            Me.lblerror.Text = "Issue Date must be less than or equal to the next Issue Date i.e (" & CDate(_myDt.Rows(0)(1)).ToString("dd/MM/yyyy") & ")!"
-                '            Exit Sub
-                '        Else
-                '            Me.lblerror.Text = ""
-                '        End If
-                '    End If
-                'End If
-
-
-                Dim rst3 As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(_issDate(0), hdnProperty_ID.Value)
-
-
-                If rst3.ResultSet.Tables(0).Rows.Count > 0 Then
-                    Me.lblerror.Text = "Please note month of the Issue Date has been closed, please enter valid Issue Date."
-                    Return
-                ElseIf rst3.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst3.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
-
-                    Me.lblerror.Text = "Please note previous month of the issue Date is not yet closed, Please close previous month prior to making new month's issuance."
-                    Return
-                End If
+                _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0)
 
                 If ViewState("RecFound") = "1" Then
+                    'Validate UNCheck Transactions and Checked date for fiscal year
+                    If chkCheckedByApproved.Checked = True And txtCheckedBy.ToolTip = Session("UserName") Then
 
-                    If chkCheckedByApproved.Checked = True And txtCheckedBy.ToolTip = Session("UserName") And Me.chkCheckedByApproved.Enabled = True Then
-                        rst = _objDataDetail.GetIssueMasterDataTransaction(txtTransactionID.Text.Trim)
-                        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
-                            lblerror.Text = "The transaction is already Checked By."
-                            btnSave.Enabled = False
+                        Dim dt As DataTable = _cls.QueryTable("Select Transaction_ID from Issue_master where Checked_Date Is Not NULL and Transaction_ID ='" & Me.txtTransactionID.Text.Trim & "'")
+                        If dt.Rows.Count > 0 Then
+                            lblerror.Text = "The transaction is already Checked By!"
                             Exit Sub
                         Else
                             Me.lblerror.Text = ""
                         End If
 
-
-                        '''' temp lock
-
-                        strTransactions = _objDataDetail.GetUnCheckedTransaction(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue, CDate(_issDate(0)), ddlDocumentID.SelectedValue)
-                        If strTransactions <> String.Empty Then
-                            Me.lblerror.Text = String.Concat("The earlier transaction(s) ", strTransactions, IIf(strTransactions.IndexOf(",") >= 0, " are ", " is "), "pending; please Check-by it first.")
-                            btnSave.Enabled = False
-                            Exit Sub
+                        AppUtility.setConfig()
+                        ''Dim dt As DataTable
+                        dt = HttpContext.Current.Session("DSFinancialDate")
+                        If dt.Rows.Count > 0 Then
+                            'Allow checked in IF Issue Date is within same fiscal year 
+                            If Not (IssueDate >= CDate(dt.Rows(0)("Start_Date")) _
+                            And IssueDate <= CDate(dt.Rows(0)("End_Date"))) Then
+                                Me.lblerror.Text = "Issue date is out of current financial year!"
+                                Exit Sub
+                            End If
+                            'Allow checked in IF Current/Check-in Date is within same fiscal year 
+                            If Not (Now >= CDate(dt.Rows(0)("Start_Date")) _
+                            And CDate(Now.ToString("yyyy/MM/dd")) <= CDate(dt.Rows(0)("End_Date"))) Then
+                                Me.lblerror.Text = "Checked-By date is out of current financial year!"
+                                Exit Sub
+                            End If
                         End If
-                        '''' temp lock
 
-                        ''comment out on HG request to allow back dated transaction
-                        'Dim rst2 As Result = _objDataDetail.GetLastTransactionDate(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue, ddlDocumentID.SelectedValue)
-                        'If rst2.IsSuccessful Then
-
-                        '    If rst2.ResultSet.Tables(0).Rows.Count > 0 Then
-                        '        If CDate(_issDate(0)).Date < CDate(rst2.ResultSet.Tables(0).Rows(0)("Last_Date")).Date Then
-                        '            Me.lblerror.Text = "Issue Date must be greater than or equal to the last posted Issue Date of item in selected store i.e (" & rst2.ResultSet.Tables(0).Rows(0)("Item_ID") & " ,  " & CDate(rst2.ResultSet.Tables(0).Rows(0)("Last_Date")).ToString("dd/MM/yyyy") & ")!"
-                        '            Exit Sub
-                        '        End If
-                        '    End If
-                        'ElseIf rst2.IsSuccessful = False Then
-                        '    Me.lblerror.Text = rst2.Message
+                        'strTransactions = _objDataDetail.GetUnCheckedTransaction(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue)
+                        'If strTransactions <> String.Empty Then
+                        '    Me.lblerror.Text = String.Concat("The earlier transaction(s) ", strTransactions, IIf(strTransactions.IndexOf(",") >= 0, " are ", " is "), "pending; please check-by it first!")
                         '    Exit Sub
                         'End If
+                    End If
 
+                    'Check for unApproved Transactions
+                    If chkApprove2ByApproved.Checked = True And txtApprove2By.ToolTip = User.Identity.Name Then
+                        strTransactions = _objDataDetail.GetUnApproved2Transaction(Me.txtTransactionID.Text.Trim, Me.ddlWarehouseID.SelectedValue)
+                        If strTransactions <> String.Empty Then
+                            Me.lblerror.Text = String.Concat("Please enter costing first and Approve the earlier transaction(s) ", strTransactions, " !")
+                            Exit Sub
+                        End If
                     End If
 
                     Me.txtSendingReasonEdit.Text = Me.txtSendingReasonEdit.Text.Replace("'", "''")
                     Me.txtSendingReason.Text = Me.txtSendingReason.Text.Replace("'", "''")
                     _SendingReasons = Me.txtSendingReason.Text & Chr(13) & Me.txtSendingReasonEdit.Text & " " & Session("UserName") & " " & String.Format("{0:dd/MM/yyyy HH:mm}", Date.Now)
 
+                    Dim rows() As DataRow
+                    rows = CType(Session("InventoryUserRights"), DataTable).Select("Form_ID=" + IssueFormID.ToString())
+
                     If txtPreparedBy.ToolTip = Session("UserName") Or UtilityMethods.IsRightAllowed(rows(0), "CanEdit") Then
-                        If chkCheckedByApproved.Checked = False Or (chkCheckedByApproved.Checked = True And Me.chkCheckedByApproved.Enabled = True) Then
-                            Me.txtSendTo.Text = User.Identity.Name
-                            _RetVal = Me.PopulateBOPrepared(_issDate(0), _SendingReasons)
-                            _insert = True
-                            _ActivityType = "Edit"
-                        End If
+                        '_RetVal = _cls.Insert(_myCnn, _myTrans, "update Issue_master set Source_Ref_No='" & txtReceiptRef.Text.Trim.ToUpper & "',External_Ref_No1='" & txtMRRRef.Text.Trim.ToUpper & "',External_Ref_No2='" & txtPHFRef.Text.Trim.ToUpper & "',Issue_Date='" & _issDate(0) & "',Document_ID='" & ddlDocumentID.SelectedValue & "',Issue_Type='" & ddlIssueTypeID.SelectedValue & "',Issue_ID='" & ddlIssueID.SelectedValue & "',Warehouse_ID='" & ddlWarehouseID.SelectedValue & "',Purpose_ID='" & ddlPurposeID.SelectedValue & "',Service_ID='" & ddlServiceID.SelectedValue & "', Edit_By='" & User.Identity.Name & "', Edit_Date= getdate(),Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "',PH_Link_Detail_ID=" & Me.txtPHLinkDetailID.Text.Trim & " where Transaction_ID='" & txtTransactionID.Text.Trim & "'")
+
+                        _RetVal = Me.PopulateBOPrepared(_issDate(0), _SendingReasons)
+                        _insert = True
+                        _ActivityType = "Edit"
+                    End If
+
+                    If chkReceivedByApproved.Checked = True And txtReceivedBy.ToolTip = Session("UserName") Then
+                        '_RetVal = _cls.Insert(_myCnn, _myTrans, "update issue_master set Received_By='" & User.Identity.Name & "',Received_Date= getdate(),Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "' where Transaction_ID='" & txtTransactionID.Text.Trim & "'")
+
+                        _RetVal = Me.PopulateBOReceived(_issDate(0), _SendingReasons)
+                        _insert = True
+                        _ActivityType = "ReceivedBy"
+                    End If
+
+                    If chkApprove2ByApproved.Checked = True And txtApprove2By.ToolTip = Session("UserName") Then
+                        _RetVal = _cls.Insert("update receipt_master set Approved2_By='" & User.Identity.Name & "',Approved2_Date= getdate(),Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "' where Transaction_ID='" & txtTransactionID.Text.Trim & "'")
+                        _insert = True
+                        _ActivityType = "Approve2By"
                     End If
 
                     If _insert = True Then ' for Prepared by and Received by
@@ -981,120 +1007,295 @@ Partial Class WebInventory_issue
                         End If
                     End If
 
-                    If chkCheckedByApproved.Checked = True And txtCheckedBy.ToolTip = User.Identity.Name And Me.chkCheckedByApproved.Enabled = True Then
-                        rst = _objDataDetail.GetReceiptMasterDate(_issDate(0))
+                    If chkCheckedByApproved.Checked = True And txtCheckedBy.ToolTip = Session("UserName") And Me.chkCheckedByApproved.Enabled = True Then
+                        _myCnn.Open()
+                        _myTrans = _myCnn.BeginTransaction
 
-                        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
-                            If rst.ResultSet.Tables(0).Rows(0).IsNull(0) = False Then
-                                If Convert.ToDateTime(_issDate(0)).TimeOfDay < Convert.ToDateTime(rst.ResultSet.Tables(0).Rows(0)(0)).TimeOfDay Then
-                                    If (Convert.ToDateTime(rst.ResultSet.Tables(0).Rows(0)(0)).TimeOfDay <= New TimeSpan(23, 58, 0)) Then
-                                        _issDate = txtIssueDate.Text.Split("/")
-                                        hdnIssueTime.Value = Convert.ToDateTime(rst.ResultSet.Tables(0).Rows(0)(0)).TimeOfDay.Add(New TimeSpan(0, 1, 0)).ToString()
-                                        _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0) & " " & hdnIssueTime.Value  ''Convert.ToDateTime(_myDt.Rows(0)(0)).TimeOfDay.Add(New TimeSpan(0, 1, 0)).ToString()
-                                    Else
-                                        _issDate = txtIssueDate.Text.Split("/")
-                                        hdnIssueTime.Value = Convert.ToDateTime(rst.ResultSet.Tables(0).Rows(0)(0)).TimeOfDay.Add(New TimeSpan(0, 0, 30)).ToString()
-                                        _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0) & " " & hdnIssueTime.Value  ''Convert.ToDateTime(_myDt.Rows(0)(0)).TimeOfDay.Add(New TimeSpan(0, 0, 30)).ToString()
-                                    End If
-                                End If
-                            End If
-                        End If
+                        ''Fetch data of Issue Detail to save into Current Balance 
+                        '_myTable = _objDataDetail.SelectIssueRecord(Me.txtTransactionID.Text.Trim.Trim)
 
-                        If (ddlDocumentID.SelectedValue = "55") Then
+                        'If _myTable.Rows.Count = 0 Then
+                        '    'ClientScript.RegisterStartupScript(Me.GetType, "alert1", "alert('Error: No item available in this transaction!')", True)
+                        '    Me.lblerror.Text = "Error: No item available in this transaction!"
+                        '    _insert = False
+                        '    Exit Sub
+                        'End If
 
-                            If hdnOriginDepart.Value = hdnIssuanceDepart.Value Then
-                                lblerror.Text = "From and To department can not be same."
-                                Return
-                            End If
+                        'For i = 0 To _myTable.Rows.Count - 1
+                        '    ' Incase of Testing amd Purchase Return MRR not required
+                        '    If (Me.ddlDocumentID.SelectedValue = 5 Or Me.ddlDocumentID.SelectedValue = 7) And txtMRRRef.Text.Trim = "0" Then
+                        '        _insert = True
+                        '        Exit For
+                        '    End If
+                        '    'if MRR and Previous Issue notes will be checked in all documents except 5=Testing, becuase MRR is not required in Testing case. If document is Testing and MRR No is entered then it will check otherwise not.
+                        '    If (Me.ddlDocumentID.SelectedValue <> "5" And Me.ddlDocumentID.SelectedValue <> "7") Or ((Me.ddlDocumentID.SelectedValue = "5" Or Me.ddlDocumentID.SelectedValue = "7") And Me.txtMRRRef.Text.Trim <> "0") Then
 
-                            _ActivityType = "CheckedBy"
+                        '        ' to get Sum(Quantity) of the item in MRR
+                        '        _myTableCheck = _objDataDetail.SelectMRRRecord(Me.txtMRRRef.Text.Trim, _myTable.Rows(i)("Item_ID"), _myTable.Rows(i)("Nature_ID"), _myTable.Rows(i)("From_Site_ID"), _myTable.Rows(i)("To_Site_ID"))
 
-                            Dim rst1 As Result = _objDataDetail.GenerateIssueNoteAndReceipt(User.Identity.Name, txtTransactionID.Text)
-                            If rst1.IsSuccessful = True Then
-                                ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href ='../../default4.aspx'", True)
-                                rstSupervisor = _objDataDetail.GetSupervisor(User.Identity.Name)
-                                If rstSupervisor.ResultSet.Tables(0).Rows.Count > 0 Then
-                                    If rstSupervisor.ResultSet.Tables(0).Rows(0)(3).ToString() <> "" And rstSupervisor.ResultSet.Tables(0).Rows(0)(3).ToString() <> Nothing Then
-                                        txtSendTo.Text = rstSupervisor.ResultSet.Tables(0).Rows(0)(3).ToString()
-                                    End If
-                                End If
+                        '        If _myTableCheck.Rows.Count = 0 Then
+                        '            Me.lblerror.Text = "Error: The Item No." & i + 1 & " with selected Nature, Site and Link, is not found in the MRR!"
+                        '            _insert = False
+                        '            Exit For
+                        '        ElseIf _myTableCheck.Rows.Count = 1 Then
+                        '            If IsDBNull(_myTableCheck.Rows(0)(0)) Then
+                        '                Me.lblerror.Text = "Error: The Item No." & i + 1 & " with selected Nature, Site and Link, is not found in the MRR!"
+                        '                _insert = False
+                        '                Exit For
+                        '            Else
+                        '                _MRRQuantity = CType(_myTableCheck.Rows(0)(0), Integer)
+                        '            End If
+                        '        End If
 
-                                sendMail(txtTransactionID.Text)
-                            End If
+                        '        ' to get Sum(Quantity) of the item issued in previous Issue Notes of same MRR
+                        '        _myTableCheck = _objDataDetail.SelectIssueHistoryRecord(Me.txtMRRRef.Text.Trim, _myTable.Rows(i)("Item_ID"), _myTable.Rows(i)("Nature_ID"), _myTable.Rows(i)("From_Site_ID"), _myTable.Rows(i)("To_Site_ID"), 0)
 
-                        Else
-                            _myCnn.Open()
-                            _myTrans = _myCnn.BeginTransaction
-                            _insert = True
-                            _ActivityType = "CheckedBy"
+                        '        If _myTableCheck.Rows.Count > 0 Then
+                        '            If IsDBNull(_myTableCheck.Rows(0)(0)) Then
+                        '                Me.lblerror.Text = "Error: The Item No." & i + 1 & " not found in Issue Transaction!"
+                        '                _insert = False
+                        '                Exit For
+                        '            Else
+                        '                'it will have previous and current transaction quantity as well
+                        '                _issQuantity = CType(_myTableCheck.Rows(0)(0), Integer)
+                        '            End If
+                        '        Else ' however the following error is not possible to occur
+                        '            Me.lblerror.Text = "Error: The Item No." & i + 1 & " not found in Issue Transaction!"
+                        '            _insert = False
+                        '            Exit For
+                        '        End If
 
-                            If _insert Then
-                                Dim rst1 As Result = _objDataDetail.ProcessIssue(_myCnn, _myTrans, Me.txtTransactionID.Text.Trim, ddlWarehouseID.SelectedValue, _issDate(0), hdnProperty_ID.Value)
-                                If rst1.IsSuccessful = False Then
-                                    Me.lblerror.Text = rst1.Message
-                                    _myTrans.Rollback()
-                                    _insert = False
-                                    Exit Sub
-                                End If
-                            End If
-                            _objDataDetail.Is_Closed_IR = chkClosed.Checked
-                            If _insert = True Then
-                                Dim rst1 As Result = _objDataDetail.UpdateIssueMaster(_myCnn, _myTrans, Me.txtTransactionID.Text.Trim, txtReceiptRef.Text.Trim.ToUpper, txtMRRRef.Text.Trim.ToUpper, _issDate(0), ddlDocumentID.SelectedValue, ddlIssueTypeID.SelectedValue, hdnOriginDepart.Value, ddlWarehouseID.SelectedValue, User.Identity.Name, ddlExpenseType.SelectedValue)
+                        '        If _issQuantity > _MRRQuantity Then
+                        '            Me.lblerror.Text = "Error: The Item No. " & i + 1 & "'s quantity is already issued out in earlier transactions or exceeds the limit of the MRR's quantity!"
+                        '            _insert = False
+                        '            Exit For
+                        '        Else
+                        '            _insert = True
+                        '        End If
+                        '    End If
+                        'Next
 
-                                If rst1.IsSuccessful = False Then
-                                    Me.lblerror.Text = rst1.Message
-                                    _myTrans.Rollback()
-                                    _insert = False
-                                    Exit Sub
-                                End If
-                            End If
-                        End If
+                        ''START OF INSERT
+                        'If CType(_myTable.Rows(i)("Serial_No"), String).Trim.Length > 0 Then
+                        '    'get existing data of serial No.
+                        '    _myTableCheck = _cls.QueryTable(_myCnn, _myTrans, "Select CB1.Current_Balance_ID,CB1.Balance_Quantity,CB1.Warehouse_ID, CB1.Nature_ID,CB1.Status_ID from Current_Balance_Detail1 CBD,Current_Balance CB1 Where CB1.Current_Balance_ID=CBD.Current_Balance_ID And CBD.Serial_No='" & _myTable.Rows(i)("Serial_No") & "' And CBD.Current_Balance_ID IN (select Max(Current_Balance_ID) from Current_Balance CB Where CB.Item_ID='" & _myTable.Rows(i)("Item_ID") & "' Group By CB.Warehouse_ID, CB.Nature_ID, CB.Status_ID)")
 
-                        If _insert = False Then
+                        '    If _myTableCheck.Rows.Count = 0 Then
+                        '        Me.lblerror.Text = "Error: The Item No." & i + 1 & " is not available in current balance!"
+                        '        _insert = False
+                        '        Exit For
+                        '    End If
 
-                            _RetVal = Me.PopulateBOViewed(_SendingReasons)
+                        '    'checking the item in current balance
+                        '    If Me.ddlDocumentID.SelectedValue = 17 Or Me.ddlDocumentID.SelectedValue = 15 Or Me.ddlDocumentID.SelectedValue = 18 Or Me.ddlDocumentID.SelectedValue = 12 Or Me.ddlDocumentID.SelectedValue = 5 Or Me.ddlDocumentID.SelectedValue = 42 Then
+                        '        'Customer Property, Supplier Property, Supplier Property Movement, Repairing, Testing and Warehouse movement
+                        '        'match with nature
+                        '        If _myTableCheck.Rows(0)("Warehouse_ID") <> Me.ddlWarehouseID.SelectedValue Or _myTableCheck.Rows(0)("Status_ID") <> _myTable.Rows(i)("Status") Or _myTableCheck.Rows(0)("Nature_ID") <> _myTable.Rows(i)("Nature_ID") Then
+                        '            Me.lblerror.Text = "Error: The Item No." & i + 1 & " is not available in current balance or invalid Warehouse, Status or Nature selected!"
+                        '            _insert = False
+                        '            Exit For
+                        '        Else
+                        '            _insert = True
+                        '        End If
 
-                            _ReturnValue = _RetVal.Split(";")
-                            If _ReturnValue(0) = "0" Then
-                                lblerror.Text = _ReturnValue(1)
+                        '    Else
+                        '        'in other case item must not be in Nature=5 & 6, Customer & Supplier Property Nature
+                        '        If _myTableCheck.Rows(0)("Warehouse_ID") <> Me.ddlWarehouseID.SelectedValue Or _myTableCheck.Rows(0)("Status_ID") <> _myTable.Rows(i)("Status") Or (_myTableCheck.Rows(0)("Nature_ID") = 5 Or _myTableCheck.Rows(0)("Nature_ID") = 6) Then
+                        '            Me.lblerror.Text = "Error: The Item No." & i + 1 & " is not available in current balance or invalid Warehouse, Status or Nature selected!"
+                        '            _insert = False
+                        '            Exit For
+                        '        Else
+                        '            _insert = True
+                        '        End If
+                        '    End If
+
+                        'Else  ' Non Serial No.      
+                        '    ' to check the item exists in Current Balance or not
+                        '    _myTableCheck = _cls.QueryTable(_myCnn, _myTrans, "Select CB.Current_Balance_ID,CB.Balance_Quantity,CB.Nature_ID from Current_Balance CB Where CB.Balance_Quantity >='" & _myTable.Rows(i)("Quantity") & "' And CB.Current_Balance_ID IN (select Max(Current_Balance_ID) from Current_Balance Where Item_ID='" & _myTable.Rows(i)("Item_ID") & "' And Warehouse_ID=" & Me.ddlWarehouseID.SelectedValue & " and Nature_ID=" & _myTable.Rows(i)("Nature_ID") & " and Status_ID='" & _myTable.Rows(i)("Status") & "')")
+
+                        '    If Me.ddlDocumentID.SelectedValue = 17 Or Me.ddlDocumentID.SelectedValue = 15 Or Me.ddlDocumentID.SelectedValue = 18 Or Me.ddlDocumentID.SelectedValue = 12 Or Me.ddlDocumentID.SelectedValue = 5 Or Me.ddlDocumentID.SelectedValue = 42 Then
+                        '        'Customer Property, Supplier Property, Supplier Property Movement, Repairing, Testing and Warehouse movement
+                        '        'match with nature
+
+                        '        If _myTableCheck.Rows.Count = 0 Then
+                        '            Me.lblerror.Text = "Error: The Item No." & i + 1 & " with the quantity is not available in current balance or invalid Warehouse, Status or Nature selected!"
+                        '            _insert = False
+                        '            Exit For
+                        '        End If
+
+                        '    Else
+                        '        'in other case item must not be in Nature=5 & 6, Customer & Supplier Property Nature
+                        '        If _myTableCheck.Rows.Count = 0 Then
+                        '            ' to check the item exists in Current Balance except Nature 5,6 or not
+                        '            _myTableCheck = _cls.QueryTable(_myCnn, _myTrans, "Select CB.Current_Balance_ID,CB.Balance_Quantity,CB.Nature_ID from Current_Balance CB Where CB.Balance_Quantity >='" & _myTable.Rows(i)("Quantity") & "' And CB.Current_Balance_ID IN (select Max(Current_Balance_ID) from Current_Balance Where Item_ID='" & _myTable.Rows(i)("Item_ID") & "' And Warehouse_ID=" & Me.ddlWarehouseID.SelectedValue & " and Nature_ID Not In (5,6) and Status_ID='" & _myTable.Rows(i)("Status") & "' Group by Nature_ID)")
+
+                        '            If _myTableCheck.Rows.Count = 0 Then
+                        '                Me.lblerror.Text = "Error: The Item No." & i + 1 & " with the quantity is not available in current balance or invalid Warehouse, Status or Nature selected!"
+                        '                _insert = False
+                        '                Exit For
+                        '            End If
+                        '        End If
+                        '    End If
+
+                        '    If _myTableCheck.Rows.Count > 0 Then
+                        '        _insert = True
+                        '    End If
+                        'End If
+
+                        'If _insert = True Then
+                        '    _CurrentBalance = 0
+                        '    If _myTableCheck.Rows.Count > 0 Then
+                        '        _CurrentBalance = CType(_myTableCheck.Rows(0)("Balance_Quantity"), Integer)
+                        '        _CurrentBalance = _CurrentBalance - CType(_myTable.Rows(i)("Quantity"), Integer)
+                        '    Else
+                        '        Me.lblerror.Text = "Error: Item No." & i + 1 & " with the quantity is not available in current balance or invalid Warehouse, Nature or Status selected!"
+                        '        _insert = False
+                        '        Exit For
+                        '    End If
+
+                        '    'Nature ID should be same as Current Balance Nature
+                        '    _RetVal = _cls.Insert(_myCnn, _myTrans, "Insert Into current_balance (Item_ID,Balance_Quantity,Receive_Quantity,Issue_Quantity,Transaction_ID,Warehouse_ID,Nature_ID,Status_ID,Created_By_ID,Created_Date) Values ('" & _myTable.Rows(i)("Item_ID") & "','" & _CurrentBalance & "',0," & _myTable.Rows(i)("Quantity") & ",'" & Me.txtTransactionID.Text.Trim.ToUpper & "'," & Me.ddlWarehouseID.SelectedValue & "," & _myTableCheck.Rows(0)("Nature_ID") & ",'" & _myTable.Rows(i)("Status") & "','" & User.Identity.Name & "',getdate())")
+                        '    _ReturnValue = _RetVal.Split(";")
+
+                        '    If _ReturnValue(0) = "0" Then
+                        '        Me.lblerror.Text = _ReturnValue(1)
+                        '        _insert = False
+                        '        Exit For
+
+                        '    ElseIf _ReturnValue(0) = "1" Then
+                        '        If CType(_myTable.Rows(i)("Serial_No"), String).Trim.Length > 0 Then
+
+                        '            'getting new Max Current Balance ID to insert into CB Detail for Serial No
+                        '            _myMaxCBIDTable = _cls.QueryTable(_myCnn, _myTrans, "Select Max(Current_Balance_ID) from Current_Balance where Item_ID='" & _myTable.Rows(i)("Item_ID") & "' and Warehouse_ID=" & Me.ddlWarehouseID.SelectedValue & " and Nature_ID=" & _myTableCheck.Rows(0)("Nature_ID") & " and Status_ID='" & _myTable.Rows(i)("Status") & "'")
+
+                        '            If _myMaxCBIDTable.Rows.Count = 0 Then
+                        '                Me.lblerror.Text = "Error: Current Balance maximum ID not found for Item No." & i + 1 & "!"
+                        '                _insert = False
+                        '                Exit For
+                        '            End If
+
+                        '            _RetVal = _cls.Insert(_myCnn, _myTrans, "Insert Into current_balance_detail1 (Current_Balance_ID,Item_ID,Quantity,Serial_No,External_Ref_No1) Select '" & _myMaxCBIDTable.Rows(0)(0) & "',Item_ID,Quantity,Serial_No,External_Ref_No1 from Current_Balance_Detail1 Where Current_Balance_ID='" & _myTableCheck.Rows(0)("Current_Balance_ID") & "' And Serial_No<>'" & _myTable.Rows(i)("Serial_No") & "'")
+
+                        '            _ReturnValue = _RetVal.Split(";")
+                        '            If _ReturnValue(0) = "0" Then
+                        '                Me.lblerror.Text = _ReturnValue(1)
+                        '                _insert = False
+                        '                Exit For
+                        '            End If
+                        '        End If
+                        '    End If
+
+
+
+
+                        ''send email alerts for Minimum Inventory items
+                        '_myTableCheck = _cls.QueryTable(_myCnn, _myTrans, "select i.Minimum_Level, Sum(cb.Balance_Quantity) 'Balance_Quantity' from Current_Balance cb, setup_item_master i where i.Item_ID=cb.Item_ID and i.Minimum_Level > 0 And cb.Current_Balance_ID in (select Max(Current_Balance_ID) from Current_Balance where Item_ID='" & _myTable.Rows(i)("Item_ID") & "' and Status_ID Not In ('F') and Nature_ID Not In (5,6) group by Warehouse_ID, Status_ID, Nature_ID) group by i.Minimum_Level")
+
+                        'If _myTableCheck.Rows.Count > 0 Then
+                        '    If _myTableCheck.Rows(0)("Minimum_Level") >= _myTableCheck.Rows(0)("Balance_Quantity") Then
+                        '        sendMail("CDNS Admin <administrator@comstar.com.pk>", "ramemon@comstar.com.pk,gkumar@comstar.com.pk", "Reminder: Minimum Inventory Required!", "Please note current inventory balance " & _myTableCheck.Rows(0)("Balance_Quantity") & " for Item:" & _myTable.Rows(i)("Name") & " is now lower than its minimum level " & _myTableCheck.Rows(0)("Minimum_Level") & "! <br> Web site: <a href=http://cdns.comstar.com.pk> cdns.comstar.com.pk</a> <br><br><i>Note: This is a system generated email.</i>")
+                        '    End If
+                        'End If
+
+                        'Else  ' insert =false
+                        'Exit For
+                        'End If
+
+                        ''END OF INSERT
+                        If _insert Then
+                            Dim rst As Result = _objDataDetail.ProcessIssue(_myCnn, _myTrans, Me.txtTransactionID.Text.Trim, ddlWarehouseID.SelectedValue, _issDate(0))
+                            If rst.IsSuccessful = False Then
+                                Me.lblerror.Text = rst.Message
+                                _myTrans.Rollback()
+                                _insert = False
                                 Exit Sub
-                            Else
-                                Me.lblerror.Text = ""
                             End If
                         End If
 
-
-                        Alert.Show(_ReturnValue(1))
 
                         If _insert = True Then
-
-                            _RetVal = Me.PopulateBOUserActivity(_ActivityType)
+                            _RetVal = _cls.Insert(_myCnn, _myTrans, "update issue_master set Source_Ref_No='" & txtReceiptRef.Text.Trim.ToUpper & "',External_Ref_No1='" & txtMRRRef.Text.Trim.ToUpper & "',External_Ref_No2='" & txtPHFRef.Text.Trim.ToUpper & "',Issue_Date='" & _issDate(0) & "',Document_ID='" & ddlDocumentID.SelectedValue & "',Issue_Type='" & ddlIssueTypeID.SelectedValue & "',Issue_ID='" & ddlIssueID.SelectedValue & "',Warehouse_ID='" & ddlWarehouseID.SelectedValue & "',Purpose_ID='" & ddlPurposeID.SelectedValue & "',Service_ID='" & hdnServiceCode.Value & "', Edit_By='" & User.Identity.Name & "', Edit_Date= getdate(),Checked_By='" & User.Identity.Name & "',Checked_Date=getdate(),Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "',PH_Link_Detail_ID=" & Me.txtPHLinkDetailID.Text.Trim & ",Job_Code='" & txtJobCode.Text.Trim & "',Projection_Code='" & txtProjectionCode.Text.Trim & "' where Transaction_ID='" & txtTransactionID.Text.Trim.ToUpper & "'")
+                            _ActivityType = "CheckedBy"
 
                             _ReturnValue = _RetVal.Split(";")
                             If _ReturnValue(0) = "0" Then
-                                lblerror.Text = _ReturnValue(1)
+                                Me.lblerror.Text = _ReturnValue(1)
+                                _myTrans.Rollback()
+                                Exit Sub
                             Else
                                 _myTrans.Commit()
-                                lblerror.Text = ""
+                                Me.lblerror.Text = ""
+                                Session("ItemStatus") = Nothing
+                                Session("DSNature") = Nothing
+                                Session("ItemNature") = Nothing
+                                Session("Items") = Nothing
+                                Session("ServiceByCategory") = Nothing
+                                Session(Me.txtTransactionID.Text & "DTSite") = Nothing
+                                Session(Me.txtTransactionID.Text & "DTFromSite") = Nothing
+                                Session(Me.txtTransactionID.Text & "DTToSite") = Nothing
                             End If
+
+                        ElseIf _insert = False Then
+                            _myTrans.Rollback()
+                            Exit Sub
                         End If
+                    End If
 
-                        '' if prepared by then blank form otherwise go back to transaction status
-                        If ViewState("QueryString") = "" Then
-                            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href='mrrList.aspx'", True)
-                            btnSave.Enabled = False
+                    'If _insert = True Then
+                    '    _ReturnValue = _RetVal.Split(";")
+                    '    If _ReturnValue(0) = "0" Then
+                    '        lblerror.Text = _ReturnValue(1)
+                    '        _myTrans.Rollback()
+                    '        Exit Sub
+                    '    Else
+                    '        _myTrans.Commit()
+                    '    End If
+                    'End If
 
+                    If _insert = False Then
+                        'it will run if a user has viewonly rights 
+                        '_RetVal = _cls.Insert("update Issue_master set Sent_To='" & ddlSendTo.SelectedValue & "',Sent_By='" & User.Identity.Name & "',Sending_Reason='" & _SendingReasons & "' where Transaction_ID='" & txtTransactionID.Text.Trim & "'")
+
+                        _RetVal = Me.PopulateBOViewed(_SendingReasons)
+
+                        _ReturnValue = _RetVal.Split(";")
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                            Exit Sub
                         Else
-                            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href ='mrrList.aspx'", True)
-                            btnSave.Enabled = False
-
+                            Me.lblerror.Text = ""
                         End If
+                    End If
+
+                    'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "alert77", "alert('" & _ReturnValue(1) & "')", True)
+                    Alert.Show(_ReturnValue(1))
+
+                    If _insert = True Then
+                        'saving User Activity Log
+                        '_RetVal = _cls.Insert("Insert Into Setup_user_Activity_Detail (User_ID,Form_ID,Activity_Type,Activity_Date,Transaction_ID) values ('" & User.Identity.Name & "', '" & ddlDocumentID.SelectedValue & "','" & _ActivityType & "', getdate(), '" & txtTransactionID.Text.Trim.ToUpper & "')")
+
+                        _RetVal = Me.PopulateBOUserActivity(_ActivityType)
+
+                        _ReturnValue = _RetVal.Split(";")
+                        If _ReturnValue(0) = "0" Then
+                            lblerror.Text = _ReturnValue(1)
+                        Else
+                            lblerror.Text = ""
+                        End If
+                    End If
+
+                    '' if prepared by then blank form otherwise go back to transaction status
+                    If ViewState("QueryString") = "" Then
+                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href='issuelist.aspx'", True)
+                        ' Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "click", "window.location.href='default.aspx'", True)
+                        'sendMail(Session("UserName") & " <" & User.Identity.Name & "@comstar.com.pk>", ddlSendTo.SelectedValue & "@comstar.com.pk", "Issue No. " & txtTransactionID.Text & " Arrived", "Issue Form Transaction No." & txtTransactionID.Text & " arrived into your account for necessary action." & "<br> Web site: <a href=http://cdns.comstar.com.pk> cdns.comstar.com.pk</a> <br><br><i>Note: This is a system generated email.</i>")
                     Else
-                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href ='IssueList.aspx'", True)
-                        btnSave.Enabled = False
+                        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, "click1", "window.location.href ='issuelist.aspx'", True)
+                        'sendMail(Session("UserName") & " <" & Session("UserID") & "@comstar.com.pk>", ddlSendTo.SelectedValue & "@comstar.com.pk", "Issue No. " & txtTransactionID.Text & " Arrived", "Issue Form Transaction No." & txtTransactionID.Text & " arrived into your account for necessary action." & "<br> Web site: <a href=http://cdns.comstar.com.pk> cdns.comstar.com.pk</a> <br><br><i>Note: This is a system generated email.</i>")
                     End If
                 End If
             End If
+
         Catch ex As Exception
             lblerror.Text = ex.ToString
         Finally
@@ -1102,6 +1303,7 @@ Partial Class WebInventory_issue
             _myCnn.Dispose()
         End Try
     End Sub
+
     Private Function PopulateBOUserActivity(ByVal _ActivityType As String) As String
         Dim _RetVal As String
 
@@ -1115,35 +1317,38 @@ Partial Class WebInventory_issue
 
         Return _RetVal
     End Function
+
     Private Function PopulateBOPrepared(ByVal _IssueDate As String, ByVal _SendingReasons As String) As String
         Dim _RetVal As String
 
-
         _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim
         _objDataDetail.ReceiptRef = Me.txtReceiptRef.Text.Trim
-
+        _objDataDetail.MRRRef = Me.txtMRRRef.Text.Trim
+        _objDataDetail.PHFRef = Me.txtPHFRef.Text.Trim
         _objDataDetail.DocumentID = Me.ddlDocumentID.SelectedValue
         _objDataDetail.IssueType = Me.ddlIssueTypeID.SelectedValue
-        If ddlDocumentID.SelectedValue = 55 Then
-            _objDataDetail.IssueID = Me.hdnIssuanceDepart.Value
-            _objDataDetail.MRRRef = 0
-        Else
-            _objDataDetail.IssueID = Me.hdnOriginDepart.Value
-            _objDataDetail.MRRRef = Me.txtMRRRef.Text.Trim
-        End If
+        _objDataDetail.IssueID = Me.ddlIssueID.SelectedValue
         _objDataDetail.IssueDate = _IssueDate
         _objDataDetail.WarehouseID = Me.ddlWarehouseID.SelectedValue
-
+        _objDataDetail.PurposeID = Me.ddlPurposeID.SelectedValue
+        _objDataDetail.ServiceID = Me.hdnServiceCode.Value
+        _objDataDetail.PHLinkDetailID = IIf(Me.txtPHLinkDetailID.Text.Trim = String.Empty, 0, Me.txtPHLinkDetailID.Text.Trim)
         _objDataDetail.EditID = User.Identity.Name
         _objDataDetail.EditDate = DateTime.Now
         _objDataDetail.SentBy = User.Identity.Name
-        _objDataDetail.SentTo = Me.txtSendTo.Text.Trim
+        _objDataDetail.SentTo = Me.ddlSendTo.SelectedValue
         _objDataDetail.SendingReason = _SendingReasons
+        _objDataDetail.JobCode = Me.txtJobCode.Text.Trim
+        _objDataDetail.ProjectionCode = Me.txtProjectionCode.Text.Trim
+        If Me.txtBillingDate.Text.Trim <> "" Then
+            _objDataDetail.BillingDate = GetMDYDate(Me.txtBillingDate.Text.Trim)
+        End If
 
         _RetVal = _objDataDetail.UpdateMasterRecordPrepared()
 
         Return _RetVal
     End Function
+
     Private Function PopulateBOReceived(ByVal _IssueDate As String, ByVal _SendingReasons As String) As String
         Dim _RetVal As String
 
@@ -1151,19 +1356,20 @@ Partial Class WebInventory_issue
         _objDataDetail.ReceivedID = User.Identity.Name
         _objDataDetail.ReceivedDate = DateTime.Now
         _objDataDetail.SentBy = User.Identity.Name
-        _objDataDetail.SentTo = Me.txtSendTo.Text.Trim
+        _objDataDetail.SentTo = Me.ddlSendTo.SelectedValue
         _objDataDetail.SendingReason = _SendingReasons
 
         _RetVal = _objDataDetail.UpdateMasterRecordReceived()
 
         Return _RetVal
     End Function
+
     Private Function PopulateBOViewed(ByVal _SendingReasons As String) As String
         Dim _RetVal As String
 
         _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim
         _objDataDetail.SentBy = User.Identity.Name
-        _objDataDetail.SentTo = Me.txtSendTo.Text.Trim
+        _objDataDetail.SentTo = Me.ddlSendTo.SelectedValue
         _objDataDetail.SendingReason = _SendingReasons
 
 
@@ -1171,208 +1377,176 @@ Partial Class WebInventory_issue
 
         Return _RetVal
     End Function
+
+    'Private Sub btnSearch_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSearch.Click
+    '    fillData()
+    'End Sub
+
     Private Sub fillData()
         Dim _myTable As DataTable
         Try
             rfvTransactionID.Enabled = True
+            Page.Validate()
+            If Page.IsValid = True Then
 
-            btnSave.Visible = True
-            _myTable = CType(_objDataDetail.GetIssueMasterData(Me.txtTransactionID.Text.Trim), DataSet).Tables(0)
+                '_myTable = _cls.QueryTable("select r.Source_Ref_No,r.external_ref_No1,r.external_ref_No2 ,convert(varchar,r.Issue_Date,103) 'Issue_Date' ,r.Document_ID,r.Issue_Type,r.Issue_ID,r.Warehouse_ID,r.Service_ID,r.Purpose_ID,r.PH_Link_Detail_ID,(SEPM1.First_Name + ' ' + ISNULL(NULLIF(SEPM1.Middle_Name, '') + ' ', '') + '' + SEPM1.Last_Name) 'Make_Name',r.Make_ID,convert(varchar,r.Make_Date,103) Make_Date,r.Sending_Reason,(SEPM2.First_Name + ' ' + ISNULL(NULLIF(SEPM2.Middle_Name, '') + ' ', '') + '' + SEPM2.Last_Name) 'Received_Name',r.Received_By,convert(varchar,r.Received_Date,103) Received_Date,(SEPM3.First_Name + ' ' + ISNULL(NULLIF(SEPM3.Middle_Name, '') + ' ', '') + '' + SEPM3.Last_Name) 'Checked_Name',r.Checked_By,convert(varchar,r.Checked_Date,103) Checked_Date,r.Sent_To from Issue_master r Left Outer Join mastersetup.dbo.setup_employee_personal_master SEPM1 On SEPM1.User_ID=r.Make_ID Left Outer Join mastersetup.dbo.setup_employee_personal_master SEPM2 On SEPM2.User_ID=r.Received_By Left Outer Join mastersetup.dbo.setup_employee_personal_master SEPM3 On SEPM3.User_ID=r.Checked_By where r.Transaction_id='" & txtTransactionID.Text & "'")
 
-            If _myTable.Rows.Count > 0 Then
+                _myTable = CType(_objDataDetail.GetIssueMasterData(Me.txtTransactionID.Text.Trim), DataSet).Tables(0)
 
-                lblIssueType.Visible = True
-                ddlIssueTypeID.Visible = True
-                lblIssuanceDepart.Visible = True
-                lblMealPeriod.Visible = True
-                ddlMealPeriod.Visible = True
-                ddlMealType.Visible = True
-                'ddlIssueID.Visible = True
-                lblWarehouse.Visible = True
-                ddlWarehouseID.Visible = True
-                ddlWarehouseID.SelectedValue = txtWarehouseID.Text
-                ddlIssueTypeID.SelectedValue = txtIssue_Org_Type.Text
-                ddlMealPeriod.SelectedValue = IIf(_myTable.Rows(0).IsNull("Meal_Period_ID"), "", _myTable.Rows(0)("Meal_Period_ID"))
-                ddlMealType.SelectedValue = IIf(_myTable.Rows(0).IsNull("Meal_Type_ID"), "", _myTable.Rows(0)("Meal_Type_ID"))
-                ddlExpenseType.Visible = True
-                lblExpenseTupe.Visible = True
-                ddlDocumentID.SelectedValue = IIf(_myTable.Rows(0).IsNull("document_ID"), 2, _myTable.Rows(0)("document_ID"))
-                txtIssueDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Issue_Date"))
-                hdnIssueDate.Value = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Issue_Date"))
-                hdnIssueTime.Value = String.Format("{0:HH:mm:ss}", _myTable.Rows(0)("Issue_Date"))
-                ddlExpenseType.SelectedValue = IIf(_myTable.Rows(0).IsNull("Expenditure_Type_ID"), 1, _myTable.Rows(0)("Expenditure_Type_ID"))
-                txtMealPeriod_ID.Text = IIf(_myTable.Rows(0).IsNull("Meal_Period_ID"), "", _myTable.Rows(0)("Meal_Period_ID"))
-                txtMealType_ID.Text = IIf(_myTable.Rows(0).IsNull("Meal_Type_ID"), "", _myTable.Rows(0)("Meal_Type_ID"))
+                If _myTable.Rows.Count > 0 Then
 
-                If _myTable.Rows(0)("Make_ID") <> "" Then
-                    txtPreparedBy.Text = IIf(_myTable.Rows(0).IsNull("Make_Name"), _myTable.Rows(0)("Make_ID"), _myTable.Rows(0)("Make_Name"))
-                    txtPreparedBy.ToolTip = _myTable.Rows(0)("Make_ID").ToString.ToLower()
-                    txtPreparedDate.Text = String.Format("{0:dd/MM/yyyy hh:mm:ss tt}", _myTable.Rows(0)("Make_Date"))
-                End If
+                    ddlDocumentID.SelectedValue = IIf(_myTable.Rows(0).IsNull("document_ID"), 1, _myTable.Rows(0)("document_ID"))
+                    txtIssueDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Issue_Date"))
+                    hdnIssueDate.Value = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Issue_Date"))
+                    If Not IsDBNull(_myTable.Rows(0)("Billing_Date")) And Not _myTable.Rows(0)("Billing_Date") Is Nothing Then
+                        Me.txtBillingDate.Text = Format(_myTable.Rows(0)("Billing_Date"), "dd/MM/yyyy")
+                    End If
 
-                If _myTable.Rows(0)("Received_By") <> "" Then
-                    txtReceivedBy.Text = IIf(_myTable.Rows(0).IsNull("Received_Name"), _myTable.Rows(0)("Received_By"), _myTable.Rows(0)("Received_Name"))
-                    txtReceivedBy.ToolTip = _myTable.Rows(0)("Received_By").ToString.ToLower()
-                    txtReceivedDate.Text = String.Format("{0:dd/MM/yyyy hh:mm:ss tt}", _myTable.Rows(0)("Received_Date"))
-                    chkReceivedByApproved.Checked = True
-                End If
+                    If _myTable.Rows(0)("Make_ID") <> "" Then
+                        txtPreparedBy.Text = IIf(_myTable.Rows(0).IsNull("Make_Name"), _myTable.Rows(0)("Make_ID"), _myTable.Rows(0)("Make_Name"))
+                        txtPreparedBy.ToolTip = _myTable.Rows(0)("Make_ID").ToString.ToLower()
+                        txtPreparedDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Make_Date"))
+                    End If
 
-                If _myTable.Rows(0)("Checked_By") <> "" Then
-                    txtCheckedBy.Text = IIf(_myTable.Rows(0).IsNull("Checked_Name"), _myTable.Rows(0)("Checked_By"), _myTable.Rows(0)("Checked_Name"))
-                    txtCheckedBy.ToolTip = _myTable.Rows(0)("Checked_By").ToString.ToLower()
-                    txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy hh:mm:ss tt}", _myTable.Rows(0)("Checked_Date"))
-                    chkCheckedByApproved.Checked = True
-                    dgIssueDetail.Columns(0).Visible = False
-                    dgIssueDetail.Columns(1).Visible = False
-                    btnSave.Visible = False
-                End If
+                    If _myTable.Rows(0)("Received_By") <> "" Then
+                        txtReceivedBy.Text = IIf(_myTable.Rows(0).IsNull("Received_Name"), _myTable.Rows(0)("Received_By"), _myTable.Rows(0)("Received_Name"))
+                        txtReceivedBy.ToolTip = _myTable.Rows(0)("Received_By").ToString.ToLower()
+                        txtReceivedDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Received_Date"))
+                        chkReceivedByApproved.Checked = True
+                    End If
 
-                If _myTable.Rows(0)("Approved2_By") <> "" Then
-                    txtApprove2By.Text = IIf(_myTable.Rows(0).IsNull("Approved2_Name"), _myTable.Rows(0)("Approved2_By"), _myTable.Rows(0)("Approved2_Name"))
-                    txtApprove2By.ToolTip = _myTable.Rows(0)("Approved2_By").ToString.ToLower()
-                    txtApprove2Date.Text = String.Format("{0:dd/MM/yyyy hh:mm:ss tt}", _myTable.Rows(0)("Approved2_Date"))
-                    chkApprove2ByApproved.Checked = True
-                End If
+                    If _myTable.Rows(0)("Checked_By") <> "" Then
+                        txtCheckedBy.Text = IIf(_myTable.Rows(0).IsNull("Checked_Name"), _myTable.Rows(0)("Checked_By"), _myTable.Rows(0)("Checked_Name"))
+                        txtCheckedBy.ToolTip = _myTable.Rows(0)("Checked_By").ToString.ToLower()
+                        txtCheckedDate.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Checked_Date"))
+                        chkCheckedByApproved.Checked = True
+                        dgIssueDetail.Columns(0).Visible = False
+                        dgIssueDetail.Columns(1).Visible = False
+                    End If
 
-                External_Ref_No1 = _myTable.Rows(0)("external_ref_No1").ToString()
-                txtSendingReason.Text = IIf(_myTable.Rows(0).IsNull("Sending_Reason"), "", _myTable.Rows(0)("Sending_Reason"))
-                ddlWarehouseID.SelectedValue = IIf(_myTable.Rows(0).IsNull("warehouse_id"), "", _myTable.Rows(0)("warehouse_id"))
-                txtWarehouseID.Text = IIf(_myTable.Rows(0).IsNull("warehouse_id"), "", _myTable.Rows(0)("warehouse_id"))
-                txtReceiptRef.Text = IIf(_myTable.Rows(0).IsNull("Source_Ref_No"), "", _myTable.Rows(0)("Source_Ref_No"))
-                txtMRRRef.Text = IIf(_myTable.Rows(0).IsNull("External_Ref_No1"), "0", _myTable.Rows(0)("External_Ref_No1"))
+                    If _myTable.Rows(0)("Approved2_By") <> "" Then
+                        txtApprove2By.Text = IIf(_myTable.Rows(0).IsNull("Approved2_Name"), _myTable.Rows(0)("Approved2_By"), _myTable.Rows(0)("Approved2_Name"))
+                        txtApprove2By.ToolTip = _myTable.Rows(0)("Approved2_By").ToString.ToLower()
+                        txtApprove2Date.Text = String.Format("{0:dd/MM/yyyy}", _myTable.Rows(0)("Approved2_Date"))
+                        chkApprove2ByApproved.Checked = True
+                    End If
 
-                ddlIssueTypeID.SelectedValue = IIf(_myTable.Rows(0).IsNull("Issue_Type"), "C", _myTable.Rows(0)("Issue_Type"))
-                txtIssue_Org_Type.Text = IIf(_myTable.Rows(0).IsNull("Issue_Type"), "C", _myTable.Rows(0)("Issue_Type"))
-                ViewState("SentTo") = IIf(_myTable.Rows(0).IsNull("Sent_To"), "", _myTable.Rows(0)("Sent_To"))
+                    txtSendingReason.Text = IIf(_myTable.Rows(0).IsNull("Sending_Reason"), "", _myTable.Rows(0)("Sending_Reason"))
+                    ddlWarehouseID.SelectedValue = IIf(_myTable.Rows(0).IsNull("warehouse_id"), "", _myTable.Rows(0)("warehouse_id"))
+                    txtReceiptRef.Text = IIf(_myTable.Rows(0).IsNull("Source_Ref_No"), "", _myTable.Rows(0)("Source_Ref_No"))
+                    txtMRRRef.Text = IIf(_myTable.Rows(0).IsNull("External_Ref_No1"), 0, _myTable.Rows(0)("External_Ref_No1"))
+                    txtPHFRef.Text = IIf(_myTable.Rows(0).IsNull("External_Ref_No2"), 0, _myTable.Rows(0)("External_Ref_No2"))
+                    txtJobCode.Text = IIf(_myTable.Rows(0).IsNull("Job_Code"), "", _myTable.Rows(0)("Job_Code"))
+                    txtProjectionCode.Text = IIf(_myTable.Rows(0).IsNull("Projection_Code"), "", _myTable.Rows(0)("Projection_Code"))
+                    ddlIssueTypeID.SelectedValue = IIf(_myTable.Rows(0).IsNull("Issue_Type"), "C", _myTable.Rows(0)("Issue_Type"))
+                    Me.txtServiceID.Text = IIf(_myTable.Rows(0).IsNull("Name"), 1, _myTable.Rows(0)("Name"))
+                    Me.hdnServiceCode.Value = IIf(_myTable.Rows(0).IsNull("Service_ID"), 1, _myTable.Rows(0)("Service_ID"))
 
-                _myIssueID = IIf(_myTable.Rows(0).IsNull("Issue_ID"), "", _myTable.Rows(0)("Issue_ID"))
+                    ddlPurposeID.SelectedValue = IIf(_myTable.Rows(0).IsNull("Purpose_ID"), 1, _myTable.Rows(0)("Purpose_ID"))
+                    ViewState("SentTo") = IIf(_myTable.Rows(0).IsNull("Sent_To"), "", _myTable.Rows(0)("Sent_To"))
+                    Me.txtPHLinkDetailID.Text = IIf(_myTable.Rows(0).IsNull("PH_Link_Detail_ID"), 0, _myTable.Rows(0)("PH_Link_Detail_ID"))
+                    ddlSendTo.Items.Insert(0, New ListItem(txtPreparedBy.Text, _myTable.Rows(0)("Make_ID")))
 
-                If (ddlDocumentID.SelectedItem.Text = "Department Transfer") And _myTable.Rows(0)("Checked_By") = "" Then
-                    txtIssuanceDepart.Text = IIf(_myTable.Rows(0).IsNull("Issue_Name"), "", _myTable.Rows(0)("Issue_Name"))
-                    hdnIssuanceDepart.Value = IIf(_myTable.Rows(0).IsNull("Issue_ID"), "", _myTable.Rows(0)("Issue_ID"))
-                    txtOriginDepart.Text = IIf(_myTable.Rows(0).IsNull("From_Department_name"), "", _myTable.Rows(0)("From_Department_name"))
-                    hdnOriginDepart.Value = IIf(_myTable.Rows(0).IsNull("From_Department_ID"), "", _myTable.Rows(0)("From_Department_ID"))
-                    ddlMealPeriod.Visible = False
-                    ddlMealType.Visible = False
-                    lblOriginDepart.Visible = True
-                    txtOriginDepart.Visible = True
-                    lblIssuanceDepart.Visible = True
-                    txtIssuanceDepart.Visible = True
-                    ddlDocumentID.Enabled = False
-                    lblMealPeriod.Visible = False
-                    lblIssuanceDepart.Text = "Issue To"
-                    lblOriginDepart.Text = "From Department"
-                    txtIssueDate.Enabled = False
-                    tabMRRDetail.Visible = False
-                    tabPanelFinancialSummary.Visible = False
-                    imgIssueDate.Visible = False
-                    chkClosed.Visible = False
-                    txtItemSearch.Visible = True
-                    btnSearchItem.Visible = True
-                    btnAddItem.Visible = False
-                    lblOpeningQty.Visible = True
-                    lblMeasurementType.Visible = True
-                    lblStockQty.Visible = True
-                    txtTransfertqty.Visible = True
-                    lbltranfQty.Visible = True
-                    lblAddItem.Visible = True
-                    btnAvgUnitPrice.Visible = False
-                    pnlCollapsible_SourceDetail.Visible = False
-                    gvIssueRequestSourceDetail.Visible = False
-                    dgIssueDetail.Visible = True
-                    pnlSourceDetail.Visible = False
-                    Dim rst As Result = _objDataDetail.GetIssuanceDetailasperDeparment(ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), hdnOriginDepart.Value, AppUtility.GetEmployeeID)
-                    HttpContext.Current.Session("Items") = rst.ResultSet.Tables(0)
-                ElseIf (ddlDocumentID.SelectedItem.Text = "Department Transfer") And _myTable.Rows(0)("Checked_By") <> "" Then
-                    txtIssuanceDepart.Text = IIf(_myTable.Rows(0).IsNull("Issue_Name"), "", _myTable.Rows(0)("Issue_Name"))
-                    hdnIssuanceDepart.Value = IIf(_myTable.Rows(0).IsNull("Issue_ID"), "", _myTable.Rows(0)("Issue_ID"))
-                    txtOriginDepart.Text = IIf(_myTable.Rows(0).IsNull("From_Department_name"), "", _myTable.Rows(0)("From_Department_name"))
-                    hdnOriginDepart.Value = IIf(_myTable.Rows(0).IsNull("From_Department_ID"), "", _myTable.Rows(0)("From_Department_ID"))
-                    pnlCollapsible_SourceDetail.Visible = False
-                    gvIssueRequestSourceDetail.Visible = False
-                    dgIssueDetail.Visible = True
-                    pnlSourceDetail.Visible = False
-                    lblIssuanceDepart.Text = "Issue To"
-                    lblOriginDepart.Text = "From Department"
-                    txtIssueDate.Enabled = False
-                    tabMRRDetail.Visible = False
-                    tabPanelFinancialSummary.Visible = False
-                    imgIssueDate.Visible = False
-                    txtIssuanceDepart.Visible = True
-                    lblMealPeriod.Visible = False
-                    ddlMealPeriod.Visible = False
-                    ddlMealType.Visible = False
-                    lblOriginDepart.Visible = True
-                    txtOriginDepart.Visible = True
-                    lblIssuanceDepart.Visible = True
-                    txtIssuanceDepart.Visible = True
+                    'If ddlMRRRef.SelectedValue = "" Then
+                    '    ' it's required when external ref no not exist in DDLMRRREF 
+                    '    ddlMRRRef.Items.Add(_myDs.Tables(0).Rows(0)("External_Ref_No1"))
+                    '    ddlMRRRef.SelectedValue = _myDs.Tables(0).Rows(0)("External_Ref_No1")
+                    'End If
 
-                ElseIf (ddlDocumentID.SelectedItem.Text = "Purchase Return") And (_myTable.Rows(0)("Checked_By") <> "" Or _myTable.Rows(0)("Checked_By") = "") Then
-                    txtOriginDepart.Text = IIf(_myTable.Rows(0).IsNull("Issue_Name"), "", _myTable.Rows(0)("Issue_Name"))
-                    hdnOriginDepart.Value = IIf(_myTable.Rows(0).IsNull("Issue_ID"), "", _myTable.Rows(0)("Issue_ID"))
-                    txtOriginDepart.Visible = True
-                    lblOriginDepart.Visible = True
-                    txtOriginDepart.Enabled = False
-                    lblOriginDepart.Text = "Issue To"
-                    ddlDocumentID.Enabled = False
-                    pnlSourceDetail.Visible = False
-                    pnlCollapsible_SourceDetail.Visible = False
-                    ddlExpenseType.Visible = False
-                    lblExpenseTupe.Visible = False
+                    'If ddlPHFRef.SelectedValue = 0 Then
+                    '    ' it's required when external ref no not exist in DDLphfREF 
+                    '    ddlPHFRef.Items.Add(_myDs.Tables(0).Rows(0)("External_Ref_No2"))
+                    '    ddlPHFRef.SelectedValue = _myDs.Tables(0).Rows(0)("External_Ref_No2")
+                    'End If
 
+                    'If ddlReceiptRef.SelectedValue = "" Then
+                    '    ' it's required when SOURCE ref no not exist in ddlReceiptRef 
+                    '    ddlReceiptRef.Items.Add(_myDs.Tables(0).Rows(0)("Source_Ref_No"))
+                    '    ddlReceiptRef.SelectedValue = _myDs.Tables(0).Rows(0)("Source_Ref_No")
+                    'End If
+
+                    Dim _myIssueID As Integer ' used due to _myDs value changed
+                    _myIssueID = IIf(_myTable.Rows(0).IsNull("Issue_ID"), "", _myTable.Rows(0)("Issue_ID"))
+
+                    fillddlIssueID(ddlIssueTypeID.SelectedValue, _myIssueID)
+                    ddlIssueID.SelectedValue = _myIssueID
+
+                    If txtMRRRef.Text.Trim = "0" Then
+                        Me.ddlIssueTypeID.Enabled = True
+                        Me.ddlIssueID.Enabled = True
+                        Me.txtPHFRef.ReadOnly = False
+                        Me.txtPHLinkDetailID.ReadOnly = False
+                        Me.txtServiceID.ReadOnly = False
+                        ddlPurposeID.Enabled = True
+                    Else
+                        Me.ddlIssueTypeID.Enabled = False
+                        Me.ddlIssueID.Enabled = False
+                        Me.txtPHFRef.ReadOnly = True
+                        Me.txtPHLinkDetailID.ReadOnly = True
+                        Me.txtServiceID.ReadOnly = True
+                        ddlPurposeID.Enabled = False
+                    End If
+
+                    DocumentIDChanged()
+                    ViewState("RecFound") = "1"
+                    If txtPHFRef.Text.Trim <> "0" And txtPHFRef.Text.Trim <> String.Empty Then
+                        Me.trPHF.Visible = True
+                    Else
+                        Me.trPHF.Visible = False
+                    End If
+
+                    If Me.txtMRRRef.Text.Trim.Length > 0 And Me.txtMRRRef.Text <> "0" Then
+                        FillMRR()
+                    End If
+
+                    fillDGIssueDetail()
+                    fillIssueFinancialSummary()
                 Else
-                    txtOriginDepart.Text = IIf(_myTable.Rows(0).IsNull("Issue_Name"), "", _myTable.Rows(0)("Issue_Name"))
-                    hdnOriginDepart.Value = IIf(_myTable.Rows(0).IsNull("Issue_ID"), "", _myTable.Rows(0)("Issue_ID"))
-                    txtOriginDepart.Visible = True
-                    lblOriginDepart.Visible = True
-                    txtOriginDepart.Enabled = False
-                    lblOriginDepart.Text = "Issue To"
-                    ddlDocumentID.Enabled = False
-                    tabMRRDetail.Visible = False
-
+                    'ClientScript.RegisterStartupScript(Me.GetType, "alert1", "alert('The record does not exist!')", True)
+                    Alert.Show("The record does not exist!")
+                    'Response.Write("<Script Language=JavaScript>alert('The record does not exist!')</Script>")
                 End If
-
-                ViewState("RecFound") = "1"
-
-                If Me.txtMRRRef.Text.Trim.Length > 0 And Me.txtMRRRef.Text <> "0" Then
-                    FillMRR()
-                    FilSourceValudationRequestDetail() 'Changes by Owais'
-                End If
-
-                fillDGIssueDetail()
-                fillIssueFinancialSummary()
-            Else
-
-                Alert.Show("The record does not exist.")
-
             End If
-            'End If
-
         Catch ex As Exception
             lblerror.Text = ex.ToString
         End Try
     End Sub
+
+    'Private Sub btnReset_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnReset.Click
+    '    txtClear()
+    'End Sub
+
+    Private Sub ddlIssueTypeID_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ddlIssueTypeID.SelectedIndexChanged
+        fillddlIssueID(ddlIssueTypeID.SelectedValue, "")
+        Session(Me.txtTransactionID.Text & "DTSite") = Nothing
+        'IssueIDChanged()
+    End Sub
+
     Private Sub dgIssueDetail_ItemCommand(ByVal source As System.Object, ByVal e As System.Web.UI.WebControls.DataGridCommandEventArgs) Handles dgIssueDetail.ItemCommand
         Dim _RetVal, _ReturnValue() As String
-        Dim ddlType, ddlNature, ddlStatus As DropDownList
+        Dim ddlType, ddlNature, ddlItemNature, ddlStatus, ddlFromSite, ddlToSite As DropDownList
         Dim txtSerialNo, txtQuantity, txtItem, txtCost, txtDescription As TextBox
         Dim hdnItem As HiddenField
-        Dim rfvItem, rfvQuantity As RequiredFieldValidator
+        Dim rfvItem, rfvQuantity, rfvFromSite As RequiredFieldValidator
         Dim _issQuantity, _MRRQuantity As Double
         Dim _insert As Boolean = False
         Dim _myTable As DataTable
         _issQuantity = 0
 
-
+        Dim IssueDate As Date = DateTime.ParseExact(Me.txtIssueDate.Text.Trim, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        '_myCnn = New SQLConnection(System.Configuration.ConfigurationManager.("SQLConnectionStringInventory"))
+        'IsItemValid
         Try
             Select Case e.CommandName
                 Case "Insert"
-
+                    'Read in the values of the TextBoxes
                     txtItem = e.Item.FindControl("txtitem")
                     hdnItem = e.Item.FindControl("hdnItemCode")
                     ddlNature = e.Item.FindControl("Add_Nature")
+                    ddlItemNature = e.Item.FindControl("Add_Item_Nature")
                     ddlStatus = e.Item.FindControl("Add_Status")
-
+                    ddlFromSite = e.Item.FindControl("Add_FromSite")
+                    ddlToSite = e.Item.FindControl("Add_ToSite")
                     txtCost = e.Item.FindControl("Add_UnitPrice")
                     txtSerialNo = e.Item.FindControl("Add_SerialNo")
                     txtQuantity = e.Item.FindControl("Add_Quantity")
@@ -1383,63 +1557,65 @@ Partial Class WebInventory_issue
                     rfvItem.Enabled = True
                     rfvQuantity = e.Item.FindControl("rfvQuantity")
                     rfvQuantity.Enabled = True
-
+                    rfvFromSite = e.Item.FindControl("rfvFromSite")
+                    rfvFromSite.Enabled = True
+                    'revQuantity = e.Item.FindControl("revQuantity")
+                    'revQuantity.Enabled = True
 
                     Page.Validate()
                     If Page.IsValid = True Then
-                        If IsItemValid(hdnItem.Value) = False Then
-                            Me.lblerror.Text = "The item does not exist in the inventory."
-                            Exit Sub
-                        End If
 
-                        If CDbl(txtQuantity.Text.Trim) > 0.0 Then
-                            _issQuantity = txtQuantity.Text
-                            lblerror.Text = ""
-                        Else
-                            lblerror.Text = "Quantity must be greater than 0."
-                            Exit Sub
-                        End If
+                        '' Temporary comment
+                        ''If IsItemValid(hdnItem.Value) = False Then
+                        ''    Me.lblerror.Text = "The item does not exist in the inventory!"
+                        ''    Exit Sub
+                        ''End If
 
-                        'If Me.ddlIssueID.SelectedValue = "" Then
-                        '    lblerror.Text = "Issue ID is required!"
-                        '    Exit Sub
-                        'End If
+                        ''If CInt(txtQuantity.Text.Trim) > 0 Then
+                        ''    _issQuantity = txtQuantity.Text
+                        ''    lblerror.Text = ""
+                        ''Else
+                        ''    lblerror.Text = "Quantity must be greater than 0!"
+                        ''    Exit Sub
+                        ''End If
+
+                        ''If Me.ddlIssueID.SelectedValue = "" Then
+                        ''    lblerror.Text = "Issue ID is required!"
+                        ''    Exit Sub
+                        ''End If
+                        '' Temporary comment above
+
+                        ''if MRR and Previous Issue notes will be checked in all documents except 5=Testing, becuase MRR is not required in Testing case. If document is Testing and MRR No is entered then it will check otherwise not.
+                        'If (Me.ddlDocumentID.SelectedValue <> "5" And Me.ddlDocumentID.SelectedValue <> "7") Or ((Me.ddlDocumentID.SelectedValue = "5" Or Me.ddlDocumentID.SelectedValue = "7") And Me.txtMRRRef.Text.Trim <> "0") Then
 
                         If Me.txtMRRRef.Text.Trim <> "0" Then
-
-                            _myTable = _objDataDetail.SelectMRRRecord(Me.txtMRRRef.Text.Trim, hdnItem.Value)
-
+                            ' to get Sum(Quantity) of the item in MRR
+                            '_myTable = _objDataDetail.SelectMRRRecord(Me.txtMRRRef.Text.Trim, ddlItem.SelectedValue, ddlNature.SelectedValue, ddlFromSite.SelectedValue, ddlToSite.SelectedValue)
+                            _myTable = _objDataDetail.SelectMRRRecord(Me.txtMRRRef.Text.Trim, hdnItem.Value, ddlNature.SelectedValue, ddlFromSite.SelectedValue, ddlToSite.SelectedValue)
                             If _myTable.Rows.Count = 0 Or (_myTable.Rows.Count > 0 And _myTable.Rows(0).IsNull(0)) Then
-                                Me.lblerror.Text = "The item is not found in the MRR!"
+                                Me.lblerror.Text = "Error: The item with selected Nature, Site and Link, is not found in the MRR!"
                                 Exit Sub
                             Else
                                 _MRRQuantity = CType(_myTable.Rows(0)(0), Double)
                             End If
-
                             ' to get Sum(Quantity) of the item issued in previous Issue Notes of same MRR
-                            _myTable = _objDataDetail.SelectIssueHistoryRecord(Me.txtMRRRef.Text.Trim, hdnItem.Value, 0)
+                            _myTable = _objDataDetail.SelectIssueHistoryRecord(Me.txtMRRRef.Text.Trim, hdnItem.Value, ddlNature.SelectedValue, ddlFromSite.SelectedValue, ddlToSite.SelectedValue, 0)
 
                             If _myTable.Rows.Count > 0 Then
                                 _issQuantity = _issQuantity + IIf(_myTable.Rows(0).IsNull(0), 0, _myTable.Rows(0)(0))
                             End If
 
                             If _issQuantity > _MRRQuantity Then
-                                Me.lblerror.Text = "The item's quantity is already issued out in earlier transactions or exceeds the limit of the MRR's quantity!"
+                                Me.lblerror.Text = "Error: The item's quantity is already issued out in earlier transactions or exceeds the limit of the MRR's quantity!"
                                 Exit Sub
                             End If
                         End If
 
                         If txtCost.Text.Trim = "0" Or txtCost.Text.Trim = "0.00" Or txtCost.Text.Trim = String.Empty Then
-                            txtCost.Text = Math.Round(_objDataDetail.SelectAvgPrice(GetMDYDate(Me.txtIssueDate.Text) + " " + hdnIssueTime.Value, hdnItem.Value, Me.ddlWarehouseID.SelectedValue, DateTime.Now), 8, MidpointRounding.AwayFromZero)
+                            txtCost.Text = Math.Round(_objDataDetail.SelectAvgPrice(GetMDYDate(Me.txtIssueDate.Text), hdnItem.Value, Me.ddlWarehouseID.SelectedValue, DateTime.Now), 2, MidpointRounding.AwayFromZero)
                         End If
 
-                        If txtSerialNo.Text.Trim.Length > 0 Then
-                            txtQuantity.Text = 1 ' it's because Serial No. item must have 1 quantity
-                        End If
-
-
-                        '   Dim rst As Result = _objDataDetail.ValidateIssue(Me.txtTransactionID.Text.Trim, hdnItem.Value, txtSerialNo.Text.Trim, ddlNature.SelectedValue, ddlStatus.SelectedValue, CType(txtQuantity.Text.Trim, Double), ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text) + " " + hdnIssueTime.Value)
-                        Dim rst As Result = _objDataDetail.ValidateIssue(Me.txtTransactionID.Text.Trim, hdnItem.Value, txtSerialNo.Text.Trim, ddlNature.SelectedValue, ddlStatus.SelectedValue, CType(txtQuantity.Text.Trim, Double), ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text) + " " + hdnIssueTime.Value)
+                        Dim rst As Result = _objDataDetail.ValidateIssue(Me.txtTransactionID.Text.Trim, hdnItem.Value, txtSerialNo.Text.Trim, ddlItemNature.SelectedValue, ddlStatus.SelectedValue, CType(txtQuantity.Text.Trim, Double), ddlWarehouseID.SelectedValue, IssueDate)
                         If rst.IsSuccessful = False Then
                             Me.lblerror.Text = rst.Message
                             Exit Sub
@@ -1449,9 +1625,10 @@ Partial Class WebInventory_issue
                         _objDataDetail.ItemID = hdnItem.Value
                         _objDataDetail.SerialNo = txtSerialNo.Text.Trim
                         _objDataDetail.Quantity = CDbl(txtQuantity.Text.Trim)
-                        _objDataDetail.FromSiteID = Convert.ToInt64(ddlSite.SelectedValue)
-
+                        _objDataDetail.FromSiteID = ddlFromSite.SelectedValue
+                        _objDataDetail.ToSiteID = ddlToSite.SelectedValue
                         _objDataDetail.NatureID = ddlNature.SelectedValue
+                        _objDataDetail.ItemNatureID = ddlItemNature.SelectedValue
                         _objDataDetail.Status = ddlStatus.SelectedValue
                         _objDataDetail.ItemType = ddlType.SelectedValue
                         _objDataDetail.UnitPrice = CDbl(txtCost.Text.Trim)
@@ -1475,26 +1652,28 @@ Partial Class WebInventory_issue
 
                 Case "Cancel"
                     Me.lblerror.Text = ""
-                    dgIssueDetail.ShowFooter = True
+                    'dgIssueDetail.ShowFooter = True
                     dgIssueDetail.EditItemIndex = -1
                     fillDGIssueDetail()
 
                 Case "Edit"
                     ViewState("ItemUniqueID") = CType(dgIssueDetail.DataKeys(e.Item.ItemIndex), String)
-                    dgIssueDetail.ShowFooter = False
+                    'dgIssueDetail.ShowFooter = False
                     dgIssueDetail.EditItemIndex = e.Item.ItemIndex
                     fillDGIssueDetail()
 
                 Case "Update"
+                    ddlNature = e.Item.FindControl("Edit_Nature")
+                    ddlItemNature = e.Item.FindControl("Edit_Item_Nature")
 
                     ddlType = e.Item.FindControl("Edit_Type")
                     txtDescription = e.Item.FindControl("Edit_Description")
 
                     _objDataDetail.ID = CType(ViewState("ItemUniqueID"), Long)
-
+                    _objDataDetail.NatureID = ddlNature.SelectedValue
+                    _objDataDetail.ItemNatureID = ddlItemNature.SelectedValue
                     _objDataDetail.ItemType = ddlType.SelectedValue
                     _objDataDetail.Description = txtDescription.Text
-
                     _RetVal = _objDataDetail.UpdateDetailRecord()
 
                     _ReturnValue = _RetVal.Split(";")
@@ -1503,7 +1682,7 @@ Partial Class WebInventory_issue
                         Exit Sub
                     Else
                         Me.lblerror.Text = ""
-                        dgIssueDetail.ShowFooter = True
+                        'dgIssueDetail.ShowFooter = True
                         dgIssueDetail.EditItemIndex = -1
                         fillDGIssueDetail()
                     End If
@@ -1519,180 +1698,306 @@ Partial Class WebInventory_issue
                     Else
                         Me.lblerror.Text = ""
 
-
-                        Alert.Show("The record has been deleted.")
+                        'ClientScript.RegisterStartupScript(Me.GetType, "alert6", "alert('The record has been deleted!')", True)
+                        Alert.Show("The record has been deleted!")
                     End If
 
-                    Me.dgIssueDetail.ShowFooter = True
+                    'Me.dgIssueDetail.ShowFooter = True
                     Me.dgIssueDetail.EditItemIndex = -1
                     Me.fillDGIssueDetail()
                     fillIssueFinancialSummary()
                     Me.lvIssueTemplate.EditIndex = -1
                     FillMRR()
-
-
             End Select
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
         Finally
-
+            '_myCnn.Close()
+            '_myCnn.Dispose()
         End Try
     End Sub
-    Private Sub FilSourceValudationRequestDetail()
-        Dim _myTable As DataTable = CType(_objDataDetail.getIssueRequestSourceDetail(AppUtility.GetEmployeeID, txtTransactionID.Text), DataTable)
-        If Not _myTable Is Nothing Then
-            If Not String.IsNullOrEmpty(ViewState("QueryString")) Then ''Changes by Owais
-                Dim dv = _myTable.AsEnumerable().Where(Function(r) DirectCast(r("Transaction_ID"), String) = Me.txtMRRRef.Text.ToString().Trim()).AsDataView
-                gvIssueRequestSourceDetail.DataSource = dv
-                gvIssueRequestSourceDetail.DataBind()
+
+    Private Sub txtMRRRef_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles txtMRRRef.TextChanged
+        fillddlIssueType()
+        MRRRefChanged()
+
+    End Sub
+
+    Private Sub MRRRefChanged()
+        Dim _dt As DataTable
+
+        lblerror.Text = ""
+        ddlIssueID.Items.Clear()
+        ddlIssueTypeID.Enabled = False
+        ddlIssueID.Enabled = False
+
+        txtPHFRef.Text = ""
+        Me.txtPHFRef.ReadOnly = True
+        Me.txtPHLinkDetailID.ReadOnly = True
+        Me.ddlPurposeID.Enabled = False
+        Me.txtServiceID.ReadOnly = True
+        Session(Me.txtTransactionID.Text & "DTSite") = Nothing
+        Session(Me.txtTransactionID.Text & "DTFromSite") = Nothing
+        Session(Me.txtTransactionID.Text & "DTToSite") = Nothing
+
+        Session("MRRID") = txtMRRRef.Text.Trim
+
+        If txtMRRRef.Text.Trim = "0" Then ' Select or Not Applicable'
+            'If Me.ddlDocumentID.SelectedValue <> 5 And Me.ddlDocumentID.SelectedValue <> 7 Then
+            '    Me.lblerror.Text = "MRR Ref. is required in case of non Testing Issue and Purchase Return!"
+            '    Exit Sub
+            'End If
+
+            'If ddlDocumentID.SelectedValue = 7 And txtMRRRef.Text.Trim = "0" Then
+            '    'Me.ddlIssueTypeID.Items.RemoveAt(0)
+            '    'Me.ddlIssueTypeID.Items.RemoveAt(2)
+            '    ddlIssueTypeID.Enabled = True
+            'End If
+            ddlIssueTypeID.Enabled = True
+            ddlIssueID.Enabled = True
+            ddlIssueTypeID.SelectedValue = "D"
+
+            fillddlIssueID(ddlIssueTypeID.SelectedValue, "")
+            Me.ddlIssueID.Enabled = True
+            Me.txtPHFRef.ReadOnly = False
+            Me.txtPHLinkDetailID.ReadOnly = False
+            Me.ddlPurposeID.Enabled = True
+            Me.txtServiceID.ReadOnly = False
+
+        ElseIf txtMRRRef.Text.Trim.Length > 0 Then
+            _dt = _objDataDetail.GetMRRData(Me.txtMRRRef.Text.Trim).Tables(0)
+
+            If _dt.Rows.Count > 0 Then
+                Session("Items") = Nothing
+                ViewState("From_Site_ID") = Nothing
+                ViewState("To_Site_ID") = Nothing
+
+                'If _dt.Rows(0)("Purpose_ID") <> 5 And _dt.Rows(0)("Purpose_ID") <> 3 And ((_dt.Rows(0).IsNull("Approved_by") Or _dt.Rows(0)("Approved_by") = "") Or (_dt.Rows(0).IsNull("Received_by") Or _dt.Rows(0)("Received_by") = "")) Then
+                '    lblerror.Text = "The entered MRR ID must be active, Approved and Received by Inventory!"
+                '    Exit Sub
+
+                'ElseIf _dt.Rows(0)("Purpose_ID") = 3 And (_dt.Rows(0).IsNull("Verified_by") Or _dt.Rows(0)("Verified_by") = "") Then
+                '    lblerror.Text = "The entered MRR ID must be active and Verified by Inventory in case of Trouble Shooting!"
+                '    Exit Sub
+                'End If
+
+                If Not _dt.Rows(0).IsNull("External_Ref_No1") And _dt.Rows(0)("External_Ref_No1") <> "0" Then
+                    'External_Ref_No1 is PHF ID
+                    If (_dt.Rows(0).IsNull("Received_by") Or _dt.Rows(0)("Received_by") = "") Then
+                        lblerror.Text = "The entered MRR ID must be active, and Received by Inventory!"
+                        Exit Sub
+                    End If
+
+                ElseIf _dt.Rows(0)("External_Ref_No1") = "0" Then
+                    If ((_dt.Rows(0).IsNull("Approved_by") Or _dt.Rows(0)("Approved_by") = "") Or (_dt.Rows(0).IsNull("Received_by") Or _dt.Rows(0)("Received_by") = "")) Then
+                        lblerror.Text = "The entered MRR ID must be active, Approved and Received by Inventory!"
+                        Exit Sub
+                    End If
+                End If
+
+                ddlIssueTypeID.SelectedValue = _dt.Rows(0)("Required_For_Type")
+                fillddlIssueID(ddlIssueTypeID.SelectedValue, _dt.Rows(0)("Required_For_ID"))
+                IssueIDChanged()
+                txtPHFRef.Text = IIf(_dt.Rows(0).IsNull("External_Ref_No1"), 0, _dt.Rows(0)("External_Ref_No1"))
+                ddlPurposeID.SelectedValue = _dt.Rows(0)("Purpose_ID")
+                Me.txtServiceID.Text = _dt.Rows(0)("Service_Name")
+                Me.hdnServiceCode.Value = _dt.Rows(0)("Service_ID")
+
+                Me.txtPHLinkDetailID.Text = IIf(_dt.Rows(0).IsNull("PH_Link_Detail_ID"), 0, _dt.Rows(0)("PH_Link_Detail_ID"))
+                'Me.ddlIssueID.Items.Add(New ListItem("test", "1"))
+                'Exit Sub
+                Me.txtJobCode.Text = IIf(_dt.Rows(0).IsNull("Job_Code"), 0, _dt.Rows(0)("Job_Code"))
+                Me.txtProjectionCode.Text = IIf(_dt.Rows(0).IsNull("Projection_Code"), 0, _dt.Rows(0)("Projection_Code"))
+
+                If txtPHFRef.Text.Trim <> "0" And txtPHFRef.Text.Trim <> String.Empty Then
+                    Me.trPHF.Visible = True
+                Else
+                    Me.trPHF.Visible = False
+                End If
             Else
-                gvIssueRequestSourceDetail.DataSource = _myTable
-                gvIssueRequestSourceDetail.DataBind()
+                lblerror.Text = "The MRR ID is invalid or cancelled!"
+                Exit Sub
             End If
         End If
     End Sub
-    Public Sub fillSites(ByVal _dt As DataTable)
-        If (_dt.Rows.Count > 0) Then
-            ddlSite.DataSource = _dt
-            ddlSite.DataValueField = "Site_ID"
-            ddlSite.DataTextField = "Site_Name"
-            ddlSite.DataBind()
-            ddlSite.Items.Insert(0, New ListItem("--Select--", ""))
-        End If
+
+    Private Sub ddlDocumentID_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles ddlDocumentID.SelectedIndexChanged
+        fillddlIssueType()
+        DocumentIDChanged()
+    End Sub
+
+    Private Sub DocumentIDChanged()
+        Session("DSNature") = Nothing
+        Session("ItemNature") = Nothing
 
     End Sub
+
+    'Private Sub btnBack_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnBack.Click
+    '    ' Response.Write("<Script Language=JavaScript>window.location.href ='javascript:history.go(-1)' </Script>")
+    '    '   Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel1, Me.GetType(), "click", "window.location.href ='javascript:history.go(-1)'", True)
+    'End Sub
+
+    Private Sub ddlIssueID_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles ddlIssueID.SelectedIndexChanged
+        IssueIDChanged()
+    End Sub
+
+    Private Sub IssueIDChanged()
+        If ViewState("RecFound") = "1" Then
+            Session(Me.txtTransactionID.Text & "DTSite") = Nothing
+            fillDGIssueDetail()
+        End If
+    End Sub
+
+    Private Sub lbtnPHFRef_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles lbtnPHFRef.Click
+
+        If Me.txtPHFRef.Text.Trim.Length > 11 Then 'if new PHF
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('../../PMS/Transactions/ProjectHandover.aspx?OperationMode=Edit&PHTransactionID=" & Me.txtPHFRef.Text & "&UserID=" & User.Identity.Name & "')", True)
+            'Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel20, Me.GetType(), "click", "window.open('ProjectHandover.aspx?OperationMode=Edit&ProjectHandoverID=" & ViewState("PHID") & "')", True)
+        Else ' if Old PHF
+            ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('https://" & Request.Url.Host & "/phforminprocess.jsp?PHFRef=" & txtPHFRef.Text & "')", True)
+        End If
+    End Sub
+
+    Private Sub lbtnPHLinkDetailID_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles lbtnPHLinkDetailID.Click
+
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('../../PMS/Transactions/ProjectHandoverLinkDetail.aspx?OperationMode=Edit&PHLinkDetailID=" & Me.txtPHLinkDetailID.Text & "&PHTransactionID=" & Me.txtPHFRef.Text & "&UserID=" & User.Identity.Name & "')", True)
+        'Web.UI.ScriptManager.RegisterStartupScript(UpdatePanel454, Me.GetType(), "click1", "window.open('ProjectHandoverLinkDetail.aspx?OperationMode=Edit&PHLinkDetailID=" & Me.ddlLinkDetailID.SelectedValue & "&PHTransactionID=" & Me.txtPHTransactionID.Text & "')", True)
+    End Sub
+
+    Private Sub lbtnReceiptRef_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles lbtnReceiptRef.Click
+
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('receipt.aspx?TransactionID=" & txtReceiptRef.Text & "&FormID=0')", True)
+    End Sub
+
+    Private Sub lbtnMRRRef_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles lbtnMRRRef.Click
+
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('mrr.aspx?TransactionID=" & txtMRRRef.Text.Trim & "')", True)
+    End Sub
+
     Protected Sub lvIssueTemplate_ItemCanceling(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewCancelEventArgs) Handles lvIssueTemplate.ItemCanceling
         Me.lvIssueTemplate.EditIndex = -1
         FillMRR()
     End Sub
+
     Protected Sub lvIssueTemplate_ItemCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewCommandEventArgs) Handles lvIssueTemplate.ItemCommand
-        Page.Validate("lvIssueTemplate")
-        If Page.IsValid = True Then
-            Select Case e.CommandName
-                Case "Update"
-                    UpdateIssueDetail(e.CommandArgument, e.Item)
-                    Exit Select
-            End Select
-        End If
+        Select Case e.CommandName
+            Case "Update"
+                UpdateIssueDetail(e.CommandArgument, e.Item)
+                Exit Select
+        End Select
     End Sub
+
     Sub UpdateIssueDetail(ByVal Item_ID As String, ByVal editItem As ListViewItem)
         Dim _RetVal, _ReturnValue() As String
-
-        _objDataDetail = New Issue_Detail
+        Dim hdnFromSiteID, hdnToSiteID As HiddenField
         Dim gvSerials As GridView
         Dim ddlStatus, ddlNature, ddlItemType As DropDownList
-        Dim lblQuantityRequired, lblCurrentBalanceQuantity, iblItem_ID, lblQuantityError As Label
+        Dim lblQuantityRequired, lblCurrentBalanceQuantity As Label
         Dim txtIssueQuantity, txtUnitPrice As TextBox
         ddlStatus = CType(editItem.FindControl("ddlStatus"), DropDownList)
         ddlItemType = CType(editItem.FindControl("ddlType"), DropDownList)
-        ddlNature = CType(editItem.FindControl("ddlItemNature"), DropDownList)
+        ddlNature = CType(editItem.FindControl("ddlNature"), DropDownList)
+        hdnFromSiteID = CType(editItem.FindControl("hdnFromSiteID"), HiddenField)
+        hdnToSiteID = CType(editItem.FindControl("hdnToSiteID"), HiddenField)
         gvSerials = CType(editItem.FindControl("gvSerials"), GridView)
         txtIssueQuantity = CType(editItem.FindControl("txtIssueQuantity"), TextBox)
         txtUnitPrice = CType(editItem.FindControl("txtUnitPrice"), TextBox)
         lblQuantityRequired = CType(editItem.FindControl("lblQuantityRequired"), Label)
         lblCurrentBalanceQuantity = CType(editItem.FindControl("lblCurrentBalanceQuantity"), Label)
-        iblItem_ID = CType(editItem.FindControl("lblItemID"), Label)
-        lblQuantityError = CType(editItem.FindControl("lblQuantityError"), Label)
-
-        Dim _ds As Result = _objDataDetail.GetCheckDataDuplication(iblItem_ID.Text, txtTransactionID.Text.Trim)
-
-        If (_ds.ResultSet.Tables(0).Rows.Count > 0) Then
-            lblerror.Visible = True
-            lblerror.Text = "Item Already exist in issue detail. please add another item."
-            Exit Sub
-        End If
-
         Dim lblSerial As Label
         Dim chkSerial As CheckBox
 
-        If gvSerials.Visible = False Then
-            If CDbl(txtIssueQuantity.Text.Trim) > CDbl(lblQuantityRequired.Text.Trim) Then
-                'lblerror.Text = "Issue quantity must be less than or equal to the required quantity!"
-                lblQuantityError.Text = "Issue quantity must be less than or equal to the required quantity!"
-                Exit Sub
-            End If
+        If gvSerials.Rows.Count > 0 Then
+            'If gvSerials.Columns(0).Visible = False Then
+            If gvSerials.Visible = False Then
+                If CDbl(txtIssueQuantity.Text.Trim) > CDbl(lblQuantityRequired.Text.Trim) Then
+                    lblerror.Text = "Issue quantity must be less than or equal to the required quantity!"
+                    Exit Sub
+                End If
 
-            If CDbl(txtIssueQuantity.Text.Trim) > CDbl(lblCurrentBalanceQuantity.Text.Trim) Then
-                lblerror.Text = "Issue quantity must be less than or equal to the available quantity!"
-                Exit Sub
-            End If
+                If CDbl(txtIssueQuantity.Text.Trim) > CDbl(lblCurrentBalanceQuantity.Text.Trim) Then
+                    lblerror.Text = "Issue quantity must be less than or equal to the available quantity!"
+                    Exit Sub
+                End If
+                'Item Without Serial
+                'ddlItemType = CType(gvSerials.Rows(0).FindControl("ddlType"), DropDownList)
+                _objDataDetail = New Issue_Detail
+                _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim.ToUpper
+                _objDataDetail.ItemID = Item_ID
+                _objDataDetail.SerialNo = ""
+                _objDataDetail.Quantity = CDbl(txtIssueQuantity.Text.Trim)
+                _objDataDetail.FromSiteID = hdnFromSiteID.Value
+                _objDataDetail.ToSiteID = hdnToSiteID.Value
+                _objDataDetail.NatureID = ddlNature.SelectedValue
+                _objDataDetail.Status = ddlStatus.SelectedValue
+                _objDataDetail.ItemType = ddlItemType.SelectedValue
+                _objDataDetail.UnitPrice = CDbl(txtUnitPrice.Text.Trim)
+                _objDataDetail.Description = ""
+                _RetVal = _objDataDetail.InsertDetailRecord()
+                _ReturnValue = _RetVal.Split(";")
 
-            _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim.ToUpper
-            _objDataDetail.ItemID = Item_ID
-            _objDataDetail.SerialNo = ""
-            _objDataDetail.Quantity = CDbl(txtIssueQuantity.Text.Trim)
-            '_objDataDetail.FromSiteID = ddlSite.SelectedValue ' hdnFromSiteID.Value
-
-            '_objDataDetail.NatureID = ddlNature.SelectedValue
-            _objDataDetail.Status = ""
-            _objDataDetail.ItemType = ""
-            _objDataDetail.UnitPrice = CDbl(txtUnitPrice.Text.Trim)
-            _objDataDetail.Description = ""
-
-            _RetVal = _objDataDetail.InsertDetailRecord()
-            _ReturnValue = _RetVal.Split(";")
-
-            If _ReturnValue(0) = "0" Then
-                lblerror.Text = _ReturnValue(1)
-                Exit Sub
+                If _ReturnValue(0) = "0" Then
+                    lblerror.Text = _ReturnValue(1)
+                    Exit Sub
+                Else
+                    Me.lblerror.Text = ""
+                    Me.dgIssueDetail.EditItemIndex = -1
+                    fillDGIssueDetail() 'BindData()
+                    fillIssueFinancialSummary()
+                End If
             Else
-
                 Me.lblerror.Text = ""
-                '' weighted avegrage method calling second time which is wrong
-                '  _RetVal = _objDataDetail.UpdateAveragePrice(Me.txtTransactionID.Text, Me.GetMDYDate(Me.txtIssueDate.Text.Trim) + " " + hdnIssueTime.Value, Me.ddlWarehouseID.SelectedValue, Me.GetMDYDate(Me.txtCheckedDate.Text))
+
+                For Each gvr As GridViewRow In gvSerials.Rows
+                    chkSerial = CType(gvr.Cells(0).FindControl("chkSerial"), CheckBox)
+                    lblSerial = CType(gvr.Cells(1).FindControl("lblSerialNo"), Label)
+                    If Not chkSerial Is Nothing Then
+                        If chkSerial.Checked Then
+                            'ddlItemType = CType(gvr.FindControl("ddlType"), DropDownList)
+                            _objDataDetail = New Issue_Detail
+                            _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim.ToUpper
+                            _objDataDetail.ItemID = Item_ID
+                            _objDataDetail.SerialNo = lblSerial.Text
+                            _objDataDetail.Quantity = 1
+                            _objDataDetail.FromSiteID = hdnFromSiteID.Value
+                            _objDataDetail.ToSiteID = hdnToSiteID.Value
+                            _objDataDetail.NatureID = ddlNature.SelectedValue
+                            _objDataDetail.Status = ddlStatus.SelectedValue
+                            _objDataDetail.ItemType = ddlItemType.SelectedValue
+                            _objDataDetail.UnitPrice = CDbl(txtUnitPrice.Text.Trim)
+                            _objDataDetail.Description = ""
+                            _RetVal = _objDataDetail.InsertDetailRecord()
+                            _ReturnValue = _RetVal.Split(";")
+                            If _ReturnValue(0) = "0" Then
+                                lblerror.Text = _ReturnValue(1)
+                                Exit For
+                            End If
+                        End If
+                    End If
+                Next
                 Me.dgIssueDetail.EditItemIndex = -1
                 fillDGIssueDetail() 'BindData()
                 fillIssueFinancialSummary()
+
+
             End If
-        Else '' for serialize 
-            Me.lblerror.Text = ""
-
-            For Each gvr As GridViewRow In gvSerials.Rows
-                chkSerial = CType(gvr.Cells(0).FindControl("chkSerial"), CheckBox)
-                lblSerial = CType(gvr.Cells(1).FindControl("lblSerialNo"), Label)
-                If Not chkSerial Is Nothing Then
-                    If chkSerial.Checked Then
-
-                        _objDataDetail = New Issue_Detail
-                        _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim.ToUpper
-                        _objDataDetail.ItemID = Item_ID
-                        _objDataDetail.SerialNo = lblSerial.Text
-                        _objDataDetail.Quantity = 1
-
-                        _objDataDetail.UnitPrice = CDbl(txtUnitPrice.Text.Trim)
-                        _objDataDetail.Description = ""
-
-                        _RetVal = _objDataDetail.InsertDetailRecord()
-                        _ReturnValue = _RetVal.Split(";")
-                        If _ReturnValue(0) = "0" Then
-                            lblerror.Text = _ReturnValue(1)
-                            Exit For
-                        End If
-                    End If
-                End If
-            Next
-            '' weighted avegrage method calling second time which is wrong
-            ' _RetVal = _objDataDetail.UpdateAveragePrice(Me.txtTransactionID.Text, Me.GetMDYDate(Me.txtIssueDate.Text.Trim) + " " + hdnIssueTime.Value, Me.ddlWarehouseID.SelectedValue, Me.GetMDYDate(Me.txtCheckedDate.Text))
-            Me.dgIssueDetail.EditItemIndex = -1
-            fillDGIssueDetail() 'BindData()
-            fillIssueFinancialSummary()
-
         End If
-        'End If
-
         Me.lvIssueTemplate.EditIndex = -1
         FillMRR()
         TabIssue.ActiveTabIndex = tabIssueDetail.TabIndex
 
     End Sub
+
     Protected Sub lvIssueTemplate_ItemEditing(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewEditEventArgs) Handles lvIssueTemplate.ItemEditing
         Me.lvIssueTemplate.EditIndex = e.NewEditIndex
         FillMRR()
     End Sub
+
     Protected Sub lvIssueTemplate_ItemUpdating(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewUpdateEventArgs) Handles lvIssueTemplate.ItemUpdating
         e.Cancel = True
     End Sub
+
     Protected Sub lvIssueTemplate_DataBound(ByVal sender As Object, ByVal e As System.EventArgs) Handles lvIssueTemplate.DataBound
         If Me.lvIssueTemplate.EditIndex > -1 Then
             Dim lvitem As ListViewItem = Me.lvIssueTemplate.EditItem
@@ -1703,30 +2008,21 @@ Partial Class WebInventory_issue
             Dim gvSerial As GridView
             Dim txtIssueQuantity As TextBox
             Dim btnUpdateButton As Button
-
             lblBalanceQuantity = CType(lvitem.FindControl("lblCurrentBalanceQuantity"), Label)
             lblQuantityRequired = CType(lvitem.FindControl("lblQuantityRequired"), Label)
             lblMRRQuantity = CType(lvitem.FindControl("lblMRRQuantity"), Label)
             lblItemID = CType(lvitem.FindControl("lblItemID"), Label)
             ddlStatus = CType(lvitem.FindControl("ddlStatus"), DropDownList)
-            ddlNature = CType(lvitem.FindControl("ddlItemNature"), DropDownList)
+            ddlNature = CType(lvitem.FindControl("ddlNature"), DropDownList)
             ddlType = CType(lvitem.FindControl("ddlType"), DropDownList)
             gvSerial = CType(lvitem.FindControl("gvSerials"), GridView)
             txtIssueQuantity = CType(lvitem.FindControl("txtIssueQuantity"), TextBox)
             txtUnitPrice = CType(lvitem.FindControl("txtUnitPrice"), TextBox)
             btnUpdateButton = CType(lvitem.FindControl("UpdateButton"), Button)
-
-            Dim IssueDate As Date = DateTime.ParseExact(Me.hdnIssueDate.Value, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
-
-            Dim _BalanceDate() As String = Nothing
-
-            _BalanceDate = txtIssueDate.Text.Trim.Split("/")
-            _BalanceDate(0) = _BalanceDate(2) & "-" & _BalanceDate(1) & "-" & _BalanceDate(0) & " 23:59:59"
-            'AvgPriceDate = _BalanceDate(0) 
-
+            ' Dim Original_IssueDate As Date = DateTime.ParseExact(Me.hdnIssueDate.Value, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
             Dim dt, dtQuantity As DataTable
 
-            Dim rst As Result = _objDataDetail.IssueTemplateDetail(CType(Me.ddlDocumentID.SelectedValue, Int64), 1, Me.txtMRRRef.Text.Trim, ddlWarehouseID.SelectedValue, "O", lblItemID.Text, _BalanceDate(0), Me.txtTransactionID.Text.Trim)
+            Dim rst As Result = _objDataDetail.IssueTemplateDetail(CType(Me.ddlDocumentID.SelectedValue, Int64), CType(ddlNature.SelectedValue, Int64), Me.txtMRRRef.Text.Trim, ddlWarehouseID.SelectedValue, ddlStatus.SelectedValue, lblItemID.Text, Nothing, Me.txtTransactionID.Text.Trim)
             If rst.IsSuccessful = False Then
                 Me.lblerror.Text = rst.Message
                 Exit Sub
@@ -1739,42 +2035,37 @@ Partial Class WebInventory_issue
                     lblBalanceQuantity.Text = String.Format("{0:0.##}", IIf(dt.Rows(0).IsNull("Quantity_In_Stock"), "0", dt.Rows(0)("Quantity_In_Stock")))
 
                     dv = dt.DefaultView
-
-                    If rst.ResultSet.Tables.Count > 2 Then
-                        gvSerial.DataSource = rst.ResultSet.Tables(2)
-                        gvSerial.DataBind()
-
-                    End If
-
-                    '' If dt.Rows.Count = 1 And dt.Rows(0)("Serial_No") = "" And rst.ResultSet.Tables.Count > 2 Then
-                    If rst.ResultSet.Tables.Count <= 2 Then
+                    dv.RowFilter = "(Serial_No<>'' and Current_Balance_ID IS NOT NULL) OR (Serial_No='' and Current_Balance_ID IS NULL)"
+                    gvSerial.DataSource = dv
+                    gvSerial.DataBind()
+                    If dt.Rows.Count = 1 And dt.Rows(0)("Serial_No") = "" Then
                         txtIssueQuantity.ReadOnly = False
-
+                        'gvSerial.Columns(0).Visible = False
+                        'gvSerial.Columns(1).Visible = False
                         gvSerial.Visible = False
                     Else
                         gvSerial.Visible = True
                         txtIssueQuantity.ReadOnly = True
-
+                        'gvSerial.Columns(0).Visible = True
+                        'gvSerial.Columns(1).Visible = True
                     End If
+
                     dtQuantity = rst.ResultSet.Tables(1)
-                    If CDbl(dtQuantity.Rows(0)(0)) > 0.0 Then
+                    If dtQuantity.Rows(0)(0) > 0 Then
                         lblQuantityRequired.Text = String.Format("{0:0.##}", CDbl(lblMRRQuantity.Text.Trim) - CDbl(dtQuantity.Rows(0)(0)))
-                        'lblQuantityRequired.Text = String.Format("{0:0.##}", CDbl(lblMRRQuantity.Text.Trim))
                     End If
 
                     txtUnitPrice.Enabled = True
-                    'txtUnitPrice.Text = String.Format("{0:F2}", Math.Round(_objDataDetail.SelectAvgPrice(GetMDYDate(Me.txtIssueDate.Text) + " " + hdnIssueTime.Value, lblItemID.Text.Trim, Me.ddlWarehouseID.SelectedValue, DateTime.Now), 2, MidpointRounding.AwayFromZero))
-                    txtUnitPrice.Text = _objDataDetail.SelectAvgPrice(GetMDYDate(Me.txtIssueDate.Text) + " " + hdnIssueTime.Value, lblItemID.Text.Trim, Me.ddlWarehouseID.SelectedValue, DateTime.Now)
+                    txtUnitPrice.Text = String.Format("{0:F2}", Math.Round(_objDataDetail.SelectAvgPrice(GetMDYDate(Me.txtIssueDate.Text), lblItemID.Text.Trim, Me.ddlWarehouseID.SelectedValue, DateTime.Now), 2, MidpointRounding.AwayFromZero))
                 Else
                     lblBalanceQuantity.Text = "0"
                     txtIssueQuantity.ReadOnly = True
                     gvSerial.DataBind()
                 End If
 
-                If CDbl(lblBalanceQuantity.Text) = 0.0 Or CDbl(lblQuantityRequired.Text) = 0.0 Then
+                If CInt(lblBalanceQuantity.Text) = 0 Or CInt(lblQuantityRequired.Text) = 0 Then
                     txtIssueQuantity.ReadOnly = True
-
-                    If CDbl(lblBalanceQuantity.Text) = 0.0 Then
+                    If CInt(lblBalanceQuantity.Text) = 0 Then
                         gvSerial.DataSource = Nothing
                         gvSerial.DataBind()
                     End If
@@ -1787,6 +2078,7 @@ Partial Class WebInventory_issue
             End If
         End If
     End Sub
+
     Protected Sub ddlStatus_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs)
         Dim parent As Control = CType(sender, DropDownList).NamingContainer
         Dim lblBalanceQuantity, lblItemID, lblQuantityRequired, lblMRRQuantity As Label
@@ -1800,20 +2092,16 @@ Partial Class WebInventory_issue
         lblQuantityRequired = CType(parent.FindControl("lblQuantityRequired"), Label)
         lblItemID = CType(parent.FindControl("lblItemID"), Label)
         ddlStatus = CType(parent.FindControl("ddlStatus"), DropDownList)
-        ddlNature = CType(parent.FindControl("ddlItemNature"), DropDownList)
+        ddlNature = CType(parent.FindControl("ddlNature"), DropDownList)
 
         gvSerial = CType(parent.FindControl("gvSerials"), GridView)
         txtIssueQuantity = CType(parent.FindControl("txtIssueQuantity"), TextBox)
         'txtUnitPrice = CType(parent.FindControl("txtUnitPrice"), TextBox)
         btnUpdateButton = CType(parent.FindControl("UpdateButton"), Button)
         txtIssueQuantity.Text = "0"
-
-        Dim _BalanceDate() As String = Nothing
-        _BalanceDate = txtIssueDate.Text.Trim.Split("/")
-        _BalanceDate(0) = _BalanceDate(2) & "-" & _BalanceDate(1) & "-" & _BalanceDate(0) & " 23:59:59"
-
+        'Dim Original_IssueDate As Date = DateTime.ParseExact(Me.hdnIssueDate.Value, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
         Dim dt, dtQuantity As DataTable
-        Dim rst As Result = _objDataDetail.IssueTemplateDetail(Me.ddlDocumentID.SelectedValue, ddlNature.SelectedValue, Me.txtMRRRef.Text.Trim, ddlWarehouseID.SelectedValue, ddlStatus.SelectedValue, lblItemID.Text, _BalanceDate(0), Me.txtTransactionID.Text.Trim)
+        Dim rst As Result = _objDataDetail.IssueTemplateDetail(Me.ddlDocumentID.SelectedValue, ddlNature.SelectedValue, Me.txtMRRRef.Text.Trim, ddlWarehouseID.SelectedValue, ddlStatus.SelectedValue, lblItemID.Text, Nothing, Me.txtTransactionID.Text.Trim)
 
         If rst.IsSuccessful = False Then
             Me.lblerror.Text = rst.Message
@@ -1825,104 +2113,22 @@ Partial Class WebInventory_issue
             If dt.Rows.Count > 0 Then
                 lblBalanceQuantity.Text = String.Format("{0:0.##}", IIf(dt.Rows(0).IsNull("Quantity_In_Stock"), "0", dt.Rows(0)("Quantity_In_Stock")))
                 dv = dt.DefaultView
-
-                If rst.ResultSet.Tables.Count > 2 Then
-                    gvSerial.DataSource = rst.ResultSet.Tables(2)
-                    gvSerial.DataBind()
-                End If
-
-
-                If rst.ResultSet.Tables.Count <= 2 Then
-                    txtIssueQuantity.ReadOnly = False
-                    gvSerial.Visible = False
-
-                Else
-                    txtIssueQuantity.ReadOnly = True
-                    gvSerial.Visible = True
-
-                End If
-
-                dtQuantity = rst.ResultSet.Tables(1)
-                If CDbl(dtQuantity.Rows(0)(0)) > 0.0 Then
-                    lblQuantityRequired.Text = String.Format("{0:0.##}", CDbl(lblMRRQuantity.Text.Trim) - CDbl(dtQuantity.Rows(0)(0)))
-                End If
-            Else
-                lblBalanceQuantity.Text = "0"
-                txtIssueQuantity.ReadOnly = True
+                dv.RowFilter = "(Serial_No<>'' and Current_Balance_ID IS NOT NULL) OR (Serial_No='' and Current_Balance_ID IS NULL)"
+                gvSerial.DataSource = dv
                 gvSerial.DataBind()
-            End If
-
-            If CDbl(lblBalanceQuantity.Text) = 0.0 Or CDbl(lblQuantityRequired.Text) = 0.0 Then
-                txtIssueQuantity.ReadOnly = True
-                If CDbl(lblBalanceQuantity.Text) = 0.0 Then
-                    gvSerial.DataSource = Nothing
-                    gvSerial.DataBind()
-                End If
-                btnUpdateButton.Visible = False
-                Exit Sub
-            Else
-                btnUpdateButton.Visible = True
-            End If
-        End If
-    End Sub
-    Protected Sub ddlItemNature_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs)
-        Dim parent As Control = CType(sender, DropDownList).NamingContainer
-        Dim lblBalanceQuantity, lblItemID, lblQuantityRequired, lblMRRQuantity As Label
-        Dim ddlStatus, ddlNature As DropDownList
-        Dim gvSerial As GridView
-        Dim txtIssueQuantity As TextBox
-
-        Dim btnUpdateButton As Button
-        lblBalanceQuantity = CType(parent.FindControl("lblCurrentBalanceQuantity"), Label)
-        lblMRRQuantity = CType(parent.FindControl("lblMRRQuantity"), Label)
-        lblQuantityRequired = CType(parent.FindControl("lblQuantityRequired"), Label)
-        lblItemID = CType(parent.FindControl("lblItemID"), Label)
-        ddlStatus = CType(parent.FindControl("ddlStatus"), DropDownList)
-        ddlNature = CType(parent.FindControl("ddlItemNature"), DropDownList)
-        gvSerial = CType(parent.FindControl("gvSerials"), GridView)
-        txtIssueQuantity = CType(parent.FindControl("txtIssueQuantity"), TextBox)
-        btnUpdateButton = CType(parent.FindControl("UpdateButton"), Button)
-        txtIssueQuantity.Text = "0"
-        Dim dt, dtQuantity As DataTable
-        Dim _BalanceDate() As String = Nothing
-
-        _BalanceDate = txtIssueDate.Text.Trim.Split("/")
-        _BalanceDate(0) = _BalanceDate(2) & "-" & _BalanceDate(1) & "-" & _BalanceDate(0) & " 23:59:59"
-
-        Dim rst As Result = _objDataDetail.IssueTemplateDetail(Me.ddlDocumentID.SelectedValue, ddlNature.SelectedValue, Me.txtMRRRef.Text.Trim, ddlWarehouseID.SelectedValue, ddlStatus.SelectedValue, lblItemID.Text, _BalanceDate(0), Me.txtTransactionID.Text.Trim)
-
-        If rst.IsSuccessful = False Then
-            Me.lblerror.Text = rst.Message
-            Exit Sub
-        Else
-            Me.lblerror.Text = ""
-            dt = rst.ResultSet.Tables(0)
-
-            Dim dv As DataView
-
-            If dt.Rows.Count > 0 Then
-                lblBalanceQuantity.Text = String.Format("{0:0.##}", IIf(dt.Rows(0).IsNull("Quantity_In_Stock"), "0", dt.Rows(0)("Quantity_In_Stock")))
-                dv = dt.DefaultView
-
-                If rst.ResultSet.Tables.Count > 2 Then
-                    gvSerial.DataSource = rst.ResultSet.Tables(2)
-                    gvSerial.DataBind()
-                End If
-
-
-
-                If rst.ResultSet.Tables.Count <= 2 Then
+                'ITEM WITHOUT SERIAL OR ITEM WITH SERIAL BUT NO RECORD IN CURRENT_BALANCE_DETAIL
+                If dt.Rows.Count = 1 And dt.Rows(0)("Serial_No") = "" Then
                     txtIssueQuantity.ReadOnly = False
                     gvSerial.Visible = False
-
+                    'gvSerial.Columns(0).Visible = False
+                    'gvSerial.Columns(1).Visible = False
                 Else
                     txtIssueQuantity.ReadOnly = True
                     gvSerial.Visible = True
-
+                    'gvSerial.Columns(0).Visible = True
+                    'gvSerial.Columns(1).Visible = True
                 End If
-
                 dtQuantity = rst.ResultSet.Tables(1)
-
                 If dtQuantity.Rows(0)(0) > 0 Then
                     lblQuantityRequired.Text = String.Format("{0:0.##}", CDbl(lblMRRQuantity.Text.Trim) - CDbl(dtQuantity.Rows(0)(0)))
                 End If
@@ -1932,9 +2138,9 @@ Partial Class WebInventory_issue
                 gvSerial.DataBind()
             End If
 
-            If CDbl(lblBalanceQuantity.Text) = 0.0 Or CDbl(lblQuantityRequired.Text) = 0.0 Then
+            If CInt(lblBalanceQuantity.Text) = 0 Or CInt(lblQuantityRequired.Text) = 0 Then
                 txtIssueQuantity.ReadOnly = True
-                If CDbl(lblBalanceQuantity.Text) = 0.0 Then
+                If CInt(lblBalanceQuantity.Text) = 0 Then
                     gvSerial.DataSource = Nothing
                     gvSerial.DataBind()
                 End If
@@ -1945,6 +2151,7 @@ Partial Class WebInventory_issue
             End If
         End If
     End Sub
+
     Protected Sub chkSerial_CheckedChanged(ByVal sender As Object, ByVal e As System.EventArgs)
         Dim checkbox As CheckBox = CType(sender, CheckBox)
         Dim row As GridViewRow = CType(checkbox.NamingContainer, GridViewRow)
@@ -1963,26 +2170,31 @@ Partial Class WebInventory_issue
         Else
             txtIssueQuantity.Text = String.Format("{0:0.##}", CDbl(txtIssueQuantity.Text) - 1)
         End If
-
+        'Response.Write(row.Cells[0].Text); 
     End Sub
-    Private Sub fillIssueFinancialSummary()
-        Dim IssueDate As Date = DateTime.ParseExact(Me.txtIssueDate.Text, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
-        Dim _myTable As DataTable = CType(_objDataDetail.IssueFinancialSummary(IssueDate, Me.txtTransactionID.Text.Trim), DataTable)
 
+    Private Sub fillIssueFinancialSummary()
+        Dim Original_IssueDate As Date = DateTime.ParseExact(Me.hdnIssueDate.Value, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        Dim _myTable As DataTable = CType(_objDataDetail.IssueFinancialSummary(Original_IssueDate, Me.txtTransactionID.Text.Trim), DataTable)
         If Not _myTable Is Nothing Then
             Me.lvFinancialSummary.DataSource = _myTable
             Me.lvFinancialSummary.DataBind()
-            lvFinancialSummary.Visible = False
         End If
     End Sub
+
     Protected Sub lvFinancialSummary_ItemCommand(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewCommandEventArgs) Handles lvFinancialSummary.ItemCommand
         Dim _ReturnValue(), _RetVal As String
         Dim txtUnitPrice As TextBox
         Select Case e.CommandName
             Case "AddItem"
-                lvFinancialSummary.Visible = False
-                txtUnitPrice = e.Item.FindControl("txtUnitPriceCosting")
 
+                txtUnitPrice = e.Item.FindControl("txtUnitPriceCosting")
+                'If txtUnitPrice.Text.Trim <> 0 And IsNumeric(txtUnitPrice.Text.Trim) Then
+                '    lblerror.Text = ""
+                'Else
+                '    lblerror.Text = "Please ent"
+                '    Exit Sub
+                'End If
 
                 _objDataDetail.TransactionID = Me.txtTransactionID.Text.Trim.ToUpper
                 _objDataDetail.ItemID = e.CommandArgument
@@ -1998,27 +2210,85 @@ Partial Class WebInventory_issue
                     dgIssueDetail.EditItemIndex = -1
                     fillDGIssueDetail()
                     fillIssueFinancialSummary()
-                    'TabIssue.ActiveTabIndex = tabIssueDetail.TabIndex
-                    TabIssue.ActiveTabIndex = tabMRRDetail.TabIndex
+                    TabIssue.ActiveTabIndex = tabIssueDetail.TabIndex
 
                 End If
                 'Alert.Show("financial details for items are successfully Updated!")
                 Exit Select
         End Select
     End Sub
+
     Protected Sub lvFinancialSummary_ItemDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.ListViewItemEventArgs) Handles lvFinancialSummary.ItemDataBound
         Dim txtUnitPrice As TextBox
         If e.Item.ItemType = ListViewItemType.DataItem Then
             txtUnitPrice = e.Item.FindControl("txtUnitPriceCosting")
             txtUnitPrice.Text = "0.00"
-            lvFinancialSummary.Visible = False
         End If
     End Sub
 
+    'Protected Sub dgIssueDetail_ItemDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.DataGridItemEventArgs) Handles dgIssueDetail.ItemDataBound
+    '    If e.Item.ItemType = ListItemType.Header Then
+
+    '    End If
+    '    If e.Item.ItemType = ListItemType.Item Or e.Item.ItemType = ListItemType.AlternatingItem Then
+
+    '    End If
+    '    If e.Item.ItemType = ListItemType.Footer Then
+
+    '    End If
+    'End Sub
+
+    '   <WebMethod()> _
+    '  <Script.Services.ScriptMethod()> Public Shared Function GetItemList( _
+    'ByVal prefixText As String, _
+    'ByVal count As Integer) As String()
+    '       Dim dt As DataTable
+    '       Dim dv As DataView
+
+    '       Dim suggestions As List(Of String) = New List(Of String)
+    '       dt = HttpContext.Current.Session("Items")
+
+    '       If dt Is Nothing Then
+    '           Dim _obj As New Issue_Detail()
+
+    '           If HttpContext.Current.Session("MRRID") = "0" Then
+    '               '' show all items
+    '               dt = _obj.GetItemMasterData("").Tables(0)
+    '           Else
+    '               'show only MRR items
+    '               dt = _obj.GetMRRItemData(HttpContext.Current.Session("MRRID")).Tables(0)
+    '           End If
+
+    '           HttpContext.Current.Session("Items") = dt
+    '       End If
+
+    '       If Not dt Is Nothing Then
+    '           dv = dt.Copy.DefaultView
+    '           dv.RowFilter = "Name like  '%" & prefixText & "%' OR Item_ID Like '%" & prefixText & "%'"
+    '           dv.Sort = "Name Asc"
+
+    '           Dim c As String = prefixText.First()
+    '           Dim Num As Double
+    '           Dim isNum As Boolean = Double.TryParse(c, Num)
+    '           Dim indx As Integer = 0
+    '           For Each dvr As DataRowView In dv
+
+    '               If indx <= count Then
+    '                   suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + "  ---  " + dvr.Item("Item_ID"), dvr.Item("Item_ID")))
+    '                   indx += 1
+    '               End If
+
+    '           Next
+    '       End If
+    '       Return suggestions.ToArray()
+    '   End Function
+
+
     <WebMethod()> _
-   <Script.Services.ScriptMethod()> Public Shared Function GetItemList( _
- ByVal prefixText As String, _
- ByVal count As Integer) As String()
+<Script.Services.ScriptMethod()> _
+    Public Shared Function GetItemList( _
+ByVal prefixText As String, _
+ByVal count As Integer) As String()
         Dim dt As DataTable
         Dim dv As DataView
 
@@ -2051,7 +2321,7 @@ Partial Class WebInventory_issue
             For Each dvr As DataRowView In dv
 
                 If indx <= count Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + "  ---  " + dvr.Item("Item_ID"), dvr.Item("Item_ID")))
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + " ---  " + dvr.Item("Item_ID"), dvr.Item("Item_ID")))
                     indx += 1
                 End If
 
@@ -2059,31 +2329,65 @@ Partial Class WebInventory_issue
         End If
         Return suggestions.ToArray()
     End Function
+
     Public Sub txtitem_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs)
+        '' Dim footerIndex As Integer = Me.dgIssueDetail.Controls(0).Controls.Count - 1
+        'Dim hdnServiceCode As HiddenField
+        'Dim txtUnitPrice As TextBox
+        'hdnServiceCode = CType(Me.dgIssueDetail.Controls(0).Controls(footerIndex).FindControl("hdnitemCode"), HiddenField)
+        'txtUnitPrice = CType(Me.dgIssueDetail.Controls(0).Controls(footerIndex).FindControl("Add_UnitPrice"), TextBox)
+        'Dim Original_IssueDate As Date = DateTime.ParseExact(Me.hdnIssueDate.Value, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        'Dim ItemID As String = CType(sender, TextBox).Text.Substring(CType(sender, TextBox).Text.IndexOf("- ") + 1).Trim
+        '' Dim ItemID As String = ""
+
+        'If IsItemValid(ItemID) Then
+        '    hdnServiceCode.Value = ItemID.Trim.ToUpper
+        '    txtUnitPrice.Text = String.Format("{0:F2}", Math.Round(_objDataDetail.SelectAvgPrice(Original_IssueDate, hdnServiceCode.Value), 2, MidpointRounding.AwayFromZero))
+        '    Me.lblerror.Text = ""
+        'Else
+        '    Me.lblerror.Text = "The item does not exist in the inventory!"
+        '    Exit Sub
+        'End If
+
+        'Dim footerIndex As Integer = Me.dgIssueDetail.Controls(0).Controls.Count - 1
+        'Dim hdnItemCode As HiddenField
+        ''Dim txtUnitPrice As TextBox
+        'Dim lblMeasurementUnit As Label = CType(Me.dgIssueDetail.Controls(0).Controls(footerIndex).FindControl("lblMeasurementUnit"), Label)
+        'hdnItemCode = CType(Me.dgIssueDetail.Controls(0).Controls(footerIndex).FindControl("hdnItemCode"), HiddenField)
+        ''txtUnitPrice = CType(Me.dgIssueDetail.Controls(0).Controls(footerIndex).FindControl("Add_UnitPrice"), TextBox)
+        'Dim Original_IssueDate As Date = DateTime.ParseExact(Me.hdnIssueDate.Value, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        'Dim Item As String = CType(sender, TextBox).Text.Substring(CType(sender, TextBox).Text.IndexOf("-- ") + 2).Trim
+
+        'If Item <> "" Then
+        '    If IsItemValid(Item) Then
+        '        hdnItemCode.Value = Item.Trim.ToUpper
+        '        Dim rst As Result = _objDataDetail.GetItemData(Item.Trim.ToUpper)
+        '        If rst.IsSuccessful Then
+        '            lblMeasurementUnit.Text = rst.ResultSet.Tables(0).Rows(0)("Measurement_Type")
+        '        End If
+        '        Me.lblerror.Text = ""
+        '    Else
+        '        Me.lblerror.Text = "The item does not exist in the inventory!"
+        '        hdnItemCode.Value = "000"
+        '        Exit Sub
+        '    End If
+        'End If
 
         Dim footerIndex As Integer = Me.dgIssueDetail.Controls(0).Controls.Count - 1
         Dim hdnItemCode As HiddenField
-
-
+        'Dim txtUnitPrice As TextBox
         Dim lblMeasurementUnit As Label = CType(Me.dgIssueDetail.Controls(0).Controls(footerIndex).FindControl("lblMeasurementUnit"), Label)
-
         hdnItemCode = CType(Me.dgIssueDetail.Controls(0).Controls(footerIndex).FindControl("hdnItemCode"), HiddenField)
-
-
-        If CType(sender, TextBox).Text.Trim = String.Empty Then
-            Exit Sub
-        End If
-
+        'txtUnitPrice = CType(Me.dgIssueDetail.Controls(0).Controls(footerIndex).FindControl("Add_UnitPrice"), TextBox)
+        Dim Original_IssueDate As Date = DateTime.ParseExact(Me.hdnIssueDate.Value, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
         Dim Item As String = CType(sender, TextBox).Text.Substring(CType(sender, TextBox).Text.IndexOf("-- ") + 2).Trim
 
         If Item <> "" Then
             If IsItemValid(Item) Then
                 hdnItemCode.Value = Item.Trim.ToUpper
                 Dim rst As Result = _objDataDetail.GetItemData(Item.Trim.ToUpper)
-
                 If rst.IsSuccessful Then
                     lblMeasurementUnit.Text = rst.ResultSet.Tables(0).Rows(0)("Measurement_Type")
-
                 End If
                 Me.lblerror.Text = ""
             Else
@@ -2093,21 +2397,11 @@ Partial Class WebInventory_issue
             End If
         End If
     End Sub
+
+
     Function IsItemValid(ByVal ItemID As String) As Boolean
         Dim dt As DataTable
-        Dim _obj As New Issue_Detail()
         dt = HttpContext.Current.Session("Items")
-
-        If dt Is Nothing Then
-            If txtMRRRef.Text.Trim = "0" Then
-                '' show all items
-                dt = _obj.GetItemMasterData("").Tables(0)
-            Else
-                'show only MRR items
-                dt = _obj.GetMRRItemData(txtMRRRef.Text.Trim).Tables(0)
-            End If
-            HttpContext.Current.Session("Items") = dt
-        End If
 
         Dim foundRows As DataRow() = dt.Select("Item_ID='" & ItemID & "'", "", DataViewRowState.OriginalRows)
 
@@ -2116,13 +2410,77 @@ Partial Class WebInventory_issue
         Else
             Return True
         End If
-
     End Function
-    Protected Sub btnAvgUnitPrice_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnAvgUnitPrice.Click
 
+    <WebMethod()> _
+   <Script.Services.ScriptMethod()> _
+    Public Shared Function GetServiceList( _
+ByVal prefixText As String, _
+ByVal count As Integer) As String()
+        Dim dt As DataTable
+        Dim dv As DataView
+        Dim suggestions As List(Of String) = New List(Of String)
+        dt = HttpContext.Current.Session("ServiceByCategory")
+
+        If Not dt Is Nothing Then
+            dv = dt.Copy.DefaultView
+
+            dv.RowFilter = "Name like  '%" & prefixText & "%' OR Cost_Centre_Code Like '%" & prefixText & "%'"
+            dv.Sort = "Name Asc"
+
+            Dim c As String = prefixText.First()
+            Dim Num As Double
+            Dim isNum As Boolean = Double.TryParse(c, Num)
+            Dim indx As Integer = 0
+            For Each dvr As DataRowView In dv
+                If indx <= count Then
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + "  ---  " + dvr.Item("Cost_Centre_Code"), dvr.Item("Service_ID")))
+                    indx += 1
+                End If
+
+            Next
+        End If
+        Return suggestions.ToArray()
+    End Function
+
+    Protected Sub txtServiceID_TextChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles txtServiceID.TextChanged
+        Try
+            Dim Service As String = CType(sender, TextBox).Text.Substring(0, CType(sender, TextBox).Text.IndexOf(" -")).Trim()
+
+            If Service <> "" Then
+                If IsServiceValid(Service) Then
+                    Me.lblerror.Text = ""
+                Else
+                    Me.lblerror.Text = "The Service/Cost Centre does not exist in the inventory!"
+                    Me.hdnServiceCode.Value = "000"
+                    Exit Sub
+                End If
+            End If
+        Catch ex As Exception
+            Me.lblerror.Text = ex.ToString
+        End Try
+
+    End Sub
+
+    Function IsServiceValid(ByVal Service As String) As Boolean
+        Dim dt As DataTable
+        dt = HttpContext.Current.Session("ServiceByCategory")
+
+        Dim foundRows As DataRow() = dt.Select("Name like '" & Service & "%'", "", DataViewRowState.OriginalRows)
+
+        If foundRows.Length <= 0 Then
+            Return False
+        Else
+            Me.hdnServiceCode.Value = foundRows(0)("Service_ID")
+            Return True
+        End If
+    End Function
+
+    Protected Sub btnAvgUnitPrice_Click(sender As Object, e As System.EventArgs) Handles btnAvgUnitPrice.Click
+        ' If Me.ddlDocumentID.SelectedValue = 43 Then
         Dim _ReturnValue(), _RetVal As String
 
-        _RetVal = _objDataDetail.UpdateAveragePrice(Me.txtTransactionID.Text, Me.GetMDYDate(Me.txtIssueDate.Text.Trim) + " " + hdnIssueTime.Value, Me.ddlWarehouseID.SelectedValue, Me.GetMDYDate(Me.txtCheckedDate.Text))
+        _RetVal = _objDataDetail.UpdateAveragePrice(Me.txtTransactionID.Text, Me.GetMDYDate(Me.txtIssueDate.Text.Trim), Me.ddlWarehouseID.SelectedValue, Me.GetMDYDate(Me.txtCheckedDate.Text))
 
         _ReturnValue = _RetVal.Split(";")
         If _ReturnValue(0) = "0" Then
@@ -2135,951 +2493,6 @@ Partial Class WebInventory_issue
 
         'End If
     End Sub
-    Protected Sub dgIssueDetail_ItemDataBound(ByVal sender As Object, ByVal e As System.Web.UI.WebControls.DataGridItemEventArgs) Handles dgIssueDetail.ItemDataBound
-        'If e.Item.ItemType = ListItemType.Footer Then
-        '    Dim Add_Status As DropDownList = e.Item.FindControl("Add_Status")
-        '    Add_Status.SelectedValue = "O"
-        'End If
-    End Sub
-    Public Function CreateIssueItemDetailTable() As DataTable
-        Dim dt As New DataTable
-        dt.Columns.Add("SNo")
-        dt.Columns.Add("Item_ID")
-        dt.Columns.Add("Item Name")
-        dt.Columns.Add("Description")
-        dt.Columns.Add("Serial_No")
-        dt.Columns.Add("Available_Quantity")
-        dt.Columns.Add("Quantity")
-        dt.Columns.Add("Measurement_Type")
-        dt.Columns.Add("UnitPrice")
-        dt.Columns.Add("Type")
-
-        dt.Columns.Add("Nature")
-        dt.Columns.Add("Status")
-        dt.Columns.Add("UniqueID")
-
-        Return dt
-
-    End Function
-
-    <WebMethod()> _
-        <Script.Services.ScriptMethod()> _
-    Public Shared Function GetEmployeeList( _
-    ByVal prefixText As String, _
-    ByVal count As Integer) As String()
-        Dim dt As DataTable
-        Dim dv As DataView
-        Dim suggestions As List(Of String) = New List(Of String)
-        dt = HttpContext.Current.Session("EmployeeList")
-
-        If Not dt Is Nothing Then
-            dv = dt.Copy.DefaultView
-
-            dv.RowFilter = "EMP_Name like  '%" & prefixText & "%' OR USER_ID Like '%" & prefixText & "%'"
-
-
-            dv.Sort = "EMP_Name Asc"
-
-            Dim c As String = prefixText.First()
-            Dim Num As Double
-            Dim isNum As Boolean = Double.TryParse(c, Num)
-            Dim indx As Integer = 0
-            For Each dvr As DataRowView In dv
-
-                If indx <= count Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("EMP_Name") + " | " + dvr.Item("USER_ID"), dvr.Item("USER_ID")))
-                    indx += 1
-                End If
-
-            Next
-        End If
-        Return suggestions.ToArray()
-    End Function
-    Function IsSentToValid(ByVal SentTo As String) As Boolean
-        Dim dt As DataTable
-        dt = HttpContext.Current.Session("EmployeeList")
-
-        Dim foundRows As DataRow() = dt.Select("USER_ID='" & SentTo & "'", "", DataViewRowState.OriginalRows)
-
-        If foundRows.Length <= 0 Then
-            Return False
-        Else
-            Return True
-        End If
-    End Function
-    Private Sub SendEmailCode(emailTo As String, emailCC As String, transid As String, Action As String)
-        Dim _Mail As New MailMessage("no-reply@" & ConfigurationManager.AppSettings("EmailDomain").ToString(), emailTo)
-        Dim _Smtp As New SmtpClient()
-        _Mail.Subject = ((Action & " - " & "Issue - ID " & transid & " - ") + AppUtility.GetEmployeeName)
-        _Mail.IsBodyHtml = True
-        _Mail.Body = "Issue - ID " & transid & " arrived into your account for necessary action.<br/><br/> <i> Note: This is a system generated email.</i> "
-        _Mail.Priority = MailPriority.Normal
-        If emailCC <> String.Empty Then
-            _Mail.CC.Add(emailCC)
-        End If
-        _Smtp.Send(_Mail)
-    End Sub
-    Protected Sub ddlDocumentID_SelectedIndexChanged(sender As Object, e As EventArgs)
-        ddlWarehouseID.SelectedValue = String.Empty
-        txtIssuanceDepart.Text = String.Empty
-        txtOriginDepart.Text = String.Empty
-        hdnOriginDepart.Value = String.Empty
-        hdnIssuanceDepart.Value = String.Empty
-        txtItemSearch.Text = String.Empty
-        hdnItemSearch.Value = String.Empty
-        lblnopqty.Text = String.Empty
-        lblnQty.Text = String.Empty
-        txtTransfertqty.Text = String.Empty
-        If (ddlDocumentID.SelectedItem.Text = "Department Transfer") Then
-            DepartmentTransafer()
-
-        ElseIf (ddlDocumentID.SelectedItem.Text = "Purchase Return") Then
-
-            PurchaseReturn()
-        Else
-            Issueance()
-
-        End If
-    End Sub
-    Protected Sub ddlWarehouseID_SelectedIndexChanged(sender As Object, e As EventArgs)
-        If Not String.IsNullOrEmpty(ddlWarehouseID.SelectedValue) Then
-            rfvIssuanceDepart.Enabled = False
-            rfvItemSearch.Enabled = False
-            Page.Validate("Search")
-            If Page.IsValid Then
-
-                If ddlDocumentID.SelectedItem.Text = "Department Transfer" Then
-                    Dim rst As Result = _objDataDetail.GetIssuanceDetailasperDeparment(ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), hdnOriginDepart.Value, AppUtility.GetEmployeeID)
-                    HttpContext.Current.Session("Items") = rst.ResultSet.Tables(0)
-                    txtItemSearch.Text = String.Empty
-                    hdnItemSearch.Value = String.Empty
-                    lblnopqty.Text = String.Empty
-                    lblnQty.Text = String.Empty
-                    lblUoM.Text = String.Empty
-                    lblTolRecQty.Text = String.Empty
-                    txtTransfertqty.Text = String.Empty
-                Else
-                    HttpContext.Current.Session("Items") = Nothing
-                End If
-
-                If ddlDocumentID.SelectedItem.Text = "Purchase Return" Then
-
-                    txtItemPRSearch.Text = String.Empty
-                    hdnItemPRSearch.Value = String.Empty
-                    lblnQty.Text = String.Empty
-                    lblUoM.Text = String.Empty
-                    txtTransfertqty.Text = String.Empty
-                    lblTolRecQty.Text = String.Empty
-                    'Dim _ds1 As DataSet = _objDataDetail.GetReceiptData(AppUtility.GetEmployeeID, ddlWarehouseID.SelectedValue, hdnOriginDepart.Value, GetMDYDate(txtIssueDate.Text))
-                    'Session("ReceiptList") = _ds1.Tables(0)
-                Else
-                    HttpContext.Current.Session("PRItems") = Nothing
-                End If
-
-            Else
-                rfvIssuanceDepart.Enabled = True
-                rfvItemSearch.Enabled = True
-                txtItemSearch.Text = String.Empty
-                hdnItemSearch.Value = String.Empty
-                txtItemPRSearch.Text = String.Empty
-                hdnItemPRSearch.Value = String.Empty
-                lblnopqty.Text = String.Empty
-                lblnQty.Text = String.Empty
-                lblUoM.Text = String.Empty
-                txtTransfertqty.Text = String.Empty
-                Me.ddlWarehouseID.SelectedIndex = 0
-                HttpContext.Current.Session("Items") = Nothing
-                HttpContext.Current.Session("PRItems") = Nothing
-            End If
-        End If
-    End Sub
-    Protected Sub btnSearchItem_Click(sender As Object, e As EventArgs)
-        Dim _issDate() As String
-        Dim _myDt As DataTable
-
-        rfvIssuanceDepart.Enabled = True
-        rfvItemSearch.Enabled = True
-        rfvWarehouseID.Enabled = True
-        rfvOriginDepart.Enabled = True
-
-        Page.Validate("Search")
-
-        If Page.IsValid Then
-
-            Dim OpeningStock As Decimal = txtOpeningStock.Text
-            Dim StockQty As Decimal = txtStockQty.Text
-            If (txtTransfertqty.Text = "" Or txtTransfertqty.Text = "0.00") Then
-                lblerror.Text = "Please enter Transfer Quantity and click Add Item."
-                Return
-                Exit Sub
-            End If
-
-            If (txtTransfertqty.Text > (OpeningStock + StockQty)) Then
-                lblerror.Text = "Transfer Quantity cannot exceed Opening quantity + Issued quantity."
-                Return
-                Exit Sub
-            End If
-
-            If hdnOriginDepart.Value = hdnIssuanceDepart.Value Then
-                lblerror.Text = "From and To Department can not be same."
-                Return
-                Exit Sub
-            End If
-
-            _issDate = txtIssueDate.Text.Split("/")
-            _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0)
-
-            If CDate(_issDate(0)) > Now Then
-                Me.lblerror.Text = "Issue Date must be less than or equal to current date."
-                Exit Sub
-            Else
-                Me.lblerror.Text = ""
-            End If
-
-            Dim _dtTemp As Result = getFinancialDate(CDate(_issDate(0)))
-
-            If Not (CDate(_issDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
-                Me.lblerror.Visible = True
-                Me.lblerror.Text = "Issue Date must be within the financial year period."
-                Exit Sub
-            Else
-                Me.lblerror.Text = ""
-            End If
-
-            Dim rst3 As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(_issDate(0), hdnProperty_ID.Value)
-
-
-            If rst3.ResultSet.Tables(0).Rows.Count > 0 Then
-                Me.lblerror.Text = "Please note month of the Issue Date has been closed, please enter valid Issue Date."
-                Return
-            ElseIf rst3.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst3.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
-
-                Me.lblerror.Text = "Please note previous month of the issue Date is not yet closed, Please close previous month prior to making new month's issuance."
-                Return
-            End If
-            ''comment out on HG request to allow back dated transaction
-
-            '_myDt = _objDataDetail.GetTransactionDateMax(ddlWarehouseID.SelectedValue, ddlDocumentID.SelectedValue)
-
-            'If _myDt.Rows.Count > 0 Then
-            '    If _myDt.Rows(0).IsNull(0) = False Then
-            '        If CDate(_issDate(0)) = CDate(DateTime.Now.Date) Or CDate(_issDate(0)) <> CDate(_myDt.Rows(0)(0)).Date Then
-            '            _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", DateTime.Now())
-            '        Else
-            '            _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", CDate(_myDt.Rows(0)(0)).AddSeconds(40))
-            '        End If
-
-            '        If (CDate(_issDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date"))) Then
-
-            '            If CDate(_issDate(0)).Date < CDate(_myDt.Rows(0)(0)).Date Then
-            '                Me.lblerror.Text = "Issue Date must be greater than or equal to the last Issue Date i.e (" & CDate(_myDt.Rows(0)(0)).ToString("dd/MM/yyyy") & ")."
-            '                Exit Sub
-            '            Else
-            '                Me.lblerror.Text = ""
-            '            End If
-            '        End If
-            '    Else
-            '        _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", DateTime.Now())
-            '    End If
-            'Else
-            _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", DateTime.Now())
-            'End If
-
-            hdnIssueDate.Value = String.Format("{0:dd/MM/yyyy}", CDate(_issDate(0)))
-            hdnIssueTime.Value = String.Format("{0:HH:mm:ss}", CDate(_issDate(0)))
-            Dim rst As Result = _objDataDetail.GenerateIssuenoteforTranfer(_issDate(0), ddlDocumentID.SelectedValue, User.Identity.Name, hdnIssuanceDepart.Value, ddlWarehouseID.SelectedValue, hdnItemSearch.Value, txtTransfertqty.Text, 0, hdnOriginDepart.Value, txtTransactionID.Text, ddlExpenseType.SelectedValue)
-            If (rst.IsSuccessful = True) Then
-                txtTransactionID.Text = _objDataDetail.Transaction_ID
-
-                TabIssue.Visible = True
-                TabIssue.ActiveTabIndex = 0
-            Else
-                lblerror.Text = rst.Message
-            End If
-            ViewState("RecFound") = "1"
-            fillDGIssueDetail()
-            tabMRRDetail.Visible = False
-            tabPanelFinancialSummary.Visible = False
-            imgIssueDate.Visible = False
-        End If
-    End Sub
-    Protected Sub txtItemSearch_TextChanged(sender As Object, e As EventArgs)
-        If Not String.IsNullOrEmpty(txtItemSearch.Text) Then
-            Dim rst As Result = _objDataDetail.GetIssuanceDetailasperDeparmentbyItemID(hdnItemSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), hdnOriginDepart.Value, AppUtility.GetEmployeeID, "0")
-            If (rst.ResultSet.Tables(0).Rows.Count() > 0) Then
-                lblnopqty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("Current_Month_Opening_Stock")))
-                lblnQty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("Issue_Quantity")))
-                lblUoM.Text = rst.ResultSet.Tables(0).Rows(0)("Measurement_Type").ToString().Trim()
-                txtOpeningStock.Text = rst.ResultSet.Tables(0).Rows(0)("Current_Month_Opening_Stock")
-                txtStockQty.Text = rst.ResultSet.Tables(0).Rows(0)("Issue_Quantity")
-            End If
-        Else
-            lblnopqty.Text = String.Empty
-            lblnQty.Text = String.Empty
-            lblUoM.Text = String.Empty
-        End If
-    End Sub
-    Private Sub sendMail(ByVal TransactionID As String)
-        Try
-
-
-            CompanyName = "Pakistan Services Limited"
-
-
-
-
-            Dim EmailAddress, CcEmail, Subject As String
-            CcEmail = ""
-            Dim IsSuccessfull As Integer
-            Dim rst As Result = _objDataDetail.GetEmailtable(Me.txtSendTo.Text, AppUtility.GetEmployeeID, 0, 0, "IN", txtTransactionID.Text.Trim)
-            Dim rst1 As Result = _objDataDetail.GetItemDetail(txtTransactionID.Text.Trim)
-            If rst.ResultSet.Tables(0).Rows.Count = 0 Then
-                Me.lblerror.Visible = True
-                Me.lblerror.Text = "Email Address is not exist."
-                Exit Sub
-
-
-            Else
-                If rst.ResultSet.Tables(1).Rows.Count = 0 Then
-                    Me.lblerror.Visible = True
-                    Me.lblerror.Text = "Email Address is not exist."
-                    Exit Sub
-                End If
-                EmailAddress = rst.ResultSet.Tables(0).Rows(0)(0).ToString()
-                CcEmail = rst.ResultSet.Tables(1).Rows(0)(0).ToString()
-            End If
-
-            Dim Prefix As String = "PSL"
-            TransactionID = TransactionID
-            Subject = Prefix & "-P2P-" & "Transfer" & "-" & TransactionID
-            Me.lblerror.Text = ""
-
-            IsSuccessfull = SendEmailToAllApproval(EmailAddress, Subject, TransactionID, 0, rst1.ResultSet.Tables(0).Rows(0)("Item_name"), CcEmail)
-            If IsSuccessfull = 1 Then
-                '  AMRBO.InsertEmailLogs(AMRFormID, TransactionID, AppUtility.GetEmployeeID, EmailAddress, "E", "E")
-            End If
-
-        Catch ex As Exception
-
-            Me.lblerror.Text = "SMTP problem , email is not sent!"
-        End Try
-
-    End Sub
-    Protected Sub txtOriginDepart_TextChanged(sender As Object, e As EventArgs)
-
-        If Not String.IsNullOrEmpty(txtOriginDepart.Text) Then
-
-            rfvIssuanceDepart.Enabled = False
-            rfvItemSearch.Enabled = False
-            rfvWarehouseID.Enabled = False
-            Page.Validate("Search")
-
-            If Page.IsValid Then
-
-                If (ddlDocumentID.SelectedItem.Text = "Department Transfer" And ddlDocumentID.SelectedValue = "55") Then
-
-                    Dim rst As Result = _objDataDetail.GetIssuanceDetailasperDeparment(IIf(ddlWarehouseID.SelectedValue = "", "0", ddlWarehouseID.SelectedValue), GetMDYDate(Me.txtIssueDate.Text), hdnOriginDepart.Value, AppUtility.GetEmployeeID)
-                    HttpContext.Current.Session("Items") = rst.ResultSet.Tables(0)
-                    txtItemSearch.Text = String.Empty
-                    hdnItemSearch.Value = String.Empty
-                    lblnopqty.Text = String.Empty
-                    lblnQty.Text = String.Empty
-                    lblUoM.Text = String.Empty
-                    txtTransfertqty.Text = String.Empty
-                    lblTolRecQty.Text = String.Empty
-
-                    'ElseIf (ddlDocumentID.SelectedItem.Text = "Purchase Return" And ddlDocumentID.SelectedValue = "7") Then
-
-                    '    Dim _ds1 As DataSet = _objDataDetail.GetReceiptData(AppUtility.GetEmployeeID, ddlWarehouseID.SelectedValue, hdnOriginDepart.Value, GetMDYDate(txtIssueDate.Text))
-                    '    Session("ReceiptList") = _ds1.Tables(0)
-                    '    txtItemSearch.Text = String.Empty
-                    '    hdnItemSearch.Value = String.Empty
-                    '    lblnopqty.Text = String.Empty
-                    '    lblnQty.Text = String.Empty
-                    '    lblUoM.Text = String.Empty
-                    '    txtReceiptID.Text = String.Empty
-                    '    hdnReceiptID.Value = String.Empty
-                    '    txtTransfertqty.Text = String.Empty
-                    '    lblTolRecQty.Text = String.Empty
-                    '    dgIssueDetail.DataSource = Nothing
-                    '    dgIssueDetail.DataBind()
-
-                ElseIf (ddlDocumentID.SelectedItem.Text <> "Purchase Return") Then
-
-                    lblExpenseTupe.Visible = True
-                    ddlExpenseType.Visible = True
-                    rfvWarehouseID.Enabled = True
-                    Dim Expe As Result = _objDataDetail.GetExpenseType(hdnOriginDepart.Value, ddlIssueTypeID.SelectedValue)
-                    ddlExpenseType.DataSource = Expe.ResultSet.Tables(0)
-                    ddlExpenseType.DataTextField = "Expenditure_Type_Name"
-                    ddlExpenseType.DataValueField = "Expenditure_Type_ID"
-                    ddlExpenseType.DataBind()
-                    If (Expe.ResultSet.Tables(1).Rows(0)("Project") = True) Then
-                        ddlExpenseType.SelectedValue = 1
-                    Else
-                        ddlExpenseType.SelectedValue = 2
-                    End If
-
-                Else
-                    HttpContext.Current.Session("Items") = Nothing
-                    Session("ReceiptList") = Nothing
-                End If
-            Else
-                rfvIssuanceDepart.Enabled = True
-                rfvItemSearch.Enabled = True
-                txtItemSearch.Text = String.Empty
-                hdnItemSearch.Value = String.Empty
-                hdnOriginDepart.Value = String.Empty
-                lblnopqty.Text = String.Empty
-                lblnQty.Text = String.Empty
-                lblUoM.Text = String.Empty
-                txtTransfertqty.Text = String.Empty
-                HttpContext.Current.Session("Items") = Nothing
-            End If
-
-        End If
-        'If (ddlDocumentID.SelectedItem.Text <> "Purchase Return") Then
-
-        '    lblExpenseTupe.Visible = True
-        '    ddlExpenseType.Visible = True
-        '    Dim Expe As Result = _objDataDetail.GetExpenseType(hdnOriginDepart.Value, ddlIssueTypeID.SelectedValue)
-        '    ddlExpenseType.DataSource = Expe.ResultSet.Tables(0)
-        '    ddlExpenseType.DataTextField = "Expenditure_Type_Name"
-        '    ddlExpenseType.DataValueField = "Expenditure_Type_ID"
-        '    ddlExpenseType.DataBind()
-        '    If (Expe.ResultSet.Tables(1).Rows(0)("Project") = True) Then
-        '        ddlExpenseType.SelectedValue = 1
-        '    Else
-        '        ddlExpenseType.SelectedValue = 2
-        '    End If
-
-        'End If
-    End Sub
-    Protected Sub btnSearchPRItem_Click(sender As Object, e As EventArgs)
-        Dim _issDate() As String
-        Dim _myDt As DataTable
-
-        rfvItemPRSearch.Enabled = True
-        rfvWarehouseID.Enabled = True
-        rfvOriginDepart.Enabled = True
-
-        Page.Validate("Search")
-
-        If Page.IsValid Then
-
-            Dim StockQty As Decimal = lblnQty.Text
-
-            Dim TolRecQty As Decimal = lblTolRecQty.Text
-            If (txtTransfertqty.Text = "" Or txtTransfertqty.Text = "0.00") Then
-                lblerror.Text = "Please enter Issue Quantity and click Add Item."
-                Return
-                Exit Sub
-            End If
-
-            If (txtTransfertqty.Text > (StockQty)) Then
-                lblerror.Text = "Issue quantity cannot exceed Stock quantity."
-                Return
-                Exit Sub
-            End If
-
-            If (txtTransfertqty.Text > (TolRecQty)) Then
-                lblerror.Text = "Issue quantity cannot exceed receiving quantity."
-                Return
-                Exit Sub
-            End If
-
-            _issDate = txtIssueDate.Text.Split("/")
-            _issDate(0) = _issDate(2) & "-" & _issDate(1) & "-" & _issDate(0)
-
-            If CDate(_issDate(0)) > Now Then
-                Me.lblerror.Text = "Issue Date must be less than or equal to current date."
-                Exit Sub
-            Else
-                Me.lblerror.Text = ""
-            End If
-
-            Dim _dtTemp As Result = getFinancialDate(CDate(_issDate(0)))
-
-            If Not (CDate(_issDate(0)) >= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("Start_Date")) And CDate(_issDate(0)) <= CDate(_dtTemp.ResultSet.Tables(0).Rows(0)("End_Date"))) Then
-                Me.lblerror.Visible = True
-                Me.lblerror.Text = "Issue Date must be within the financial year period."
-                Exit Sub
-            Else
-                Me.lblerror.Text = ""
-            End If
-            Dim rst3 As Result = _objDataDetail.MONTHCHECKBYUSERDETAIL(_issDate(0), hdnProperty_ID.Value)
-
-
-            If rst3.ResultSet.Tables(0).Rows.Count > 0 Then
-                Me.lblerror.Text = "Please note month of the Issue Date has been closed, please enter valid Issue Date."
-                Return
-            ElseIf rst3.ResultSet.Tables(1).Rows.Count > 0 And Convert.ToInt32(rst3.ResultSet.Tables(1).Rows(0)("StatusCheck")) <> 1 Then
-
-                Me.lblerror.Text = "Please note previous month of the issue Date is not yet closed, Please close previous month prior to making new month's issuance."
-                Return
-            End If
-            ''comment out on HG request to allow back dated transaction
-            '_myDt = _objDataDetail.GetTransactionDateMax(ddlWarehouseID.SelectedValue, ddlDocumentID.SelectedValue)
-
-            'If _myDt.Rows.Count > 0 Then
-            '    If _myDt.Rows(0).IsNull(0) = False Then
-            '        If CDate(_issDate(0)) = CDate(DateTime.Now.Date) Or CDate(_issDate(0)) <> CDate(_myDt.Rows(0)(0)).Date Then
-            '            _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", DateTime.Now())
-            '        Else
-            '            _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", CDate(_myDt.Rows(0)(0)).AddSeconds(40))
-            '        End If
-
-            '        If (CDate(_issDate(0)) >= CDate(_dtTemp.Rows(0)("Start_Date"))) Then
-
-            '            If CDate(_issDate(0)).Date < CDate(_myDt.Rows(0)(0)).Date Then
-            '                Me.lblerror.Text = "Issue Date must be greater than or equal to the last Issue Date i.e (" & CDate(_myDt.Rows(0)(0)).ToString("dd/MM/yyyy") & ")."
-            '                Exit Sub
-            '            Else
-            '                Me.lblerror.Text = ""
-            '            End If
-            '        End If
-            '    Else
-            '        _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", DateTime.Now())
-            '    End If
-            'Else
-
-            _issDate(0) = _issDate(0) + " " + String.Format("{0:HH:mm:ss}", DateTime.Now())
-            'End If
-
-            hdnIssueDate.Value = String.Format("{0:dd/MM/yyyy}", CDate(_issDate(0)))
-            hdnIssueTime.Value = String.Format("{0:HH:mm:ss}", CDate(_issDate(0)))
-            Dim rst As Result = _objDataDetail.GenerateIssueNotePurchaseTransfer(GetMDYDate(Me.txtIssueDate.Text), ddlDocumentID.SelectedValue, User.Identity.Name, hdnOriginDepart.Value, ddlWarehouseID.SelectedValue, hdnItemPRSearch.Value, Convert.ToDecimal(txtTransfertqty.Text), 0, txtTransactionID.Text, ddlExpenseType.SelectedValue, hdnReceiptID.Value, "")
-            If (rst.IsSuccessful = True) Then
-                txtTransactionID.Text = _objDataDetail.Transaction_ID
-
-                TabIssue.Visible = True
-                tabPanelFinancialSummary.Visible = False
-                TabIssue.ActiveTabIndex = 0
-            Else
-                lblerror.Text = rst.Message
-            End If
-            ViewState("RecFound") = "1"
-
-            fillDGIssueDetail()
-            fillIssueFinancialSummary()
-
-            lblnQty.Text = String.Empty
-            lblUoM.Text = String.Empty
-            txtTransfertqty.Text = String.Empty
-            hdnItemPRSearch.Value = String.Empty
-            txtItemPRSearch.Text = String.Empty
-            lblTolRecQty.Text = String.Empty
-            txtReceiptID.Enabled = False
-            tabMRRDetail.Visible = False
-            tabPanelFinancialSummary.Visible = False
-            imgIssueDate.Visible = False
-        End If
-    End Sub
-    Protected Sub txtItemPRSearch_TextChanged(sender As Object, e As EventArgs)
-        If Not String.IsNullOrEmpty(txtItemPRSearch.Text) Then
-            Dim rst As Result = _objDataDetail.GetIssuanceDetailPurchaseReturnbyItemID(hdnItemPRSearch.Value, ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), AppUtility.GetEmployeeID, hdnReceiptID.Value, "")
-            If (rst.ResultSet.Tables(0).Rows.Count() > 0) Then
-                lblnQty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("Stock_Quantity")))
-
-                lblRecQty.Text = "Rec Qty"
-                lblTolRecQty.Text = String.Format("{0:N2}", Double.Parse(rst.ResultSet.Tables(0).Rows(0)("ReceiptQty")))
-                lblRecQty.Visible = True
-                lblTolRecQty.Visible = True
-                lblUoM.Text = rst.ResultSet.Tables(0).Rows(0)("Measurement_Type").ToString().Trim()
-                txtTransfertqty.Text = rst.ResultSet.Tables(0).Rows(0)("Issued_Quantity")
-            End If
-        Else
-            lblnQty.Text = String.Empty
-            lblUoM.Text = String.Empty
-            txtTransfertqty.Text = String.Empty
-        End If
-    End Sub
-    Function SendEmailToAllApproval(ToEmail As String, subject As String, TransactionID As String, ByVal ActionText As String, ByVal ItemDetail As String, Optional ByVal CcEmail As String = Nothing) As Integer
-        Try
-            Dim MailBody(30) As String
-
-            MailBody(0) = "A Transfer Issue Note has been generated. Details are as follows."
-            MailBody(1) = "IN No."
-            MailBody(2) = TransactionID
-
-            MailBody(3) = "Transfer Date: "
-            MailBody(4) = txtIssueDate.Text
-
-
-
-            MailBody(5) = "From Department:"
-            MailBody(6) = txtOriginDepart.Text
-
-            MailBody(7) = "To Department: "
-            MailBody(8) = txtIssuanceDepart.Text
-            MailBody(9) = "Store: "
-            MailBody(10) = ddlWarehouseID.SelectedItem.Text
-
-            MailBody(11) = "Item Detail:"
-            MailBody(12) = ItemDetail
-
-            MailBody(17) = "Please click following link to view details of your Issue Note:" + "<br>" + "<a href= " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + " > " + System.Configuration.ConfigurationManager.AppSettings("DashboardLink") + "</a>"
-            MailBody(18) = CompanyName
-            Dim EmailFormating As EmailFormating = New EmailFormating
-            EmailFormating.SendEmail(ToEmail, subject, MailBody, 10, CcEmail)
-            Return 1
-        Catch ex As Exception
-            Return 0
-        End Try
-    End Function
-#End Region
-
-#Region "ContentHideNShow"
-    Private Sub DepartmentTransafer()
-        pnlCollapsible_SourceDetail.Visible = False
-        gvIssueRequestSourceDetail.Visible = False
-        lblIssuanceDepart.Visible = True
-        lblIssueType.Visible = True
-        ddlIssueTypeID.Visible = True
-        lblWarehouse.Visible = True
-        ddlWarehouseID.Visible = True
-        ddlWarehouseID.Enabled = True
-        Me.ddlIssueTypeID.SelectedIndex = 3
-        btnLoadItems.Visible = False
-        lblAddItem.Visible = True
-        txtItemSearch.Visible = True
-        btnSearchItem.Visible = True
-        ddlIssueTypeID.Enabled = False
-        pnlSourceDetail.Visible = False
-        btnAddItem.Visible = False
-        lblOpeningQty.Visible = True
-        lblStockQty.Visible = True
-        lblMeasurementType.Visible = True
-        txtTransfertqty.Visible = True
-        lbltranfQty.Visible = True
-        lblOriginDepart.Visible = True
-        txtOriginDepart.Visible = True
-        lblOriginDepart.Text = "From Department"
-        lblIssuanceDepart.Text = "Issue To"
-        lbltranfQty.Text = "Transfer Qty"
-        lblIssuanceDepart.Visible = True
-        txtIssuanceDepart.Visible = True
-        spnIssuanceDepart.Visible = True
-        spnOriginDepart.Visible = True
-        spnWarehouse.Visible = True
-        rfvIssueDate.Enabled = True
-        spnItemSearch.Visible = True
-        rfvOriginDepart.Enabled = True
-        rfvOriginDepart.ErrorMessage = "From Department is required."
-        rfvWarehouseID.Enabled = True
-        rfvIssuanceDepart.Enabled = True
-        rfvItemSearch.Enabled = True
-        txtIssueDate.Enabled = False
-        chkClosed.Visible = False
-        lblAddPRItem.Visible = False
-        txtItemPRSearch.Visible = False
-        btnSearchPRItem.Visible = False
-
-        lblReceiptID.Visible = False
-        spnReceiptID.Visible = False
-        txtReceiptID.Visible = False
-        txtReceiptID.Text = ""
-        'Dim rst As Result = _objDataDetail.GetIssuanceDetailasperDeparment(ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), hdnOriginDepart.Value, Convert.ToInt32(AppUtility.GetEmployeeID))
-        'HttpContext.Current.Session("Items") = rst.ResultSet.Tables(0)
-        'txtItemSearch.Text = String.Empty
-        'hdnItemSearch.Value = String.Empty
-        'lblnopqty.Text = String.Empty
-        'lblnQty.Text = String.Empty
-        'lblUoM.Text = String.Empty
-        'txtTransfertqty.Text = String.Empty
-
-    End Sub
-    Private Sub PurchaseReturn()
-        Dim _ds As DataSet = _objDataDetail.GetSupplierData(hdnProperty_ID.Value)
-        Session("OriginDepart") = _ds.Tables(0)
-        pnlCollapsible_SourceDetail.Visible = False
-        gvIssueRequestSourceDetail.Visible = False
-        lblIssuanceDepart.Visible = True
-        lblIssueType.Visible = True
-        ddlIssueTypeID.Visible = True
-        lblWarehouse.Visible = True
-        ddlWarehouseID.Visible = True
-        ddlWarehouseID.Enabled = True
-        ddlIssueTypeID.SelectedIndex = 2
-
-        btnLoadItems.Visible = False
-        lblReceiptID.Visible = True
-        spnReceiptID.Visible = True
-        lblAddPRItem.Visible = True
-        txtItemPRSearch.Visible = True
-        btnSearchPRItem.Visible = True
-
-        lblAddItem.Visible = False
-        txtItemSearch.Visible = False
-        btnSearchItem.Visible = False
-        txtReceiptID.Visible = True
-        lblStockQty.Text = "Stock Qty"
-        lbltranfQty.Text = "Issue Qty"
-        lblStockQty.Visible = True
-        lblnQty.Visible = True
-
-
-
-        lblMeasurementType.Visible = True
-        lblUoM.Visible = True
-        lbltranfQty.Visible = True
-        txtTransfertqty.Visible = True
-
-        'lblPRStockQty.Visible = True
-        'lblPRQty.Visible = True
-        'lblPRUOM.Visible = True
-        'lblPRUOMName.Visible = True
-        'lblIssuePRQty.Visible = True
-        'txtIssuePRQuantity.Visible = True
-
-        ddlIssueTypeID.Enabled = False
-        pnlSourceDetail.Visible = False
-        btnAddItem.Visible = False
-        lblOpeningQty.Visible = False
-        'lblStockQty.Visible = False
-        'lblMeasurementType.Visible = False
-        'txtTransfertqty.Visible = False
-        'lbltranfQty.Visible = False
-        lblOriginDepart.Visible = True
-        txtOriginDepart.Visible = True
-        lblOriginDepart.Text = "Issue To"
-        rfvOriginDepart.ErrorMessage = "Supplier is required."
-        lblIssuanceDepart.Visible = False
-        txtIssuanceDepart.Visible = False
-        spnIssuanceDepart.Visible = False
-        spnOriginDepart.Visible = False
-        spnWarehouse.Visible = False
-        rfvIssueDate.Enabled = False
-        spnItemSearch.Visible = False
-        rfvOriginDepart.Enabled = True
-        rfvWarehouseID.Enabled = True
-        rfvIssuanceDepart.Enabled = False
-        rfvItemSearch.Enabled = True
-        txtIssueDate.Enabled = False
-        chkClosed.Visible = False
-    End Sub
-    Private Sub Issueance()
-        lblAddPRItem.Visible = False
-        txtItemPRSearch.Visible = False
-        btnSearchPRItem.Visible = False
-        txtIssueDate.Enabled = True
-        pnlCollapsible_SourceDetail.Visible = True
-        gvIssueRequestSourceDetail.Visible = True
-        lblIssuanceDepart.Visible = False
-        lblIssueType.Visible = False
-        ddlIssueTypeID.Visible = False
-        lblWarehouse.Visible = False
-        lblReceiptID.Visible = False
-        spnReceiptID.Visible = False
-        txtReceiptID.Visible = False
-        txtReceiptID.Text = ""
-        ddlWarehouseID.Visible = False
-        ddlIssueTypeID.Enabled = False
-        ddlWarehouseID.Enabled = True
-        Me.ddlIssueTypeID.SelectedIndex = 3
-        btnLoadItems.Visible = False
-        lblAddItem.Visible = False
-        txtItemSearch.Visible = False
-        btnSearchItem.Visible = False
-        chkClosed.Visible = True
-        pnlSourceDetail.Visible = True
-        btnAddItem.Visible = True
-        lblOpeningQty.Visible = False
-        lblStockQty.Visible = False
-        lblMeasurementType.Visible = False
-        txtTransfertqty.Visible = False
-        lbltranfQty.Visible = False
-        lblOriginDepart.Visible = False
-        txtOriginDepart.Visible = False
-        lblOriginDepart.Text = "Issue To"
-        lblIssuanceDepart.Text = "Issue To"
-        lblIssuanceDepart.Visible = False
-        txtIssuanceDepart.Visible = False
-        spnIssuanceDepart.Visible = False
-        spnOriginDepart.Visible = False
-        spnWarehouse.Visible = False
-        spnItemSearch.Visible = False
-        spnItemSearch.Visible = True
-        rfvOriginDepart.Enabled = False
-        rfvWarehouseID.Enabled = False
-        rfvIssuanceDepart.Enabled = False
-        rfvItemSearch.Enabled = False
-    End Sub
 
 #End Region
-
-#Region "WebMethods"
-
-    <System.Web.Script.Services.ScriptMethod>
-    <System.Web.Services.WebMethod>
-    Public Shared Function GetIssuanceDepartList(ByVal prefixText As String, ByVal count As Integer) As String()
-        Dim dt As DataTable = Nothing
-        Dim dv As DataView = Nothing
-        Dim suggestions As List(Of String) = New List(Of String)()
-        dt = CType(HttpContext.Current.Session("IssuanceDepart"), DataTable)
-
-        If (dt IsNot Nothing) Then
-            dv = dt.Copy().DefaultView
-            dv.RowFilter = "Depart_Name LIKE  '%" & prefixText & "%' "
-            dv.Sort = "Depart_Name ASC"
-            Dim c As String = prefixText
-            Dim Num As Double = 0
-            Dim isNum As Boolean = Double.TryParse(c, Num)
-            Dim indx As Integer = 0
-
-            For Each dvr As DataRowView In dv
-
-                If indx <= count Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Depart_Name").ToString(), dvr("Depart_ID").ToString()))
-                    indx += 1
-                End If
-            Next
-        End If
-
-        Return suggestions.ToArray()
-    End Function
-
-    <System.Web.Script.Services.ScriptMethod>
-    <System.Web.Services.WebMethod>
-    Public Shared Function GetOriginDepartList(ByVal prefixText As String, ByVal count As Integer) As String()
-        Dim dt As DataTable = Nothing
-        Dim dv As DataView = Nothing
-        Dim suggestions As List(Of String) = New List(Of String)()
-        dt = CType(HttpContext.Current.Session("OriginDepart"), DataTable)
-
-        If (dt IsNot Nothing) Then
-            dv = dt.Copy().DefaultView
-            dv.RowFilter = "Depart_Name LIKE  '%" & prefixText & "%' "
-            dv.Sort = "Depart_Name ASC"
-            Dim c As String = prefixText
-            Dim Num As Double = 0
-            Dim isNum As Boolean = Double.TryParse(c, Num)
-            Dim indx As Integer = 0
-
-            For Each dvr As DataRowView In dv
-
-                If indx <= count Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Depart_Name").ToString(), dvr("Depart_ID").ToString()))
-                    indx += 1
-                End If
-            Next
-        End If
-
-        Return suggestions.ToArray()
-    End Function
-
-    <System.Web.Script.Services.ScriptMethod>
-    <System.Web.Services.WebMethod>
-    Public Shared Function GetItemName(ByVal prefixText As String, ByVal count As Integer) As String()
-        Dim dt As DataTable
-        dt = Nothing
-
-        Dim dv As DataView
-        dv = Nothing
-        Dim suggestions As List(Of String) = New List(Of String)
-
-        dt = CType(HttpContext.Current.Session("Items"), DataTable)
-
-        If (Not (dt) Is Nothing) Then
-
-            dv = dt.Copy().DefaultView
-            dv.RowFilter = "Item_Name like '%" + prefixText + "%' "
-            dv.Sort = "Item_Name Asc"
-
-            Dim c As String = prefixText
-            Dim Num As Double = 0
-            Dim isNum As Boolean = Double.TryParse(c, Num)
-            Dim index As Integer = 0
-
-            For Each dvr As DataRowView In dv
-
-                If (index <= count) Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Item_ID").ToString + " | " + dvr("Item_Detail").ToString, dvr("Item_ID").ToString()))
-                    index = (index + 1)
-                End If
-
-            Next
-        End If
-
-        Return suggestions.ToArray
-
-    End Function
-
-    <System.Web.Script.Services.ScriptMethod>
-    <System.Web.Services.WebMethod>
-    Public Shared Function GetPRItemName(ByVal prefixText As String, ByVal count As Integer) As String()
-        Dim dt As DataTable
-        dt = Nothing
-
-        Dim dv As DataView
-        dv = Nothing
-        Dim suggestions As List(Of String) = New List(Of String)
-
-        dt = CType(HttpContext.Current.Session("PRItems"), DataTable)
-
-        If (Not (dt) Is Nothing) Then
-
-            dv = dt.Copy().DefaultView
-            dv.RowFilter = "Item_Name like '%" + prefixText + "%' "
-            dv.Sort = "Item_Name Asc"
-
-            Dim c As String = prefixText
-            Dim Num As Double = 0
-            Dim isNum As Boolean = Double.TryParse(c, Num)
-            Dim index As Integer = 0
-
-            For Each dvr As DataRowView In dv
-
-                If (index <= count) Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Item_ID").ToString + " | " + dvr("Item_Detail").ToString, dvr("Item_ID").ToString()))
-                    index = (index + 1)
-                End If
-
-            Next
-        End If
-
-        Return suggestions.ToArray
-
-    End Function
-
-    <System.Web.Script.Services.ScriptMethod>
-   <System.Web.Services.WebMethod>
-    Public Shared Function GetReceiptList(ByVal prefixText As String, ByVal count As Integer) As String()
-        Dim dt As DataTable = Nothing
-        Dim dv As DataView = Nothing
-        Dim suggestions As List(Of String) = New List(Of String)()
-        dt = CType(HttpContext.Current.Session("ReceiptList"), DataTable)
-
-        If (dt IsNot Nothing) Then
-            dv = dt.Copy().DefaultView
-            dv.RowFilter = "Transaction_ID LIKE  '%" & prefixText & "%' "
-            dv.Sort = "Transaction_ID ASC"
-            Dim c As String = prefixText
-            Dim Num As Double = 0
-            Dim isNum As Boolean = Double.TryParse(c, Num)
-            Dim indx As Integer = 0
-
-            For Each dvr As DataRowView In dv
-
-                If indx <= count Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Transaction_ID").ToString(), dvr("Transaction_ID").ToString()))
-                    indx += 1
-                End If
-            Next
-        End If
-
-        Return suggestions.ToArray()
-    End Function
-    Protected Sub txtReceiptID_TextChanged(sender As Object, e As EventArgs)
-        'Dim rst As Result = _objDataDetail.GetIssuanceDetailPurchaseReturn(ddlWarehouseID.SelectedValue, GetMDYDate(Me.txtIssueDate.Text), AppUtility.GetEmployeeID, hdnReceiptID.Value)
-        'HttpContext.Current.Session("PRItems") = rst.ResultSet.Tables(0)
-        'txtItemPRSearch.Text = String.Empty
-        'hdnItemPRSearch.Value = String.Empty
-        'lblnQty.Text = String.Empty
-        'lblUoM.Text = String.Empty
-        'txtTransfertqty.Text = String.Empty
-        'lblTolRecQty.Text = String.Empty
-    End Sub
-#End Region
-
 End Class

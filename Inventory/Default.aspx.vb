@@ -1,7 +1,6 @@
-﻿Imports Security.SecurityBOL
-Imports Modules.Common
+﻿Imports Comstar.Security.SecurityBOL
+Imports Comstar.Modules.Common
 Imports System.Data
-
 Partial Class Inventory_Default
     Inherits System.Web.UI.Page
     Private objDataBase As SqlDataAccessLayer
@@ -19,7 +18,7 @@ Partial Class Inventory_Default
             If Not Page.IsPostBack Then
                 Session("UserName") = User.Identity.Name
                 Dim userBO As New LoginBusinessObject()
-                Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Common.Modules.Inventory)
+                Dim rst As Result = userBO.GetUserRights(User.Identity.Name, Modules.Inventory)
                 If rst.IsSuccessful Then
                     If rst.ResultSet.Tables(0).Rows.Count > 0 Then
                         Session("InventoryUserRights") = rst.ResultSet.Tables(0)
@@ -37,7 +36,6 @@ Partial Class Inventory_Default
             Response.Write(ex.ToString)
         End Try
     End Sub
-
     Private Sub setDSApplication()
         If HttpContext.Current.Session("DSOriginType") Is Nothing Then
             HttpContext.Current.Session("DSOriginType") = getDSOriginType()
@@ -58,7 +56,6 @@ Partial Class Inventory_Default
             Return Nothing
         End Try
     End Function
-
     Private Function getDSOriginType() As DataSet
         Dim _ds As New DataSet
         Try

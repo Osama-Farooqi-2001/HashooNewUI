@@ -14,7 +14,7 @@ using System.Drawing;
 public partial class RFQ_Setups_RFQProject : System.Web.UI.Page
 {
     #region "Declaration"
-    int FormID = 366;
+    int FormID = 341;
     private const int pageSize = 20;
     private SetupRFQProjectBO SRPBO;
     public DataTable UserRights

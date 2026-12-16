@@ -1,22 +1,23 @@
 ﻿Imports System.Data
-Imports Modules.Common
-Imports Inventory.InventoryBOL
-Imports Security.SecurityBOL
+Imports Comstar.Modules.Common
+Imports Comstar.Inventory.InventoryBOL
+Imports Comstar.Security.SecurityBOL
 Imports System.Web.Services
-Imports InventoryData.BLL
+
 
 Partial Class ItemCurrentBalanceStatusReportAllNew
     Inherits System.Web.UI.Page
 
-#Region "Declaration"
+
+
+#Region " Declaration "
     Private _cls As clsSetup
     Private _objDataDetail As Issue_Detail
-    Private CBO As PurchaseRequestReportBAL
     Private Const pageSize As Integer = 20
     Private FormID As Integer = 179
 #End Region
 
-#Region "Procedure"
+#Region " Procedure "
 
     Private Sub fillddlItemStatus()
         Dim _ds As New DataSet
@@ -31,7 +32,7 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
             Me.ddlStatus.Items.Insert(0, New ListItem("< All >", "0"))
 
         Catch ex As Exception
-            lblError.Text = ex.ToString
+            lblerror.Text = ex.ToString
         End Try
     End Sub
 
@@ -45,45 +46,16 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
         Return Session("ItemsByCategory")
     End Function
 
-    Private Sub fillddlProperty()
-        ' calling in datagrid
-        Dim _myTable As DataTable
-        Dim rst As Result
-        _myTable = _objDataDetail.GetProperty(User.Identity.Name).ResultSet.Tables(0)
-        rst = _objDataDetail.GetProperty(User.Identity.Name)
-        ddlProperty.DataSource = _myTable
-        ddlProperty.DataMember = _myTable.TableName
-        ddlProperty.DataTextField = "Branch_Name"
-        ddlProperty.DataValueField = "Branch_ID"
-        ddlProperty.DataBind()
-        Me.ddlProperty.Items.Insert(0, New ListItem("All", "-1"))
-        Me.ddlProperty.SelectedValue = rst.ResultSet.Tables(1).Rows(0)("Branch_Id")
-    End Sub
-
-    Private Sub fillddlExpType()
-        ' calling in datagrid
-        Dim _myTable As DataTable
-        _myTable = _objDataDetail.GetExpType().ResultSet.Tables(0)
-
-        ddlExpType.DataSource = _myTable
-        ddlExpType.DataMember = _myTable.TableName
-        ddlExpType.DataTextField = "Expenditure_Type_Name"
-        ddlExpType.DataValueField = "Expenditure_Type_ID"
-        ddlExpType.DataBind()
-        Me.ddlExpType.Items.Insert(0, New ListItem("All", "-1"))
-    End Sub
-
-    <WebMethod()>
-    <Script.Services.ScriptMethod()>
-    Public Shared Function GetItemList(
-   ByVal prefixText As String,
+    <WebMethod()> _
+      <Script.Services.ScriptMethod()> _
+    Public Shared Function GetItemList( _
+   ByVal prefixText As String, _
    ByVal count As Integer) As String()
 
         Dim dt As DataTable
         Dim dv As DataView
         Dim suggestions As List(Of String) = New List(Of String)
         dt = HttpContext.Current.Session("ItemsByCategory")
-
         If Not dt Is Nothing Then
             dv = dt.Copy.DefaultView
             dv.RowFilter = "Name like  '%" & prefixText & "%' OR Item_ID Like '%" & prefixText & "%'"
@@ -118,24 +90,24 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
             Me.ddlNature.Items.Insert(0, New ListItem("< All >", 0))
 
         Catch ex As Exception
-            lblError.Text = ex.ToString
+            lblerror.Text = ex.ToString
         End Try
     End Sub
 
     Private Sub fillddlWarehouse()
         Dim _myTable As DataTable
         Try
-            _myTable = _cls.QueryTable("select Warehouse_ID id,Warehouse_Name name from setup_warehouse_master WHERE 1=1 AND IsActive = 1 AND Branch_Id = (SELECT Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE User_ID = '" + User.Identity.Name + "') order by 2")
+            _myTable = _cls.QueryTable("select Warehouse_ID id,Warehouse_Name name from setup_warehouse_master order by 2")
 
             ddlWarehouse.DataSource = _myTable
             ddlWarehouse.DataMember = _myTable.TableName
             ddlWarehouse.DataTextField = "Name"
             ddlWarehouse.DataValueField = "id"
             ddlWarehouse.DataBind()
-            Me.ddlWarehouse.Items.Insert(0, New ListItem("All", 0))
+            Me.ddlWarehouse.Items.Insert(0, New ListItem("< All >", 0))
 
         Catch ex As Exception
-            lblError.Text = ex.ToString
+            lblerror.Text = ex.ToString
         End Try
     End Sub
 
@@ -147,42 +119,39 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
         Dim _dsStatus As New DataSet
         Try
             ' If Show Summary Only checked
+            If chkSummaryOnly.Checked Then
+                Dim strQuery As New StringBuilder()
+                strQuery.Append("SELECT Category_ID,Category_Code,Category_Name, SUM(Quantity*UnitPrice) AS 'Total' ")
+                strQuery.Append("FROM(SELECT SCM.Category_ID,SCM.Category_Code ,SCM.Category_Name, C.Item_ID, ")
+                strQuery.Append("CASE WHEN CBD.Serial_No IS NULL THEN C.Balance_Quantity ELSE 1 END AS 'Quantity', ")
+                strQuery.Append("Round(dbo.[GET_AVG_UNIT_PRICE](C.Item_ID,getdate(),C.Warehouse_ID,getdate()),2) AS 'UnitPrice' ")
+                strQuery.Append("FROM Current_Balance C ")
+                strQuery.Append("Left Outer join Current_Balance_Detail1 CBD ON C.Current_Balance_ID=CBD.Current_Balance_ID   ")
+                strQuery.Append("Left Outer join Inventory_Setup_Item_Master ISIM ON C.Item_ID = ISIM.Item_ID ")
+                strQuery.Append("Left Outer join Setup_Category_Master SCM ON SCM.Category_ID = ISIM.Category_ID ")
+                strQuery.Append("where SCM.Category_ID IN (SELECT Category_ID FROM dbo.GET_ITEM_CATEGORY_ALL(" & ddlRootCategoryID.SelectedValue & ")) ")
+                strQuery.Append("and C.Current_Balance_ID in (Select max(CB.Current_Balance_ID)  ")
+                strQuery.Append("from Current_Balance CB, inventory_Setup_Item_Master SIM  ")
+                strQuery.Append("where(CB.Item_ID = SIM.Item_ID) ")
+                strQuery.Append("group by CB.Item_ID,CB.Item_Nature_ID,CB.Warehouse_ID,CB.Status_ID)  ")
+                strQuery.Append(") CatTot ")
+                strQuery.Append("Group By Category_ID, Category_Name, Category_Code ")
+                strQuery.Append(" Order by Category_Code")
 
-            '' recent comment
-            'If chkSummaryOnly.Checked Then
-            '    Dim strQuery As New StringBuilder()
-            '    strQuery.Append("SELECT Category_ID,Category_Code,Category_Name, SUM(Quantity*UnitPrice) AS 'Total' ")
-            '    strQuery.Append("FROM(SELECT SCM.Category_ID,SCM.Category_Code ,SCM.Category_Name, C.Item_ID, ")
-            '    strQuery.Append("CASE WHEN CBD.Serial_No IS NULL THEN C.Balance_Quantity ELSE 1 END AS 'Quantity', ")
-            '    strQuery.Append("Round(dbo.[GET_AVG_UNIT_PRICE](C.Item_ID,getdate(),C.Warehouse_ID,getdate()),2) AS 'UnitPrice' ")
-            '    strQuery.Append("FROM Current_Balance C ")
-            '    strQuery.Append("Left Outer join Current_Balance_Detail1 CBD ON C.Current_Balance_ID=CBD.Current_Balance_ID   ")
-            '    strQuery.Append("Left Outer join Inventory_Setup_Item_Master ISIM ON C.Item_ID = ISIM.Item_ID ")
-            '    strQuery.Append("Left Outer join Setup_Category_Master SCM ON SCM.Category_ID = ISIM.Category_ID ")
-            '    strQuery.Append("where SCM.Category_ID IN (SELECT Category_ID FROM dbo.GET_ITEM_CATEGORY_ALL(" & ddlRootCategoryID.SelectedValue & ")) ")
-            '    strQuery.Append("and C.Current_Balance_ID in (Select max(CB.Current_Balance_ID)  ")
-            '    strQuery.Append("from Current_Balance CB, inventory_Setup_Item_Master SIM  ")
-            '    strQuery.Append("where(CB.Item_ID = SIM.Item_ID) ")
-            '    strQuery.Append("group by CB.Item_ID,CB.Item_Nature_ID,CB.Warehouse_ID,CB.Status_ID)  ")
-            '    strQuery.Append(") CatTot ")
-            '    strQuery.Append("Group By Category_ID, Category_Name, Category_Code ")
-            '    strQuery.Append(" Order by Category_Code")
+                Dim _myDsCategorywise As DataSet
+                '_myDsCategorywise = _cls.Query(strQuery.ToString())
 
-            '    ' Dim _myDsCategorywise As DataSet
-            '    '_myDsCategorywise = _cls.Query(strQuery.ToString())
-
-            '    'ViewState("sumCatTotalPrice") = _myDsCategorywise.Tables(0).Compute("Sum(Total)", "")
-            '    'GridViewSummary.DataSource = _myDsCategorywise.Tables(0)
-            '    'GridViewSummary.DataBind()
-            '    'GridView1.Visible = False
-            '    'GridViewSummary.Visible = True
-            '    Exit Sub
-            'Else
-            '    'GridView1.Visible = True
-            '    'GridViewSummary.Visible = False
-            'End If
+                'ViewState("sumCatTotalPrice") = _myDsCategorywise.Tables(0).Compute("Sum(Total)", "")
+                'GridViewSummary.DataSource = _myDsCategorywise.Tables(0)
+                'GridViewSummary.DataBind()
+                'GridView1.Visible = False
+                'GridViewSummary.Visible = True
+                Exit Sub
+            Else
+                'GridView1.Visible = True
+                'GridViewSummary.Visible = False
+            End If
             '--------------------------------------------------------------------------
-            '' recent comment
 
             ViewState("sumPageQuantity") = 0
             ' lblTotalQuantity.Text = 0
@@ -231,7 +200,7 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
             'GridView1.DataBind()
 
         Catch ex As Exception
-            lblError.Text = ex.ToString
+            lblerror.Text = ex.ToString
         End Try
     End Sub
 
@@ -241,7 +210,7 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
 
         If rst.IsSuccessful = True Then
             Me.ddlRootCategoryID.Items.Clear()
-            Me.ddlRootCategoryID.Items.Add(New ListItem("All", "0"))
+            Me.ddlRootCategoryID.Items.Add(New ListItem("< All >", "0"))
 
             For Each dr As DataRow In rst.ResultSet.Tables(0).Rows
                 Dim name As String = dr.Item("CategoryData").ToString.Split("|")(1)
@@ -253,7 +222,7 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
 
             Next
         Else
-            Me.lblError.Text = rst.Message
+            Me.lblerror.Text = rst.Message
         End If
     End Sub
 
@@ -281,7 +250,7 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
 
 #End Region
 
-#Region "Events"
+#Region " Events "
     Protected Sub Page_Init(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Init
         If Not User.Identity.IsAuthenticated Then
             FormsAuthentication.RedirectToLoginPage()
@@ -292,27 +261,28 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
     Private Sub Page_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
         _cls = New clsSetup
         _objDataDetail = New Issue_Detail
-        CBO = New PurchaseRequestReportBAL()
 
         Try
             If Not Page.IsPostBack Then
-                Session("UserName") = User.Identity.Name
-                Dim blnLogin As Boolean = False
-                If Session("InventoryUserRights") Is Nothing Then
-                    'FROM MASTER SETUP
-                    Dim userBO As New LoginBusinessObject()
-                    Dim rst As Result = userBO.GetUserRightsNew(HttpContext.Current.User.Identity.Name)
-                    If rst.IsSuccessful Then
-                        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
-                            Session("InventoryUserRights") = rst.ResultSet.Tables(0)
-                            blnLogin = True
-                        Else
-                            blnLogin = False
-                        End If
-                    End If
-                Else
-                    blnLogin = True
-                End If
+
+                '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+                ''Session("UserName") = User.Identity.Name
+                ''Dim blnLogin As Boolean = False
+                ''If Session("InventoryUserRights") Is Nothing Then
+                ''    'FROM MASTER SETUP
+                ''    Dim userBO As New LoginBusinessObject()
+                ''    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
+                ''    If rst.IsSuccessful Then
+                ''        If rst.ResultSet.Tables(0).Rows.Count > 0 Then
+                ''            Session("InventoryUserRights") = rst.ResultSet.Tables(0)
+                ''            blnLogin = True
+                ''        Else
+                ''            blnLogin = False
+                ''        End If
+                ''    End If
+                ''Else
+                ''    blnLogin = True
+                ''End If
 
 
                 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -335,32 +305,35 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
                 'End If
 
                 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-                If blnLogin = False Then
-                    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
-                    Response.Write("<Script Language=JavaScript>parent.location.href='../../default.aspx'</Script>")
-                    Exit Sub
-                End If
-                ViewState("UserID") = User.Identity.Name
+                'If blnLogin = False Then
+                '    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+                '    Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                '    Exit Sub
+                'End If
+                'ViewState("UserID") = User.Identity.Name
 
-                If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), FormID, "CanView") = False Then
-                    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
-                    Response.Write("<Script Language=JavaScript>parent.location.href='../../default.aspx'</Script>")
-                    Exit Sub
-                End If
+                'If UtilityMethods.IsRightAllowed(Session("InventoryUserRights"), FormID, "CanView") = False Then
+                '    Response.Write("<Script Language=JavaScript>alert('You are not allowed to access the page!')</Script>")
+                '    Response.Write("<Script Language=JavaScript>parent.location.href='../default.aspx'</Script>")
+                '    Exit Sub
+                'End If
+
+                ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+
 
                 fillddlRootCategoryID()
                 fillddlItemStatus()
                 fillddlNature()
                 fillddlWarehouse()
                 fillddlItemIDs()
-                fillddlExpType()
-                fillddlProperty()
+                '' fillddlPriority()
 
                 ViewState("startRowIndex") = 0
             End If
 
         Catch ex As Exception
-            lblError.Text = ex.ToString
+            lblerror.Text = ex.ToString
         End Try
     End Sub
 
@@ -381,89 +354,25 @@ Partial Class ItemCurrentBalanceStatusReportAllNew
         'querystring = String.Format("?status={0}&statustext={1}&nature={2}&naturetext={3}&warehouse={4}&warehousetext={5}&balancedate={6}&item={7}&itemtext={8}&category={9}&categorytext={10}&summary={11}&nonzero={12}&showserialno={13}&priority={14}&unitpriceexp={15}&unitprice={16}",
         '                            ddlStatus.SelectedValue, ddlStatus.SelectedItem.Text, ddlNature.SelectedValue, ddlNature.SelectedItem.Text, ddlWarehouse.SelectedValue, ddlWarehouse.SelectedItem.Text, txtBalanceDate.Text, item, itemtext, ddlRootCategoryID.SelectedValue, ddlRootCategoryID.SelectedItem.Text, chkSummaryOnly.Checked, chkNonZeroQuantity.Checked, chkShowSerialNo.Checked, ddlUnitPriceExpression.SelectedValue, txtUnitPrice.Text.Trim)
 
-        querystring = String.Format("?status={0}&statustext={1}&nature={2}&naturetext={3}&warehouse={4}&warehousetext={5}&balancedate={6}&item={7}&itemtext={8}&category={9}&categorytext={10}&summary={11}&nonzero={12}&showserialno={13}&unitpriceexp={14}&unitprice={15}&stock={16}&exptype={17}&stocktext={18}&exptypetext={19}&PropertyID={20}&Property={21}",
-                                    ddlStatus.SelectedValue, ddlStatus.SelectedItem.Text, ddlNature.SelectedValue, ddlNature.SelectedItem.Text, ddlWarehouse.SelectedValue, ddlWarehouse.SelectedItem.Text, txtBalanceDate.Text, item, itemtext, ddlRootCategoryID.SelectedValue, ddlRootCategoryID.SelectedItem.Text, chkSummaryOnly.Checked, chkNonZeroQuantity.Checked, chkShowSerialNo.Checked, ddlUnitPriceExpression.SelectedValue, txtUnitPrice.Text.Trim, ddlStoreItems.SelectedValue.Trim(), ddlExpType.SelectedValue, ddlStoreItems.SelectedItem.ToString().Trim(), ddlExpType.SelectedItem.ToString().Trim(), ddlProperty.SelectedValue, ddlProperty.SelectedItem.Text)
+        querystring = String.Format("?status={0}&statustext={1}&nature={2}&naturetext={3}&warehouse={4}&warehousetext={5}&balancedate={6}&item={7}&itemtext={8}&category={9}&categorytext={10}&summary={11}&nonzero={12}&showserialno={13}&unitpriceexp={14}&unitprice={15}",
+                                    ddlStatus.SelectedValue, ddlStatus.SelectedItem.Text, ddlNature.SelectedValue, ddlNature.SelectedItem.Text, ddlWarehouse.SelectedValue, ddlWarehouse.SelectedItem.Text, txtBalanceDate.Text, item, itemtext, ddlRootCategoryID.SelectedValue, ddlRootCategoryID.SelectedItem.Text, chkSummaryOnly.Checked, chkNonZeroQuantity.Checked, chkShowSerialNo.Checked, ddlUnitPriceExpression.SelectedValue, txtUnitPrice.Text.Trim)
 
         ''Page.Validate()
         ''If Page.IsValid Then
         'ViewState("Click") = IIf(ViewState("Click") = "", "0", ViewState("Click") + 1)
-        'Dim temp = "window.open('ItemCurrentBalanceStatusReportAllPrintNew.aspx" & querystring & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')"
 
         'Response.Redirect("ItemCurrentBalanceStatusReportAllPrint.aspx" & querystring)
-
-        '' Old Script to load new popup page
         ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString, "window.open('ItemCurrentBalanceStatusReportAllPrintNew.aspx" & querystring & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')", True)
-
-        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('\'../Reports/StockinHandPrintReport.aspx" & querystring & "')", True)
-
-        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('../Reports/StockinHandPrintReport.aspx" & querystring & "')", True)
-
-        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), ("window.open(StockinHandPrintReport.aspx" + (querystring + "')")), True)
-
-        'ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString(), "window.open('StockinHandPrintReport.aspx" & querystring & "', null,'left=0,top=0,status=no,height=800,width=910,menubar=no,scrollbars=yes,toolbar=no')", True)
-
         ''ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString, "window.open('deliveryNote.aspx?IssueType=" & ViewState("IssueType") & "&IssueID=" & ViewState("IssueID") & "&IssueDate=" & ViewState("IssueDate") & "&IssueRefNo=" & _IssueRef & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')", True)
         ''End If
         'fillGridView1()
     End Sub
 
-    Private Sub btnPrintView_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnPrintView.Click
-        '' ViewState("startRowIndex") = 0
-
-        Dim item As String
-        Dim itemtext As String
-        If Me.txtItem.Text.Length > 0 Then
-            item = Me.txtItem.Text.Substring(Me.txtItem.Text.IndexOf("-- ") + 2).Trim
-            itemtext = Me.txtItem.Text.Substring(0, Me.txtItem.Text.IndexOf("-- ") - 3).Trim
-        Else
-            item = String.Empty
-            itemtext = String.Empty
-        End If
-
-        Dim querystring As String
-        'querystring = String.Format("?status={0}&statustext={1}&nature={2}&naturetext={3}&warehouse={4}&warehousetext={5}&balancedate={6}&item={7}&itemtext={8}&category={9}&categorytext={10}&summary={11}&nonzero={12}&showserialno={13}&priority={14}&unitpriceexp={15}&unitprice={16}",
-        '                            ddlStatus.SelectedValue, ddlStatus.SelectedItem.Text, ddlNature.SelectedValue, ddlNature.SelectedItem.Text, ddlWarehouse.SelectedValue, ddlWarehouse.SelectedItem.Text, txtBalanceDate.Text, item, itemtext, ddlRootCategoryID.SelectedValue, ddlRootCategoryID.SelectedItem.Text, chkSummaryOnly.Checked, chkNonZeroQuantity.Checked, chkShowSerialNo.Checked, ddlUnitPriceExpression.SelectedValue, txtUnitPrice.Text.Trim)
-
-        querystring = String.Format("?status={0}&statustext={1}&nature={2}&naturetext={3}&warehouse={4}&warehousetext={5}&balancedate={6}&item={7}&itemtext={8}&category={9}&categorytext={10}&summary={11}&nonzero={12}&showserialno={13}&unitpriceexp={14}&unitprice={15}&stock={16}&exptype={17}&stocktext={18}&exptypetext={19}&PropertyID={20}&Property={21}",
-                                    ddlStatus.SelectedValue, ddlStatus.SelectedItem.Text, ddlNature.SelectedValue, ddlNature.SelectedItem.Text, ddlWarehouse.SelectedValue, ddlWarehouse.SelectedItem.Text, txtBalanceDate.Text, item, itemtext, ddlRootCategoryID.SelectedValue, ddlRootCategoryID.SelectedItem.Text, chkSummaryOnly.Checked, chkNonZeroQuantity.Checked, chkShowSerialNo.Checked, ddlUnitPriceExpression.SelectedValue, txtUnitPrice.Text.Trim, ddlStoreItems.SelectedValue.Trim(), ddlExpType.SelectedValue, ddlStoreItems.SelectedItem.ToString().Trim(), ddlExpType.SelectedItem.ToString().Trim(), ddlProperty.SelectedValue, ddlProperty.SelectedItem.Text)
-
-        ''Page.Validate()
-        ''If Page.IsValid Then
-        'ViewState("Click") = IIf(ViewState("Click") = "", "0", ViewState("Click") + 1)
-        'Dim temp = "window.open('ItemCurrentBalanceStatusReportAllPrintNew.aspx" & querystring & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')"
-
-        'Response.Redirect("ItemCurrentBalanceStatusReportAllPrint.aspx" & querystring)
-
-        '' Old Script to load new popup page
-        'ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString, "window.open('ItemCurrentBalanceStatusReportAllPrintNew.aspx" & querystring & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')", True)
-
-        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('\'../Reports/StockinHandPrintReport.aspx" & querystring & "')", True)
-
-        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString, "window.open('../Reports/StockinHandPrintReport.aspx" & querystring & "')", True)
-
-        'ScriptManager.RegisterStartupScript(Me.Page, Me.GetType, New Guid().ToString(), ("window.open(StockinHandPrintReport.aspx" + (querystring + "')")), True)
-
-        'ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString(), "window.open('StockinHandPrintReport.aspx" & querystring & "', null,'left=0,top=0,status=no,height=800,width=910,menubar=no,scrollbars=yes,toolbar=no')", True)
-
-        ''ScriptManager.RegisterClientScriptBlock(Me.Page, Me.GetType, New Guid().ToString, "window.open('deliveryNote.aspx?IssueType=" & ViewState("IssueType") & "&IssueID=" & ViewState("IssueID") & "&IssueDate=" & ViewState("IssueDate") & "&IssueRefNo=" & _IssueRef & "', null,'left=0,top=0,status=no,height=700,width=810,menubar=no,scrollbars=yes,toolbar=no')", True)
-        ''End If
-        'fillGridView1()
+    Protected Sub ibtnExport_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles ibtnExport.Click
+        'GridViewExportUtil.Export("ItemCurrentBalanceStatusReportAll.xls", Me.GridView1)
     End Sub
 
-    'Protected Sub ibtnExport_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles ibtnExport.Click
-    '    'GridViewExportUtil.Export("ItemCurrentBalanceStatusReportAll.xls", Me.GridView1)
-    'End Sub
-
-    Protected Sub ddlProperty_SelectedIndexChanged(sender As Object, e As EventArgs)
-
-        Dim rstWarehouse As Result = CBO.GetWarehouseByPropertyID(Convert.ToInt32(ddlProperty.SelectedValue))
-        ddlWarehouse.DataSource = rstWarehouse.ResultSet.Tables(0)
-        ddlWarehouse.DataTextField = "Warehouse_Name"
-        ddlWarehouse.DataValueField = "Warehouse_ID"
-        ddlWarehouse.DataBind()
-        Me.ddlWarehouse.Items.Insert(0, New ListItem(" All ", "-1"))
-
-    End Sub
+   
 
 #End Region
 

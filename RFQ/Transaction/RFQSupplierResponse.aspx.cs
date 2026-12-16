@@ -13,7 +13,7 @@ public partial class RFQ_Transaction_RFQSupplierResponse : System.Web.UI.Page
 {
 
     #region "Declaration"
-    int FormID = 367;
+    int FormID = 345;
     private RFQBO RFQBO;
     private SystemActivityBusinessObject saBO;
     int qtyTotal = 0;
@@ -285,7 +285,7 @@ public partial class RFQ_Transaction_RFQSupplierResponse : System.Web.UI.Page
                 Result rst = RFQBO.RFQSupplierResponseQuestionDetailInsert();
                 if ((bool)rst.IsSuccessful)
                 {
-                   // Result rstActivity = saBO.InsertRecord(User.Identity.Name, hdnRFQID.Value, FormID, ActivityTypes.Edit_Supplier_Response, AppUtility.GetSupplierID, "");
+                    Result rstActivity = saBO.InsertRecord(User.Identity.Name, hdnRFQID.Value, FormID, ActivityTypes.Edit_Supplier_Response, AppUtility.GetSupplierID, "");
                 }
             }
         }
@@ -334,14 +334,14 @@ public partial class RFQ_Transaction_RFQSupplierResponse : System.Web.UI.Page
                         string SaveLocation = Server.MapPath("~/RFQAttachment/SupplierAttachment") + "\\" + fileName;
                         fuAttachment.PostedFile.SaveAs(SaveLocation);
 
-                        //Result rstActivity = saBO.InsertRecord(User.Identity.Name, rst.Identity.ToString(), FormID, ActivityTypes.Create_Supplier_Response_Attachment, AppUtility.GetSupplierID, "");
-                        //if ((bool)rstActivity.IsSuccessful)
-                        //{
+                        Result rstActivity = saBO.InsertRecord(User.Identity.Name, rst.Identity.ToString(), FormID, ActivityTypes.Create_Supplier_Response_Attachment, AppUtility.GetSupplierID, "");
+                        if ((bool)rstActivity.IsSuccessful)
+                        {
                             this.lblError.Visible = false;
                             this.lblError.Text = "";
                             this.gvSupplierAttachment.EditIndex = -1;
                             this.fillGVAttachmentDetail();
-                        //}
+                        }
                     }
                     else
                     {
@@ -369,15 +369,15 @@ public partial class RFQ_Transaction_RFQSupplierResponse : System.Web.UI.Page
         {
             System.IO.File.Delete(Server.MapPath("~/RFQAttachment/SupplierAttachment") + "\\" + fileName);
             //deleting file
-          //  Result rstActivity = saBO.InsertRecord(User.Identity.Name, rst.Identity.ToString(), FormID, ActivityTypes.Delete_Supplier_Response_Attachment, AppUtility.GetSupplierID, "");
-            //if ((bool)rstActivity.IsSuccessful)
-            //{
+            Result rstActivity = saBO.InsertRecord(User.Identity.Name, rst.Identity.ToString(), FormID, ActivityTypes.Delete_Supplier_Response_Attachment, AppUtility.GetSupplierID, "");
+            if ((bool)rstActivity.IsSuccessful)
+            {
                 this.lblError.Visible = false;
                 this.lblError.Text = "";
                 this.gvSupplierAttachment.ShowFooter = true;
                 this.gvSupplierAttachment.EditIndex = -1;
                 this.fillGVAttachmentDetail();
-            //}
+            }
         }
         else
         {

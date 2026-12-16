@@ -19,7 +19,7 @@ using System.IO;
 public partial class RFQ_Reports_RFQActivityLogReport : System.Web.UI.Page
 {
     #region "Declaration"
-    int FormID = 374;
+    int FormID = 347;
     private RFQBO RFQBO;
     private int pageSize = 30;
   

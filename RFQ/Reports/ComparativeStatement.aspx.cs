@@ -57,7 +57,7 @@ public partial class RFQ_Reports_ComparativeStatement : System.Web.UI.Page
 
     private RFQBO RFQBO;
     private SystemActivityBusinessObject saBO;
-    int FormID = 372;
+    int FormID = 340;
     #endregion
 
     #region Procedure

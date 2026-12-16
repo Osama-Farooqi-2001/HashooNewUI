@@ -13,7 +13,7 @@ using System.Web.UI.WebControls;
 public partial class RFQ_Transaction_RFQList : System.Web.UI.Page
 {
     #region "Declaration"
-    int FormID = 364;
+    int FormID = 342;
     private RFQBO RFQBO;
     private int pageSize = 30;
     public DataTable UserRights
@@ -884,7 +884,7 @@ public partial class RFQ_Transaction_RFQList : System.Web.UI.Page
 
 
 
-                GridViewExportUtil.Export(rst.ResultSet.Tables[0], "RFQList.xls");
+                AppUtility.Export(rst.ResultSet.Tables[0], "RFQList.xls");
 
             }
         }

@@ -12,7 +12,7 @@ using System.Web.UI.WebControls;
 public partial class RFQ_Setups_RFQ_ApprovalHierarchy : System.Web.UI.Page 
 {
     #region Declaration
-    int FormID = 370;
+    int FormID = 339;
     private RFQApprovalHierarchyBAL RFQB;
     #endregion
     #region Procedures

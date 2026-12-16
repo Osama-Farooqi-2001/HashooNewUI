@@ -17,7 +17,7 @@ public partial class RFQ_Transaction_RFQ : System.Web.UI.Page
 {
 
     #region "Declaration"
-    int FormID = 362;
+    int FormID = 353;
     string clonecheck;
     int Cancelawardbtncount = 0;
     private RFQBO RFQBO;

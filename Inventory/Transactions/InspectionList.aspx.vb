@@ -1,7 +1,7 @@
 ﻿Imports System.Data
-Imports Modules.Common
-Imports Inventory.InventoryBOL
-Imports Security.SecurityBOL
+Imports Comstar.Modules.Common
+Imports Comstar.Inventory.InventoryBOL
+Imports Comstar.Security.SecurityBOL
 Imports System.Web.Services
 
 Partial Class WebInventory_InspectionList
@@ -12,7 +12,7 @@ Partial Class WebInventory_InspectionList
     Private TSBO As TransactionStatusBusinessObject
     Private Const pageSize As Integer = 20
     Dim InspectionListID As Integer = 193
-    Dim InspectionFormID As Integer = 203
+    Dim InspectionFormID As Integer = 192
 #End Region
 
 #Region "Procedures"
@@ -30,14 +30,32 @@ Partial Class WebInventory_InspectionList
             ddlStatus.DataValueField = "ID"
             ddlStatus.DataBind()
             Me.ddlStatus.Items.Insert(0, New ListItem("< All >", 0))
-            Me.ddlStatus.SelectedValue = 1
+            Me.ddlStatus.SelectedValue = 2
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
         End Try
     End Sub
 
-     
+    'Private Sub fillddlItemStatus()
+    '    Dim _ds As New DataSet
+    '    Try
+    '        If Session("InspectionStatus") Is Nothing Then
+    '            _ds.ReadXml(Request.PhysicalApplicationPath & "Inventory\xml\InspectionStatus.xml")
+    '            Session("InspectionStatus") = _ds
+    '        End If
+    '        _ds = CType(Session("InspectionStatus"), DataSet)
+    '        ddlItemStatus.DataSource = _ds.Tables(0)
+    '        ddlItemStatus.DataMember = _ds.Tables(0).TableName
+    '        ddlItemStatus.DataTextField = "Name"
+    '        ddlItemStatus.DataValueField = "ID"
+    '        ddlItemStatus.DataBind()
+    '        Me.ddlStatus.Items.Insert(0, New ListItem("< All >", 0))
+    '    Catch ex As Exception
+    '        lblerror.Text = ex.ToString
+    '    End Try
+    'End Sub
+
 #End Region
 
 #Region " Events "
@@ -58,7 +76,7 @@ Partial Class WebInventory_InspectionList
                 If Session("InventoryUserRights") Is Nothing Then
                     'FROM MASTER SETUP
                     Dim userBO As New LoginBusinessObject()
-                    Dim rst As Result = userBO.GetUserRightsNew(HttpContext.Current.User.Identity.Name)
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
                     If rst.IsSuccessful Then
                         If rst.ResultSet.Tables(0).Rows.Count > 0 Then
                             Session("InventoryUserRights") = rst.ResultSet.Tables(0)
@@ -88,11 +106,6 @@ Partial Class WebInventory_InspectionList
                 End If
 
                 fillddlStatus()
-
-                Me.gvInspection.DataSourceID = "ODSInspection"
-                Me.gvInspection.DataBind()
-
-
             End If
         Catch ex As Exception
 
@@ -100,7 +113,7 @@ Partial Class WebInventory_InspectionList
     End Sub
 
     Protected Sub btnCreate_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnCreate.Click
-        Response.Redirect("InspectionReport.aspx?OperationMode=Add", True)
+        Response.Redirect("InspectionReport.aspx", True)
     End Sub
 
     Private Sub btnView_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnView.Click

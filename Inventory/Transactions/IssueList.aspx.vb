@@ -1,9 +1,8 @@
 ﻿Imports System.Data
-Imports Modules.Common
-Imports Inventory.InventoryBOL
-Imports Security.SecurityBOL
+Imports Comstar.Modules.Common
+Imports Comstar.Inventory.InventoryBOL
+Imports Comstar.Security.SecurityBOL
 Imports System.Web.Services
-Imports System.IO
 
 Partial Class Inventory_Transactions_IssueList
     Inherits System.Web.UI.Page
@@ -12,10 +11,9 @@ Partial Class Inventory_Transactions_IssueList
     Private _cls As clsSetup
     'Private _myDs As DataSet
     Private TSBO As TransactionStatusBusinessObject
-    Private Const pageSize As Integer = 50
+    Private Const pageSize As Integer = 20
     Dim IssueListID As Integer = 160
     Dim IssueFormID As Integer = 161
-    Dim Branch_ID As String
 #End Region
 
 #Region " Procedure "
@@ -25,16 +23,13 @@ Partial Class Inventory_Transactions_IssueList
             fillddlOriginType()
             fillddlOriginID("0")
             'fillddlTransactionID()
-            GetUserBranchID()
+
             fillddlFormID()
             '_myDs = _cls.Query("Select '' Form_ID, '< All >' Description  union select Form_ID,Description from setup_Form_Master where Type=5")
             fillddlWarehouseID()
-
-            fillddlPreparedByID()
-
             '     fillddlPHFRef()
-            ' fillddlPurposeID()
-            ' fillddlServiceID()
+            fillddlPurposeID()
+            fillddlServiceID()
             'fillddlMRRRef()
 
 
@@ -49,14 +44,14 @@ Partial Class Inventory_Transactions_IssueList
             'lblForm.Visible = True
             ddlFormID.Visible = True
 
-            _myTable = _cls.QueryTable("select f.Form_id , f.name 'Name' from inventory_setup_Form_master f where f.Type=(Select Form_Type_ID from inventory_Setup_Form_Type_Master where Type_Name= 'Issue') AND Form_ID <> 7 order by 2")
+            _myTable = _cls.QueryTable("select f.Form_id , f.name 'Name' from inventory_setup_Form_master f where f.Type=(Select Form_Type_ID from inventory_Setup_Form_Type_Master where Type_Name= 'Issue') order by 2")
 
             ddlFormID.DataSource = _myTable
             ddlFormID.DataMember = _myTable.TableName
             ddlFormID.DataTextField = "Name"
             ddlFormID.DataValueField = "Form_ID"
             ddlFormID.DataBind()
-            Me.ddlFormID.Items.Insert(0, New ListItem("All", "0"))
+            Me.ddlFormID.Items.Insert(0, New ListItem("< All >", "0"))
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
@@ -70,17 +65,13 @@ Partial Class Inventory_Transactions_IssueList
             ddlOriginType.Visible = True
             AppUtility.setConfig()
             _myTable = CType(HttpContext.Current.Session("DSOriginType"), DataSet).Tables(0)
-            _myTable.Rows.RemoveAt(3)
-
-            _myTable.DefaultView.Sort = "Name ASC"
-            _myTable = _myTable.DefaultView.ToTable()
 
             ddlOriginType.DataSource = _myTable
             ddlOriginType.DataMember = _myTable.TableName
             ddlOriginType.DataTextField = "Name"
             ddlOriginType.DataValueField = "id"
             ddlOriginType.DataBind()
-            Me.ddlOriginType.Items.Insert(0, New ListItem("All", "0"))
+            Me.ddlOriginType.Items.Insert(0, New ListItem("< All >", "0"))
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
@@ -91,35 +82,33 @@ Partial Class Inventory_Transactions_IssueList
         Dim _dt As DataTable
         Try
             Select Case _OriginTypeID
-                Case "E"
-                    ' _dt = _cls.QueryTable("select CustomerID id,CustomerName Name from customerprofile  order by 2")
-                    _dt = _cls.QueryTable(" SELECT EMP.Employee_ID id, CASE WHEN EMP.Middle_Name IS NULL  THEN EMP.First_Name +  ' ' + EMP.Last_Name ELSE EMP.First_Name +  ' ' + EMP.Middle_Name + ' ' + EMP.Last_Name END AS name from SETUP_EMPLOYEE_PERSONAL_MASTER AS EMP WHERE 1=1 AND IsActive = 1 order by 2")
+                Case "C"
+                    _dt = _cls.QueryTable("select CustomerID id,CustomerName Name from customerprofile  order by 2")
 
                 Case "S"
-                    _dt = _cls.QueryTable("select Supplier_ID id,supplier_Name name from setup_supplier_master WHERE 1=1 AND IsActive = 1 AND Validity_Date > GETDATE() AND User_ID IS NOT NULL  order by 2")
+                    _dt = _cls.QueryTable("select Supplier_ID id,supplier_Name name from setup_supplier_master  order by 2")
 
                 Case "D"
-                    _dt = _cls.QueryTable("select department_ID id,Name name from setup_department_master WHERE 1=1 AND IsActive = 1  order by 2")
+                    _dt = _cls.QueryTable("select department_ID id,Name name from setup_department_master  order by 2")
 
-                Case "B"
-                    _dt = _cls.QueryTable("SELECT Branch_ID AS ID, Branch_Name AS Name FROM [HHL].dbo.SETUP_BRANCH_MASTER WHERE 1 = 1 AND IsActive = 1 UNION SELECT Branch_ID AS ID, Branch_Name AS Name FROM [PSL].dbo.SETUP_BRANCH_MASTER WHERE 1=1 AND IsActive = 1 ORDER BY Branch_Name ASC")
+                Case "W"
+                    _dt = _cls.QueryTable("select Warehouse_ID id,Warehouse_Name name from setup_warehouse_master  order by 2")
+            End Select
 
-                        Case "W"
-                    _dt = _cls.QueryTable("select Warehouse_ID id,Warehouse_Name name from setup_warehouse_master WHERE 1=1 AND IsActive = 1 order by 2")
-                    End Select
+            If _OriginTypeID = "0" Then
+                ddlOriginID.Items.Clear()
+            Else
+                '_dt.Rows(0)(0) = "0"
+                '_dt.Rows(0)(1) = "< All >"
+                ddlOriginID.DataSource = _dt
+                ddlOriginID.DataMember = _dt.TableName
+                ddlOriginID.DataTextField = "name"
+                ddlOriginID.DataValueField = "ID"
+                ddlOriginID.DataBind()
+                Me.ddlOriginID.Items.Insert(0, New ListItem("< All >", "0"))
 
-                    If _OriginTypeID = "0" Then
-                        ddlOriginID.Items.Clear()
-                    Else
-                        ddlOriginID.DataSource = _dt
-                        ddlOriginID.DataMember = _dt.TableName
-                        ddlOriginID.DataTextField = "name"
-                        ddlOriginID.DataValueField = "ID"
-                        ddlOriginID.DataBind()
-                        Me.ddlOriginID.Items.Insert(0, New ListItem("All", "0"))
-
-                    End If
-                    ' ddlSite.Items.Clear()
+            End If
+            ddlSite.Items.Clear()
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
@@ -131,7 +120,7 @@ Partial Class Inventory_Transactions_IssueList
         Try
             If Session("DSTransactionStatus") Is Nothing Then
                 _dsTemp.ReadXml(Request.PhysicalApplicationPath & "Inventory\xml\TransactionStatus.xml")
-                '_dsTemp = CreateDataSetRow(_dsTemp, 0, "All")
+                '_dsTemp = CreateDataSetRow(_dsTemp, 0, "< All >")
                 Session("DSTransactionStatus") = _dsTemp
             End If
 
@@ -141,8 +130,8 @@ Partial Class Inventory_Transactions_IssueList
             ddlStatus.DataTextField = "Name"
             ddlStatus.DataValueField = "ID"
             ddlStatus.DataBind()
-            Me.ddlStatus.Items.Insert(0, New ListItem("All", 0))
-            Me.ddlStatus.SelectedValue = 1
+            Me.ddlStatus.Items.Insert(0, New ListItem("< All >", 0))
+            Me.ddlStatus.SelectedValue = 2
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
@@ -152,37 +141,61 @@ Partial Class Inventory_Transactions_IssueList
     Private Sub fillddlWarehouseID()
         Dim _myTable As DataTable
         Try
-            _myTable = _cls.QueryTable("select Warehouse_ID AS id,Warehouse_Name AS name from setup_warehouse_master WHERE 1=1 AND Branch_Id = " + Branch_ID.ToString() + " order by 2")
+            _myTable = _cls.QueryTable("select Warehouse_ID id,Warehouse_Name name from setup_warehouse_master order by 2")
 
             ddlWarehouseID.DataSource = _myTable
             ddlWarehouseID.DataMember = _myTable.TableName
             ddlWarehouseID.DataTextField = "Name"
             ddlWarehouseID.DataValueField = "id"
             ddlWarehouseID.DataBind()
-            Me.ddlWarehouseID.Items.Insert(0, New ListItem("All", "0"))
+            Me.ddlWarehouseID.Items.Insert(0, New ListItem("< All >", "0"))
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
         End Try
     End Sub
 
-    Private Sub fillddlPreparedByID()
+    Private Sub fillddlPurposeID()
         Dim _myTable As DataTable
-
-        Dim sql As New StringBuilder("")
-        sql.Append("select distinct Make_ID , (Select First_Name + ' ' +Last_Name as EMP_NAME FROM [SETUP_EMPLOYEE_PERSONAL_MASTER] SEPM WHERE SEPM.[USER_ID] = IM.[Make_ID]) AS EMP_Name FROM dbo.ISSUE_MASTER IM")
-        '    _myTable = _cls.QueryTable(sql.ToString)
-
         Try
-            _myTable = _cls.QueryTable(sql.ToString())
+            _myTable = _cls.QueryTable("select purpose_id 'ID',Name from setup_Purpose_master order by 2")
 
-            HttpContext.Current.Session("PreparedBy") = _myTable
-            'ddlPreparedBy.DataSource = _myTable
-            ''ddlPreparedBy.DataMember = _myTable.TableName
-            'ddlPreparedBy.DataTextField = "Make_Name"
-            'ddlPreparedBy.DataValueField = "Make_ID"
-            'ddlPreparedBy.DataBind()
-            'ddlPreparedBy.Items.Insert(0, New ListItem("All", "0"))
+            ddlPurposeID.DataSource = _myTable
+            ddlPurposeID.DataMember = _myTable.TableName
+            ddlPurposeID.DataTextField = "Name"
+            ddlPurposeID.DataValueField = "Id"
+            ddlPurposeID.DataBind()
+            Me.ddlPurposeID.Items.Insert(0, New ListItem("< All >", "0"))
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub fillddlServiceID()
+        Dim _myTable As DataTable
+        Try
+            _myTable = _cls.QueryTable("select Service_ID,Cost_Centre_Code,Name from setup_Service_master order by 2")
+
+            Session("ServiceByCategory") = _myTable
+
+
+        Catch ex As Exception
+            lblerror.Text = ex.ToString
+        End Try
+    End Sub
+
+    Private Sub fillddlSite()
+        Dim _myTable As DataTable
+        Try
+            _myTable = _cls.QueryTable("select S.Site_ID,(S.Site_Name+' '+C.City_Name) 'Site_Name' from setup_Site_master S,setup_City_Master C where S.City_ID=C.City_ID And S.Main_Type='" & ddlOriginType.SelectedValue & "' and S.Main_ID='" & ddlOriginID.SelectedValue & "' order by Site_Name ")
+
+            ddlSite.DataSource = _myTable
+            ddlSite.DataMember = _myTable.TableName
+            ddlSite.DataTextField = "Site_Name"
+            ddlSite.DataValueField = "Site_ID"
+            ddlSite.DataBind()
+            Me.ddlSite.Items.Insert(0, New ListItem("< All >", "0"))
 
         Catch ex As Exception
             lblerror.Text = ex.ToString
@@ -196,7 +209,6 @@ Partial Class Inventory_Transactions_IssueList
         _SqlWhere = ""
         _SqlTable = ""
         Try
-
             btnFirst.Visible = True
             btnPrevious.Visible = True
             btnNext.Visible = True
@@ -209,6 +221,42 @@ Partial Class Inventory_Transactions_IssueList
             Session("startRowIndex") = ViewState("startRowIndex")
             Session("currentPageNumber") = ViewState("currentPageNumber")
 
+            'If Status = 1 Then     ' Working
+            '    _SqlWhere = " = '' "
+            'ElseIf Status = "2" Then     '' Pending & Working
+            '    _SqlWhere = " = '' and Sent_To = '" & User.Identity.Name & "'"
+            'ElseIf Status = "3" Then  '' Finished
+            '    _SqlWhere = " <> '' "
+            'End If
+
+            'If Status > 0 And Status <= 3 Then _checkColumn = " And Checked_By "
+            '_SqlWhere = _checkColumn & _SqlWhere
+
+            'If Status >= 0 And Status <= 3 Then
+            '    _SqlWhere = _SqlWhere & " And r.Is_Active=1"
+            'ElseIf Status = 4 Then '  cancelled
+            '    _SqlWhere = _SqlWhere & " And r.Is_Active=0"
+            'End If
+
+            ''If ddlTransactionID.SelectedValue <> "< All >" Then _SqlWhere = _SqlWhere & " And r.Transaction_ID='" & ddlTransactionID.SelectedValue & "'"
+            'If txtTransactionID.Text.Trim.Length > 0 Then _SqlWhere = _SqlWhere & " And r.Transaction_ID='" & txtTransactionID.Text & "'"
+            'If ddlOriginType.SelectedValue <> "0" And ddlOriginType.SelectedValue <> "" Then _SqlWhere = _SqlWhere & " And Issue_Type='" & ddlOriginType.SelectedValue & "'"
+            'If ddlOriginID.SelectedValue <> "0" And ddlOriginID.SelectedValue <> "" Then _SqlWhere = _SqlWhere & " And Issue_ID='" & ddlOriginID.SelectedValue & "'"
+
+            'If ddlSite.SelectedValue <> "0" And ddlSite.SelectedValue <> "" Then
+            '    _SqlTable = " , Issue_Detail sd "
+            '    _SqlWhere = _SqlWhere & " And r.Transaction_ID=sd.Transaction_ID And From_Site_ID='" & ddlSite.SelectedValue & "'"
+            'End If
+
+            'If txtPHFRef.Text.Trim.Length > 0 Then _SqlWhere = _SqlWhere & " And External_Ref_No2='" & txtPHFRef.Text.Trim & "'"
+            'If txtLinkID.Text.Trim.Length > 0 Then _SqlWhere = _SqlWhere & " And PH_Link_Detail_ID='" & txtLinkID.Text.Trim & "'"
+            'If ddlFormID.SelectedValue > "0" Then _SqlWhere = _SqlWhere & " And Document_ID='" & ddlFormID.SelectedValue & "'"
+            'If ddlWarehouseID.SelectedValue > "0" Then _SqlWhere = _SqlWhere & " And Warehouse_ID='" & ddlWarehouseID.SelectedValue & "'"
+            'If ddlServiceID.SelectedValue > "0" Then _SqlWhere = _SqlWhere & " And Service_ID='" & ddlServiceID.SelectedValue & "'"
+            'If ddlPurposeID.SelectedValue > "0" Then _SqlWhere = _SqlWhere & " And Purpose_ID='" & ddlPurposeID.SelectedValue & "'"
+            'If Me.txtMRRRef.Text <> "" Then _SqlWhere = _SqlWhere & " And External_Ref_No1='" & Me.txtMRRRef.Text & "'"
+
+            '_myDs = _cls.QueryPartial("select r.Transaction_ID 'Transaction ID',convert(varchar,r.Issue_Date,103) 'Date',D.Description 'Document',r.Issue_Type,Cast(r.Issue_ID as CHAR) ID ,r.External_Ref_No2 'PHFRef',(u3.First_Name + ' ' + ISNULL(NULLIF(u3.Middle_Name, '') + ' ', '') + '' + u3.Last_Name) 'Prepared By',(u1.First_Name + ' ' + ISNULL(NULLIF(u1.Middle_Name, '') + ' ', '') + '' + u1.Last_Name) 'Sent By',(u2.First_Name + ' ' + ISNULL(NULLIF(u2.Middle_Name, '') + ' ', '') + '' + u2.Last_Name) 'Sent To' from Issue_master r ,inventory_setup_form_master d,setup_employee_personal_master u1, setup_employee_personal_master u2, setup_employee_personal_master u3 " & _SqlTable & " where (r.Make_ID=u3.User_ID) and  (d.Form_ID=R.Document_ID) and (r.Sent_By=u1.User_ID) and (r.Sent_To=u2.User_ID) " & _SqlWhere & " order by r.Transaction_ID desc ; select count(*) from Issue_Master r " & _SqlTable & " where r.Transaction_ID is not null " & _SqlWhere & " order by 1", ViewState("startRowIndex"), pageSize, "Issue_Master")
 
             Dim rst As Result
             Dim FromDate As Nullable(Of Date)
@@ -219,9 +267,17 @@ Partial Class Inventory_Transactions_IssueList
             Else
                 OriginID = Nothing
             End If
+            If ddlSite.SelectedValue <> "0" And ddlSite.SelectedValue <> "" Then
+                From_Site_ID = CType(ddlSite.SelectedValue, Int64)
+            Else
+                From_Site_ID = Nothing
+            End If
 
-            PH_Link_Detail_ID = Nothing
-
+            If IsNumeric(Me.txtLinkID.Text.Trim) Then
+                PH_Link_Detail_ID = CType(Me.txtLinkID.Text, Int64)
+            Else
+                PH_Link_Detail_ID = Nothing
+            End If
 
             If ddlFormID.SelectedValue > 0 Then
                 Document_ID = CType(ddlFormID.SelectedValue, Int64)
@@ -235,6 +291,17 @@ Partial Class Inventory_Transactions_IssueList
                 Warehouse_ID = Nothing
             End If
 
+            If txtserviceid.Text <> "" Then
+                Service_ID = CType(hdnServiceID.Value, Int64)
+            Else
+                Service_ID = Nothing
+            End If
+
+            If ddlPurposeID.SelectedValue > 0 Then
+                Purpose_ID = CType(ddlPurposeID.SelectedValue, Int64)
+            Else
+                Purpose_ID = Nothing
+            End If
             If (txtFromDate.Text <> "" And txtFromDate.Text.Length = 10) And (txtToDate.Text <> "" And txtToDate.Text.Length = 10) Then
                 FromDate = DateTime.ParseExact(txtFromDate.Text, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
                 ToDate = DateTime.ParseExact(txtToDate.Text, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
@@ -250,30 +317,9 @@ Partial Class Inventory_Transactions_IssueList
                 hdnitemCode.Value = Me.txtItem.Text.Substring(Me.txtItem.Text.IndexOf("-- ") + 2).Trim
             End If
 
-            rst = Me.TSBO.GetISSUETransactionData(Status,
-                                                  Me.txtTransactionID.Text.Trim,
-                                                  Me.ddlOriginType.SelectedValue,
-                                                  OriginID,
-                                                  From_Site_ID,
-                                                  "",
-                                                  "",
-                                                  Document_ID,
-                                                  Warehouse_ID,
-                                                  Service_ID,
-                                                  Purpose_ID,
-                                                  Me.txtPOID.Text.Trim,
-                                                  User.Identity.Name,
-                                                  FromDate,
-                                                  ToDate,
-                                                  hdnPreparedBy.Value,
-                                                  Nothing,
-                                                  Me.hdnitemCode.Value,
-                                                  ViewState("startRowIndex"),
-                                                  pageSize,
-                                                  "Issue_Detail"
-                                                  )
-
+            rst = Me.TSBO.GetISSUETransactionData(Status, Me.txtTransactionID.Text.Trim, Me.ddlOriginType.SelectedValue, OriginID, From_Site_ID, txtPHFRef.Text.Trim, PH_Link_Detail_ID, Document_ID, Warehouse_ID, Service_ID, Purpose_ID, Me.txtMRRRef.Text.Trim, User.Identity.Name, FromDate, ToDate, Me.txtJobCode.Text.Trim, Me.txtProjectioncode.Text.Trim, Me.hdnitemCode.Value, ViewState("startRowIndex"), pageSize, "MRR_Master")
             _myDs = rst.ResultSet
+
             ViewState("TotalRows") = _myDs.Tables(1).Rows(0)(0)
             _myDs.Tables(1).Rows.Clear()
 
@@ -281,7 +327,30 @@ Partial Class Inventory_Transactions_IssueList
                 ViewState("currentPageNumber") = 1
             End If
 
-            '_myDs.Tables(0).Columns.RemoveAt(6)  ' remove Origin Type column
+            'For i As Integer = 0 To _myDs.Tables(0).Rows.Count - 1
+            '    If ViewState("currentPageNumber") = 0 Then
+            '        ViewState("currentPageNumber") = 1
+            '    End If
+
+            '    Select Case _myDs.Tables(0).Rows(i)(3)
+            '        Case "C"
+            '            _myTable = _cls.QueryTable("select CustomerID id,CustomerName Name from customerprofile where CustomerID='" & _myDs.Tables(0).Rows(i)(4) & "'")
+
+            '        Case "S"
+            '            _myTable = _cls.QueryTable("select Supplier_ID id,supplier_Name name from setup_supplier_master where Supplier_ID='" & _myDs.Tables(0).Rows(i)(4) & "'")
+
+            '        Case "D"
+            '            _myTable = _cls.QueryTable("select department_ID id,Name name from setup_department_master where Department_ID='" & _myDs.Tables(0).Rows(i)(4) & "'")
+
+            '        Case "W"
+            '            _myTable = _cls.QueryTable("select Warehouse_ID id,Warehouse_Name name from setup_warehouse_master where Warehouse_ID='" & _myDs.Tables(0).Rows(i)(4) & "'")
+
+            '    End Select
+
+            '    _myDs.Tables(0).Rows(i)(4) = _myTable.Rows(0)(1) ' ID to Name
+            'Next
+
+            _myDs.Tables(0).Columns.RemoveAt(3)  ' remove Origin Type column
             Session("GVTransaction") = _myDs
 
             GridView1.DataSource = _myDs.Tables(0)
@@ -294,16 +363,6 @@ Partial Class Inventory_Transactions_IssueList
         Finally
 
             _myDs = Nothing
-        End Try
-    End Sub
-
-    Private Sub GetUserBranchID()
-        Dim _myTable As DataTable
-        Try 
-            _myTable = _cls.QueryTable("SELECT Branch_Id FROM SETUP_EMPLOYEE_PERSONAL_MASTER WHERE Employee_ID =" + AppUtility.GetEmployeeID + "")
-            Branch_ID = _myTable.Rows(0)(0)
-        Catch ex As Exception
-            lblerror.Text = ex.ToString
         End Try
     End Sub
 
@@ -324,14 +383,13 @@ Partial Class Inventory_Transactions_IssueList
         'Dim _myTable As DataTable
         Try
             If Not Page.IsPostBack Then
-                
+
                 Session("UserName") = User.Identity.Name
                 Dim blnLogin As Boolean = False
                 If Session("InventoryUserRights") Is Nothing Then
                     'FROM MASTER SETUP
                     Dim userBO As New LoginBusinessObject()
-
-                    Dim rst As Result = userBO.GetUserRightsNew(User.Identity.Name)
+                    Dim rst As Result = userBO.GetUserRights(HttpContext.Current.User.Identity.Name, Modules.Inventory)
                     If rst.IsSuccessful Then
                         If rst.ResultSet.Tables(0).Rows.Count > 0 Then
                             Session("InventoryUserRights") = rst.ResultSet.Tables(0)
@@ -366,25 +424,6 @@ Partial Class Inventory_Transactions_IssueList
                 ViewState("startRowIndex") = 0
                 ViewState("currentPageNumber") = 0
 
-                If (Request.QueryString("Status") = "Completed") Then '' Request.QueryString("PreparedBy") = 1 And 
-                    ddlStatus.SelectedItem.Selected = False
-                    ddlStatus.Items.FindByText("Delivered/Completed").Selected = True
-                    ddlStatus.Enabled = False
-                    If ddlStatus.Items.IndexOf(ddlStatus.Items.FindByValue(User.Identity.Name)) Then
-                        hdnPreparedBy.Value = User.Identity.Name
-                    End If
-
-                ElseIf Request.QueryString("Status") = "NextLevelAction" Then
-                    ddlStatus.SelectedItem.Selected = False
-                    ddlStatus.Items.FindByText("Pending Next Level Action").Selected = True
-                    ddlStatus.Enabled = False
-                    If ddlStatus.Items.IndexOf(ddlStatus.Items.FindByValue(User.Identity.Name)) Then
-                        hdnPreparedBy.Value = User.Identity.Name
-                    End If
-                End If
-
-                fillGridView1(ddlStatus.SelectedValue)
-
             End If
 
         Catch ex As Exception
@@ -406,6 +445,10 @@ Partial Class Inventory_Transactions_IssueList
 
     Private Sub ddlOriginType_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ddlOriginType.SelectedIndexChanged
         fillddlOriginID(ddlOriginType.SelectedValue)
+    End Sub
+
+    Private Sub ddlOriginID_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ddlOriginID.SelectedIndexChanged
+        fillddlSite()
     End Sub
 
     Protected Sub ChangePage(ByVal sender As Object, ByVal e As CommandEventArgs)
@@ -482,99 +525,40 @@ Partial Class Inventory_Transactions_IssueList
     End Sub
 
     Protected Sub ibtnExport_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles ibtnExport.Click
-        'GridViewExportUtil.Export("IssueList.xls", Me.GridView1)
-        Dim Status As String = ddlStatus.SelectedValue
-        Dim _myDs As DataSet
-        Dim _SqlWhere, _checkColumn, _SqlTable As String
-        _checkColumn = ""
-        _SqlWhere = ""
-        _SqlTable = ""
-        Try
-
-            Dim rst As Result
-            Dim FromDate As Nullable(Of Date)
-            Dim ToDate As Nullable(Of Date)
-            Dim OriginID As Nullable(Of Int64), From_Site_ID As Nullable(Of Int64), PH_Link_Detail_ID As Nullable(Of Int64), Service_ID As Nullable(Of Int64), Purpose_ID As Nullable(Of Int64), Document_ID As Nullable(Of Int64), Warehouse_ID As Nullable(Of Int64)
-            If ddlOriginID.SelectedValue <> "0" And ddlOriginID.SelectedValue <> "" Then
-                OriginID = CType(ddlOriginID.SelectedValue, Int64)
-            Else
-                OriginID = Nothing
-            End If
-
-       
-            PH_Link_Detail_ID = Nothing
-         
-            If ddlFormID.SelectedValue > 0 Then
-                Document_ID = CType(ddlFormID.SelectedValue, Int64)
-            Else
-                Document_ID = Nothing
-            End If
-
-            If Me.ddlWarehouseID.SelectedValue <> "0" And ddlWarehouseID.SelectedValue <> "" Then
-                Warehouse_ID = CType(ddlWarehouseID.SelectedValue, Int64)
-            Else
-                Warehouse_ID = Nothing
-            End If
-
-
-            If (txtFromDate.Text <> "" And txtFromDate.Text.Length = 10) And (txtToDate.Text <> "" And txtToDate.Text.Length = 10) Then
-                FromDate = DateTime.ParseExact(txtFromDate.Text, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
-                ToDate = DateTime.ParseExact(txtToDate.Text, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
-            ElseIf txtFromDate.Text <> "" And txtFromDate.Text.Length = 10 Then
-                FromDate = DateTime.ParseExact(txtFromDate.Text, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("MM/dd/yyyy")
-                ToDate = Nothing
-            ElseIf txtToDate.Text <> "" And txtToDate.Text.Length = 10 Then
-                FromDate = Nothing
-                ToDate = DateTime.ParseExact(txtToDate.Text, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
-            End If
-
-            If Me.txtItem.Text.Length > 0 Then
-                hdnitemCode.Value = Me.txtItem.Text.Substring(Me.txtItem.Text.IndexOf("-- ") + 2).Trim
-            End If
-
-
-            Dim dt As DataTable = New DataTable()
-            rst = Me.TSBO.GetISSUETransactionDataExcel(Status,
-                                                  Me.txtTransactionID.Text.Trim,
-                                                  Me.ddlOriginType.SelectedValue,
-                                                  OriginID,
-                                                  From_Site_ID,
-                                                  "",
-                                                  "",
-                                                  Document_ID,
-                                                  Warehouse_ID,
-                                                  Service_ID,
-                                                  Purpose_ID,
-                                                  Me.txtPOID.Text.Trim,
-                                                  User.Identity.Name,
-                                                  FromDate,
-                                                  ToDate,
-                                                  hdnPreparedBy.Value,
-                                                  Nothing,
-                                                  Me.hdnitemCode.Value,
-                                                  "Issue_Detail"
-                                                  )
-
-            _myDs = rst.ResultSet
-            If _myDs.Tables(0).Rows.Count > 0 Then
-                If rst.ResultSet.Tables.Count = 0 Then
-                    Return
-                End If
-                dt = rst.ResultSet.Tables(0)
-                If dt.Rows.Count = 0 AndAlso dt IsNot Nothing Then
-                    Return
-                End If
-
-                GridViewExportUtil.Export(dt, "IssueList.xls")
-
-                Me.lblerror.Text = ""
-            End If
-        Catch ex As Exception
-            lblerror.Text = ex.ToString
-        Finally
-        End Try
-
+        GridViewExportUtil.Export("IssueList.xls", Me.GridView1)
     End Sub
+
+    <WebMethod()> _
+   <Script.Services.ScriptMethod()> _
+Public Shared Function GetServiceList( _
+ByVal prefixText As String, _
+ByVal count As Integer) As String()
+        Dim dt As DataTable
+        Dim dv As DataView
+        Dim suggestions As List(Of String) = New List(Of String)
+        dt = HttpContext.Current.Session("ServiceByCategory")
+
+        If Not dt Is Nothing Then
+            dv = dt.Copy.DefaultView
+            dv.RowFilter = "Name like  '%" & prefixText & "%' OR Cost_Centre_Code Like '%" & prefixText & "%'"
+            dv.Sort = "Name Asc"
+
+            Dim c As String = prefixText.First()
+            Dim Num As Double
+            Dim isNum As Boolean = Double.TryParse(c, Num)
+            Dim indx As Integer = 0
+            For Each dvr As DataRowView In dv
+
+                If indx <= count Then
+                    ' suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + "  ---  " + dvr.Item("Service_ID"), dvr.Item("Service_ID")))
+                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + "  ---  " + dvr.Item("Cost_Centre_Code"), dvr.Item("Service_ID")))
+                    indx += 1
+                End If
+
+            Next
+        End If
+        Return suggestions.ToArray()
+    End Function
 
     Protected Sub btnCreate_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnCreate.Click
         Response.Redirect("issue.aspx", True)
@@ -582,7 +566,7 @@ Partial Class Inventory_Transactions_IssueList
 
     <WebMethod()> _
 <Script.Services.ScriptMethod()> _
-    Public Shared Function GetItemList( _
+Public Shared Function GetItemList( _
 ByVal prefixText As String, _
 ByVal count As Integer) As String()
 
@@ -610,76 +594,6 @@ ByVal count As Integer) As String()
 
                 If indx <= count Then
                     suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("Name") + "    ---    " + dvr.Item("Item_ID"), dvr.Item("Item_ID")))
-                    indx += 1
-                End If
-
-            Next
-        End If
-        Return suggestions.ToArray()
-    End Function
-
-    <WebMethod()> _
- <Script.Services.ScriptMethod()> _
-    Public Shared Function GetPreparedBy( _
-  ByVal prefixText As String, _
-  ByVal count As Integer) As String()
-
-        Dim dt As DataTable
-        Dim dv As DataView
-        Dim suggestions As List(Of String) = New List(Of String)
-        dt = HttpContext.Current.Session("PreparedBy")
-
-        If Not dt Is Nothing Then
-            dv = dt.Copy.DefaultView
-            dv.RowFilter = "EMP_Name like  '%" & prefixText & "%' "
-            dv.Sort = "EMP_Name Asc"
-
-            Dim c As String = prefixText.First()
-            Dim Num As Double
-            Dim isNum As Boolean = Double.TryParse(c, Num)
-            Dim indx As Integer = 0
-            For Each dvr As DataRowView In dv
-
-                If indx <= count Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr("Make_ID").ToString() + " | " + dvr("EMP_Name").ToString(), dvr("Make_ID").ToString()))
-                    indx += 1
-                End If                
-            Next
-        End If
-        Return suggestions.ToArray()
-    End Function
-
-    <WebMethod()> _
-<Script.Services.ScriptMethod()> _
-    Public Shared Function GetCRCCodeList( _
-ByVal prefixText As String, _
-ByVal count As Integer) As String()
-
-        Dim dt2 As DataTable
-        Dim dv As DataView
-        Dim suggestions As List(Of String) = New List(Of String)
-        dt2 = HttpContext.Current.Session("CRCCodeList")
-
-        ''If dt2 Is Nothing Then
-        Dim _obj As New Issue_Detail
-        dt2 = _obj.GetCRCCodeListData(System.Web.HttpContext.Current.User.Identity.Name).Tables(0)
-        HttpContext.Current.Session("CRCCodeList") = dt2
-        ''End If
-
-        If Not dt2 Is Nothing Then
-            dv = dt2.Copy.DefaultView
-            dv.RowFilter = "CRC_No like  '%" & prefixText & "%' OR CRC_No Like '%" & prefixText & "%'"
-            dv.Sort = "CRC_No Asc"
-
-            Dim c As String = prefixText.First()
-            Dim Num As Double
-            Dim isNum As Boolean = Double.TryParse(c, Num)
-            Dim indx As Integer = 0
-            For Each dvr As DataRowView In dv
-
-                If indx <= count Then
-                    suggestions.Add(AjaxControlToolkit.AutoCompleteExtender.CreateAutoCompleteItem(dvr.Item("CRC_No"), dvr.Item("CRC_No")))
-
                     indx += 1
                 End If
 

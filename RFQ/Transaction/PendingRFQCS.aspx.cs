@@ -15,7 +15,7 @@ using System.IO;
 public partial class RFQ_Transaction_PendingRFQCS : System.Web.UI.Page
 {
     #region "Declaration"
-    int FormID = 369;
+    int FormID = 349;
     private RFQBO RFQBO;
     private int pageSize = 20;
     public DataTable UserRights
@@ -267,7 +267,7 @@ public partial class RFQ_Transaction_PendingRFQCS : System.Web.UI.Page
 
                     if (rst3.ResultSet.Tables.Count > 0)
                     {
-                        GridViewExportUtil.Export(rst3.ResultSet.Tables[0], "PendingRFQCS.xls");
+                        AppUtility.Export(rst3.ResultSet.Tables[0], "PendingRFQCS.xls");
                     }
 
                 }
@@ -287,7 +287,7 @@ public partial class RFQ_Transaction_PendingRFQCS : System.Web.UI.Page
 
                     if (rst3.ResultSet.Tables.Count > 0)
                     {
-                        GridViewExportUtil.Export(rst3.ResultSet.Tables[0], "PendingRFQCS.xls");
+                        AppUtility.Export(rst3.ResultSet.Tables[0], "PendingRFQCS.xls");
                     }
 
                 }
